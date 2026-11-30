@@ -124,3 +124,62 @@ export const storyBus = {
     return () => listeners.get(page)?.delete(f);
   },
 };
+
+// ---------- A real bounce (phase 13, round 2: "like an actual ball") ----------
+
+// Where the ball is at story time t, as physics would have it. Between cards:
+// a gravity arc (constant speed across, a parabola up and down). On landing:
+// a squash on impact, then two smaller settling bounces that die away, then
+// rest; before taking off again, a short crouch. In flight it stretches along
+// its fall and comes a little towards you at the top (depth). Everything is a
+// function of t, so scrolling back plays it exactly in reverse.
+export interface BallPose {
+  x: number; // in cards: 0 = first card's centre, 1 = the second's ...
+  lift: number; // 0 on the card, 1 at the top of a full hop
+  sx: number; // squash and stretch (area kept about the same)
+  sy: number;
+  depth: number; // 1 = on the cards; up to about 1.1 at the top of a hop
+  contact: { card: number; press: number } | null; // the card it's pressing on, 0 to 1
+}
+
+const SETTLE = [0.17, 0.05]; // settling bounces, as a share of a full hop
+const LANDING = 0.16; // squash on impact
+const CROUCH = 0.6 * LANDING; // squash just before take-off
+const impact = (d: number, width: number) => Math.exp(-((d / width) ** 2));
+
+export function ballPose(t: number): BallPose {
+  const p = clamp(t);
+  const flightPose = (from: number, to: number, u: number): BallPose => {
+    const lift = 4 * u * (1 - u);
+    const fall = Math.abs(1 - 2 * u); // speed up or down: 1 at take-off and landing, 0 at the top
+    const stretch = 0.1 * fall * (1 - impact(u, 0.08)) * (1 - impact(1 - u, 0.08));
+    // The crouch releases as it leaves the card; it squashes into the next as it lands.
+    const leave = impact(u, 0.05);
+    const land = impact(1 - u, 0.05);
+    const sy = 1 + stretch - CROUCH * leave - LANDING * land;
+    const contact = land > 0.02 ? { card: to, press: land } : leave > 0.02 ? { card: from, press: 0.6 * leave } : null;
+    return { x: from + (to - from) * u, lift, sx: 1 / sy, sy, depth: 1 + 0.1 * lift, contact };
+  };
+  for (let i = 0; i < STORY_CARDS; i++) {
+    const restStart = i === 0 ? 0 : REST + (i - 1) * (REST + HOP) + HOP;
+    const restEnd = i === 0 ? REST : restStart + REST;
+    if (p <= restEnd || i === STORY_CARDS - 1) {
+      // Resting on card i: landing bounces first (not on the first card), a crouch at the end (not on the last).
+      const r = clamp((p - restStart) / (restEnd - restStart));
+      let lift = 0;
+      let press = 0;
+      if (i > 0) {
+        const b1 = 0.42, b2 = 0.68;
+        if (r < b1) lift = SETTLE[0] * 4 * (r / b1) * (1 - r / b1);
+        else if (r < b2) lift = SETTLE[1] * 4 * ((r - b1) / (b2 - b1)) * (1 - (r - b1) / (b2 - b1));
+        press = Math.max(impact(r, 0.06), 0.45 * impact(r - b1, 0.05), 0.15 * impact(r - b2, 0.05));
+      }
+      if (i < STORY_CARDS - 1) press = Math.max(press, 0.6 * clamp((r - 0.8) / 0.2) * (r > 0.8 ? 1 : 0));
+      const squash = LANDING * press;
+      return { x: i, lift, sx: 1 + squash, sy: 1 - squash, depth: 1 + 0.1 * lift, contact: press > 0.02 ? { card: i, press } : null };
+    }
+    const hopEnd = restEnd + HOP;
+    if (p < hopEnd) return flightPose(i, i + 1, (p - restEnd) / HOP);
+  }
+  return { x: STORY_CARDS - 1, lift: 0, sx: 1, sy: 1, depth: 1, contact: null };
+}

@@ -312,6 +312,7 @@ describe("phone details", () => {
 
 
 describe("page 1's scroll-linked story (phase 13)", () => {
+  const live = (c: HTMLElement) => c.querySelector(".g2-story-live")?.textContent;
   it("the ball lands on each card in order as the page scrolls, and back; the approved text follows", () => {
     const { container } = render(
       <GuideLayoutContext.Provider value="picker">
@@ -319,27 +320,33 @@ describe("page 1's scroll-linked story (phase 13)", () => {
       </GuideLayoutContext.Provider>
     );
     expect(container.querySelector(".g2-story-ball .ball-skin .ball-texture")).not.toBeNull();
-    expect(screen.getByText("Apr to Jun: results due by mid August.")).toBeTruthy();
+    expect(live(container)).toBe("Apr to Jun: results due by mid August.");
     const pressed = () => screen.getAllByRole("button").filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.getAttribute("aria-label"));
     expect(pressed()).toEqual(["Apr to Jun"]);
     act(() => storyBus.emit(0, 0.35));
-    expect(screen.getByText("Jul to Sep: results due by mid November.")).toBeTruthy();
+    expect(live(container)).toBe("Jul to Sep: results due by mid November.");
     act(() => storyBus.emit(0, 0.65));
     expect(pressed()).toEqual(["Oct to Dec"]);
     act(() => storyBus.emit(0, 1));
-    expect(screen.getByText("Jan to Mar: results due by the end of May.")).toBeTruthy();
+    expect(live(container)).toBe("Jan to Mar: results due by the end of May.");
     act(() => storyBus.emit(0, 0.05)); // scrolling back plays it in reverse
-    expect(screen.getByText("Apr to Jun: results due by mid August.")).toBeTruthy();
-    // Mid-hop the text has crossfaded out.
-    act(() => storyBus.emit(0, 0.2));
-    expect(Number((container.querySelector(".g2-story-text") as HTMLElement).style.opacity)).toBeLessThan(0.05);
+    expect(live(container)).toBe("Apr to Jun: results due by mid August.");
+    // During a hop: the old line fades and lifts first, then the new one rises in; never both at once.
+    const layers = () => [...container.querySelectorAll<HTMLElement>(".g2-story-texts .g2-story-text")];
+    act(() => storyBus.emit(0, 0.14)); // early in the first hop
+    expect(layers().map((l) => l.textContent)).toEqual(["Apr to Jun: results due by mid August.", "Jul to Sep: results due by mid November."]);
+    expect(Number(layers()[0].style.opacity)).toBeGreaterThan(0.9);
+    expect(Number(layers()[1].style.opacity)).toBeLessThan(0.05);
+    act(() => storyBus.emit(0, 0.26)); // late in it
+    expect(Number(layers()[0].style.opacity)).toBeLessThan(0.05);
+    expect(Number(layers()[1].style.opacity)).toBeGreaterThan(0.9);
   });
 
   it("tapping or pressing a card still picks it, and a scroll takes over again", () => {
-    render(<QuartersObject />);
+    const { container } = render(<QuartersObject />);
     fireEvent.click(screen.getByRole("button", { name: "Oct to Dec" }));
-    expect(screen.getByText("Oct to Dec: results due by mid February.")).toBeTruthy();
+    expect(live(container)).toBe("Oct to Dec: results due by mid February.");
     act(() => storyBus.emit(0, 0.35));
-    expect(screen.getByText("Jul to Sep: results due by mid November.")).toBeTruthy();
+    expect(live(container)).toBe("Jul to Sep: results due by mid November.");
   });
 });

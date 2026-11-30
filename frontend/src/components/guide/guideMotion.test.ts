@@ -75,3 +75,36 @@ describe("phase 13 motion", () => {
     expect(got).toEqual([0.3]);
   });
 });
+
+import { ballPose } from "./guideMotion";
+
+describe("a real bounce (phase 13, round 2)", () => {
+  const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
+  it("rests on each card, arcs between them, and plays backwards exactly", () => {
+    expect(ballPose(0)).toMatchObject({ x: 0, lift: 0 });
+    expect(ballPose(0.2).lift).toBeCloseTo(1, 6); // the top of the first hop
+    expect(ballPose(0.2).x).toBeCloseTo(0.5, 6);
+    expect(ballPose(0.38).x).toBe(1);
+    expect(ballPose(1).x).toBe(3);
+    expect(ballPose(0.55)).toEqual(ballPose(0.55)); // a pure function of t: reverse = replay
+  });
+
+  it("squashes on impact, settles with smaller bounces, and has no jumps", () => {
+    const landing = ballPose(0.3);
+    expect(landing.sy).toBeLessThan(0.86);
+    expect(landing.contact?.card).toBe(1);
+    const settle = Math.max(...[0.31, 0.32, 0.33].map((t) => ballPose(t).lift));
+    expect(settle).toBeGreaterThan(0.05);
+    expect(settle).toBeLessThan(0.2);
+    // Continuous everywhere: no frame-to-frame pop in height or shape.
+    let prev = ballPose(0);
+    for (let k = 1; k <= 2000; k++) {
+      const cur = ballPose(k / 2000);
+      expect(Math.abs(cur.lift - prev.lift)).toBeLessThan(0.02);
+      expect(Math.abs(cur.sy - prev.sy)).toBeLessThan(0.02);
+      expect(Math.abs(cur.x - prev.x)).toBeLessThan(0.02);
+      prev = cur;
+    }
+    expect(near(ballPose(0.2).sy, 1, 0.01)).toBe(true); // round at the top
+  });
+});

@@ -7,7 +7,7 @@ import PracticeTile from "../practice/PracticeTile";
 import { BallSkin } from "../FreeBall";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import GuideRail, { type Range, type RailGeometry, SegmentRail, useWidth } from "./GuideRail";
-import { hopShape, storyAt, storyBus } from "./guideMotion";
+import { ballPose, storyAt, storyBus } from "./guideMotion";
 import { useSliderSizes } from "./GuideSvg";
 
 // The interactive object on each guide page (v3, 2026-11-19). Wording approved
@@ -151,6 +151,10 @@ function QuartersStill() {
 function QuartersStory() {
   const [picked, setPicked] = useState(0);
   const pickedRef = useRef(0);
+  // The two results-due lines used while the ball is between cards (set in
+  // the DOM, so a scroll never re-renders the rail).
+  const pairRef = useRef<[number, number]>([0, 0]);
+  const fromTextRef = useRef<HTMLParagraphElement>(null);
   const geoRef = useRef<RailGeometry | null>(null);
   const ballRef = useRef<HTMLSpanElement>(null);
   const shadowRef = useRef<HTMLSpanElement>(null);
@@ -158,30 +162,61 @@ function QuartersStory() {
   const tRef = useRef(0);
   const tappedAt = useRef<number | null>(null);
 
-  const cardX = (g: RailGeometry, i: number) => i * (g.segW + g.gap) + g.segW / 2;
-  // Where the ball and its shadow are at story time t (or resting on a tapped card).
-  const placeAt = (g: RailGeometry, t: number, tapped: number | null) => {
-    const st = tapped === null ? storyAt(t) : { from: tapped, to: tapped, u: 0, card: tapped, fade: 1 };
-    const { across, height } = hopShape(st.u);
-    const x = cardX(g, st.from) + (cardX(g, st.to) - cardX(g, st.from)) * across;
-    const lift = height * Math.min(g.segW * 0.45, 64);
-    return { st, x, lift };
-  };
+  const cardX = (g: RailGeometry, x: number) => x * (g.segW + g.gap) + g.segW / 2;
+  // A full hop's height: about half a card's width, within 46 to 84 px.
+  const hopHeight = (g: RailGeometry) => Math.min(84, Math.max(46, g.segW * 0.55));
   const draw = (t: number) => {
     const g = geoRef.current;
     const ball = ballRef.current;
     if (!g || !ball || !g.width) return;
-    const { st, x, lift } = placeAt(g, t, tappedAt.current === null ? null : pickedRef.current);
+    const tapped = tappedAt.current !== null;
+    const pose = tapped
+      ? { x: pickedRef.current, lift: 0, sx: 1, sy: 1, depth: 1, contact: null }
+      : ballPose(t);
+    const st = tapped ? { from: pickedRef.current, to: pickedRef.current, u: 0, card: pickedRef.current } : storyAt(t);
+    const x = cardX(g, pose.x);
+    const lift = pose.lift * hopHeight(g);
     ball.style.transform = `translate3d(${(x - g.ball / 2).toFixed(2)}px, ${(-lift).toFixed(2)}px, 0)`;
+    const skin = ball.firstElementChild as HTMLElement | null;
+    if (skin) skin.style.transform = `scale(${(pose.sx * pose.depth).toFixed(4)}, ${(pose.sy * pose.depth).toFixed(4)})`;
     const tex = ball.querySelector<HTMLElement>(".ball-texture");
     if (tex) tex.style.transform = `rotate(${(x / (g.ball / 2)).toFixed(3)}rad)`;
     const shadow = shadowRef.current;
     if (shadow) {
-      const k = 1 - Math.min(1, lift / 64);
-      shadow.style.transform = `translate3d(${(x - g.ball * 0.4).toFixed(2)}px, 0, 0) scale(${(0.6 + 0.4 * k).toFixed(3)})`;
-      shadow.style.opacity = (0.35 + 0.65 * k).toFixed(3);
+      // Nearer the card, the shadow is tighter and darker; high up, wider and faint.
+      const k = 1 - Math.min(1, lift / hopHeight(g));
+      shadow.style.transform = `translate3d(${(x - g.ball * 0.4).toFixed(2)}px, 0, 0) scale(${(1.25 - 0.45 * k).toFixed(3)}, ${(0.8 + 0.2 * k).toFixed(3)})`;
+      shadow.style.opacity = (0.25 + 0.75 * k).toFixed(3);
     }
-    if (textRef.current) textRef.current.style.opacity = st.fade.toFixed(3);
+    // The card it presses on dips a few pixels under the impact.
+    const tiles = ball.closest(".g2-rail")?.querySelectorAll<HTMLElement>(".g3-tile");
+    tiles?.forEach((tile, i) => {
+      const press = pose.contact && pose.contact.card === i ? pose.contact.press : 0;
+      tile.style.transform = press > 0.01 ? `translateY(${(press * 3).toFixed(2)}px)` : "";
+    });
+    // Staggered crossfade: the old line lifts and fades over the first half of
+    // the hop, the new one rises in over the second, so they never overlap as mush.
+    if (st.from !== pairRef.current[0] || st.to !== pairRef.current[1]) {
+      pairRef.current = [st.from, st.to];
+      if (fromTextRef.current) fromTextRef.current.textContent = QUARTERS[st.from].text;
+      if (textRef.current) textRef.current.textContent = QUARTERS[st.to].text;
+    }
+    const ease = (v: number) => {
+      const c = Math.min(1, Math.max(0, v));
+      return c * c * (3 - 2 * c);
+    };
+    const out = st.from === st.to ? 1 : ease((st.u - 0.2) / 0.22);
+    const inn = st.from === st.to ? 1 : ease((st.u - 0.42) / 0.22);
+    const from = fromTextRef.current;
+    const to = textRef.current;
+    if (from) {
+      from.style.opacity = st.from === st.to ? "0" : (1 - out).toFixed(3);
+      from.style.transform = `translateY(${(-8 * out).toFixed(2)}px)`;
+    }
+    if (to) {
+      to.style.opacity = inn.toFixed(3);
+      to.style.transform = `translateY(${(8 * (1 - inn)).toFixed(2)}px)`;
+    }
     if (st.card !== pickedRef.current) {
       pickedRef.current = st.card;
       setPicked(st.card);
@@ -206,15 +241,27 @@ function QuartersStory() {
     tappedAt.current = tRef.current;
     pickedRef.current = i;
     setPicked(i);
+    pairRef.current = [i, i];
+    if (textRef.current) {
+      textRef.current.textContent = QUARTERS[i].text;
+      textRef.current.style.transform = "";
+    }
     ballRef.current?.classList.add("is-tapped");
     if (textRef.current) textRef.current.style.opacity = "1";
+    if (fromTextRef.current) fromTextRef.current.style.opacity = "0";
   };
 
   return (
     <>
       <div className="g2-side">
         <p className="g2-prompt">Choose a quarter to see when its results are due.</p>
-        <p className="g2-big g2-answer-big g2-story-text" aria-live="polite" ref={textRef}>
+        <div className="g2-story-texts" aria-hidden="true">
+          <p className="g2-big g2-answer-big g2-story-text" ref={fromTextRef} style={{ opacity: 0 }} />
+          <p className="g2-big g2-answer-big g2-story-text" ref={textRef}>
+            {QUARTERS[0].text}
+          </p>
+        </div>
+        <p className="visually-hidden g2-story-live" aria-live="polite">
           {QUARTERS[picked].text}
         </p>
         <p className="g2-note">The financial year here runs from April to March, as it does for most Indian companies.</p>
@@ -224,7 +271,7 @@ function QuartersStory() {
           names={QUARTERS.map((item) => item.label)}
           picked={picked}
           onPick={pick}
-          room={1.7}
+          room={2.4}
           overlay={(g) => {
             geoRef.current = g;
             return (

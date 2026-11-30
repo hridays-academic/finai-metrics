@@ -9516,3 +9516,137 @@ a.news-card-headline:hover {
 :root[data-motion="reduced"] .liquid-cursor {
   display: none;
 }
+
+/* =====================================================================
+   Phase 13, round 2 (Hriday: "polished and clean", "add some depth"):
+   the picker tiles become clean flat cards (no engraving at this size), a
+   soft floor shadow sits under the row, and each slide gets a gentle light
+   behind its object and a faint vignette. Flat surfaces; depth from
+   shadows and light only (design rules: no gradients on surfaces).
+   ===================================================================== */
+.sector-tile.g3-tile {
+  border: 1px solid var(--g3-tile-edge);
+  background: var(--g3-tile-bg);
+  color: var(--text);
+  box-shadow:
+    inset 0 1px 0 var(--g3-tile-top),
+    var(--g3-tile-shadow);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+}
+
+.g3-tile > .tile-material {
+  display: none;
+}
+
+.g3-tile > .g3-tile-name {
+  font-size: var(--text-md);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+
+.sector-tile.g3-tile.is-picked {
+  translate: 0 -8px;
+  border-color: var(--g3-tile-edge-on);
+  box-shadow:
+    inset 0 1px 0 var(--g3-tile-top),
+    var(--g3-tile-shadow-on);
+}
+
+.g3-tile > .g3-tile-edge {
+  height: 5px;
+  bottom: var(--space-3);
+}
+
+.is-tiles .g2-segment.is-picked {
+  translate: 0 -8px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sector-tile.g3-tile {
+    transition:
+      translate 420ms var(--spring),
+      border-color var(--motion-fast) linear,
+      box-shadow 420ms var(--ease);
+  }
+}
+
+/* A soft floor under the row of cards: they stand on something. */
+.is-tiles .g2-rail::before {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -18px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--g3-floor), transparent);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+/* A gentle light behind each slide's object, and a faint vignette. */
+.g3-stage {
+  position: relative;
+}
+
+.g3-stage::before {
+  content: "";
+  position: absolute;
+  inset: -18% -12%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--g3-light), transparent);
+  pointer-events: none;
+}
+
+.g3-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(ellipse 90% 80% at 50% 42%, transparent 58%, var(--g3-vignette));
+  pointer-events: none;
+}
+
+.g3-sheet > .g3-inner {
+  z-index: 1;
+}
+
+/* The story ball squashes from where it touches the card. */
+.g2-story-ball > .ball-skin {
+  transform-origin: 50% 100%;
+}
+
+@media (max-width: 640px) {
+  .sector-tile.g3-tile {
+    padding: var(--space-3) var(--space-2) var(--space-2) var(--space-3);
+  }
+
+  .g3-tile > .g3-tile-name {
+    font-size: 12.5px;
+    letter-spacing: -0.015em;
+  }
+
+  .g3-tile > .g3-tile-edge {
+    right: var(--space-3);
+    left: var(--space-3);
+    height: 4px;
+  }
+}
+
+/* The covering shade stays on top of the slide's content. */
+.g3-sheet > .g2-dim {
+  z-index: 3;
+}
+
+/* Page 1's readout: the old and new results-due lines stacked, crossfading. */
+.g2-story-texts {
+  display: grid;
+}
+
+.g2-story-texts > .g2-story-text {
+  grid-area: 1 / 1;
+  margin: 0;
+}
