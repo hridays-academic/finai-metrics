@@ -815,6 +815,7 @@ export function QuizObject() {
           range={shownRange}
           lazy={q.rail.lazy}
           balls={[{ key: `q${index}`, value: q.rail.result }]}
+          dropIn={index > 0}
         />
         <MadeUpNote under text="The numbers here are a made-up example." />
       </div>

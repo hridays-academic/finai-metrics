@@ -76,7 +76,7 @@ describe("phase 13 motion", () => {
   });
 });
 
-import { ballPose } from "./guideMotion";
+import { arriveAt, ballPose, dropPose } from "./guideMotion";
 
 describe("a real bounce (phase 13, round 2)", () => {
   const near = (a: number, b: number, e = 1e-6) => Math.abs(a - b) < e;
@@ -106,5 +106,44 @@ describe("a real bounce (phase 13, round 2)", () => {
       prev = cur;
     }
     expect(near(ballPose(0.2).sy, 1, 0.01)).toBe(true); // round at the top
+  });
+});
+
+describe("the same motion on pages 2 to 10 (phase 13, round 3)", () => {
+  it("drops a ball with gravity, squashes it on impact and settles it, with no jumps", () => {
+    expect(dropPose(0, 64).y).toBe(64);
+    expect(dropPose(1, 64)).toEqual({ y: 0, sx: 1, sy: 1 });
+    // Gravity: a quarter of the way through the fall it has fallen a sixteenth.
+    expect(dropPose(0.42 / 4, 64).y).toBeCloseTo(60, 6);
+    expect(dropPose(0.42, 64).sy).toBeLessThan(0.86); // the impact
+    const bounce = Math.max(...[0.45, 0.5, 0.55].map((t) => dropPose(t, 64).y));
+    expect(bounce).toBeGreaterThan(5);
+    expect(bounce).toBeLessThan(12);
+    let prev = dropPose(0, 64);
+    for (let k = 1; k <= 2000; k++) {
+      const cur = dropPose(k / 2000, 64);
+      expect(Math.abs(cur.y - prev.y)).toBeLessThan(0.6);
+      expect(Math.abs(cur.sy - prev.sy)).toBeLessThan(0.02);
+      prev = cur;
+    }
+  });
+
+  it("hops a ball a few pixels up or down with a small arc, squashing less", () => {
+    const up = dropPose(0, -4, 10);
+    expect(up.y).toBe(-4);
+    expect(Math.max(...[0.1, 0.2, 0.3].map((t) => dropPose(t, -4, 10).y))).toBeGreaterThan(4);
+    expect(dropPose(0.42, -4, 10).sy).toBeGreaterThan(0.95);
+    expect(dropPose(1, 4, 10).y).toBe(0);
+  });
+
+  it("settles a page's object into place as the page arrives, and nothing moves once it has", () => {
+    expect(arriveAt(0).y).toBeCloseTo(30, 6);
+    expect(arriveAt(0.4).a).toBe(0);
+    expect(arriveAt(1)).toEqual({ y: 0, scale: 1, a: 1 });
+    const ys = Array.from({ length: 101 }, (_, k) => arriveAt(0.4 + (0.6 * k) / 100).y);
+    expect(Math.min(...ys)).toBeLessThan(0); // a slight overshoot
+    expect(Math.min(...ys)).toBeGreaterThan(-3);
+    for (let k = 1; k < ys.length; k++) expect(Math.abs(ys[k] - ys[k - 1])).toBeLessThan(1.5);
+    for (let k = 0; k <= 100; k++) expect(arriveAt(k / 100).scale).toBeLessThanOrEqual(1);
   });
 });

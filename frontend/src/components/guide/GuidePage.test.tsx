@@ -93,6 +93,24 @@ describe("the guide", () => {
     expect((container.querySelector(".g2-sheet") as HTMLElement).style.transform).toBe("");
   });
 
+  it("under reduced motion, fades each page in the first time it comes into view", () => {
+    motion(true);
+    let seen: (entries: { isIntersecting: boolean; target: Element }[]) => void = () => {};
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(cb: typeof seen) { seen = cb; }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    });
+    const { container } = render(<GuidePage />);
+    const sections = [...container.querySelectorAll("section.g2-page")];
+    expect(sections[0].classList.contains("is-waiting")).toBe(false);
+    expect(sections.slice(1).every((s) => s.classList.contains("is-waiting"))).toBe(true);
+    seen([{ isIntersecting: true, target: sections[3] }]);
+    expect(sections[3].classList.contains("is-waiting")).toBe(false);
+    expect(sections[4].classList.contains("is-waiting")).toBe(true);
+  });
+
   it("puts every page on a layout, with the words unchanged", () => {
     motion(false);
     const { container } = render(<GuidePage />);

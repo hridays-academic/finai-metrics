@@ -3,7 +3,7 @@ import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import SiteFooter from "../SiteFooter";
 import LiquidCursor from "../LiquidCursor";
 import { HeroWaves } from "../league/CardArt";
-import { coverAt, currentPage, dwellProgress, riseProgress, Spring, storyBus, tiltAt } from "./guideMotion";
+import { arriveAt, coverAt, currentPage, dropPose, dwellProgress, riseProgress, Spring, storyBus, tiltAt } from "./guideMotion";
 import { fetchPracticeCases } from "../../lib/api";
 import { recordUsage } from "../../lib/reports";
 import GuideCompanyCard, { type GuideCompany } from "./GuideCompanyCard";
@@ -202,6 +202,24 @@ function scroller(): HTMLElement | null {
   return document.querySelector(".app-shell-content");
 }
 
+// A guide ball (.g2-ball) mid-drop: its skin lifted and squashed about its
+// foot, its shadow wider and fainter the higher it is. null: at rest.
+function dropBall(ball: HTMLElement, pose: { y: number; sx: number; sy: number } | null) {
+  const skin = ball.querySelector<HTMLElement>(".g2-ball-skin");
+  const shadow = ball.querySelector<HTMLElement>(".g2-ball-shadow");
+  if (!pose || (pose.y < 0.05 && Math.abs(pose.sy - 1) < 1e-3)) {
+    if (skin) skin.style.transform = "";
+    if (shadow) shadow.style.transform = shadow.style.opacity = "";
+    return;
+  }
+  if (skin) skin.style.transform = `translate3d(0, ${(-pose.y).toFixed(2)}px, 0) scale(${pose.sx.toFixed(4)}, ${pose.sy.toFixed(4)})`;
+  if (shadow) {
+    const k = 1 - Math.min(1, pose.y / 64);
+    shadow.style.transform = `scale(${(1.25 - 0.25 * k).toFixed(3)}, ${(0.8 + 0.2 * k).toFixed(3)})`;
+    shadow.style.opacity = (0.2 + 0.8 * k).toFixed(3);
+  }
+}
+
 const INTERACTIVE = "input, textarea, select, button, a, [role='slider'], [contenteditable='true']";
 
 export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => void }) {
@@ -294,15 +312,18 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
 
   // Phase 13: the page-to-page motion follows the scroll position through a
   // critically damped spring, so a mouse wheel's steps become one smooth glide
-  // and nothing snaps. Touch scrolling is native and untouched. Spring-smoothed
-  // so far: page 1's story (its pause) and page 2 rising over page 1; the
-  // other pages keep the plain scrubbed motion until their turn.
+  // and nothing snaps. Touch scrolling is native and untouched. Every page
+  // rises this way (round 3); page 1's story follows its pause the same way.
+  // As a page arrives, its object rides in a little behind it and settles
+  // (arriveAt), and the balls on it drop in with page 1's bounce (dropPose).
+  // All of it is a function of the scroll, so scrolling back plays it in reverse.
   useEffect(() => {
     const box = scroller();
     if (!box) return;
-    const SMOOTH = new Set([1]);
-    const rise = new Map<number, Spring>([...SMOOTH].map((i) => [i, new Spring(0)]));
+    const rise = new Map<number, Spring>(PAGES.map((_, i) => [i, new Spring(0)] as [number, Spring]).slice(1));
     const story = new Spring(0);
+    // Each page's last arrival step, so an unchanged page costs nothing.
+    const lastArrive = new Map<number, number>();
     let frame = 0;
     let lastTime = 0;
     let first = true;
@@ -331,12 +352,17 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
           rise.forEach((sp, i) => sp.jump(raw[i]));
           story.jump(dwell0);
         }
+        // A settled spring lands exactly on its target, so nothing is left a hair out of place.
         rise.forEach((sp, i) => {
-          shown[i] = Math.min(1, Math.max(0, sp.step(raw[i], dt)));
-          if (!sp.settled(raw[i])) moving = true;
+          sp.step(raw[i], dt);
+          if (sp.settled(raw[i])) sp.jump(raw[i]);
+          else moving = true;
+          shown[i] = Math.min(1, Math.max(0, sp.value));
         });
-        storyBus.emit(0, story.step(dwell0, dt));
-        if (!story.settled(dwell0)) moving = true;
+        story.step(dwell0, dt);
+        if (story.settled(dwell0)) story.jump(dwell0);
+        else moving = true;
+        storyBus.emit(0, story.value);
         shown.forEach((p, i) => {
           const sheet = sheetRefs.current[i];
           if (!sheet) return;
@@ -355,6 +381,7 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
           // Only the page rising and the page it covers are in motion.
           const active = (p > 0 && p < 1) || (next > 0 && next < 1) || Math.abs(lag) > 0.05;
           sheet.style.willChange = active ? "transform" : "";
+          if (i > 0) arrive(i, sheet, p);
         });
       }
       first = false;
@@ -367,6 +394,27 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
       if (moving) frame = requestAnimationFrame(paint);
       else lastTime = 0;
     };
+    // The object's settle and its balls' drop, drawn straight in the DOM.
+    const DROP = 64; // px a ball falls from as its page arrives
+    function arrive(i: number, sheet: HTMLElement, p: number) {
+      const { y, scale, a } = arriveAt(p);
+      if (lastArrive.get(i) === a) return; // unchanged: nothing to draw
+      lastArrive.set(i, a);
+      const stage = sheet.querySelector<HTMLElement>(".g3-stage");
+      const balls = sheet.querySelectorAll<HTMLElement>(".g2-ball");
+      if (a >= 1) {
+        // Landed: nothing left inline.
+        if (stage) stage.style.transform = stage.style.willChange = "";
+        balls.forEach((b) => dropBall(b, null));
+        return;
+      }
+      if (stage) {
+        stage.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        stage.style.willChange = a > 0 ? "transform" : "";
+      }
+      const pose = dropPose(a, DROP);
+      balls.forEach((b) => dropBall(b, pose));
+    }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(paint);
     };
@@ -377,6 +425,30 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
       box.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       if (frame) cancelAnimationFrame(frame);
+    };
+  }, [still]);
+
+  // Reduced motion: no rising or tilting; each page simply fades in the first
+  // time it comes into view.
+  useEffect(() => {
+    if (!still || typeof IntersectionObserver === "undefined") return;
+    const pages = pageRefs.current.filter((p): p is HTMLElement => !!p).slice(1);
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.remove("is-waiting");
+          io.unobserve(e.target);
+        }),
+      { threshold: 0.12 }
+    );
+    pages.forEach((p) => {
+      p.classList.add("is-waiting");
+      io.observe(p);
+    });
+    return () => {
+      io.disconnect();
+      pages.forEach((p) => p.classList.remove("is-waiting"));
     };
   }, [still]);
 

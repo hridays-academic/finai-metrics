@@ -6728,10 +6728,9 @@ a.news-card-headline:hover {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Height changes hop with page 1's bounce in JS (GuideRail useBallHops). */
   .g2-ball {
-    transition:
-      transform var(--motion-slow) var(--spring),
-      opacity var(--motion-fast) linear;
+    transition: opacity var(--motion-fast) linear;
   }
 }
 
@@ -9649,4 +9648,70 @@ a.news-card-headline:hover {
 .g2-story-texts > .g2-story-text {
   grid-area: 1 / 1;
   margin: 0;
+}
+
+/* =====================================================================
+   Phase 13, round 3: pages 2 to 10 get page 1's depth. Every object stands
+   on a soft floor shadow (sliders, bars, the margin split, the practice
+   cards); balls squash from their foot. Under reduced motion each page
+   simply fades in as it comes into view (GuidePage).
+   ===================================================================== */
+.g2-bars {
+  position: relative;
+}
+
+.g2-rail-wrap:not(.is-tiles) .g2-rail::before,
+.g2-bars::before,
+.g2-split::before,
+.g2-practice::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--g3-floor), transparent);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+/* Sliders: tight under the slab, which sits centred in its box. */
+.g2-rail-wrap:not(.is-tiles) .g2-rail::before,
+.g2-split::before {
+  top: calc(50% + 6px);
+  height: 24px;
+  left: 2%;
+  right: 2%;
+  background: radial-gradient(closest-side, var(--g3-floor-slab), transparent);
+  filter: blur(5px);
+}
+
+.g2-bars::before {
+  bottom: -14px;
+}
+
+.g2-practice {
+  position: relative;
+}
+
+.g2-practice::before {
+  bottom: -14px;
+  left: 3%;
+  right: 3%;
+}
+
+.g2-ball-skin {
+  transform-origin: 50% 100%;
+}
+
+.g2-ball-shadow {
+  transform-origin: 50% 50%;
+}
+
+.g2-stack.is-still .g2-page > .g3-sheet {
+  transition: opacity 360ms linear;
+}
+
+.g2-stack.is-still .g2-page.is-waiting > .g3-sheet {
+  opacity: 0;
 }

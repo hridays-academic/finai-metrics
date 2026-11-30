@@ -147,6 +147,17 @@ const LANDING = 0.16; // squash on impact
 const CROUCH = 0.6 * LANDING; // squash just before take-off
 const impact = (d: number, width: number) => Math.exp(-((d / width) ** 2));
 
+// After a landing (r: 0 at impact, 1 at rest): two settling bounces that die
+// away, as a share of the fall's height, and how hard it presses (0 to 1).
+function settleAfter(r: number): { lift: number; press: number } {
+  const b1 = 0.42, b2 = 0.68;
+  let lift = 0;
+  if (r < b1) lift = SETTLE[0] * 4 * (r / b1) * (1 - r / b1);
+  else if (r < b2) lift = SETTLE[1] * 4 * ((r - b1) / (b2 - b1)) * (1 - (r - b1) / (b2 - b1));
+  const press = Math.max(impact(r, 0.06), 0.45 * impact(r - b1, 0.05), 0.15 * impact(r - b2, 0.05));
+  return { lift, press };
+}
+
 export function ballPose(t: number): BallPose {
   const p = clamp(t);
   const flightPose = (from: number, to: number, u: number): BallPose => {
@@ -166,14 +177,9 @@ export function ballPose(t: number): BallPose {
     if (p <= restEnd || i === STORY_CARDS - 1) {
       // Resting on card i: landing bounces first (not on the first card), a crouch at the end (not on the last).
       const r = clamp((p - restStart) / (restEnd - restStart));
-      let lift = 0;
-      let press = 0;
-      if (i > 0) {
-        const b1 = 0.42, b2 = 0.68;
-        if (r < b1) lift = SETTLE[0] * 4 * (r / b1) * (1 - r / b1);
-        else if (r < b2) lift = SETTLE[1] * 4 * ((r - b1) / (b2 - b1)) * (1 - (r - b1) / (b2 - b1));
-        press = Math.max(impact(r, 0.06), 0.45 * impact(r - b1, 0.05), 0.15 * impact(r - b2, 0.05));
-      }
+      const landed = i > 0 ? settleAfter(r) : { lift: 0, press: 0 };
+      const lift = landed.lift;
+      let press = landed.press;
       if (i < STORY_CARDS - 1) press = Math.max(press, 0.6 * clamp((r - 0.8) / 0.2) * (r > 0.8 ? 1 : 0));
       const squash = LANDING * press;
       return { x: i, lift, sx: 1 + squash, sy: 1 - squash, depth: 1 + 0.1 * lift, contact: press > 0.02 ? { card: i, press } : null };
@@ -182,4 +188,50 @@ export function ballPose(t: number): BallPose {
     if (p < hopEnd) return flightPose(i, i + 1, (p - restEnd) / HOP);
   }
   return { x: STORY_CARDS - 1, lift: 0, sx: 1, sy: 1, depth: 1, contact: null };
+}
+
+// ---------- Pages 2 to 10 (phase 13, round 3: the same motion everywhere) ----------
+
+// Every other ball in the guide moves with page 1's physics: a gravity arc
+// from `from` px above its resting place (`arc` sets how high the arc rises;
+// the default, from / 4, is a ball let go from still), a squash on impact, the same two settling
+// bounces, then rest. t: 0 at the start, 1 at rest. y is px above the resting
+// place; sx, sy squash and stretch about the ball's foot.
+export const FLIGHT = 0.42; // share of the time in the air before the first impact
+
+export function dropPose(t: number, from: number, arc = Math.max(0, from / 4)): { y: number; sx: number; sy: number } {
+  const p = clamp(t);
+  if (p >= 1) return { y: 0, sx: 1, sy: 1 };
+  // The fall's height (bounces and squash scale with it); a small hop squashes less.
+  const top = 1 - from / (4 * (arc || 1e-9));
+  const peak = arc > 0 && top > 0 ? Math.max(from, from * (1 - top / 2) + arc * top * (2 - top)) : Math.max(from, 0);
+  const hard = Math.min(1, peak / 40);
+  if (p < FLIGHT) {
+    const u = p / FLIGHT;
+    const y = from * (1 - u) + 4 * arc * u * (1 - u);
+    // Stretched along the fall as it speeds up; squashed as it meets the ground.
+    const speed = Math.abs(-from + 4 * arc * (1 - 2 * u)) / Math.max(1, from + 4 * arc);
+    const land = impact(1 - u, 0.06);
+    const sy = 1 + 0.1 * hard * speed * (1 - land) - LANDING * hard * land;
+    return { y, sx: 1 / sy, sy };
+  }
+  const { lift, press } = settleAfter((p - FLIGHT) / (1 - FLIGHT));
+  const sy = 1 - LANDING * hard * press;
+  return { y: lift * peak, sx: 1 / sy, sy };
+}
+
+// A page's object as its page arrives (p, the page's smoothed rise): it rides
+// in a little behind the page, as if further back, and settles into place
+// with a slight overshoot as the page lands. Nothing moves once p is 1.
+export const ARRIVE_FROM = 0.4;
+
+export function arriveAt(p: number): { y: number; scale: number; a: number } {
+  const a = clamp((p - ARRIVE_FROM) / (1 - ARRIVE_FROM));
+  if (a >= 1) return { y: 0, scale: 1, a: 1 };
+  // Travel eases in over most of the way; a dip of about 1px past the resting
+  // place follows and eases back to it exactly as the page lands.
+  const c = clamp(a / 0.85);
+  const s = c * c * (3 - 2 * c);
+  const dip = Math.sin(Math.PI * clamp((a - 0.5) / 0.5)) ** 2;
+  return { y: 30 * (1 - s) - 2 * dip, scale: 0.97 + 0.03 * s, a };
 }

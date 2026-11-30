@@ -1,8 +1,10 @@
-import { type KeyboardEvent, type PointerEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import { n } from "../../lib/scoring";
 import { BallSkin } from "../FreeBall";
 import { Grain, Guilloche } from "../league/CardArt";
 import { useGuideLayout } from "./guideLayout";
+import { dropPose } from "./guideMotion";
 import { useSliderSizes } from "./GuideSvg";
 
 // The guide's slider (v3, 2026-11-19, Hriday: "the same 3D object as Home's
@@ -53,6 +55,8 @@ interface RailProps {
   children?: (x: (v: number) => string) => ReactNode;
   // Phase 13: a piece drawn with the rail's own geometry (page 1's story ball).
   overlay?: (geo: RailGeometry) => ReactNode;
+  // Phase 13: the balls drop in when this rail first appears (a new quiz question).
+  dropIn?: boolean;
 }
 
 export interface RailGeometry {
@@ -157,7 +161,7 @@ export function useWidth<T extends HTMLElement>(): [React.RefObject<T>, number] 
 export default function GuideRail(props: RailProps) {
   const {
     min, max, step = 0.5, ticks = [], unit = "%", labels, range, onRange, balls = [], marks = [], lazy, gapLabel,
-    headroom = 1, segments, children, overlay,
+    headroom = 1, segments, children, overlay, dropIn = false,
   } = props;
   const layout = useGuideLayout();
   const S = useSliderSizes(layout === "split" || layout === "picker");
@@ -262,6 +266,8 @@ export default function GuideRail(props: RailProps) {
   const phone = S.phone;
   const markW = phone ? 2 : 3;
   const markH = S.capsule + (phone ? 6 : 10);
+
+  const ballRefs = useBallHops(balls.map((b, i) => ({ key: b.key, lift: places[i].lift })), dropIn);
 
   const result = balls.length === 1 ? balls[0].value : null;
   const gapFrom =
@@ -409,6 +415,10 @@ export default function GuideRail(props: RailProps) {
           return (
             <span
               key={b.key}
+              ref={(el) => {
+                if (el) ballRefs.current.set(b.key, el);
+                else ballRefs.current.delete(b.key);
+              }}
               className="g2-ball"
               style={{
                 left: x(places[i].at),
@@ -520,4 +530,76 @@ export function SegmentRail({
       }
     </GuideRail>
   );
+}
+
+// Phase 13 (round 3): every ball in the guide moves with page 1's physics.
+// When a ball's resting height changes (the range comes under it or leaves
+// it), it hops there: a little arc, a squash, two settling bounces. With
+// `dropIn`, balls fall in when the rail first appears (a new quiz question).
+// Timed, because each answers an action; nothing runs once it has landed.
+// Reduced motion: it simply moves.
+const HOP_MS = 520;
+const DROP_MS = 820;
+const DROP_FROM = 64;
+
+function useBallHops(balls: { key: string | number; lift: number }[], dropIn: boolean) {
+  const refs = useRef(new Map<string | number, HTMLSpanElement>());
+  const last = useRef(new Map<string | number, number>());
+  const frames = useRef(new Map<string | number, number>());
+  const signature = balls.map((b) => `${b.key}:${b.lift}`).join("|");
+
+  useLayoutEffect(() => {
+    const still = prefersReducedMotion();
+    for (const { key, lift } of balls) {
+      const before = last.current.get(key);
+      last.current.set(key, lift);
+      const el = refs.current.get(key);
+      if (still || !el) continue;
+      if (before === undefined && dropIn) play(key, el, lift, DROP_MS, (t) => dropPose(t, DROP_FROM));
+      else if (before !== undefined && before !== lift) play(key, el, lift, HOP_MS, (t) => dropPose(t, before - lift, 10));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signature]);
+
+  useEffect(() => {
+    const running = frames.current;
+    return () => running.forEach((f) => cancelAnimationFrame(f));
+  }, []);
+
+  function play(
+    key: string | number,
+    el: HTMLSpanElement,
+    lift: number,
+    ms: number,
+    pose: (t: number) => { y: number; sx: number; sy: number }
+  ) {
+    const prev = frames.current.get(key);
+    if (prev) cancelAnimationFrame(prev);
+    const skin = el.querySelector<HTMLElement>(".g2-ball-skin");
+    const shadow = el.querySelector<HTMLElement>(".g2-ball-shadow");
+    const start = performance.now();
+    const draw = (now: number) => {
+      const t = Math.min(1, (now - start) / ms);
+      const p = pose(t);
+      if (t >= 1) {
+        el.style.transform = "";
+        if (skin) skin.style.transform = "";
+        if (shadow) shadow.style.transform = shadow.style.opacity = "";
+        frames.current.delete(key);
+        return;
+      }
+      el.style.transform = `translate3d(0, ${(-(lift + p.y)).toFixed(2)}px, 0)`;
+      if (skin) skin.style.transform = `scale(${p.sx.toFixed(4)}, ${p.sy.toFixed(4)})`;
+      if (shadow) {
+        // The shadow stays on the ground, wider and fainter while the ball is up.
+        const k = 1 - Math.min(1, Math.abs(p.y) / DROP_FROM);
+        shadow.style.transform = `translate3d(0, ${p.y.toFixed(2)}px, 0) scale(${(1.25 - 0.25 * k).toFixed(3)}, ${(0.8 + 0.2 * k).toFixed(3)})`;
+        shadow.style.opacity = (0.2 + 0.8 * k).toFixed(3);
+      }
+      frames.current.set(key, requestAnimationFrame(draw));
+    };
+    draw(start);
+  }
+
+  return refs;
 }
