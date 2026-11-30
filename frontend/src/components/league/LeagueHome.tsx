@@ -5,6 +5,7 @@ import { daysUntil, formatCrore, formatDay } from "../../lib/leagueFormat";
 import type { EventSummary, LeagueConfig, MetricResult, PracticeCard, ResearchHistory, Season, UserPublic, RecentResult } from "../../lib/types";
 import PracticeTile from "../practice/PracticeTile";
 import SiteFooter from "../SiteFooter";
+import LiquidCursor from "../LiquidCursor";
 import RangeLine from "../RangeLine";
 import { formatOutcome, metricShortName, outcomeSummary } from "./outcome";
 import LockCountdown from "./LockCountdown";
@@ -401,6 +402,7 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
   return (
     <div className="page home">
       <header className="home-hero">
+        <LiquidCursor zone=".home-hero" />
         <HeroWaves />
         <div className="home-hero-text">
         <h1 className="hero-title">

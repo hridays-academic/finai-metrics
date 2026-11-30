@@ -4,7 +4,10 @@ import { setMystery } from "../../lib/practice";
 import { ALPHA, K, micro, n, scoreMetric, widthCost } from "../../lib/scoring";
 import type { PracticeCard } from "../../lib/types";
 import PracticeTile from "../practice/PracticeTile";
-import GuideRail, { type Range, SegmentRail, useWidth } from "./GuideRail";
+import { BallSkin } from "../FreeBall";
+import { prefersReducedMotion } from "../../hooks/useOnceVisible";
+import GuideRail, { type Range, type RailGeometry, SegmentRail, useWidth } from "./GuideRail";
+import { hopShape, storyAt, storyBus } from "./guideMotion";
 import { useSliderSizes } from "./GuideSvg";
 
 // The interactive object on each guide page (v3, 2026-11-19). Wording approved
@@ -107,6 +110,12 @@ export const QUARTERS = [
 ];
 
 export function QuartersObject() {
+  const [still] = useState(prefersReducedMotion);
+  return still ? <QuartersStill /> : <QuartersStory />;
+}
+
+// Reduced motion: the picker as it was (tap a quarter; the ball shows its results day).
+function QuartersStill() {
   // Jul to Sep starts picked, so the readout is never empty (phones).
   const [picked, setPicked] = useState<number | null>(1);
   const q = picked === null ? null : QUARTERS[picked];
@@ -126,6 +135,113 @@ export function QuartersObject() {
           onPick={setPicked}
           ball={q ? { key: picked as number, value: q.results, label: "Results day", from: (picked as number) * 3 + 1.5 } : undefined}
           room={1.7}
+        />
+      </div>
+    </>
+  );
+}
+
+// Phase 13: page 1's scroll-linked story. As page 1's pause scrolls by, the
+// ball hops across the four quarter cards in order and lands on each in turn;
+// the results-due text (the same approved words) crossfades in step, at the
+// top of each hop. Scrolling back plays it backwards. Tapping a card (or
+// Enter on it) still picks it: the ball rolls there until the next scroll.
+// Moved straight in the DOM from GuidePage's spring (storyBus), so a scroll
+// never re-renders React except when the shown quarter changes.
+function QuartersStory() {
+  const [picked, setPicked] = useState(0);
+  const pickedRef = useRef(0);
+  const geoRef = useRef<RailGeometry | null>(null);
+  const ballRef = useRef<HTMLSpanElement>(null);
+  const shadowRef = useRef<HTMLSpanElement>(null);
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const tRef = useRef(0);
+  const tappedAt = useRef<number | null>(null);
+
+  const cardX = (g: RailGeometry, i: number) => i * (g.segW + g.gap) + g.segW / 2;
+  // Where the ball and its shadow are at story time t (or resting on a tapped card).
+  const placeAt = (g: RailGeometry, t: number, tapped: number | null) => {
+    const st = tapped === null ? storyAt(t) : { from: tapped, to: tapped, u: 0, card: tapped, fade: 1 };
+    const { across, height } = hopShape(st.u);
+    const x = cardX(g, st.from) + (cardX(g, st.to) - cardX(g, st.from)) * across;
+    const lift = height * Math.min(g.segW * 0.45, 64);
+    return { st, x, lift };
+  };
+  const draw = (t: number) => {
+    const g = geoRef.current;
+    const ball = ballRef.current;
+    if (!g || !ball || !g.width) return;
+    const { st, x, lift } = placeAt(g, t, tappedAt.current === null ? null : pickedRef.current);
+    ball.style.transform = `translate3d(${(x - g.ball / 2).toFixed(2)}px, ${(-lift).toFixed(2)}px, 0)`;
+    const tex = ball.querySelector<HTMLElement>(".ball-texture");
+    if (tex) tex.style.transform = `rotate(${(x / (g.ball / 2)).toFixed(3)}rad)`;
+    const shadow = shadowRef.current;
+    if (shadow) {
+      const k = 1 - Math.min(1, lift / 64);
+      shadow.style.transform = `translate3d(${(x - g.ball * 0.4).toFixed(2)}px, 0, 0) scale(${(0.6 + 0.4 * k).toFixed(3)})`;
+      shadow.style.opacity = (0.35 + 0.65 * k).toFixed(3);
+    }
+    if (textRef.current) textRef.current.style.opacity = st.fade.toFixed(3);
+    if (st.card !== pickedRef.current) {
+      pickedRef.current = st.card;
+      setPicked(st.card);
+    }
+  };
+
+  useEffect(() => {
+    return storyBus.on(0, (t) => {
+      if (tappedAt.current !== null) {
+        if (Math.abs(t - tappedAt.current) < 0.003) return;
+        tappedAt.current = null; // a scroll takes over again
+        ballRef.current?.classList.remove("is-tapped");
+      }
+      tRef.current = t;
+      draw(t);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useLayoutEffect(() => draw(tRef.current));
+
+  const pick = (i: number) => {
+    tappedAt.current = tRef.current;
+    pickedRef.current = i;
+    setPicked(i);
+    ballRef.current?.classList.add("is-tapped");
+    if (textRef.current) textRef.current.style.opacity = "1";
+  };
+
+  return (
+    <>
+      <div className="g2-side">
+        <p className="g2-prompt">Choose a quarter to see when its results are due.</p>
+        <p className="g2-big g2-answer-big g2-story-text" aria-live="polite" ref={textRef}>
+          {QUARTERS[picked].text}
+        </p>
+        <p className="g2-note">The financial year here runs from April to March, as it does for most Indian companies.</p>
+      </div>
+      <div className="g2-bottom">
+        <SegmentRail
+          names={QUARTERS.map((item) => item.label)}
+          picked={picked}
+          onPick={pick}
+          room={1.7}
+          overlay={(g) => {
+            geoRef.current = g;
+            return (
+              <span className="g2-story" aria-hidden="true">
+                <span
+                  className="slab-shadow g2-story-shadow"
+                  ref={shadowRef}
+                  style={{ width: g.ball * 0.8, height: Math.max(8, Math.round(g.ball * 0.18)), top: g.ground - Math.max(8, Math.round(g.ball * 0.18)) / 2 }}
+                />
+                <span className="g2-story-ball" ref={ballRef} style={{ width: g.ball, height: g.ball, top: g.ground - g.ball }}>
+                  <span className="ball-skin" style={{ width: g.ball, height: g.ball }}>
+                    <BallSkin />
+                  </span>
+                </span>
+              </span>
+            );
+          }}
         />
       </div>
     </>

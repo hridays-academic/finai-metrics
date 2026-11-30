@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const practiceCards = ["A1", "B2", "C3", "D4"].map((code) => ({
@@ -19,6 +19,7 @@ import {
 } from "./guideObjects";
 import { markPlaces, restingPlaces, thinTicks } from "./GuideRail";
 import { GuideLayoutContext } from "./guideLayout";
+import { storyBus } from "./guideMotion";
 
 beforeEach(() => {
   window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
@@ -28,6 +29,11 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
+
+// Phase 13: page 1's picker as it was is now the reduced-motion version.
+function reducedMotion() {
+  window.matchMedia = vi.fn((q: string) => ({ matches: q.includes("reduce") })) as unknown as typeof window.matchMedia;
+}
 
 describe("score sums come from lib/scoring.ts", () => {
   it("writes out the league's arithmetic", () => {
@@ -167,7 +173,8 @@ describe("page 5: ten made-up results as a dot plot", () => {
 });
 
 describe("layout pass objects", () => {
-  it("page 1's picker: four card tiles, same buttons, labels and keyboard", () => {
+  it("page 1's picker: four card tiles, same buttons, labels and keyboard (reduced motion)", () => {
+    reducedMotion();
     const { container } = render(
       <GuideLayoutContext.Provider value="picker">
         <QuartersObject />
@@ -190,7 +197,8 @@ describe("layout pass objects", () => {
     expect(container.querySelector(".g2-ball-label")?.textContent).toBe("Results day");
   });
 
-  it("page 1 draws an arc from the picked quarter to its results day (T26)", () => {
+  it("page 1 draws an arc from the picked quarter to its results day (T26, reduced motion)", () => {
+    reducedMotion();
     const { container } = render(
       <GuideLayoutContext.Provider value="picker">
         <QuartersObject />
@@ -216,7 +224,8 @@ describe("layout pass objects", () => {
 });
 
 describe("tap objects", () => {
-  it("page 1 marks results day for the quarter you tap", () => {
+  it("page 1 marks results day for the quarter you tap (reduced motion)", () => {
+    reducedMotion();
     const { container } = render(<QuartersObject />);
     fireEvent.click(screen.getByRole("button", { name: "Jan to Mar" }));
     expect(screen.getByText("Jan to Mar: results due by the end of May.")).toBeTruthy();
@@ -298,5 +307,39 @@ describe("phone details", () => {
     expect([...container.querySelectorAll(".g2-nowrap")].map((s) => s.textContent)).toEqual(["100 − 3 = 97", "100 − 8 = 92"]);
     const two = render(<p>{keepSums("away: 92 + 10 = 102.")}</p>);
     expect(two.container.querySelector(".g2-nowrap")?.textContent).toBe("92 + 10 = 102");
+  });
+});
+
+
+describe("page 1's scroll-linked story (phase 13)", () => {
+  it("the ball lands on each card in order as the page scrolls, and back; the approved text follows", () => {
+    const { container } = render(
+      <GuideLayoutContext.Provider value="picker">
+        <QuartersObject />
+      </GuideLayoutContext.Provider>
+    );
+    expect(container.querySelector(".g2-story-ball .ball-skin .ball-texture")).not.toBeNull();
+    expect(screen.getByText("Apr to Jun: results due by mid August.")).toBeTruthy();
+    const pressed = () => screen.getAllByRole("button").filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.getAttribute("aria-label"));
+    expect(pressed()).toEqual(["Apr to Jun"]);
+    act(() => storyBus.emit(0, 0.35));
+    expect(screen.getByText("Jul to Sep: results due by mid November.")).toBeTruthy();
+    act(() => storyBus.emit(0, 0.65));
+    expect(pressed()).toEqual(["Oct to Dec"]);
+    act(() => storyBus.emit(0, 1));
+    expect(screen.getByText("Jan to Mar: results due by the end of May.")).toBeTruthy();
+    act(() => storyBus.emit(0, 0.05)); // scrolling back plays it in reverse
+    expect(screen.getByText("Apr to Jun: results due by mid August.")).toBeTruthy();
+    // Mid-hop the text has crossfaded out.
+    act(() => storyBus.emit(0, 0.2));
+    expect(Number((container.querySelector(".g2-story-text") as HTMLElement).style.opacity)).toBeLessThan(0.05);
+  });
+
+  it("tapping or pressing a card still picks it, and a scroll takes over again", () => {
+    render(<QuartersObject />);
+    fireEvent.click(screen.getByRole("button", { name: "Oct to Dec" }));
+    expect(screen.getByText("Oct to Dec: results due by mid February.")).toBeTruthy();
+    act(() => storyBus.emit(0, 0.35));
+    expect(screen.getByText("Jul to Sep: results due by mid November.")).toBeTruthy();
   });
 });

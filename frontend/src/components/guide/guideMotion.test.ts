@@ -31,3 +31,47 @@ describe("the page stack's motion", () => {
     expect(currentPage([1, 1, 0.9, 0])).toBe(2);
   });
 });
+
+import { dwellProgress, hopShape, Spring, storyAt, storyBus } from "./guideMotion";
+
+describe("phase 13 motion", () => {
+  it("the spring glides to its target without overshoot and settles", () => {
+    const s = new Spring(0);
+    let max = 0;
+    for (let i = 0; i < 240; i++) max = Math.max(max, s.step(1, 1 / 60));
+    expect(max).toBeLessThanOrEqual(1.0001);
+    expect(s.settled(1)).toBe(true);
+  });
+
+  it("a dropped frame can't make it jump", () => {
+    const s = new Spring(0);
+    s.step(1, 2); // a 2 s gap counts as 1/30 s
+    expect(s.value).toBeLessThan(0.2);
+  });
+
+  it("page 1's story lands on each card in order, and back again", () => {
+    expect(storyAt(0).card).toBe(0);
+    expect(storyAt(0.35)).toMatchObject({ from: 1, to: 1, card: 1, fade: 1 });
+    expect(storyAt(0.65).card).toBe(2);
+    expect(storyAt(1).card).toBe(3);
+    // Mid-hop the text has faded right out, and comes back on landing.
+    const mid = storyAt(0.2);
+    expect(mid).toMatchObject({ from: 0, to: 1 });
+    expect(mid.u).toBeCloseTo(0.5, 9);
+    expect(mid.fade).toBeCloseTo(0, 9);
+    expect([1, 0.95, 0.65, 0.35, 0.05].map((t) => storyAt(t).card)).toEqual([3, 3, 2, 1, 0]);
+    expect(hopShape(0)).toEqual({ across: 0, height: 0 });
+    expect(hopShape(0.5).height).toBe(1);
+    expect(dwellProgress(400, 800)).toBe(0.5);
+  });
+
+  it("the bus reaches only the page's listeners", () => {
+    const got: number[] = [];
+    const off = storyBus.on(0, (t) => got.push(t));
+    storyBus.emit(1, 0.4);
+    storyBus.emit(0, 0.3);
+    off();
+    storyBus.emit(0, 0.9);
+    expect(got).toEqual([0.3]);
+  });
+});

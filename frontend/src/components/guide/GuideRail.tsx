@@ -51,6 +51,16 @@ interface RailProps {
   segments?: { count: number; picked: number | null };
   // Extra pieces laid on the rail, positioned with x().
   children?: (x: (v: number) => string) => ReactNode;
+  // Phase 13: a piece drawn with the rail's own geometry (page 1's story ball).
+  overlay?: (geo: RailGeometry) => ReactNode;
+}
+
+export interface RailGeometry {
+  width: number; // the rail's width in px
+  ball: number; // ball diameter in px
+  ground: number; // where a ball's bottom rests, px from the rail's top
+  segW: number; // one segment or tile's width in px
+  gap: number; // between segments
 }
 
 const clampTo = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -147,7 +157,7 @@ export function useWidth<T extends HTMLElement>(): [React.RefObject<T>, number] 
 export default function GuideRail(props: RailProps) {
   const {
     min, max, step = 0.5, ticks = [], unit = "%", labels, range, onRange, balls = [], marks = [], lazy, gapLabel,
-    headroom = 1, segments, children,
+    headroom = 1, segments, children, overlay,
   } = props;
   const layout = useGuideLayout();
   const S = useSliderSizes(layout === "split" || layout === "picker");
@@ -423,6 +433,7 @@ export default function GuideRail(props: RailProps) {
             </span>
           );
         })}
+        {overlay?.({ width, ball: S.ball, ground: slabGround, segW, gap: SEGMENT_GAP })}
       </div>
       {ticks.length > 0 && (
         <div className="g2-scale" aria-hidden="true">
@@ -472,11 +483,13 @@ export function SegmentRail({
   onPick,
   ball,
   room = 0,
+  overlay,
 }: {
   names: string[];
   picked: number | null;
   onPick: (i: number) => void;
   ball?: RailBall;
+  overlay?: (geo: RailGeometry) => ReactNode;
   // Room kept above the rail for a ball that may come (in balls), so the page
   // doesn't jump when it does; none on rails that never show one.
   room?: number;
@@ -490,6 +503,7 @@ export function SegmentRail({
       balls={ball ? [ball] : []}
       headroom={room}
       segments={{ count, picked }}
+      overlay={overlay}
     >
       {(x) =>
         names.map((name, i) => (

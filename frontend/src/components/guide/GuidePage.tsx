@@ -1,8 +1,9 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import SiteFooter from "../SiteFooter";
+import LiquidCursor from "../LiquidCursor";
 import { HeroWaves } from "../league/CardArt";
-import { coverAt, currentPage, riseProgress, tiltAt } from "./guideMotion";
+import { coverAt, currentPage, dwellProgress, riseProgress, Spring, storyBus, tiltAt } from "./guideMotion";
 import { fetchPracticeCases } from "../../lib/api";
 import { recordUsage } from "../../lib/reports";
 import GuideCompanyCard, { type GuideCompany } from "./GuideCompanyCard";
@@ -291,49 +292,85 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
     return box.scrollTop + natural - boxTop - stickTop;
   }
 
+  // Phase 13: the page-to-page motion follows the scroll position through a
+  // critically damped spring, so a mouse wheel's steps become one smooth glide
+  // and nothing snaps. Touch scrolling is native and untouched. Spring-smoothed
+  // so far: page 1's story (its pause) and page 2 rising over page 1; the
+  // other pages keep the plain scrubbed motion until their turn.
   useEffect(() => {
     const box = scroller();
     if (!box) return;
+    const SMOOTH = new Set([1]);
+    const rise = new Map<number, Spring>([...SMOOTH].map((i) => [i, new Spring(0)]));
+    const story = new Spring(0);
     let frame = 0;
-    const paint = () => {
+    let lastTime = 0;
+    let first = true;
+    const paint = (now: number) => {
       frame = 0;
+      const dt = lastTime ? (now - lastTime) / 1000 : 1 / 60;
+      lastTime = now;
       const boxTop = box.getBoundingClientRect().top;
-      const first = pageRefs.current[0];
-      if (!first) return;
-      const stickTop = parseFloat(getComputedStyle(first).top) || 0;
-      const height = first.offsetHeight;
-      const progress = PAGES.map((_, i) => {
+      const firstPage = pageRefs.current[0];
+      if (!firstPage) return;
+      const stickTop = parseFloat(getComputedStyle(firstPage).top) || 0;
+      const height = firstPage.offsetHeight;
+      const raw = PAGES.map((_, i) => {
         if (i === 0) return 1;
         const spacer = spacerRefs.current[i - 1];
         if (!spacer) return 0;
         const top = spacer.getBoundingClientRect().bottom - boxTop - stickTop;
         return riseProgress(top, height);
       });
+      const spacer0 = spacerRefs.current[0];
+      const dwell0 = spacer0 ? dwellProgress(spacer0.getBoundingClientRect().top - boxTop - stickTop, height) : 0;
+      let moving = false;
+      const shown = raw.slice();
       if (!still) {
-        progress.forEach((p, i) => {
+        if (first) {
+          rise.forEach((sp, i) => sp.jump(raw[i]));
+          story.jump(dwell0);
+        }
+        rise.forEach((sp, i) => {
+          shown[i] = Math.min(1, Math.max(0, sp.step(raw[i], dt)));
+          if (!sp.settled(raw[i])) moving = true;
+        });
+        storyBus.emit(0, story.step(dwell0, dt));
+        if (!story.settled(dwell0)) moving = true;
+        shown.forEach((p, i) => {
           const sheet = sheetRefs.current[i];
           if (!sheet) return;
-          const next = progress[i + 1] ?? 0;
+          const next = shown[i + 1] ?? 0;
           const { scale, dim } = coverAt(next);
           const tilt = tiltAt(p);
-          sheet.style.transform = tilt === 0 && scale === 1 ? "" : `rotate(${tilt.toFixed(3)}deg) scale(${scale.toFixed(4)})`;
+          // A spring-smoothed page is drawn where the spring is, not where the scroll put it.
+          const lag = rise.has(i) ? (raw[i] - p) * height : 0;
+          const parts = [];
+          if (Math.abs(lag) > 0.05) parts.push(`translateY(${lag.toFixed(2)}px)`);
+          if (tilt !== 0) parts.push(`rotate(${tilt.toFixed(3)}deg)`);
+          if (scale !== 1) parts.push(`scale(${scale.toFixed(4)})`);
+          sheet.style.transform = parts.join(" ");
           const shade = dimRefs.current[i];
           if (shade) shade.style.opacity = dim ? dim.toFixed(3) : "0";
           // Only the page rising and the page it covers are in motion.
-          const moving = (p > 0 && p < 1) || (next > 0 && next < 1);
-          sheet.style.willChange = moving ? "transform" : "";
+          const active = (p > 0 && p < 1) || (next > 0 && next < 1) || Math.abs(lag) > 0.05;
+          sheet.style.willChange = active ? "transform" : "";
         });
       }
-      const c = currentPage(progress);
+      first = false;
+      const c = currentPage(raw);
       if (c !== currentRef.current) {
         currentRef.current = c;
         setCurrent(c);
       }
+      // Keep going only while a spring is still catching up: nothing runs when idle.
+      if (moving) frame = requestAnimationFrame(paint);
+      else lastTime = 0;
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(paint);
     };
-    paint();
+    paint(performance.now());
     box.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     return () => {
@@ -372,6 +409,7 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
 
   return (
     <div className="guide2-page">
+      <LiquidCursor zone=".guide2-page" />
       <h1 className="visually-hidden">How to play</h1>
       <div className={`g2-stack ${still ? "is-still" : ""}`} ref={stackRef}>
         {PAGES.map((page, i) => (
@@ -439,8 +477,50 @@ interface SectionProps {
 // with its readout panel under it; the block centred in the screen. Phones:
 // title, object (with the company card as its label), readout, paragraph,
 // facts. Words as approved; only the first sentence changes colour.
+// Phase 13: a title breaks only between words. If its longest word is wider
+// than the column at the title's own size, the whole title shrinks just
+// enough to fit (measured in the real font; again on resize and once fonts load).
+function useFitTitle(words: string[]) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const probe = document.createElement("span");
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;left:0;top:0;";
+    const fit = () => {
+      el.style.fontSize = "";
+      const room = el.clientWidth;
+      if (!room) return;
+      el.appendChild(probe);
+      let widest = 0;
+      for (const w of words) {
+        probe.textContent = w;
+        widest = Math.max(widest, probe.offsetWidth);
+      }
+      probe.remove();
+      if (widest > room) {
+        const size = parseFloat(getComputedStyle(el).fontSize);
+        el.style.fontSize = `${Math.floor(size * (room / widest) * 0.98)}px`;
+      }
+    };
+    fit();
+    document.fonts?.ready.then(fit).catch(() => {});
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
+    ro?.observe(el.parentElement ?? el);
+    window.addEventListener("resize", fit);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [words.join(" ")]);
+  return ref;
+}
+
 function LayoutSection({ page, index, sectionRef, sheetRef, dimRef, spacerRef }: SectionProps) {
   const id = `g2-title-${index + 1}`;
+  const titleRef = useFitTitle(page.title.join(" ").split(/\s+/));
   const last = index === PAGE_COUNT - 1;
   const layout = page.layout;
   const [lead, rest] = firstSentence(page.text);
@@ -455,7 +535,7 @@ function LayoutSection({ page, index, sectionRef, sheetRef, dimRef, spacerRef }:
               Page {index + 1} of {PAGE_COUNT}
             </p>
             <div className="g3-copy">
-              <h2 className="hero-title g3-title" id={id}>
+              <h2 className="hero-title g3-title" id={id} ref={titleRef}>
                 {page.title[0]} <span className="hero-title-gold">{page.title[1]}</span>
               </h2>
               <p className="g3-para">
