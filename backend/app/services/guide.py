@@ -326,6 +326,8 @@ def _check_engine() -> None:
         raise LeagueError(503, "fake_refused", MESSAGES["fake_refused"])
     if engine == "model" and not get_settings().anthropic_api_key:
         raise LeagueError(503, "no_key", MESSAGES["no_key"])
+    if engine == "model" and not (get_settings().guide_model_approval or "").strip():
+        raise LeagueError(503, "model_not_approved", MESSAGES["no_key"])
 
 
 def _engine_for(ctx: Context):

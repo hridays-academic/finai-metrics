@@ -12,7 +12,7 @@ from app.config import get_settings
 from app.services import guide
 from app.services.guide import OUT_ADVICE, OUT_RANGE
 from app.services.guide_answers import FALLBACK
-from app.services.guide_model import AnthropicModel, FakeModel
+from app.services.guide_model import AnthropicModel, FakeModel, Usage
 from tests.test_guide import SENTINEL, _ask, _person, _reply
 from tests.test_older_results import _approve_and_score, older, rows  # noqa: F401 -- fixtures
 from tests.test_practice import admin_env, scored  # noqa: F401 -- fixtures
@@ -126,7 +126,9 @@ def test_a_round_answers_from_the_card_only(client, answers_on, pages):
 def test_results_why_uses_only_approved_notes(client, answers_on, pages):
     h = _person(client, "why@example.com")
     reply = _reply(_ask(client, h, pages["results"], "Why did the margin come out like this?")[1])
-    assert reply.startswith("Operating margin:") or reply == "This page has no approved explanation for operating margin."
+    assert reply.startswith("Operating margin:") or reply == (
+        "This page has no approved note on why. Operating margin came out at 14.0%, against 15.0% a year earlier. "
+        "A margin moves when costs grow faster or slower than sales.")
 
 
 def test_the_model_engine_is_still_refused_without_a_key(client, conn, monkeypatch):
@@ -138,3 +140,49 @@ def test_the_model_engine_is_still_refused_without_a_key(client, conn, monkeypat
     assert _ask(client, h)[1]["code"] == "no_key"
     assert guide.engine_name() == "model"
     get_settings.cache_clear()
+
+
+def test_no_setting_reaches_the_model_without_a_key_and_written_approval(client, conn, monkeypatch):
+    """January: off by default; the admin switch picks who (off / teachers and admins / everyone), never the
+    engine. The model engine needs ANTHROPIC_API_KEY *and* GUIDE_MODEL_APPROVAL; every other combination
+    never constructs the AI client."""
+    built = []
+    monkeypatch.setattr(AnthropicModel, "__init__", lambda self, *a, **k: built.append(1) or None)
+    monkeypatch.setattr(AnthropicModel, "stream", lambda self, *a, **k: iter([("final", "end_turn", Usage())]))
+    admin = _person(client, "admin@example.com")
+    h = _person(client, "anyone@example.com")
+    for k, v in {"ENABLE_GUIDE": "true", "GUIDE_PER_MINUTE": "100000", "GUIDE_DAILY_QUESTIONS": "100000"}.items():
+        monkeypatch.setenv(k, v)
+    get_settings.cache_clear()
+    assert _ask(client, h)[0] == 404  # off by default: no toggle saved, GUIDE_MODE_DEFAULT off
+    assert client.put("/api/admin/guide", json={"mode": "model"}, headers=admin).status_code == 422
+    for mode in ("off", "staff", "on"):
+        assert client.put("/api/admin/guide", json={"mode": mode}, headers=admin).status_code == 200
+        for engine in (None, "answers", "fake", "model", "nonsense"):
+            for key in (None, "test-key-not-real"):
+                for approval in (None, "", "2027-02-10: $5 approved in chat"):
+                    for name, value in (("GUIDE_ENGINE", engine), ("ANTHROPIC_API_KEY", key),
+                                        ("GUIDE_MODEL_APPROVAL", approval)):
+                        if value is None:
+                            monkeypatch.delenv(name, raising=False)
+                        else:
+                            monkeypatch.setenv(name, value)
+                    get_settings.cache_clear()
+                    built.clear()
+                    status, _ = _ask(client, admin)
+                    allowed = engine == "model" and key and (approval or "").strip()
+                    assert bool(built) == bool(allowed and mode != "off"), (mode, engine, key, approval, status)
+                    if engine == "model" and not allowed:
+                        assert status in (404, 503)
+    get_settings.cache_clear()
+
+
+def test_lazy_guess_and_no_note_answers_use_the_pages_own_numbers(client, answers_on, pages):
+    h = _person(client, "lazy@example.com")
+    reply = _reply(_ask(client, h, pages["results"], "Did the lazy guess do well here?")[1])
+    assert reply.startswith("Revenue growth (YoY): the lazy guess was 10.0% and the result was 12.0%, 2.0 points apart.")
+    assert reply.endswith("The closer they are, the harder the lazy guess was to beat.")
+    reply = _reply(_ask(client, h, pages["home"], "Did the lazy guess do well here?")[1])
+    assert reply.startswith("Lazy guess:")  # no results on Home: the definition
+    reply = _reply(_ask(client, h, pages["results"], "Result aisa kyun aaya?")[1])
+    assert reply.startswith("This page has no approved note on why. Revenue growth (YoY) came out at 12.0%")

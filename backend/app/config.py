@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     # "fake" (canned replies for tests and previews; refused on the production
     # database) or "model" (Anthropic; unused until Hriday approves a paid key).
     guide_engine: str = "answers"
+    # The model engine also needs this: a written reference to Hriday's
+    # approval of a specific amount (standing rule, CLAUDE.md), e.g.
+    # "2027-02-10: $5 approved in chat". Without it, and without a key, the
+    # model engine is refused. The admin switch can't choose the engine.
+    guide_model_approval: Optional[str] = None
     guide_daily_questions: int = 20
     guide_per_minute: int = 6
     guide_daily_spend_usd: float = 3.0

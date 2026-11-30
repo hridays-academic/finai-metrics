@@ -361,8 +361,11 @@ the page's public figures and approved notes, matched by simple search with
 a small English and Hinglish synonym list; no AI call, nothing leaves
 Stackly, and nothing per person is stored, so neither the daily count nor
 the parent tick applies), `fake` (canned replies; refused on the production
-database) or `model` (Anthropic; refused without `ANTHROPIC_API_KEY`, and
-never used without Hriday approving an amount). The red-team set is
+database) or `model` (Anthropic; refused unless both `ANTHROPIC_API_KEY`
+and `GUIDE_MODEL_APPROVAL`, a written reference to Hriday's approval of an
+amount, are set; tested across every switch combination). The admin switch
+chooses who may use the guide (off / teachers and admins / everyone), never
+the engine. The red-team set is
 `backend/tests/data/guide_redteam.json` (150 prompts; the real run is
 `backend/scripts/guide_redteam.py`). The old `/api/chat` and its Moonshot,
 DeepSeek and Claude services were retired in phase 12 (tested).

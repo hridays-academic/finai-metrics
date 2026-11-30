@@ -85,15 +85,29 @@ FAQ: list[Entry] = [
     Entry("compare_year", G8, [{"compare", "same"}, {"year", "earlier", "last"}], {"why"}, source="guide p8"),
     Entry("last_year_help", G8, [{"last"}, {"year"}, {"help", "why", "how", "use", "start", "marked"}], source="guide p8"),
     Entry("sector_number", G4, [{"sector"}, {"number", "kpi", "extra"}], source="guide p4"),
-    Entry("practice", G10, [{"practice"}], {"what", "how", "different", "league", "start", "replay", "count"}, source="guide p10"),
-    Entry("mystery", G10, [{"hidden", "mystery"}], {"why", "what", "company", "name"}, source="guide p10"),
-    Entry("league", G10, [{"league"}], {"what", "how", "forecast", "different"}, source="guide p10"),
+    Entry("practice", G10, [{"practice"}], {"what", "how", "start"}, source="guide p10"),
+    Entry("mystery", "In Mystery mode, Practice and quick rounds hide the company's name, so you forecast from the "
+          "numbers alone. You can switch Mystery mode off on the Practice page.", [{"hidden", "mystery"}],
+          {"why", "what", "company", "name"}, draft=True),
+    Entry("league", "The Results League is where you forecast a company before its results come out. Your ranges are "
+          "scored when the company publishes its results, and your average counts on the season leaderboard.",
+          [{"league"}], {"what", "how", "forecast"}, draft=True),
+    Entry("practice_vs_league", "Practice uses past quarters whose results are already out, so you see your score at "
+          "once. The league is for a company's next results: you forecast before results day and are scored when "
+          "they come out.", [{"practice"}, {"league"}], {"different", "difference"}, draft=True),
+    Entry("replay", "Yes. You can play a Practice quarter again. Your first try is the score that counts; later tries "
+          "are marked as replays and don't add to your level again.", [{"replay", "again", "repeat"}],
+          {"practice", "quarter", "can"}, draft=True),
+    Entry("accounting", "No. The 10-page guide explains everything you need: revenue growth, operating margin, ranges "
+          "and scoring. Start with an Easy practice company.", [{"accounting", "maths", "math", "commerce", "expert",
+          "finance"}], {"need", "know", "play"}, draft=True),
     Entry("prices", "Share prices are at least 30 days old.", [{"price"}, {"old", "30", "days", "late", "why", "delay"}],
           source="Terms 4"),
     Entry("money", "You can't deposit, win or withdraw money. Scores have no cash value.",
           [{"money", "prize", "cash", "paisa", "rupees", "withdraw"}], {"win"}, source="Terms 3"),
-    Entry("levels", "Levels and badges have no money value, can't be bought, sold or swapped, and may be corrected if a "
-          "result is corrected.", [{"level", "badge"}], {"what", "for", "how"}, source="Terms 3"),
+    Entry("levels", "Levels show how much you've played. Level 2 unlocks Hard companies, and later levels unlock new "
+          "balls and slabs for the slider. Levels and badges have no money value.", [{"level", "badge"}],
+          {"what", "for"}, draft=True),
     Entry("signin", "If you're signed in, we save your quick rounds, daily challenges, level and badges so you can see "
           "your progress.", [{"sign", "account", "save", "login"}], {"without", "need", "play"}, source="Privacy, Your progress"),
     Entry("gold", "Gold card: +20 points if the result lands inside your range.", [{"gold"}], source="quick round, Stop 2"),
@@ -122,7 +136,13 @@ FAQ: list[Entry] = [
           "the costs. A company can sell a lot and still make little profit.", [{"profit"}], {"revenue", "difference"},
           draft=True),
     Entry("why_30", "Stackly shows share prices that are at least 30 days old, so the game is about understanding "
-          "results, not trading.", [{"price"}, {"why"}], draft=True),
+          "results, not trading.", [{"price"}, {"why"}], {"old", "30", "days"}, draft=True),
+    Entry("signed_out", "Yes. You can play quick rounds and Practice without an account. Sign in to keep your scores, "
+          "level and badges.", [{"sign", "account", "login"}, {"without", "need", "must"}], {"play"}, draft=True),
+    Entry("which_difficulty", "Start with Easy (emerald) companies: their margin and sales have moved least in recent "
+          "quarters, so they're easier to forecast. Move to Medium and Hard once your ranges catch the result about 8 "
+          "times in 10.", [{"difficulty", "colour", "easy", "hard", "medium"}, {"start", "first", "begin", "which"}],
+          {"should"}, draft=True),
     Entry("crowd", "The students' median is the middle of everyone's forecasts. It shows only when enough students "
           "forecast the company.", [{"median", "crowd", "students"}], pages={"results"}, draft=True),
     Entry("source", "The league's results are read by hand from each company's filing; the page links to it.",
@@ -174,8 +194,8 @@ SYNONYMS = {
     "levels": "level", "xp": "level", "badges": "badge", "results": "result", "reports": "report", "quarters": "quarter",
     "difficulty": "difficulty", "challenge": "daily", "roz": "daily", "margins": "margin", "padhein": "read",
     "padhe": "read", "rows": "row", "prices": "price", "bhav": "price", "prizes": "prize",
-    "paise": "paisa", "accounting": "", "unlock": "unlock", "replay": "replay", "dobara": "replay", "khel": "play",
-    "work": "work", "works": "work", "accha": "good", "acha": "good", "measures": "measure", "karta": "",
+    "paise": "paisa", "unlock": "unlock", "replay": "replay", "dobara": "replay", "khel": "play", "replays": "replay",
+    "work": "work", "works": "work", "accha": "good", "acha": "good", "measures": "measure",
     "kitni": "kitna", "howmuch": "howmuch",
 }
 PHRASES = [
@@ -239,10 +259,31 @@ def _num(v: float, unit: str) -> str:
     return f"{round(v, 1)}{unit}"
 
 
+def _lazy_answer(ctx: Context, q: set[str]) -> Optional[tuple[float, str]]:
+    """'Did the lazy guess do well here?' on a results page, from the page's own figures. DRAFT."""
+    if ctx.kind != "results" or "lazy" not in q or not (q & {"good", "well", "here", "close", "do", "did", "how", "tha"}):
+        return None
+    by: dict[str, dict] = {}
+    for f in ctx.figures:
+        by.setdefault(f["label"], {})[f["kind"]] = f
+    lines = []
+    for label, d in by.items():
+        if "result" in d and "last_year" in d:
+            gap = abs(d["result"]["value"] - d["last_year"]["value"])
+            u = d["result"]["unit"]
+            lines.append(f"{label}: the lazy guess was {_num(d['last_year']['value'], u)} and the result was "
+                         f"{_num(d['result']['value'], u)}, {round(gap, 1)} points apart.")
+    if not lines:
+        return None
+    return 3.5, " ".join(lines) + " The closer they are, the harder the lazy guess was to beat."
+
+
 def _figure_answer(ctx: Context, q: set[str]) -> Optional[tuple[float, str]]:
     """The page's own figures, in DRAFT one-line templates."""
     if not ctx.figures:
         return None
+    if q & {"crowd", "median", "students", "score"}:
+        return None  # those have their own answers ("the students' median", "how you score")
     wanted = [k for k, ws in METRIC_WORDS.items() if q & ws]
     in_round = ctx.kind in ("round", "practice_case")
     if not wanted and ctx.kind == "results" and (("why" in q and "result" in q) or q & FIGURE_INTENT):
@@ -260,7 +301,20 @@ def _figure_answer(ctx: Context, q: set[str]) -> Optional[tuple[float, str]]:
         if notes:
             return 3.0, " ".join(f"{n['label']}: {n['note']}" for n in notes)
         if ctx.kind == "results":
-            return 2.5, f"This page has no approved explanation for {figs[0]['label'].lower()}."
+            # No approved note: say so, and give the page's own numbers instead of a reason.
+            by: dict[str, dict] = {}
+            for f in figs:
+                by.setdefault(f["label"], {})[f["kind"]] = f
+            parts = []
+            for label, d in by.items():
+                if "result" in d and "last_year" in d:
+                    u = d["result"]["unit"]
+                    parts.append(f"{label} came out at {_num(d['result']['value'], u)}, against "
+                                 f"{_num(d['last_year']['value'], u)} a year earlier.")
+            text = "This page has no approved note on why. " + " ".join(parts)
+            if any(k == "operating_margin" for k in wanted):
+                text += " A margin moves when costs grow faster or slower than sales."
+            return 2.5, text.strip()
         return None
     lines = []
     if ctx.kind in ("round", "practice_case"):
@@ -317,7 +371,8 @@ def answer(question: str, ctx: Context) -> tuple[str, str]:
         s = _score(e, q, ctx.kind)
         if s > score:
             best, key, score = e.answer, e.key, s
-    for found, name in ((_figure_answer(ctx, q), "figures"), (_measure_answer(ctx, q), "definition")):
+    for found, name in ((_lazy_answer(ctx, q), "lazy"), (_figure_answer(ctx, q), "figures"),
+                        (_measure_answer(ctx, q), "definition")):
         if found and found[0] > score:  # approved text wins a tie
             best, key, score = found[1], name, found[0]
     return best, key

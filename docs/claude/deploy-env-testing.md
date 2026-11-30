@@ -27,7 +27,7 @@ from Vercel project environment variables in production:
 - `ENABLE_PAPER_TRADING` — off by default (2026-11); see "30-day share-price lag".
 - `ENABLE_GUIDE` (default false), `GUIDE_MODE_DEFAULT` (default off; previews
   only), `GUIDE_ENGINE` (answers by default; `fake` never in Production: refused on the production
-  database), `ANTHROPIC_API_KEY` (Sensitive; never print it), `GUIDE_MODEL`
+  database), `ANTHROPIC_API_KEY` (Sensitive; never print it) and `GUIDE_MODEL_APPROVAL` (both needed for the model engine; neither is set anywhere), `GUIDE_MODEL`
   (default claude-haiku-5-5), `GUIDE_INFERENCE_GEO` (default us),
   `GUIDE_DAILY_QUESTIONS` (20), `GUIDE_PER_MINUTE` (6),
   `GUIDE_DAILY_SPEND_USD` (3). The AI guide; see architecture.md.
