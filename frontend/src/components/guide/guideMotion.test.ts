@@ -91,7 +91,9 @@ describe("a real bounce (phase 13, round 2)", () => {
 
   it("squashes on impact, settles with smaller bounces, and has no jumps", () => {
     const landing = ballPose(0.3);
-    expect(landing.sy).toBeLessThan(0.86);
+    // Round 5: a gentle squash (it was 0.84).
+    expect(landing.sy).toBeLessThan(0.95);
+    expect(landing.sy).toBeGreaterThan(0.9);
     expect(landing.contact?.card).toBe(1);
     const settle = Math.max(...[0.31, 0.32, 0.33].map((t) => ballPose(t).lift));
     expect(settle).toBeGreaterThan(0.05);
@@ -149,7 +151,7 @@ describe("the same motion on pages 2 to 10 (phase 13, round 3)", () => {
 });
 
 import {
-  GLIDE_STIFFNESS, GuideTimeline, riseAt, SCROLL_PER_PAGE, STORY_LENGTH, storyAirborne, storyStops, storyTime, timelineStops, wheelPixels,
+  BALL_SLOWNESS, floatArc, GLIDE_STIFFNESS, GuideTimeline, riseAt, SCROLL_PER_PAGE, STORY_LENGTH, storyAirborne, storyStops, storyTime, timelineStops, wheelPixels,
 } from "./guideMotion";
 
 describe("round 4: one heavy timeline", () => {
@@ -158,6 +160,8 @@ describe("round 4: one heavy timeline", () => {
 
   it("is page 1's four cards, then a stop per page; the distance is one constant", () => {
     expect(SCROLL_PER_PAGE).toBe(1.5);
+    expect(STORY_LENGTH).toBe(1.5 * BALL_SLOWNESS);
+    expect(BALL_SLOWNESS).toBe(1.5);
     expect(storyStops()).toEqual([0, 0.376, 0.676, 1].map((v) => expect.closeTo(v, 9)));
     // Resting on each card, the ball is on the card and round (no bounce, no crouch).
     for (const t of storyStops()) {
@@ -259,6 +263,16 @@ describe("round 4: one heavy timeline", () => {
       s.step(target, 1 / 60);
       expect(s.value).toBeLessThanOrEqual(target + 1e-9);
     }
+  });
+
+  it("page 1's ball floats: longer at the top than a plain parabola, and eases onto the card", () => {
+    const hang = (f: (u: number) => number) => Array.from({ length: 1001 }, (_, k) => f(k / 1000)).filter((v) => v > 0.9).length / 1001;
+    expect(hang(floatArc)).toBeGreaterThan(1.25 * hang((u) => 4 * u * (1 - u)));
+    // Its speed down onto the card is far gentler than gravity's.
+    const descent = (f: (u: number) => number) => (f(0.98) - f(1)) / 0.02;
+    expect(descent(floatArc)).toBeLessThan(0.5 * descent((u) => 4 * u * (1 - u)));
+    expect(floatArc(0.5)).toBe(1);
+    expect(floatArc(0)).toBe(0);
   });
 
   it("wheel lines and pages become pixels", () => {

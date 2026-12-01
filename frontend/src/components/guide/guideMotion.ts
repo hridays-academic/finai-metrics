@@ -160,30 +160,39 @@ export interface BallPose {
 
 const SETTLE = [0.17, 0.05]; // settling bounces, as a share of a full hop
 const LANDING = 0.16; // squash on impact
-const CROUCH = 0.6 * LANDING; // squash just before take-off
 const impact = (d: number, width: number) => Math.exp(-((d / width) ** 2));
 
 // After a landing (r: 0 at impact, 1 at rest): two settling bounces that die
 // away, as a share of the fall's height, and how hard it presses (0 to 1).
-function settleAfter(r: number): { lift: number; press: number } {
+function settleAfter(r: number, bounce = 1): { lift: number; press: number } {
   const b1 = 0.42, b2 = 0.68;
   let lift = 0;
-  if (r < b1) lift = SETTLE[0] * 4 * (r / b1) * (1 - r / b1);
-  else if (r < b2) lift = SETTLE[1] * 4 * ((r - b1) / (b2 - b1)) * (1 - (r - b1) / (b2 - b1));
+  if (r < b1) lift = bounce * SETTLE[0] * 4 * (r / b1) * (1 - r / b1);
+  else if (r < b2) lift = bounce * SETTLE[1] * 4 * ((r - b1) / (b2 - b1)) * (1 - (r - b1) / (b2 - b1));
   const press = Math.max(impact(r, 0.06), 0.45 * impact(r - b1, 0.05), 0.15 * impact(r - b2, 0.05));
   return { lift, press };
 }
 
+// Page 1's ball only (round 5, Hriday: "slower and floatier"): it hangs
+// longer at the top, floats down onto the card, lands softly with a gentle
+// squash and smaller settling bounces. Pages 2 to 10 keep dropPose's physics.
+const FLOAT_TOP = 3.2; // higher: a flatter top, more time hanging
+const FLOAT_LAND = 1.6; // above 1: it eases onto the card instead of dropping in
+const SOFT_LANDING = 0.5 * LANDING;
+const SOFT_CROUCH = 0.6 * SOFT_LANDING; // squash just before take-off
+const SOFT_BOUNCE = 0.7;
+export const floatArc = (u: number): number => Math.pow(1 - Math.pow(Math.abs(2 * clamp(u) - 1), FLOAT_TOP), FLOAT_LAND);
+
 export function ballPose(t: number): BallPose {
   const p = clamp(t);
   const flightPose = (from: number, to: number, u: number): BallPose => {
-    const lift = 4 * u * (1 - u);
+    const lift = floatArc(u);
     const fall = Math.abs(1 - 2 * u); // speed up or down: 1 at take-off and landing, 0 at the top
-    const stretch = 0.1 * fall * (1 - impact(u, 0.08)) * (1 - impact(1 - u, 0.08));
+    const stretch = 0.06 * fall * (1 - impact(u, 0.08)) * (1 - impact(1 - u, 0.08));
     // The crouch releases as it leaves the card; it squashes into the next as it lands.
     const leave = impact(u, 0.05);
     const land = impact(1 - u, 0.05);
-    const sy = 1 + stretch - CROUCH * leave - LANDING * land;
+    const sy = 1 + stretch - SOFT_CROUCH * leave - SOFT_LANDING * land;
     const contact = land > 0.02 ? { card: to, press: land } : leave > 0.02 ? { card: from, press: 0.6 * leave } : null;
     return { x: from + (to - from) * u, lift, sx: 1 / sy, sy, depth: 1 + 0.1 * lift, contact };
   };
@@ -193,11 +202,11 @@ export function ballPose(t: number): BallPose {
     if (p <= restEnd || i === STORY_CARDS - 1) {
       // Resting on card i: landing bounces first (not on the first card), a crouch at the end (not on the last).
       const r = clamp((p - restStart) / (restEnd - restStart));
-      const landed = i > 0 ? settleAfter(r) : { lift: 0, press: 0 };
+      const landed = i > 0 ? settleAfter(r, SOFT_BOUNCE) : { lift: 0, press: 0 };
       const lift = landed.lift;
       let press = landed.press;
       if (i < STORY_CARDS - 1) press = Math.max(press, 0.6 * clamp((r - 0.8) / 0.2) * (r > 0.8 ? 1 : 0));
-      const squash = LANDING * press;
+      const squash = SOFT_LANDING * press;
       return { x: i, lift, sx: 1 + squash, sy: 1 - squash, depth: 1 + 0.1 * lift, contact: press > 0.02 ? { card: i, press } : null };
     }
     const hopEnd = restEnd + HOP;
@@ -257,8 +266,11 @@ export function arriveAt(p: number): { y: number; scale: number; a: number } {
 // Screens of scrolling one page change takes, the same for a mouse wheel, a
 // trackpad and a finger. The one number that sets the guide's weight.
 export const SCROLL_PER_PAGE = 1.5;
-// Page 1's story (the ball across the four cards), in page changes.
-export const STORY_LENGTH = 1.5;
+// How slowly page 1's ball crosses the four cards: its whole journey (and the
+// text changes, on the same timeline) takes this many times 1.5 page changes
+// of scrolling. Round 5: 1.5 (it was 1).
+export const BALL_SLOWNESS = 1.5;
+export const STORY_LENGTH = 1.5 * BALL_SLOWNESS;
 // The spring all of it goes through: critically damped (no wobble, never past
 // its target while the target moves one way) and heavy: from rest, a glide
 // settles in about 1.2 s.
