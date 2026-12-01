@@ -161,7 +161,7 @@ describe("round 4: one heavy timeline", () => {
   it("is page 1's four cards, then a stop per page; the distance is one constant", () => {
     expect(SCROLL_PER_PAGE).toBe(1.5);
     expect(STORY_LENGTH).toBe(1.5 * BALL_SLOWNESS);
-    expect(BALL_SLOWNESS).toBe(1.5);
+    expect(BALL_SLOWNESS).toBe(4.5);
     expect(storyStops()).toEqual([0, 0.376, 0.676, 1].map((v) => expect.closeTo(v, 9)));
     // Resting on each card, the ball is on the card and round (no bounce, no crouch).
     for (const t of storyStops()) {
@@ -215,15 +215,16 @@ describe("round 4: one heavy timeline", () => {
   it("page 1's ball never stops in the air: let go mid-hop, the hop finishes the way it was going", () => {
     const tl = new GuideTimeline(stops, 0);
     tl.begin();
-    tl.move(0.1); // still on the first card
+    const L = STORY_LENGTH;
+    tl.move(0.07 * L); // still on the first card
     expect(storyAirborne(tl.target)).toBe(false);
-    expect(tl.release()).toBeCloseTo(0.1, 9);
+    expect(tl.release()).toBeCloseTo(0.07 * L, 9);
     tl.begin();
-    tl.move(0.2); // in the air
+    tl.move(0.13 * L); // in the air
     expect(storyAirborne(tl.target)).toBe(true);
     expect(tl.release()).toBeCloseTo(stops[1], 9);
     tl.begin();
-    tl.move(-0.3);
+    tl.move(-0.2 * L);
     expect(tl.release()).toBe(0);
   });
 

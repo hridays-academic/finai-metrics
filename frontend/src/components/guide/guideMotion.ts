@@ -268,8 +268,8 @@ export function arriveAt(p: number): { y: number; scale: number; a: number } {
 export const SCROLL_PER_PAGE = 1.5;
 // How slowly page 1's ball crosses the four cards: its whole journey (and the
 // text changes, on the same timeline) takes this many times 1.5 page changes
-// of scrolling. Round 5: 1.5 (it was 1).
-export const BALL_SLOWNESS = 1.5;
+// of scrolling. Round 5: 1.5 (it was 1); round 6: 4.5 (Hriday: triple it).
+export const BALL_SLOWNESS = 4.5;
 export const STORY_LENGTH = 1.5 * BALL_SLOWNESS;
 // The spring all of it goes through: critically damped (no wobble, never past
 // its target while the target moves one way) and heavy: from rest, a glide
