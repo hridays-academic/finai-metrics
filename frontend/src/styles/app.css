@@ -9744,3 +9744,53 @@ a.news-card-headline:hover {
   opacity: 0;
   pointer-events: none;
 }
+
+/* =====================================================================
+   Fine grain on every slab (Hriday, 2026-12-01: "add texture to all the
+   slabs"; chose fine grain, on the sliders and the picker cards). The 3D
+   card's own grain (CardArt Grain: the same noise and threshold), drawn
+   once as a small tiled image instead of a live SVG filter per slab, so a
+   dragged bar or a lifting card costs nothing extra. Dark speckles on the
+   gold and steel bars and on light surfaces; pale ones on dark surfaces.
+   ===================================================================== */
+:root {
+  --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.6 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --grain-pale: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.6 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+.slab::after,
+.slab-range::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--grain-pale);
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+.slab-range::after {
+  background: var(--grain-dark);
+  opacity: 0.2;
+}
+
+[data-mode="light"] .slab::after {
+  background: var(--grain-dark);
+  opacity: 0.16;
+}
+
+/* The picker cards: the grain only (no engraving: master plan V7). */
+.g3-tile > .tile-material {
+  display: block;
+  background: var(--grain-pale);
+  opacity: 0.07;
+}
+
+.g3-tile > .tile-material > * {
+  display: none;
+}
+
+[data-mode="light"] .g3-tile > .tile-material {
+  background: var(--grain-dark);
+  opacity: 0.16;
+}
