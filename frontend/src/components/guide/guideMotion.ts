@@ -270,8 +270,8 @@ export const SCROLL_PER_PAGE = 1.5;
 // How slowly page 1's ball crosses the four cards: its whole journey (and the
 // text changes, on the same timeline) takes this many times 1.5 page changes
 // of scrolling. Round 5: 1.5 (it was 1); round 6: 4.5, round 7: 13.5
-// (Hriday: triple it, twice).
-export const BALL_SLOWNESS = 13.5;
+// (Hriday: triple it, twice); round 8: 6.75 (half of that).
+export const BALL_SLOWNESS = 6.75;
 // After scrolling, the ball never travels faster than this many screens of
 // scrolling a second, so letting go mid-hop finishes the hop at about
 // scrolling pace instead of in one quick glide. (Keys and taps are not capped.)

@@ -161,7 +161,7 @@ describe("round 4: one heavy timeline", () => {
   it("is page 1's four cards, then a stop per page; the distance is one constant", () => {
     expect(SCROLL_PER_PAGE).toBe(1.5);
     expect(STORY_LENGTH).toBe(1.5 * BALL_SLOWNESS);
-    expect(BALL_SLOWNESS).toBe(13.5);
+    expect(BALL_SLOWNESS).toBe(6.75);
     expect(storyStops()).toEqual([0, 0.376, 0.676, 1].map((v) => expect.closeTo(v, 9)));
     // Resting on each card, the ball is on the card and round (no bounce, no crouch).
     for (const t of storyStops()) {
