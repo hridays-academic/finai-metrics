@@ -4,7 +4,7 @@ import SiteFooter from "../SiteFooter";
 import LiquidCursor from "../LiquidCursor";
 import { HeroWaves } from "../league/CardArt";
 import {
-  arriveAt, coverAt, currentPage, dropPose, FLING_S, GESTURE_GAP_MS, GLIDE_STIFFNESS, GuideTimeline, riseAt, SCROLL_PER_PAGE, Spring,
+  arriveAt, BALL_MAX_SPEED, coverAt, currentPage, dropPose, FLING_S, GESTURE_GAP_MS, GLIDE_STIFFNESS, GuideTimeline, riseAt, SCROLL_PER_PAGE, Spring,
   STORY_LENGTH, storyBus, storyTime, tiltAt, timelineStops, wheelPixels,
 } from "./guideMotion";
 import { fetchPracticeCases } from "../../lib/api";
@@ -436,11 +436,14 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
 
     let frame = 0;
     let lastTime = 0;
+    let paced = false; // the last move came from scrolling (not keys or a tap)
     const paint = (now: number) => {
       frame = 0;
       const dt = lastTime ? (now - lastTime) / 1000 : 1 / 60;
       lastTime = now;
-      spring.step(timeline.target, dt);
+      // Page 1's ball, after scrolling: no faster than scrolling pace.
+      const cap = paced && spring.value < STORY_LENGTH ? BALL_MAX_SPEED / SCROLL_PER_PAGE : Infinity;
+      spring.step(timeline.target, dt, cap);
       // Within a third of a pixel and all but still: the last hair is invisible.
       const resting = spring.settled(timeline.target, 0.33 / unit());
       if (resting) spring.jump(timeline.target);
@@ -479,6 +482,7 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
         return;
       }
       e.preventDefault();
+      paced = true;
       if (now - lastWheel > GESTURE_GAP_MS) timeline.begin();
       lastWheel = now;
       timeline.move(d / unit());
@@ -516,7 +520,10 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
         const dx = f.clientX - touch.x0;
         const dy = touch.y0 - f.clientY;
         touch.mode = Math.abs(dx) > Math.abs(dy) || free(box.scrollTop) || leaving(dy) ? "native" : "mine";
-        if (touch.mode === "mine") timeline.begin();
+        if (touch.mode === "mine") {
+          timeline.begin();
+          paced = true;
+        }
       }
       if (touch.mode === "native") {
         freeAt = performance.now();
@@ -594,17 +601,20 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
       const n = k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey) ? 1 : k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey) ? -1 : 0;
       if (!n || !visible() || free(box.scrollTop) || leaving(n)) return;
       e.preventDefault();
+      paced = false;
       timeline.step(n, !k.startsWith("Arrow"));
       kick();
     };
 
     controlRef.current = {
       goToPage: (k) => {
+        paced = false;
         timeline.goTo(k === 0 ? FIRST : STORY_LENGTH + k);
         kick();
       },
     };
     const offSeek = storyBus.onSeek(0, (t) => {
+      paced = false;
       timeline.goTo(t * STORY_LENGTH);
       kick();
     });

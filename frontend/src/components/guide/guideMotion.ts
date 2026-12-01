@@ -56,11 +56,12 @@ export class Spring {
     this.value = start;
   }
 
-  step(target: number, dt: number): number {
+  // `maxSpeed` (per second) caps how fast it may travel; it still eases in.
+  step(target: number, dt: number, maxSpeed = Infinity): number {
     const t = Math.min(Math.max(dt, 0), 1 / 30);
     const omega = Math.sqrt(this.stiffness);
     const accel = this.stiffness * (target - this.value) - 2 * omega * this.velocity;
-    this.velocity += accel * t;
+    this.velocity = Math.max(-maxSpeed, Math.min(maxSpeed, this.velocity + accel * t));
     this.value += this.velocity * t;
     return this.value;
   }
@@ -268,8 +269,13 @@ export function arriveAt(p: number): { y: number; scale: number; a: number } {
 export const SCROLL_PER_PAGE = 1.5;
 // How slowly page 1's ball crosses the four cards: its whole journey (and the
 // text changes, on the same timeline) takes this many times 1.5 page changes
-// of scrolling. Round 5: 1.5 (it was 1); round 6: 4.5 (Hriday: triple it).
-export const BALL_SLOWNESS = 4.5;
+// of scrolling. Round 5: 1.5 (it was 1); round 6: 4.5, round 7: 13.5
+// (Hriday: triple it, twice).
+export const BALL_SLOWNESS = 13.5;
+// After scrolling, the ball never travels faster than this many screens of
+// scrolling a second, so letting go mid-hop finishes the hop at about
+// scrolling pace instead of in one quick glide. (Keys and taps are not capped.)
+export const BALL_MAX_SPEED = 2;
 export const STORY_LENGTH = 1.5 * BALL_SLOWNESS;
 // The spring all of it goes through: critically damped (no wobble, never past
 // its target while the target moves one way) and heavy: from rest, a glide

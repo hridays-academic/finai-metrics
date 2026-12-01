@@ -161,7 +161,7 @@ describe("round 4: one heavy timeline", () => {
   it("is page 1's four cards, then a stop per page; the distance is one constant", () => {
     expect(SCROLL_PER_PAGE).toBe(1.5);
     expect(STORY_LENGTH).toBe(1.5 * BALL_SLOWNESS);
-    expect(BALL_SLOWNESS).toBe(4.5);
+    expect(BALL_SLOWNESS).toBe(13.5);
     expect(storyStops()).toEqual([0, 0.376, 0.676, 1].map((v) => expect.closeTo(v, 9)));
     // Resting on each card, the ball is on the card and round (no bounce, no crouch).
     for (const t of storyStops()) {
@@ -274,6 +274,22 @@ describe("round 4: one heavy timeline", () => {
     expect(descent(floatArc)).toBeLessThan(0.5 * descent((u) => 4 * u * (1 - u)));
     expect(floatArc(0.5)).toBe(1);
     expect(floatArc(0)).toBe(0);
+  });
+
+  it("a speed cap slows the glide but it still arrives, without overshoot", () => {
+    const s = new Spring(0, GLIDE_STIFFNESS);
+    let t = 0;
+    let fastest = 0;
+    while (!s.settled(4, 1e-4) && t < 10) {
+      const before = s.value;
+      s.step(4, 1 / 60, 1.5);
+      fastest = Math.max(fastest, (s.value - before) * 60);
+      expect(s.value).toBeLessThanOrEqual(4 + 1e-9);
+      t += 1 / 60;
+    }
+    expect(fastest).toBeLessThanOrEqual(1.5 + 1e-9);
+    expect(t).toBeGreaterThan(4 / 1.5);
+    expect(t).toBeLessThan(6);
   });
 
   it("wheel lines and pages become pixels", () => {
