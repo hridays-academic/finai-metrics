@@ -65,8 +65,8 @@ export class Spring {
     return this.value;
   }
 
-  settled(target: number): boolean {
-    return Math.abs(target - this.value) < 1e-4 && Math.abs(this.velocity) < 1e-3;
+  settled(target: number, near = 1e-4): boolean {
+    return Math.abs(target - this.value) < near && Math.abs(this.velocity) < near * 10;
   }
 
   jump(to: number): void {
@@ -110,18 +110,34 @@ export function hopShape(u: number): { across: number; height: number } {
   return { across, height: 4 * c * (1 - c) };
 }
 
-// A tiny scroll-to-motion bus: GuidePage publishes each page's smoothed pause
-// progress; a page's object (page 1's cards) listens. Never re-renders React.
-type Listener = (t: number) => void;
+// A tiny scroll-to-motion bus: GuidePage publishes page 1's story time from
+// the one timeline; page 1's cards listen. `resting` is true once the motion
+// has stopped: only then may React re-render (aria state, the spoken line).
+// `seek` goes the other way: a tapped card asks the timeline to glide there.
+type Listener = (t: number, resting: boolean) => void;
 const listeners = new Map<number, Set<Listener>>();
+const seekers = new Map<number, (t: number) => void>();
 export const storyBus = {
-  emit(page: number, t: number): void {
-    listeners.get(page)?.forEach((f) => f(t));
+  emit(page: number, t: number, resting = true): void {
+    listeners.get(page)?.forEach((f) => f(t, resting));
   },
   on(page: number, f: Listener): () => void {
     if (!listeners.has(page)) listeners.set(page, new Set());
     listeners.get(page)!.add(f);
     return () => listeners.get(page)?.delete(f);
+  },
+  // Returns false when nothing drives the story (then the object moves itself).
+  seek(page: number, t: number): boolean {
+    const f = seekers.get(page);
+    if (!f) return false;
+    f(t);
+    return true;
+  },
+  onSeek(page: number, f: (t: number) => void): () => void {
+    seekers.set(page, f);
+    return () => {
+      if (seekers.get(page) === f) seekers.delete(page);
+    };
   },
 };
 
@@ -234,4 +250,154 @@ export function arriveAt(p: number): { y: number; scale: number; a: number } {
   const s = c * c * (3 - 2 * c);
   const dip = Math.sin(Math.PI * clamp((a - 0.5) / 0.5)) ** 2;
   return { y: 30 * (1 - s) - 2 * dip, scale: 0.97 + 0.03 * s, a };
+}
+
+// ---------- Phase 13, round 4: one heavy timeline (Hriday: "heavy, slow and smooth") ----------
+
+// Screens of scrolling one page change takes, the same for a mouse wheel, a
+// trackpad and a finger. The one number that sets the guide's weight.
+export const SCROLL_PER_PAGE = 1.5;
+// Page 1's story (the ball across the four cards), in page changes.
+export const STORY_LENGTH = 1.5;
+// The spring all of it goes through: critically damped (no wobble, never past
+// its target while the target moves one way) and heavy: from rest, a glide
+// settles in about 1.2 s.
+export const GLIDE_STIFFNESS = 24;
+// A wheel or trackpad gesture ends after this long without input.
+export const GESTURE_GAP_MS = 180;
+// A flick of the finger carries on for this long at its release speed.
+export const FLING_S = 0.35;
+// Let go this close to the next stop (heading for it) and it glides there.
+export const SNAP_ZONE = 0.25;
+
+// Where page 1's ball rests on each card, in story time: after its settling
+// bounces have died away (ballPose: by 0.68 of the rest) and before the crouch
+// for the next hop (from 0.8), so it never stops in the air or squashed.
+const CALM = 0.76;
+export function storyStops(): number[] {
+  return Array.from({ length: STORY_CARDS }, (_, i) =>
+    i === 0 ? 0 : i === STORY_CARDS - 1 ? 1 : REST + (i - 1) * (REST + HOP) + HOP + CALM * REST
+  );
+}
+
+// The timeline is measured in page changes: page 1's story, then one unit per
+// page. Its stops are where everything can come to rest: each card of the
+// story, then each page.
+export function timelineStops(pages: number): number[] {
+  const story = storyStops().map((t) => t * STORY_LENGTH);
+  return [...story, ...Array.from({ length: pages - 1 }, (_, k) => STORY_LENGTH + k + 1)];
+}
+
+export const storyTime = (x: number): number => clamp(x / STORY_LENGTH);
+
+// How far page k (0-based, k >= 1) has risen at timeline position x.
+export const riseAt = (x: number, k: number): number => clamp(x - STORY_LENGTH - (k - 1));
+
+// The ball is in the air (between two cards) at x: it never stops there.
+export function storyAirborne(x: number): boolean {
+  if (x <= 0 || x >= STORY_LENGTH) return false;
+  const s = storyAt(storyTime(x));
+  return s.from !== s.to;
+}
+
+// Wheel deltas in pixels, whatever unit the device reports.
+export function wheelPixels(delta: number, mode: number, page: number): number {
+  return mode === 1 ? delta * 16 : mode === 2 ? delta * page : delta;
+}
+
+// Where the timeline is heading, from scrolling, keys and taps. A gesture can
+// move it at most one stop from where it was heading when the gesture began,
+// so a big flick never skips a page. Let go and it rests where it is, unless
+// it is near the stop it was heading for (then it glides there) or page 1's
+// ball is in the air (then the hop finishes).
+export class GuideTimeline {
+  target: number;
+  private lo: number;
+  private hi: number;
+  private dir = 0;
+
+  constructor(
+    readonly stops: number[],
+    start = 0
+  ) {
+    this.target = this.clamp(start);
+    this.lo = this.first;
+    this.hi = this.last;
+  }
+
+  get first(): number {
+    return this.stops[0];
+  }
+
+  get last(): number {
+    return this.stops[this.stops.length - 1];
+  }
+
+  private clamp(x: number): number {
+    return Math.min(this.last, Math.max(this.first, x));
+  }
+
+  private indexAt(x: number): number {
+    return this.stops.findIndex((s) => Math.abs(s - x) < 1e-6);
+  }
+
+  // The stops either side of x (the same stop twice when x is on one).
+  around(x: number): [number, number] {
+    let a = this.first;
+    let b = this.last;
+    for (const s of this.stops) {
+      if (s <= x + 1e-6) a = s;
+      if (s >= x - 1e-6) {
+        b = s;
+        break;
+      }
+    }
+    return [a, b];
+  }
+
+  begin(): void {
+    const i = this.indexAt(this.target);
+    if (i >= 0) {
+      this.lo = this.stops[Math.max(0, i - 1)];
+      this.hi = this.stops[Math.min(this.stops.length - 1, i + 1)];
+    } else {
+      [this.lo, this.hi] = this.around(this.target);
+    }
+    this.dir = 0;
+  }
+
+  move(d: number): void {
+    if (!d) return;
+    this.dir = Math.sign(d);
+    this.target = Math.min(this.hi, Math.max(this.lo, this.target + d));
+  }
+
+  release(): number {
+    const [a, b] = this.around(this.target);
+    if (a === b || this.indexAt(this.target) >= 0) return this.target;
+    const f = (this.target - a) / (b - a);
+    if (storyAirborne(this.target)) this.target = this.dir < 0 || (this.dir === 0 && f < 0.5) ? a : b;
+    else if (this.dir > 0 && f >= 1 - SNAP_ZONE) this.target = b;
+    else if (this.dir < 0 && f <= SNAP_ZONE) this.target = a;
+    return this.target;
+  }
+
+  // The next stop beyond where it is heading (keys); `pages` skips the cards.
+  step(n: 1 | -1, pages = false): number {
+    const ok = (s: number) => !pages || s >= STORY_LENGTH - 1e-6 || s === this.first;
+    const next =
+      n > 0
+        ? this.stops.find((s) => s > this.target + 1e-6 && ok(s))
+        : [...this.stops].reverse().find((s) => s < this.target - 1e-6 && ok(s));
+    if (next !== undefined) this.target = next;
+    this.lo = this.first;
+    this.hi = this.last;
+    return this.target;
+  }
+
+  goTo(x: number): void {
+    this.target = this.clamp(x);
+    this.lo = this.first;
+    this.hi = this.last;
+  }
 }

@@ -141,6 +141,23 @@ describe("the guide", () => {
     expect(sections[6].querySelector(".g2-rail-wrap.is-tilted")).not.toBeNull();
   });
 
+  it("round 4: the guide takes the wheel and drives one timeline; reduced motion leaves it to the browser", () => {
+    const wheel = (c: HTMLElement) => {
+      const ev = new WheelEvent("wheel", { deltaY: 100, cancelable: true, bubbles: true });
+      c.querySelector("section.g2-page")!.dispatchEvent(ev);
+      return ev.defaultPrevented;
+    };
+    motion(false);
+    const moving = render(<div className="app-shell-content"><GuidePage /></div>);
+    expect(wheel(moving.container)).toBe(true);
+    // The dwell spacers stay in the markup (reduced motion's layout).
+    expect(moving.container.querySelectorAll(".g2-stack > .g2-dwell")).toHaveLength(9);
+    moving.unmount();
+    motion(true);
+    const still = render(<div className="app-shell-content"><GuidePage /></div>);
+    expect(wheel(still.container)).toBe(false);
+  });
+
   // jsdom here has no localStorage: a small in-memory one.
   function memoryStorage() {
     const m = new Map<string, string>();

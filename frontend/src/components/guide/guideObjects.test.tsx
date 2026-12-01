@@ -342,6 +342,30 @@ describe("page 1's scroll-linked story (phase 13)", () => {
     expect(Number(layers()[1].style.opacity)).toBeGreaterThan(0.9);
   });
 
+  it("the cards hand the picked look on with the ball, never all at once (round 4)", () => {
+    const { container } = render(
+      <GuideLayoutContext.Provider value="picker">
+        <QuartersObject />
+      </GuideLayoutContext.Provider>
+    );
+    const tiles = () => [...container.querySelectorAll<HTMLElement>(".g3-tile")];
+    const lift = (i: number) => parseFloat(tiles()[i].style.translate.split(" ")[1]);
+    const on = (i: number) => Number(tiles()[i].querySelector<HTMLElement>(".g3-tile-on")!.style.opacity);
+    expect(tiles().every((t) => t.classList.contains("is-flow") && !t.classList.contains("is-picked"))).toBe(true);
+    expect(container.querySelectorAll(".g3-tile-edge")).toHaveLength(4);
+    act(() => storyBus.emit(0, 0.35));
+    expect(lift(1)).toBeCloseTo(-8, 0); // lifted; the landing ball still presses it a hair
+    expect(on(1)).toBe(1);
+    expect(on(0)).toBe(0);
+    // Mid-hop, moving and not yet at rest: both cards part way; React waits.
+    act(() => storyBus.emit(0, 0.4 + 0.2 * 0.5, false));
+    expect(on(1)).toBeGreaterThan(0);
+    expect(on(1)).toBeLessThan(1);
+    expect(on(2)).toBeGreaterThan(0);
+    expect(on(2)).toBeLessThan(1);
+    expect(screen.getByRole("button", { name: "Jul to Sep" }).getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("tapping or pressing a card still picks it, and a scroll takes over again", () => {
     const { container } = render(<QuartersObject />);
     fireEvent.click(screen.getByRole("button", { name: "Oct to Dec" }));

@@ -3,7 +3,10 @@ import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import SiteFooter from "../SiteFooter";
 import LiquidCursor from "../LiquidCursor";
 import { HeroWaves } from "../league/CardArt";
-import { arriveAt, coverAt, currentPage, dropPose, dwellProgress, riseProgress, Spring, storyBus, tiltAt } from "./guideMotion";
+import {
+  arriveAt, coverAt, currentPage, dropPose, FLING_S, GESTURE_GAP_MS, GLIDE_STIFFNESS, GuideTimeline, riseAt, SCROLL_PER_PAGE, Spring,
+  STORY_LENGTH, storyBus, storyTime, tiltAt, timelineStops, wheelPixels,
+} from "./guideMotion";
 import { fetchPracticeCases } from "../../lib/api";
 import { recordUsage } from "../../lib/reports";
 import GuideCompanyCard, { type GuideCompany } from "./GuideCompanyCard";
@@ -16,13 +19,12 @@ import {
 // The guide, #/learn (v3, 2026-11-19, Hriday: it must look like the same
 // product as Home). Ten full-screen pages that stack as you scroll, like the
 // services pages of kigo.studio (motion only): every page is sticky in ONE
-// container with a one-screen spacer after it (the dwell, where it sits flat
-// to be read and used). The next page rises with the normal scroll, tilted
-// -7deg, and straightens as its top reaches the top; the page underneath
-// shrinks to 0.96 and darkens to 35%. All of it is scrubbed by the scroll
-// position of .app-shell-content (the app's scroller), in one rAF-throttled
-// listener, transform and opacity only. Reduced motion: the pages simply
-// scroll. The last page is not sticky: it scrolls on like a normal page, so
+// container. The next page rises, tilted -7deg, and straightens as its top
+// reaches the top; the page underneath shrinks to 0.96 and darkens to 35%.
+// Since round 4 of phase 13 the guide drives the scroll position itself from
+// one heavy timeline (see the controller below), transform and opacity only;
+// the dwell spacers stay in the markup with no height.
+// Reduced motion: the pages simply scroll and fade in. The last page is not sticky: it scrolls on like a normal page, so
 // it can be taller than the screen (its practice tiles on phones).
 // Look: Home's own parts. The page background with Home's hero wave lines,
 // Home's headline as the title (last word gold), the facts in the guide
@@ -226,6 +228,8 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
   const [still] = useState(prefersReducedMotion);
   const [practiceCount, setPracticeCount] = useState<number | null>(null);
   const stackRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const counterRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -310,100 +314,114 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
     return box.scrollTop + natural - boxTop - stickTop;
   }
 
-  // Phase 13: the page-to-page motion follows the scroll position through a
-  // critically damped spring, so a mouse wheel's steps become one smooth glide
-  // and nothing snaps. Touch scrolling is native and untouched. Every page
-  // rises this way (round 3); page 1's story follows its pause the same way.
-  // As a page arrives, its object rides in a little behind it and settles
-  // (arriveAt), and the balls on it drop in with page 1's bounce (dropPose).
-  // All of it is a function of the scroll, so scrolling back plays it in reverse.
+  // Phase 13, round 4: one heavy timeline. The guide no longer lets the
+  // browser scroll its pages. Wheel, trackpad, touch, keys and taps move a
+  // target along one timeline (page 1's story, then a unit per page change,
+  // SCROLL_PER_PAGE screens of scrolling each); one critically damped spring
+  // follows it, and everything is drawn from the spring's value in the same
+  // frame: the scroll position, each page's rise and tilt, the page under it,
+  // page 1's ball, cards and text, and each object's arrival. Nothing is read
+  // from the layout while it moves (sizes are measured on resize), nothing
+  // re-renders React until it rests, and nothing runs once it has stopped.
+  // Past page 10 (its end and the footer) the page scrolls as normal.
+  const controlRef = useRef<{ goToPage: (k: number) => void } | null>(null);
   useEffect(() => {
     const box = scroller();
-    if (!box) return;
-    const rise = new Map<number, Spring>(PAGES.map((_, i) => [i, new Spring(0)] as [number, Spring]).slice(1));
-    const story = new Spring(0);
-    // Each page's last arrival step, so an unchanged page costs nothing.
+    const root = rootRef.current;
+    if (!box || !root || still) return;
+    const N = PAGES.length;
+    const timeline = new GuideTimeline(timelineStops(N));
+    const FIRST = timeline.first;
+    const LAST = timeline.last;
+    const spring = new Spring(0, GLIDE_STIFFNESS);
+    // H: a page's height; stride: the scroll from one page's rest to the
+    // next (a page and its short spacer, so the next page's tilted corner is
+    // out of sight while one rests).
+    let H = 1;
+    let stride = 1;
+    let base = 0;
+    let endTop = 0;
+    const measure = () => {
+      const first = pageRefs.current[0];
+      if (!first) return;
+      H = first.offsetHeight || 1;
+      stride = H + (spacerRefs.current[0]?.offsetHeight ?? 0);
+      base = restingTop(0) ?? 0;
+      endTop = base + (N - 1) * stride;
+    };
+    const unit = () => SCROLL_PER_PAGE * H;
+    const scrollFor = (x: number) => base + stride * Math.min(N - 1, Math.max(0, x - STORY_LENGTH));
+    const xFor = (top: number, now: number) =>
+      top <= base + 0.5 ? Math.min(now, STORY_LENGTH) : Math.min(LAST, STORY_LENGTH + (top - base) / stride);
+    const visible = () => root.getClientRects().length > 0;
+
+    // What was last drawn, so an unchanged part costs nothing.
+    let written = box.scrollTop;
+    let shownPage = -1;
+    let lastT = -1;
+    let lastResting = true;
+    const drawn = new Map<number, string>();
     const lastArrive = new Map<number, number>();
-    let frame = 0;
-    let lastTime = 0;
-    let first = true;
-    const paint = (now: number) => {
-      frame = 0;
-      const dt = lastTime ? (now - lastTime) / 1000 : 1 / 60;
-      lastTime = now;
-      const boxTop = box.getBoundingClientRect().top;
-      const firstPage = pageRefs.current[0];
-      if (!firstPage) return;
-      const stickTop = parseFloat(getComputedStyle(firstPage).top) || 0;
-      const height = firstPage.offsetHeight;
-      const raw = PAGES.map((_, i) => {
-        if (i === 0) return 1;
-        const spacer = spacerRefs.current[i - 1];
-        if (!spacer) return 0;
-        const top = spacer.getBoundingClientRect().bottom - boxTop - stickTop;
-        return riseProgress(top, height);
-      });
-      const spacer0 = spacerRefs.current[0];
-      const dwell0 = spacer0 ? dwellProgress(spacer0.getBoundingClientRect().top - boxTop - stickTop, height) : 0;
-      let moving = false;
-      const shown = raw.slice();
-      if (!still) {
-        if (first) {
-          rise.forEach((sp, i) => sp.jump(raw[i]));
-          story.jump(dwell0);
+    const stages = new Map<number, HTMLElement | null>();
+    const counter = counterRef.current;
+
+    const render = (x: number, resting: boolean, writeScroll = true) => {
+      if (writeScroll) {
+        const top = scrollFor(x);
+        if (Math.abs(top - written) > 0.05) {
+          box.scrollTop = top;
+          written = top;
         }
-        // A settled spring lands exactly on its target, so nothing is left a hair out of place.
-        rise.forEach((sp, i) => {
-          sp.step(raw[i], dt);
-          if (sp.settled(raw[i])) sp.jump(raw[i]);
-          else moving = true;
-          shown[i] = Math.min(1, Math.max(0, sp.value));
-        });
-        story.step(dwell0, dt);
-        if (story.settled(dwell0)) story.jump(dwell0);
-        else moving = true;
-        storyBus.emit(0, story.value);
-        shown.forEach((p, i) => {
-          const sheet = sheetRefs.current[i];
-          if (!sheet) return;
-          const next = shown[i + 1] ?? 0;
-          const { scale, dim } = coverAt(next);
-          const tilt = tiltAt(p);
-          // A spring-smoothed page is drawn where the spring is, not where the scroll put it.
-          const lag = rise.has(i) ? (raw[i] - p) * height : 0;
-          const parts = [];
-          if (Math.abs(lag) > 0.05) parts.push(`translateY(${lag.toFixed(2)}px)`);
-          if (tilt !== 0) parts.push(`rotate(${tilt.toFixed(3)}deg)`);
-          if (scale !== 1) parts.push(`scale(${scale.toFixed(4)})`);
+      }
+      const t = storyTime(x);
+      if (t !== lastT || resting !== lastResting) {
+        lastT = t;
+        lastResting = resting;
+        storyBus.emit(0, t, resting);
+      }
+      const rise = PAGES.map((_, k) => (k === 0 ? 1 : riseAt(x, k)));
+      rise.forEach((p, k) => {
+        const sheet = sheetRefs.current[k];
+        if (!sheet) return;
+        const next = rise[k + 1] ?? 0;
+        const { scale, dim } = coverAt(next);
+        const tilt = tiltAt(p);
+        const parts = [];
+        if (tilt !== 0) parts.push(`rotate(${tilt.toFixed(3)}deg)`);
+        if (scale !== 1) parts.push(`scale(${scale.toFixed(4)})`);
+        const key = `${parts.join(" ")}|${dim.toFixed(3)}`;
+        if (drawn.get(k) !== key) {
+          drawn.set(k, key);
           sheet.style.transform = parts.join(" ");
-          const shade = dimRefs.current[i];
+          const shade = dimRefs.current[k];
           if (shade) shade.style.opacity = dim ? dim.toFixed(3) : "0";
           // Only the page rising and the page it covers are in motion.
-          const active = (p > 0 && p < 1) || (next > 0 && next < 1) || Math.abs(lag) > 0.05;
-          sheet.style.willChange = active ? "transform" : "";
-          if (i > 0) arrive(i, sheet, p);
-        });
+          sheet.style.willChange = (p > 0 && p < 1) || (next > 0 && next < 1) ? "transform" : "";
+        }
+        if (k > 0) arrive(k, sheet, p);
+      });
+      const c = currentPage(rise);
+      if (c !== shownPage) {
+        shownPage = c;
+        if (counter) counter.textContent = `${c + 1} / ${N}`;
       }
-      first = false;
-      const c = currentPage(raw);
-      if (c !== currentRef.current) {
+      // React hears about the page only once everything has come to rest.
+      if (resting && c !== currentRef.current) {
         currentRef.current = c;
         setCurrent(c);
       }
-      // Keep going only while a spring is still catching up: nothing runs when idle.
-      if (moving) frame = requestAnimationFrame(paint);
-      else lastTime = 0;
     };
+
     // The object's settle and its balls' drop, drawn straight in the DOM.
     const DROP = 64; // px a ball falls from as its page arrives
     function arrive(i: number, sheet: HTMLElement, p: number) {
       const { y, scale, a } = arriveAt(p);
-      if (lastArrive.get(i) === a) return; // unchanged: nothing to draw
+      if (lastArrive.get(i) === a) return;
       lastArrive.set(i, a);
-      const stage = sheet.querySelector<HTMLElement>(".g3-stage");
+      if (!stages.has(i)) stages.set(i, sheet.querySelector<HTMLElement>(".g3-stage"));
+      const stage = stages.get(i);
       const balls = sheet.querySelectorAll<HTMLElement>(".g2-ball");
       if (a >= 1) {
-        // Landed: nothing left inline.
         if (stage) stage.style.transform = stage.style.willChange = "";
         balls.forEach((b) => dropBall(b, null));
         return;
@@ -415,15 +433,242 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
       const pose = dropPose(a, DROP);
       balls.forEach((b) => dropBall(b, pose));
     }
-    const schedule = () => {
+
+    let frame = 0;
+    let lastTime = 0;
+    const paint = (now: number) => {
+      frame = 0;
+      const dt = lastTime ? (now - lastTime) / 1000 : 1 / 60;
+      lastTime = now;
+      spring.step(timeline.target, dt);
+      // Within a third of a pixel and all but still: the last hair is invisible.
+      const resting = spring.settled(timeline.target, 0.33 / unit());
+      if (resting) spring.jump(timeline.target);
+      spring.value = Math.min(LAST, Math.max(FIRST, spring.value));
+      render(spring.value, resting);
+      if (!resting) frame = requestAnimationFrame(paint);
+      else lastTime = 0;
+    };
+    const kick = () => {
       if (!frame) frame = requestAnimationFrame(paint);
     };
-    paint(performance.now());
-    box.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    const stop = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      lastTime = 0;
+    };
+    const atRest = () => !frame;
+
+    // Past page 10's top (its end, the footer) the page scrolls natively; so
+    // does anything above page 1, if there is any.
+    const free = (top: number) => top > endTop + 1 || top < base - 1;
+    let freeAt = -Infinity; // when the browser last scrolled natively from there
+    const leaving = (d: number) =>
+      atRest() && ((d > 0 && spring.value >= LAST - 1e-6) || (d < 0 && spring.value <= FIRST + 1e-6 && base > 1));
+
+    // Wheel and trackpad: pixels, normalised; a pause ends the gesture.
+    let lastWheel = -Infinity;
+    let wheelEnd = 0;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.defaultPrevented) return; // pinch zoom
+      const d = wheelPixels(e.deltaY, e.deltaMode, H);
+      if (!d || Math.abs(e.deltaX) > Math.abs(d)) return;
+      const now = performance.now();
+      if (free(box.scrollTop) || leaving(d)) {
+        freeAt = now;
+        return;
+      }
+      e.preventDefault();
+      if (now - lastWheel > GESTURE_GAP_MS) timeline.begin();
+      lastWheel = now;
+      timeline.move(d / unit());
+      window.clearTimeout(wheelEnd);
+      wheelEnd = window.setTimeout(() => {
+        timeline.release();
+        kick();
+      }, GESTURE_GAP_MS);
+      kick();
+    };
+
+    // Touch: the finger's travel, the same pixels as a wheel, plus a short
+    // carry for a flick. A touch that starts on something the browser
+    // wouldn't scroll from (the slabs, the sliders) is left to it, unchanged.
+    let touch: { x0: number; y0: number; y: number; mode: "new" | "mine" | "native"; trail: { y: number; t: number }[] } | null = null;
+    const ownGesture = (el: EventTarget | null) => {
+      for (let n = el instanceof Element ? el : null; n && n !== root; n = n.parentElement) {
+        if (n.matches("[role='slider'], input, textarea, select")) return true;
+        if (/none|pan-x/.test(getComputedStyle(n).touchAction)) return true;
+      }
+      return false;
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1 || ownGesture(e.target)) {
+        touch = null;
+        return;
+      }
+      const f = e.touches[0];
+      touch = { x0: f.clientX, y0: f.clientY, y: f.clientY, mode: "new", trail: [{ y: f.clientY, t: e.timeStamp }] };
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (!touch || e.touches.length !== 1) return;
+      const f = e.touches[0];
+      if (touch.mode === "new") {
+        const dx = f.clientX - touch.x0;
+        const dy = touch.y0 - f.clientY;
+        touch.mode = Math.abs(dx) > Math.abs(dy) || free(box.scrollTop) || leaving(dy) ? "native" : "mine";
+        if (touch.mode === "mine") timeline.begin();
+      }
+      if (touch.mode === "native") {
+        freeAt = performance.now();
+        return;
+      }
+      if (e.cancelable) e.preventDefault();
+      timeline.move((touch.y - f.clientY) / unit());
+      touch.y = f.clientY;
+      touch.trail.push({ y: f.clientY, t: e.timeStamp });
+      while (touch.trail.length > 2 && e.timeStamp - touch.trail[0].t > 100) touch.trail.shift();
+      kick();
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      const t = touch;
+      touch = null;
+      if (!t || t.mode !== "mine") return;
+      const a = t.trail[0];
+      const b = t.trail[t.trail.length - 1];
+      // Still moving when lifted: a flick carries on a little.
+      if (e.type === "touchend" && b.t - a.t > 0 && e.timeStamp - b.t < 100) {
+        const speed = ((a.y - b.y) / (b.t - a.t)) * 1000;
+        timeline.move((speed * FLING_S) / unit());
+      }
+      timeline.release();
+      kick();
+    };
+
+    // Scrolls the guide didn't make: the scrollbar, find in page, focus, a
+    // restored position. Followed exactly; but one that carries in from the
+    // free part (a wheel or a flick on page 10) is taken over, so it lands
+    // on a page instead of flying through several.
+    let lastOwn = { top: box.scrollTop, t: performance.now() };
+    const onScroll = () => {
+      const top = box.scrollTop;
+      if (Math.abs(top - written) < 1.5) return;
+      const now = performance.now();
+      const speed = ((top - lastOwn.top) / stride / Math.max(1, now - lastOwn.t)) * 1000;
+      lastOwn = { top, t: now };
+      written = top;
+      if (!visible()) return;
+      if (free(top)) {
+        stop();
+        const edge = top > endTop ? LAST : FIRST;
+        spring.jump(edge);
+        timeline.goTo(edge);
+        render(edge, true, false);
+        return;
+      }
+      const x = xFor(top, spring.value);
+      if (now - freeAt < 1200 && (spring.value === LAST || spring.value === FIRST)) {
+        const edge = spring.value;
+        freeAt = -Infinity;
+        timeline.goTo(edge);
+        timeline.begin();
+        timeline.move(x - edge + speed * FLING_S);
+        timeline.release();
+        spring.jump(x);
+        spring.velocity = Math.max(-3, Math.min(3, speed));
+        kick();
+        return;
+      }
+      stop();
+      spring.jump(x);
+      timeline.goTo(x);
+      render(x, true, false);
+    };
+
+    // Keys: arrows to the next stop (page 1's cards, then pages); Space and
+    // Page Down/Up to the next page. Each is one ~1.2 s glide.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest?.(INTERACTIVE)) return;
+      const k = e.key;
+      const n = k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey) ? 1 : k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey) ? -1 : 0;
+      if (!n || !visible() || free(box.scrollTop) || leaving(n)) return;
+      e.preventDefault();
+      timeline.step(n, !k.startsWith("Arrow"));
+      kick();
+    };
+
+    controlRef.current = {
+      goToPage: (k) => {
+        timeline.goTo(k === 0 ? FIRST : STORY_LENGTH + k);
+        kick();
+      },
+    };
+    const offSeek = storyBus.onSeek(0, (t) => {
+      timeline.goTo(t * STORY_LENGTH);
+      kick();
+    });
+
+    const onResize = () => {
+      measure();
+      written = -Infinity; // draw the scroll position again
+      render(spring.value, atRest());
+    };
+    measure();
+    const start = xFor(box.scrollTop, 0);
+    spring.jump(start);
+    timeline.goTo(start);
+    render(start, true, false);
+    document.fonts?.ready.then(onResize).catch(() => {});
+
+    root.addEventListener("wheel", onWheel, { passive: false });
+    root.addEventListener("touchstart", onTouchStart, { passive: true });
+    root.addEventListener("touchmove", onTouchMove, { passive: false });
+    root.addEventListener("touchend", onTouchEnd);
+    root.addEventListener("touchcancel", onTouchEnd);
+    box.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    document.addEventListener("keydown", onKey);
     return () => {
-      box.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      stop();
+      window.clearTimeout(wheelEnd);
+      offSeek();
+      controlRef.current = null;
+      root.removeEventListener("wheel", onWheel);
+      root.removeEventListener("touchstart", onTouchStart);
+      root.removeEventListener("touchmove", onTouchMove);
+      root.removeEventListener("touchend", onTouchEnd);
+      root.removeEventListener("touchcancel", onTouchEnd);
+      box.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      document.removeEventListener("keydown", onKey);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [still]);
+
+  // Reduced motion: the page simply scrolls; the counter follows it.
+  useEffect(() => {
+    const box = scroller();
+    if (!box || !still) return;
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const mid = box.getBoundingClientRect().top + box.clientHeight / 2;
+      let c = 0;
+      pageRefs.current.forEach((p, i) => {
+        if (p && p.getBoundingClientRect().top <= mid) c = i;
+      });
+      if (c !== currentRef.current) {
+        currentRef.current = c;
+        setCurrent(c);
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(read);
+    };
+    box.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      box.removeEventListener("scroll", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
   }, [still]);
@@ -452,8 +697,10 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
     };
   }, [still]);
 
-  // Space / Page Down: the next page; Shift+Space / Page Up: the previous one.
+  // Reduced motion: Space / Page Down jumps to the next page; Shift+Space /
+  // Page Up to the previous one. (With motion, the timeline above has the keys.)
   useEffect(() => {
+    if (!still) return;
     const onKey = (e: KeyboardEvent) => {
       const forward = (e.key === " " && !e.shiftKey) || e.key === "PageDown";
       const back = (e.key === " " && e.shiftKey) || e.key === "PageUp";
@@ -461,7 +708,7 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
       const target = e.target as HTMLElement | null;
       if (target?.closest?.(INTERACTIVE)) return;
       const box = scroller();
-      if (!box) return;
+      if (!box || !rootRef.current?.getClientRects().length) return;
       const here = box.scrollTop;
       const tops = PAGES.map((_, i) => restingTop(i));
       let goTo: number | null = null;
@@ -473,14 +720,14 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
       }
       if (goTo === null) return;
       e.preventDefault();
-      box.scrollTo({ top: goTo, behavior: still ? "auto" : "smooth" });
+      box.scrollTo({ top: goTo, behavior: "auto" });
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [still]);
 
   return (
-    <div className="guide2-page">
+    <div className="guide2-page" ref={rootRef}>
       <LiquidCursor zone=".guide2-page" />
       <h1 className="visually-hidden">How to play</h1>
       <div className={`g2-stack ${still ? "is-still" : ""}`} ref={stackRef}>
@@ -516,17 +763,18 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
             type="button"
             className="btn btn-secondary"
             onClick={() => {
+              if (controlRef.current) return controlRef.current.goToPage(resumeAt - 1);
               const top = restingTop(resumeAt - 1);
               const box = scroller();
-              if (top !== null && box) box.scrollTo({ top, behavior: still ? "auto" : "smooth" });
+              if (top !== null && box) box.scrollTo({ top, behavior: "auto" });
             }}
           >
             Continue from page {resumeAt}
           </button>
         </div>
       )}
-      <p className="g2-counter" aria-hidden="true">
-        {current + 1} / {PAGES.length}
+      <p className="g2-counter" aria-hidden="true" ref={counterRef}>
+        {`${current + 1} / ${PAGES.length}`}
       </p>
       <div className="page guide2-foot">
         <SiteFooter />

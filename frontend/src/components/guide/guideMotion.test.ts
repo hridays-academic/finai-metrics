@@ -147,3 +147,123 @@ describe("the same motion on pages 2 to 10 (phase 13, round 3)", () => {
     for (let k = 0; k <= 100; k++) expect(arriveAt(k / 100).scale).toBeLessThanOrEqual(1);
   });
 });
+
+import {
+  GLIDE_STIFFNESS, GuideTimeline, riseAt, SCROLL_PER_PAGE, STORY_LENGTH, storyAirborne, storyStops, storyTime, timelineStops, wheelPixels,
+} from "./guideMotion";
+
+describe("round 4: one heavy timeline", () => {
+  const stops = timelineStops(10);
+  const page = (k: number) => STORY_LENGTH + k; // page k (0-based) at rest
+
+  it("is page 1's four cards, then a stop per page; the distance is one constant", () => {
+    expect(SCROLL_PER_PAGE).toBe(1.5);
+    expect(storyStops()).toEqual([0, 0.376, 0.676, 1].map((v) => expect.closeTo(v, 9)));
+    // Resting on each card, the ball is on the card and round (no bounce, no crouch).
+    for (const t of storyStops()) {
+      const pose = ballPose(t);
+      expect(pose.lift).toBe(0);
+      expect(Math.abs(pose.sy - 1)).toBeLessThan(0.005);
+    }
+    expect(stops).toHaveLength(13);
+    expect(stops.slice(3)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(page));
+    // Page k rises over exactly one unit; the story is over before page 2 moves.
+    expect(riseAt(page(0), 1)).toBe(0);
+    expect(riseAt(page(0) + 0.5, 1)).toBe(0.5);
+    expect(riseAt(page(1), 1)).toBe(1);
+    expect(riseAt(page(1), 2)).toBe(0);
+    expect(storyTime(page(0))).toBe(1);
+  });
+
+  it("a big flick never moves more than one stop; the next gesture can go one more", () => {
+    const tl = new GuideTimeline(stops, page(3));
+    tl.begin();
+    tl.move(5);
+    expect(tl.target).toBe(page(4));
+    tl.release();
+    expect(tl.target).toBe(page(4));
+    tl.begin();
+    tl.move(-9);
+    expect(tl.target).toBe(page(3));
+    // Mid-way, a gesture is held between the two stops either side.
+    tl.goTo(page(3) + 0.4);
+    tl.begin();
+    tl.move(3);
+    expect(tl.target).toBe(page(4));
+  });
+
+  it("let go halfway, it rests there; near the next stop, it glides on; never against the way it was going", () => {
+    const tl = new GuideTimeline(stops, page(2));
+    tl.begin();
+    tl.move(0.5);
+    expect(tl.release()).toBe(page(2) + 0.5);
+    tl.begin();
+    tl.move(0.3);
+    expect(tl.release()).toBe(page(3));
+    tl.begin();
+    tl.move(-0.2);
+    expect(tl.release()).toBeCloseTo(page(2) + 0.8, 9); // heading back, not near page 3's start: rests
+    tl.begin();
+    tl.move(-0.6);
+    expect(tl.release()).toBe(page(2));
+  });
+
+  it("page 1's ball never stops in the air: let go mid-hop, the hop finishes the way it was going", () => {
+    const tl = new GuideTimeline(stops, 0);
+    tl.begin();
+    tl.move(0.1); // still on the first card
+    expect(storyAirborne(tl.target)).toBe(false);
+    expect(tl.release()).toBeCloseTo(0.1, 9);
+    tl.begin();
+    tl.move(0.2); // in the air
+    expect(storyAirborne(tl.target)).toBe(true);
+    expect(tl.release()).toBeCloseTo(stops[1], 9);
+    tl.begin();
+    tl.move(-0.3);
+    expect(tl.release()).toBe(0);
+  });
+
+  it("keys: arrows go stop to stop, page keys skip the cards; both stop at the ends", () => {
+    const tl = new GuideTimeline(stops, 0);
+    expect(tl.step(1)).toBeCloseTo(stops[1], 9);
+    expect(tl.step(1, true)).toBe(page(0));
+    expect(tl.step(1, true)).toBe(page(1));
+    expect(tl.step(-1)).toBe(page(0));
+    expect(tl.step(-1, true)).toBe(0);
+    expect(tl.step(-1)).toBe(0);
+    tl.goTo(page(9));
+    expect(tl.step(1)).toBe(page(9));
+  });
+
+  it("the heavy spring: from rest a glide takes about 1.2 s, with no wobble or overshoot", () => {
+    const s = new Spring(0, GLIDE_STIFFNESS);
+    let t = 0;
+    let max = 0;
+    let arrived = 0;
+    while (t < 4) {
+      s.step(1, 1 / 60);
+      t += 1 / 60;
+      max = Math.max(max, s.value);
+      if (!arrived && s.value > 0.98) arrived = t;
+    }
+    expect(max).toBeLessThanOrEqual(1);
+    expect(arrived).toBeGreaterThan(1.0);
+    expect(arrived).toBeLessThan(1.4);
+  });
+
+  it("following a scroll that only goes one way, it never passes the target", () => {
+    const s = new Spring(0, GLIDE_STIFFNESS);
+    let target = 0;
+    for (let f = 0; f < 600; f++) {
+      if (f < 200 && f % 7 === 0) target += 0.05 + ((f * 37) % 11) / 100; // uneven wheel steps
+      s.step(target, 1 / 60);
+      expect(s.value).toBeLessThanOrEqual(target + 1e-9);
+    }
+  });
+
+  it("wheel lines and pages become pixels", () => {
+    expect(wheelPixels(100, 0, 800)).toBe(100);
+    expect(wheelPixels(3, 1, 800)).toBe(48);
+    expect(wheelPixels(1, 2, 800)).toBe(800);
+  });
+});

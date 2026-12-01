@@ -9464,10 +9464,6 @@ a.news-card-headline:hover {
   will-change: transform;
 }
 
-.g2-story-ball.is-tapped {
-  transition: transform 420ms var(--spring);
-}
-
 .g2-story-shadow {
   z-index: -1;
   transform-origin: 50% 50%;
@@ -9565,7 +9561,7 @@ a.news-card-headline:hover {
 @media (prefers-reduced-motion: no-preference) {
   .sector-tile.g3-tile {
     transition:
-      translate 420ms var(--spring),
+      translate 420ms var(--ease),
       border-color var(--motion-fast) linear,
       box-shadow 420ms var(--ease);
   }
@@ -9714,4 +9710,37 @@ a.news-card-headline:hover {
 
 .g2-stack.is-still .g2-page.is-waiting > .g3-sheet {
   opacity: 0;
+}
+
+/* =====================================================================
+   Phase 13, round 4 (Hriday: "heavy, slow and smooth"): the guide drives
+   its own scroll from one timeline (GuidePage), so a dwell spacer is only
+   as tall as a tilted page's corner rises (about 0.12 of half the width),
+   keeping the next page out of sight while one rests; and nothing here may
+   animate on its own against the timeline.
+   ===================================================================== */
+.g2-stack:not(.is-still) .g2-dwell {
+  height: calc(8.5vw + 4px);
+}
+
+/* Page 1's cards: the picked look is drawn frame by frame from the story
+   (guideObjects.tsx QuartersStory), so no transition may lag behind it. */
+.sector-tile.g3-tile.is-flow {
+  transition: none;
+}
+
+.g3-tile.is-flow > .g3-tile-edge {
+  opacity: 0;
+}
+
+.g3-tile > .g3-tile-on {
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--g3-tile-edge-on);
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 var(--g3-tile-top),
+    var(--g3-tile-shadow-on);
+  opacity: 0;
+  pointer-events: none;
 }

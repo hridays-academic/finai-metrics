@@ -7,7 +7,7 @@ import PracticeTile from "../practice/PracticeTile";
 import { BallSkin } from "../FreeBall";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import GuideRail, { type Range, type RailGeometry, SegmentRail, useWidth } from "./GuideRail";
-import { ballPose, storyAt, storyBus } from "./guideMotion";
+import { ballPose, storyAt, storyBus, storyStops } from "./guideMotion";
 import { useSliderSizes } from "./GuideSvg";
 
 // The interactive object on each guide page (v3, 2026-11-19). Wording approved
@@ -141,13 +141,20 @@ function QuartersStill() {
   );
 }
 
-// Phase 13: page 1's scroll-linked story. As page 1's pause scrolls by, the
-// ball hops across the four quarter cards in order and lands on each in turn;
-// the results-due text (the same approved words) crossfades in step, at the
-// top of each hop. Scrolling back plays it backwards. Tapping a card (or
-// Enter on it) still picks it: the ball rolls there until the next scroll.
-// Moved straight in the DOM from GuidePage's spring (storyBus), so a scroll
-// never re-renders React except when the shown quarter changes.
+// Phase 13: page 1's scroll-linked story. As page 1's part of the guide's
+// timeline goes by, the ball hops across the four quarter cards in order and
+// lands on each in turn; the results-due text (the same approved words)
+// crossfades in step, and the cards hand the picked look on as the ball
+// travels (lift, edge and light, all drawn from the same moment). Scrolling
+// back plays it backwards. Tapping a card (or Enter on it) asks the timeline
+// to glide there. Drawn straight in the DOM from GuidePage's spring
+// (storyBus); React re-renders only once it rests (the pressed card, the
+// spoken line).
+const smooth = (v: number) => {
+  const c = Math.min(1, Math.max(0, v));
+  return c * c * (3 - 2 * c);
+};
+
 function QuartersStory() {
   const [picked, setPicked] = useState(0);
   const pickedRef = useRef(0);
@@ -159,21 +166,52 @@ function QuartersStory() {
   const ballRef = useRef<HTMLSpanElement>(null);
   const shadowRef = useRef<HTMLSpanElement>(null);
   const textRef = useRef<HTMLParagraphElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
   const tRef = useRef(0);
-  const tappedAt = useRef<number | null>(null);
 
   const cardX = (g: RailGeometry, x: number) => x * (g.segW + g.gap) + g.segW / 2;
   // A full hop's height: about half a card's width, within 46 to 84 px.
   const hopHeight = (g: RailGeometry) => Math.min(84, Math.max(46, g.segW * 0.55));
   const draw = (t: number) => {
+    const pose = ballPose(t);
+    const st = storyAt(t);
+    // The picked look moves with the ball: the card it leaves lets go over
+    // the first half of the hop, the card it heads for takes it over the second.
+    const on = QUARTERS.map((_, i) => {
+      if (st.from === st.to) return i === st.from ? 1 : 0;
+      if (i === st.from) return 1 - smooth(st.u / 0.55);
+      if (i === st.to) return smooth((st.u - 0.45) / 0.55);
+      return 0;
+    });
+    bottomRef.current?.querySelectorAll<HTMLElement>(".g3-tile").forEach((tile, i) => {
+      const press = pose.contact && pose.contact.card === i ? pose.contact.press : 0;
+      tile.style.translate = `0 ${(-8 * on[i] + 3 * press).toFixed(2)}px`;
+      tile.querySelectorAll<HTMLElement>(".g3-tile-on, .g3-tile-edge").forEach((layer) => {
+        layer.style.opacity = on[i].toFixed(3);
+      });
+    });
+    // Staggered crossfade: the old line lifts and fades over the first half of
+    // the hop, the new one rises in over the second, so they never overlap as mush.
+    if (st.from !== pairRef.current[0] || st.to !== pairRef.current[1]) {
+      pairRef.current = [st.from, st.to];
+      if (fromTextRef.current) fromTextRef.current.textContent = QUARTERS[st.from].text;
+      if (textRef.current) textRef.current.textContent = QUARTERS[st.to].text;
+    }
+    const out = st.from === st.to ? 1 : smooth((st.u - 0.2) / 0.22);
+    const inn = st.from === st.to ? 1 : smooth((st.u - 0.42) / 0.22);
+    const from = fromTextRef.current;
+    const to = textRef.current;
+    if (from) {
+      from.style.opacity = st.from === st.to ? "0" : (1 - out).toFixed(3);
+      from.style.transform = `translateY(${(-8 * out).toFixed(2)}px)`;
+    }
+    if (to) {
+      to.style.opacity = inn.toFixed(3);
+      to.style.transform = `translateY(${(8 * (1 - inn)).toFixed(2)}px)`;
+    }
     const g = geoRef.current;
     const ball = ballRef.current;
     if (!g || !ball || !g.width) return;
-    const tapped = tappedAt.current !== null;
-    const pose = tapped
-      ? { x: pickedRef.current, lift: 0, sx: 1, sy: 1, depth: 1, contact: null }
-      : ballPose(t);
-    const st = tapped ? { from: pickedRef.current, to: pickedRef.current, u: 0, card: pickedRef.current } : storyAt(t);
     const x = cardX(g, pose.x);
     const lift = pose.lift * hopHeight(g);
     ball.style.transform = `translate3d(${(x - g.ball / 2).toFixed(2)}px, ${(-lift).toFixed(2)}px, 0)`;
@@ -188,67 +226,33 @@ function QuartersStory() {
       shadow.style.transform = `translate3d(${(x - g.ball * 0.4).toFixed(2)}px, 0, 0) scale(${(1.25 - 0.45 * k).toFixed(3)}, ${(0.8 + 0.2 * k).toFixed(3)})`;
       shadow.style.opacity = (0.25 + 0.75 * k).toFixed(3);
     }
-    // The card it presses on dips a few pixels under the impact.
-    const tiles = ball.closest(".g2-rail")?.querySelectorAll<HTMLElement>(".g3-tile");
-    tiles?.forEach((tile, i) => {
-      const press = pose.contact && pose.contact.card === i ? pose.contact.press : 0;
-      tile.style.transform = press > 0.01 ? `translateY(${(press * 3).toFixed(2)}px)` : "";
-    });
-    // Staggered crossfade: the old line lifts and fades over the first half of
-    // the hop, the new one rises in over the second, so they never overlap as mush.
-    if (st.from !== pairRef.current[0] || st.to !== pairRef.current[1]) {
-      pairRef.current = [st.from, st.to];
-      if (fromTextRef.current) fromTextRef.current.textContent = QUARTERS[st.from].text;
-      if (textRef.current) textRef.current.textContent = QUARTERS[st.to].text;
-    }
-    const ease = (v: number) => {
-      const c = Math.min(1, Math.max(0, v));
-      return c * c * (3 - 2 * c);
-    };
-    const out = st.from === st.to ? 1 : ease((st.u - 0.2) / 0.22);
-    const inn = st.from === st.to ? 1 : ease((st.u - 0.42) / 0.22);
-    const from = fromTextRef.current;
-    const to = textRef.current;
-    if (from) {
-      from.style.opacity = st.from === st.to ? "0" : (1 - out).toFixed(3);
-      from.style.transform = `translateY(${(-8 * out).toFixed(2)}px)`;
-    }
-    if (to) {
-      to.style.opacity = inn.toFixed(3);
-      to.style.transform = `translateY(${(8 * (1 - inn)).toFixed(2)}px)`;
-    }
-    if (st.card !== pickedRef.current) {
-      pickedRef.current = st.card;
-      setPicked(st.card);
+  };
+
+  // At rest, React catches up: the pressed card and the spoken line.
+  const settle = (t: number) => {
+    const card = storyAt(t).card;
+    if (card !== pickedRef.current) {
+      pickedRef.current = card;
+      setPicked(card);
     }
   };
 
   useEffect(() => {
-    return storyBus.on(0, (t) => {
-      if (tappedAt.current !== null) {
-        if (Math.abs(t - tappedAt.current) < 0.003) return;
-        tappedAt.current = null; // a scroll takes over again
-        ballRef.current?.classList.remove("is-tapped");
-      }
+    return storyBus.on(0, (t, resting) => {
       tRef.current = t;
       draw(t);
+      if (resting) settle(t);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useLayoutEffect(() => draw(tRef.current));
 
   const pick = (i: number) => {
-    tappedAt.current = tRef.current;
-    pickedRef.current = i;
-    setPicked(i);
-    pairRef.current = [i, i];
-    if (textRef.current) {
-      textRef.current.textContent = QUARTERS[i].text;
-      textRef.current.style.transform = "";
-    }
-    ballRef.current?.classList.add("is-tapped");
-    if (textRef.current) textRef.current.style.opacity = "1";
-    if (fromTextRef.current) fromTextRef.current.style.opacity = "0";
+    const t = storyStops()[i];
+    if (storyBus.seek(0, t)) return; // the guide's timeline glides there
+    tRef.current = t;
+    draw(t);
+    settle(t);
   };
 
   return (
@@ -266,11 +270,12 @@ function QuartersStory() {
         </p>
         <p className="g2-note">The financial year here runs from April to March, as it does for most Indian companies.</p>
       </div>
-      <div className="g2-bottom">
+      <div className="g2-bottom" ref={bottomRef}>
         <SegmentRail
           names={QUARTERS.map((item) => item.label)}
           picked={picked}
           onPick={pick}
+          flow
           room={2.4}
           overlay={(g) => {
             geoRef.current = g;

@@ -50,7 +50,9 @@ interface RailProps {
   // Room above the rail, in balls: a stack of three needs 3.
   headroom?: number;
   // Separate pills instead of one track (pages 1, 4 and 8).
-  segments?: { count: number; picked: number | null };
+  // `flow`: page 1's story draws the picked look itself, frame by frame
+  // (every card carries it, faded in or out), so nothing switches at once.
+  segments?: { count: number; picked: number | null; flow?: boolean };
   // Extra pieces laid on the rail, positioned with x().
   children?: (x: (v: number) => string) => ReactNode;
   // Phase 13: a piece drawn with the rail's own geometry (page 1's story ball).
@@ -289,7 +291,7 @@ export default function GuideRail(props: RailProps) {
           Array.from({ length: segments.count }, (_, i) => (
             <span
               key={i}
-              className={`sector-tile sector-neutral g3-tile ${segments.picked === i ? "is-picked" : ""}`}
+              className={`sector-tile sector-neutral g3-tile ${segments.flow ? "is-flow" : segments.picked === i ? "is-picked" : ""}`}
               style={{ left: i * (segW + SEGMENT_GAP), width: segW, height: tileH }}
               aria-hidden="true"
             >
@@ -298,7 +300,8 @@ export default function GuideRail(props: RailProps) {
                 <Grain />
               </span>
               <span className="g3-tile-name">{labels?.[i]?.text}</span>
-              {segments.picked === i && <span className="slab-range is-steel g3-tile-edge" />}
+              {segments.flow && <span className="g3-tile-on" />}
+              {(segments.flow || segments.picked === i) && <span className="slab-range is-steel g3-tile-edge" />}
             </span>
           ))
         ) : segments ? (
@@ -494,12 +497,14 @@ export function SegmentRail({
   ball,
   room = 0,
   overlay,
+  flow = false,
 }: {
   names: string[];
   picked: number | null;
   onPick: (i: number) => void;
   ball?: RailBall;
   overlay?: (geo: RailGeometry) => ReactNode;
+  flow?: boolean;
   // Room kept above the rail for a ball that may come (in balls), so the page
   // doesn't jump when it does; none on rails that never show one.
   room?: number;
@@ -512,7 +517,7 @@ export function SegmentRail({
       labels={names.map((text, i) => ({ at: i * 3 + 1.5, text }))}
       balls={ball ? [ball] : []}
       headroom={room}
-      segments={{ count, picked }}
+      segments={{ count, picked, flow }}
       overlay={overlay}
     >
       {(x) =>
