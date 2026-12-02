@@ -190,15 +190,16 @@ function QuartersStory() {
         layer.style.opacity = on[i].toFixed(3);
       });
     });
-    // Staggered crossfade: the old line lifts and fades over the first half of
-    // the hop, the new one rises in over the second, so they never overlap as mush.
+    // Crossfade: the old line lifts and fades, the new one rises in, with a
+    // short overlap so the readout is never blank (round 11), offset so they
+    // don't overlap as mush.
     if (st.from !== pairRef.current[0] || st.to !== pairRef.current[1]) {
       pairRef.current = [st.from, st.to];
       if (fromTextRef.current) fromTextRef.current.textContent = QUARTERS[st.from].text;
       if (textRef.current) textRef.current.textContent = QUARTERS[st.to].text;
     }
-    const out = st.from === st.to ? 1 : smooth((st.u - 0.2) / 0.22);
-    const inn = st.from === st.to ? 1 : smooth((st.u - 0.42) / 0.22);
+    const out = st.from === st.to ? 1 : smooth((st.u - 0.22) / 0.3);
+    const inn = st.from === st.to ? 1 : smooth((st.u - 0.42) / 0.3);
     const from = fromTextRef.current;
     const to = textRef.current;
     if (from) {

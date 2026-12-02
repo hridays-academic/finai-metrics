@@ -151,7 +151,7 @@ describe("the same motion on pages 2 to 10 (phase 13, round 3)", () => {
 });
 
 import {
-  BALL_SLOWNESS, floatArc, GLIDE_STIFFNESS, GuideTimeline, riseAt, SCROLL_PER_PAGE, STORY_LENGTH, storyAirborne, storyStops, storyTime, timelineStops, wheelPixels,
+  BALL_SLOWNESS, floatArc, storyScroll, GLIDE_STIFFNESS, GuideTimeline, riseAt, SCROLL_PER_PAGE, STORY_LENGTH, storyAirborne, storyStops, storyTime, timelineStops, wheelPixels,
 } from "./guideMotion";
 
 describe("round 4: one heavy timeline", () => {
@@ -235,9 +235,9 @@ describe("round 4: one heavy timeline", () => {
     const tl = new GuideTimeline(stops, 0);
     tl.begin();
     const L = STORY_LENGTH;
-    tl.move(0.07 * L); // still on the first card
+    tl.move(0.03 * L); // still on the first card
     expect(storyAirborne(tl.target)).toBe(false);
-    expect(tl.release()).toBeCloseTo(0.07 * L, 9);
+    expect(tl.release()).toBeCloseTo(0.03 * L, 9);
     tl.begin();
     tl.move(0.13 * L); // in the air
     expect(storyAirborne(tl.target)).toBe(true);
@@ -309,6 +309,22 @@ describe("round 4: one heavy timeline", () => {
     expect(fastest).toBeLessThanOrEqual(1.5 + 1e-9);
     expect(t).toBeGreaterThan(4 / 1.5);
     expect(t).toBeLessThan(6);
+  });
+
+  it("scrolling over a card's rest counts for less, so the ball keeps flowing; the mapping runs both ways", () => {
+    const [, s1, s2] = storyStops();
+    // A rest (on card 1, t 0 to 0.1) takes less of the scroll than its share of story time; a hop more.
+    expect(storyScroll(0.1)).toBeLessThan(0.1);
+    expect(storyScroll(0.3) - storyScroll(0.1)).toBeGreaterThan(0.2);
+    for (const t of [0, 0.05, 0.1, 0.2, s1, 0.5, s2, 0.9, 1]) expect(storyTime(storyScroll(t) * STORY_LENGTH)).toBeCloseTo(t, 9);
+    // Continuous and never backwards.
+    let prev = 0;
+    for (let k = 1; k <= 1000; k++) {
+      const t = storyTime((k / 1000) * STORY_LENGTH);
+      expect(t).toBeGreaterThanOrEqual(prev);
+      expect(t - prev).toBeLessThan(0.003);
+      prev = t;
+    }
   });
 
   it("wheel lines and pages become pixels", () => {

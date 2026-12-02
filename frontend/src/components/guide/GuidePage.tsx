@@ -5,7 +5,7 @@ import LiquidCursor from "../LiquidCursor";
 import { HeroWaves } from "../league/CardArt";
 import {
   arriveAt, BALL_MAX_SPEED, coverAt, currentPage, dropPose, FLING_S, GESTURE_GAP_MS, GLIDE_STIFFNESS, GuideTimeline, riseAt, SCROLL_PER_PAGE, Spring,
-  STORY_LENGTH, storyBus, storyTime, tiltAt, timelineStops, wheelPixels,
+  STORY_LENGTH, storyBus, storyScroll, storyTime, tiltAt, timelineStops, wheelPixels,
 } from "./guideMotion";
 import { fetchPracticeCases } from "../../lib/api";
 import { recordUsage } from "../../lib/reports";
@@ -441,9 +441,17 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
       frame = 0;
       const dt = lastTime ? (now - lastTime) / 1000 : 1 / 60;
       lastTime = now;
-      // Page 1's ball, after scrolling: no faster than scrolling pace.
-      const cap = paced && spring.value < STORY_LENGTH ? BALL_MAX_SPEED / SCROLL_PER_PAGE : Infinity;
-      spring.step(timeline.target, dt, cap);
+      // Page 1's ball, after scrolling: no faster than BALL_MAX_SPEED. The
+      // spring chases a point at most `room` ahead of itself (its top speed
+      // is then omega * room / 2), so it speeds up and slows down smoothly; a
+      // hard speed cap left kinks. The limit eases off just before page 2.
+      let aim = timeline.target;
+      if (paced && spring.value < STORY_LENGTH) {
+        const ease = Math.min(1, Math.max(0, (spring.value - (STORY_LENGTH - 0.5)) / 0.5));
+        const room = ((2 * BALL_MAX_SPEED) / SCROLL_PER_PAGE / Math.sqrt(GLIDE_STIFFNESS)) / Math.max(1e-3, 1 - ease * ease * (3 - 2 * ease));
+        aim = spring.value + Math.max(-room, Math.min(room, aim - spring.value));
+      }
+      spring.step(aim, dt);
       // Within a third of a pixel and all but still: the last hair is invisible.
       const resting = spring.settled(timeline.target, 0.33 / unit());
       if (resting) spring.jump(timeline.target);
@@ -615,7 +623,7 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
     };
     const offSeek = storyBus.onSeek(0, (t) => {
       paced = false;
-      timeline.goTo(t * STORY_LENGTH);
+      timeline.goTo(storyScroll(t) * STORY_LENGTH);
       kick();
     });
 

@@ -303,11 +303,43 @@ export function storyStops(): number[] {
 // page. Its stops are where everything can come to rest: each card of the
 // story, then each page.
 export function timelineStops(pages: number): number[] {
-  const story = storyStops().map((t) => t * STORY_LENGTH);
+  const story = storyStops().map((t) => storyScroll(t) * STORY_LENGTH);
   return [...story, ...Array.from({ length: pages - 1 }, (_, k) => STORY_LENGTH + k + 1)];
 }
 
-export const storyTime = (x: number): number => clamp(x / STORY_LENGTH);
+// Round 11 (Hriday: "more fluid, less choppy"): scrolling over a card's rest
+// counts for less than scrolling through a hop, so the ball keeps flowing
+// instead of sitting still while the page scrolls. Story time (which the
+// ball, the cards and the text all follow) against the share of page 1's
+// scroll: piecewise straight, the rests at REST_WEIGHT of a hop's pace.
+const REST_WEIGHT = 0.45;
+const STORY_SEGMENTS = (() => {
+  const segs: { t0: number; t1: number; f0: number; f1: number }[] = [];
+  let t = 0;
+  let f = 0;
+  for (let i = 0; i < STORY_CARDS; i++) {
+    for (const [len, w] of i < STORY_CARDS - 1 ? [[REST, REST_WEIGHT], [HOP, 1]] : [[REST, REST_WEIGHT]]) {
+      segs.push({ t0: t, t1: t + len, f0: f, f1: f + len * w });
+      t += len;
+      f += len * w;
+    }
+  }
+  return segs.map((g) => ({ ...g, f0: g.f0 / f, f1: g.f1 / f }));
+})();
+
+// The share of page 1's scroll at story time t, and back.
+export function storyScroll(t: number): number {
+  const c = clamp(t);
+  const g = STORY_SEGMENTS.find((q) => c <= q.t1) ?? STORY_SEGMENTS[STORY_SEGMENTS.length - 1];
+  return g.f0 + ((c - g.t0) / (g.t1 - g.t0)) * (g.f1 - g.f0);
+}
+
+export const storyTime = (x: number): number => {
+  const f = clamp(x / STORY_LENGTH);
+  if (f <= 0 || f >= 1) return f;
+  const g = STORY_SEGMENTS.find((q) => f <= q.f1) ?? STORY_SEGMENTS[STORY_SEGMENTS.length - 1];
+  return g.t0 + ((f - g.f0) / (g.f1 - g.f0)) * (g.t1 - g.t0);
+};
 
 // How far page k (0-based, k >= 1) has risen at timeline position x.
 export const riseAt = (x: number, k: number): number => clamp(x - STORY_LENGTH - (k - 1));
