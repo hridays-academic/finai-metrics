@@ -161,7 +161,7 @@ describe("round 4: one heavy timeline", () => {
   it("is page 1's four cards, then a stop per page; the distance is one constant", () => {
     expect(SCROLL_PER_PAGE).toBe(1.5);
     expect(STORY_LENGTH).toBe(1.5 * BALL_SLOWNESS);
-    expect(BALL_SLOWNESS).toBeCloseTo(6.7433, 4);
+    expect(BALL_SLOWNESS).toBe(5);
     expect(storyStops()).toEqual([0, 0.376, 0.676, 1].map((v) => expect.closeTo(v, 9)));
     // Resting on each card, the ball is on the card and round (no bounce, no crouch).
     for (const t of storyStops()) {
@@ -194,6 +194,25 @@ describe("round 4: one heavy timeline", () => {
     tl.begin();
     tl.move(3);
     expect(tl.target).toBe(page(4));
+  });
+
+  it("one gesture flows across all of page 1's cards (no pause after a hop), but stops at page 2", () => {
+    const tl = new GuideTimeline(stops, 0);
+    tl.begin();
+    tl.move(STORY_LENGTH * 0.9); // past two cards, in one scroll
+    expect(tl.target).toBeCloseTo(STORY_LENGTH * 0.9, 9);
+    tl.move(50);
+    expect(tl.target).toBe(page(1));
+    // Back from page 2, it runs through the cards to the start.
+    tl.release();
+    tl.begin();
+    tl.move(-50);
+    expect(tl.target).toBe(0);
+    // From partway through the story, still no further than page 2.
+    tl.goTo(stops[1]);
+    tl.begin();
+    tl.move(50);
+    expect(tl.target).toBe(page(1));
   });
 
   it("let go halfway, it rests there; near the next stop, it glides on; never against the way it was going", () => {

@@ -271,12 +271,12 @@ export const SCROLL_PER_PAGE = 1.5;
 // text changes, on the same timeline) takes this many times 1.5 page changes
 // of scrolling. Round 5: 1.5 (it was 1); round 6: 4.5, round 7: 13.5
 // (Hriday: triple it, twice); round 8: 6.75 (half of that); round 9: 0.1%
-// faster than that.
-export const BALL_SLOWNESS = 6.75 / 1.001;
+// faster than that; round 10: 5 ("make it faster").
+export const BALL_SLOWNESS = 5;
 // After scrolling, the ball never travels faster than this many screens of
 // scrolling a second, so letting go mid-hop finishes the hop at about
 // scrolling pace instead of in one quick glide. (Keys and taps are not capped.)
-export const BALL_MAX_SPEED = 2;
+export const BALL_MAX_SPEED = 3;
 export const STORY_LENGTH = 1.5 * BALL_SLOWNESS;
 // The spring all of it goes through: critically damped (no wobble, never past
 // its target while the target moves one way) and heavy: from rest, a glide
@@ -374,14 +374,28 @@ export class GuideTimeline {
     return [a, b];
   }
 
+  // The limit counts pages, not page 1's cards (round 10, Hriday: it paused
+  // after each hop until you stopped and scrolled again): one gesture flows
+  // across all of page 1's cards, but never past page 2, and back from
+  // page 2 it runs through the cards to the start.
   begin(): void {
-    const i = this.indexAt(this.target);
-    if (i >= 0) {
-      this.lo = this.stops[Math.max(0, i - 1)];
-      this.hi = this.stops[Math.min(this.stops.length - 1, i + 1)];
+    const x = this.target;
+    const pages = this.stops.filter((s) => s >= STORY_LENGTH - 1e-6); // page 1 (its story's end), page 2, ...
+    const at = pages.findIndex((s) => Math.abs(s - x) < 1e-6);
+    let lo: number;
+    let hi: number;
+    if (x < STORY_LENGTH - 1e-6) {
+      lo = this.first;
+      hi = pages[1] ?? this.last;
+    } else if (at >= 0) {
+      lo = pages[at - 1] ?? this.first;
+      hi = pages[at + 1] ?? this.last;
     } else {
-      [this.lo, this.hi] = this.around(this.target);
+      lo = [...pages].reverse().find((s) => s < x) ?? this.first;
+      hi = pages.find((s) => s > x) ?? this.last;
     }
+    this.lo = Math.abs(lo - STORY_LENGTH) < 1e-6 ? this.first : lo;
+    this.hi = hi;
     this.dir = 0;
   }
 
