@@ -9794,3 +9794,56 @@ a.news-card-headline:hover {
   background: var(--grain-dark);
   opacity: 0.16;
 }
+
+/* =====================================================================
+   Guide readouts (2 Dec, Hriday: "more informative and nice to look at";
+   the look only, the words unchanged): the prompt becomes a quiet label,
+   figures stand out (bright, tabular numerals), gold only for figures that
+   are yours (your catch, your score, your middle), the verdict sits apart,
+   and a made-up note sits under a hairline.
+   ===================================================================== */
+.g3-stage > .g2-side {
+  gap: var(--space-2);
+}
+
+.g3-stage > .g2-side > .g2-prompt {
+  font-size: var(--text-xs);
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+  opacity: 0.85;
+}
+
+.g2-fig {
+  color: var(--text);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.g2-big .g2-fig,
+.g2-stat strong .g2-fig {
+  font-weight: inherit;
+}
+
+.g2-fig.is-yours {
+  color: var(--gold);
+}
+
+.g3-stage .g2-answer {
+  line-height: 1.5;
+}
+
+.g3-stage .g2-verdict {
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--edge-side);
+  align-self: stretch;
+}
+
+.g3-stage > .g2-side > .g2-note,
+.g3-stage .g2-readout > .g2-note {
+  align-self: stretch;
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--edge-side);
+  font-size: var(--text-xs);
+}

@@ -35,6 +35,14 @@ function reducedMotion() {
   window.matchMedia = vi.fn((q: string) => ({ matches: q.includes("reduce") })) as unknown as typeof window.matchMedia;
 }
 
+
+// A readout line by its whole text (its figures sit in their own spans since 2 Dec).
+function line(text: string): HTMLElement {
+  const found = [...document.querySelectorAll<HTMLElement>("p, strong")].filter((el) => el.textContent === text);
+  if (!found.length) throw new Error(`No readout line "${text}"`);
+  return found[0];
+}
+
 describe("score sums come from lib/scoring.ts", () => {
   it("writes out the league's arithmetic", () => {
     expect(scoreSum(16, 20, 18.2).sum).toBe("100 − 8 = 92");
@@ -47,12 +55,12 @@ describe("score sums come from lib/scoring.ts", () => {
 
   it("page 6 updates live as you move the range", () => {
     render(<ScoreObject />);
-    expect(screen.getByText("100 − 8 = 92")).toBeTruthy();
+    expect(line("100 − 8 = 92")).toBeTruthy();
     fireEvent.keyDown(screen.getByRole("slider", { name: "High" }), { key: "ArrowRight" });
-    expect(screen.getByText("100 − 9 = 91")).toBeTruthy();
+    expect(line("100 − 9 = 91")).toBeTruthy();
     const low = screen.getByRole("slider", { name: "Low" });
     for (let i = 0; i < 6; i++) fireEvent.keyDown(low, { key: "ArrowRight" });
-    expect(screen.getByText("100 − 3 − 16 = 81")).toBeTruthy(); // 19 to 20.5 misses 18.2 by 0.8
+    expect(line("100 − 3 − 16 = 81")).toBeTruthy(); // 19 to 20.5 misses 18.2 by 0.8
   });
 
   it("page 7: the lazy guess against your middle", () => {
@@ -144,16 +152,16 @@ describe("page 5: ten made-up results as a dot plot", () => {
     expect(container.querySelectorAll(".g2-mark.is-in")).toHaveLength(7);
     expect(container.querySelector(".g2-ball")).toBeNull();
     expect(screen.queryByRole("button", { name: /Test/ })).toBeNull();
-    expect(screen.getByText("Caught 7 of 10")).toBeTruthy();
-    expect(screen.getByText("Width cost: 8 points")).toBeTruthy();
-    expect(screen.getByText("For 80%, widen it slightly.")).toBeTruthy();
+    expect(line("Caught 7 of 10")).toBeTruthy();
+    expect(line("Width cost: 8 points")).toBeTruthy();
+    expect(line("For 80%, widen it slightly.")).toBeTruthy();
     // Widen the high end from 12 to 13 (two half-point steps): 13 comes inside.
     const high = screen.getByRole("slider", { name: "High" });
     fireEvent.keyDown(high, { key: "ArrowRight" });
     fireEvent.keyDown(high, { key: "ArrowRight" });
-    expect(screen.getByText("Caught 8 of 10")).toBeTruthy();
-    expect(screen.getByText("Width cost: 10 points")).toBeTruthy();
-    expect(screen.getByText("This matches the 80% target.")).toBeTruthy();
+    expect(line("Caught 8 of 10")).toBeTruthy();
+    expect(line("Width cost: 10 points")).toBeTruthy();
+    expect(line("This matches the 80% target.")).toBeTruthy();
     expect(container.querySelectorAll(".g2-mark.is-in")).toHaveLength(8);
   });
 
@@ -219,7 +227,7 @@ describe("layout pass objects", () => {
     const high = screen.getByRole("slider", { name: "High" });
     fireEvent.keyDown(high, { key: "ArrowRight" });
     fireEvent.keyDown(high, { key: "ArrowRight" });
-    expect(screen.getByText("Caught 8 of 10")).toBeTruthy();
+    expect(line("Caught 8 of 10")).toBeTruthy();
   });
 });
 

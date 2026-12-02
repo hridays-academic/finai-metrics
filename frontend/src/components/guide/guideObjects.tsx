@@ -97,6 +97,29 @@ function useBarDrag(
   };
 }
 
+// Readouts (2 Dec, Hriday: "nice to look at"): each figure in a readout
+// line stands out (bright, tabular), the words unchanged. `yours` picks the
+// figures that are yours (by order), which are gold (design rule: gold means yours).
+const FIGURE = /(₹[\d,]+(?:\.\d+)?(?: cr)?|[+−]?\d[\d,]*(?:\.\d+)?%?)/g;
+const figureCount = (text: string) => (text.split(FIGURE).length - 1) / 2;
+export function Figures({ text, yours = [] }: { text: string; yours?: number[] }) {
+  const parts = text.split(FIGURE);
+  let k = -1;
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (i % 2 === 0) return part;
+        k += 1;
+        return (
+          <span key={i} className={`g2-fig ${yours.includes(k) ? "is-yours" : ""}`}>
+            {part}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
 // ---------- Page 1: four quarters, tap one to see when results come out ----------
 
 // The rail is one year from April, in months (0 to 12), split into four equal
@@ -464,7 +487,7 @@ export function MarginObject() {
       <div className="g2-side">
         <p className="g2-prompt">Drag the divider to change the costs.</p>
         <p className="g2-big g2-answer-big" aria-live="polite">
-          Left over: ₹{left} of ₹100, so the margin is {left}%.
+          <Figures text={`Left over: ₹${left} of ₹100, so the margin is ${left}%.`} />
         </p>
         <MadeUpNote text={note} />
       </div>
@@ -587,10 +610,16 @@ export function DropObject() {
         <p className="g2-prompt">Drag your range to see how many of the 10 results fall inside it.</p>
         <div className="g2-count" aria-live="polite">
           <p className="g2-stat">
-            <strong>Caught {count} of 10</strong>
+            <strong>
+              <Figures text={`Caught ${count} of 10`} yours={[0]} />
+            </strong>
           </p>
-          <p className="g2-stat">Width cost: {points(widthCost(range[0], range[1]))}</p>
-          <p className="g2-answer">{caughtLine(count)}</p>
+          <p className="g2-stat">
+            <Figures text={`Width cost: ${points(widthCost(range[0], range[1]))}`} />
+          </p>
+          <p className="g2-answer">
+            <Figures text={caughtLine(count)} />
+          </p>
         </div>
         <MadeUpNote text="The 10 results are a made-up example." />
       </div>
@@ -621,9 +650,11 @@ export function ScoreObject() {
     <>
       <div className="g2-side" aria-live="polite">
         <p className="g2-prompt">Drag your range to see the score change.</p>
-        <p className="g2-big g2-sum g2-nowrap">{s.sum}</p>
+        <p className="g2-big g2-sum g2-nowrap">
+          <Figures text={s.sum} yours={[figureCount(s.sum) - 1]} />
+        </p>
         <p className="g2-answer">
-          Width: {points(s.width)}. Missed by: {points(s.miss)}.
+          <Figures text={`Width: ${points(s.width)}. Missed by: ${points(s.miss)}.`} />
         </p>
         {s.floored && <p className="g2-answer">Scores cannot go below 0.</p>}
       </div>
@@ -664,9 +695,15 @@ export function LazyObject() {
   return (
     <>
       <div className="g2-side" aria-live="polite">
-        <p className="g2-answer">{mine}</p>
-        <p className="g2-answer">{theirs}</p>
-        <p className="g2-big">{verdict}</p>
+        <p className="g2-answer">
+          <Figures text={mine} yours={[0]} />
+        </p>
+        <p className="g2-answer">
+          <Figures text={theirs} />
+        </p>
+        <p className="g2-big g2-verdict">
+          <Figures text={verdict} />
+        </p>
       </div>
       <div className="g2-bottom">
         <GuideRail
