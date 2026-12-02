@@ -118,6 +118,14 @@ database label (`production`/`dev`/`test`, never the URL); migrations log
 before/after version and Tapetide state. **After every deploy, check
 `/api/health` says `"database": "production"`.**
 
+**2026-12-02 deploy (phases 2 to 13):** the first smoke run failed one check
+(`net::ERR_NETWORK_IO_SUSPENDED` loading a page chunk) because the Mac went
+to sleep on battery mid-run; rolled back at once, the chunk was confirmed
+on the deployment (200, same hash as the local build), re-pointed, and all
+three smoke runs passed 23 of 23 on AC power under `caffeinate -dis`. Run
+smoke tests on AC power with `caffeinate -dis` (plain `-i` doesn't stop a
+lid-close or battery sleep).
+
 **Deploying = `vercel deploy --prod --yes` from the repo root. Pushing to
 GitHub does NOT deploy.** The Vercel project ("stackly") is linked to this
 folder via `.vercel/project.json` and is not Git-connected -- confirmed

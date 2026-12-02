@@ -78,7 +78,17 @@ Hriday's plan and audit are in the vault: `Areas/Stackly master plan (24 Nov)`,
 progress` (read it first when told "continue the master plan"); open
 decisions in `Areas/Decisions for Hriday (master plan)`. One branch per phase
 (`phase-0`, `phase-1`, ... each from the previous), pushed. Phases 0 and 1
-were deployed 2026-11-24 (rollback target stackly-i5q2pqoj5).
+were deployed 2026-11-24. **Phases 2 to 13 are live since 2026-12-02**
+(`master` = phase-13 b6ddaa6, deployment stackly-bc3voh8j2,
+`dpl_7Ahu83CHdCKAuEpvHBgvFq9V2iDX`; production schema v23). That deployment
+is the next rollback target; the one before it was stackly-h2621kmcy
+(`dpl_2Z9Rtr5b67QxkE56qaahM16qCdJZ`). Live switch states: the AI guide off
+(`ENABLE_GUIDE` unset, no key), email off, news videos off, no older
+quarters approved yet (wait a day of stable running first).
+**iCloud copies:** this folder syncs with iCloud; after a checkout it can
+leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
+`git status --short --untracked-files=all` before any deploy: `vercel
+deploy` uploads the working folder, and pytest collects `test_* 2.py`.
 Never `git stash`. Things the code now relies on:
 
 - **Root `requirements.txt` must list everything in `backend/requirements.txt`**
