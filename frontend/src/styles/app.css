@@ -8423,7 +8423,7 @@ a.news-card-headline:hover {
 }
 
 @media (max-width: 640px) {
-  .hero-actions-main .btn {
+  .hero-actions-main > .btn {
     flex: 1 1 100%;
   }
 
@@ -9858,4 +9858,148 @@ a.news-card-headline:hover {
     font-size: var(--text-lg);
     line-height: 1.3;
   }
+}
+
+/* =====================================================================
+   Phase 15 (2 Dec, Hriday): Home's 24 Nov look, on Home only. This
+   overrides V2, V3 (gold under section titles), V7 (tile engraving), H6
+   (even tile grid) and M4 (idle motion) for Home; every other page keeps
+   them. The hero title and the page margins are unchanged.
+   ===================================================================== */
+
+/* Bigger tiles, two to a row: wide/narrow pairs that swap sides each row,
+   an odd last tile across the row (the 18 Nov pattern under H6's rule). */
+@media (min-width: 641px) {
+  .home .company-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .home .company-grid > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1 !important;
+  }
+
+  .home .company-grid .sector-tile,
+  .home .company-grid .skeleton-tile {
+    min-height: 300px !important;
+  }
+}
+
+@media (min-width: 861px) {
+  .home .company-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  }
+
+  .home .company-grid > li:nth-child(4n + 1),
+  .home .company-grid > li:nth-child(4n + 4) {
+    grid-column: span 7 !important;
+  }
+
+  .home .company-grid > li:nth-child(4n + 2),
+  .home .company-grid > li:nth-child(4n + 3) {
+    grid-column: span 5 !important;
+  }
+
+  .home .company-grid > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1 !important;
+  }
+
+  .home .company-grid > li:nth-child(4n + 3) .sector-tile,
+  .home .company-grid > li:nth-child(4n + 4) .sector-tile {
+    min-height: 250px !important;
+  }
+}
+
+/* The engraving (CardArt Guilloche) plus the new fine grain (the slabs'
+   tiled --grain-dark, the same noise as the 3D card's Grain). */
+.home .tile-material::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--grain-dark);
+  opacity: 0.3;
+}
+
+/* The gold underline under Home's section titles (2026-11-18). */
+.home .section-title::after,
+.home .panel-title::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 7px;
+  margin-top: var(--space-3);
+  border-radius: var(--radius-small);
+  background: var(--gold);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 2px 6px rgba(242, 193, 78, 0.35);
+}
+
+/* The guide box beside "Play a quick round": it shares the row and wraps
+   under the button when the column is narrow. */
+.hero-actions-main {
+  align-items: center;
+}
+
+.hero-actions-main > .guide-strip {
+  flex: 1 1 340px;
+  max-width: 520px;
+  margin-top: 0;
+}
+
+/* Slow movement (2026-11-18, Hriday: "make them move slowly"): the tiles
+   float a few pixels on long, out-of-step cycles (the `translate` property,
+   so hover's transform still works) and the engraving drifts sideways.
+   Compositor-only; off under reduced motion and Settings > Motion: Reduced. */
+@media (prefers-reduced-motion: no-preference) {
+  .home .company-grid .sector-tile {
+    animation: tile-float 9s ease-in-out infinite;
+  }
+
+  .home .company-grid > li:nth-child(2) .sector-tile { animation-delay: -2.4s; animation-duration: 10s; }
+  .home .company-grid > li:nth-child(3) .sector-tile { animation-delay: -5.1s; animation-duration: 11s; }
+  .home .company-grid > li:nth-child(4) .sector-tile { animation-delay: -7.3s; animation-duration: 9.5s; }
+
+  .home .tile-material .card3d-guilloche {
+    animation: engraving-drift 24s ease-in-out infinite alternate;
+  }
+
+  .home .hero-waves svg {
+    animation: engraving-drift-wide 40s ease-in-out infinite alternate;
+  }
+}
+
+[data-motion="reduced"] .home .company-grid .sector-tile,
+[data-motion="reduced"] .home .tile-material .card3d-guilloche,
+[data-motion="reduced"] .home .hero-waves svg {
+  animation: none !important;
+}
+
+@keyframes tile-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+
+@keyframes engraving-drift {
+  from { transform: translateX(-24px); }
+  to { transform: translateX(24px); }
+}
+
+@keyframes engraving-drift-wide {
+  from { transform: translateX(-48px); }
+  to { transform: translateX(48px); }
+}
+
+/* S9's placeholder tiles keep their real width: the grid's items are flex
+   boxes, and an empty div in one shrank to 0 px, leaving only the grey
+   title bar. */
+.skeleton-tile {
+  width: 100%;
+}
+
+/* The floating scrollbar (PageScrollbar: 20 px wide, 10 px from the edge)
+   covered the last 6 px of the page below about 1180 px wide, where the
+   side margin is only 24 px ("See results >" lost its chevron). The right
+   margin clears it; the left stays as it was. */
+.custom-scrollbar .app-main {
+  padding-right: max(40px, calc((100% - var(--max)) / 2));
 }

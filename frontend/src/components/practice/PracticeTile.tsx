@@ -1,6 +1,7 @@
 import type { PracticeCard } from "../../lib/types";
 import { colourClass, DIFFICULTY_LABEL } from "../../lib/difficulty";
 import { MYSTERY_NAME } from "../../lib/practice";
+import { Guilloche } from "../league/CardArt";
 import DifficultyEdge from "../DifficultyEdge";
 import { n } from "../league/ResultsPage";
 
@@ -10,16 +11,20 @@ import { n } from "../league/ResultsPage";
 // `badge`: the "Practice" badge, on Home only (2026-11-18: not needed on the
 // Practice page itself).
 // `scrub`: Home's scroll rise (usePageMotion); off inside the guide's stacked pages.
+// `engraved`: the engraving and grain, on Home only (phase-15: Hriday brought
+// back the 24 Nov tiles for Home, overriding V7 there).
 export default function PracticeTile({
   card,
   index = 0,
   badge = false,
   scrub = true,
+  engraved = false,
 }: {
   card: PracticeCard;
   index?: number;
   badge?: boolean;
   scrub?: boolean;
+  engraved?: boolean;
 }) {
   const level = card.difficulty;
   return (
@@ -31,6 +36,11 @@ export default function PracticeTile({
         aria-disabled={card.locked || undefined}
         aria-label={`${card.name ?? MYSTERY_NAME}, ${card.sector_name}${level ? `, ${DIFFICULTY_LABEL[level]}` : ""}${card.season_label ? `, ${card.season_label}` : ""}: ${card.locked ? "unlocks at Level 2" : "forecast"}`}
       >
+        {engraved && (
+          <span className="tile-material" aria-hidden="true">
+            <Guilloche />
+          </span>
+        )}
         <DifficultyEdge label={level ? DIFFICULTY_LABEL[level] : null} />
         {/* H7 (master plan): in Mystery mode the sector is the headline, so
             three mystery tiles read differently at a glance. */}

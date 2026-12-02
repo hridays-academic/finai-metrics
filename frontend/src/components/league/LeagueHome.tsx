@@ -14,7 +14,7 @@ import { primeDifficulty, useCompanyDifficulty } from "../../hooks/useCompanyDif
 import DifficultyEdge from "../DifficultyEdge";
 import HeroObject from "./HeroObject";
 import FinePrint from "../FinePrint";
-import { HeroWaves } from "./CardArt";
+import { Guilloche, HeroWaves } from "./CardArt";
 
 interface LeagueHomeProps {
   user: UserPublic | null;
@@ -82,6 +82,9 @@ function PickerRow({ event, sectorName, history, index = 0 }: PickerRowProps & {
   return (
     <li data-scrub="tile" data-i={index}>
       <a className={`sector-tile ${colour} ${level ? "has-edge" : ""}`} href={`#/event/${event.id}`}>
+        <span className="tile-material" aria-hidden="true">
+          <Guilloche />
+        </span>
         <DifficultyEdge label={level ? DIFFICULTY_LABEL[level] : null} />
         <span className="tile-sector">{sectorName}</span>
         <h3 className="tile-name">{event.company.name}</h3>
@@ -420,15 +423,15 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
             to save your forecasts.
           </p>
         )}
-        {/* H3/H5 (approved 2.30): the main action on the first screen. */}
-        <div className="hero-actions-main" id="guide-entry">
+        {/* H3/H5 (approved 2.30): the main action on the first screen, with
+            the 24 Nov guide box beside it (phase-15, Hriday). The spotlight
+            circles the box, as it did then. */}
+        <div className="hero-actions-main">
           <a className="btn btn-primary btn-arrow" href="#/play">
             Play a quick round
             <span className="btn-arrow-icon" aria-hidden="true" />
           </a>
-          <a className="btn btn-secondary" href="#/learn">
-            Learn how it works (10 short pages)
-          </a>
+          <GuideStrip />
         </div>
         {/* H15/SC6 (approved 2.41): teachers find the schools page from Home. */}
         <p className="hero-note">
@@ -655,7 +658,7 @@ function PracticeWhileYouWait() {
       <p className="section-text">Try a past quarter. You'll see your score straight away.</p>
       <ul className="company-grid practice-grid">
         {cards.map((c, i) => (
-          <PracticeTile key={c.code} card={c} index={i} />
+          <PracticeTile key={c.code} card={c} index={i} engraved />
         ))}
       </ul>
     </section>
