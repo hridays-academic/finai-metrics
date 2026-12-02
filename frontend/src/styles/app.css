@@ -9847,3 +9847,15 @@ a.news-card-headline:hover {
   border-top: 1px solid var(--edge-side);
   font-size: var(--text-xs);
 }
+
+/* Page 1's readout keeps the height of its longest line (phase-14). */
+.g2-story-texts > .g2-story-sizer {
+  visibility: hidden;
+}
+
+@media (max-width: 640px) {
+  .g3-stage .g2-story-texts > .g2-story-text {
+    font-size: var(--text-lg);
+    line-height: 1.3;
+  }
+}

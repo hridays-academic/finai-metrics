@@ -14,7 +14,8 @@ vi.mock("../../lib/api", () => ({
 
 import { n, scoreMetric } from "../../lib/scoring";
 import {
-  caught, caughtLine, CluesObject, DROP_RESULTS, DropObject, growthSum, lazyLines, marginSplit, QuartersObject, quizQuestions,
+  caught, caughtLine, CLUES, CluesObject, costsLine, GROWTH_STEP_LINE, insideLine, MARUTI_ACTUAL_LINE, middleLine,
+  scoreWhyLine, SECTOR_WHERE_LINE, SectorObject as SectorObjectW, ScoreObject as ScoreObjectW, QuizObject as QuizObjectW, DROP_RESULTS, DropObject, growthSum, lazyLines, marginSplit, QuartersObject, quizQuestions,
   keepSums, MarginObject, QuizObject, RevenueObject, ScoreObject, scoreSum, SectorObject, YourTurnObject,
 } from "./guideObjects";
 import { markPlaces, restingPlaces, thinTicks } from "./GuideRail";
@@ -201,7 +202,7 @@ describe("layout pass objects", () => {
     expect(tiles[1].classList.contains("is-picked")).toBe(true);
     expect(tiles[1].querySelector(".slab-range.is-steel.g3-tile-edge")).not.toBeNull();
     expect(container.querySelectorAll(".g3-tile-edge")).toHaveLength(1);
-    expect(screen.getByText("Jul to Sep: results due by mid November.")).toBeTruthy();
+    expect(screen.getByText("Jul to Sep: results due by mid November, within 45 days of the quarter's end.")).toBeTruthy();
     expect(container.querySelector(".g2-ball-label")?.textContent).toBe("Results day");
   });
 
@@ -236,7 +237,7 @@ describe("tap objects", () => {
     reducedMotion();
     const { container } = render(<QuartersObject />);
     fireEvent.click(screen.getByRole("button", { name: "Jan to Mar" }));
-    expect(screen.getByText("Jan to Mar: results due by the end of May.")).toBeTruthy();
+    expect(screen.getByText("Jan to Mar: results due by the end of May. The last quarter gets 60 days, because the whole year's accounts are audited with it.")).toBeTruthy();
     expect(container.querySelector(".g2-ball-label")?.textContent).toBe("Results day");
     // Four equal quarters.
     const widths = [...container.querySelectorAll<HTMLElement>(".g2-segment")].map((b) => b.style.width);
@@ -328,21 +329,21 @@ describe("page 1's scroll-linked story (phase 13)", () => {
       </GuideLayoutContext.Provider>
     );
     expect(container.querySelector(".g2-story-ball .ball-skin .ball-texture")).not.toBeNull();
-    expect(live(container)).toBe("Apr to Jun: results due by mid August.");
+    expect(live(container)).toBe("Apr to Jun: results due by mid August, within 45 days of the quarter's end.");
     const pressed = () => screen.getAllByRole("button").filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.getAttribute("aria-label"));
     expect(pressed()).toEqual(["Apr to Jun"]);
     act(() => storyBus.emit(0, 0.35));
-    expect(live(container)).toBe("Jul to Sep: results due by mid November.");
+    expect(live(container)).toBe("Jul to Sep: results due by mid November, within 45 days of the quarter's end.");
     act(() => storyBus.emit(0, 0.65));
     expect(pressed()).toEqual(["Oct to Dec"]);
     act(() => storyBus.emit(0, 1));
-    expect(live(container)).toBe("Jan to Mar: results due by the end of May.");
+    expect(live(container)).toBe("Jan to Mar: results due by the end of May. The last quarter gets 60 days, because the whole year's accounts are audited with it.");
     act(() => storyBus.emit(0, 0.05)); // scrolling back plays it in reverse
-    expect(live(container)).toBe("Apr to Jun: results due by mid August.");
+    expect(live(container)).toBe("Apr to Jun: results due by mid August, within 45 days of the quarter's end.");
     // During a hop: the old line fades and lifts first, then the new one rises in; never both at once.
-    const layers = () => [...container.querySelectorAll<HTMLElement>(".g2-story-texts .g2-story-text")];
+    const layers = () => [...container.querySelectorAll<HTMLElement>(".g2-story-texts .g2-story-text:not(.g2-story-sizer)")];
     act(() => storyBus.emit(0, 0.14)); // early in the first hop
-    expect(layers().map((l) => l.textContent)).toEqual(["Apr to Jun: results due by mid August.", "Jul to Sep: results due by mid November."]);
+    expect(layers().map((l) => l.textContent)).toEqual(["Apr to Jun: results due by mid August, within 45 days of the quarter's end.", "Jul to Sep: results due by mid November, within 45 days of the quarter's end."]);
     expect(Number(layers()[0].style.opacity)).toBeGreaterThan(0.9);
     expect(Number(layers()[1].style.opacity)).toBeLessThan(0.05);
     act(() => storyBus.emit(0, 0.26)); // late in it
@@ -377,8 +378,44 @@ describe("page 1's scroll-linked story (phase 13)", () => {
   it("tapping or pressing a card still picks it, and a scroll takes over again", () => {
     const { container } = render(<QuartersObject />);
     fireEvent.click(screen.getByRole("button", { name: "Oct to Dec" }));
-    expect(live(container)).toBe("Oct to Dec: results due by mid February.");
+    expect(live(container)).toBe("Oct to Dec: results due by mid February, within 45 days of the quarter's end.");
     act(() => storyBus.emit(0, 0.35));
-    expect(live(container)).toBe("Jul to Sep: results due by mid November.");
+    expect(live(container)).toBe("Jul to Sep: results due by mid November, within 45 days of the quarter's end.");
+  });
+});
+
+
+describe("more informative readouts (wording approved 2 Dec)", () => {
+  it("adds the approved lines, word for word, with live figures", () => {
+    expect(GROWTH_STEP_LINE).toBe("Each ₹1,000 crore more this year adds about 2.4 points of growth.");
+    expect(Math.round((1000 / 42344) * 1000) / 10).toBe(2.4); // the 2.4 is right for Maruti's ₹42,344 crore
+    expect(MARUTI_ACTUAL_LINE).toBe("Maruti Suzuki's actual revenue was ₹53,356 crore.");
+    expect(costsLine(18)).toBe("Costs take ₹82 of every ₹100. Each ₹1 less in costs adds 1 point of margin.");
+    expect(SECTOR_WHERE_LINE).toBe("Look for it in the company's results presentation; the results table does not always show it.");
+    expect(insideLine(7)).toBe("Inside: 7. Outside: 3. The aim is 8 of 10; that's what an 80% range means.");
+    expect(scoreWhyLine(0)).toBe("The result is inside, so only width costs points. A narrower range would score more if it still contained 18.2%.");
+    expect(scoreWhyLine(0.8)).toBe("The result is outside, so each point you missed by costs 20, ten times the cost of a point of width.");
+    expect(middleLine([20, 28])).toBe("Your middle is halfway between your low and your high: (20 + 28) ÷ 2 = 24%.");
+    expect(CLUES.map((c) => c.why)).toEqual([
+      "Seasons repeat, so the same quarter last year is the best starting point.",
+      "It shows the latest trend and any change since last year.",
+      "Companies often say what they expect for the next quarter.",
+      "Monthly figures cover most of the quarter before results day.",
+    ]);
+  });
+
+  it("shows them on the pages: the real figure only once the bar is dragged; the quiz counts its questions", () => {
+    const rev = render(<RevenueObject />);
+    expect(line(GROWTH_STEP_LINE)).toBeTruthy();
+    expect(rev.container.textContent).not.toContain(MARUTI_ACTUAL_LINE);
+    rev.unmount();
+    const sec = render(<SectorObjectW />);
+    expect(screen.getByText(SECTOR_WHERE_LINE)).toBeTruthy();
+    sec.unmount();
+    const score = render(<ScoreObjectW />);
+    expect(line(scoreWhyLine(0))).toBeTruthy();
+    score.unmount();
+    render(<QuizObjectW />);
+    expect(screen.getByText("Question 1 of 3")).toBeTruthy();
   });
 });

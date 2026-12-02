@@ -126,10 +126,15 @@ export function Figures({ text, yours = [] }: { text: string; yours?: number[] }
 // quarters. The ball lands on results day: the last quarter's results come in
 // May, so its ball lands in the next year's first quarter.
 export const QUARTERS = [
-  { label: "Apr to Jun", results: 4.5, text: "Apr to Jun: results due by mid August." },
-  { label: "Jul to Sep", results: 7.5, text: "Jul to Sep: results due by mid November." },
-  { label: "Oct to Dec", results: 10.5, text: "Oct to Dec: results due by mid February." },
-  { label: "Jan to Mar", results: 2, text: "Jan to Mar: results due by the end of May." },
+  // Readout wording approved 2 Dec (vault: "More informative guide readouts").
+  { label: "Apr to Jun", results: 4.5, text: "Apr to Jun: results due by mid August, within 45 days of the quarter's end." },
+  { label: "Jul to Sep", results: 7.5, text: "Jul to Sep: results due by mid November, within 45 days of the quarter's end." },
+  { label: "Oct to Dec", results: 10.5, text: "Oct to Dec: results due by mid February, within 45 days of the quarter's end." },
+  {
+    label: "Jan to Mar",
+    results: 2,
+    text: "Jan to Mar: results due by the end of May. The last quarter gets 60 days, because the whole year's accounts are audited with it.",
+  },
 ];
 
 export function QuartersObject() {
@@ -284,6 +289,10 @@ function QuartersStory() {
       <div className="g2-side">
         <p className="g2-prompt">Choose a quarter to see when its results are due.</p>
         <div className="g2-story-texts" aria-hidden="true">
+          {/* Holds room for the longest line, so the panel never changes height mid-hop. */}
+          <p className="g2-big g2-answer-big g2-story-text g2-story-sizer">
+            {QUARTERS.reduce((a, q) => (q.text.length > a.length ? q.text : a), "")}
+          </p>
           <p className="g2-big g2-answer-big g2-story-text" ref={fromTextRef} style={{ opacity: 0 }} />
           <p className="g2-big g2-answer-big g2-story-text" ref={textRef}>
             {QUARTERS[0].text}
@@ -363,6 +372,11 @@ function useOneLine(text: string) {
   return ref;
 }
 
+// Readout lines approved 2 Dec (vault: "More informative guide readouts").
+// ₹1,000 crore on last year's ₹42,344 crore is 2.36 points.
+export const GROWTH_STEP_LINE = "Each ₹1,000 crore more this year adds about 2.4 points of growth.";
+export const MARUTI_ACTUAL_LINE = "Maruti Suzuki's actual revenue was ₹53,356 crore.";
+
 export function RevenueObject() {
   const [now, setNow] = useState(MARUTI_NOW);
   const [dragging, setDragging] = useState(false);
@@ -393,6 +407,14 @@ export function RevenueObject() {
         <p className="g2-big g2-sum g2-one-line" ref={sumRef} aria-live="polite">
           <span className="g2-nowrap">{before}</span> <span className="g2-nowrap">= {after}</span>
         </p>
+        <p className="g2-answer">
+          <Figures text={GROWTH_STEP_LINE} />
+        </p>
+        {madeUp && (
+          <p className="g2-answer">
+            <Figures text={MARUTI_ACTUAL_LINE} />
+          </p>
+        )}
         {madeUp && (
           <button type="button" className="btn btn-secondary" onClick={() => setNow(MARUTI_NOW)}>
             Show the real figure
@@ -457,6 +479,9 @@ const SPLIT_GAP = 6;
 // brightest = left over); gold stays for your range.
 const SPLIT_TONE: Record<string, string> = { materials: "tone-4", staff: "tone-3", other: "tone-2", left: "" };
 
+export const costsLine = (left: number): string =>
+  `Costs take ₹${100 - left} of every ₹100. Each ₹1 less in costs adds 1 point of margin.`;
+
 export function MarginObject() {
   const [left, setLeft] = useState(18);
   const [dragging, setDragging] = useState(false);
@@ -488,6 +513,9 @@ export function MarginObject() {
         <p className="g2-prompt">Drag the divider to change the costs.</p>
         <p className="g2-big g2-answer-big" aria-live="polite">
           <Figures text={`Left over: ₹${left} of ₹100, so the margin is ${left}%.`} />
+        </p>
+        <p className="g2-answer">
+          <Figures text={costsLine(left)} />
         </p>
         <MadeUpNote text={note} />
       </div>
@@ -563,6 +591,8 @@ export const SECTORS = [
   },
 ];
 
+export const SECTOR_WHERE_LINE = "Look for it in the company's results presentation; the results table does not always show it.";
+
 export function SectorObject() {
   const [picked, setPicked] = useState(0);
   const s = SECTORS[picked];
@@ -571,6 +601,7 @@ export function SectorObject() {
       <div className="g2-side" aria-live="polite">
         <p className="g2-lead">{s.line}</p>
         <p className="g2-answer">{s.clue}</p>
+        <p className="g2-answer">{SECTOR_WHERE_LINE}</p>
       </div>
       <div className="g2-bottom">
         <SegmentRail names={SECTORS.map((x) => x.name)} picked={picked} onPick={setPicked} />
@@ -601,6 +632,10 @@ export function caughtLine(count: number): string {
   return "For 80%, narrow it. Extra width costs points.";
 }
 
+// Approved 2 Dec with Hriday's change.
+export const insideLine = (count: number, total = DROP_RESULTS.length): string =>
+  `Inside: ${count}. Outside: ${total - count}. The aim is 8 of 10; that's what an 80% range means.`;
+
 export function DropObject() {
   const [range, setRange] = useState<Range>(DROP_START);
   const count = caught(range);
@@ -619,6 +654,9 @@ export function DropObject() {
           </p>
           <p className="g2-answer">
             <Figures text={caughtLine(count)} />
+          </p>
+          <p className="g2-answer">
+            <Figures text={insideLine(count)} />
           </p>
         </div>
         <MadeUpNote text="The 10 results are a made-up example." />
@@ -643,6 +681,11 @@ export function DropObject() {
 
 export const MARICO_MARGIN = 18.2;
 
+export const scoreWhyLine = (miss: number): string =>
+  miss > 0
+    ? "The result is outside, so each point you missed by costs 20, ten times the cost of a point of width."
+    : `The result is inside, so only width costs points. A narrower range would score more if it still contained ${n(MARICO_MARGIN)}%.`;
+
 export function ScoreObject() {
   const [range, setRange] = useState<Range>([16, 20]);
   const s = scoreSum(range[0], range[1], MARICO_MARGIN);
@@ -655,6 +698,9 @@ export function ScoreObject() {
         </p>
         <p className="g2-answer">
           <Figures text={`Width: ${points(s.width)}. Missed by: ${points(s.miss)}.`} />
+        </p>
+        <p className="g2-answer">
+          <Figures text={scoreWhyLine(s.miss)} />
         </p>
         {s.floored && <p className="g2-answer">Scores cannot go below 0.</p>}
       </div>
@@ -689,6 +735,9 @@ export function lazyLines(range: Range, actual = MARUTI_GROWTH, lazy = MARUTI_LA
   ];
 }
 
+export const middleLine = (range: Range): string =>
+  `Your middle is halfway between your low and your high: (${n(range[0])} + ${n(range[1])}) ÷ 2 = ${n((range[0] + range[1]) / 2)}%.`;
+
 export function LazyObject() {
   const [range, setRange] = useState<Range>([20, 28]);
   const [mine, theirs, verdict] = lazyLines(range);
@@ -703,6 +752,9 @@ export function LazyObject() {
         </p>
         <p className="g2-big g2-verdict">
           <Figures text={verdict} />
+        </p>
+        <p className="g2-answer">
+          <Figures text={middleLine(range)} yours={[3]} />
         </p>
       </div>
       <div className="g2-bottom">
@@ -723,10 +775,30 @@ export function LazyObject() {
 // ---------- Page 8: the best clues, and where they are on Stackly ----------
 
 export const CLUES = [
-  { clue: "The same quarter last year.", where: "The last 8 quarters, on every company page.", research: false },
-  { clue: "Last quarter's results.", where: "The last 8 quarters, on every company page.", research: false },
-  { clue: "What the company's management said.", where: "Filings and results commentary, in", research: true },
-  { clue: "Monthly sales and input costs, such as palm oil, or iron ore for steel makers.", where: "News and price charts, in", research: true },
+  {
+    clue: "The same quarter last year.",
+    where: "The last 8 quarters, on every company page.",
+    research: false,
+    why: "Seasons repeat, so the same quarter last year is the best starting point.",
+  },
+  {
+    clue: "Last quarter's results.",
+    where: "The last 8 quarters, on every company page.",
+    research: false,
+    why: "It shows the latest trend and any change since last year.",
+  },
+  {
+    clue: "What the company's management said.",
+    where: "Filings and results commentary, in",
+    research: true,
+    why: "Companies often say what they expect for the next quarter.",
+  },
+  {
+    clue: "Monthly sales and input costs, such as palm oil, or iron ore for steel makers.",
+    where: "News and price charts, in",
+    research: true,
+    why: "Monthly figures cover most of the quarter before results day.",
+  },
 ];
 
 // Stop names under the rail (Hriday, 2026-11-19). Stop 1 starts selected.
@@ -739,6 +811,7 @@ export function CluesObject({ onOpenResearch }: { onOpenResearch?: () => void })
     <>
       <div className="g2-side" aria-live="polite">
         <p className="g2-lead">{c.clue}</p>
+        <p className="g2-answer">{c.why}</p>
         <p className="g2-answer">
           Where: {c.where}
           {c.research && (
@@ -812,6 +885,9 @@ export function QuizObject() {
   return (
     <>
       <div className="g2-side">
+        <p className="g2-prompt g2-quiz-count">
+          Question {index + 1} of {questions.length}
+        </p>
         <p className="g2-lead">{q.ask}</p>
         <div className="g2-options" role="group" aria-label="Answers">
           {q.options.map((opt, i) => (
