@@ -1,14 +1,14 @@
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
 requests==2.32.3
-pydantic==2.13.4
+pydantic==2.14.4
 pydantic-settings==2.14.2
 python-dotenv==1.0.1
 
 # Neon Postgres driver (see app/services/db.py) -- replaced the stdlib
 # sqlite3 module once persistence moved off local disk for the Vercel
 # deployment (serverless functions have no persistent filesystem).
-psycopg[binary]==3.3.4
+psycopg[binary]==3.3.9
 
 # Required by google-auth (Google Sign-In token verification below); pinned
 # here so deploys resolve the same version as local development.
@@ -30,7 +30,7 @@ google-auth==2.56.2
 # codebase's parsing already expects. pandas/curl_cffi bumped alongside it
 # to the versions yfinance 1.7.0 itself actually resolves to.
 yfinance==1.7.0
-pandas==3.0.5
+pandas==3.0.6
 curl_cffi==0.16.3
 
 # Bharat-sm-data backs the third, explicit-only "bharat_sm" source option
