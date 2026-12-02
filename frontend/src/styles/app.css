@@ -451,16 +451,29 @@ button {
   padding-right: 6px;
 }
 
+/* The circle takes the colour opposite the capsule and the arrow the
+   capsule's own colour, from tokens, so it shows in both modes (the arrow
+   used to be a fixed near-white, invisible on light mode's pale circle). */
 .btn-arrow-icon {
+  --arrow-circle: var(--page);
+  --arrow-ink: var(--offwhite);
+  position: relative;
   display: block;
   flex: none;
   transition: transform var(--motion-fast) var(--ease);
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--page)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M2.5 8h10M8.5 3.5 13 8l-4.5 4.5' stroke='%23F7F8FA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center / 14px no-repeat;
+  background: var(--arrow-circle);
+}
+
+.btn-arrow-icon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--arrow-ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M2.5 8h10M8.5 3.5 13 8l-4.5 4.5' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M2.5 8h10M8.5 3.5 13 8l-4.5 4.5' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -470,9 +483,8 @@ button {
 }
 
 .btn-dark .btn-arrow-icon {
-  background: var(--offwhite)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M2.5 8h10M8.5 3.5 13 8l-4.5 4.5' stroke='%230B0D12' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center / 14px no-repeat;
+  --arrow-circle: var(--offwhite);
+  --arrow-ink: var(--page);
 }
 
 .btn-block {

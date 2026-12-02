@@ -15,6 +15,7 @@ import DifficultyEdge from "../DifficultyEdge";
 import HeroObject from "./HeroObject";
 import FinePrint from "../FinePrint";
 import { Guilloche, HeroWaves } from "./CardArt";
+import { pickHomeTiles } from "../../lib/homeTiles";
 
 interface LeagueHomeProps {
   user: UserPublic | null;
@@ -633,10 +634,7 @@ function PracticeWhileYouWait() {
     fetchPracticeCases(true)
       .then((all) => {
         if (cancelled) return;
-        const pool = [...all];
-        const picked: PracticeCard[] = [];
-        while (picked.length < 3 && pool.length) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-        setCards(picked);
+        setCards(pickHomeTiles(all));
       })
       .catch(() => !cancelled && setCards([]));
     return () => {
