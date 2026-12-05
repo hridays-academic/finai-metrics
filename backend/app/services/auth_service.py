@@ -349,7 +349,7 @@ def delete_account(user_id: int) -> None:
         for table in (
             "sessions", "activity_log", "password_reset_tokens", "league_members", "practice_attempts",
             "research_workspaces", "card_answers", "xp_awards", "user_badges", "daily_attempts", "quick_round_attempts",
-            "class_members", "classroom_answers", "guide_usage",
+            "class_members", "classroom_answers", "guide_usage", "season_map",
         ):
             conn.execute(f"DELETE FROM {table} WHERE user_id = %s", (user_id,))
         conn.execute("DELETE FROM consent_requests WHERE student_id = %s", (user_id,))

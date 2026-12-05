@@ -390,6 +390,9 @@ def attempt(conn: psycopg.Connection, user: Optional[dict], code: str, body: Pra
             from app.services import progress
             xp_gained = progress.award_capped(conn, user["id"], "practice", f"practice:{row['id']}",
                                               progress.practice_xp(total))
+            # Phase 16: a first scored Practice quarter, at any score, is a
+            # one-time step towards the League pass (20 XP, outside the cap).
+            xp_gained += progress.award_step(conn, user, "first_practice")
 
     sources = {r["metric_key"]: r["source_url"] for r in conn.execute(
         """SELECT a.metric_key, a.definition_key, a.source_url FROM actuals a JOIN fiscal_periods p ON p.id = a.period_id

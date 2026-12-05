@@ -42,6 +42,7 @@ class ClassOut(BaseModel):
     teaching: bool
     members: int
     show_names: bool
+    league_pass: bool = False  # phase 16: every member has the League pass
 
 
 class ClassIn(BaseModel):
@@ -152,7 +153,7 @@ def _new_code(conn: psycopg.Connection) -> str:
 def _class_out(conn: psycopg.Connection, row: dict, user: dict) -> ClassOut:
     n = conn.execute("SELECT count(*) AS n FROM class_members WHERE class_id = %s", (row["id"],)).fetchone()["n"]
     return ClassOut(id=row["id"], code=row["code"], name=row["name"], teaching=row["teacher_id"] == user["id"],
-                    members=n, show_names=row["show_names"])
+                    members=n, show_names=row["show_names"], league_pass=row["league_pass"])
 
 
 def create_class(conn: psycopg.Connection, user: dict, body: ClassIn) -> ClassOut:
@@ -181,6 +182,8 @@ def join_class(conn: psycopg.Connection, user: dict, code: str) -> ClassOut:
         raise LeagueError(404, "class_not_found", "No class has that code. Check it with your teacher.")
     conn.execute("INSERT INTO class_members (class_id, user_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
                  (row["id"], user["id"]))
+    if row["league_pass"] and progress.may_save(user):
+        progress.check_badges(conn, user["id"])  # students who join later get the class's pass too
     return _class_out(conn, row, user)
 
 
@@ -260,6 +263,22 @@ def set_show_names(conn: psycopg.Connection, actor: dict, class_id: int, show: b
     if row is None:
         raise LeagueError(404, "class_not_found", "No such class.")
     audit.write(conn, actor["id"], "update", "class_show_names", class_id, {"show_names": show})
+
+
+def set_league_pass(conn: psycopg.Connection, user: dict, class_id: int, on: bool) -> ClassOut:
+    """Phase 16: a teacher gives the whole class the League pass, including
+    students who join later, so no one is locked out of a class activity.
+    Audited like other teacher actions."""
+    _class_for(conn, user, class_id, teacher=True)
+    row = conn.execute("UPDATE classes SET league_pass = %s WHERE id = %s RETURNING *", (on, class_id)).fetchone()
+    audit.write(conn, user["id"], "update", "class_league_pass", class_id, {"league_pass": on})
+    if on:
+        from app.services.auth_service import _USER_COLUMNS, _user_dict
+        for member in conn.execute(f"SELECT {_USER_COLUMNS} FROM users u WHERE u.id = ANY(%s) AND u.deleted_at IS NULL",
+                                   (list(member_ids(conn, class_id)),)).fetchall():
+            if progress.may_save(_user_dict(member)):
+                progress.check_badges(conn, member["id"])
+    return _class_out(conn, row, user)
 
 
 # ---------- Consent ----------

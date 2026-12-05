@@ -8,6 +8,7 @@ import pytest
 
 from app.config import get_settings
 from app.services import auth_service, db
+from conftest import give_league_pass
 from future_dates import RESULTS_DATE
 
 ADMIN = "admin@example.com"
@@ -68,6 +69,7 @@ def test_existing_account_must_agree_before_forecasting(conn, client):
     event = _event(client, admin)
     user = _headers(_signup(client, "s@example.com"))
     client.patch("/api/league/me", json={"handle": "asha", "age_band": "18_plus"}, headers=user)
+    give_league_pass(client, user)
     conn.execute("UPDATE users SET terms_version = NULL, terms_accepted_at = NULL WHERE email = 's@example.com'")
 
     assert client.get("/api/auth/me", headers=user).json()["needs_terms"] is True
@@ -103,6 +105,7 @@ def test_delete_account_keeps_forecasts_anonymised(conn, client):
     user = _headers(_signup(client, "s@example.com"))
     client.patch("/api/league/me", json={"handle": "asha", "age_band": "18_plus", "school_name": "DPS"},
                  headers=user)
+    give_league_pass(client, user)
     res = client.put(f"/api/league/events/{event}/forecast",
                      json={"values": _VALUES, "note": "Asha thinks cement demand is strong"}, headers=user)
     assert res.status_code == 200, res.text

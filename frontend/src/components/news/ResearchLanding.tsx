@@ -7,6 +7,7 @@ import NewsSourceNote from "./NewsSourceNote";
 import NewsCards from "./NewsCards";
 import WorldEvents from "./WorldEvents";
 import MacroCharts from "./MacroCharts";
+import { TileMaterial } from "../league/CardArt";
 
 const VIEWS: { key: NewsView; label: string }[] = [
   { key: "all", label: "All" },
@@ -89,7 +90,8 @@ export default function ResearchLanding({ onPick }: { onPick?: (symbol: string) 
           <ul className="research-company-grid">
             {(companies ?? []).map((c) => (
               <li key={c.symbol}>
-                <button type="button" className="research-company" onClick={() => onPick?.(c.symbol)}>
+                <button type="button" className="research-company sector-neutral has-material" onClick={() => onPick?.(c.symbol)}>
+                  <TileMaterial />
                   <strong>{c.name}</strong>
                   <span>{c.sector_name}</span>
                 </button>

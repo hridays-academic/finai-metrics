@@ -14,8 +14,10 @@ import { guideCard } from "../../lib/guideCard";
 import RangeSlab, { type Pair } from "../RangeSlab";
 import ErrorState from "../ErrorState";
 import SiteFooter from "../SiteFooter";
-import { HeroWaves } from "../league/CardArt";
+import { HeroWaves, TileMaterial } from "../league/CardArt";
 import ShareScore from "./ShareScore";
+import { DivePicture, ShareText } from "./DailyExtras";
+import { rareCatchLine } from "../../lib/dailyGame";
 
 // Quick rounds, #/play (master plan phase 5: E1, E9-E12, E15). One card is
 // one number: set a range, submit, see the ball land. Engagement rules D: a
@@ -130,6 +132,7 @@ export default function QuickRound({ mode = "quick", user = null }: { mode?: "qu
   const [picked, setPicked] = useState<number | null>(null);
   const [saved, setSaved] = useState<RoundResult | null>(null);
   const [dailyDone, setDailyDone] = useState<{ score: number | null; average: number | null } | null>(null);
+  const [dailyDay, setDailyDay] = useState<string | null>(null);
   const daily = mode === "daily";
 
   function begin(r: Round) {
@@ -153,6 +156,7 @@ export default function QuickRound({ mode = "quick", user = null }: { mode?: "qu
         .then((d) => {
           if (d.cards.length === 0) return setError("There's no daily challenge yet.");
           setDailyDone(d.played ? { score: d.my_score, average: d.average } : null);
+          setDailyDay(d.day);
           begin({ cards: d.cards, goldIndex: -1, first: false });
         })
         .catch((e) => setError(e instanceof ApiError ? e.message : "We couldn't load today's challenge."));
@@ -184,7 +188,7 @@ export default function QuickRound({ mode = "quick", user = null }: { mode?: "qu
     if (!card || !range || busy || answered) return;
     setBusy(true);
     try {
-      const reveal = await revealPlayCard(card.id, range[0], range[1]);
+      const reveal = await revealPlayCard(card.id, range[0], range[1], daily);
       const gold = round!.goldIndex === index;
       const p = cardPoints(reveal.points, reveal.hit, streak, gold);
       setStreak(p.streak);
@@ -281,10 +285,11 @@ export default function QuickRound({ mode = "quick", user = null }: { mode?: "qu
 
       {round && !done && card && (
         <section
-          className={`glass panel quick-card ${colourClass(card.difficulty)} ${round.goldIndex === index ? "is-gold" : ""}`}
+          className={`glass panel quick-card has-material ${colourClass(card.difficulty)} ${round.goldIndex === index ? "is-gold" : ""}`}
           aria-labelledby="quick-card-title"
           data-guide-keep
         >
+          <TileMaterial />
           <div className="quick-card-top">
             <span className="quick-card-count">
               Card {index + 1} of {round.cards.length}
@@ -339,6 +344,10 @@ export default function QuickRound({ mode = "quick", user = null }: { mode?: "qu
                     ? "Lazy guess was closer"
                     : "No lazy guess for this number"}
               </p>
+              {/* Phase 16: the rare catch (5+ players, a share, never a count). */}
+              {answered.reveal.hit && answered.reveal.rare_catch != null && (
+                <p className="quick-reveal-rare">{rareCatchLine(answered.reveal.rare_catch, daily)}</p>
+              )}
               {answered.reveal.note && <p className="quick-reveal-note">{answered.reveal.note}</p>}
               <p className="quick-reveal-who">
                 It was {answered.reveal.name}, {answered.reveal.quarter}.
@@ -372,6 +381,7 @@ export default function QuickRound({ mode = "quick", user = null }: { mode?: "qu
               <dd>{Math.max(1, Math.round((Date.now() - startedAt.current) / 60000))} min</dd>
             </div>
           </dl>
+          {daily && <DivePicture score={total} />}
           <EndDots answers={answers} picked={picked} onPick={setPicked} />
           {saved?.saved && (
             <p className="quick-saved" role="status">
@@ -401,6 +411,7 @@ export default function QuickRound({ mode = "quick", user = null }: { mode?: "qu
             )}
             <ShareScore points={Math.round(total)} hits={hits} total={round.cards.length} />
           </div>
+          {daily && dailyDay && <ShareText day={dailyDay} hits={answers.map((a) => a.reveal.hit)} />}
           <p className="section-text">
             {DAILY_CHALLENGE ? "That's a good place to stop. The daily challenge resets at midnight." : "That's a good place to stop."}
           </p>

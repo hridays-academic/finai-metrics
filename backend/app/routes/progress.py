@@ -26,6 +26,34 @@ def my_progress(user: dict = Depends(require_user)) -> progress.ProgressOut:
         return progress.profile(conn, user)
 
 
+@router.get("/api/me/pass", response_model=progress.PassOut)
+def my_pass(user: dict = Depends(require_user)) -> progress.PassOut:
+    """Phase 16: the League pass, its two one-time steps and the unlock moment."""
+    with get_conn() as conn:
+        return progress.pass_state(conn, user)
+
+
+@router.post("/api/me/pass/seen", status_code=204)
+def pass_seen(user: dict = Depends(require_user)) -> None:
+    with get_conn() as conn:
+        progress.mark_pass_seen(conn, user)
+
+
+@router.post("/api/me/steps/guide", response_model=progress.PassOut)
+def guide_finished(user: dict = Depends(require_user)) -> progress.PassOut:
+    """The guide's last page was reached: a one-time 20 XP step (nothing is
+    saved for anyone who may not save)."""
+    with get_conn() as conn:
+        progress.award_step(conn, user, "guide_finished")
+        return progress.pass_state(conn, user)
+
+
+@router.get("/api/me/season-map", response_model=progress.SeasonMapOut)
+def my_season_map(user: dict = Depends(require_user)) -> progress.SeasonMapOut:
+    with get_conn() as conn:
+        return progress.season_map(conn, user)
+
+
 @router.put("/api/me/leaderboard", status_code=204)
 def set_leaderboard(body: LeaderboardPrefIn, user: dict = Depends(require_user)) -> None:
     with get_conn() as conn:

@@ -19,6 +19,17 @@ function wavePath(k: number): string {
 
 const WAVES = Array.from({ length: 30 }, (_, k) => wavePath(k));
 
+// Phase 16 (Hriday, 5 Dec; overrides V7 site-wide): every sector tile and
+// company card carries Home's engraving plus the fine grain (the grain is the
+// ::after in app.css). The float and the drift stay on Home only.
+export function TileMaterial() {
+  return (
+    <span className="tile-material" aria-hidden="true">
+      <Guilloche />
+    </span>
+  );
+}
+
 export function Guilloche() {
   return (
     <svg className="card3d-guilloche" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">

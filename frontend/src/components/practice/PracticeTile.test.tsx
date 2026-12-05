@@ -13,14 +13,11 @@ const card: PracticeCard = {
 afterEach(cleanup);
 
 describe("Home's 24 Nov tiles (phase-15)", () => {
-  it("draws the engraving only when asked (Home), never on the Practice page", () => {
-    const home = render(<ul><PracticeTile card={card} engraved /></ul>);
-    const material = home.container.querySelector(".sector-tile > .tile-material");
+  it("draws the engraving on every tile (phase 16: V7 overridden site-wide)", () => {
+    const tile = render(<ul><PracticeTile card={card} /></ul>);
+    const material = tile.container.querySelector(".sector-tile > .tile-material");
     expect(material?.getAttribute("aria-hidden")).toBe("true");
     expect(material?.querySelector("svg.card3d-guilloche")).toBeTruthy();
-    cleanup();
-    const practice = render(<ul><PracticeTile card={card} /></ul>);
-    expect(practice.container.querySelector(".tile-material")).toBeNull();
   });
 
   it("keeps the guide box's approved words and the spotlight's target", () => {

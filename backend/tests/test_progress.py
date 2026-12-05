@@ -9,6 +9,7 @@ import pytest
 from psycopg.rows import dict_row
 
 from app.services import boards, play, practice, progress
+from conftest import give_league_pass
 from tests.test_practice import (  # noqa: F401 -- fixtures
     ADMIN, DEFS, RESULTS_DATE, _items, _now_plus, _signup, admin_env, scored,
 )
@@ -160,6 +161,7 @@ def test_league_xp_is_replaced_not_doubled_on_a_correction(db, client, scored, s
     items = [{"metric_key": k, "definition_key": DEFS[k], "value": v, "source_url": "https://www.nseindia.com/x.pdf"}
              for k, v in (("revenue_growth_yoy", 10.0), ("operating_margin", 15.0))]
     client.put(f"/api/admin/events/{ev}/last-year", headers=admin, json=items)
+    give_league_pass(client, student)
     res = client.put(f"/api/league/events/{ev}/forecast", headers=student, json={"values": [
         {"metric_key": "revenue_growth_yoy", "low": 10.0, "high": 14.0},
         {"metric_key": "operating_margin", "low": 13.0, "high": 15.0}], "reason_tags": [], "note": None})
@@ -184,7 +186,7 @@ def test_progress_profile(client, ready, student):
     p = client.get("/api/me/progress", headers=student).json()
     assert p["saving"] is True and p["days_played_this_term"] == 1
     assert p["ranges"] == 3 and p["ranges_inside"] == 3
-    assert [b["key"] for b in p["badges"]] == ["well_calibrated", "beat_lazy_5", "full_season", "first_daily"]
+    assert [b["key"] for b in p["badges"]] == ["league_pass", "well_calibrated", "beat_lazy_5", "full_season", "first_daily"]
     assert p["unlocks"][0] == {"level": 2, "key": "hard", "name": "Hard companies in Practice and quick rounds",
                                "unlocked": p["level"] >= 2}
     assert client.get("/api/me/progress").status_code == 401

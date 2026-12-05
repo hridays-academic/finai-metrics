@@ -248,6 +248,9 @@ def _locked_error() -> LeagueError:
 
 def save_forecast(conn: psycopg.Connection, user: dict, event_id: int, data: ForecastIn) -> ForecastOut:
     forecast_eligibility(user)
+    # Phase 16: live league forecasting opens at Level 2 (the League pass).
+    from app.services import progress
+    progress.require_league_pass(conn, user)
     row = _load_event(conn, event_id, user["id"])
     if row["effective_status"] != "open":
         raise _locked_error()

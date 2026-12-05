@@ -510,10 +510,12 @@ export interface PlayReveal {
   note: string | null;
   name: string;
   quarter: string;
+  // Phase 16: % of the other ranges that caught it and were wider (5+ players).
+  rare_catch?: number | null;
 }
 export const fetchPlayCards = (mystery: boolean) => leagueRequest<PlayCard[]>("GET", `/play/cards?mystery=${mystery ? "true" : "false"}`);
-export const revealPlayCard = (id: string, low: number, high: number) =>
-  leagueRequest<PlayReveal>("POST", `/play/cards/${encodeURIComponent(id)}/reveal`, { low, high });
+export const revealPlayCard = (id: string, low: number, high: number, daily = false) =>
+  leagueRequest<PlayReveal>("POST", `/play/cards/${encodeURIComponent(id)}/reveal`, { low, high, daily });
 
 // Phase 6: whole rounds are re-scored and saved on the server; the daily
 // challenge; progress; boards (services/play.py, progress.py, boards.py).
@@ -563,6 +565,32 @@ export interface Progress {
   forecasts: { event_id: number; company: string; season_label: string; status: string; score: number | null; results_date: string }[];
 }
 export const fetchProgress = () => leagueRequest<Progress>("GET", "/me/progress");
+// Phase 16: the League pass (Level 2), its two one-time steps, the unlock
+// moment, and the season map (services/progress.py).
+export interface LeaguePass {
+  has_pass: boolean;
+  level: number;
+  xp: number;
+  pass_level: number;
+  from_class: boolean;
+  steps: { key: "guide_finished" | "first_practice"; done: boolean; xp: number }[];
+  moment: boolean;
+  saving: boolean;
+}
+export const fetchLeaguePass = () => leagueRequest<LeaguePass>("GET", "/me/pass");
+export const markPassSeen = () => leagueRequest<void>("POST", "/me/pass/seen");
+export const finishGuideStep = () => leagueRequest<LeaguePass>("POST", "/me/steps/guide");
+export interface SeasonMap {
+  term_start: string;
+  term_end: string;
+  steps: number;
+  total: number;
+  today_steps: number;
+  today_cap: number;
+  landmarks: { company: string; results_date: string; step: number }[];
+  sample: boolean;
+}
+export const fetchSeasonMap = () => leagueRequest<SeasonMap>("GET", "/me/season-map");
 export const setLeaderboardHidden = (hidden: boolean) => leagueRequest<void>("PUT", "/me/leaderboard", { hidden });
 
 export type BoardKind = "week" | "season" | "improved";
@@ -607,6 +635,7 @@ export interface ClassInfo {
   teaching: boolean;
   members: number;
   show_names: boolean;
+  league_pass?: boolean; // phase 16
 }
 export interface ClassStudent {
   user_id: number;
@@ -647,6 +676,8 @@ export const fetchClassStudents = (id: number) =>
 export const markPaperForm = (classId: number, studentId: number) =>
   leagueRequest<void>("PUT", `/classes/${classId}/students/${studentId}/paper-form`);
 export const fetchClassBoard = (classId: number, kind: BoardKind) => leagueRequest<Board>("GET", `/classes/${classId}/boards/${kind}`);
+export const setClassLeaguePass = (classId: number, on: boolean) =>
+  leagueRequest<ClassInfo>("PUT", `/classes/${classId}/league-pass`, { on });
 export const startSession = (classId: number) => leagueRequest<ClassSession>("POST", `/classes/${classId}/sessions`);
 export const fetchCurrentSession = (classId: number) =>
   leagueRequest<{ session_id: number | null }>("GET", `/classes/${classId}/sessions/current`);

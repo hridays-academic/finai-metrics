@@ -327,6 +327,10 @@ class MetricResultOut(BaseModel):
     beat_lazy: Optional[bool]
     explanations: list[str]
     note: Optional[str] = None  # like-for-like note for students (proposal student_note)
+    # Phase 16 (live league only): included in `points`; 0 when not earned.
+    contrarian_bonus: float = 0.0
+    # Phase 16: % of the other ranges that caught it and were wider (5+ players, 50%+).
+    rare_catch: Optional[int] = None
 
 
 class OutcomeMetricOut(BaseModel):

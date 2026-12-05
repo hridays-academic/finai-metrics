@@ -11,6 +11,8 @@ import SiteFooter from "../SiteFooter";
 import { formatIst } from "./LockCountdown";
 import DifficultyEdge from "../DifficultyEdge";
 import FinePrint from "../FinePrint";
+import { TileMaterial } from "./CardArt";
+import { rareCatchLeague } from "../../lib/dailyGame";
 
 interface ResultsPageProps {
   eventId: number;
@@ -143,10 +145,14 @@ export function MetricCard({ m, index }: { m: MetricResult; index: number }) {
         )}
       </div>
       <ul className="results-explain">
-        {m.explanations.map((line) => (
-          <li key={line}>{line}</li>
+        {m.explanations.map((line, i) => (
+          // Phase 16: the contrarian bonus is the last line, in gold (yours).
+          <li key={line} className={m.contrarian_bonus && i === m.explanations.length - 1 ? "is-contrarian" : undefined}>
+            {line}
+          </li>
         ))}
       </ul>
+      {m.hit && m.rare_catch != null && <p className="results-rare">{rareCatchLeague(m.rare_catch)}</p>}
       {m.note && <p className="outcome-note">{m.note}</p>}
     </li>
   );
@@ -349,7 +355,8 @@ function OutcomePage({
 // engraving and grain of the 3D card), like the Research top story.
 function ResultsHero({ event, level, meta }: { event: EventSummary; level: Difficulty | null; meta: string | null }) {
   return (
-    <header className="results-hero">
+    <header className="results-hero has-material">
+      <TileMaterial />
       <DifficultyEdge label={level ? DIFFICULTY_LABEL[level] : null} />
       <a className="back-link" href="#/league" data-keep-scroll>← Home</a>
       <div className="results-hero-chips">

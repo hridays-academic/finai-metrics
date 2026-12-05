@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import {
   ApiError, type Board, type ClassInfo, type ClassStudent, createClass, fetchClassBoard, fetchClasses, fetchClassStudents,
-  fetchConsentOptions, fetchCurrentSession, joinClass, markGuideForm, markPaperForm, requestConsent, startSession,
+  fetchConsentOptions, fetchCurrentSession, joinClass, markGuideForm, markPaperForm, requestConsent, setClassLeaguePass, startSession,
 } from "../../lib/api";
 import { n } from "../../lib/scoring";
 import type { UserPublic } from "../../lib/types";
@@ -80,6 +80,8 @@ function ParentRequest() {
 
 function TeacherView({ cls }: { cls: ClassInfo }) {
   const [rows, setRows] = useState<ClassStudent[] | null>(null);
+  const [leaguePass, setLeaguePass] = useState(Boolean(cls.league_pass));
+  const [passBusy, setPassBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Phase 12: the guide column shows only while the guide is offered to students.
   const [guideOffered, setGuideOffered] = useState(false);
@@ -102,6 +104,18 @@ function TeacherView({ cls }: { cls: ClassInfo }) {
       setError(e instanceof ApiError ? e.message : "Couldn't start classroom mode.");
     }
   }
+  // Phase 16: the whole class gets the League pass (DRAFT wording).
+  async function togglePass() {
+    setPassBusy(true);
+    try {
+      const updated = await setClassLeaguePass(cls.id, !leaguePass);
+      setLeaguePass(Boolean(updated.league_pass));
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Couldn't change the League pass.");
+    } finally {
+      setPassBusy(false);
+    }
+  }
   const notStarted = rows?.filter((r) => !r.started) ?? [];
   return (
     <>
@@ -120,6 +134,23 @@ function TeacherView({ cls }: { cls: ClassInfo }) {
             Parent approval form
           </a>
         </div>
+        <label className="practice-switch class-pass-switch">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={leaguePass}
+            disabled={passBusy}
+            onChange={togglePass}
+            aria-describedby="class-pass-hint"
+          />
+          <span className="practice-switch-track" aria-hidden="true" />
+          <span className="practice-switch-text">
+            <span className="practice-switch-label">League pass for the whole class</span>
+            <span className="practice-switch-hint" id="class-pass-hint">
+              Everyone in this class can forecast live companies, including students who join later. Classroom mode never needs it.
+            </span>
+          </span>
+        </label>
       </section>
       {error && <ErrorState message={error} onRetry={load} />}
       {rows && (

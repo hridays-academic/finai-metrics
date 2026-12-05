@@ -1,4 +1,5 @@
 import { type FormEvent, forwardRef, useEffect, useRef, useState } from "react";
+import { refreshLeaguePass } from "../../hooks/useLeaguePass";
 import ErrorState from "../ErrorState";
 import {
   ApiError, fetchLeagueConfig, fetchPracticeCase, fetchPracticeCases, fetchPracticePrices, submitPracticeAttempt,
@@ -18,6 +19,7 @@ import MetricSteps, { type MetricFacts } from "../league/MetricSteps";
 import { recordUsage } from "../../lib/reports";
 import FinePrint from "../FinePrint";
 import SiteFooter from "../SiteFooter";
+import { TileMaterial } from "../league/CardArt";
 
 // #/practice/<code> (2026-11-18, plan and wording approved): one past
 // quarter, with the company page's story and research as they were before
@@ -101,7 +103,8 @@ export default function PracticeCasePage({ code, onOpenAuth }: Props) {
         A past quarter. Everything here is as it was before the results came out. Practice scores don't count in the league.
       </p>
       <RoundNav code={practice.code} mystery={practice.mystery} />
-      <header className="glass panel company-facts">
+      <header className="glass panel company-facts has-material">
+        <TileMaterial />
         <a className="back-link" href="#/practice" data-keep-scroll>
           ← Practice
         </a>
@@ -226,6 +229,7 @@ function PracticeForm({
     setError(null);
     try {
       onScored(await submitPracticeAttempt(practice.code, values, practice.mystery));
+      refreshLeaguePass(); // phase 16: a first Practice quarter is a step towards the pass
       recordUsage("round_submitted", "practice");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't score this. Please try again.");

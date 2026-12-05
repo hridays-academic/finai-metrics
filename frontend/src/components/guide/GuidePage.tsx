@@ -7,7 +7,9 @@ import {
   arriveAt, BALL_MAX_SPEED, coverAt, currentPage, dropPose, FLING_S, GESTURE_GAP_MS, GLIDE_STIFFNESS, GuideTimeline, riseAt, SCROLL_PER_PAGE, Spring,
   STORY_LENGTH, storyBus, storyScroll, storyTime, tiltAt, timelineStops, wheelPixels,
 } from "./guideMotion";
-import { fetchPracticeCases } from "../../lib/api";
+import { fetchPracticeCases, finishGuideStep } from "../../lib/api";
+import { getAuthToken } from "../../lib/auth";
+import { refreshLeaguePass } from "../../hooks/useLeaguePass";
 import { recordUsage } from "../../lib/reports";
 import GuideCompanyCard, { type GuideCompany } from "./GuideCompanyCard";
 import { firstSentence, type GuideLayout, GuideLayoutContext } from "./guideLayout";
@@ -295,6 +297,13 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
     // Phase 2 counts (totals only): the guide was opened, and reached its last page.
     recordUsage(current >= PAGE_COUNT - 1 ? "guide_finished" : "guide_started", "learn");
     if (current >= PAGE_COUNT - 1) recordUsage("guide_started", "learn");
+    // Phase 16: reaching the last page is a one-time step towards the League
+    // pass (20 XP, once; the server saves nothing for anyone who may not save).
+    if (current >= PAGE_COUNT - 1 && getAuthToken()) {
+      finishGuideStep()
+        .then(() => refreshLeaguePass())
+        .catch(() => {});
+    }
   }, [current]);
 
   // Each page's resting scroll position: its top at the top of the visible area.

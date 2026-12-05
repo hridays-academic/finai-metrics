@@ -597,6 +597,30 @@ LEAGUE_SCHEMA_STATEMENTS = [
         usd DOUBLE PRECISION NOT NULL DEFAULT 0
     )
     """,
+    # ---------- Phase 16 (schema v24): League pass, contrarian bonus, season map ----------
+    # Vault: Areas/Engagement plan (for approval), decided by Hriday 5 Dec.
+    # Two one-time 20 XP steps (finishing the guide, a first Practice quarter)
+    # sit outside the daily cap as source 'step'.
+    "ALTER TABLE xp_awards DROP CONSTRAINT IF EXISTS xp_awards_source_check",
+    "ALTER TABLE xp_awards ADD CONSTRAINT xp_awards_source_check CHECK (source IN ('league', 'practice', 'card', 'step'))",
+    # A teacher's "League pass for the whole class" (audited like other teacher actions).
+    "ALTER TABLE classes ADD COLUMN IF NOT EXISTS league_pass BOOLEAN NOT NULL DEFAULT FALSE",
+    # The unlock moment plays once: set when the student continues past it.
+    "ALTER TABLE user_badges ADD COLUMN IF NOT EXISTS seen_at TIMESTAMPTZ",
+    # Live league only, stored so the results page can show it as its own row.
+    "ALTER TABLE scores ADD COLUMN IF NOT EXISTS contrarian_bonus DOUBLE PRECISION NOT NULL DEFAULT 0",
+    # The season map's furthest step per term, so a re-scored result can never
+    # move a ball back. Derived from saved answers and scores; nothing about
+    # when or how long anyone plays.
+    """
+    CREATE TABLE IF NOT EXISTS season_map (
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        term_start DATE NOT NULL,
+        steps INTEGER NOT NULL CHECK (steps BETWEEN 0 AND 60),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        PRIMARY KEY (user_id, term_start)
+    )
+    """,
     # Admin switches that must change without a deploy (who changed one is
     # in the audit log, not here).
     """

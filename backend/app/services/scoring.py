@@ -223,3 +223,46 @@ def explain_crowd(forecasters: int, shown: bool, minimum: int) -> str:
     # T12 (master plan): below the minimum, say nothing. Never print a small
     # forecaster count (it announced "0 did here" on public pages).
     return ""
+
+
+# ---------- Phase 16 (decided by Hriday, 5 Dec; vault: Engagement plan) ----------
+
+CONTRARIAN_MIN_FORECASTERS = 5
+CONTRARIAN_CAP = 10.0
+RARE_CATCH_MIN_PLAYERS = 5
+RARE_CATCH_SHOWN_FROM = 50  # percent: below this a catch isn't rare
+
+
+def _one_decimal(value: float) -> float:
+    return float(Decimal(repr(value)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
+
+def contrarian_bonus(hit: bool, missed: int, forecasters: int) -> float:
+    """Live league only. When most ranges on a number missed and yours caught
+    it: min(10, 20 x (share missed - 0.5)), to 1 decimal. Needs 5 or more
+    scored forecasts on that number (yours included); otherwise 0. Too small
+    and too rare to pay for widening a range (tested in the plan)."""
+    if not hit or forecasters < CONTRARIAN_MIN_FORECASTERS:
+        return 0.0
+    if missed < 0 or missed > forecasters:
+        raise ValueError(f"missed ({missed}) must be between 0 and forecasters ({forecasters})")
+    share = missed / forecasters
+    if share <= 0.5:
+        return 0.0
+    return _one_decimal(min(CONTRARIAN_CAP, 20 * (share - 0.5)))
+
+
+def rare_catch(my_width: float, other_hit_widths: Sequence[float], players: int) -> Optional[int]:
+    """The share (whole percent) of the other ranges that caught the result and
+    were wider than yours. None unless there were 5 or more players, someone
+    else caught it too, and the share is 50% or more. Never a count."""
+    if players < RARE_CATCH_MIN_PLAYERS or not other_hit_widths:
+        return None
+    wider = sum(1 for w in other_hit_widths if _micro(w) > _micro(my_width))
+    pct = math.floor(100 * wider / len(other_hit_widths))
+    return pct if pct >= RARE_CATCH_SHOWN_FROM else None
+
+
+def explain_contrarian(bonus: float) -> str:
+    # DRAFT wording (Engagement plan, item 3), awaiting approval.
+    return f"Most ranges missed this one. Yours caught it: +{_n(bonus)}."

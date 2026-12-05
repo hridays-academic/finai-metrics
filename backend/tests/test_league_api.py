@@ -8,6 +8,8 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
+from conftest import give_league_pass
+
 from app.config import get_settings
 from future_dates import LOCK_DAY, RESULTS_DATE
 
@@ -29,7 +31,10 @@ def _signup(client, email):
 
 
 def _profile(client, headers, handle, age_band="18_plus"):
-    return client.patch("/api/league/me", json={"handle": handle, "age_band": age_band}, headers=headers)
+    res = client.patch("/api/league/me", json={"handle": handle, "age_band": age_band}, headers=headers)
+    if res.status_code == 200:
+        give_league_pass(client, headers)
+    return res
 
 
 def _quick(client, admin, **overrides):

@@ -51,7 +51,7 @@ os.environ["AUTH_RATE_LIMITS_ENABLED"] = "false"
 # bypasses the row-level lock triggers, which is what lets tests clean up
 # locked forecasts.
 _WIPE_TABLES = (
-    "audit_log", "guide_usage", "guide_spend", "site_switches",
+    "audit_log", "guide_usage", "guide_spend", "site_switches", "season_map",
     "classroom_answers", "classroom_sessions", "consent_requests", "class_members", "classes",
     "card_answers", "xp_awards", "user_badges", "daily_attempts", "daily_challenges",
     "quick_round_attempts", "practice_attempts", "league_members", "leagues",
@@ -197,3 +197,20 @@ def client(db_url):
     from app.main import app
 
     return TestClient(app)
+
+
+def give_league_pass(client, headers) -> None:
+    """Phase 16: live league forecasting needs the League pass. Tests that are
+    about something else get it the way a class does (a class with the pass),
+    which leaves their XP and level untouched."""
+    import secrets
+
+    from app.services.db import get_conn
+
+    uid = client.get("/api/auth/me", headers=headers).json()["id"]
+    with get_conn() as c:
+        cid = c.execute(
+            "INSERT INTO classes (code, teacher_id, name, league_pass) VALUES (%s, %s, 'Pass', TRUE) RETURNING id",
+            (secrets.token_hex(3).upper(), uid),
+        ).fetchone()["id"]
+        c.execute("INSERT INTO class_members (class_id, user_id) VALUES (%s, %s)", (cid, uid))

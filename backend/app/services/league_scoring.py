@@ -80,18 +80,25 @@ def score_event(conn: psycopg.Connection, actor: dict, event_id: int) -> int:
             (event_id,),
         ).fetchall()
         conn.execute("DELETE FROM scores WHERE forecast_id IN (SELECT id FROM forecasts WHERE event_id = %s)", (event_id,))
+        scored = [(v["id"], scoring.score_metric(v["metric_key"], v["low"], v["high"], actual[v["metric_key"]],
+                                                 lazy[v["metric_key"]], cfg))
+                  for v in values if v["metric_key"] in actual]
+        # Phase 16: the contrarian bonus, live league only (never classroom
+        # mode, cards or Practice), from the forecasts frozen at the lock.
+        live = conn.execute("SELECT kind FROM forecast_events WHERE id = %s", (event_id,)).fetchone()["kind"] == "league"
+        per_metric: dict[str, list[bool]] = {}
+        for _, s in scored:
+            per_metric.setdefault(s.metric_key, []).append(s.hit)
         rows = []
-        for v in values:
-            if v["metric_key"] not in actual:
-                continue
-            s = scoring.score_metric(v["metric_key"], v["low"], v["high"], actual[v["metric_key"]],
-                                     lazy[v["metric_key"]], cfg)
-            rows.append((v["id"], s.metric_key, s.interval_score, s.points, s.hit, s.beat_lazy, s.abs_error_mid,
-                         actual[v["metric_key"]], lazy[v["metric_key"]]))
+        for forecast_id, s in scored:
+            hits = per_metric[s.metric_key]
+            bonus = scoring.contrarian_bonus(s.hit, hits.count(False), len(hits)) if live else 0.0
+            rows.append((forecast_id, s.metric_key, s.interval_score, s.points + bonus, s.hit, s.beat_lazy,
+                         s.abs_error_mid, actual[s.metric_key], lazy[s.metric_key], bonus))
         cur.executemany(
             """INSERT INTO scores (forecast_id, metric_key, interval_score, points, hit, beat_lazy, abs_error_mid,
-                                   actual_value, lazy_value)
-               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                                   actual_value, lazy_value, contrarian_bonus)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
             rows,
         )
     forecasts = len({r[0] for r in rows})
@@ -212,12 +219,22 @@ def my_result(conn: psycopg.Connection, user_id: int, event_id: int) -> ResultOu
     cfg = market_config(row["market_code"])
     scores = {r["metric_key"]: r for r in conn.execute(
         """SELECT s.metric_key, s.interval_score, s.points, s.hit, s.beat_lazy, s.abs_error_mid, s.actual_value,
-                  s.lazy_value, fv.low, fv.high
+                  s.lazy_value, s.contrarian_bonus, fv.low, fv.high
            FROM scores s JOIN forecast_values fv ON fv.forecast_id = s.forecast_id AND fv.metric_key = s.metric_key
            WHERE s.forecast_id = %s""",
         (forecast["id"],),
     ).fetchall()}
     forecasters, crowd_shown, medians = _crowd(conn, event_id, cfg.min_forecasters_for_crowd)
+    # Phase 16, the rare catch: the other ranges that caught each number.
+    other_hits: dict[str, list[float]] = {}
+    for r in conn.execute(
+        """SELECT fv.metric_key, fv.high - fv.low AS width FROM scores s
+           JOIN forecasts f ON f.id = s.forecast_id
+           JOIN forecast_values fv ON fv.forecast_id = s.forecast_id AND fv.metric_key = s.metric_key
+           WHERE f.event_id = %s AND f.id <> %s AND s.hit""",
+        (event_id, forecast["id"]),
+    ).fetchall():
+        other_hits.setdefault(r["metric_key"], []).append(r["width"])
     notes = _student_notes(row, {k: r["actual_value"] for k, r in scores.items()})
 
     out = []
@@ -225,16 +242,23 @@ def my_result(conn: psycopg.Connection, user_id: int, event_id: int) -> ResultOu
         r = scores.get(m["key"])
         if r is None:
             continue
-        ms = scoring.MetricScore(metric_key=m["key"], interval_score=r["interval_score"], points=r["points"],
+        bonus = r["contrarian_bonus"] or 0.0
+        # explain_metric explains the points before the contrarian bonus,
+        # which then gets its own line.
+        ms = scoring.MetricScore(metric_key=m["key"], interval_score=r["interval_score"], points=r["points"] - bonus,
                                  hit=r["hit"], beat_lazy=r["beat_lazy"], abs_error_mid=r["abs_error_mid"])
         median = medians.get(m["key"]) if crowd_shown else None
+        lines = scoring.explain_metric(ms, m["label"], r["low"], r["high"], r["actual_value"],
+                                       r["lazy_value"], m["unit"], cfg.scoring, median, forecasters)
+        if bonus:
+            lines.append(scoring.explain_contrarian(bonus))
         out.append(MetricResultOut(
             metric_key=m["key"], label=m["label"], unit=m["unit"], low=r["low"], high=r["high"],
             actual=r["actual_value"], lazy=r["lazy_value"], crowd_median=median,
             interval_score=r["interval_score"], points=r["points"], hit=r["hit"], beat_lazy=r["beat_lazy"],
-            explanations=scoring.explain_metric(ms, m["label"], r["low"], r["high"], r["actual_value"],
-                                                r["lazy_value"], m["unit"], cfg.scoring, median, forecasters),
-            note=notes.get(m["key"]),
+            explanations=lines, note=notes.get(m["key"]), contrarian_bonus=bonus,
+            rare_catch=scoring.rare_catch(r["high"] - r["low"], other_hits.get(m["key"], []), forecasters)
+            if r["hit"] else None,
         ))
     points = [m.points for m in out]
     return ResultOut(

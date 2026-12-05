@@ -14,8 +14,11 @@ import { primeDifficulty, useCompanyDifficulty } from "../../hooks/useCompanyDif
 import DifficultyEdge from "../DifficultyEdge";
 import HeroObject from "./HeroObject";
 import FinePrint from "../FinePrint";
-import { Guilloche, HeroWaves } from "./CardArt";
+import { HeroWaves, TileMaterial } from "./CardArt";
 import { pickHomeTiles } from "../../lib/homeTiles";
+import { markPassSeen } from "../../lib/api";
+import { showsPassPrize, useLeaguePass } from "../../hooks/useLeaguePass";
+import { PassChip, PassMoment } from "./LeaguePass";
 
 interface LeagueHomeProps {
   user: UserPublic | null;
@@ -71,7 +74,7 @@ function waitingLabel(event: EventSummary): string {
     : "Results out, scoring soon";
 }
 
-function PickerRow({ event, sectorName, history, index = 0 }: PickerRowProps & { index?: number }) {
+function PickerRow({ event, sectorName, history, index = 0, prize = false }: PickerRowProps & { index?: number; prize?: boolean }) {
   const isOpen = event.status === "open";
   const latest = history && history !== "error" ? history.provider_rows[0] : undefined;
   const figure = (v: number | null | undefined) =>
@@ -83,12 +86,12 @@ function PickerRow({ event, sectorName, history, index = 0 }: PickerRowProps & {
   return (
     <li data-scrub="tile" data-i={index}>
       <a className={`sector-tile ${colour} ${level ? "has-edge" : ""}`} href={`#/event/${event.id}`}>
-        <span className="tile-material" aria-hidden="true">
-          <Guilloche />
-        </span>
+        <TileMaterial />
         <DifficultyEdge label={level ? DIFFICULTY_LABEL[level] : null} />
         <span className="tile-sector">{sectorName}</span>
         <h3 className="tile-name">{event.company.name}</h3>
+        {/* Phase 16: below Level 2 a live company shows the pass as a prize. */}
+        {isOpen && prize && !event.submitted && <PassChip />}
         <span className="tile-when">
           {isOpen ? (
             <>
@@ -111,7 +114,7 @@ function PickerRow({ event, sectorName, history, index = 0 }: PickerRowProps & {
             </div>
           </dl>
           <span className="btn btn-dark btn-arrow">
-            {isOpen && !event.submitted ? "Forecast" : "View"}
+            {isOpen && !event.submitted && !prize ? "Forecast" : "View"}
             <span className="btn-arrow-icon" aria-hidden="true" />
           </span>
         </span>
@@ -295,6 +298,9 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
   const [recentLoaded, setRecentLoaded] = useState(false);
   const [recentMine, setRecentMine] = useState<Record<number, MetricResult[]>>({});
   const [showAllRecent, setShowAllRecent] = useState(false);
+  const { pass } = useLeaguePass(user?.id ?? 0);
+  const prize = showsPassPrize(user !== null, pass);
+  const [momentDone, setMomentDone] = useState(false);
 
   // Refetch on coming back, so e.g. a forecast just saved on a company page
   // shows up at once.
@@ -465,7 +471,7 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
           </div>
           <ul className="company-grid">
             {cards.map((e, i) => (
-              <PickerRow key={e.id} index={i} event={e} sectorName={sectorName(e.company.sector)} history={histories[e.company.id]} />
+              <PickerRow key={e.id} index={i} event={e} sectorName={sectorName(e.company.sector)} history={histories[e.company.id]} prize={prize} />
             ))}
           </ul>
           <SourceNote events={cards} histories={histories} />
@@ -539,6 +545,16 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
         </div>
       )}
 
+      {pass?.moment && visible && !momentDone && (
+        <PassMoment
+          pass={pass}
+          handle={user?.handle ?? null}
+          onClose={() => {
+            setMomentDone(true);
+            markPassSeen().catch(() => {});
+          }}
+        />
+      )}
 
       <SiteFooter />
     </div>
@@ -656,7 +672,7 @@ function PracticeWhileYouWait() {
       <p className="section-text">Try a past quarter. You'll see your score straight away.</p>
       <ul className="company-grid practice-grid">
         {cards.map((c, i) => (
-          <PracticeTile key={c.code} card={c} index={i} engraved />
+          <PracticeTile key={c.code} card={c} index={i} />
         ))}
       </ul>
     </section>

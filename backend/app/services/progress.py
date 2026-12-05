@@ -19,7 +19,7 @@ import psycopg
 from pydantic import BaseModel
 
 from app.services import audit
-from app.services.league_service import _EFFECTIVE_STATUS, LeagueError, forecast_eligibility
+from app.services.league_service import _EFFECTIVE_STATUS, LeagueError, _show_demo, forecast_eligibility
 
 LEAGUE_FACTOR = 5
 PRACTICE_DIVISOR = 20
@@ -31,6 +31,8 @@ BEAT_LAZY_TIMES = 5
 
 # Wording approved as 2.38 (decisions note).
 BADGES = [
+    # Phase 16, DRAFT wording (decisions note), awaiting approval.
+    ("league_pass", "League pass", "You can forecast live companies before they report."),
     ("well_calibrated", "Well calibrated", "80% ± 5 of 20 or more cards landed inside your range."),
     ("beat_lazy_5", "Beat the lazy guess 5 times", "Five numbers where your range's middle was closer than last year's figure."),
     ("full_season", "Full season", "A forecast on every company in a season."),
@@ -173,7 +175,7 @@ def level_of(conn: psycopg.Connection, user: Optional[dict]) -> int:
 
 def _capped_today(conn: psycopg.Connection, user_id: int, day: date) -> int:
     return conn.execute(
-        "SELECT coalesce(sum(xp), 0) AS xp FROM xp_awards WHERE user_id = %s AND day = %s AND source <> 'league'",
+        "SELECT coalesce(sum(xp), 0) AS xp FROM xp_awards WHERE user_id = %s AND day = %s AND source IN ('practice', 'card')",
         (user_id, day),
     ).fetchone()["xp"]
 
@@ -225,6 +227,98 @@ def award_league_event(conn: psycopg.Connection, event_id: int) -> None:
         check_badges(conn, user_id)
 
 
+# ---------- The League pass and its two steps (phase 16) ----------
+# Decided by Hriday, 5 Dec (replaces "live league companies are never
+# locked"): live league forecasting opens at Level 2. Two one-time steps, each
+# 20 XP outside the daily cap, reach Level 2 in one sitting. A teacher can give
+# a whole class the pass. Classroom mode and the daily challenge are never gated.
+
+PASS_LEVEL = 2
+STEP_XP = 20
+STEP_KEYS = ("guide_finished", "first_practice")
+
+
+def award_step(conn: psycopg.Connection, user: Optional[dict], key: str) -> int:
+    """A one-time step: 20 XP once, never repeated, outside the daily cap.
+    Nothing is saved for anyone who may not save."""
+    if key not in STEP_KEYS:
+        raise ValueError(f"unknown step {key!r}")
+    if not may_save(user):
+        return 0
+    row = conn.execute(
+        """INSERT INTO xp_awards (user_id, source, ref, xp, day) VALUES (%s, 'step', %s, %s, %s)
+           ON CONFLICT (user_id, source, ref) DO NOTHING RETURNING xp""",
+        (user["id"], key, STEP_XP, today(conn)),
+    ).fetchone()
+    if row is None:
+        return 0
+    audit.write(conn, None, "award", "xp", f"{user['id']}:step:{key}", {"xp": STEP_XP})
+    check_badges(conn, user["id"])
+    return STEP_XP
+
+
+def class_pass(conn: psycopg.Connection, user_id: int) -> bool:
+    return conn.execute(
+        """SELECT 1 FROM class_members m JOIN classes c ON c.id = m.class_id
+           WHERE m.user_id = %s AND c.league_pass LIMIT 1""",
+        (user_id,),
+    ).fetchone() is not None
+
+
+def has_league_pass(conn: psycopg.Connection, user: Optional[dict]) -> bool:
+    if user is None:
+        return False
+    if user.get("is_teacher") or user.get("is_admin"):
+        return True
+    return level_of(conn, user) >= PASS_LEVEL or class_pass(conn, user["id"])
+
+
+def require_league_pass(conn: psycopg.Connection, user: dict) -> None:
+    if not has_league_pass(conn, user):
+        # DRAFT wording (decisions note).
+        raise LeagueError(403, "league_pass_required",
+                          "Live forecasting opens at Level 2. Finish the guide and play one Practice quarter to get there.")
+
+
+class StepOut(BaseModel):
+    key: str
+    done: bool
+    xp: int
+
+
+class PassOut(BaseModel):
+    has_pass: bool
+    level: int
+    xp: int
+    pass_level: int
+    from_class: bool
+    steps: list[StepOut]
+    moment: bool  # the one-time unlock moment is still to be shown
+    saving: bool
+
+
+def pass_state(conn: psycopg.Connection, user: dict) -> PassOut:
+    uid = user["id"]
+    saving = may_save(user)
+    if saving:
+        check_badges(conn, uid)
+    xp = total_xp(conn, uid)
+    done = {r["ref"] for r in conn.execute(
+        "SELECT ref FROM xp_awards WHERE user_id = %s AND source = 'step'", (uid,)).fetchall()}
+    badge = conn.execute("SELECT seen_at FROM user_badges WHERE user_id = %s AND badge_key = 'league_pass'",
+                         (uid,)).fetchone()
+    return PassOut(
+        has_pass=has_league_pass(conn, user), level=level_for(xp), xp=xp, pass_level=PASS_LEVEL,
+        from_class=class_pass(conn, uid), steps=[StepOut(key=k, done=k in done, xp=STEP_XP) for k in STEP_KEYS],
+        moment=badge is not None and badge["seen_at"] is None, saving=saving,
+    )
+
+
+def mark_pass_seen(conn: psycopg.Connection, user: dict) -> None:
+    conn.execute("UPDATE user_badges SET seen_at = now() WHERE user_id = %s AND badge_key = 'league_pass' AND seen_at IS NULL",
+                 (user["id"],))
+
+
 # ---------- Badges ----------
 
 def _earned(conn: psycopg.Connection, user_id: int) -> dict[str, bool]:
@@ -249,7 +343,9 @@ def _earned(conn: psycopg.Connection, user_id: int) -> dict[str, bool]:
         (user_id,),
     ).fetchone() is not None
     daily = conn.execute("SELECT 1 FROM daily_attempts WHERE user_id = %s LIMIT 1", (user_id,)).fetchone() is not None
+    role = conn.execute("SELECT role FROM users WHERE id = %s", (user_id,)).fetchone()
     return {
+        "league_pass": has_league_pass(conn, {"id": user_id, "is_teacher": role and role["role"] in ("teacher", "admin")}),
         "well_calibrated": cards["n"] >= CALIBRATION_MIN_CARDS and 0.75 <= rate <= 0.85,
         "beat_lazy_5": cards["beat"] + league_beat >= BEAT_LAZY_TIMES,
         "full_season": full_season,
@@ -341,3 +437,90 @@ def profile(conn: psycopg.Connection, user: dict) -> ProgressOut:
         unlocks=[UnlockOut(level=lv, key=k, name=n, unlocked=level >= lv) for lv, k, n in UNLOCKS],
         forecasts=forecasts,
     )
+
+
+# ---------- The season map (phase 16) ----------
+# One map per term, 60 steps. A step: a card answered for the first time,
+# inside your range with 50+ points, at most 5 card steps a day. Three steps:
+# a live league number inside your range. It never moves back (the furthest
+# step is kept), nothing decays, and missing a day costs nothing.
+
+MAP_STEPS = 60
+MAP_CARD_DAY_CAP = 5
+MAP_CARD_MIN_POINTS = 50
+MAP_LEAGUE_STEPS = 3
+
+
+def term_end(start: date) -> date:
+    return date(start.year, 10, 1) if start.month == 4 else date(start.year + 1, 4, 1)
+
+
+def map_steps(card_steps_by_day: list[int], league_hits: int) -> int:
+    cards = sum(min(MAP_CARD_DAY_CAP, max(0, n)) for n in card_steps_by_day)
+    return min(MAP_STEPS, cards + MAP_LEAGUE_STEPS * max(0, league_hits))
+
+
+def landmark_step(day: date, start: date, end: date) -> int:
+    share = (day - start).days / max(1, (end - start).days)
+    return max(1, min(MAP_STEPS - 1, round(MAP_STEPS * share)))
+
+
+class LandmarkOut(BaseModel):
+    company: str
+    results_date: date
+    step: int
+
+
+class SeasonMapOut(BaseModel):
+    term_start: date
+    term_end: date
+    steps: int
+    total: int
+    today_steps: int
+    today_cap: int
+    landmarks: list[LandmarkOut]
+    sample: bool  # nothing saved for this account: a still sample map
+
+
+def season_map(conn: psycopg.Connection, user: dict) -> SeasonMapOut:
+    day = today(conn)
+    start = term_start(day)
+    end = term_end(start)
+    landmarks = [LandmarkOut(company=r["name"], results_date=r["results_date"],
+                             step=landmark_step(r["results_date"], start, end)) for r in conn.execute(
+        """SELECT DISTINCT ON (e.results_date, c.name) c.name, e.results_date FROM forecast_events e
+           JOIN fiscal_periods p ON p.id = e.period_id JOIN companies c ON c.id = p.company_id
+           WHERE e.kind = 'league' AND e.status <> 'draft' AND (NOT c.is_demo OR %s)
+             AND e.results_date >= %s AND e.results_date < %s
+           ORDER BY e.results_date, c.name""",
+        (_show_demo(), start, end),
+    ).fetchall()]
+    if not may_save(user):
+        return SeasonMapOut(term_start=start, term_end=end, steps=0, total=MAP_STEPS, today_steps=0,
+                            today_cap=MAP_CARD_DAY_CAP, landmarks=landmarks, sample=True)
+    uid = user["id"]
+    per_day = {r["d"]: r["n"] for r in conn.execute(
+        """SELECT (answered_at AT TIME ZONE 'Asia/Kolkata')::date AS d, count(*) AS n FROM card_answers
+           WHERE user_id = %s AND hit AND points >= %s
+             AND (answered_at AT TIME ZONE 'Asia/Kolkata')::date >= %s
+             AND (answered_at AT TIME ZONE 'Asia/Kolkata')::date < %s
+           GROUP BY 1""",
+        (uid, MAP_CARD_MIN_POINTS, start, end),
+    ).fetchall()}
+    league_hits = conn.execute(
+        """SELECT count(*) AS n FROM scores s JOIN forecasts f ON f.id = s.forecast_id
+           JOIN forecast_events e ON e.id = f.event_id
+           WHERE f.user_id = %s AND e.kind = 'league' AND s.hit AND e.results_date >= %s AND e.results_date < %s""",
+        (uid, start, end),
+    ).fetchone()["n"]
+    steps = conn.execute(
+        """INSERT INTO season_map (user_id, term_start, steps) VALUES (%s, %s, %s)
+           ON CONFLICT (user_id, term_start) DO UPDATE
+             SET steps = GREATEST(season_map.steps, EXCLUDED.steps),
+                 updated_at = CASE WHEN EXCLUDED.steps > season_map.steps THEN now() ELSE season_map.updated_at END
+           RETURNING steps""",
+        (uid, start, map_steps(list(per_day.values()), league_hits)),
+    ).fetchone()["steps"]
+    return SeasonMapOut(term_start=start, term_end=end, steps=steps, total=MAP_STEPS,
+                        today_steps=min(MAP_CARD_DAY_CAP, per_day.get(day, 0)), today_cap=MAP_CARD_DAY_CAP,
+                        landmarks=landmarks, sample=False)

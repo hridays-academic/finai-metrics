@@ -6,7 +6,7 @@ import type { UserPublic } from "../../lib/types";
 
 vi.mock("../../lib/api", () => {
   class ApiError extends Error {}
-  return { ApiError, fetchProgress: vi.fn(), fetchBoard: vi.fn() };
+  return { ApiError, fetchProgress: vi.fn(), fetchBoard: vi.fn(), fetchSeasonMap: vi.fn(() => new Promise(() => {})) };
 });
 vi.mock("../SiteFooter", () => ({ default: () => null }));
 

@@ -41,6 +41,7 @@ class PlayCard(BaseModel):
 class RevealIn(BaseModel):
     low: float
     high: float
+    daily: bool = False  # phase 16: the rare catch compares with today's daily ranges
 
 
 class RevealOut(BaseModel):
@@ -53,6 +54,9 @@ class RevealOut(BaseModel):
     note: Optional[str]
     name: str
     quarter: str
+    # Phase 16: % of the other saved ranges that caught it and were wider
+    # (5+ players, 50%+; scoring.rare_catch). Never a count.
+    rare_catch: Optional[int] = None
 
 
 def _card_id(event_id: int, index: int) -> str:
@@ -122,8 +126,24 @@ def _score_card(conn: psycopg.Connection, card_id: str, low: float, high: float)
         lazy=lazy, note=note, name=row["company_name"], quarter=row["season_label"]))
 
 
+def rare_catch(conn: psycopg.Connection, card_id: str, low: float, high: float, daily: bool) -> Optional[int]:
+    """The daily compares with today's saved daily ranges; any other card with
+    every saved range on it. Players = people who answered it there."""
+    scope = ("AND mode = 'daily' AND (answered_at AT TIME ZONE 'Asia/Kolkata')::date = %(day)s"
+             if daily else "")
+    rows = conn.execute(
+        f"SELECT hit, high - low AS width FROM card_answers WHERE card_id = %(card)s {scope}",
+        {"card": card_id, "day": progress.today(conn)},
+    ).fetchall()
+    players = len(rows) + 1
+    return scoring.rare_catch(abs(high - low), [r["width"] for r in rows if r["hit"]], players)
+
+
 def reveal(conn: psycopg.Connection, card_id: str, body: RevealIn) -> RevealOut:
-    return _score_card(conn, card_id, body.low, body.high).reveal
+    out = _score_card(conn, card_id, body.low, body.high).reveal
+    if out.hit:
+        out.rare_catch = rare_catch(conn, card_id, body.low, body.high, body.daily)
+    return out
 
 
 # ---------- Whole rounds (phase 6) ----------

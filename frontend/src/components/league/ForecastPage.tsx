@@ -19,6 +19,9 @@ import SiteFooter from "../SiteFooter";
 import { LEAGUE_FOOTNOTE, OutcomeList } from "./outcome";
 import { setPageTitle } from "../../lib/pageMeta";
 import FinePrint from "../FinePrint";
+import { TileMaterial } from "./CardArt";
+import { useLeaguePass } from "../../hooks/useLeaguePass";
+import { PassSteps } from "./LeaguePass";
 
 function quarterName(iso: string): string {
   return new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
@@ -103,6 +106,7 @@ export default function ForecastPage({ eventId, user, onUserChange, onOpenAuth, 
   }, [event]);
   const [config, setConfig] = useState<LeagueConfig | null>(null);
   const [forecast, setForecast] = useState<Forecast | null>(null);
+  const { pass } = useLeaguePass(user?.id ?? 0);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -204,6 +208,11 @@ export default function ForecastPage({ eventId, user, onUserChange, onOpenAuth, 
     );
   }
 
+  // Phase 16: below Level 2 the form waits behind the League pass (the
+  // server refuses it too); consent-pending and signed-out visitors keep the
+  // form's own messages.
+  const needsPass = !!pass && !pass.has_pass && pass.saving && event.status === "open" && forecast === null;
+
   const explainer = config.sector_explainers.find((e) => e.sector === event.company.sector);
   const hasKpiTemplate = config.kpi_templates.some((t) => t.sector === event.company.sector);
   const noDisclosedKpi = hasKpiTemplate && !event.metrics.some((m) => m.key === "sector_kpi");
@@ -218,7 +227,8 @@ export default function ForecastPage({ eventId, user, onUserChange, onOpenAuth, 
     <div className={`page company-page round-page company-colour ${colourClass(difficultyOf(fromProviderRows(history?.provider_rows)))}`}>
 
       {/* C1 (master plan): the round comes first; the story is optional below. */}
-      <header className="glass panel company-facts">
+      <header className="glass panel company-facts has-material">
+        <TileMaterial />
         <a className="back-link" href="#/league" data-keep-scroll>
           ← Home
         </a>
@@ -256,8 +266,9 @@ export default function ForecastPage({ eventId, user, onUserChange, onOpenAuth, 
                 This company doesn't disclose a sector KPI every quarter, so this event only has the two core numbers.
               </p>
             )}
+            {needsPass && pass && <PassSteps pass={pass} />}
             {/* Remount when the loaded state changes so the form picks up the saved values. */}
-            <ForecastForm
+            {!needsPass && <ForecastForm
               key={loadedFor ?? "loading"}
               event={event}
               lastYear={lastYearValues(history?.actuals, event.period_end_date, event.metrics.map((m) => m.key))}
@@ -270,7 +281,7 @@ export default function ForecastPage({ eventId, user, onUserChange, onOpenAuth, 
               onNeedProfile={() => (user ? setProfileOpen(true) : onOpenAuth())}
               onOpenAuth={onOpenAuth}
               onLocked={load}
-            />
+            />}
           </section>
         )}
       </div>

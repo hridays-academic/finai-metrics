@@ -518,6 +518,8 @@ export interface MetricResult {
   beat_lazy: boolean | null;
   explanations: string[];
   note: string | null; // approved like-for-like note, if any
+  contrarian_bonus?: number; // phase 16, live league only; already inside `points`
+  rare_catch?: number | null; // phase 16: % of the other catching ranges that were wider
 }
 
 // How a scored company turned out, for everyone (backend EventOutcomeOut).

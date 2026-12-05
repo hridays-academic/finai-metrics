@@ -21,6 +21,10 @@ class ShowNamesIn(BaseModel):
     show_names: bool
 
 
+class LeaguePassIn(BaseModel):
+    on: bool
+
+
 class StepIn(BaseModel):
     action: Literal["reveal", "next", "end"]
 
@@ -38,6 +42,13 @@ def _origin(request: Request) -> str:
 def set_role(user_id: int, body: RoleIn, admin: dict = Depends(require_admin)) -> None:
     with get_conn() as conn:
         schools.set_role(conn, admin, user_id, body.role)
+
+
+@router.put("/api/classes/{class_id}/league-pass", response_model=schools.ClassOut)
+def set_league_pass(class_id: int, body: LeaguePassIn, user: dict = Depends(require_user)) -> schools.ClassOut:
+    """Phase 16: the class's teacher gives every member the League pass."""
+    with get_conn() as conn:
+        return schools.set_league_pass(conn, user, class_id, body.on)
 
 
 @router.put("/api/admin/classes/{class_id}/show-names", status_code=204)

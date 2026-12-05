@@ -6,6 +6,7 @@ import type { UserPublic } from "../../lib/types";
 import ErrorState from "../ErrorState";
 import SiteFooter from "../SiteFooter";
 import { HeroWaves } from "../league/CardArt";
+import SeasonMap from "./SeasonMap";
 
 // #/me (master plan phase 6: E2, E4, E6, E7, E8, E13, I2, H16; vault: Areas/Phase 6 plan).
 // Level and XP, days played, how often your ranges caught the result,
@@ -109,6 +110,8 @@ export default function MePage({ user, onOpenAuth }: { user: UserPublic | null; 
               </div>
             )}
           </section>
+
+          <SeasonMap userId={user!.id} />
 
           <section className="section" aria-labelledby="me-badges-title">
             <h2 className="section-title" id="me-badges-title">
