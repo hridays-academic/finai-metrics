@@ -1,8 +1,8 @@
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactElement } from "react";
 import { SHOW_EXTRA_TOOLS } from "../lib/features";
 import type { UserPublic } from "../lib/types";
 
-export type View = "home" | "practice" | "search" | "calculator" | "simulator" | "trading";
+export type View = "home" | "play" | "daily" | "practice" | "boards" | "search" | "calculator" | "simulator" | "trading";
 
 interface SidebarProps {
   view: View | null;
@@ -13,22 +13,87 @@ interface SidebarProps {
   user?: UserPublic | null;
   adminActive?: boolean;
   onOpenAdmin?: () => void;
-  // Phase 6 (E6): "Me" (#/me) for signed-in students.
-  meActive?: boolean;
-  // I1 (master plan): Home, Practice and Research are real links, so Back and
-  // Forward move between them and they open in a new tab. Home's href is
-  // wherever Home was last (its list, or a company page opened from it).
+  // I1 (master plan): the tabs are real links, so Back and Forward move
+  // between them and they open in a new tab.
   hrefs?: Partial<Record<View, string>>;
 }
 
-const DEFAULT_HREFS: Partial<Record<View, string>> = { home: "#/", practice: "#/practice", search: "#/research" };
+const DEFAULT_HREFS: Partial<Record<View, string>> = {
+  play: "#/play",
+  daily: "#/daily",
+  practice: "#/practice",
+  boards: "#/boards",
+  search: "#/research",
+};
+
+// 6 Dec (Hriday: "make the games the front door"): the menu is Play, Daily,
+// Practice, Leaderboards and Research, in that order, on every screen. Home
+// is the logo; the live league sits under Practice (its pages light that
+// tab); Me is reached from Home's level line and the end of a round.
+const TABS: { key: View; label: string; icon: ReactElement }[] = [
+  {
+    key: "play",
+    label: "Play",
+    // A ball resting on a slab: a quick round.
+    icon: (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="9.2" r="4.6" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M4 18.5h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    key: "daily",
+    label: "Daily",
+    // A calendar page: today's challenge.
+    icon: (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="5.5" width="16" height="14.5" rx="2.2" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="12" cy="15" r="1.4" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    key: "practice",
+    label: "Practice",
+    // A target: practise on quarters whose answer is already known.
+    icon: (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.8" />
+        <circle cx="12" cy="12" r="4.2" stroke="currentColor" strokeWidth="1.8" />
+        <circle cx="12" cy="12" r="1.1" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    key: "boards",
+    label: "Leaderboards",
+    // Three bars of a podium.
+    icon: (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3.5 20h17M9 20V8.5h6V20M3.5 20v-6.5H9M15 20v-8.5h5.5V20" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    key: "search",
+    label: "Research",
+    icon: (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M20 20L15.8 15.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+];
 
 // The app's primary nav: text tabs in the top bar on desktop, and a labelled
-// bottom tab bar with icons on phones (see .primary-nav in app.css). Home (the league stock picker),
-// Practice (past quarters, 2026-11-18) and Research (company search); the Return Calculator, Market Simulator and
-// Paper Trading only appear when SHOW_EXTRA_TOOLS is on. Icons match
+// bottom tab bar with icons on phones (see .primary-nav in app.css). The
+// Return Calculator, Market Simulator and Paper Trading only appear when
+// SHOW_EXTRA_TOOLS is on. Icons match
 // Header.tsx's gear icon: 1.6-1.8 stroke width, currentColor, no fill.
-export default function Sidebar({ view, onChange, user, adminActive = false, onOpenAdmin, meActive = false, hrefs = {} }: SidebarProps) {
+export default function Sidebar({ view, onChange, user, adminActive = false, onOpenAdmin, hrefs = {} }: SidebarProps) {
   // A plain click follows the link (a history entry); the tab you're already
   // on goes back to its start instead. Modified clicks open a new tab as usual.
   const link = (key: View) => ({
@@ -42,46 +107,12 @@ export default function Sidebar({ view, onChange, user, adminActive = false, onO
   });
   return (
     <nav className="primary-nav" aria-label="Primary">
-      <a className={`nav-tab ${view === "home" ? "active" : ""}`} {...link("home")}>
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H14.5v-6h-5v6H5.5A1.5 1.5 0 0 1 4 19z"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinejoin="round"
-          />
-        </svg>
-        <span className="nav-tab-label">Home</span>
-      </a>
-
-      <a className={`nav-tab ${view === "practice" ? "active" : ""}`} {...link("practice")}>
-        {/* A target: practise on quarters whose answer is already known. */}
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.8" />
-          <circle cx="12" cy="12" r="4.2" stroke="currentColor" strokeWidth="1.8" />
-          <circle cx="12" cy="12" r="1.1" fill="currentColor" />
-        </svg>
-        <span className="nav-tab-label">Practice</span>
-      </a>
-
-      <a className={`nav-tab ${view === "search" ? "active" : ""}`} {...link("search")}>
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M20 20L15.8 15.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-        <span className="nav-tab-label">Research</span>
-      </a>
-
-      {user && (
-        <a className={`nav-tab ${meActive ? "active" : ""}`} href="#/me" aria-current={meActive ? "page" : undefined}>
-          {/* A person in a circle: your level, badges and forecasts. */}
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="12" cy="9" r="3.6" stroke="currentColor" strokeWidth="1.8" />
-            <path d="M5.5 19.5c1.2-3.2 3.7-4.8 6.5-4.8s5.3 1.6 6.5 4.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-          <span className="nav-tab-label">Me</span>
+      {TABS.map((t) => (
+        <a key={t.key} className={`nav-tab ${view === t.key ? "active" : ""}`} {...link(t.key)}>
+          {t.icon}
+          <span className="nav-tab-label">{t.label}</span>
         </a>
-      )}
+      ))}
 
       {SHOW_EXTRA_TOOLS && (
         <>

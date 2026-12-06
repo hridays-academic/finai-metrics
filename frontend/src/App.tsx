@@ -15,7 +15,7 @@ import { guideFlagStored, guideSeenHere, markGuideSeenHere, spotlightDecision, s
 import TermsPrompt from "./components/TermsPrompt";
 import LeagueHome from "./components/league/LeagueHome";
 import { clearWorkspaceMemory } from "./lib/workspaceMemory";
-import { clearRoute, leaveRoute, navigate, useHashRoute } from "./lib/router";
+import { clearRoute, navigate, useHashRoute } from "./lib/router";
 import NotFound from "./components/NotFound";
 import { setPageTitle, titleForRoute } from "./lib/pageMeta";
 import { clearForecastDrafts } from "./lib/forecastDrafts";
@@ -93,26 +93,28 @@ export default function App() {
     if (!showHome) ballStore.dock();
   }, [showHome]);
   const isLegalRoute = route?.name === "privacy" || route?.name === "terms";
-  // A company page belongs to Home in the nav; admin, legal pages and the
-  // guide to nothing.
-  // Quick rounds (#/play) are practice, so they light the Practice tab.
-  const showPractice =
-    route?.name === "practice" || route?.name === "play" || route?.name === "daily" || (route === null && view === "practice");
-  const meActive = route?.name === "me" || route?.name === "boards" || route?.name === "classes" || route?.name === "live";
+  // 6 Dec (Hriday: "make the games the front door"): the menu is Play,
+  // Daily, Practice, Leaderboards, Research. The live league sits under
+  // Practice, so its company, results and workspace pages light Practice.
+  // Home (the logo), Me, the guide, legal, admin and not-found light nothing.
+  const showPractice = route?.name === "practice" || (route === null && view === "practice");
+  const leaguePage = route?.name === "event" || route?.name === "results" || route?.name === "workspace";
   // T17 (master plan): Research has its own address, #/research.
   const showResearch = route?.name === "research" || (route === null && view === "search");
-  // T22: exactly one tab lit; none on the guide, legal, admin or not-found pages.
   const navView: View | null =
-    route?.name === "admin" || isLegalRoute || route?.name === "learn" || route?.name === "notfound" || meActive ||
-    route?.name === "schools" || route?.name === "consent" || route?.name === "consentform"
-      ? null
-      : showPractice
-        ? "practice"
-        : showResearch
-          ? "search"
-          : route !== null
-            ? "home"
-            : view;
+    route?.name === "play"
+      ? "play"
+      : route?.name === "daily"
+        ? "daily"
+        : route?.name === "boards"
+          ? "boards"
+          : showPractice || leaguePage
+            ? "practice"
+            : showResearch
+              ? "search"
+              : route === null && view !== "home"
+                ? view
+                : null;
   // B5: the browser title follows the page.
   useEffect(() => {
     const t = titleForRoute(route);
@@ -131,15 +133,12 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // `homeAt` is where Home was last (its list, or a page opened from it),
-  // so the Home tab can return there. `keptPage` is the last page opened
+  // `keptPage` is the last page opened
   // from Home, kept mounted (hidden) even under the list, so Back/Forward and
   // tab switches return to it with its scroll and typed inputs intact. Both
   // update during render, not in an effect, so they never lag the route.
   const homePage: HomePage =
     route?.name === "event" || route?.name === "results" || route?.name === "workspace" ? route : null;
-  const [homeAt, setHomeAt] = useState<HomePage>(homePage);
-  if (navView === "home" && !samePage(homeAt, homePage)) setHomeAt(homePage);
   const [keptPage, setKeptPage] = useState<HomePage>(homePage);
   if (homePage && !samePage(keptPage, homePage)) setKeptPage(homePage);
   // Home's list mounts on first view and then stays, like Research.
@@ -276,24 +275,25 @@ export default function App() {
     }
   }
 
-  // Tabs keep their place. Tapping the tab you're on goes back to its start:
-  // Home's company page returns to the list, anything else scrolls to the top.
+  // Tabs keep their place. Tapping the tab you're on goes back to its start.
+  // The logo is Home: on Home it scrolls to the top, anywhere else it opens
+  // Home's list.
   function handleChangeView(next: View, viaLink = false) {
     setResearchFrom(null);
-    if (next === navView) {
-      if (next === "home" && homePage) {
-        leaveRoute();
-        setView("home");
-      } else {
-        scrollPageToTop();
-      }
+    if (next === navView || (next === "home" && showHome)) {
+      scrollPageToTop();
+      return;
+    }
+    // Play, Daily and Leaderboards are pages of their own (links): nothing to keep.
+    if (next === "play" || next === "daily" || next === "boards") {
+      if (!viaLink) navigate(`#/${next}`);
       return;
     }
     setView(next);
     // Home, Practice and Research are links (Sidebar): the click itself moves
     // to their address. The logo and the hidden extra tools come through here.
     if (!viaLink) {
-      if (next === "home") navigate(homeAt ? `#/${homeAt.name}/${homeAt.id}` : "#/");
+      if (next === "home") navigate("#/");
       else if (next === "practice") navigate("#/practice");
       else if (next === "search") navigate("#/research");
       else clearRoute();
@@ -337,11 +337,9 @@ export default function App() {
             <Sidebar
               view={navView}
               onChange={(v) => handleChangeView(v, true)}
-              hrefs={{ home: homeAt ? `#/${homeAt.name}/${homeAt.id}` : "#/" }}
               user={user}
               adminActive={route?.name === "admin"}
               onOpenAdmin={handleOpenAdmin}
-              meActive={meActive}
             />
           }
         />
@@ -416,8 +414,7 @@ export default function App() {
               <PracticeCasePage key={route.code} code={route.code} onOpenAuth={() => setAuthOpen(true)} />
             </div>
           ) : (
-            showPractice &&
-            route?.name !== "play" && (
+            showPractice && (
               <div className="view-wrapper">
                 <PracticePage user={user} />
               </div>

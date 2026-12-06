@@ -10601,3 +10601,100 @@ a.news-card-headline:hover {
 .season-map.is-sample .season-map-svg {
   opacity: 0.6;
 }
+
+/* =====================================================================
+   6 Dec (Hriday: "make the games the front door"): Home's first two tiles,
+   today's daily challenge and a quick round (play/GameTiles.tsx). Neutral
+   slate cards in the shared material: gold stays "yours" and the emerald,
+   cobalt and violet stay difficulty.
+   ===================================================================== */
+.home-games {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: var(--tile-gap, var(--space-5));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-games > li {
+  display: flex;
+}
+
+.home-game {
+  min-height: 260px;
+}
+
+.home-game-title {
+  margin: 0;
+}
+
+.is-daily .home-game-title {
+  font-size: clamp(2.2rem, 1.4rem + 2.2vw, 3.4rem);
+  line-height: 0.95;
+}
+
+.home-game-line {
+  max-width: 34ch;
+  margin: 0;
+  font-size: var(--text-md, 1rem);
+  line-height: 1.45;
+  opacity: 0.9;
+}
+
+@media (max-width: 760px) {
+  .home-games {
+    grid-template-columns: 1fr;
+  }
+
+  .home-game {
+    min-height: 0;
+    padding: var(--space-6);
+  }
+}
+
+/* Under the games: the guide box, the schools link and your level line. */
+.home-after-games {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+  margin-top: var(--space-5);
+}
+
+.home-after-games > .guide-strip {
+  flex: 1 1 420px;
+  max-width: 620px;
+}
+
+.home-after-games > .home-after-links,
+.home-after-games > .home-progress {
+  margin: 0;
+}
+
+/* 6 Dec: five tabs on a phone, "Leaderboards" the longest. Each tab may
+   shrink below its label's natural width, and on narrow phones the labels
+   step down a size so all five fit at 320 px and up. */
+@media (max-width: 640px) {
+  .nav-tab {
+    min-width: 0;
+    padding: 0 1px;
+  }
+
+  .nav-tab-label {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 400px) {
+  .nav-tab {
+    font-size: 11px;
+    letter-spacing: -0.01em;
+  }
+}
+
+@media (max-width: 340px) {
+  .nav-tab {
+    font-size: 10px;
+  }
+}

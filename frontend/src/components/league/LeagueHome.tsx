@@ -4,6 +4,8 @@ import { ApiError, fetchLeagueConfig, fetchProgress, type Progress, fetchLeagueE
 import { daysUntil, formatCrore, formatDay } from "../../lib/leagueFormat";
 import type { EventSummary, LeagueConfig, MetricResult, PracticeCard, ResearchHistory, Season, UserPublic, RecentResult } from "../../lib/types";
 import PracticeTile from "../practice/PracticeTile";
+import GameTiles from "../play/GameTiles";
+import SeasonMap from "../me/SeasonMap";
 import SiteFooter from "../SiteFooter";
 import RangeLine from "../RangeLine";
 import { formatOutcome, metricShortName, outcomeSummary } from "./outcome";
@@ -428,32 +430,33 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
             to save your forecasts.
           </p>
         )}
-        {/* H3/H5 (approved 2.30): the main action on the first screen, with
-            the 24 Nov guide box beside it (phase-15, Hriday). The spotlight
-            circles the box, as it did then. */}
-        <div className="hero-actions-main">
-          <a className="btn btn-primary btn-arrow" href="#/play">
-            Play a quick round
-            <span className="btn-arrow-icon" aria-hidden="true" />
-          </a>
-          <GuideStrip />
-        </div>
-        {/* H15/SC6 (approved 2.41): teachers find the schools page from Home. */}
-        <p className="hero-note">
-          <a href="#/schools">For schools</a>
-        </p>
-        {/* H16/E6 (phase 6): a signed-in student's progress and next forecast. DRAFT wording. */}
-        {user && <HomeProgress next={open.find((e) => !e.submitted) ?? null} />}
         </div>
         <div className="hero-toy">
           <HeroObject />
         </div>
       </header>
 
+      {/* 6 Dec (Hriday: "make the games the front door"): today's daily
+          challenge, a quick round, your season map, Practice; then the live
+          league, which stays under Practice and locked as planned. */}
+      <GameTiles />
+      {/* The guide box (the first-visit spotlight circles it), the schools
+          link and a signed-in student's level and next forecast, moved from
+          the hero to just under the games so the games show on the first screen. */}
+      <div className="home-after-games">
+        <GuideStrip />
+        <p className="hero-note home-after-links">
+          {/* H15/SC6 (approved 2.41): teachers find the schools page from Home. */}
+          <a href="#/schools">For schools</a>
+        </p>
+        {/* H16/E6 (phase 6): a signed-in student's progress and next forecast. */}
+        {user && <HomeProgress next={open.find((e) => !e.submitted) ?? null} />}
+      </div>
+      {user && <SeasonMap userId={user.id} />}
+      <PracticeWhileYouWait />
+
       {error && <ErrorState message={error} />}
       {upcoming === null && !error && <SkeletonTiles label="Loading companies" />}
-
-      {upcoming !== null && open.length === 0 && <PracticeWhileYouWait />}
 
       {cards.length > 0 && (
         <section className="section" aria-labelledby="open-title">
@@ -475,10 +478,6 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
           <SourceNote events={cards} histories={histories} />
         </section>
       )}
-
-      {/* Always shown (2026-11-18): below the open companies, or above
-          "No companies are open right now" when none are. */}
-      {cards.length > 0 && <PracticeWhileYouWait />}
 
       {/* H1/W6/H13 (master plan): between seasons, what's next, never
           "No companies are open right now". Wording approved at Stop 2. */}

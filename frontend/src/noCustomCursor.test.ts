@@ -1,20 +1,14 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // 6 Dec (Hriday): the liquid cursor is gone for good. The system cursor shows
 // everywhere: no element that follows the pointer, no hidden cursor, no image
 // cursor. Standard CSS cursors (pointer, crosshair, text, ...) are fine.
 
-const SRC = __dirname;
-
-function files(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) return files(path);
-    return /\.(tsx?|css)$/.test(name) && !/\.test\.tsx?$/.test(name) ? [path] : [];
-  });
-}
+const SOURCES = import.meta.glob(["./**/*.{ts,tsx,css}", "!./**/*.test.{ts,tsx}"], {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
 
 const RULES: [string, RegExp][] = [
   ["a custom cursor element or class", /[\w-]*(liquid|custom|fake|follow|blob|trail|magnetic)[-_ ]?cursor/i],
@@ -24,16 +18,20 @@ const RULES: [string, RegExp][] = [
 ];
 
 describe("no custom cursor (6 Dec)", () => {
+  it("reads the whole source tree", () => {
+    expect(Object.keys(SOURCES).length).toBeGreaterThan(100);
+    expect(Object.keys(SOURCES)).toContain("./styles/app.css");
+  });
+
   it("no source file draws, hides or replaces the system cursor", () => {
     const found: string[] = [];
-    for (const path of files(SRC)) {
-      const text = readFileSync(path, "utf8");
-      for (const [what, re] of RULES) if (re.test(text)) found.push(`${relative(SRC, path)}: ${what}`);
+    for (const [path, text] of Object.entries(SOURCES)) {
+      for (const [what, re] of RULES) if (re.test(text)) found.push(`${path}: ${what}`);
     }
     expect(found).toEqual([]);
   });
 
   it("no file is named after a cursor", () => {
-    expect(files(SRC).filter((p) => /cursor/i.test(relative(SRC, p)))).toEqual([]);
+    expect(Object.keys(SOURCES).filter((p) => /cursor/i.test(p))).toEqual([]);
   });
 });

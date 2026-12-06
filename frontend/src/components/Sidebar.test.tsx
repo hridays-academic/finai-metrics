@@ -52,10 +52,29 @@ describe("Admin button in the main navigation", () => {
     expect(screen.queryByRole("button", { name: "Admin" })).toBeNull();
     expect(container.textContent).not.toMatch(/admin/i);
     expect(screen.queryAllByRole("button")).toEqual([]);
-    // Phase 6: a signed-in student also gets "Me".
-    expect(screen.getAllByRole("link").map((a) => a.textContent)).toEqual(
-      who ? ["Home", "Practice", "Research", "Me"] : ["Home", "Practice", "Research"]
-    );
+    // 6 Dec: the games come first, for everyone.
+    expect(screen.getAllByRole("link").map((a) => a.textContent)).toEqual(["Play", "Daily", "Practice", "Leaderboards", "Research"]);
+  });
+});
+
+describe("the menu (6 Dec: the games are the front door)", () => {
+  it("is Play, Daily, Practice, Leaderboards, Research, each a link to its page", () => {
+    render(<Sidebar view="play" onChange={vi.fn()} user={null} />);
+    const links = screen.getAllByRole("link");
+    expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Play", "#/play"],
+      ["Daily", "#/daily"],
+      ["Practice", "#/practice"],
+      ["Leaderboards", "#/boards"],
+      ["Research", "#/research"],
+    ]);
+    expect(links[0].getAttribute("aria-current")).toBe("page");
+    expect(document.querySelectorAll(".nav-tab.active")).toHaveLength(1);
+  });
+
+  it("lights nothing on Home", () => {
+    render(<Sidebar view={null} onChange={vi.fn()} user={null} />);
+    expect(document.querySelectorAll(".nav-tab.active")).toHaveLength(0);
   });
 });
 
@@ -82,16 +101,16 @@ describe("Admin page for visitors who aren't admins", () => {
   });
 });
 
-describe("Home, Practice and Research are real links (I1, T17, T22)", () => {
+describe("the tabs are real links (I1, T17, T22)", () => {
   it("have addresses, so Back works and they open in a new tab", () => {
-    render(<Sidebar view="search" onChange={vi.fn()} hrefs={{ home: "#/event/3" }} />);
+    render(<Sidebar view="search" onChange={vi.fn()} />);
     const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(["#/event/3", "#/practice", "#/research"]);
+    expect(hrefs).toEqual(["#/play", "#/daily", "#/practice", "#/boards", "#/research"]);
     expect(screen.getByRole("link", { name: "Research" }).getAttribute("aria-current")).toBe("page");
-    expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBeNull();
+    expect(screen.getByRole("link", { name: "Play" }).getAttribute("aria-current")).toBeNull();
   });
 
-  it("lights nothing on pages outside the three tabs", () => {
+  it("lights nothing on pages outside the tabs", () => {
     render(<Sidebar view={null} onChange={vi.fn()} />);
     expect(document.querySelectorAll(".nav-tab.active, [aria-current='page']")).toHaveLength(0);
   });
