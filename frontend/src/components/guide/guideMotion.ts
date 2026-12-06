@@ -264,19 +264,26 @@ export function arriveAt(p: number): { y: number; scale: number; a: number } {
 
 // ---------- Phase 13, round 4: one heavy timeline (Hriday: "heavy, slow and smooth") ----------
 
-// Screens of scrolling one page change takes, the same for a mouse wheel, a
+// How much scrolling one page change takes, the same for a mouse wheel, a
 // trackpad and a finger. The one number that sets the guide's weight.
-export const SCROLL_PER_PAGE = 1.5;
+// 6 Dec (Hriday: 20 wheel notches barely moved page 1): it was 1.5 screens
+// (about 12 notches) and page 1's ball took 7.5 page changes. Now about 0.8
+// of a screen, at most PAGE_SCROLL_MAX_PX: one normal trackpad swipe, or 6 to
+// 7 wheel notches (5 glide on), turns a page on any screen. The heavy, smooth
+// feel is the spring's (GLIDE_STIFFNESS), which is unchanged.
+export const SCROLL_PER_PAGE = 0.8;
+export const PAGE_SCROLL_MAX_PX = 680;
+export const pageScroll = (pageHeight: number): number => Math.max(1, Math.min(PAGE_SCROLL_MAX_PX, SCROLL_PER_PAGE * pageHeight));
 // How slowly page 1's ball crosses the four cards: its whole journey (and the
 // text changes, on the same timeline) takes this many times 1.5 page changes
-// of scrolling. Round 5: 1.5 (it was 1); round 6: 4.5, round 7: 13.5
-// (Hriday: triple it, twice); round 8: 6.75 (half of that); round 9: 0.1%
-// faster than that; round 10: 5 ("make it faster").
-export const BALL_SLOWNESS = 5;
-// After scrolling, the ball never travels faster than this many screens of
-// scrolling a second, so letting go mid-hop finishes the hop at about
-// scrolling pace instead of in one quick glide. (Keys and taps are not capped.)
-export const BALL_MAX_SPEED = 3;
+// of scrolling. Back to round 5's 1.5 (6 Dec: Hriday approved round 4 with
+// "a slower ball, rest is fine" on 1 Dec; rounds 6 to 10 slowed it to 5, so a
+// card change took a dozen notches). About 4 wheel notches per card now.
+export const BALL_SLOWNESS = 1.5;
+// After scrolling, the ball never travels faster than this many page changes
+// a second, so a burst of scrolling can't fling it across every card at once.
+// (Keys and taps are not capped.)
+export const BALL_MAX_SPEED = 2;
 export const STORY_LENGTH = 1.5 * BALL_SLOWNESS;
 // The spring all of it goes through: critically damped (no wobble, never past
 // its target while the target moves one way) and heavy: from rest, a glide
@@ -287,7 +294,8 @@ export const GESTURE_GAP_MS = 180;
 // A flick of the finger carries on for this long at its release speed.
 export const FLING_S = 0.35;
 // Let go this close to the next stop (heading for it) and it glides there.
-export const SNAP_ZONE = 0.25;
+// 6 Dec: 0.4 (was 0.25), so 5 notches or a gentle swipe still turn the page.
+export const SNAP_ZONE = 0.4;
 
 // Where page 1's ball rests on each card, in story time: after its settling
 // bounces have died away (ballPose: by 0.68 of the rest) and before the crouch
@@ -312,7 +320,10 @@ export function timelineStops(pages: number): number[] {
 // instead of sitting still while the page scrolls. Story time (which the
 // ball, the cards and the text all follow) against the share of page 1's
 // scroll: piecewise straight, the rests at REST_WEIGHT of a hop's pace.
-const REST_WEIGHT = 0.45;
+// 6 Dec: 0.8 (was 0.45, set for the much slower ball). At round 5's pace a
+// rest is now about 1.3 wheel notches, so one notch leaves the ball on its
+// card and the next sends it across, and a steady scroll still flows.
+const REST_WEIGHT = 0.8;
 const STORY_SEGMENTS = (() => {
   const segs: { t0: number; t1: number; f0: number; f1: number }[] = [];
   let t = 0;
@@ -351,9 +362,21 @@ export function storyAirborne(x: number): boolean {
   return s.from !== s.to;
 }
 
-// Wheel deltas in pixels, whatever unit the device reports.
+// Wheel deltas in pixels, whatever unit the device reports. A line is a third
+// of a 100 px notch, so a Firefox notch (3 lines) counts like a Chrome one.
+export const LINE_PX = 100 / 3;
 export function wheelPixels(delta: number, mode: number, page: number): number {
-  return mode === 1 ? delta * 16 : mode === 2 ? delta * page : delta;
+  return mode === 1 ? delta * LINE_PX : mode === 2 ? delta * page : delta;
+}
+
+// A lone wheel event (none for WHEEL_ALONE_MS before it) counts at least
+// MIN_NOTCH_PX: some mice on a Mac report a slow notch as a few pixels. A
+// trackpad's stream comes every frame, so only its first event can be raised.
+export const WHEEL_ALONE_MS = 90;
+export const MIN_NOTCH_PX = 40;
+export function wheelStep(px: number, sinceLastMs: number): number {
+  if (!px || sinceLastMs < WHEEL_ALONE_MS || Math.abs(px) >= MIN_NOTCH_PX) return px;
+  return Math.sign(px) * MIN_NOTCH_PX;
 }
 
 // Where the timeline is heading, from scrolling, keys and taps. A gesture can

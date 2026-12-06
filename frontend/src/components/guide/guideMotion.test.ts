@@ -151,7 +151,7 @@ describe("the same motion on pages 2 to 10 (phase 13, round 3)", () => {
 });
 
 import {
-  BALL_SLOWNESS, floatArc, storyScroll, GLIDE_STIFFNESS, GuideTimeline, riseAt, SCROLL_PER_PAGE, STORY_LENGTH, storyAirborne, storyStops, storyTime, timelineStops, wheelPixels,
+  BALL_SLOWNESS, floatArc, storyScroll, GLIDE_STIFFNESS, GuideTimeline, MIN_NOTCH_PX, pageScroll, PAGE_SCROLL_MAX_PX, riseAt, SCROLL_PER_PAGE, SNAP_ZONE, STORY_LENGTH, storyAirborne, storyStops, storyTime, timelineStops, wheelPixels, wheelStep,
 } from "./guideMotion";
 
 describe("round 4: one heavy timeline", () => {
@@ -159,9 +159,9 @@ describe("round 4: one heavy timeline", () => {
   const page = (k: number) => STORY_LENGTH + k; // page k (0-based) at rest
 
   it("is page 1's four cards, then a stop per page; the distance is one constant", () => {
-    expect(SCROLL_PER_PAGE).toBe(1.5);
+    expect(SCROLL_PER_PAGE).toBe(0.8);
     expect(STORY_LENGTH).toBe(1.5 * BALL_SLOWNESS);
-    expect(BALL_SLOWNESS).toBe(5);
+    expect(BALL_SLOWNESS).toBe(1.5); // round 5, approved 1 Dec ("slower ball, rest is fine")
     expect(storyStops()).toEqual([0, 0.376, 0.676, 1].map((v) => expect.closeTo(v, 9)));
     // Resting on each card, the ball is on the card and round (no bounce, no crouch).
     for (const t of storyStops()) {
@@ -239,7 +239,7 @@ describe("round 4: one heavy timeline", () => {
     expect(storyAirborne(tl.target)).toBe(false);
     expect(tl.release()).toBeCloseTo(0.03 * L, 9);
     tl.begin();
-    tl.move(0.13 * L); // in the air
+    tl.move(0.2 * L); // well into the hop
     expect(storyAirborne(tl.target)).toBe(true);
     expect(tl.release()).toBeCloseTo(stops[1], 9);
     tl.begin();
@@ -327,9 +327,47 @@ describe("round 4: one heavy timeline", () => {
     }
   });
 
-  it("wheel lines and pages become pixels", () => {
+  it("wheel lines and pages become pixels; a Firefox notch counts like a Chrome one", () => {
     expect(wheelPixels(100, 0, 800)).toBe(100);
-    expect(wheelPixels(3, 1, 800)).toBe(48);
+    expect(wheelPixels(3, 1, 800)).toBeCloseTo(100, 9);
     expect(wheelPixels(1, 2, 800)).toBe(800);
+  });
+
+  // 6 Dec (Hriday: 20 wheel notches barely moved page 1 of 10).
+  it("one page change is about 6 to 7 wheel notches or a normal swipe, on any screen", () => {
+    expect(pageScroll(836)).toBeCloseTo(668.8, 6); // 1440 x 900: 6.7 notches of 100 px
+    expect(pageScroll(1400)).toBe(PAGE_SCROLL_MAX_PX); // a big monitor: still under 7 notches
+    expect(pageScroll(560)).toBeCloseTo(448, 6); // a 375 px phone: a short swipe of the finger
+    const notch = 100 / pageScroll(836);
+    // From page 2 at rest: 5 notches glide on to page 3, 3 notches rest part way.
+    const from = (n: number) => {
+      const tl = new GuideTimeline(stops, page(1));
+      tl.begin();
+      for (let i = 0; i < n; i++) tl.move(notch);
+      return tl.release();
+    };
+    expect(5 * notch).toBeGreaterThanOrEqual(1 - SNAP_ZONE);
+    expect(from(5)).toBeCloseTo(page(2), 9);
+    expect(from(7)).toBeCloseTo(page(2), 9);
+    expect(from(3)).toBeCloseTo(page(1) + 3 * notch, 9);
+    // A huge flick still turns one page, never two.
+    expect(from(40)).toBeCloseTo(page(2), 9);
+  });
+
+  it("page 1: one notch leaves the ball on its first card, two send it across; the story is about 15 notches, not 90", () => {
+    const notchX = 100 / pageScroll(836);
+    expect(storyAirborne(notchX)).toBe(false);
+    expect(storyAirborne(2 * notchX)).toBe(true);
+    const notches = (STORY_LENGTH * pageScroll(836)) / 100;
+    expect(notches).toBeGreaterThan(12);
+    expect(notches).toBeLessThan(18);
+  });
+
+  it("a lone small wheel event counts as a notch; a trackpad's stream is left alone", () => {
+    expect(wheelStep(4, 400)).toBe(MIN_NOTCH_PX);
+    expect(wheelStep(-6, 400)).toBe(-MIN_NOTCH_PX);
+    expect(wheelStep(4, 16)).toBe(4);
+    expect(wheelStep(100, 400)).toBe(100);
+    expect(wheelStep(0, 400)).toBe(0);
   });
 });

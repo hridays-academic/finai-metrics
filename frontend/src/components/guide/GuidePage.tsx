@@ -1,11 +1,10 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import SiteFooter from "../SiteFooter";
-import LiquidCursor from "../LiquidCursor";
 import { HeroWaves } from "../league/CardArt";
 import {
-  arriveAt, BALL_MAX_SPEED, coverAt, currentPage, dropPose, FLING_S, GESTURE_GAP_MS, GLIDE_STIFFNESS, GuideTimeline, riseAt, SCROLL_PER_PAGE, Spring,
-  STORY_LENGTH, storyBus, storyScroll, storyTime, tiltAt, timelineStops, wheelPixels,
+  arriveAt, BALL_MAX_SPEED, coverAt, currentPage, dropPose, FLING_S, GESTURE_GAP_MS, GLIDE_STIFFNESS, GuideTimeline, pageScroll, riseAt, Spring,
+  STORY_LENGTH, storyBus, storyScroll, storyTime, tiltAt, timelineStops, wheelPixels, wheelStep,
 } from "./guideMotion";
 import { fetchPracticeCases, finishGuideStep } from "../../lib/api";
 import { getAuthToken } from "../../lib/auth";
@@ -326,7 +325,7 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
   // Phase 13, round 4: one heavy timeline. The guide no longer lets the
   // browser scroll its pages. Wheel, trackpad, touch, keys and taps move a
   // target along one timeline (page 1's story, then a unit per page change,
-  // SCROLL_PER_PAGE screens of scrolling each); one critically damped spring
+  // pageScroll() of scrolling each); one critically damped spring
   // follows it, and everything is drawn from the spring's value in the same
   // frame: the scroll position, each page's rise and tilt, the page under it,
   // page 1's ball, cards and text, and each object's arrival. Nothing is read
@@ -358,7 +357,7 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
       base = restingTop(0) ?? 0;
       endTop = base + (N - 1) * stride;
     };
-    const unit = () => SCROLL_PER_PAGE * H;
+    const unit = () => pageScroll(H);
     const scrollFor = (x: number) => base + stride * Math.min(N - 1, Math.max(0, x - STORY_LENGTH));
     const xFor = (top: number, now: number) =>
       top <= base + 0.5 ? Math.min(now, STORY_LENGTH) : Math.min(LAST, STORY_LENGTH + (top - base) / stride);
@@ -457,7 +456,7 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
       let aim = timeline.target;
       if (paced && spring.value < STORY_LENGTH) {
         const ease = Math.min(1, Math.max(0, (spring.value - (STORY_LENGTH - 0.5)) / 0.5));
-        const room = ((2 * BALL_MAX_SPEED) / SCROLL_PER_PAGE / Math.sqrt(GLIDE_STIFFNESS)) / Math.max(1e-3, 1 - ease * ease * (3 - 2 * ease));
+        const room = ((2 * BALL_MAX_SPEED) / Math.sqrt(GLIDE_STIFFNESS)) / Math.max(1e-3, 1 - ease * ease * (3 - 2 * ease));
         aim = spring.value + Math.max(-room, Math.min(room, aim - spring.value));
       }
       spring.step(aim, dt);
@@ -491,9 +490,10 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
     let wheelEnd = 0;
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || e.defaultPrevented) return; // pinch zoom
-      const d = wheelPixels(e.deltaY, e.deltaMode, H);
-      if (!d || Math.abs(e.deltaX) > Math.abs(d)) return;
+      const raw = wheelPixels(e.deltaY, e.deltaMode, H);
+      if (!raw || Math.abs(e.deltaX) > Math.abs(raw)) return;
       const now = performance.now();
+      const d = wheelStep(raw, now - lastWheel);
       if (free(box.scrollTop) || leaving(d)) {
         freeAt = now;
         return;
@@ -755,7 +755,6 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
 
   return (
     <div className="guide2-page" ref={rootRef}>
-      <LiquidCursor zone=".guide2-page" />
       <h1 className="visually-hidden">How to play</h1>
       <div className={`g2-stack ${still ? "is-still" : ""}`} ref={stackRef}>
         {PAGES.map((page, i) => (
