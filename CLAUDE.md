@@ -78,11 +78,16 @@ Hriday's plan and audit are in the vault: `Areas/Stackly master plan (24 Nov)`,
 progress` (read it first when told "continue the master plan"); open
 decisions in `Areas/Decisions for Hriday (master plan)`. One branch per phase
 (`phase-0`, `phase-1`, ... each from the previous), pushed. Phases 0 and 1
-were deployed 2026-11-24. **Phases 2 to 13 are live since 2026-12-02**
-(`master` = phase-13 b6ddaa6, deployment stackly-bc3voh8j2,
-`dpl_7Ahu83CHdCKAuEpvHBgvFq9V2iDX`; production schema v23). That deployment
-is the next rollback target; the one before it was stackly-h2621kmcy
-(`dpl_2Z9Rtr5b67QxkE56qaahM16qCdJZ`). Live switch states: the AI guide off
+were deployed 2026-11-24. Phases 2 to 13 went live 2026-12-02.
+**Phases 14 to 16 are live since 2026-12-06** (`master` = phase-16 10153eb,
+deployment stackly-f3j9gbepi, `dpl_2XPRMYzeqWPfk5RrEQ6nW9qeLQsQ`; production
+schema v24, additive only; functions on Python 3.14 from `.python-version`).
+The next rollback target is the phases 2 to 13 deployment stackly-bc3voh8j2
+(`dpl_7Ahu83CHdCKAuEpvHBgvFq9V2iDX`, schema v23 code, which skips migrations
+when v24 is stored); the one before it was stackly-h2621kmcy
+(`dpl_2Z9Rtr5b67QxkE56qaahM16qCdJZ`). Live forecasting needs the League pass
+(Level 2, a class pass, or a teacher/admin role; `progress.require_league_pass`).
+Live switch states: the AI guide off
 (`ENABLE_GUIDE` unset, no key), email off, news videos off, no older
 quarters approved yet (wait a day of stable running first).
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
