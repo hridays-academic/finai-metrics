@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { diveDepth, diveLine, DIVE_MAX, shareText } from "../../lib/dailyGame";
+import { diveDepth, diveLine, DIVE_MAX, shareParts } from "../../lib/dailyGame";
 
 // Phase 16: the daily challenge's dive picture and spoiler-free share text.
 // One still picture with an end (no motion, nothing to chase tomorrow).
-// DRAFT wording (decisions note).
+// Wording approved 6 Dec (decisions note).
 
 const MARKS = [0, 250, 500, 750, 1000];
 
@@ -27,7 +27,8 @@ export function DivePicture({ score }: { score: number }) {
 }
 
 export function ShareText({ day, hits }: { day: string; hits: boolean[] }) {
-  const text = shareText(day, hits);
+  const parts = shareParts(day, hits);
+  const text = parts.join("  ");
   const [copied, setCopied] = useState(false);
   async function copy() {
     try {
@@ -39,7 +40,13 @@ export function ShareText({ day, hits }: { day: string; hits: boolean[] }) {
   }
   return (
     <div className="share-text">
-      <p className="share-text-line">{text}</p>
+      <p className="share-text-line">
+        {parts.map((part, i) => (
+          <span key={i} className="share-text-part">
+            {part}
+          </span>
+        ))}
+      </p>
       <button type="button" className="btn btn-secondary btn-compact" onClick={copy}>
         {copied ? "Copied" : "Copy for sharing"}
       </button>

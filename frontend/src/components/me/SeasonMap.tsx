@@ -7,7 +7,7 @@ import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 // One map per term, 60 steps, a landmark for each results day. The ball
 // (gold: yours) only moves forward; days off never move it back; at step 60
 // the map is complete. The ball hops only when you come back after earning
-// steps (an answer to an action); at rest the map is still. DRAFT wording.
+// steps (an answer to an action); at rest the map is still. Wording approved 6 Dec.
 
 const SEEN_KEY = "stackly_map_seen";
 

@@ -104,7 +104,7 @@ function TeacherView({ cls }: { cls: ClassInfo }) {
       setError(e instanceof ApiError ? e.message : "Couldn't start classroom mode.");
     }
   }
-  // Phase 16: the whole class gets the League pass (DRAFT wording).
+  // Phase 16: the whole class gets the League pass (wording approved 6 Dec).
   async function togglePass() {
     setPassBusy(true);
     try {

@@ -264,5 +264,5 @@ def rare_catch(my_width: float, other_hit_widths: Sequence[float], players: int)
 
 
 def explain_contrarian(bonus: float) -> str:
-    # DRAFT wording (Engagement plan, item 3), awaiting approval.
+    # Wording approved 6 Dec (Engagement plan, item 3).
     return f"Most ranges missed this one. Yours caught it: +{_n(bonus)}."

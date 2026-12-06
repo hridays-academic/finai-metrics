@@ -10488,8 +10488,14 @@ a.news-card-headline:hover {
   background: var(--recessed-fill);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.2ch;
+  row-gap: var(--space-1);
+}
+
+.share-text-part {
+  white-space: nowrap;
 }
 
 [data-mode="light"] .share-text-line {

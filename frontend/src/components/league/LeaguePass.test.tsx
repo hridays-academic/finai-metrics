@@ -39,4 +39,10 @@ describe("phase 16: the League pass", () => {
     expect(onClose).toHaveBeenCalledTimes(2);
     expect(document.body.textContent).toContain("Riya_07");
   });
+
+  it("the unlock moment names the League pass once", () => {
+    render(<PassMoment pass={{ ...pass, has_pass: true, level: 2, moment: true }} handle={null} onClose={() => {}} />);
+    const dialog = document.querySelector(".pass-moment")!;
+    expect(dialog.textContent!.split("League pass").length - 1).toBe(1);
+  });
 });

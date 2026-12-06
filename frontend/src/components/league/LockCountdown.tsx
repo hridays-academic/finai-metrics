@@ -21,27 +21,11 @@ export function formatIst(iso: string): string {
   return `${new Date(iso).toLocaleString("en-IN", IST)} IST`;
 }
 
-function remaining(ms: number): string {
-  const mins = Math.floor(ms / 60_000);
-  const d = Math.floor(mins / 1440);
-  const h = Math.floor((mins % 1440) / 60);
-  const m = mins % 60;
-  if (d > 0) return `${d}d ${h}h`;
-  if (h > 0) return `${h}h ${m}m`;
-  if (m > 0) return `${m}m`;
-  return "under a minute";
-}
+const CLOSE_DAY: Intl.DateTimeFormatOptions = { timeZone: "Asia/Kolkata", day: "numeric", month: "short" };
 
-function remainingLong(ms: number): string {
-  const mins = Math.floor(ms / 60_000);
-  const d = Math.floor(mins / 1440);
-  const h = Math.floor((mins % 1440) / 60);
-  const m = mins % 60;
-  const unit = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-  if (d > 0) return `${unit(d, "day")} ${unit(h, "hour")}`;
-  if (h > 0) return `${unit(h, "hour")} ${unit(m, "minute")}`;
-  if (m > 0) return unit(m, "minute");
-  return "under a minute";
+// Approved 6 Dec: a date ("Closes 14 Jan"), never a running countdown.
+export function closesOn(iso: string): string {
+  return `Closes ${new Date(iso).toLocaleDateString("en-IN", CLOSE_DAY)}`;
 }
 
 export default function LockCountdown({ lockAt, serverNow, compact }: LockCountdownProps) {
@@ -50,9 +34,9 @@ export default function LockCountdown({ lockAt, serverNow, compact }: LockCountd
   const left = new Date(lockAt).getTime() - now;
 
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now() + offset), left < 3_600_000 ? 1_000 : 30_000);
+    const id = setInterval(() => setNow(Date.now() + offset), 30_000);
     return () => clearInterval(id);
-  }, [offset, left < 3_600_000]);
+  }, [offset]);
 
   if (left <= 0) {
     return <span className="league-lock locked">{compact ? "Locked" : `Forecasts locked ${formatIst(lockAt)}`}</span>;
@@ -68,7 +52,7 @@ export default function LockCountdown({ lockAt, serverNow, compact }: LockCountd
           <path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
         </svg>
       )}
-      {compact ? `Locks in ${remaining(left)}` : `Forecasts lock ${formatIst(lockAt)} (in ${remainingLong(left)})`}
+      {compact ? closesOn(lockAt) : `Forecasts lock ${formatIst(lockAt)}`}
     </span>
   );
 }

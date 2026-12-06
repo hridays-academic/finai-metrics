@@ -5,8 +5,8 @@ import { useSheet } from "../../hooks/useSheet";
 import { TileMaterial } from "./CardArt";
 
 // Phase 16 (decided by Hriday, 5 Dec; vault: Areas/Engagement plan): live
-// league forecasting opens at Level 2. Every line here is DRAFT wording,
-// listed in the decisions note, until Hriday approves it.
+// league forecasting opens at Level 2. Every line here was approved by Hriday
+// on 6 Dec (decisions note).
 
 export const PASS_WORDS = {
   chip: "League pass at Level 2",
@@ -79,7 +79,8 @@ function PassCardArt({ level, handle, compact = false }: { level: number; handle
   return (
     <div className={`pass-card sector-tile difficulty-medium ${compact ? "is-compact" : ""}`} aria-hidden="true">
       <TileMaterial />
-      <span className="pass-card-kicker">{PASS_WORDS.momentKicker}</span>
+      {/* The moment's title already says "League pass"; the name shows once. */}
+      {compact && <span className="pass-card-kicker">{PASS_WORDS.momentKicker}</span>}
       <span className="pass-card-stage">
         <span className="pass-card-ball" />
         <span className="pass-card-slab" />

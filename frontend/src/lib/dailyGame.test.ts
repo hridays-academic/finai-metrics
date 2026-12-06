@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diveDepth, diveLine, rareCatchLine, shareText } from "./dailyGame";
+import { diveDepth, diveLine, rareCatchLine, shareParts, shareText } from "./dailyGame";
 
 describe("phase 16: the daily's dive, share text and rare catch", () => {
   it("draws the score as a depth on a fixed shaft with an end", () => {
@@ -19,5 +19,12 @@ describe("phase 16: the daily's dive, share text and rare catch", () => {
   it("words the rare catch as a share, never a count", () => {
     expect(rareCatchLine(70, true)).toBe("Your range was narrower than 70% of today's ranges that caught it.");
     expect(rareCatchLine(55, false)).toBe("Your range was narrower than 55% of the ranges that caught it.");
+  });
+
+  it("splits the share line into three whole phrases", () => {
+    const hits = [true, false, true, true, true, false, true, true, false];
+    const parts = shareParts("2026-12-05", hits);
+    expect(parts[2]).toBe("6 of 9");
+    expect(parts.join("  ")).toBe(shareText("2026-12-05", hits));
   });
 });

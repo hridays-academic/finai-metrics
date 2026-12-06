@@ -31,7 +31,7 @@ BEAT_LAZY_TIMES = 5
 
 # Wording approved as 2.38 (decisions note).
 BADGES = [
-    # Phase 16, DRAFT wording (decisions note), awaiting approval.
+    # Phase 16, wording approved 6 Dec (decisions note).
     ("league_pass", "League pass", "You can forecast live companies before they report."),
     ("well_calibrated", "Well calibrated", "80% ± 5 of 20 or more cards landed inside your range."),
     ("beat_lazy_5", "Beat the lazy guess 5 times", "Five numbers where your range's middle was closer than last year's figure."),
@@ -275,7 +275,7 @@ def has_league_pass(conn: psycopg.Connection, user: Optional[dict]) -> bool:
 
 def require_league_pass(conn: psycopg.Connection, user: dict) -> None:
     if not has_league_pass(conn, user):
-        # DRAFT wording (decisions note).
+        # Wording approved 6 Dec (decisions note).
         raise LeagueError(403, "league_pass_required",
                           "Live forecasting opens at Level 2. Finish the guide and play one Practice quarter to get there.")
 
