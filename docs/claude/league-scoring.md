@@ -281,3 +281,17 @@ change any statement in `db.py` or `league_schema.py`, bump
 Note the frontend build is a genuine check worth running -- `npm run build`
 runs `tsc -b` with `strict`, `noUnusedLocals` and `noUnusedParameters`, so
 it catches dead state and type drift even without tests.
+
+## Switches (7 Dec)
+
+- `LEAGUE_PASS_REQUIRED` (backend `config.py`, default off): off, every
+  signed-in student can forecast live companies (`progress.has_league_pass`).
+  The badge and the unlock moment follow `earned_league_pass` (Level 2, a
+  class pass, teacher/admin); the moment is suppressed while the league is
+  open to all. `/api/league/config` and `/api/me/pass` tell the pages
+  (`league_pass_required`, `open_to_all`), which then show no pass chip and no
+  class switch. Tests that need the gate use the `pass_required` fixture.
+- `VITE_GAMES_ENABLED` (frontend `lib/features.ts` `GAMES_ENABLED`, default
+  off): quick rounds and the daily challenge are hidden; menu Home, Practice,
+  Research, Leaderboards; `#/play` and `#/daily` go to Home; season map,
+  weekly boards and game buttons hidden. Code, tests, endpoints and data kept.

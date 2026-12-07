@@ -134,6 +134,14 @@ Graphite), CountUp, the reveal fallback, tilt and ArrowChip are deleted.
   `theme.css`; the `.sector-*` classes except `neutral` were removed.
 - **Type.** Barlow Condensed 700/800 (self-hosted, OFL in `public/fonts/`)
   for hero/chapter/tile headlines only, uppercase; system font for the rest.
+- **Scroll motion restored (7 Dec, Hriday)**: `usePageMotion` was deleted in
+  phase 2 (03e7df1, S10/M1/M2) and is back with the 24 Nov curves. Positions
+  are measured only when the page changes (no layout reads per frame), anything
+  the page bottom stops short finishes at the end, jumps (new page, End key)
+  show at once, and it follows reduced motion and Settings' Motion live. Rows
+  are marked again on Home's Just reported and the outcome table. Measured on
+  the preview: 59.2 to 59.9 fps at 390 with CPU 4x, CLS 0 (clips in the vault,
+  `screenshots/2026-12-07-scroll-restore/`).
 - **Scroll motion everywhere** (`hooks/usePageMotion.ts`, called once in
   App): every top-level `.glass.panel` in `.app-main` rises with the scroll
   (eased, both ways); Home also marks tiles/titles/steps/band with
