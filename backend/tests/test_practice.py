@@ -90,6 +90,19 @@ def scored(conn, client):
     return {"admin": admin, "event": event, "company": company, "code": practice.code_for(event)}
 
 
+def practise_on(event_id: int) -> None:
+    """A1 (7 Dec): Practice never uses a quarter a public page shows, and a
+    scored league event's quarter is shown. Tests that practise on the
+    fixture's quarter make it what approving an older quarter makes
+    (Admin > Older results): an archive event whose figures are archive."""
+    from app.services.db import get_conn
+
+    with get_conn() as c:
+        c.execute("UPDATE forecast_events SET kind = 'archive' WHERE id = %s", (event_id,))
+        c.execute("""UPDATE actuals SET archive = TRUE WHERE period_id =
+                     (SELECT period_id FROM forecast_events WHERE id = %s)""", (event_id,))
+
+
 # ---------- Pure ----------
 
 def test_codes_round_trip_and_reject_junk():
@@ -137,6 +150,9 @@ def test_old_tables_are_dropped_only_when_empty(conn):
 def test_only_complete_scored_events_are_offered(conn, client, scored, monkeypatch):
     assert client.get("/api/practice/cases").json() == []  # results saved, not scored yet
     assert client.post(f"/api/admin/events/{scored['event']}/score", headers=scored["admin"]).status_code == 200
+    # A1: a scored league quarter is on Home and its results page, so never Practice.
+    assert client.get("/api/practice/cases").json() == []
+    practise_on(scored["event"])
     cards = client.get("/api/practice/cases").json()
     assert [c["code"] for c in cards] == [scored["code"]]
     assert cards[0]["name"] is None and cards[0]["ticker"] is None and cards[0]["season_label"] is None
@@ -150,6 +166,7 @@ def test_only_complete_scored_events_are_offered(conn, client, scored, monkeypat
 
 def test_mystery_case_holds_nothing_that_identifies_the_company(conn, client, scored):
     client.post(f"/api/admin/events/{scored['event']}/score", headers=scored["admin"])
+    practise_on(scored["event"])
     res = client.get(f"/api/practice/cases/{scored['code']}")
     assert res.status_code == 200, res.text
     body = res.json()
@@ -170,6 +187,7 @@ def test_mystery_case_holds_nothing_that_identifies_the_company(conn, client, sc
 
 def test_named_case_shows_real_dates_and_links(conn, client, scored):
     client.post(f"/api/admin/events/{scored['event']}/score", headers=scored["admin"])
+    practise_on(scored["event"])
     body = client.get(f"/api/practice/cases/{scored['code']}?mystery=false").json()
     assert (body["name"], body["ticker"], body["period_end_date"]) == ("Demo Cement (fictional)", "DEMOCEM", "2026-09-30")
     assert body["actuals"][0]["source_url"] == SRC
@@ -178,6 +196,7 @@ def test_named_case_shows_real_dates_and_links(conn, client, scored):
 
 def test_prices_stop_at_the_cut_and_are_indexed(conn, client, scored):
     client.post(f"/api/admin/events/{scored['event']}/score", headers=scored["admin"])
+    practise_on(scored["event"])
     lock = conn.execute("SELECT lock_at FROM forecast_events WHERE id = %s", (scored["event"],)).fetchone()[0]
     today = date(2026, 12, 15)
     cut = practice.price_cut(lock, today)
@@ -196,6 +215,7 @@ def test_prices_stop_at_the_cut_and_are_indexed(conn, client, scored):
 
 def _score_and_attempt(client, scored, headers=None, **ranges):
     client.post(f"/api/admin/events/{scored['event']}/score", headers=scored["admin"])
+    practise_on(scored["event"])
     return client.post(f"/api/practice/cases/{scored['code']}/attempt", headers=headers or {},
                        json={"ranges": _ranges(**ranges), "mystery": True})
 
@@ -243,8 +263,9 @@ def test_first_try_counts_then_replays_and_league_tables_untouched(conn, client,
     assert [conn.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("forecasts", "scores")] == before
     season = client.get("/api/league/me/season", headers=user).json()
     assert season["events_scored"] == 0
+    # A practice quarter is an archive event, which league pages never show.
     assert client.get(f"/api/league/events/{scored['event']}/my-result", headers=user).json()["detail"]["code"] == \
-        "no_forecast"
+        "event_not_found"
     # Deleting the account deletes the attempts.
     assert client.post("/api/auth/delete-account", headers=user, json={"confirm": "DELETE"}).status_code == 204
     assert conn.execute("SELECT count(*) FROM practice_attempts").fetchone()[0] == 0

@@ -155,9 +155,12 @@ def _approve_and_score(client, scored, older):
     assert client.post(f"/api/admin/events/{scored['event']}/score", headers=scored["admin"]).status_code == 200
 
 
-def test_before_any_older_quarter_the_league_event_is_used(client, scored, older):
+def test_before_any_older_quarter_nothing_is_offered(client, scored, older):
+    """A1 (7 Dec audit): the scored league quarter is on Home and its results
+    page, so it is never the fallback. Practice and cards wait for older quarters."""
     client.post(f"/api/admin/events/{scored['event']}/score", headers=scored["admin"])
-    assert [c["code"] for c in client.get("/api/practice/cases").json()] == [scored["code"]]
+    assert client.get("/api/practice/cases").json() == []
+    assert client.get("/api/play/cards").json() == []
 
 
 def test_practice_and_quick_rounds_never_use_a_shown_quarter(rows, client, scored, older):
@@ -228,3 +231,32 @@ def test_archive_figures_never_reach_league_charts_or_research(rows, client, sco
     # Practice still gets them.
     code = client.get("/api/practice/cases").json()[0]["code"]
     assert client.get(f"/api/practice/cases/{code}").status_code in (200, 502)
+
+
+def test_no_pool_quarter_appears_on_any_public_page(rows, client, scored, older):
+    """A1 (7 Dec audit), read from the pages themselves: no quarter offered in
+    Practice, quick rounds or the daily has its figures on Home's Just
+    reported, the league list, a results page or a company's league history."""
+    conn = rows
+    _approve_and_score(client, scored, older)
+    codes = {c["code"] for c in client.get("/api/practice/cases?mystery=false").json()}
+    codes |= {c["id"].split("-")[0] for c in client.get("/api/play/cards?mystery=false").json()}
+    codes |= {c["id"].split("-")[0] for c in client.get("/api/play/daily").json()["cards"]}
+    assert codes
+    pool = {(r["company_id"], r["period_end_date"].isoformat()) for r in conn.execute(
+        """SELECT p.company_id, p.period_end_date FROM forecast_events e JOIN fiscal_periods p ON p.id = e.period_id
+           WHERE e.id = ANY(%s)""", ([practice.event_for(c) for c in codes],)).fetchall()}
+
+    on_pages: set[tuple[int, str]] = set()
+    for r in client.get("/api/league/recent-results").json():
+        on_pages.add((r["event"]["company"]["id"], r["event"]["period_end_date"]))
+    events = client.get("/api/league/events").json()
+    for e in events:
+        on_pages.add((e["company"]["id"], e["period_end_date"]))
+        if e["status"] == "scored":
+            assert client.get(f"/api/league/events/{e['id']}/outcome").status_code == 200
+    for company in {e["company"]["id"] for e in events} | {c for c, _ in pool}:
+        history = client.get(f"/api/league/companies/{company}/history").json()
+        on_pages |= {(company, a["period_end_date"]) for a in history.get("actuals", [])}
+    assert on_pages, "the pages should show something"
+    assert not pool & on_pages, f"shown on a public page and offered as practice: {sorted(pool & on_pages)}"

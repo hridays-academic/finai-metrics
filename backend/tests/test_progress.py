@@ -10,7 +10,8 @@ from psycopg.rows import dict_row
 
 from app.services import boards, play, practice, progress
 from conftest import give_league_pass
-from tests.test_practice import (  # noqa: F401 -- fixtures
+from tests.test_practice import (  # noqa: F401
+    practise_on,  # noqa: F401 -- fixtures
     ADMIN, DEFS, RESULTS_DATE, _items, _now_plus, _signup, admin_env, scored,
 )
 
@@ -22,6 +23,7 @@ def _profile(client, headers, handle, age_band="18_plus"):
 @pytest.fixture
 def ready(client, scored):  # noqa: F811
     client.post(f"/api/admin/events/{scored['event']}/score", headers=scored["admin"])
+    practise_on(scored["event"])
     return scored
 
 

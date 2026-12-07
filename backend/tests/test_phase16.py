@@ -12,7 +12,7 @@ from psycopg.rows import dict_row
 from app.services import progress, scoring
 from conftest import give_league_pass
 from future_dates import RESULTS_DATE
-from tests.test_practice import ADMIN, DEFS, _ranges, _signup, admin_env, scored  # noqa: F401 -- fixtures
+from tests.test_practice import practise_on, ADMIN, DEFS, _ranges, _signup, admin_env, scored  # noqa: F401 -- fixtures
 
 SRC = "https://www.nseindia.com/x.pdf"
 
@@ -30,6 +30,7 @@ def db(conn, scored):  # noqa: F811
 @pytest.fixture
 def ready(client, scored):  # noqa: F811
     client.post(f"/api/admin/events/{scored['event']}/score", headers=scored["admin"])
+    practise_on(scored["event"])
     return scored
 
 

@@ -3,12 +3,13 @@ import pytest
 
 from app.league_config import market_config
 from app.services import scoring
-from tests.test_practice import admin_env, scored  # noqa: F401 -- fixtures
+from tests.test_practice import practise_on, admin_env, scored  # noqa: F401 -- fixtures
 
 
 @pytest.fixture
 def ready(client, scored):  # noqa: F811
     client.post(f"/api/admin/events/{scored['event']}/score", headers=scored["admin"])
+    practise_on(scored["event"])
     return scored
 
 

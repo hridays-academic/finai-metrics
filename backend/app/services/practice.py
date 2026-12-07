@@ -109,11 +109,13 @@ def _practice_rows(conn: psycopg.Connection) -> list[dict]:
         _ANY_EVENT_SELECT + " AND e.status = 'scored' ORDER BY e.results_date DESC, c.name",
         {"user_id": 0, "show_demo": _show_demo()},
     ).fetchall() if _complete(conn, r)]
-    archive = [r for r in rows if r["kind"] == "archive"]
-    if not archive:
-        return [r for r in rows if r["kind"] == "league"]
+    # A1 (7 Dec audit): never a quarter whose result a public page shows.
+    # There is no fallback to the scored league events: until older quarters
+    # are approved (Admin > Older results) the pool is empty, and Practice,
+    # quick rounds and the daily say so rather than give the answer away.
     shown = all_quarters_shown_publicly(conn)
-    return [r for r in archive if (r["company_id"], r["fiscal_year_label"], r["fiscal_quarter"]) not in shown]
+    return [r for r in rows
+            if r["kind"] == "archive" and (r["company_id"], r["fiscal_year_label"], r["fiscal_quarter"]) not in shown]
 
 
 def _load(conn: psycopg.Connection, code: str) -> dict:

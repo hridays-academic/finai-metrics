@@ -3,7 +3,7 @@ import pytest
 from psycopg.rows import dict_row
 
 from app.services import gmail_service
-from tests.test_practice import ADMIN, _signup, admin_env, scored  # noqa: F401 -- fixtures
+from tests.test_practice import practise_on, ADMIN, _signup, admin_env, scored  # noqa: F401 -- fixtures
 
 
 def _profile(client, h, handle, age="18_plus"):
@@ -13,6 +13,7 @@ def _profile(client, h, handle, age="18_plus"):
 @pytest.fixture
 def ready(client, scored):  # noqa: F811
     client.post(f"/api/admin/events/{scored['event']}/score", headers=scored["admin"])
+    practise_on(scored["event"])
     return scored
 
 
