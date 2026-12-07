@@ -9,7 +9,8 @@
 // 1. /api/health must report the expected database label.
 // 2. In a browser that blocks every non-GET request (answered with an empty
 //    204 so the block itself logs nothing; each one is listed), at 1440 and
-//    390: Home, Quick round (plays one card), Practice, Research, the
+//    390: Home, Quick round (plays one card; while the games are hidden,
+//    GAMES_ENABLED off since 7 Dec, #/play must land on Home), Practice, Research, the
 //    Sign-in sheet, Me, Leaderboards, Classes, For schools. Any console
 //    error or page error fails. An /api GET answering 5xx also fails.
 // 3. /api/play/cards, /api/play/daily, /api/boards/week and
@@ -83,13 +84,21 @@ async function playOneCard(page) {
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   await page.locator(".quick-reveal").waitFor({ timeout: 20000 });
 }
+// 7 Dec: with the card games hidden, #/play goes to Home (App.tsx); with
+// them on, play one card as before.
+async function playOrHome(page) {
+  if (await page.locator(".quick-round").count()) return playOneCard(page);
+  await page.waitForFunction(() => location.hash === "#/" || location.hash === "", null, { timeout: 10000 });
+  await page.locator(".home-hero").waitFor({ timeout: 10000 });
+  if (await page.locator(".quick-round").count()) throw new Error("#/play still shows a quick round");
+}
 async function openSignIn(page) {
   await page.getByRole("button", { name: "Sign in", exact: true }).first().click();
   await page.getByRole("dialog").first().waitFor({ state: "visible", timeout: 10000 });
 }
 const PAGES = [
   ["Home", "#/"],
-  ["Quick round (one card)", "#/play", playOneCard],
+  ["Quick round (one card, or Home while hidden)", "#/play", playOrHome],
   ["Practice", "#/practice"],
   ["Research", "#/research"],
   ["Sign-in sheet", "#/", openSignIn],
