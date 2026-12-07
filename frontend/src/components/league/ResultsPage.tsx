@@ -280,8 +280,13 @@ export default function ResultsPage({ eventId, user, onOpenAuth }: ResultsPagePr
       <section className="section glass panel results-score" aria-label="Your score">
         <div className="results-score-label">Your score</div>
         <div className="results-score-value">{n(result.event_score)}</div>
-        <p>{result.event_score_explanation}</p>
-        {result.crowd_explanation && <p>{result.crowd_explanation}</p>}
+        {/* Both lines in one column: they used to share one grid cell and overlap. */}
+        <div className="results-score-notes">
+          <p>{result.event_score_explanation}</p>
+          {result.crowd_explanation && <p>{result.crowd_explanation}</p>}
+          {/* A42 (7 Dec audit): a share card. Wording approved (2.36, phase 16 button). */}
+          <ShareScore text={`I scored ${n(result.event_score)} on ${possessive(ev.company.name)} results. Stackly`} />
+        </div>
       </section>
 
       <section className="section glass panel results-list-panel" aria-label="Score by number">
@@ -363,6 +368,29 @@ function OutcomePage({
 }
 
 
+function possessive(name: string): string {
+  return name.endsWith("s") ? `${name}'` : `${name}'s`;
+}
+
+// "Copy for sharing" / "Copied" (approved in phase 16). The text holds no handle or school.
+function ShareScore({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <p className="results-share">
+      <span className="results-share-text">{text}</span>
+      <button
+        type="button"
+        className="btn btn-secondary btn-compact"
+        onClick={() => {
+          navigator.clipboard?.writeText(text).then(() => setCopied(true)).catch(() => {});
+        }}
+      >
+        {copied ? "Copied" : "Copy for sharing"}
+      </button>
+    </p>
+  );
+}
+
 // The page's header in the company's own colour and card material (the
 // engraving and grain of the 3D card), like the Research top story.
 function ResultsHero({ event, level, meta }: { event: EventSummary; level: Difficulty | null; meta: string | null }) {
@@ -371,9 +399,7 @@ function ResultsHero({ event, level, meta }: { event: EventSummary; level: Diffi
       <TileMaterial />
       <DifficultyEdge label={level ? DIFFICULTY_LABEL[level] : null} />
       <a className="back-link" href="#/league" data-keep-scroll>← Home</a>
-      <div className="results-hero-chips">
-        <span>{event.season_label}</span>
-      </div>
+      {/* A41 (7 Dec audit): the season is said once, in the line under the name. */}
       <h1 className="results-hero-title">
         {event.company.name}
       </h1>

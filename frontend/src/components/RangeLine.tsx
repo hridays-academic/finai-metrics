@@ -68,18 +68,39 @@ function tickText(v: number, step: number): string {
   return text === "-0" ? "0" : text;
 }
 
-const CHAR_PX = 7;
-const LANE = 18;
+const CHAR_PX = 8;
+const LANE = 20;
 
-// Labels sit in rows above the line; each takes the first row where it
-// doesn't touch the previous one, so close values stack instead of overlapping.
-function placeLabels(marks: RangeMark[], x: (v: number) => number, width: number) {
+// A37 (7 Dec audit): labels are measured in the font they're drawn in (the
+// old 7 px-a-character guess was short once labels grew to 14 px).
+let measurer: CanvasRenderingContext2D | null | undefined;
+export function labelWidth(text: string): number {
+  if (measurer === undefined) {
+    try {
+      if (/jsdom/i.test(navigator.userAgent)) throw new Error("no canvas in tests");
+      measurer = document.createElement("canvas").getContext("2d");
+      if (measurer) {
+        const family = getComputedStyle(document.documentElement).getPropertyValue("--font-sans").trim() || "sans-serif";
+        measurer.font = `600 14px ${family}`;
+      }
+    } catch {
+      measurer = null;
+    }
+  }
+  const measured = measurer?.measureText(text).width;
+  return (measured && measured > 0 ? measured : text.length * CHAR_PX) + 8;
+}
+
+// Labels take the first row where they don't touch the previous label in that
+// row: row 0 above the line, row 1 below it (under the numbers), more rows
+// above. Close values never overlap (A37).
+export function placeLabels(marks: RangeMark[], x: (v: number) => number, width: number) {
   const lanesEnd: number[] = [];
   return marks
     .filter((m) => m.label)
     .sort((a, b) => a.value - b.value)
     .map((m) => {
-      const w = (m.label as string).length * CHAR_PX + 6;
+      const w = labelWidth(m.label as string);
       const left = Math.min(Math.max(0, x(m.value) - w / 2), Math.max(0, width - w));
       let lane = lanesEnd.findIndex((end) => left >= end + 4);
       if (lane === -1) {
@@ -121,11 +142,15 @@ export default function RangeLine({
   const x = (v: number) => inset + ((v - lo) / (hi - lo || 1)) * usable;
 
   const placed = placeLabels(marks, x, width);
-  const lanes = placed.length ? Math.max(...placed.map((p) => p.lane)) + 1 : 0;
-  const top = lanes * LANE + (lanes ? 4 : 0);
+  const below = placed.some((p) => p.lane === 1);
+  // Rows above the line: row 0, then rows 2, 3, ...
+  const aboveRow = (lane: number) => (lane === 0 ? 0 : lane - 1);
+  const aboveLanes = placed.length ? Math.max(...placed.filter((p) => p.lane !== 1).map((p) => aboveRow(p.lane) + 1), 0) : 0;
+  const top = aboveLanes * LANE + (aboveLanes ? 4 : 0);
   const track = compact ? 8 : 10;
   const cy = top + (compact ? 9 : 11);
-  const height = cy + (compact ? 22 : 28);
+  const ticksBottom = cy + (compact ? 22 : 28);
+  const height = ticksBottom + (below ? LANE : 0);
   const dot = compact ? 6 : 8;
 
   return (
@@ -140,9 +165,12 @@ export default function RangeLine({
             <rect x={inset} y={cy - track / 2} width={usable} height={track} rx={track / 2} className="rl-track" />
             <line x1={inset + track / 2} x2={width - inset - track / 2} y1={cy + track / 2 - 0.5} y2={cy + track / 2 - 0.5} className="rl-track-edge" />
             {ticks.map((t) => (
-              <text key={t} x={x(t)} y={cy + (compact ? 19 : 24)} className="rl-tick-text" textAnchor="middle">
-                {tickText(t, step)}
-              </text>
+              <g key={t}>
+                <line x1={x(t)} x2={x(t)} y1={cy + track / 2 + 1} y2={cy + track / 2 + 4} className="rl-tick" />
+                <text x={x(t)} y={cy + (compact ? 19 : 24)} className="rl-tick-text" textAnchor="middle">
+                  {tickText(t, step)}
+                </text>
+              </g>
             ))}
             {hasRange && (
               <rect
@@ -170,7 +198,7 @@ export default function RangeLine({
             <span
               key={p.key}
               className={`rl-label ${p.kind === "actual" ? "rl-label-actual" : ""}`}
-              style={{ left: p.left, top: p.lane * LANE }}
+              style={{ left: p.left, top: p.lane === 1 ? ticksBottom : aboveRow(p.lane) * LANE }}
             >
               {p.label}
             </span>

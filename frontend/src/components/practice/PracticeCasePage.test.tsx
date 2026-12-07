@@ -78,6 +78,8 @@ describe("a practice company page", () => {
   it("in Mystery mode shows no name or dates and none of the hidden parts", async () => {
     const { container } = render(<PracticeCasePage code="k3x9a0" onOpenAuth={() => {}} />);
     await screen.findByText("Your forecast");
+    // The footer's "© 2026 Stackly" is not about the quarter.
+    container.querySelector(".site-footer")?.remove();
     const text = container.textContent ?? "";
     expect(text).toContain("Mystery company");
     expect(text).toContain("A past quarter. Everything here is as it was before the results came out.");

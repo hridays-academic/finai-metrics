@@ -30,3 +30,22 @@ export function pickHomeTiles(all: PracticeCard[], count = 3, random: () => numb
   take(false);
   return picked;
 }
+
+// A70 (7 Dec audit): the tiles change once a day (India time), not on every
+// load, so the Home a teacher showed in class is the Home the students see.
+export function dayRandom(day: string = indiaDay()): () => number {
+  let h = 2166136261;
+  for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  let a = h >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function indiaDay(now: Date = new Date()): string {
+  return new Date(now.getTime() + 330 * 60_000).toISOString().slice(0, 10);
+}

@@ -376,6 +376,12 @@ export const saveForecast = (id: number, body: { values: ForecastValue[]; reason
 export const fetchMyResult = (id: number) => leagueRequest<EventResult>("GET", `/league/events/${id}/my-result`);
 // Public once a company is scored: actual numbers for everyone, forecast or not.
 export const fetchOutcome = (id: number) => leagueRequest<EventOutcome>("GET", `/league/events/${id}/outcome`);
+// A22 (7 Dec audit): Home's "What's next".
+export interface NextUp {
+  season_opens: string | null;
+  results: { company: string; results_date: string }[];
+}
+export const fetchNext = () => leagueRequest<NextUp>("GET", "/league/next");
 export const fetchRecentResults = () => leagueRequest<RecentResult[]>("GET", "/league/recent-results");
 export const fetchMySeason = () => leagueRequest<Season>("GET", "/league/me/season");
 

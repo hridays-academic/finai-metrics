@@ -38,8 +38,6 @@ export default function PracticeTile({
       >
         <TileMaterial />
         <DifficultyEdge label={level ? DIFFICULTY_LABEL[level] : null} />
-        {/* SITE_TEXTURE=calm: difficulty as a word, not the tile's colour (A30, A31). */}
-        {level && <span className="tile-level">{DIFFICULTY_LABEL[level]}</span>}
         {/* H7 (master plan): in Mystery mode the sector is the headline, so
             three mystery tiles read differently at a glance. */}
         {card.name ? (

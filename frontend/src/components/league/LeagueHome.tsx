@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import ErrorState from "../ErrorState";
-import { ApiError, fetchLeagueConfig, fetchProgress, type Progress, fetchLeagueEvents, fetchMyResult, fetchMySeason, fetchPracticeCases, fetchResearchHistory, fetchRecentResults } from "../../lib/api";
+import { ApiError, fetchNext, type NextUp, fetchLeagueConfig, fetchProgress, type Progress, fetchLeagueEvents, fetchMyResult, fetchMySeason, fetchPracticeCases, fetchResearchHistory, fetchRecentResults } from "../../lib/api";
 import { daysUntil, formatCrore, formatDay } from "../../lib/leagueFormat";
 import type { EventSummary, LeagueConfig, MetricResult, PracticeCard, ResearchHistory, Season, UserPublic, RecentResult } from "../../lib/types";
 import PracticeTile from "../practice/PracticeTile";
 import GameTiles from "../play/GameTiles";
 import SeasonMap from "../me/SeasonMap";
 import SiteFooter from "../SiteFooter";
-import { GAMES_ENABLED } from "../../lib/features";
+import { GAMES_ENABLED, RIPPLE_ENABLED } from "../../lib/features";
+import { mysteryInEffect } from "../../lib/practice";
+import { dayRandom } from "../../lib/homeTiles";
 import RangeLine from "../RangeLine";
 import { formatOutcome, metricShortName, outcomeSummary } from "./outcome";
 import LockCountdown from "./LockCountdown";
@@ -292,6 +294,10 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
   const [upcoming, setUpcoming] = useState<EventSummary[] | null>(null);
   const [scored, setScored] = useState<EventSummary[]>([]);
   const [config, setConfig] = useState<LeagueConfig | null>(null);
+  const [nextUp, setNextUp] = useState<NextUp | null>(null);
+  useEffect(() => {
+    fetchNext().then(setNextUp).catch(() => setNextUp(null));
+  }, []);
   const [error, setError] = useState<string | null>(null);
   const [cardIds, setCardIds] = useState<number[]>([]);
   const [seen, setSeen] = useState<Set<number>>(new Set());
@@ -437,13 +443,18 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
             signed-in student's level and next forecast, as on 6 Dec. */}
         {!GAMES_ENABLED && (
           <>
-            <div className="hero-actions-main">
-              <GuideStrip />
+            {/* A23 (7 Dec audit, Hriday's rule): one main button, "Start the
+                guide" (filled), with Practice as a text link. For schools is
+                in the footer only. The first-visit spotlight circles this. */}
+            <div className="hero-actions-main hero-one-action" id="guide-entry">
+              <a className="btn btn-primary btn-arrow" href="#/learn">
+                Start the guide
+                <span className="btn-arrow-icon" aria-hidden="true" />
+              </a>
+              <a className="hero-text-link" href="#/practice">
+                Practice
+              </a>
             </div>
-            {/* H15/SC6 (approved 2.41): teachers find the schools page from Home. */}
-            <p className="hero-note">
-              <a href="#/schools">For schools</a>
-            </p>
             {/* H16/E6 (phase 6): a signed-in student's progress and next forecast. */}
             {user && <HomeProgress next={open.find((e) => !e.submitted) ?? null} />}
           </>
@@ -454,6 +465,8 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
         </div>
       </header>
 
+      {/* A23: the slot for the new daily game (phase 18). */}
+      {RIPPLE_ENABLED && <section className="ripple-slot" aria-hidden="true" />}
       {GAMES_ENABLED && <GamesFirst user={user} next={open.find((e) => !e.submitted) ?? null} />}
       {/* Games hidden: Practice first only when nothing is open, as on 24 Nov. */}
       {!GAMES_ENABLED && upcoming !== null && open.length === 0 && <PracticeWhileYouWait />}
@@ -494,11 +507,26 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
             What's next
           </h2>
           <p className="section-text">
-            The January season opens in early January. Practise now.
+            {/* A22: the date when SEASON_OPENS is set (approved 2.31 wording). */}
+            {nextUp?.season_opens
+              ? `The January season opens around ${formatDay(nextUp.season_opens, false)}. Practise now.`
+              : "The January season opens in early January. Practise now."}
           </p>
+          {waiting.length === 0 && nextUp && nextUp.results.length > 0 && (
+            <ul className="group season-calendar">
+              {nextUp.results.map((r) => (
+                <li key={`${r.company}-${r.results_date}`} className="list-row">
+                  <span className="list-row-main">
+                    <span className="list-row-title">{r.company}</span>
+                    <span className="list-row-sub">Results due {formatDay(r.results_date, true)}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
           {waiting.length > 0 && (
             <ul className="group season-calendar">
-              {waiting.map((e) => (
+              {waiting.slice(0, 3).map((e) => (
                 <li key={e.id} className="list-row">
                   <span className="list-row-main">
                     <span className="list-row-title">{e.company.name}</span>
@@ -660,10 +688,11 @@ function PracticeWhileYouWait() {
   const [cards, setCards] = useState<PracticeCard[] | null>(null);
   useEffect(() => {
     let cancelled = false;
-    fetchPracticeCases(true)
+    mysteryInEffect()
+      .then((m) => fetchPracticeCases(m))
       .then((all) => {
         if (cancelled) return;
-        setCards(pickHomeTiles(all));
+        setCards(pickHomeTiles(all, 3, dayRandom()));
       })
       .catch(() => !cancelled && setCards([]));
     return () => {
@@ -683,7 +712,8 @@ function PracticeWhileYouWait() {
         </a>
       </div>
       <p className="section-text">Try a past quarter. You'll see your score straight away.</p>
-      <ul className="company-grid practice-grid">
+      {/* A35: three equal tiles. */}
+      <ul className="company-grid practice-grid fill-last-row home-practice-row">
         {cards.map((c, i) => (
           <PracticeTile key={c.code} card={c} index={i} />
         ))}

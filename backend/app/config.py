@@ -121,6 +121,10 @@ class Settings(BaseSettings):
     # every signed-in student. LEAGUE_PASS_REQUIRED=true brings the gate back;
     # the code and the badge stay.
     league_pass_required: bool = False
+    # A22 (7 Dec audit): the day the next season opens, as an ISO date
+    # ("2027-01-04"). Hriday sets it; until then Home keeps its approved line
+    # without a date.
+    season_opens: Optional[str] = None
 
     # Secret key for hashing client IPs before the rate limiter stores them
     # (rate_limit.py). Set in Vercel; without it each process makes up its

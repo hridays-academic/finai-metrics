@@ -44,3 +44,28 @@ describe("RangeLine", () => {
     expect(container.firstElementChild?.getAttribute("role")).toBe("img");
   });
 });
+
+describe("labels never overlap (A37, 7 Dec audit)", () => {
+  it("puts close values in different rows, the second below the line", async () => {
+    const { placeLabels } = await import("./RangeLine");
+    const x = (v: number) => v * 20;
+    const placed = placeLabels(
+      [
+        { key: "actual", value: 18.1, kind: "actual", label: "Result 18.1%" },
+        { key: "lazy", value: 18.5, kind: "ref", label: "Last year 18.5%" },
+      ],
+      x,
+      600
+    );
+    expect(placed.map((p) => p.lane)).toEqual([0, 1]);
+    const far = placeLabels(
+      [
+        { key: "a", value: 2, kind: "actual", label: "Result 2%" },
+        { key: "b", value: 25, kind: "ref", label: "Last year 25%" },
+      ],
+      x,
+      600
+    );
+    expect(far.map((p) => p.lane)).toEqual([0, 0]);
+  });
+});

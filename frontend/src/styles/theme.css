@@ -197,15 +197,19 @@
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   /* Type sizes (2026-11-18, Hriday: "text smaller everywhere"): about 10%
      below the v3 sizes. */
-  --text-xs: 13px; /* the smallest text anywhere (master plan V10) */
+  /* Type scale (phase 17, design-system.md): 14/16/20/28/40/72. Nothing
+     under 14 px except legal and source lines (--text-legal). */
+  --text-legal: 13px;
+  --text-xs: 14px;
   --text-sm: 14px;
-  --text-md: 15px;
-  --text-lg: 18px;
-  --text-xl: 24px;
-  --text-stat: 30px;
-  --head-hero: clamp(48px, 7.2vw, 108px);
-  --head-chapter: clamp(38px, 5.2vw, 82px);
-  --head-tile: 38px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --text-stat: 28px;
+  --head-page: 40px;
+  --head-hero: clamp(40px, 5.4vw, 72px);
+  --head-chapter: 40px;
+  --head-tile: 28px;
   --leading-body: 1.47;
   --measure: 66ch;
 
@@ -234,8 +238,8 @@
   :root {
     --gap: 16px;
     --panel-pad: 20px;
-    --head-tile: 31px;
-    --text-stat: 25px;
+    --head-tile: 28px;
+    --text-stat: 28px;
   }
 }
 

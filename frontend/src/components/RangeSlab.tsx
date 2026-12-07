@@ -136,6 +136,10 @@ export default function RangeSlab({ label, unit, domain, value, onChange, lastYe
           onPointerCancel={up}
         >
           <span className="slab range-slab-slab" aria-hidden="true" />
+          {/* A36 (7 Dec audit): tick marks on a lighter track. */}
+          {ticks.map((t) => (
+            <span key={`tick-${t}`} className="range-slab-tick" style={{ left: pct(t) }} aria-hidden="true" />
+          ))}
           {lastYear !== null && <Mark at={pct(lastYear)} text={`Last year ${n(lastYear)}${unit}`} kind="lazy" />}
           {lastQuarter !== null && <Mark at={pct(lastQuarter)} text={`Last quarter ${n(lastQuarter)}${unit}`} kind="quarter" />}
           {value && (

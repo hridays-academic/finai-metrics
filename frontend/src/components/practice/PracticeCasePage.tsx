@@ -106,21 +106,25 @@ export default function PracticeCasePage({ code, onOpenAuth }: Props) {
 
   return (
     <div className={`page company-page practice-case round-page company-colour ${colourClass(difficultyOf(fromProviderRows(history.provider_rows)))}`}>
-      {/* P10 (master plan): the practice note is one small line, not a panel. */}
-      <p className="practice-note-line">
-        A past quarter. Everything here is as it was before the results came out. Practice scores don't count in the league.
-      </p>
-      <RoundNav code={practice.code} mystery={practice.mystery} />
-      <header className="glass panel company-facts has-material">
-        <TileMaterial />
+      {/* A43 (7 Dec audit): a compact header, the range first. The back link
+          and the round count share one row; the practice note (P10) sits
+          under the name. */}
+      <div className="round-top">
         <a className="back-link" href="#/practice" data-keep-scroll>
           ← Practice
         </a>
+        <RoundNav code={practice.code} mystery={practice.mystery} />
+      </div>
+      <header className="glass panel company-facts has-material">
+        <TileMaterial />
         <h1 className="hero-title round-title">{practice.name ?? MYSTERY_NAME}</h1>
         <p className="meta">
           <span>{practice.sector_name}</span>
         </p>
         {practice.description && <p className="section-text">{practice.description}</p>}
+        <p className="practice-note-line">
+          A past quarter. Everything here is as it was before the results came out. Practice scores don't count in the league.
+        </p>
       </header>
 
       <div className="round-main">
@@ -248,10 +252,7 @@ function PracticeForm({
 
   return (
     <form className="league-form" onSubmit={submit} data-guide-keep>
-      <p className="league-eighty">
-        Pick a low and a high you're pretty sure the result lands between. Too tight and you might miss. Too wide and
-        you lose points for playing it safe.
-      </p>
+      {/* A44 (7 Dec audit): no prose before the slider; the slab shows the score live. */}
       <MetricSteps metrics={practice.metrics} ranges={Object.fromEntries(
           practice.metrics.map((m) => {
             const r = ranges[m.key];

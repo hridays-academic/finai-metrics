@@ -54,6 +54,43 @@ def get_outcome(event_id: int, user: Optional[dict] = Depends(optional_user)) ->
         return league_scoring.outcome(conn, user["id"] if user else None, event_id)
 
 
+class NextResultOut(BaseModel):
+    company: str
+    results_date: str
+
+
+class NextOut(BaseModel):
+    season_opens: Optional[str]
+    results: list[NextResultOut]
+
+
+@router.get("/next", response_model=NextOut)
+def get_next() -> NextOut:
+    """A22 (7 Dec audit): Home's "What's next": the day the season opens
+    (SEASON_OPENS) and the first three results days still to come."""
+    from datetime import date
+
+    from app.config import get_settings
+
+    opens = get_settings().season_opens
+    try:
+        opens = date.fromisoformat(opens).isoformat() if opens else None
+    except ValueError:
+        opens = None
+    with get_conn() as conn:
+        rows = conn.execute(
+            """SELECT c.name, e.results_date FROM forecast_events e
+               JOIN fiscal_periods p ON p.id = e.period_id JOIN companies c ON c.id = p.company_id
+               WHERE e.kind = 'league' AND e.status IN ('draft', 'open', 'locked')
+                 AND e.results_date >= (now() AT TIME ZONE 'Asia/Kolkata')::date
+                 AND (NOT c.is_demo OR %(demo)s)
+               ORDER BY e.results_date, c.name LIMIT 3""",
+            {"demo": league_service._show_demo()},
+        ).fetchall()
+    return NextOut(season_opens=opens, results=[NextResultOut(company=r["name"], results_date=r["results_date"].isoformat())
+                                                 for r in rows])
+
+
 @router.get("/recent-results", response_model=list[RecentResultOut])
 def get_recent_results(user: Optional[dict] = Depends(optional_user)) -> list[RecentResultOut]:
     with get_conn() as conn:

@@ -109,10 +109,7 @@ export default function ForecastForm(props: ForecastFormProps) {
 
   return (
     <form className="league-form" onSubmit={handleSubmit}>
-      <p className="league-eighty">
-        Pick a low and a high you're pretty sure the result lands between. Too tight and you might miss. Too wide and
-        you lose points for playing it safe.
-      </p>
+      {/* A44 (7 Dec audit): no prose before the slider; the slab shows the score live. */}
       {fromWorksheet && unsaved && (
         <p className="form-note worksheet-start-note">Started from your worksheet. Change anything before you save.</p>
       )}

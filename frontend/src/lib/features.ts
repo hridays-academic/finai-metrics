@@ -43,3 +43,7 @@ export const SITE_TEXTURE: SiteTexture =
 
 export const COPY_V2: boolean =
   (override("copy", ["v1", "v2"]) ?? (import.meta.env.VITE_COPY_V2 === "true" ? "v2" : "v1")) === "v2";
+
+// Phase 17 (A23): Home keeps a slot at the top for the new daily game
+// (phase 18, Ripple). Off unless VITE_RIPPLE_ENABLED=true.
+export const RIPPLE_ENABLED = import.meta.env.VITE_RIPPLE_ENABLED === "true";

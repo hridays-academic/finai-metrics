@@ -10716,3 +10716,553 @@ a.news-card-headline:hover {
 .news-loading {
   min-height: 70vh;
 }
+
+/* =====================================================================
+   Design system (phase 17, 7 Dec 2026). docs/claude/design-system.md.
+   Loaded last: one loud moment per page, three surfaces, calm texture.
+   ===================================================================== */
+
+:root {
+  --card: #151a22;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.22);
+  --track: rgba(255, 255, 255, 0.22);
+  --tick: rgba(255, 255, 255, 0.32);
+}
+:root[data-mode="light"] {
+  --card: #ffffff;
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.06);
+  --track: rgba(15, 23, 42, 0.16);
+  --tick: rgba(15, 23, 42, 0.3);
+}
+
+/* ---- Type: page titles in mixed case at 40 px (A27, A28). Home's main
+   line stays the page's one condensed moment. ---- */
+.page-hero .hero-title,
+.research-title.hero-title,
+.page-title-mixed {
+  font-family: var(--font-sans);
+  font-size: var(--head-page);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.section-title {
+  font-size: var(--text-xl);
+  letter-spacing: -0.015em;
+}
+.panel-title {
+  font-size: var(--text-lg);
+}
+/* Tile names: mixed case, the text face (one condensed moment per page). */
+.tile-name {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: var(--text-lg);
+  text-transform: none;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.site-footer-notice,
+.site-footer-copy,
+.fine-print,
+.fine-print-line {
+  font-size: var(--text-legal);
+}
+
+/* ---- Surfaces (A29): the open page, the raised card, the game slab. ---- */
+.glass {
+  background: var(--card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  box-shadow: var(--card-shadow);
+}
+:root[data-mode="light"] .glass {
+  border: 1px solid var(--hairline);
+}
+/* A card inside a card is open, split by a hairline. */
+.glass .glass {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  border-radius: 0;
+}
+/* Boxed heroes are open (A21, A43). */
+.page-header.glass,
+.glass.research-hero,
+.glass.research-search,
+.round-page .glass.company-facts {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+.company-colour .glass.panel {
+  background: var(--card);
+}
+
+/* ---- Texture: SITE_TEXTURE=calm (default). Engraving and grain only on
+   Home's hero and the game slab; tiles take a calm tint of their sector,
+   difficulty is the word in the corner chip (A30, A31, A64). ---- */
+[data-texture="calm"] .sector-tile > .tile-material,
+[data-texture="calm"] .research-company > .tile-material,
+[data-texture="calm"] .company-facts > .tile-material,
+[data-texture="calm"] .results-hero .tile-material,
+[data-texture="calm"] .page-hero > .hero-waves {
+  display: none;
+}
+[data-texture="calm"] .tile-sector-cement { --tile-hue: var(--sector-cement); }
+[data-texture="calm"] .tile-sector-autos { --tile-hue: var(--sector-autos); }
+[data-texture="calm"] .tile-sector-fmcg { --tile-hue: var(--sector-fmcg); }
+[data-texture="calm"] .tile-sector-it { --tile-hue: var(--sector-it); }
+[data-texture="calm"] .sector-tile {
+  --tile-hue: var(--sector-neutral);
+  background: color-mix(in srgb, var(--tile-hue) 22%, var(--card));
+  color: var(--text);
+  box-shadow: var(--card-shadow);
+  border: 0;
+}
+[data-texture="calm"] .sector-tile[class*="tile-sector-"] {
+  background: color-mix(in srgb, var(--tile-hue) 22%, var(--card));
+}
+:root[data-mode="light"][data-texture="calm"] .sector-tile,
+:root[data-mode="light"][data-texture="calm"] .sector-tile[class*="tile-sector-"] {
+  background: color-mix(in srgb, var(--tile-hue) 9%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--tile-hue) 22%, transparent);
+}
+[data-texture="calm"] .sector-tile .edge-label {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+}
+[data-texture="calm"] .sector-tile .tile-sector,
+[data-texture="calm"] .sector-tile .tile-when,
+[data-texture="calm"] .sector-tile .practice-tile-line {
+  color: var(--text-2);
+}
+/* A thin sector stripe, so colour still says "which sector" at a glance. */
+[data-texture="calm"] .sector-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  border-radius: var(--radius-panel) 0 0 var(--radius-panel);
+  background: var(--tile-hue);
+}
+[data-texture="calm"] .company-colour .glass.panel,
+[data-texture="calm"] .company-colour {
+  --company-glow: none;
+}
+
+/* Locked tiles (A33): grey with a lock, never a dimmed Hard colour. */
+.sector-tile.is-locked,
+[data-texture="calm"] .sector-tile.is-locked {
+  background: color-mix(in srgb, var(--text) 6%, var(--card));
+  color: var(--text-2);
+  filter: none;
+  opacity: 1;
+}
+.sector-tile.is-locked::before {
+  background: var(--text-2);
+}
+.practice-tile-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+/* Grids whose last row fills the width (A34, A35). */
+.company-grid.fill-last-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tile-gap, 12px);
+}
+.company-grid.fill-last-row > li {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .company-grid.fill-last-row > li {
+    flex-basis: 100%;
+  }
+}
+
+/* Practice page (A32, A49, A59, A60). */
+.practice-list-title {
+  margin-bottom: var(--space-4);
+}
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.chip-group-label {
+  margin-right: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-2);
+}
+@media (min-width: 901px) {
+  .practice-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-8);
+  }
+}
+.btn[aria-disabled="true"] {
+  cursor: default;
+}
+.practice-empty {
+  max-width: 60ch;
+}
+@media (max-width: 640px) {
+  .practice-controls {
+    gap: var(--space-3);
+  }
+  .practice-switch-hint {
+    font-size: var(--text-sm);
+  }
+}
+
+/* ---- Placeholders (A14, A15): the shape of what's coming. ---- */
+.skeleton-text,
+.skeleton-rows {
+  display: grid;
+  gap: var(--space-3);
+}
+.skeleton-line {
+  display: block;
+  height: 16px;
+  border-radius: var(--radius-small);
+}
+.skeleton-line.is-short {
+  width: 60%;
+}
+.skeleton-line-head {
+  width: 40%;
+  height: 20px;
+}
+.skeleton-row {
+  height: 52px;
+  border-radius: var(--radius-control);
+}
+.skeleton-round {
+  display: grid;
+  gap: var(--space-5);
+}
+.skeleton-round-body {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--space-6);
+}
+.skeleton-round-slabs {
+  display: grid;
+  gap: var(--space-4);
+}
+.skeleton-slab {
+  height: 120px;
+}
+.skeleton-table {
+  min-height: 300px;
+}
+@media (max-width: 900px) {
+  .skeleton-round-body {
+    grid-template-columns: 1fr;
+  }
+}
+.news-loading {
+  min-height: 70vh;
+}
+
+/* Research: "League figures start from Quarter D" (A5). */
+.quarters-start {
+  margin-top: var(--space-3);
+  color: var(--text-2);
+}
+
+/* ---- Results (A41, A42, A71) and the score lines (overlap fix). ---- */
+.results-score-notes {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  gap: var(--space-2);
+  max-width: var(--measure, 68ch);
+}
+.results-score-notes > p {
+  margin: 0;
+}
+.results-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+.results-share-text {
+  color: var(--text);
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .results-score-notes {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+/* The score is the page's condensed moment; the company name is mixed case. */
+.results-hero-title {
+  font-family: var(--font-sans);
+  font-size: var(--head-page);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+[data-texture="calm"] .results-hero {
+  min-height: 0;
+  padding: var(--space-6) 0 var(--space-2);
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
+  border-radius: 0;
+}
+[data-texture="calm"] .results-hero .edge-label {
+  position: static;
+  align-self: flex-start;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+}
+[data-texture="calm"] .results-hero .back-link {
+  margin-bottom: var(--space-4);
+}
+/* A71: "Sources and notes" is a real target (44 px tall, a bigger icon). */
+.fine-print > summary {
+  min-height: 44px;
+  gap: 8px;
+  font-size: var(--text-sm);
+}
+.fine-print > summary::before {
+  width: 20px;
+  height: 20px;
+  font-size: var(--text-sm);
+  border-radius: 50%;
+}
+
+/* ---- The practice round and company page header (A43): open, compact,
+   the company name the page's condensed moment at 40 px. ---- */
+.company-colour.round-page .glass.panel.company-facts,
+.company-colour.company-page .glass.panel.company-facts {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+}
+[data-texture="calm"] .company-facts > .tile-material {
+  display: none;
+}
+.round-title {
+  margin: var(--space-1) 0 var(--space-1);
+  font-size: var(--head-page);
+}
+.round-page .company-facts .meta {
+  margin: 0;
+}
+
+[data-texture="calm"] .results-hero .back-link {
+  order: -1;
+}
+
+/* ---- Slider tracks (A36): lighter, with tick marks. ---- */
+.rl-track {
+  fill: var(--track);
+  stroke: none;
+}
+.rl-track-edge {
+  stroke: transparent;
+}
+.rl-tick {
+  stroke: var(--tick);
+  stroke-width: 1;
+}
+.range-slab-slab {
+  background: var(--track);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.range-slab-tick {
+  position: absolute;
+  top: 34px;
+  width: 1px;
+  height: 6px;
+  margin-left: -0.5px;
+  background: var(--tick);
+  pointer-events: none;
+}
+
+/* ---- Header logo (A26) and footer (A40). ---- */
+.logo-mark .logo-svg {
+  width: 56px;
+  height: 28px;
+}
+.logo-wordmark {
+  font-size: var(--text-lg);
+}
+.site-footer-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  margin-bottom: var(--space-4);
+}
+.site-footer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.site-footer-logo .logo-wordmark {
+  font-size: var(--text-md);
+}
+.site-footer-tagline {
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+.site-footer-contact {
+  font-size: var(--text-sm);
+}
+.site-footer-copy {
+  margin-top: var(--space-4);
+  color: var(--text-2);
+}
+@media (max-width: 640px) {
+  .site-footer-brand {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ---- Home (A23, A25, A35, A38, A39). ---- */
+.hero-one-action {
+  align-items: center;
+  gap: var(--space-5);
+}
+.hero-text-link {
+  font-weight: 700;
+  font-size: var(--text-md);
+}
+@media (max-width: 640px) {
+  .hero-one-action > .btn {
+    flex: 0 1 auto;
+  }
+}
+/* A25: the toy sits level with the headline, bigger, with a lit bar edge. */
+@media (min-width: 900px) {
+  .home-hero .hero-toy {
+    align-self: center;
+  }
+  .home-hero .hero-toy > .hero-object {
+    min-height: 300px;
+  }
+}
+.hero-object-track {
+  box-shadow:
+    inset 0 5px 8px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 1px 0 rgba(255, 255, 255, 0.1);
+}
+:root[data-mode="light"] .hero-object-track {
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(15, 23, 42, 0.18);
+}
+/* A35: Home's practice tiles, three equal across. */
+.home-practice-row > li {
+  flex: 1 1 260px;
+}
+/* A38: the "more numbers" toggle is a styled control, not a bare triangle. */
+.recent-more > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  list-style: none;
+  font-weight: 600;
+}
+.recent-more > summary::-webkit-details-marker {
+  display: none;
+}
+.recent-more > summary::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--duration-press, 150ms) ease;
+}
+.recent-more[open] > summary::before {
+  transform: rotate(45deg);
+}
+/* A39: no big gap between the last section and the footer. */
+.home > .site-footer {
+  margin-top: var(--space-8);
+}
+.home .home-columns + .site-footer,
+.home .card-more {
+  margin-bottom: 0;
+}
+/* The slot for the new daily game (phase 18). */
+.ripple-slot {
+  min-height: 320px;
+  border-radius: var(--radius-panel);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+
+.round-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+.round-top .round-nav {
+  margin: 0;
+  gap: var(--space-4);
+}
+.round-page .practice-note-line {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+/* A38: disclosure toggles are styled controls (a chevron), never the bare
+   browser triangle. Fine print, the Home toggle and the About panel keep
+   their own. */
+.app-main details:not(.fine-print):not(.recent-more):not(.about-company) > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+.app-main details:not(.fine-print):not(.recent-more):not(.about-company) > summary::-webkit-details-marker {
+  display: none;
+}
+.app-main details:not(.fine-print):not(.recent-more):not(.about-company) > summary::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+.app-main details[open]:not(.fine-print):not(.recent-more):not(.about-company) > summary::before {
+  transform: rotate(45deg);
+}

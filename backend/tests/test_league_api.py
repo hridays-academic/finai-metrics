@@ -609,3 +609,21 @@ def test_outcome_shows_crowd_median_from_five_forecasters(conn, client, setup):
     assert (body["forecasters"], body["crowd_shown"]) == (5, True)
     # Revenue midpoints 12..16 -> median 14; the others are all 14 and 8.
     assert [m["crowd_median"] for m in body["metrics"]] == [14.0, 14.0, 8.0]
+
+
+def test_whats_next_gives_the_opening_day_and_three_results_days(client, monkeypatch):
+    """A22 (7 Dec audit)."""
+    from app.config import get_settings
+
+    monkeypatch.setenv("SEASON_OPENS", "2027-01-04")
+    get_settings.cache_clear()
+    try:
+        out = client.get("/api/league/next").json()
+        assert out["season_opens"] == "2027-01-04"
+        assert len(out["results"]) <= 3
+        dates = [r["results_date"] for r in out["results"]]
+        assert dates == sorted(dates)
+    finally:
+        monkeypatch.delenv("SEASON_OPENS")
+        get_settings.cache_clear()
+    assert client.get("/api/league/next").json()["season_opens"] is None
