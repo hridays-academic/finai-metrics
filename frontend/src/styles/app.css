@@ -10710,3 +10710,9 @@ a.news-card-headline:hover {
     font-size: 10px;
   }
 }
+
+/* Research's news panel while it loads (7 Dec): about a screen tall, so the
+   source notes below it never start on screen and get pushed away. */
+.news-loading {
+  min-height: 70vh;
+}

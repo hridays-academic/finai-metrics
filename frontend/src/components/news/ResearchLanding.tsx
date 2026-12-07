@@ -120,7 +120,9 @@ export default function ResearchLanding({ onPick }: { onPick?: (symbol: string) 
           ))}
         </div>
         {error && <ErrorState message={error} />}
-        {!items && !error && <p className="empty-note">Loading...</p>}
+        {/* The loading note holds a screen's height, so the notes under the
+            panel never start on screen and jump away (CLS 0). */}
+        {!items && !error && <p className="empty-note news-loading">Loading...</p>}
         {items && items.length === 0 && (
           <p className="empty-note">No recent headlines on these topics yet. They're checked every hour.</p>
         )}
