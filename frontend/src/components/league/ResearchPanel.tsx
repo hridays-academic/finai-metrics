@@ -4,6 +4,7 @@ import PriceChart from "../PriceChart";
 import QuarterSparkline from "./QuarterSparkline";
 import { crorePlain, formatCrore, leagueSeries, previousQuarterEnds, quarterLabel, signedPct } from "../../lib/leagueFormat";
 import FinePrint from "../FinePrint";
+import { SkeletonRows } from "../Skeleton";
 
 interface ResearchPanelProps {
   event: EventDetail;
@@ -72,7 +73,7 @@ export function QuartersTable({
     <>
       <h3 className="subsection-title">Last 8 quarters</h3>
       {historyError && <div className="form-error">{historyError}</div>}
-      {!history && !historyError && <p className="empty-note">Loading...</p>}
+      {!history && !historyError && <SkeletonRows rows={5} label="Loading the quarters" />}
       {history && (
         <>
           <div className="quarters-layout">

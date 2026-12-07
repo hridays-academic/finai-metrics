@@ -1,5 +1,6 @@
 import type { EventDetail, PracticeCase, ResearchHistory } from "./types";
 import { quarterLabel } from "./leagueFormat";
+import { fetchMysteryAvailable } from "./api";
 
 // Practice (2026-11-18). Mystery mode is on by default and remembered in this
 // browser only (the Privacy Policy lists it). Storage that can't be read
@@ -12,6 +13,32 @@ export function mysteryOn(): boolean {
   } catch {
     return true;
   }
+}
+
+// A2 (7 Dec audit): with one IT company and one cement company in the pool,
+// a sector name gives the company away, so Mystery mode is offered only when
+// the server says every sector has 3 or more companies. Until then Practice
+// shows names. Asked once per page load; a failed check counts as "not yet".
+let availability: Promise<boolean> | null = null;
+let known: boolean | null = null;
+export function mysteryAvailable(): Promise<boolean> {
+  availability ??= fetchMysteryAvailable()
+    .then((r) => r.available)
+    .catch(() => false)
+    .then((ok) => (known = ok));
+  return availability;
+}
+// Mystery mode as it applies right now: offered, and switched on.
+export async function mysteryInEffect(): Promise<boolean> {
+  return (await mysteryAvailable()) && mysteryOn();
+}
+// The same, without waiting (false until the server has answered).
+export function mysteryInEffectNow(): boolean {
+  return known === true && mysteryOn();
+}
+export function resetMysteryAvailability(): void {
+  availability = null;
+  known = null;
 }
 
 export function setMystery(on: boolean): void {

@@ -20,6 +20,7 @@ import { recordUsage } from "../../lib/reports";
 import FinePrint from "../FinePrint";
 import SiteFooter from "../SiteFooter";
 import { TileMaterial } from "../league/CardArt";
+import { SkeletonRound } from "../Skeleton";
 
 // #/practice/<code> (2026-11-18, plan and wording approved): one past
 // quarter, with the company page's story and research as they were before
@@ -79,9 +80,7 @@ export default function PracticeCasePage({ code, onOpenAuth }: Props) {
   }
   if (!practice || !config) {
     return (
-      <div className="page">
-        <p className="empty-note">Loading...</p>
-      </div>
+      <SkeletonRound label="Loading the round" />
     );
   }
 

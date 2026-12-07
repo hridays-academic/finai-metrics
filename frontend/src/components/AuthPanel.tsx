@@ -10,6 +10,7 @@ import { recordUsage } from "../lib/reports";
 const RESET_EMAIL_ON = import.meta.env.VITE_RESET_EMAIL === "true";
 import { isGoogleSignInConfigured } from "../lib/googleAuth";
 import ForgotPasswordForm from "./ForgotPasswordForm";
+import { SkeletonRows } from "./Skeleton";
 
 interface AuthPanelProps {
   user: UserPublic | null;
@@ -135,7 +136,7 @@ export default function AuthPanel({ user, onAuthChange, onClose }: AuthPanelProp
             <div className="auth-activity">
               <div className="auth-activity-label">Recent activity</div>
               {activityError && <div className="form-error">{activityError}</div>}
-              {activity === null && !activityError && <div className="auth-activity-empty">Loading...</div>}
+              {activity === null && !activityError && <SkeletonRows rows={3} label="Loading your activity" />}
               {activity && activity.length === 0 && (
                 <div className="auth-activity-empty">No activity yet. Look up a company in Research to start.</div>
               )}

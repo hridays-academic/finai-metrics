@@ -260,3 +260,19 @@ def test_no_pool_quarter_appears_on_any_public_page(rows, client, scored, older)
         on_pages |= {(company, a["period_end_date"]) for a in history.get("actuals", [])}
     assert on_pages, "the pages should show something"
     assert not pool & on_pages, f"shown on a public page and offered as practice: {sorted(pool & on_pages)}"
+
+
+def test_mystery_mode_waits_for_three_companies_a_sector(rows, client, scored, older):
+    """A2 (7 Dec audit): one cement company in the pool means the sector names it."""
+    assert client.get("/api/practice/mystery").json() == {"available": False, "min_companies": 3}
+    _approve_and_score(client, scored, older)
+    assert client.get("/api/practice/mystery").json()["available"] is False  # one cement company
+    from app.services import practice as p
+
+    fake = [{"sector": "cement", "company_id": i} for i in (1, 2, 3)] + [{"sector": "it", "company_id": i} for i in (4, 5, 6)]
+    import unittest.mock as m
+
+    with m.patch.object(p, "_practice_rows", return_value=fake):
+        assert p.mystery_available(None) is True
+    with m.patch.object(p, "_practice_rows", return_value=fake[:-1]):
+        assert p.mystery_available(None) is False

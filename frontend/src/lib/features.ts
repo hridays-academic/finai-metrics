@@ -13,3 +13,33 @@ export const SHOW_EXTRA_TOOLS = import.meta.env.VITE_SHOW_EXTRA_TOOLS === "true"
 // game buttons are hidden. The code, tests and saved data stay. Set
 // VITE_GAMES_ENABLED=true at build time to bring them back.
 export const GAMES_ENABLED = import.meta.env.VITE_GAMES_ENABLED === "true";
+
+// Phase 17 (7 Dec). Two looks and two voices to compare before Hriday picks.
+// Build-time defaults come from VITE_SITE_TEXTURE ("calm" unless "full") and
+// VITE_COPY_V2 ("true" turns the rewrites on). A preview build also takes
+// ?texture=full|calm and ?copy=v1|v2 in the address, kept for the tab; the
+// production addresses ignore them.
+const PRODUCTION_HOSTS = ["stackslymetrics.com", "www.stackslymetrics.com", "finai-metrics.vercel.app", "stackly-metrics.vercel.app"];
+
+function override(key: string, allowed: string[]): string | null {
+  try {
+    if (PRODUCTION_HOSTS.includes(window.location.hostname)) return null;
+    const fromUrl = new URLSearchParams(window.location.search).get(key);
+    if (fromUrl && allowed.includes(fromUrl)) {
+      sessionStorage.setItem(`stackly-preview-${key}`, fromUrl);
+      return fromUrl;
+    }
+    const kept = sessionStorage.getItem(`stackly-preview-${key}`);
+    return kept && allowed.includes(kept) ? kept : null;
+  } catch {
+    return null;
+  }
+}
+
+export type SiteTexture = "calm" | "full";
+export const SITE_TEXTURE: SiteTexture =
+  (override("texture", ["calm", "full"]) as SiteTexture | null) ??
+  (import.meta.env.VITE_SITE_TEXTURE === "full" ? "full" : "calm");
+
+export const COPY_V2: boolean =
+  (override("copy", ["v1", "v2"]) ?? (import.meta.env.VITE_COPY_V2 === "true" ? "v2" : "v1")) === "v2";

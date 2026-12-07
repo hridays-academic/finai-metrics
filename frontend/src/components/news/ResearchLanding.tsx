@@ -8,6 +8,7 @@ import NewsCards from "./NewsCards";
 import WorldEvents from "./WorldEvents";
 import MacroCharts from "./MacroCharts";
 import { TileMaterial } from "../league/CardArt";
+import { SkeletonRows } from "../Skeleton";
 
 const VIEWS: { key: NewsView; label: string }[] = [
   { key: "all", label: "All" },
@@ -120,9 +121,13 @@ export default function ResearchLanding({ onPick }: { onPick?: (symbol: string) 
           ))}
         </div>
         {error && <ErrorState message={error} />}
-        {/* The loading note holds a screen's height, so the notes under the
-            panel never start on screen and jump away (CLS 0). */}
-        {!items && !error && <p className="empty-note news-loading">Loading...</p>}
+        {/* News-shaped placeholders holding about a screen's height, so the
+            notes under the panel never start on screen and jump away (CLS 0). */}
+        {!items && !error && (
+          <div className="news-loading">
+            <SkeletonRows rows={6} label="Loading the news" />
+          </div>
+        )}
         {items && items.length === 0 && (
           <p className="empty-note">No recent headlines on these topics yet. They're checked every hour.</p>
         )}

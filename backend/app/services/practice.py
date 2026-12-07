@@ -118,6 +118,20 @@ def _practice_rows(conn: psycopg.Connection) -> list[dict]:
             if r["kind"] == "archive" and (r["company_id"], r["fiscal_year_label"], r["fiscal_quarter"]) not in shown]
 
 
+# A2 (7 Dec audit): Mystery mode hides the name, but the sector still shows.
+# With one IT company and one cement company in the pool, the sector gives
+# the company away, so Mystery mode is offered only when every sector in the
+# pool has at least this many companies.
+MYSTERY_MIN_COMPANIES = 3
+
+
+def mystery_available(conn: psycopg.Connection) -> bool:
+    by_sector: dict[str, set[int]] = {}
+    for r in _practice_rows(conn):
+        by_sector.setdefault(r["sector"], set()).add(r["company_id"])
+    return bool(by_sector) and all(len(c) >= MYSTERY_MIN_COMPANIES for c in by_sector.values())
+
+
 def _load(conn: psycopg.Connection, code: str) -> dict:
     event_id = event_for(code)
     if event_id is None:

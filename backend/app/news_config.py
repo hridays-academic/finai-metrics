@@ -124,15 +124,18 @@ THEMES: tuple[Theme, ...] = (
         "autos": "Rainfall may affect farm incomes and so demand for tractors, two-wheelers and entry-level cars.",
         "cement": "Heavy rain usually slows construction, which may lower cement demand for those weeks.",
     }),
-    Theme("rupee", "Rupee", _rx(r"rupee|forex|dollar"), {
+    # A4 (7 Dec audit): the rupee must be the story ("dollar" alone matched a
+    # gold story), and every line here is about a weaker rupee, so a story
+    # saying the rupee rose is dropped (RUPEE_UP, in classify).
+    Theme("rupee", "Rupee", _rx(r"rupee"), {
         "economy": "A weaker rupee may make imports dearer and exports more competitive.",
         "it": "A weaker rupee may lift IT companies' rupee revenue, since most of their sales are in dollars.",
         "autos": "Rupee moves may change the cost of imported parts and the value of export sales.",
         "fmcg": "A weaker rupee may raise the cost of imported inputs such as palm oil.",
         "cement": "A weaker rupee may raise the cost of imported coal and petcoke used to fire kilns.",
     }),
-    # Work visas only (H-1B and the like); tourist visas aren't a sector driver (T4).
-    Theme("tariffs", "Tariffs and trade", _rx(r"tariffs?|trade deal|import duty|export duty|anti-dumping|h-1b|work visas?"), {
+    # A4 (7 Dec audit): visas are not tariffs; a visa story has no theme now.
+    Theme("tariffs", "Tariffs and trade", _rx(r"tariffs?|trade deal|import duty|export duty|anti-dumping"), {
         "economy": "Tariff changes may affect India's exports, imports and the companies that depend on them.",
         "it": "Trade and visa rules in the US and Europe may affect demand for Indian IT services and the cost of staff abroad.",
         "autos": "Tariffs may change export demand and the cost of imported components.",
@@ -218,6 +221,29 @@ BLOCKED = _rx(
     r"rape[sd]?|hostages?|invasion|invades?|troops|militants?|soldiers?|casualt(y|ies)|wounded|injured|blast|explosion"
 )
 
+# A3 (7 Dec audit): "Houthis strike Saudi skyscraper" got through. "Strike"
+# and "struck" are attacks unless the headline is about workers or a deal.
+STRIKE = _rx(r"strikes?|struck|striking|houthis?|hamas|hezbollah|isis|insurgents?|rebels?|drone attacks?|rockets? fire|fired rockets?")
+STRIKE_OK = _rx(
+    r"workers?|unions?|labou?r|employees|staff|truckers?|drivers?|transporters?|wages?|pay|bandh|walk-?out|"
+    r"on strike|strike (called|called off|ends|ended|over)|go(es|ing)? on strike|"
+    r"strikes? (a |an )?(deal|pact|agreement|partnership|tie-?up|balance|chord)|struck (a |an )?(deal|pact|agreement)|strike price"
+)
+# Kept away from the rebel words: "rebels" never appears in a labour headline.
+STRIKE_OK_NEVER = _rx(r"houthis?|hamas|hezbollah|isis|insurgents?|rebels?")
+
+# A4: direction and subject for the rupee and rates lines.
+RUPEE_UP = _rx(
+    r"rises|rose|gains|gained|climbs|jumps|firms|firmer|strengthens|appreciates|recovers|rebounds|advances|"
+    r"edges up|higher|stronger|support"
+)
+RUPEE_DOWN = _rx(
+    r"falls|fell|slips|slipped|weakens|weaker|drops|dropped|declines|slides|depreciates|tumbles|plunges|sinks|"
+    r"record low|all-time low|lifetime low|lower|breaches|crashes"
+)
+FOREIGN_RATES = _rx(r"fed|federal reserve|fomc|powell|ecb|bank of england|boe|bank of japan|boj|us inflation|us cpi|euro ?zone|china's|pboc")
+INDIA_RATES = _rx(r"rbi|india's|indian|repo")
+
 # T6 (master plan): a card is tagged with a sector only when its headline names
 # something from that sector, never every sector the theme has a line for.
 SECTOR_HINTS: dict[str, re.Pattern] = {
@@ -236,9 +262,31 @@ def sectors_for(key: str, title: str) -> tuple[str, ...]:
     return tuple(v for v in THEMES_BY_KEY[key].sentences if v != "economy" and SECTOR_HINTS[v].search(title))
 
 
+def violent(title: str) -> bool:
+    """T7 and A3: the blocked words, plus "strike" when it is an attack (a
+    strike by workers, or a company striking a deal, is kept)."""
+    if BLOCKED.search(title):
+        return True
+    if STRIKE_OK_NEVER.search(title):
+        return True
+    return bool(STRIKE.search(title)) and not STRIKE_OK.search(title)
+
+
+def _theme_fits(key: str, title: str) -> bool:
+    """A4: the approved lines must match the story's subject and direction."""
+    if key == "rupee":
+        # Falling words win ("Rupee falls as crude climbs" keeps its line).
+        return bool(RUPEE_DOWN.search(title)) or not RUPEE_UP.search(title)
+    if key == "rates":
+        # The lines are about the RBI and India's rates: never a Fed or other
+        # foreign central bank story, unless India is the subject too.
+        return not FOREIGN_RATES.search(title) or bool(INDIA_RATES.search(title))
+    return True
+
+
 def classify(title: str, *, company: bool) -> str | None:
     """Theme or event-type key for a headline, or None (then it's hidden)."""
-    if BLOCKED.search(title):
+    if violent(title):
         return None
     if company:
         for e in EVENT_TYPES:
@@ -246,7 +294,7 @@ def classify(title: str, *, company: bool) -> str | None:
                 return e.key
     for t in THEMES:
         if t.pattern.search(title):
-            return t.key
+            return t.key if _theme_fits(t.key, title) else None
     return None
 
 

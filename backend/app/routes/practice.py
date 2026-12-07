@@ -4,6 +4,7 @@ next to the price cache it reads. Rate-limited per IP (main.py wires it)."""
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel
 
 from app.league_models import (
     PracticeAttemptIn, PracticeAttemptOut, PracticeCardOut, PracticeCaseOut, PracticeMineOut,
@@ -19,6 +20,18 @@ router = APIRouter(prefix="/api/practice")
 def list_cases(mystery: bool = Query(True), user: Optional[dict] = Depends(optional_user)) -> list[PracticeCardOut]:
     with get_conn() as conn:
         return practice.list_cases(conn, user["id"] if user else None, mystery)
+
+
+class MysteryOut(BaseModel):
+    available: bool
+    min_companies: int
+
+
+@router.get("/mystery", response_model=MysteryOut)
+def mystery() -> MysteryOut:
+    """A2: whether Mystery mode can hide anything (3+ companies in every sector)."""
+    with get_conn() as conn:
+        return MysteryOut(available=practice.mystery_available(conn), min_companies=practice.MYSTERY_MIN_COMPANIES)
 
 
 @router.get("/cases/{code}", response_model=PracticeCaseOut)

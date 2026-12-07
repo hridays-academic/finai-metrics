@@ -22,6 +22,7 @@ import FinePrint from "../FinePrint";
 import { TileMaterial } from "./CardArt";
 import { useLeaguePass } from "../../hooks/useLeaguePass";
 import { PassSteps } from "./LeaguePass";
+import { SkeletonRound, SkeletonRows } from "../Skeleton";
 
 function quarterName(iso: string): string {
   return new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
@@ -202,9 +203,7 @@ export default function ForecastPage({ eventId, user, onUserChange, onOpenAuth, 
   }
   if (!event || !config) {
     return (
-      <div className="page">
-        <p className="empty-note">Loading...</p>
-      </div>
+      <SkeletonRound label="Loading the company" />
     );
   }
 
@@ -345,7 +344,7 @@ export function ScoredPanel({ event, outcome }: { event: EventDetail; outcome: E
       <h2 className="panel-title" id="outcome-title">
         How it turned out
       </h2>
-      {outcome ? <OutcomeList metrics={outcome.metrics} sector={event.company.sector} /> : <p className="empty-note">Loading...</p>}
+      {outcome ? <OutcomeList metrics={outcome.metrics} sector={event.company.sector} /> : <SkeletonRows rows={3} label="Loading the results" />}
       <a className="btn btn-secondary outcome-link" href={`#/results/${event.id}`}>
         {event.submitted ? "See your score" : "See the full results"}
       </a>

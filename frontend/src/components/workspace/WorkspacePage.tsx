@@ -17,6 +17,7 @@ import ProfileModal from "../league/ProfileModal";
 import SiteFooter from "../SiteFooter";
 import StepData from "./StepData";
 import Worksheet from "./Worksheet";
+import { SkeletonRound } from "../Skeleton";
 
 // Wording approved 2026-11-13 (Areas/Research workspace wording).
 const BLOCKED_TEXT: Record<string, string> = {
@@ -184,9 +185,7 @@ export default function WorkspacePage({ eventId, user, onUserChange, onOpenAuth,
   }
   if (!ws || !event || !config) {
     return (
-      <div className="page">
-        <p className="empty-note">Loading...</p>
-      </div>
+      <SkeletonRound label="Loading the workspace" numbers={2} />
     );
   }
 

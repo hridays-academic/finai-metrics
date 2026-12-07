@@ -14,6 +14,7 @@ import DifficultyEdge from "../DifficultyEdge";
 import FinePrint from "../FinePrint";
 import { TileMaterial } from "./CardArt";
 import { rareCatchLeague } from "../../lib/dailyGame";
+import { SkeletonText } from "../Skeleton";
 
 interface ResultsPageProps {
   eventId: number;
@@ -247,7 +248,7 @@ export default function ResultsPage({ eventId, user, onOpenAuth }: ResultsPagePr
         )}
         {!user && !signedOutNotScored ? (
           <section className="section glass panel">
-            <p className="section-text">Loading...</p>
+            <SkeletonText lines={2} label="Loading your results" />
           </section>
         ) : !user ? (
           <section className="section glass panel">
@@ -258,7 +259,7 @@ export default function ResultsPage({ eventId, user, onOpenAuth }: ResultsPagePr
           </section>
         ) : (
           <section className="section glass panel">
-            <p className="section-text">{notice ?? "Loading..."}</p>
+            {notice ? <p className="section-text">{notice}</p> : <SkeletonText lines={2} label="Loading your results" />}
             {notice && event && <a href={`#/event/${event.id}`}>Go to the company page</a>}
           </section>
         )}

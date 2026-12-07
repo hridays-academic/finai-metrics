@@ -96,7 +96,7 @@ export default function PeersPanel({ self, peers, rows }: { self: PeerSummary; p
                 <tr key={r.symbol}>
                   <td>{r.symbol.replace(/\.(NS|BO)$/, "")}</td>
                   <td colSpan={COLS.length + 1} className="cell-na">
-                    {r.state === "loading" ? "Loading..." : "Not available right now"}
+                    {r.state === "loading" ? <span className="skeleton skeleton-line" aria-label="Loading" /> : "Not available right now"}
                   </td>
                 </tr>
               ) : (

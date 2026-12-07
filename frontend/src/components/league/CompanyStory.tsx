@@ -10,6 +10,7 @@ import { Grain, Guilloche } from "./CardArt";
 import DifficultyEdge from "../DifficultyEdge";
 import { useSlidingPill } from "../../hooks/useSlidingPill";
 import { DIFFICULTY_LABEL, difficultyOf, fromProviderRows } from "../../lib/difficulty";
+import { SkeletonText } from "../Skeleton";
 
 // The company page's introduction (2026-11-15, v3): a pinned section about
 // seven screens tall. A thick 3D company card (CSS transforms, real HTML text
@@ -388,7 +389,7 @@ export default function CompanyStory({
         />
       </div>
     ) : (
-      <p className="empty-note">Loading...</p>
+      <SkeletonText lines={3} label="Loading the trends" />
     ),
     explainer ? (
       <>

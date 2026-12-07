@@ -15,6 +15,7 @@ import MacroCharts from "../news/MacroCharts";
 import NewsCards from "../news/NewsCards";
 import WorldEvents from "../news/WorldEvents";
 import FinePrint from "../FinePrint";
+import { SkeletonRows } from "../Skeleton";
 
 export interface StepDataProps {
   step: string;
@@ -91,7 +92,7 @@ function NewsStep({ event, workspace, company, news }: StepDataProps) {
     <>
       <Panel title={since ? `News since ${formatDay(since, true)}` : "Recent news"}>
         {!news ? (
-          <p className="empty-note">Loading...</p>
+          <SkeletonRows rows={3} label="Loading the news" />
         ) : items.length > 0 ? (
           <NewsCards items={items} topStory={false} />
         ) : (

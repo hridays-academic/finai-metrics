@@ -2,10 +2,15 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import { installErrorReporting } from "./lib/reports";
+import { COPY_V2, SITE_TEXTURE } from "./lib/features";
 import "./styles/theme.css";
 // TEMPORARY (redesign step 2): old rules for pages not yet redesigned.
 import "./styles/legacy.css";
 import "./styles/app.css";
+
+// Phase 17: the look (design-system.md) and the voice (voice.md) being compared.
+document.documentElement.setAttribute("data-texture", SITE_TEXTURE);
+document.documentElement.setAttribute("data-copy", COPY_V2 ? "v2" : "v1");
 
 // S13: browser errors are reported first-party (lib/reports.ts).
 installErrorReporting();

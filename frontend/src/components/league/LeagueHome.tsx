@@ -21,6 +21,7 @@ import { pickHomeTiles } from "../../lib/homeTiles";
 import { markPassSeen } from "../../lib/api";
 import { showsPassPrize, useLeaguePass } from "../../hooks/useLeaguePass";
 import { PassChip, PassMoment } from "./LeaguePass";
+import { SkeletonTiles } from "../Skeleton";
 
 interface LeagueHomeProps {
   user: UserPublic | null;
@@ -655,21 +656,6 @@ export function GuideStrip() {
 // Hidden if there are none or they can't load.
 // S9 (master plan): placeholders shaped like what's coming, holding its
 // space so the page doesn't jump when the data arrives.
-function SkeletonTiles({ count = 3, label }: { count?: number; label: string }) {
-  return (
-    <section className="section" aria-busy="true" aria-label={label}>
-      <div className="skeleton skeleton-title" />
-      <ul className="company-grid practice-grid">
-        {Array.from({ length: count }, (_, i) => (
-          <li key={i}>
-            <div className="skeleton skeleton-tile" />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 function PracticeWhileYouWait() {
   const [cards, setCards] = useState<PracticeCard[] | null>(null);
   useEffect(() => {

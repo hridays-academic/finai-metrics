@@ -381,6 +381,10 @@ export const fetchMySeason = () => leagueRequest<Season>("GET", "/league/me/seas
 
 // ---------- Practice (2026-11-18) ----------
 const mysteryQuery = (mystery: boolean) => `mystery=${mystery ? "true" : "false"}`;
+// A2 (7 Dec audit): whether Mystery mode can hide anything (every sector in
+// the pool has 3 or more companies).
+export const fetchMysteryAvailable = () =>
+  leagueRequest<{ available: boolean; min_companies: number }>("GET", "/practice/mystery");
 export const fetchPracticeCases = (mystery: boolean) =>
   leagueRequest<PracticeCard[]>("GET", `/practice/cases?${mysteryQuery(mystery)}`);
 export const fetchPracticeCase = (code: string, mystery: boolean) =>
