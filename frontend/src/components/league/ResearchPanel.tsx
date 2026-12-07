@@ -58,15 +58,13 @@ export function QuartersTable({
     history?.actuals.find((a) => a.period_end_date === end && a.metric_key === key);
   const kpiLabel = event.metrics.find((m) => m.key === "sector_kpi")?.label;
   const oldestFirst = [...quarters].reverse();
-  // Practice hides quarters with nothing in any column (2026-11-18, Hriday).
-  const hasAny = (end: string) => {
-    const row = byEnd.get(end);
-    return (
-      (row?.revenue ?? null) !== null ||
-      ["revenue_growth_yoy", "operating_margin", ...(kpiLabel ? ["sector_kpi"] : [])].some((k) => actual(end, k))
-    );
-  };
-  const shownQuarters = practice ? quarters.filter(hasAny) : quarters;
+  // A5/A45 (7 Dec audit): in Practice the table is league figures only (no
+  // Yahoo revenue index beside them) and shows only quarters that have one,
+  // with a line saying where they start.
+  const hasLeague = (end: string) =>
+    ["revenue_growth_yoy", "operating_margin", ...(kpiLabel ? ["sector_kpi"] : [])].some((k) => actual(end, k));
+  const shownQuarters = practice ? quarters.filter(hasLeague) : quarters;
+  const oldestShown = shownQuarters[shownQuarters.length - 1];
   const shortLabels = oldestFirst.map(quarterName);
 
   return (
@@ -107,11 +105,12 @@ export function QuartersTable({
                 <thead>
                   <tr>
                     <th>Quarter</th>
-                    <th>
-                      {revenueLabel}
-                      {/* P7: the index explained once, where it's shown. */}
-                      <span className="col-note">{practice ? "Yahoo Finance figure; the oldest quarter here = 100" : "Yahoo Finance figure"}</span>
-                    </th>
+                    {!practice && (
+                      <th>
+                        {revenueLabel}
+                        <span className="col-note">Yahoo Finance figure</span>
+                      </th>
+                    )}
                     <th>
                       Revenue growth (YoY)
                       <span className="col-note">League figure, from the company's filing</span>
@@ -134,7 +133,7 @@ export function QuartersTable({
                     return (
                       <tr key={end}>
                         <td>{quarterName(end)}</td>
-                        <td>{revenueCell(row?.revenue ?? null)}</td>
+                        {!practice && <td>{revenueCell(row?.revenue ?? null)}</td>}
                         <td>
                           <ActualCell actual={actual(end, "revenue_growth_yoy")} />
                         </td>
@@ -153,13 +152,12 @@ export function QuartersTable({
               </table>
             </div>
           </div>
+          {practice && oldestShown && shownQuarters.length < quarters.length && (
+            // A5: DRAFT wording.
+            <p className="section-text quarters-start">League figures start from {quarterName(oldestShown)}.</p>
+          )}
           {practice ? (
-            // One "Sources and notes" in practice, holding both notes.
             <FinePrint>
-              <span className="fine-print-line">
-                Yahoo Finance figures: {history.provider_source}. {history.provider_definition} Revenue is shown as an index: the oldest
-                quarter here = 100.
-              </span>
               <span className="fine-print-line">
                 League figures: from the company's filings under this league's definitions
                 {history.actuals.some((x) => x.source_url) ? " (links open the source)" : ""}. These are the same

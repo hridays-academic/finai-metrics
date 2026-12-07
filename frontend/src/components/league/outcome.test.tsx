@@ -186,7 +186,8 @@ describe("lazyBenchmark (Stop 2, item 3)", () => {
     expect(lazyBenchmark(11.0, 10.3, "%", "operating_margin")).toMatch(
       /^Last year's figure ±2 points \(8\.3% to 12\.3%\) would have scored [\d.]+ points\.$/
     );
-    expect(lazyBenchmark(20.0, 10.3, "%", "operating_margin")).toMatch(/would have missed, for [\d.]+ points\.$/);
+    // A8 (7 Dec audit): how far it missed, then what it scored.
+    expect(lazyBenchmark(20.0, 10.3, "%", "operating_margin")).toMatch(/would have missed by 7\.7 points and scored [\d.]+\.$/);
     expect(lazyBenchmark(11.0, null, "%", "operating_margin")).toBeNull();
   });
 });

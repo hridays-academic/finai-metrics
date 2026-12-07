@@ -22,10 +22,11 @@ import { clearForecastDrafts } from "./lib/forecastDrafts";
 import { useTheme } from "./hooks/useTheme";
 import { markFreshNavigation, scrollPageToTop, useScrollMemory } from "./hooks/useScrollMemory";
 import { GAMES_ENABLED, SHOW_EXTRA_TOOLS } from "./lib/features";
+import { showsHome, showsPractice, showsResearch } from "./lib/routeViews";
 import { usePageMotion } from "./hooks/usePageMotion";
 import { fetchCompany, fetchMe, markGuideSeen, recordVisit, ApiError, type GuidePage } from "./lib/api";
 import { guideCard } from "./lib/guideCard";
-import { mysteryOn } from "./lib/practice";
+import { mysteryInEffectNow } from "./lib/practice";
 import { getAuthToken } from "./lib/auth";
 import type { CompanyFinancialsResponse, UserPublic } from "./lib/types";
 
@@ -99,7 +100,7 @@ export default function App() {
       replaceRoute("#/");
     }
   }, [gameHidden]);
-  const showHome = route?.name === "league" || (view === "home" && route === null);
+  const showHome = showsHome(route, view);
   // The loose ball plays on Home only: leaving Home puts it back on the slider.
   useEffect(() => {
     if (!showHome) ballStore.dock();
@@ -109,10 +110,10 @@ export default function App() {
   // Daily, Practice, Leaderboards, Research. The live league sits under
   // Practice, so its company, results and workspace pages light Practice.
   // Home (the logo), Me, the guide, legal, admin and not-found light nothing.
-  const showPractice = route?.name === "practice" || (route === null && view === "practice");
+  const showPractice = showsPractice(route, view);
   const leaguePage = route?.name === "event" || route?.name === "results" || route?.name === "workspace";
   // T17 (master plan): Research has its own address, #/research.
-  const showResearch = route?.name === "research" || (route === null && view === "search");
+  const showResearch = showsResearch(route, view);
   // 7 Dec (games hidden): Home, Practice, Research, Leaderboards. A league
   // company, results or workspace page belongs to Home, as on 24 Nov; Me,
   // classes, the guide, legal, admin and not-found light nothing.
@@ -195,7 +196,7 @@ export default function App() {
           ? { kind: "round", card_id: guideRoundCard.cardId, mystery: guideRoundCard.mystery }
           : { kind: "home" }
         : route?.name === "practice" && route.code
-          ? { kind: "practice_case", code: route.code, mystery: mysteryOn() }
+          ? { kind: "practice_case", code: route.code, mystery: mysteryInEffectNow() }
           : showPractice
             ? { kind: "practice" }
             : route?.name === "results"

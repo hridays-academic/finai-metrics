@@ -614,6 +614,9 @@ export interface Board {
   rows: BoardRow[];
   you: BoardRow | null;
   your_status: string | null;
+  // A10 (7 Dec audit): fewer than min_players qualify, so no rows are shown.
+  not_enough_players?: boolean;
+  min_players?: number;
 }
 export const fetchBoard = (kind: BoardKind) => leagueRequest<Board>("GET", `/boards/${kind}`);
 export const adminHandlesForReview = () =>

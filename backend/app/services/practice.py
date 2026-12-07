@@ -231,9 +231,13 @@ def _indexed(values: list[Optional[float]]) -> list[Optional[float]]:
 
 
 def _hard_ok(conn: psycopg.Connection, user_id: Optional[int]) -> bool:
-    """Hard quarters unlock at Level 2 (phase 6; services/progress.py)."""
+    """Hard quarters unlock at Level 2 (phase 6; services/progress.py).
+    A7 (7 Dec audit): signed-out visitors can't earn levels, so for them
+    nothing is locked (and nothing they play is saved)."""
     from app.services import progress
-    return bool(user_id) and progress.level_for(progress.total_xp(conn, user_id)) >= progress.HARD_LEVEL
+    if not user_id:
+        return True
+    return progress.level_for(progress.total_xp(conn, user_id)) >= progress.HARD_LEVEL
 
 
 def list_cases(conn: psycopg.Connection, user_id: Optional[int], mystery: bool) -> list[PracticeCardOut]:

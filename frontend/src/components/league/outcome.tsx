@@ -85,7 +85,12 @@ export function lazyBenchmark(actual: number, lazy: number | null, unit: string,
   const range = `${formatOutcome(lo, metricKey, unit)} to ${formatOutcome(hi, metricKey, unit)}`;
   return s.hit
     ? `Last year's figure ±${LAZY_BAND} points (${range}) would have scored ${n(s.points)} points.`
-    : `Last year's figure ±${LAZY_BAND} points (${range}) would have missed, for ${n(s.points)} points.`;
+    : // A8 (7 Dec audit): "missed, for 58 points" read as a contradiction. DRAFT wording.
+      `Last year's figure ±${LAZY_BAND} points (${range}) would have missed by ${missedBy(actual, lo, hi)} points and scored ${n(s.points)}.`;
+}
+
+function missedBy(actual: number, lo: number, hi: number): string {
+  return (Math.round((actual > hi ? actual - hi : lo - actual) * 10) / 10).toFixed(1);
 }
 
 // R1/R6 (master plan): one comparison table, not three identical cards.

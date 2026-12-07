@@ -23,6 +23,11 @@ from app.services.league_service import LeagueError
 
 WEEK_MIN_CARDS = 20
 SEASON_MIN_FORECASTS = 3
+# A10 (7 Dec audit): a board with a handful of names tells every visitor that
+# nobody plays. Site boards show once this many players qualify; until then
+# the season board falls back to the latest earlier season that had them.
+# Class boards (a teacher's own class) are exempt.
+BOARD_MIN_PLAYERS = 10
 TOP = 50
 
 # Shown on a board: wording 2.39.
@@ -52,6 +57,9 @@ class BoardOut(BaseModel):
     rows: list[BoardRow]
     you: Optional[BoardRow]  # your own row when you're on the board but outside the top rows
     your_status: Optional[str]  # hidden | consent_pending | no_handle | under_review | too_few | None
+    # A10: true while fewer than BOARD_MIN_PLAYERS qualify (rows are empty then).
+    not_enough_players: bool = False
+    min_players: int = BOARD_MIN_PLAYERS
 
 
 def _week_rows(conn: psycopg.Connection, start_sql: str, end_sql: str) -> list[dict]:
@@ -64,6 +72,27 @@ def _week_rows(conn: psycopg.Connection, start_sql: str, end_sql: str) -> list[d
             GROUP BY u.id, u.handle HAVING count(*) >= %(min)s""",
         {"min": WEEK_MIN_CARDS},
     ).fetchall()
+
+
+def _season_rows(conn: psycopg.Connection, season: str) -> list[dict]:
+    return conn.execute(
+        f"""SELECT u.id, u.handle, avg(t.score) AS value, count(*) AS n FROM (
+                SELECT f.user_id, avg(s.points) AS score FROM forecasts f
+                JOIN scores s ON s.forecast_id = f.id JOIN forecast_events e ON e.id = f.event_id
+                WHERE e.kind = 'league' AND e.season_label = %(season)s GROUP BY f.id, f.user_id) t
+            JOIN users u ON u.id = t.user_id
+            WHERE {_ON_BOARDS}
+            GROUP BY u.id, u.handle HAVING count(*) >= %(min)s""",
+        {"season": season, "min": SEASON_MIN_FORECASTS},
+    ).fetchall()
+
+
+def scored_seasons(conn: psycopg.Connection) -> list[str]:
+    """Seasons with a scored league event, newest first."""
+    return [r["season_label"] for r in conn.execute(
+        """SELECT season_label, max(results_date) AS d FROM forecast_events
+           WHERE kind = 'league' AND status = 'scored' GROUP BY season_label ORDER BY d DESC"""
+    ).fetchall()]
 
 
 def latest_season(conn: psycopg.Connection) -> Optional[str]:
@@ -86,23 +115,25 @@ def board(conn: psycopg.Connection, which: str, user: Optional[dict], members: O
         raw = [(i, r["handle"], r["value"] - before[i]["value"], r["n"]) for i, r in now.items() if i in before]
         minimum = WEEK_MIN_CARDS
     elif which == "season":
-        season = latest_season(conn)
-        rows = conn.execute(
-            f"""SELECT u.id, u.handle, avg(t.score) AS value, count(*) AS n FROM (
-                    SELECT f.user_id, avg(s.points) AS score FROM forecasts f
-                    JOIN scores s ON s.forecast_id = f.id JOIN forecast_events e ON e.id = f.event_id
-                    WHERE e.kind = 'league' AND e.season_label = %(season)s GROUP BY f.id, f.user_id) t
-                JOIN users u ON u.id = t.user_id
-                WHERE {_ON_BOARDS}
-                GROUP BY u.id, u.handle HAVING count(*) >= %(min)s""",
-            {"season": season, "min": SEASON_MIN_FORECASTS},
-        ).fetchall() if season else []
+        seasons = scored_seasons(conn)
+        season = seasons[0] if seasons else None
+        rows = _season_rows(conn, season) if season else []
+        if members is None and len(rows) < BOARD_MIN_PLAYERS:
+            # A10: the latest earlier season with enough players, if any.
+            for earlier in seasons[1:]:
+                earlier_rows = _season_rows(conn, earlier)
+                if len(earlier_rows) >= BOARD_MIN_PLAYERS:
+                    season, rows = earlier, earlier_rows
+                    break
         raw = [(r["id"], r["handle"], r["value"], r["n"]) for r in rows]
         minimum = SEASON_MIN_FORECASTS
     else:
         raise LeagueError(404, "no_such_board", "That board doesn't exist.")
     if members is not None:
         raw = [r for r in raw if r[0] in members]
+    not_enough = members is None and len(raw) < BOARD_MIN_PLAYERS
+    if not_enough:
+        raw = []
     raw.sort(key=lambda r: (-r[2], r[1].lower()))
     me = user["id"] if user else None
     ranked = [BoardRow(rank=i + 1, handle=h, value=round(v, 1), count=n, you=uid == me)
@@ -110,7 +141,16 @@ def board(conn: psycopg.Connection, which: str, user: Optional[dict], members: O
     mine = next((r for r in ranked if r.you), None)
     return BoardOut(board=which, title=TITLES[which], season_label=season, minimum=minimum, rows=ranked[:TOP],
                     you=mine if mine and mine.rank > TOP else None,
-                    your_status=None if mine or not user else _status(user))
+                    your_status=_your_status(user, mine is not None, not_enough),
+                    not_enough_players=not_enough)
+
+
+def _your_status(user: Optional[dict], on_board: bool, not_enough: bool) -> Optional[str]:
+    if on_board or not user:
+        return None
+    status = _status(user)
+    # A10: below the minimum, "play more to appear" would mislead.
+    return None if not_enough and status == "too_few" else status
 
 
 def _status(user: dict) -> str:

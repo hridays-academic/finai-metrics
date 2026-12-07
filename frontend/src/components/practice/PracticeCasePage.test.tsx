@@ -52,6 +52,8 @@ vi.mock("../../lib/api", () => ({
   fetchPracticePrices: vi.fn(() => Promise.resolve({ points: [{ date: "0099-10-05", index: 100 }, { date: "0099-10-12", index: 104 }] })),
   fetchLeagueConfig: vi.fn(() => Promise.resolve({ sector_explainers: [], kpi_templates: [] })),
   fetchPracticeCases: vi.fn(() => Promise.resolve([])),
+  // A2: Mystery mode is offered (every sector has 3+ companies) in these tests.
+  fetchMysteryAvailable: vi.fn(() => Promise.resolve({ available: true, min_companies: 3 })),
   fetchPriceHistory: vi.fn(() => Promise.reject(new Error("must not be called"))),
   submitPracticeAttempt: (...a: unknown[]) => submit(...(a as [])),
 }));
@@ -80,16 +82,18 @@ describe("a practice company page", () => {
     expect(text).toContain("Mystery company");
     expect(text).toContain("A past quarter. Everything here is as it was before the results came out.");
     expect(text).toContain("Quarter A");
-    expect(text).toContain("Revenue index");
+    // A45 (7 Dec audit): league figures only in the quarters table; A5: where they start.
+    expect(text).not.toContain("Revenue index");
+    expect(text).toContain("League figures start from Quarter D.");
     for (const hidden of ["Open in Research", "research workspace", "Results expected", "Results are in", "Maruti", "2026"]) {
       expect(text).not.toContain(hidden);
     }
     expect(container.querySelector('a[href^="http"]')).toBeNull();
     expect(fetchPriceHistory).not.toHaveBeenCalled();
-    // One "Sources and notes", and only quarters with something in them.
+    // One "Sources and notes", and (A5/A45) only quarters with a league figure.
     expect(screen.getAllByText("Sources and notes")).toHaveLength(1);
     expect([...container.querySelectorAll(".league-history-table tbody tr")].map((r) => r.firstElementChild?.textContent))
-      .toEqual(["Quarter A", "Quarter B", "Quarter D"]);
+      .toEqual(["Quarter D"]);
   });
 
   it("scores on submit and then reveals the company, with the sign-in note", async () => {

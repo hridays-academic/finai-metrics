@@ -20,6 +20,8 @@ export default function QuarterSparkline({ label, values, quarterLabels, format 
   // The line draws in from the left the first time it is on screen.
   const [ref, drawn] = useOnceVisible<HTMLElement>();
   const known = values.filter((v): v is number => v !== null);
+  // A5 (7 Dec audit): a single dot isn't a line. The table beside it has the figure.
+  if (known.length < 2) return null;
   const lastIndex = values.reduce<number>((acc, v, i) => (v === null ? acc : i), -1);
   const min = Math.min(...known);
   const max = Math.max(...known);

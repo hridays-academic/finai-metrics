@@ -17,24 +17,29 @@ export default function PracticeTile({
   index = 0,
   badge = false,
   scrub = true,
+  mysteryNamedOnce = false,
 }: {
   card: PracticeCard;
   index?: number;
   badge?: boolean;
   scrub?: boolean;
+  // A32 (7 Dec audit): the section header says "Mystery companies" once.
+  mysteryNamedOnce?: boolean;
 }) {
   const level = card.difficulty;
   return (
     <li data-scrub={scrub ? "tile" : undefined} data-i={scrub ? index : undefined}>
       {/* Phase 6: Hard quarters unlock at Level 2. A locked tile isn't a link. DRAFT wording. */}
       <a
-        className={`sector-tile practice-tile ${colourClass(level)} ${level ? "has-edge" : ""} ${card.locked ? "is-locked" : ""}`}
+        className={`sector-tile practice-tile ${colourClass(level)} tile-sector-${card.sector} ${level ? "has-edge" : ""} ${card.locked ? "is-locked" : ""}`}
         href={card.locked ? undefined : `#/practice/${card.code}`}
         aria-disabled={card.locked || undefined}
         aria-label={`${card.name ?? MYSTERY_NAME}, ${card.sector_name}${level ? `, ${DIFFICULTY_LABEL[level]}` : ""}${card.season_label ? `, ${card.season_label}` : ""}: ${card.locked ? "unlocks at Level 2" : "forecast"}`}
       >
         <TileMaterial />
         <DifficultyEdge label={level ? DIFFICULTY_LABEL[level] : null} />
+        {/* SITE_TEXTURE=calm: difficulty as a word, not the tile's colour (A30, A31). */}
+        {level && <span className="tile-level">{DIFFICULTY_LABEL[level]}</span>}
         {/* H7 (master plan): in Mystery mode the sector is the headline, so
             three mystery tiles read differently at a glance. */}
         {card.name ? (
@@ -47,10 +52,12 @@ export default function PracticeTile({
           </>
         ) : (
           <>
-            <span className="tile-sector">
-              {MYSTERY_NAME}
-              {badge && <span className="practice-badge">Practice</span>}
-            </span>
+            {(!mysteryNamedOnce || badge) && (
+              <span className="tile-sector">
+                {!mysteryNamedOnce && MYSTERY_NAME}
+                {badge && <span className="practice-badge">Practice</span>}
+              </span>
+            )}
             <h3 className="tile-name">{card.sector_name}</h3>
           </>
         )}
@@ -61,7 +68,14 @@ export default function PracticeTile({
             {card.first_score !== null ? `First try: ${n(card.first_score)} points` : ""}
           </span>
           {card.locked ? (
-            <span className="practice-tile-lock">Unlocks at Level 2</span>
+            <span className="practice-tile-lock">
+              {/* A33: a lock and grey, never a dimmed Hard colour. */}
+              <svg className="lock-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+                <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2" />
+              </svg>
+              Unlocks at Level 2
+            </span>
           ) : (
             <span className="btn btn-dark btn-arrow">
               Forecast

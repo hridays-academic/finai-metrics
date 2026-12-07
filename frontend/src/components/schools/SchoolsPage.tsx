@@ -8,7 +8,7 @@ const LESSON: { minutes: string; step: string; detail: string }[] = [
   { minutes: "0 to 8", step: "How it works", detail: "Open the 10-page guide on the projector (How to play). Ask: what is a range, and why would a narrow one score more?" },
   { minutes: "8 to 25", step: "Three quick rounds", detail: "Start classroom mode from your class page. Students answer on their phones; you reveal each card. Before each reveal, look at the class's average range together." },
   { minutes: "25 to 35", step: "Discussion", detail: "Use the questions below. Pick one card the class missed and ask what they would look at next time." },
-  { minutes: "35 to 40", step: "The season", detail: "Show Home's season calendar. Each student picks one company to forecast before its results date, and joins the class board." },
+  { minutes: "35 to 40", step: "The season", detail: "Show \"What's next\" on Home: the day the season opens and the first results days. Each student picks one company to forecast before its results date, and joins the class board." },
 ];
 
 const QUESTIONS = [

@@ -69,10 +69,13 @@ export default function MetricSteps<T extends StepMetric>({
                 <dt>Last year (the lazy guess)</dt>
                 <dd>{f.lastYear === null ? "N/A" : `${n(f.lastYear)}${m.unit}`}</dd>
               </div>
-              <div>
-                <dt>Last quarter</dt>
-                <dd>{f.lastQuarter === null ? "N/A" : `${n(f.lastQuarter)}${m.unit}`}</dd>
-              </div>
+              {/* A5: no league figure for last quarter: say nothing rather than "N/A". */}
+              {f.lastQuarter !== null && (
+                <div>
+                  <dt>Last quarter</dt>
+                  <dd>{`${n(f.lastQuarter)}${m.unit}`}</dd>
+                </div>
+              )}
             </dl>
           </div>
         );

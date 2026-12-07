@@ -22,8 +22,9 @@ export function mysteryOn(): boolean {
 let availability: Promise<boolean> | null = null;
 let known: boolean | null = null;
 export function mysteryAvailable(): Promise<boolean> {
-  availability ??= fetchMysteryAvailable()
-    .then((r) => r.available)
+  availability ??= Promise.resolve()
+    .then(() => fetchMysteryAvailable())
+    .then((r) => r.available === true)
     .catch(() => false)
     .then((ok) => (known = ok));
   return availability;

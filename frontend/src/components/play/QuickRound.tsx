@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError, fetchDaily, fetchPlayCards, type PlayCard, type PlayReveal, revealPlayCard, type RoundResult, submitRound } from "../../lib/api";
 import type { UserPublic } from "../../lib/types";
-import { mysteryOn } from "../../lib/practice";
+import { mysteryInEffect } from "../../lib/practice";
 import { buildRound, cardPoints, endLine, GOLD_BONUS, type Round, withoutCard } from "../../lib/quickRound";
 import { explainMetric } from "../../lib/glossary";
 import { slabDomain } from "../../lib/leagueFormat";
@@ -152,7 +152,8 @@ export default function QuickRound({ mode = "quick", user = null }: { mode?: "qu
     setError(null);
     setRound(null);
     if (daily) {
-      fetchDaily(mysteryOn())
+      mysteryInEffect()
+        .then((m) => fetchDaily(m))
         .then((d) => {
           if (d.cards.length === 0) return setError("There's no daily challenge yet.");
           setDailyDone(d.played ? { score: d.my_score, average: d.average } : null);
@@ -162,7 +163,8 @@ export default function QuickRound({ mode = "quick", user = null }: { mode?: "qu
         .catch((e) => setError(e instanceof ApiError ? e.message : "We couldn't load today's challenge."));
       return;
     }
-    fetchPlayCards(mysteryOn())
+    mysteryInEffect()
+      .then((m) => fetchPlayCards(m))
       .then((bank) => {
         if (bank.length === 0) return setError("There are no quick-round cards yet.");
         const first = readNumber(PLAYED_KEY) === null;

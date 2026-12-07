@@ -4,7 +4,7 @@ import ErrorState from "../ErrorState";
 import {
   ApiError, fetchLeagueConfig, fetchPracticeCase, fetchPracticeCases, fetchPracticePrices, submitPracticeAttempt,
 } from "../../lib/api";
-import { asEvent, asHistory, MYSTERY_NAME, MYSTERY_QUARTERS_NOTE, mysteryOn, practiceQuarterLabel, surprise } from "../../lib/practice";
+import { asEvent, asHistory, MYSTERY_NAME, MYSTERY_QUARTERS_NOTE, mysteryInEffect, practiceQuarterLabel, surprise } from "../../lib/practice";
 import { formatDay, lastQuarterValues, lastYearValues, metricFacts, slabDomain } from "../../lib/leagueFormat";
 import { colourClass, difficultyOf, fromProviderRows } from "../../lib/difficulty";
 import type { LeagueConfig, PracticeAttempt, PracticeCase, PracticePrices } from "../../lib/types";
@@ -39,8 +39,16 @@ interface Props {
 type Ranges = Record<string, { low: string; high: string }>;
 
 export default function PracticeCasePage({ code, onOpenAuth }: Props) {
-  // Decided when the page opens, so the page never changes under you.
-  const [mystery] = useState(mysteryOn);
+  // Decided when the page opens, so the page never changes under you. A2:
+  // Mystery mode only while it can hide the company (lib/practice.ts).
+  const [mystery, setMysteryMode] = useState<boolean | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    mysteryInEffect().then((on) => !cancelled && setMysteryMode(on));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [practice, setPractice] = useState<PracticeCase | null>(null);
   const [prices, setPrices] = useState<PracticePrices["points"] | null>(null);
   const [config, setConfig] = useState<LeagueConfig | null>(null);
@@ -49,6 +57,7 @@ export default function PracticeCasePage({ code, onOpenAuth }: Props) {
   const resultRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    if (mystery === null) return;
     let cancelled = false;
     setPractice(null);
     setResult(null);

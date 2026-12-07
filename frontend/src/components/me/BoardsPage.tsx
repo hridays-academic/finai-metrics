@@ -97,8 +97,13 @@ export default function BoardsPage({ user }: { user: UserPublic | null }) {
       {!board && !error && <div className="skeleton skeleton-panel" aria-busy="true" aria-label="Loading the leaderboard" />}
       {board && (
         <section className="glass panel" aria-label={board.title}>
-          {board.season_label && <p className="section-text">Season: {board.season_label}</p>}
-          {rows.length === 0 ? (
+          {board.season_label && !board.not_enough_players && <p className="section-text">Season: {board.season_label}</p>}
+          {board.not_enough_players ? (
+            // A10: never a near-empty board. DRAFT wording.
+            <p className="section-text">
+              The board opens once {board.min_players ?? 10} players each have {board.minimum} scored forecasts.
+            </p>
+          ) : rows.length === 0 ? (
             <p className="section-text">
               {board.board === "season"
                 ? `No one has forecast ${board.minimum} scored companies this season yet.`

@@ -7,7 +7,12 @@ vi.mock("../../lib/api", () => {
   class ApiError extends Error {}
   return { ApiError, fetchPracticeCases: vi.fn() };
 });
-vi.mock("../../lib/practice", () => ({ mysteryOn: () => true, setMystery: vi.fn(), surprise: vi.fn() }));
+vi.mock("../../lib/practice", () => ({
+  mysteryOn: () => true,
+  mysteryAvailable: () => Promise.resolve(true),
+  setMystery: vi.fn(),
+  surprise: vi.fn(),
+}));
 vi.mock("../SiteFooter", () => ({ default: () => null }));
 vi.mock("./PracticeTile", () => ({ default: ({ card }: { card: PracticeCard }) => <span>{card.code}</span> }));
 

@@ -13,7 +13,8 @@ router = APIRouter(prefix="/api/play")
 @router.get("/cards", response_model=list[play.PlayCard])
 def list_cards(mystery: bool = Query(True), user: Optional[dict] = Depends(optional_user)) -> list[play.PlayCard]:
     with get_conn() as conn:
-        hard_ok = progress.level_of(conn, user) >= progress.HARD_LEVEL
+        # A7: signed out, levels can't be earned, so nothing is locked.
+        hard_ok = user is None or progress.level_of(conn, user) >= progress.HARD_LEVEL
         return play.cards(conn, mystery, hard_ok=hard_ok)
 
 

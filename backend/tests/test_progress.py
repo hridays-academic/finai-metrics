@@ -196,19 +196,25 @@ def test_progress_profile(client, ready, student):
 
 # ---------- Hard unlocks at Level 2 ----------
 
-def test_hard_quarters_wait_for_level_2(client, ready, monkeypatch):
+def test_hard_quarters_wait_for_level_2(client, ready, student, monkeypatch):
     monkeypatch.setattr(practice, "difficulty", lambda cut: "hard")
-    assert client.get("/api/practice/cases").json()[0]["locked"] is True
-    attempt = client.post(f"/api/practice/cases/{ready['code']}/attempt", json={"mystery": True, "ranges": []})
+    # Signed in at Level 1: locked.
+    assert client.get("/api/practice/cases", headers=student).json()[0]["locked"] is True
+    attempt = client.post(f"/api/practice/cases/{ready['code']}/attempt", headers=student,
+                          json={"mystery": True, "ranges": []})
     assert attempt.status_code == 403 and "Level 2" in attempt.json()["detail"]["message"]
-    assert client.get("/api/play/cards").json() == []
-    assert len(client.get("/api/play/daily").json()["cards"]) == 3  # the daily is the same for everyone
+    assert client.get("/api/play/cards", headers=student).json() == []
+    assert len(client.get("/api/play/daily", headers=student).json()["cards"]) == 3  # the same for everyone
+    # A7 (7 Dec audit): signed out, levels can't be earned, so nothing is locked (and nothing is saved).
+    assert client.get("/api/practice/cases").json()[0]["locked"] is False
+    assert client.get("/api/play/cards").json() != []
 
 
 # ---------- Boards ----------
 
 def test_boards_show_handles_only_and_hide_who_should_be_hidden(db, client, ready, student, monkeypatch):
     monkeypatch.setattr(boards, "WEEK_MIN_CARDS", 1)
+    monkeypatch.setattr(boards, "BOARD_MIN_PLAYERS", 1)
     young = _signup(client, "young2@example.com")
     _profile(client, young, "Young_2", "under_18")
     for h in (student, young):
@@ -242,3 +248,23 @@ def test_deleting_an_account_removes_progress(db, client, ready, student):
     auth_service.delete_account(uid)
     for table in ("card_answers", "xp_awards", "quick_round_attempts", "user_badges", "daily_attempts"):
         assert db.execute(f"SELECT count(*) AS n FROM {table} WHERE user_id = %s", (uid,)).fetchone()["n"] == 0
+
+
+def test_season_board_waits_for_ten_players_then_falls_back(monkeypatch):
+    """A10 (7 Dec audit): never a near-empty board. Below 10 qualifying
+    players the latest earlier season with 10 is shown; with none, nothing."""
+    def people(n, season):
+        return [{"id": i, "handle": f"{season}_{i}", "value": 50.0 + i, "n": 3} for i in range(n)]
+
+    counts = {"Q3 FY27": 4, "Q2 FY27": 12}
+    monkeypatch.setattr(boards, "scored_seasons", lambda conn: ["Q3 FY27", "Q2 FY27"])
+    monkeypatch.setattr(boards, "_season_rows", lambda conn, season: people(counts[season], season.replace(" ", "")))
+    out = boards.board(None, "season", None)
+    assert out.season_label == "Q2 FY27" and len(out.rows) == 12 and not out.not_enough_players
+
+    counts["Q2 FY27"] = 9
+    out = boards.board(None, "season", {"id": 99, "handle": "x", "age_band": "18_plus"})
+    assert out.rows == [] and out.not_enough_players and out.your_status is None
+    # A teacher's class board is exempt.
+    out = boards.board(None, "season", None, members={0, 1, 2})
+    assert len(out.rows) == 3 and not out.not_enough_players
