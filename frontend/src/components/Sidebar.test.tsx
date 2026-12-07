@@ -52,14 +52,31 @@ describe("Admin button in the main navigation", () => {
     expect(screen.queryByRole("button", { name: "Admin" })).toBeNull();
     expect(container.textContent).not.toMatch(/admin/i);
     expect(screen.queryAllByRole("button")).toEqual([]);
-    // 6 Dec: the games come first, for everyone.
-    expect(screen.getAllByRole("link").map((a) => a.textContent)).toEqual(["Play", "Daily", "Practice", "Leaderboards", "Research"]);
+    // 7 Dec: the games are hidden; the same menu for everyone.
+    expect(screen.getAllByRole("link").map((a) => a.textContent)).toEqual(["Home", "Practice", "Research", "Leaderboards"]);
   });
 });
 
-describe("the menu (6 Dec: the games are the front door)", () => {
+describe("the menu with the games hidden (7 Dec, GAMES_ENABLED off)", () => {
+  it("is Home, Practice, Research, Leaderboards, each a link to its page", () => {
+    render(<Sidebar view="home" onChange={vi.fn()} user={null} />);
+    const links = screen.getAllByRole("link");
+    expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Home", "#/"],
+      ["Practice", "#/practice"],
+      ["Research", "#/research"],
+      ["Leaderboards", "#/boards"],
+    ]);
+    expect(links[0].getAttribute("aria-current")).toBe("page");
+    expect(document.querySelectorAll(".nav-tab.active")).toHaveLength(1);
+    expect(screen.queryByText("Play")).toBeNull();
+    expect(screen.queryByText("Daily")).toBeNull();
+  });
+});
+
+describe("the menu with the games on (6 Dec: the games are the front door)", () => {
   it("is Play, Daily, Practice, Leaderboards, Research, each a link to its page", () => {
-    render(<Sidebar view="play" onChange={vi.fn()} user={null} />);
+    render(<Sidebar view="play" onChange={vi.fn()} user={null} games />);
     const links = screen.getAllByRole("link");
     expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
       ["Play", "#/play"],
@@ -73,7 +90,7 @@ describe("the menu (6 Dec: the games are the front door)", () => {
   });
 
   it("lights nothing on Home", () => {
-    render(<Sidebar view={null} onChange={vi.fn()} user={null} />);
+    render(<Sidebar view={null} onChange={vi.fn()} user={null} games />);
     expect(document.querySelectorAll(".nav-tab.active")).toHaveLength(0);
   });
 });
@@ -105,9 +122,9 @@ describe("the tabs are real links (I1, T17, T22)", () => {
   it("have addresses, so Back works and they open in a new tab", () => {
     render(<Sidebar view="search" onChange={vi.fn()} />);
     const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(["#/play", "#/daily", "#/practice", "#/boards", "#/research"]);
+    expect(hrefs).toEqual(["#/", "#/practice", "#/research", "#/boards"]);
     expect(screen.getByRole("link", { name: "Research" }).getAttribute("aria-current")).toBe("page");
-    expect(screen.getByRole("link", { name: "Play" }).getAttribute("aria-current")).toBeNull();
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBeNull();
   });
 
   it("lights nothing on pages outside the tabs", () => {

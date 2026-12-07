@@ -100,7 +100,7 @@ def test_season_map_steps():
 
 # ---------- The League pass ----------
 
-def test_live_forecasting_opens_at_level_2_through_the_two_steps(db, client, ready):
+def test_live_forecasting_opens_at_level_2_through_the_two_steps(db, client, ready, pass_required):
     ev, _ = _open_event(client, ready["admin"])
     h = _signup(client, "new@example.com")
     _profile(client, h, "Riya_07")
@@ -149,7 +149,7 @@ def test_steps_save_nothing_for_consent_pending_students(db, client, ready):
     assert client.post("/api/me/steps/guide").status_code == 401
 
 
-def test_teacher_unlocks_the_league_for_the_whole_class(db, client, ready):
+def test_teacher_unlocks_the_league_for_the_whole_class(db, client, ready, pass_required):
     admin = ready["admin"]
     ev, _ = _open_event(client, admin)
     teacher = _signup(client, "teacher@example.com")
@@ -181,7 +181,7 @@ def test_teacher_unlocks_the_league_for_the_whole_class(db, client, ready):
     assert _forecast(client, teacher, ev).status_code == 200
 
 
-def test_classroom_mode_and_the_daily_are_never_gated(db, client, ready):
+def test_classroom_mode_and_the_daily_are_never_gated(db, client, ready, pass_required):
     admin = ready["admin"]
     teacher = _signup(client, "teacher@example.com")
     _profile(client, teacher, "Ms_Rao")
@@ -197,6 +197,43 @@ def test_classroom_mode_and_the_daily_are_never_gated(db, client, ready):
     day = client.get("/api/play/daily").json()
     answers = [{"card_id": c["id"], "low": c["min_value"], "high": c["max_value"]} for c in day["cards"]]
     assert client.post("/api/play/rounds", headers=h, json={"kind": "daily", "answers": answers}).json()["saved"] is True
+
+
+def test_live_league_is_open_to_everyone_while_the_pass_is_off(db, client, ready):
+    """7 Dec: with the card games hidden, LEAGUE_PASS_REQUIRED is unset and
+    every signed-in student can forecast. Nothing is unlocked, so there is no
+    badge and no unlock moment; the earned rule is kept for the switch."""
+    ev, _ = _open_event(client, ready["admin"])
+    h = _signup(client, "new@example.com")
+    _profile(client, h, "Riya_07")
+    state = client.get("/api/me/pass", headers=h).json()
+    assert state["has_pass"] is True and state["open_to_all"] is True and state["level"] == 1
+    assert _forecast(client, h, ev).status_code == 200
+    client.post("/api/me/steps/guide", headers=h)
+    client.post(f"/api/practice/cases/{ready['code']}/attempt", headers=h,
+                json={"mystery": True, "ranges": _ranges(rev=(-50, 90))})
+    state = client.get("/api/me/pass", headers=h).json()
+    assert state["level"] == 2 and state["moment"] is False
+    assert client.get("/api/league/config").json()["league_pass_required"] is False
+    # Signed out is still signed out.
+    assert _forecast(client, {}, ev).status_code == 401
+
+
+def test_the_switch_brings_the_level_2_gate_back(db, client, ready, monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setenv("LEAGUE_PASS_REQUIRED", "true")
+    get_settings.cache_clear()
+    try:
+        ev, _ = _open_event(client, ready["admin"])
+        h = _signup(client, "new@example.com")
+        _profile(client, h, "Riya_07")
+        state = client.get("/api/me/pass", headers=h).json()
+        assert state["has_pass"] is False and state["open_to_all"] is False
+        assert _forecast(client, h, ev).status_code == 403
+        assert client.get("/api/league/config").json()["league_pass_required"] is True
+    finally:
+        monkeypatch.delenv("LEAGUE_PASS_REQUIRED")
+        get_settings.cache_clear()
 
 
 # ---------- The contrarian bonus ----------

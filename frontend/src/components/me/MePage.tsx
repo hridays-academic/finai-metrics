@@ -7,6 +7,7 @@ import ErrorState from "../ErrorState";
 import SiteFooter from "../SiteFooter";
 import { HeroWaves } from "../league/CardArt";
 import SeasonMap from "./SeasonMap";
+import { GAMES_ENABLED } from "../../lib/features";
 
 // #/me (master plan phase 6: E2, E4, E6, E7, E8, E13, I2, H16; vault: Areas/Phase 6 plan).
 // Level and XP, days played, how often your ranges caught the result,
@@ -111,7 +112,8 @@ export default function MePage({ user, onOpenAuth }: { user: UserPublic | null; 
             )}
           </section>
 
-          <SeasonMap userId={user!.id} />
+          {/* 7 Dec: the season map moves with cards, so it hides with the games. */}
+          {GAMES_ENABLED && <SeasonMap userId={user!.id} />}
 
           <section className="section" aria-labelledby="me-badges-title">
             <h2 className="section-title" id="me-badges-title">
@@ -140,7 +142,7 @@ export default function MePage({ user, onOpenAuth }: { user: UserPublic | null; 
                   ["League company", p.bests.league],
                   ["Practice quarter", p.bests.practice],
                 ] as const
-              ).map(([label, v]) => (
+              ).filter(([label]) => GAMES_ENABLED || (label !== "Quick round" && label !== "Daily challenge")).map(([label, v]) => (
                 <div key={label}>
                   <dt>{label}</dt>
                   <dd>{v === null ? "Not yet" : n(Math.round(v))}</dd>
@@ -197,9 +199,11 @@ export default function MePage({ user, onOpenAuth }: { user: UserPublic | null; 
           </section>
 
           <div className="quick-end-actions">
-            <a className="btn btn-primary" href="#/daily">
-              Daily challenge
-            </a>
+            {GAMES_ENABLED && (
+              <a className="btn btn-primary" href="#/daily">
+                Daily challenge
+              </a>
+            )}
             <a className="btn btn-secondary" href="#/boards">
               Leaderboards
             </a>

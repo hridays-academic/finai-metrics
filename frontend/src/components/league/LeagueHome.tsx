@@ -7,6 +7,7 @@ import PracticeTile from "../practice/PracticeTile";
 import GameTiles from "../play/GameTiles";
 import SeasonMap from "../me/SeasonMap";
 import SiteFooter from "../SiteFooter";
+import { GAMES_ENABLED } from "../../lib/features";
 import RangeLine from "../RangeLine";
 import { formatOutcome, metricShortName, outcomeSummary } from "./outcome";
 import LockCountdown from "./LockCountdown";
@@ -185,7 +186,7 @@ function RecentRow({ result: { event: e, metrics }, mine, index }: { result: Rec
     );
   };
   return (
-    <li className={`recent-item ${colourClass(level)}`} data-i={index}>
+    <li className={`recent-item ${colourClass(level)}`} data-scrub="row" data-i={index}>
       <a className="list-row recent-row" href={`#/results/${e.id}`}>
         <span className="recent-row-main">
           <span className="recent-row-head">
@@ -300,7 +301,7 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
   const [recentMine, setRecentMine] = useState<Record<number, MetricResult[]>>({});
   const [showAllRecent, setShowAllRecent] = useState(false);
   const { pass } = useLeaguePass(user?.id ?? 0);
-  const prize = showsPassPrize(user !== null, pass);
+  const prize = showsPassPrize(user !== null, pass, config?.league_pass_required === true);
   const [momentDone, setMomentDone] = useState(false);
 
   // Refetch on coming back, so e.g. a forecast just saved on a company page
@@ -430,35 +431,37 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
             to save your forecasts.
           </p>
         )}
+        {/* 7 Dec (games hidden): the hero as on 24 Nov, with the guide box
+            (the first-visit spotlight circles it), then For schools and a
+            signed-in student's level and next forecast, as on 6 Dec. */}
+        {!GAMES_ENABLED && (
+          <>
+            <div className="hero-actions-main">
+              <GuideStrip />
+            </div>
+            {/* H15/SC6 (approved 2.41): teachers find the schools page from Home. */}
+            <p className="hero-note">
+              <a href="#/schools">For schools</a>
+            </p>
+            {/* H16/E6 (phase 6): a signed-in student's progress and next forecast. */}
+            {user && <HomeProgress next={open.find((e) => !e.submitted) ?? null} />}
+          </>
+        )}
         </div>
         <div className="hero-toy">
           <HeroObject />
         </div>
       </header>
 
-      {/* 6 Dec (Hriday: "make the games the front door"): today's daily
-          challenge, a quick round, your season map, Practice; then the live
-          league, which stays under Practice and locked as planned. */}
-      <GameTiles />
-      {/* The guide box (the first-visit spotlight circles it), the schools
-          link and a signed-in student's level and next forecast, moved from
-          the hero to just under the games so the games show on the first screen. */}
-      <div className="home-after-games">
-        <GuideStrip />
-        <p className="hero-note home-after-links">
-          {/* H15/SC6 (approved 2.41): teachers find the schools page from Home. */}
-          <a href="#/schools">For schools</a>
-        </p>
-        {/* H16/E6 (phase 6): a signed-in student's progress and next forecast. */}
-        {user && <HomeProgress next={open.find((e) => !e.submitted) ?? null} />}
-      </div>
-      {user && <SeasonMap userId={user.id} />}
-      <PracticeWhileYouWait />
+      {GAMES_ENABLED && <GamesFirst user={user} next={open.find((e) => !e.submitted) ?? null} />}
+      {/* Games hidden: Practice first only when nothing is open, as on 24 Nov. */}
+      {!GAMES_ENABLED && upcoming !== null && open.length === 0 && <PracticeWhileYouWait />}
 
       {error && <ErrorState message={error} />}
       {upcoming === null && !error && <SkeletonTiles label="Loading companies" />}
 
       {cards.length > 0 && (
+
         <section className="section" aria-labelledby="open-title">
           <div className="section-head" data-scrub="title">
             <h2 className="section-title" id="open-title">
@@ -478,6 +481,9 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
           <SourceNote events={cards} histories={histories} />
         </section>
       )}
+
+      {/* Games hidden: always shown, below the open companies (2026-11-18). */}
+      {!GAMES_ENABLED && cards.length > 0 && <PracticeWhileYouWait />}
 
       {/* H1/W6/H13 (master plan): between seasons, what's next, never
           "No companies are open right now". Wording approved at Stop 2. */}
@@ -558,6 +564,30 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
   );
 }
 
+// 6 Dec, with the games on (GAMES_ENABLED): today's daily challenge, a quick
+// round, the guide box, For schools, the level line, your season map and
+// Practice; then the live league, under Practice.
+function GamesFirst({ user, next }: { user: UserPublic | null; next: EventSummary | null }) {
+  return (
+    <>
+      <GameTiles />
+      {/* The guide box (the first-visit spotlight circles it), the schools
+          link and a signed-in student's level and next forecast, just under
+          the games so the games show on the first screen. */}
+      <div className="home-after-games">
+        <GuideStrip />
+        <p className="hero-note home-after-links">
+          {/* H15/SC6 (approved 2.41): teachers find the schools page from Home. */}
+          <a href="#/schools">For schools</a>
+        </p>
+        {user && <HomeProgress next={next} />}
+      </div>
+      {user && <SeasonMap userId={user.id} />}
+      <PracticeWhileYouWait />
+    </>
+  );
+}
+
 function HomeProgress({ next }: { next: { id: number; company: { name: string }; lock_at: string } | null }) {
   const [p, setP] = useState<Progress | null>(null);
   useEffect(() => {
@@ -573,7 +603,7 @@ function HomeProgress({ next }: { next: { id: number; company: { name: string };
       {next ? (
         <a href={`#/event/${next.id}`}>Your next forecast: {next.company.name}</a>
       ) : (
-        <a href="#/daily">Play today's daily challenge</a>
+        GAMES_ENABLED && <a href="#/daily">Play today's daily challenge</a>
       )}
     </div>
   );

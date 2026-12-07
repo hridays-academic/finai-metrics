@@ -14,10 +14,13 @@ const pass: LeaguePass = {
 
 describe("phase 16: the League pass", () => {
   it("shows the pass as a prize to anyone without it, and nothing while loading", () => {
-    expect(showsPassPrize(false, null)).toBe(true);
-    expect(showsPassPrize(true, null)).toBe(false);
-    expect(showsPassPrize(true, pass)).toBe(true);
-    expect(showsPassPrize(true, { ...pass, has_pass: true })).toBe(false);
+    expect(showsPassPrize(false, null, true)).toBe(true);
+    expect(showsPassPrize(true, null, true)).toBe(false);
+    expect(showsPassPrize(true, pass, true)).toBe(true);
+    expect(showsPassPrize(true, { ...pass, has_pass: true }, true)).toBe(false);
+    // 7 Dec: the live league is open to everyone while the server's switch is off.
+    expect(showsPassPrize(false, null, false)).toBe(false);
+    expect(showsPassPrize(true, pass, false)).toBe(false);
     const chip = render(<PassChip />);
     expect(chip.container.textContent).toBe("League pass at Level 2");
   });

@@ -3,6 +3,7 @@ import {
   ApiError, type Board, type ClassInfo, type ClassStudent, createClass, fetchClassBoard, fetchClasses, fetchClassStudents,
   fetchConsentOptions, fetchCurrentSession, joinClass, markGuideForm, markPaperForm, requestConsent, setClassLeaguePass, startSession,
 } from "../../lib/api";
+import { useLeaguePass } from "../../hooks/useLeaguePass";
 import { n } from "../../lib/scoring";
 import type { UserPublic } from "../../lib/types";
 import ErrorState from "../ErrorState";
@@ -82,6 +83,7 @@ function TeacherView({ cls }: { cls: ClassInfo }) {
   const [rows, setRows] = useState<ClassStudent[] | null>(null);
   const [leaguePass, setLeaguePass] = useState(Boolean(cls.league_pass));
   const [passBusy, setPassBusy] = useState(false);
+  const { pass } = useLeaguePass(true);
   const [error, setError] = useState<string | null>(null);
   // Phase 12: the guide column shows only while the guide is offered to students.
   const [guideOffered, setGuideOffered] = useState(false);
@@ -134,6 +136,8 @@ function TeacherView({ cls }: { cls: ClassInfo }) {
             Parent approval form
           </a>
         </div>
+        {/* 7 Dec: hidden while the live league is open to everyone (the server's switch). */}
+        {pass !== null && !pass.open_to_all && (
         <label className="practice-switch class-pass-switch">
           <input
             type="checkbox"
@@ -151,6 +155,7 @@ function TeacherView({ cls }: { cls: ClassInfo }) {
             </span>
           </span>
         </label>
+        )}
       </section>
       {error && <ErrorState message={error} onRetry={load} />}
       {rows && (

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { HeroWaves } from "../league/CardArt";
+import { GAMES_ENABLED } from "../../lib/features";
 import ErrorState from "../ErrorState";
 import { ApiError, fetchPracticeCases } from "../../lib/api";
 import { mysteryOn, setMystery, surprise } from "../../lib/practice";
@@ -75,9 +76,11 @@ export default function PracticePage({ user }: { user: UserPublic | null }) {
           <button type="button" className="btn btn-primary" onClick={goSurprise} disabled={!cards?.length}>
             Random company
           </button>
-          <a className="btn btn-secondary" href="#/daily">
-            Daily challenge
-          </a>
+          {GAMES_ENABLED && (
+            <a className="btn btn-secondary" href="#/daily">
+              Daily challenge
+            </a>
+          )}
         </div>
       </header>
       {error && <ErrorState message={error} />}

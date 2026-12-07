@@ -29,7 +29,10 @@ export function useLeaguePass(signedIn: boolean | number): { pass: LeaguePass | 
 }
 
 // Signed out, or signed in without the pass: live tiles show the pass as a
-// prize. While the state loads, nothing changes.
-export function showsPassPrize(signedIn: boolean, pass: LeaguePass | null): boolean {
+// prize. While the state loads, nothing changes. `required` is the server's
+// switch (league config, 7 Dec): while the live league is open to everyone
+// there is no prize to show.
+export function showsPassPrize(signedIn: boolean, pass: LeaguePass | null, required: boolean): boolean {
+  if (!required) return false;
   return !signedIn || (pass !== null && !pass.has_pass);
 }

@@ -1245,6 +1245,18 @@ textarea.input {
   }
 }
 
+/* The scroll motion on every page (restored 7 Dec): transforms and opacity
+   written per frame by usePageMotion for every top-level glass panel and
+   every [data-scrub] element (tiles, titles, rows). Without it everything
+   sits in place. No will-change: tiles hold text and scale up to 1, so the
+   browser should re-raster them at full size rather than keep a smaller
+   bitmap. */
+.motion-on [data-scrub="tile"],
+.motion-on [data-scrub="panel"],
+.motion-on .glass.panel {
+  transform-origin: 50% 100%;
+}
+
 .company-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

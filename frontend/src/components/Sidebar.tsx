@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactElement } from "react";
-import { SHOW_EXTRA_TOOLS } from "../lib/features";
+import { GAMES_ENABLED, SHOW_EXTRA_TOOLS } from "../lib/features";
 import type { UserPublic } from "../lib/types";
 
 export type View = "home" | "play" | "daily" | "practice" | "boards" | "search" | "calculator" | "simulator" | "trading";
@@ -16,9 +16,12 @@ interface SidebarProps {
   // I1 (master plan): the tabs are real links, so Back and Forward move
   // between them and they open in a new tab.
   hrefs?: Partial<Record<View, string>>;
+  // Tests set this; the app uses lib/features.ts's GAMES_ENABLED.
+  games?: boolean;
 }
 
 const DEFAULT_HREFS: Partial<Record<View, string>> = {
+  home: "#/",
   play: "#/play",
   daily: "#/daily",
   practice: "#/practice",
@@ -26,11 +29,29 @@ const DEFAULT_HREFS: Partial<Record<View, string>> = {
   search: "#/research",
 };
 
-// 6 Dec (Hriday: "make the games the front door"): the menu is Play, Daily,
-// Practice, Leaderboards and Research, in that order, on every screen. Home
-// is the logo; the live league sits under Practice (its pages light that
-// tab); Me is reached from Home's level line and the end of a round.
-const TABS: { key: View; label: string; icon: ReactElement }[] = [
+type Tab = { key: View; label: string; icon: ReactElement };
+
+const HOME_TAB: Tab = {
+  key: "home",
+  label: "Home",
+  icon: (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path
+        d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H14.5v-6h-5v6H5.5A1.5 1.5 0 0 1 4 19z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+};
+
+// 6 Dec (Hriday: "make the games the front door"): with the games on, the
+// menu is Play, Daily, Practice, Leaderboards and Research, in that order, on
+// every screen; Home is the logo and the live league sits under Practice.
+// 7 Dec (games hidden, GAMES_ENABLED off): Home, Practice, Research,
+// Leaderboards. Me is reached from Home's level line either way.
+const TABS: Tab[] = [
   {
     key: "play",
     label: "Play",
@@ -93,7 +114,13 @@ const TABS: { key: View; label: string; icon: ReactElement }[] = [
 // Return Calculator, Market Simulator and Paper Trading only appear when
 // SHOW_EXTRA_TOOLS is on. Icons match
 // Header.tsx's gear icon: 1.6-1.8 stroke width, currentColor, no fill.
-export default function Sidebar({ view, onChange, user, adminActive = false, onOpenAdmin, hrefs = {} }: SidebarProps) {
+const byKey = (key: View) => TABS.find((t) => t.key === key)!;
+
+export function menuTabs(games: boolean): Tab[] {
+  return games ? TABS : [HOME_TAB, byKey("practice"), byKey("search"), byKey("boards")];
+}
+
+export default function Sidebar({ view, onChange, user, adminActive = false, onOpenAdmin, hrefs = {}, games = GAMES_ENABLED }: SidebarProps) {
   // A plain click follows the link (a history entry); the tab you're already
   // on goes back to its start instead. Modified clicks open a new tab as usual.
   const link = (key: View) => ({
@@ -107,7 +134,7 @@ export default function Sidebar({ view, onChange, user, adminActive = false, onO
   });
   return (
     <nav className="primary-nav" aria-label="Primary">
-      {TABS.map((t) => (
+      {menuTabs(games).map((t) => (
         <a key={t.key} className={`nav-tab ${view === t.key ? "active" : ""}`} {...link(t.key)}>
           {t.icon}
           <span className="nav-tab-label">{t.label}</span>

@@ -18,6 +18,7 @@ from typing import Optional
 import psycopg
 from pydantic import BaseModel
 
+from app.config import get_settings
 from app.services import audit
 from app.services.league_service import _EFFECTIVE_STATUS, LeagueError, _show_demo, forecast_eligibility
 
@@ -265,12 +266,26 @@ def class_pass(conn: psycopg.Connection, user_id: int) -> bool:
     ).fetchone() is not None
 
 
-def has_league_pass(conn: psycopg.Connection, user: Optional[dict]) -> bool:
+def league_open_to_all() -> bool:
+    """7 Dec: the live league is open to every signed-in student unless
+    LEAGUE_PASS_REQUIRED is set (config.py)."""
+    return not get_settings().league_pass_required
+
+
+def earned_league_pass(conn: psycopg.Connection, user: Optional[dict]) -> bool:
+    """Level 2, a class pass, or a teacher/admin role: what the badge and the
+    unlock moment follow, whether or not the gate is on."""
     if user is None:
         return False
     if user.get("is_teacher") or user.get("is_admin"):
         return True
     return level_of(conn, user) >= PASS_LEVEL or class_pass(conn, user["id"])
+
+
+def has_league_pass(conn: psycopg.Connection, user: Optional[dict]) -> bool:
+    if user is None:
+        return False
+    return league_open_to_all() or earned_league_pass(conn, user)
 
 
 def require_league_pass(conn: psycopg.Connection, user: dict) -> None:
@@ -295,6 +310,7 @@ class PassOut(BaseModel):
     steps: list[StepOut]
     moment: bool  # the one-time unlock moment is still to be shown
     saving: bool
+    open_to_all: bool = False  # the gate is off (LEAGUE_PASS_REQUIRED unset): nothing to unlock
 
 
 def pass_state(conn: psycopg.Connection, user: dict) -> PassOut:
@@ -307,10 +323,14 @@ def pass_state(conn: psycopg.Connection, user: dict) -> PassOut:
         "SELECT ref FROM xp_awards WHERE user_id = %s AND source = 'step'", (uid,)).fetchall()}
     badge = conn.execute("SELECT seen_at FROM user_badges WHERE user_id = %s AND badge_key = 'league_pass'",
                          (uid,)).fetchone()
+    open_to_all = league_open_to_all()
     return PassOut(
         has_pass=has_league_pass(conn, user), level=level_for(xp), xp=xp, pass_level=PASS_LEVEL,
         from_class=class_pass(conn, uid), steps=[StepOut(key=k, done=k in done, xp=STEP_XP) for k in STEP_KEYS],
-        moment=badge is not None and badge["seen_at"] is None, saving=saving,
+        # With the league open to everyone, "You can now forecast live
+        # companies" would be news to nobody.
+        moment=not open_to_all and badge is not None and badge["seen_at"] is None, saving=saving,
+        open_to_all=open_to_all,
     )
 
 
@@ -345,7 +365,7 @@ def _earned(conn: psycopg.Connection, user_id: int) -> dict[str, bool]:
     daily = conn.execute("SELECT 1 FROM daily_attempts WHERE user_id = %s LIMIT 1", (user_id,)).fetchone() is not None
     role = conn.execute("SELECT role FROM users WHERE id = %s", (user_id,)).fetchone()
     return {
-        "league_pass": has_league_pass(conn, {"id": user_id, "is_teacher": role and role["role"] in ("teacher", "admin")}),
+        "league_pass": earned_league_pass(conn, {"id": user_id, "is_teacher": role and role["role"] in ("teacher", "admin")}),
         "well_calibrated": cards["n"] >= CALIBRATION_MIN_CARDS and 0.75 <= rate <= 0.85,
         "beat_lazy_5": cards["beat"] + league_beat >= BEAT_LAZY_TIMES,
         "full_season": full_season,

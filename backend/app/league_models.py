@@ -64,6 +64,9 @@ class LeagueConfigOut(BaseModel):
     excluded_sectors: list[str]
     note_max_chars: int
     sector_explainers: list[SectorExplainerOut]
+    # 7 Dec: false while the live league is open to every signed-in student
+    # (config.league_pass_required), so pages show no League pass prize.
+    league_pass_required: bool = False
 
 
 # ---------- Events ----------

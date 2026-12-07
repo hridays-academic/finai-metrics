@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ApiError, fetchLeagueEvent, fetchMyResult, fetchOutcome } from "../../lib/api";
+import { GAMES_ENABLED } from "../../lib/features";
 import { formatDay } from "../../lib/leagueFormat";
 import type { EventDetail, EventOutcome, EventResult, EventSummary, MetricResult, UserPublic } from "../../lib/types";
 import { colourClass, type Difficulty, DIFFICULTY_LABEL } from "../../lib/difficulty";
@@ -335,13 +336,23 @@ function OutcomePage({
           Keep practising
         </h2>
         <div className="hero-actions-main">
-          <a className="btn btn-primary btn-arrow" href="#/play">
-            Play a quick round
-            <span className="btn-arrow-icon" aria-hidden="true" />
-          </a>
-          <a className="btn btn-secondary" href="#/practice">
-            Practise past quarters
-          </a>
+          {GAMES_ENABLED ? (
+            <>
+              <a className="btn btn-primary btn-arrow" href="#/play">
+                Play a quick round
+                <span className="btn-arrow-icon" aria-hidden="true" />
+              </a>
+              <a className="btn btn-secondary" href="#/practice">
+                Practise past quarters
+              </a>
+            </>
+          ) : (
+            // 7 Dec: the card games are hidden (lib/features.ts).
+            <a className="btn btn-primary btn-arrow" href="#/practice">
+              Practise past quarters
+              <span className="btn-arrow-icon" aria-hidden="true" />
+            </a>
+          )}
         </div>
       </section>
 

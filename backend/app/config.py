@@ -115,6 +115,12 @@ class Settings(BaseSettings):
     # plan phase 1): /api/videos and company pages return none unless this is
     # true. Phase 7 brings back a curated teaching set instead.
     enable_news_videos: bool = False
+    # The League pass (phase 16): live forecasting at Level 2, a class pass,
+    # or a teacher/admin role. Off since 7 Dec (Hriday: with the card games
+    # hidden there is nothing to earn it with), so the live league is open to
+    # every signed-in student. LEAGUE_PASS_REQUIRED=true brings the gate back;
+    # the code and the badge stay.
+    league_pass_required: bool = False
 
     # Secret key for hashing client IPs before the rate limiter stores them
     # (rate_limit.py). Set in Vercel; without it each process makes up its

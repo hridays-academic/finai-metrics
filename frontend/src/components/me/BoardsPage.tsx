@@ -5,16 +5,20 @@ import type { UserPublic } from "../../lib/types";
 import ErrorState from "../ErrorState";
 import SiteFooter from "../SiteFooter";
 import { HeroWaves } from "../league/CardArt";
+import { GAMES_ENABLED } from "../../lib/features";
 
 // #/boards (master plan phase 6: E5, X3, SC9). Ranked by average score with a
 // minimum, never by volume; handles only. Tabs approved as 2.39; the rest
 // is DRAFT wording.
 
-const TABS: { key: BoardKind; label: string }[] = [
+const ALL_TABS: { key: BoardKind; label: string }[] = [
   { key: "week", label: "This week" },
   { key: "season", label: "This season" },
   { key: "improved", label: "Most improved this week" },
 ];
+// 7 Dec: the weekly boards rank card answers (quick rounds and the daily
+// challenge), so they hide with the games; the season's league board stays.
+const TABS = GAMES_ENABLED ? ALL_TABS : ALL_TABS.filter((t) => t.key === "season");
 
 // A1 (Stop 3): short heads that fit one line on a phone. DRAFT.
 const VALUE_HEAD: Record<BoardKind, string> = { week: "Avg per card", season: "Avg score", improved: "Change" };
@@ -39,7 +43,7 @@ function statusLine(board: Board): string | null {
 }
 
 export default function BoardsPage({ user }: { user: UserPublic | null }) {
-  const [kind, setKind] = useState<BoardKind>("week");
+  const [kind, setKind] = useState<BoardKind>(TABS[0].key);
   const [board, setBoard] = useState<Board | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -63,7 +67,12 @@ export default function BoardsPage({ user }: { user: UserPublic | null }) {
         <p className="hero-lede">Ranked by average score, never by how much you play. Handles only.</p>
       </header>
 
-      {/* Wide screens: three equal tabs. Phones: one select, so nothing wraps. */}
+      {/* Wide screens: three equal tabs. Phones: one select, so nothing wraps.
+          One board (games hidden): its name as a heading. */}
+      {TABS.length === 1 ? (
+        <h2 className="section-title">{TABS[0].label}</h2>
+      ) : (
+      <>
       <div className="segmented board-tabs" role="tablist" aria-label="Leaderboards">
         {TABS.map((t) => (
           <button key={t.key} type="button" role="tab" aria-selected={kind === t.key} className={kind === t.key ? "active" : ""} onClick={() => setKind(t.key)}>
@@ -81,6 +90,8 @@ export default function BoardsPage({ user }: { user: UserPublic | null }) {
           ))}
         </select>
       </label>
+      </>
+      )}
 
       {error && <ErrorState message={error} onRetry={load} />}
       {!board && !error && <div className="skeleton skeleton-panel" aria-busy="true" aria-label="Loading the leaderboard" />}

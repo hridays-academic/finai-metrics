@@ -17,6 +17,7 @@ from typing import Optional
 
 import psycopg
 
+from app.config import get_settings
 from app.league_config import MarketConfig, market_config
 from app.league_models import (
     CompanyOut,
@@ -72,6 +73,7 @@ def config_out(code: str = "IN") -> LeagueConfigOut:
         reason_tags=[ReasonTagOut(key=t.key, label=t.label) for t in cfg.reason_tags],
         excluded_sectors=sorted(cfg.excluded_sectors),
         note_max_chars=NOTE_MAX_CHARS,
+        league_pass_required=get_settings().league_pass_required,
         sector_explainers=[
             SectorExplainerOut(sector=e.sector, display_name=e.display_name, lead=e.lead, sells=e.sells,
                                sales_drivers=e.sales_drivers, cost_drivers=e.cost_drivers,

@@ -576,6 +576,7 @@ export interface LeaguePass {
   steps: { key: "guide_finished" | "first_practice"; done: boolean; xp: number }[];
   moment: boolean;
   saving: boolean;
+  open_to_all?: boolean; // 7 Dec: the server's switch is off, so nobody needs the pass
 }
 export const fetchLeaguePass = () => leagueRequest<LeaguePass>("GET", "/me/pass");
 export const markPassSeen = () => leagueRequest<void>("POST", "/me/pass/seen");

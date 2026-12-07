@@ -107,8 +107,9 @@ export function OutcomeList({ metrics, sector = "" }: { metrics: OutcomeMetric[]
             </tr>
           </thead>
           <tbody>
-            {metrics.map((m) => (
-              <tr key={m.metric_key}>
+            {metrics.map((m, i) => (
+              // Rows rise with the scroll (hooks/usePageMotion.ts), as on 24 Nov.
+              <tr key={m.metric_key} data-scrub="row" data-i={i}>
                 <th scope="row">
                   {m.label}
                   {/* R2: the result against last year, on one small bar. */}

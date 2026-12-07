@@ -199,6 +199,13 @@ def client(db_url):
     return TestClient(app)
 
 
+@pytest.fixture
+def pass_required(monkeypatch):
+    """The Level 2 gate as it was in phase 16 (LEAGUE_PASS_REQUIRED=true)."""
+    from app.services import progress
+    monkeypatch.setattr(progress, "league_open_to_all", lambda: False)
+
+
 def give_league_pass(client, headers) -> None:
     """Phase 16: live league forecasting needs the League pass. Tests that are
     about something else get it the way a class does (a class with the pass),

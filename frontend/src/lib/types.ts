@@ -289,6 +289,7 @@ export interface LeagueConfig {
   excluded_sectors: string[];
   note_max_chars: number;
   sector_explainers: SectorExplainer[];
+  league_pass_required?: boolean; // 7 Dec: false while the live league is open to everyone
 }
 
 export interface EquationTerm {

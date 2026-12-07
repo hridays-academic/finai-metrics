@@ -15,13 +15,14 @@ import { guideFlagStored, guideSeenHere, markGuideSeenHere, spotlightDecision, s
 import TermsPrompt from "./components/TermsPrompt";
 import LeagueHome from "./components/league/LeagueHome";
 import { clearWorkspaceMemory } from "./lib/workspaceMemory";
-import { clearRoute, navigate, useHashRoute } from "./lib/router";
+import { clearRoute, leaveRoute, navigate, replaceRoute, useHashRoute } from "./lib/router";
 import NotFound from "./components/NotFound";
 import { setPageTitle, titleForRoute } from "./lib/pageMeta";
 import { clearForecastDrafts } from "./lib/forecastDrafts";
 import { useTheme } from "./hooks/useTheme";
 import { markFreshNavigation, scrollPageToTop, useScrollMemory } from "./hooks/useScrollMemory";
-import { SHOW_EXTRA_TOOLS } from "./lib/features";
+import { GAMES_ENABLED, SHOW_EXTRA_TOOLS } from "./lib/features";
+import { usePageMotion } from "./hooks/usePageMotion";
 import { fetchCompany, fetchMe, markGuideSeen, recordVisit, ApiError, type GuidePage } from "./lib/api";
 import { guideCard } from "./lib/guideCard";
 import { mysteryOn } from "./lib/practice";
@@ -64,7 +65,9 @@ let visitRecorded = false;
 
 export default function App() {
   const { theme, choice, setChoice } = useTheme();
-  // S10/M1/M2 (master plan): no scroll rise-in or tilt; content is visible on arrival.
+  // 7 Dec (Hriday): the scroll motion on every ordinary page is back, as it
+  // was on 24 Nov (hooks/usePageMotion.ts).
+  usePageMotion();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   // Sign-in is purely for activity tracking, not a gate on using the app --
@@ -86,7 +89,16 @@ export default function App() {
   const [view, setView] = useState<View>("home");
   // Hash routes (#/event/12, #/admin) take over the main area. #/league is
   // just another address for Home.
-  const route = useHashRoute();
+  const hashRoute = useHashRoute();
+  // 7 Dec: with the card games hidden, #/play and #/daily are Home.
+  const gameHidden = !GAMES_ENABLED && (hashRoute?.name === "play" || hashRoute?.name === "daily");
+  const route = gameHidden ? null : hashRoute;
+  useEffect(() => {
+    if (gameHidden) {
+      setView("home");
+      replaceRoute("#/");
+    }
+  }, [gameHidden]);
   const showHome = route?.name === "league" || (view === "home" && route === null);
   // The loose ball plays on Home only: leaving Home puts it back on the slider.
   useEffect(() => {
@@ -101,8 +113,24 @@ export default function App() {
   const leaguePage = route?.name === "event" || route?.name === "results" || route?.name === "workspace";
   // T17 (master plan): Research has its own address, #/research.
   const showResearch = route?.name === "research" || (route === null && view === "search");
-  const navView: View | null =
-    route?.name === "play"
+  // 7 Dec (games hidden): Home, Practice, Research, Leaderboards. A league
+  // company, results or workspace page belongs to Home, as on 24 Nov; Me,
+  // classes, the guide, legal, admin and not-found light nothing.
+  const navView: View | null = !GAMES_ENABLED
+    ? route?.name === "admin" || isLegalRoute || route?.name === "learn" || route?.name === "notfound" ||
+      route?.name === "me" || route?.name === "classes" || route?.name === "live" ||
+      route?.name === "schools" || route?.name === "consent" || route?.name === "consentform"
+      ? null
+      : showPractice
+        ? "practice"
+        : showResearch
+          ? "search"
+          : route?.name === "boards"
+            ? "boards"
+            : route !== null
+              ? "home"
+              : view
+    : route?.name === "play"
       ? "play"
       : route?.name === "daily"
         ? "daily"
@@ -139,6 +167,10 @@ export default function App() {
   // update during render, not in an effect, so they never lag the route.
   const homePage: HomePage =
     route?.name === "event" || route?.name === "results" || route?.name === "workspace" ? route : null;
+  // With the games hidden, the Home tab returns to where Home was last (its
+  // list, or a page opened from it), as before 6 Dec.
+  const [homeAt, setHomeAt] = useState<HomePage>(homePage);
+  if (!GAMES_ENABLED && navView === "home" && !samePage(homeAt, homePage)) setHomeAt(homePage);
   const [keptPage, setKeptPage] = useState<HomePage>(homePage);
   if (homePage && !samePage(keptPage, homePage)) setKeptPage(homePage);
   // Home's list mounts on first view and then stays, like Research.
@@ -280,7 +312,17 @@ export default function App() {
   // Home's list.
   function handleChangeView(next: View, viaLink = false) {
     setResearchFrom(null);
-    if (next === navView || (next === "home" && showHome)) {
+    if (next === navView) {
+      // Home's company page returns to the list; anything else scrolls to the top.
+      if (next === "home" && homePage) {
+        leaveRoute();
+        setView("home");
+      } else {
+        scrollPageToTop();
+      }
+      return;
+    }
+    if (next === "home" && showHome) {
       scrollPageToTop();
       return;
     }
@@ -293,7 +335,7 @@ export default function App() {
     // Home, Practice and Research are links (Sidebar): the click itself moves
     // to their address. The logo and the hidden extra tools come through here.
     if (!viaLink) {
-      if (next === "home") navigate("#/");
+      if (next === "home") navigate(!GAMES_ENABLED && homeAt ? `#/${homeAt.name}/${homeAt.id}` : "#/");
       else if (next === "practice") navigate("#/practice");
       else if (next === "search") navigate("#/research");
       else clearRoute();
@@ -337,6 +379,7 @@ export default function App() {
             <Sidebar
               view={navView}
               onChange={(v) => handleChangeView(v, true)}
+              hrefs={!GAMES_ENABLED ? { home: homeAt ? `#/${homeAt.name}/${homeAt.id}` : "#/" } : undefined}
               user={user}
               adminActive={route?.name === "admin"}
               onOpenAdmin={handleOpenAdmin}

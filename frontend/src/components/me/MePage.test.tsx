@@ -63,15 +63,17 @@ describe("MePage", () => {
 describe("BoardsPage", () => {
   it("ranks handles and explains why you're not on it", async () => {
     vi.mocked(api.fetchBoard).mockResolvedValue({
-      board: "week", title: "This week", season_label: null, minimum: 20, you: null, your_status: "hidden",
-      rows: [{ rank: 1, handle: "Ravi_K", value: 71.25, count: 30, you: false }],
+      board: "season", title: "This season", season_label: "Q2 FY27", minimum: 3, you: null, your_status: "hidden",
+      rows: [{ rank: 1, handle: "Ravi_K", value: 71.25, count: 4, you: false }],
     });
     render(<BoardsPage user={USER} />);
     expect(await screen.findByText("Ravi_K")).toBeTruthy();
     expect(screen.getByText("You're hidden from leaderboards. You can change this in Settings.")).toBeTruthy();
-    expect(screen.getByRole("tab", { name: "This week" }).getAttribute("aria-selected")).toBe("true");
-    // A1: short column head, and a select for phones.
-    expect(screen.getByRole("columnheader", { name: "Avg per card" })).toBeTruthy();
-    expect((screen.getByLabelText("Leaderboard:") as HTMLSelectElement).value).toBe("week");
+    // 7 Dec (games hidden): only the season's league board, named by a heading.
+    expect(api.fetchBoard).toHaveBeenCalledWith("season");
+    expect(screen.getByRole("heading", { name: "This season" })).toBeTruthy();
+    expect(screen.queryByRole("tab")).toBeNull();
+    expect(screen.queryByLabelText("Leaderboard:")).toBeNull();
+    expect(screen.getByRole("columnheader", { name: "Avg score" })).toBeTruthy();
   });
 });
