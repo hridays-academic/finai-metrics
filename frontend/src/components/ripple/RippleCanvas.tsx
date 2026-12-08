@@ -41,11 +41,10 @@ function baseImage(): HTMLCanvasElement {
   c.width = SCENE_W;
   c.height = SCENE_H;
   const g = c.getContext("2d")!;
-  // Sea: a quiet two-tone dither, a little darker towards the poles.
+  // Sea: one quiet, even two-tone dither.
   for (let y = 0; y < SCENE_H; y++) {
     for (let x = 0; x < SCENE_W; x++) {
-      const deep = y < 26 || y > SCENE_H - 26;
-      g.fillStyle = PALETTE[(x + y) % 2 === 0 ? "sea0" : deep ? "sea0" : "sea1"];
+      g.fillStyle = PALETTE[(x + y) % 2 === 0 ? "sea0" : "sea1"];
       g.fillRect(x, y, 1, 1);
     }
   }

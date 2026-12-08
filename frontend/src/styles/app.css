@@ -11615,8 +11615,7 @@ a.news-card-headline:hover {
   gap: var(--space-6);
   align-items: start;
 }
-.ripple-game > .ripple-preview,
-.ripple-game > .ripple-end {
+.ripple-game > .ripple-preview {
   grid-column: 1 / -1;
 }
 .ripple-stage {
@@ -11875,4 +11874,13 @@ a.news-card-headline:hover {
 .admin-ripple-state {
   margin-left: var(--space-2);
   color: var(--text-2);
+}
+/* Phones: the map stays pinned at the top while you play, so anything
+   scrolled into view stops below it. */
+@media (max-width: 900px) {
+  .ripple-panel,
+  .ripple-end,
+  .ripple-share {
+    scroll-margin-top: calc(var(--topbar-height) + (100vw - 32px) * 0.5625 + 24px);
+  }
 }
