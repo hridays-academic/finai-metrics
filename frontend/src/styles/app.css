@@ -11573,3 +11573,306 @@ a.news-card-headline:hover {
 .research-page .news-card .tile-material {
   display: none;
 }
+
+/* =====================================================================
+   Ripple (phase 18): the pixel-art daily game.
+   ===================================================================== */
+.pixel-display {
+  font-family: var(--font-pixel);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.ripple-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.ripple-title {
+  margin: 0;
+  font-size: var(--head-page);
+  line-height: 1.1;
+  color: var(--gold);
+}
+.ripple-line {
+  max-width: 60ch;
+  font-size: var(--text-md);
+}
+.ripple-when,
+.ripple-worth {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.ripple-preview {
+  padding: var(--space-3) var(--space-4);
+  border: 2px dashed color-mix(in srgb, var(--text) 30%, transparent);
+  border-radius: var(--radius-control);
+  font-size: var(--text-sm);
+}
+.ripple-game {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+.ripple-game > .ripple-preview,
+.ripple-game > .ripple-end {
+  grid-column: 1 / -1;
+}
+.ripple-stage {
+  position: sticky;
+  top: calc(var(--topbar-height) + var(--space-4));
+  grid-row: span 3;
+  border: 4px solid #070b12;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px var(--gold), 0 12px 0 -4px rgba(0, 0, 0, 0.35);
+  background: #0d1a2b;
+  line-height: 0;
+}
+.ripple-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 320 / 180;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.ripple-canvas.is-tappable {
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.ripple-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.ripple-step {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+.ripple-clues {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ripple-clues > li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px var(--space-3);
+  padding: var(--space-3);
+  border-left: 4px solid var(--clue, #2fa596);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.ripple-clue-label {
+  grid-row: span 2;
+  font-size: var(--text-sm);
+  color: #2fa596;
+}
+.ripple-clue-where {
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+.ripple-clue-text {
+  font-size: var(--text-md);
+}
+.ripple-source {
+  grid-column: 2;
+  font-size: var(--text-sm);
+}
+.ripple-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ripple-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-3);
+  border: 2px solid color-mix(in srgb, var(--text) 25%, transparent);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-md);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--text) 18%, transparent);
+}
+.ripple-card:hover:not(:disabled) {
+  border-color: var(--gold);
+}
+.ripple-card:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--text) 18%, transparent);
+}
+.ripple-card.is-wrong {
+  cursor: default;
+  color: var(--text-2);
+  box-shadow: none;
+}
+.ripple-card.is-wrong > span {
+  text-decoration: line-through;
+}
+.ripple-sink {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+.ripple-event {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+.ripple-question {
+  font-size: var(--text-lg);
+}
+.ripple-updown {
+  display: flex;
+  gap: var(--space-3);
+}
+.ripple-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.ripple-points {
+  margin: 0;
+  font-size: var(--text-xl);
+  color: var(--gold);
+}
+.ripple-total {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font-size: 72px;
+  line-height: 1;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.ripple-total-of {
+  font-size: var(--text-xl);
+  color: var(--text-2);
+}
+.ripple-breakdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+.ripple-breakdown dt {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.ripple-breakdown dd {
+  margin: 0;
+  font-weight: 700;
+}
+.ripple-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.ripple-share-text {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid color-mix(in srgb, var(--text) 20%, transparent);
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  white-space: pre;
+}
+.ripple-found-bars {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ripple-found-bars > li {
+  display: grid;
+  grid-template-columns: 60px 1fr 40px;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.ripple-bar {
+  display: block;
+  height: 10px;
+  background: #2fa596;
+}
+@media (max-width: 900px) {
+  .ripple-game {
+    grid-template-columns: 1fr;
+  }
+  .ripple-stage {
+    position: sticky;
+    top: calc(var(--topbar-height) + var(--space-2));
+    z-index: 2;
+    grid-row: auto;
+  }
+  .ripple-cards {
+    grid-template-columns: 1fr;
+  }
+  .ripple-total {
+    font-size: 56px;
+  }
+}
+/* Home's Ripple card: the pixel map beside the call to play. */
+.ripple-card-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+  padding: var(--space-5);
+  border: 4px solid #070b12;
+  border-radius: 6px;
+  background: #0d1a2b;
+  color: #f4f1e8;
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.ripple-card-art {
+  line-height: 0;
+}
+.ripple-card-kicker {
+  margin: 0;
+  color: #7fe0cf;
+  font-size: var(--text-sm);
+}
+.ripple-card-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--head-page);
+  color: var(--gold);
+}
+.ripple-card-home .section-text {
+  color: #f4f1e8;
+}
+@media (max-width: 640px) {
+  .ripple-card-home {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+}
+.admin-ripple {
+  display: grid;
+  gap: var(--space-3);
+}
+.admin-ripple-state {
+  margin-left: var(--space-2);
+  color: var(--text-2);
+}

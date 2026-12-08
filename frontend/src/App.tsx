@@ -21,7 +21,7 @@ import { setPageTitle, titleForRoute } from "./lib/pageMeta";
 import { clearForecastDrafts } from "./lib/forecastDrafts";
 import { useTheme } from "./hooks/useTheme";
 import { markFreshNavigation, scrollPageToTop, useScrollMemory } from "./hooks/useScrollMemory";
-import { GAMES_ENABLED, SHOW_EXTRA_TOOLS } from "./lib/features";
+import { GAMES_ENABLED, RIPPLE_ENABLED, SHOW_EXTRA_TOOLS } from "./lib/features";
 import { showsHome, showsPractice, showsResearch } from "./lib/routeViews";
 import { usePageMotion } from "./hooks/usePageMotion";
 import { fetchCompany, fetchMe, markGuideSeen, recordVisit, ApiError, type GuidePage } from "./lib/api";
@@ -45,6 +45,7 @@ const ResultsPage = lazy(() => import("./components/league/ResultsPage"));
 const WorkspacePage = lazy(() => import("./components/workspace/WorkspacePage"));
 const ResearchLanding = lazy(() => import("./components/news/ResearchLanding"));
 const QuickRound = lazy(() => import("./components/play/QuickRound"));
+const RipplePage = lazy(() => import("./components/ripple/RipplePage"));
 const MePage = lazy(() => import("./components/me/MePage"));
 const BoardsPage = lazy(() => import("./components/me/BoardsPage"));
 const SchoolsPage = lazy(() => import("./components/schools/SchoolsPage"));
@@ -92,7 +93,9 @@ export default function App() {
   // just another address for Home.
   const hashRoute = useHashRoute();
   // 7 Dec: with the card games hidden, #/play and #/daily are Home.
-  const gameHidden = !GAMES_ENABLED && (hashRoute?.name === "play" || hashRoute?.name === "daily");
+  const gameHidden =
+    (!GAMES_ENABLED && (hashRoute?.name === "play" || hashRoute?.name === "daily")) ||
+    (!RIPPLE_ENABLED && hashRoute?.name === "ripple");
   const route = gameHidden ? null : hashRoute;
   useEffect(() => {
     if (gameHidden) {
@@ -441,6 +444,7 @@ export default function App() {
           {route?.name === "notfound" && <NotFound />}
           {route?.name === "play" && <QuickRound user={user} />}
           {route?.name === "daily" && <QuickRound key="daily" mode="daily" user={user} />}
+          {route?.name === "ripple" && <RipplePage user={user} onOpenAuth={() => setAuthOpen(true)} />}
           {route?.name === "me" && <MePage user={user} onOpenAuth={() => setAuthOpen(true)} />}
           {route?.name === "boards" && <BoardsPage user={user} />}
           {route?.name === "schools" && <SchoolsPage />}

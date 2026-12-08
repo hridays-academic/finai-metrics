@@ -11,6 +11,7 @@ import SiteFooter from "../SiteFooter";
 import { GAMES_ENABLED, RIPPLE_ENABLED } from "../../lib/features";
 import { mysteryInEffect } from "../../lib/practice";
 import { dayRandom } from "../../lib/homeTiles";
+import RippleCard from "../ripple/RippleCard";
 import RangeLine from "../RangeLine";
 import { formatOutcome, metricShortName, outcomeSummary } from "./outcome";
 import LockCountdown from "./LockCountdown";
@@ -467,7 +468,7 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
       </header>
 
       {/* A23: the slot for the new daily game (phase 18). */}
-      {RIPPLE_ENABLED && <section className="ripple-slot" aria-hidden="true" />}
+      {RIPPLE_ENABLED && <RippleCard />}
       {GAMES_ENABLED && <GamesFirst user={user} next={open.find((e) => !e.submitted) ?? null} />}
       {/* Games hidden: Practice first only when nothing is open, as on 24 Nov. */}
       {!GAMES_ENABLED && upcoming !== null && open.length === 0 && <PracticeWhileYouWait />}

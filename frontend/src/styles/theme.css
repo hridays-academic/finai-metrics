@@ -25,6 +25,33 @@
   font-style: normal;
   font-display: swap;
 }
+/* Phase 18 (OFL, licences in public/fonts and docs/claude/assets.md):
+   Pixelify Sans for Ripple's display text and the pixel look; Newsreader
+   for the paper look; Bricolage Grotesque for the arcade look. */
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("/fonts/PixelifySans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/Newsreader.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/BricolageGrotesque.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 @font-face {
   font-family: "Barlow Condensed";
   src: url("/fonts/barlow-condensed-extrabold.woff2") format("woff2");
@@ -194,6 +221,7 @@
   /* Type */
   --font-sans: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-head: "Barlow Condensed", "Arial Narrow", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-pixel: "Pixelify Sans", ui-monospace, monospace;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   /* Type sizes (2026-11-18, Hriday: "text smaller everywhere"): about 10%
      below the v3 sizes. */

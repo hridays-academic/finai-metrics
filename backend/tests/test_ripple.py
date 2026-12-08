@@ -102,12 +102,13 @@ def test_off_by_default(client):
 def test_unapproved_days_never_go_live_on_production(client, on, monkeypatch):
     monkeypatch.setattr(db_service, "DATABASE_LABEL", "production")
     _today_is(monkeypatch, 3)
-    assert client.get("/api/ripple/today").json() == {"n": None}
+    assert client.get("/api/ripple/today").json() == {"n": None, "preview_n": None}
     assert client.get("/api/ripple/days/3").status_code == 404
     assert client.post("/api/ripple/days/3/guess", json={"card": 4}).status_code == 404
 
 
 def test_a_preview_database_opens_any_day_and_saves_nothing(client, on):
+    assert client.get("/api/ripple/today").json() == {"n": None, "preview_n": 1}
     out = client.get("/api/ripple/days/1").json()
     assert out["preview"] is True and len(out["clues"]) == 5 and len(out["cards"]) == 6
     text = str(out)
@@ -129,7 +130,7 @@ def test_approved_day_saves_once_with_points(conn, client, on, monkeypatch):
     admin = _signup(client, ADMIN)
     _today_is(monkeypatch, 5)
     assert client.put("/api/admin/ripple/5", headers=admin, json={"approved": True}).status_code == 204
-    assert client.get("/api/ripple/today").json() == {"n": 5}
+    assert client.get("/api/ripple/today").json() == {"n": 5, "preview_n": None}
     assert [d["approved"] for d in client.get("/api/admin/ripple", headers=admin).json()][4] is True
     h = _signup(client, "player@example.com")
     _profile(client, h, "Asha_07")

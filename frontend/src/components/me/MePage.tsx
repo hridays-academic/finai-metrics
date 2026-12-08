@@ -7,7 +7,8 @@ import ErrorState from "../ErrorState";
 import SiteFooter from "../SiteFooter";
 import { HeroWaves } from "../league/CardArt";
 import SeasonMap from "./SeasonMap";
-import { GAMES_ENABLED } from "../../lib/features";
+import { GAMES_ENABLED, RIPPLE_ENABLED } from "../../lib/features";
+import { fetchMyPoints } from "../../lib/api";
 
 // #/me (master plan phase 6: E2, E4, E6, E7, E8, E13, I2, H16; vault: Areas/Phase 6 plan).
 // Level and XP, days played, how often your ranges caught the result,
@@ -36,6 +37,12 @@ export default function MePage({ user, onOpenAuth }: { user: UserPublic | null; 
     if (user) load();
     else setP(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  // Phase 18: points from Ripple (points_ledger). Earned, never bought.
+  const [points, setPoints] = useState<number | null>(null);
+  useEffect(() => {
+    if (user && RIPPLE_ENABLED) fetchMyPoints().then((r) => setPoints(r.points)).catch(() => setPoints(null));
   }, [user?.id]);
 
   const caught = p && p.ranges > 0 ? Math.round((p.ranges_inside / p.ranges) * 10) : null;
@@ -76,6 +83,12 @@ export default function MePage({ user, onOpenAuth }: { user: UserPublic | null; 
               {n(p.xp)} XP. {n(p.next_level - p.xp)} more for Level {p.level + 1}.
             </p>
             <dl className="hero-stats">
+              {points !== null && (
+                <div>
+                  <dt>Points</dt>
+                  <dd>{n(points)}</dd>
+                </div>
+              )}
               <div>
                 <dt>This term</dt>
                 <dd>Played {p.days_played_this_term} {p.days_played_this_term === 1 ? "day" : "days"}</dd>

@@ -18,12 +18,16 @@ def _on() -> None:
 
 class TodayOut(BaseModel):
     n: Optional[int]
+    # Dev and test databases only (never production): a day to try when
+    # none is live today, opened as a preview that saves nothing.
+    preview_n: Optional[int] = None
 
 
 @router.get("/api/ripple/today", response_model=TodayOut, dependencies=[Depends(_on)])
 def today() -> TodayOut:
     with get_conn() as conn:
-        return TodayOut(n=ripple.today_number(conn))
+        n = ripple.today_number(conn)
+        return TodayOut(n=n, preview_n=None if n is not None or not ripple.preview_allowed() else ripple.days()[0]["n"])
 
 
 @router.get("/api/ripple/days/{n}", response_model=ripple.DayOut, dependencies=[Depends(_on)])
