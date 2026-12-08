@@ -91,7 +91,7 @@ function PickerRow({ event, sectorName, history, index = 0, prize = false }: Pic
 
   return (
     <li data-scrub="tile" data-i={index}>
-      <a className={`sector-tile ${colour} ${level ? "has-edge" : ""}`} href={`#/event/${event.id}`}>
+      <a className={`sector-tile league-tile ${colour} tile-sector-${event.company.sector} ${level ? "has-edge" : ""}`} href={`#/event/${event.id}`}>
         <TileMaterial />
         <DifficultyEdge label={level ? DIFFICULTY_LABEL[level] : null} />
         <span className="tile-sector">{sectorName}</span>

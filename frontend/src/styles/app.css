@@ -10842,15 +10842,7 @@ a.news-card-headline:hover {
 [data-texture="calm"] .sector-tile .practice-tile-line {
   color: var(--text-2);
 }
-/* A thin sector stripe, so colour still says "which sector" at a glance. */
-[data-texture="calm"] .sector-tile::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 4px;
-  border-radius: var(--radius-panel) 0 0 var(--radius-panel);
-  background: var(--tile-hue);
-}
+/* Phase 18 (Part 0): no edge strip in calm; the tint says the sector. */
 [data-texture="calm"] .company-colour .glass.panel,
 [data-texture="calm"] .company-colour {
   --company-glow: none;
@@ -10863,9 +10855,6 @@ a.news-card-headline:hover {
   color: var(--text-2);
   filter: none;
   opacity: 1;
-}
-.sector-tile.is-locked::before {
-  background: var(--text-2);
 }
 .practice-tile-lock {
   display: inline-flex;
@@ -11500,4 +11489,87 @@ a.news-card-headline:hover {
 .company-colour.company-page .glass.panel.company-facts {
   overflow: visible;
   border-radius: 0;
+}
+
+/* =====================================================================
+   Phase 18, Part 0 (8 Dec).
+   ===================================================================== */
+/* Calm: no strip or edge band of any kind on tiles (phase 16's edge stays
+   only under SITE_TEXTURE=full). */
+[data-texture="calm"] .sector-tile::before,
+[data-texture="calm"] .sector-tile::after,
+[data-texture="calm"] .sector-tile .difficulty-edge,
+[data-texture="calm"] .sector-tile .g3-tile-edge {
+  display: none;
+}
+/* Home's league tiles: one layout and one height per row; the figures and
+   the button sit in the same place on every tile. */
+.company-grid > li {
+  display: flex;
+}
+.league-tile {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 300px;
+}
+.league-tile > .tile-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-top: auto;
+  padding-top: var(--space-5);
+}
+.league-tile > .tile-foot > .btn {
+  margin: 0;
+}
+/* Research: no hover lift, tilt, slab or growing shadow on any card. Hover
+   is a quiet border change only. */
+.research-page .news-card,
+.research-page .news-card-top,
+.research-page .video-card,
+.research-page .research-company,
+.research-page .ratio-row,
+.research-page .price-chart-card,
+.research-page .analyst-card,
+.research-page .macro-chart,
+.research-page .glass {
+  transition: border-color var(--duration-press, 150ms) ease;
+}
+.research-page .news-card:hover,
+.research-page .news-card-top:hover,
+.research-page .video-card:hover,
+.research-page .research-company:hover,
+.research-page .price-chart-card:hover,
+.research-page .analyst-card:hover,
+.research-page .macro-chart:hover,
+.research-page .sector-tile:hover {
+  transform: none;
+  box-shadow: none;
+  filter: none;
+}
+.research-page .news-card,
+.research-page .research-company,
+.research-page .macro-chart {
+  border: 1px solid var(--hairline);
+}
+.research-page .news-card:hover,
+.research-page .research-company:hover,
+.research-page .macro-chart:hover {
+  border-color: color-mix(in srgb, var(--text) 35%, transparent);
+}
+.research-page .news-card-top {
+  box-shadow: none;
+}
+.research-page .news-card,
+.research-page .news-card-top,
+.research-page .video-card {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: none;
+}
+.research-page .news-card-top .news-card-material,
+.research-page .news-card .tile-material {
+  display: none;
 }
