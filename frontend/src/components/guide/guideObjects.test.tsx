@@ -419,3 +419,19 @@ describe("more informative readouts (wording approved 2 Dec)", () => {
     expect(screen.getByText("Question 1 of 3")).toBeTruthy();
   });
 });
+
+describe("page 1 is read once (A57, 7 Dec audit)", () => {
+  it("screen readers reach the quarter sentence only through the live region", () => {
+    const { container } = render(
+      <GuideLayoutContext.Provider value="picker">
+        <QuartersObject />
+      </GuideLayoutContext.Provider>
+    );
+    const sentence = "Apr to Jun: results due by mid August, within 45 days of the quarter's end.";
+    const readable = [...container.querySelectorAll("p")].filter(
+      (p) => p.textContent === sentence && !p.closest('[aria-hidden="true"]')
+    );
+    expect(readable).toHaveLength(1);
+    expect(readable[0].getAttribute("aria-live")).toBe("polite");
+  });
+});
