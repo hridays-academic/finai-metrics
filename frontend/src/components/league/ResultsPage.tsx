@@ -1,3 +1,4 @@
+import { labelWidth } from "../RangeLine";
 import { fill } from "../../lib/copy";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ApiError, fetchLeagueEvent, fetchMyResult, fetchOutcome } from "../../lib/api";
@@ -30,7 +31,7 @@ export function n(value: number): string {
 
 type Marker = { key: string; value: number; label: string; kind: "range" | "actual" | "lazy" | "crowd" };
 
-const LANE_HEIGHT = 18;
+const LANE_HEIGHT = 20;
 const CHAR_PX = 7;
 
 // Labels go in rows ("lanes") under the line: each label takes the first
@@ -41,7 +42,8 @@ function assignLanes(markers: Marker[], pos: (v: number) => number, width: numbe
   return [...markers]
     .sort((a, b) => a.value - b.value)
     .map((m) => {
-      const w = m.label.length * CHAR_PX + 8;
+      // A37: measured in the label's own font, so close labels never touch.
+      const w = Math.max(labelWidth(m.label), m.label.length * CHAR_PX + 8);
       const left = Math.min(Math.max(0, (pos(m.value) / 100) * width - w / 2), Math.max(0, width - w));
       let lane = lanesEnd.findIndex((end) => left >= end + 4);
       if (lane === -1) {

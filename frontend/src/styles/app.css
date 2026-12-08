@@ -11489,3 +11489,15 @@ a.news-card-headline:hover {
 .practice-page > [aria-label="Loading practice companies"] {
   min-height: 100vh;
 }
+
+/* A36 on the results page: the per-number bar on the lighter track. */
+.nl-track {
+  background: var(--track);
+  box-shadow: none;
+}
+/* The open round header never clips its text (no rounded corner, no overflow). */
+.company-colour.round-page .glass.panel.company-facts,
+.company-colour.company-page .glass.panel.company-facts {
+  overflow: visible;
+  border-radius: 0;
+}
