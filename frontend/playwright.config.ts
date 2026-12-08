@@ -19,7 +19,7 @@ export default defineConfig({
     launchOptions: existsSync(cached) ? { executablePath: cached } : {},
   },
   webServer: {
-    command: "npx vite build && npx vite preview --port 4179 --strictPort",
+    command: "npx vite build && npx vite preview --host 127.0.0.1 --port 4179 --strictPort",
     url: "http://127.0.0.1:4179",
     reuseExistingServer: false,
     timeout: 180_000,

@@ -18,7 +18,7 @@ import requests
 
 from app.league_config import market_config
 from app.services import scoring
-from tests.test_practice import admin_env, scored  # noqa: F401 -- fixtures
+from tests.test_practice import admin_env, practise_on, scored  # noqa: F401 -- fixtures
 
 pytestmark = pytest.mark.skipif(os.environ.get("E2E") != "1", reason="end-to-end: set E2E=1")
 
@@ -49,8 +49,10 @@ def _wait(url: str, seconds: float = 60) -> None:
 
 
 def test_practice_round_end_to_end(conn, client, scored, db_url):  # noqa: F811
-    # Practice offers scored events only.
+    # Practice offers scored quarters that no public page shows (A1): an
+    # archive quarter, as Admin > Older results makes one.
     assert client.post(f"/api/admin/events/{scored['event']}/score", headers=scored["admin"]).status_code == 200
+    practise_on(scored["event"])
     api_port, site_port = _port(), _port()
     env = {**os.environ, "DATABASE_URL": db_url, "STACKLY_DATABASE_URL": "", "AUTH_RATE_LIMITS_ENABLED": "false"}
     procs = []
