@@ -17,6 +17,8 @@ before changing code there:
 |---|---|
 | [docs/claude/architecture.md](docs/claude/architecture.md) | What the project is, backend and frontend layout, data-source abstraction |
 | [docs/claude/guide-practice.md](docs/claude/guide-practice.md) | The first-visit guide (#/learn: layouts, motion, objects) and Practice (mystery mode, attempts) |
+| [docs/claude/design-system.md](docs/claude/design-system.md) | Phase 17's design system (type scale, three surfaces, SITE_TEXTURE, placeholders); wins over design.md |
+| [docs/claude/voice.md](docs/claude/voice.md) | The voice guide, COPY_V2, emojis in share text only |
 | [docs/claude/design.md](docs/claude/design.md) | Voice and wording rules, the design passes (flat and sharp, Redesign v3, older Liquid Glass history), responsive rules, chart theming, Return Calculator history |
 | [docs/claude/research-news.md](docs/claude/research-news.md) | Ratios and history, news, world events, macro, profiles and peers, videos, 'Why it matters', the analysis, the research workspace and worksheet |
 | [docs/claude/hidden-tools.md](docs/claude/hidden-tools.md) | Market Simulator and Paper Trading (behind SHOW_EXTRA_TOOLS), removed homepage recommendations and health snapshot |
