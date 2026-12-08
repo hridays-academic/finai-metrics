@@ -1,3 +1,4 @@
+import { COPY_V2 } from "../../lib/features";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import SiteFooter from "../SiteFooter";
@@ -42,6 +43,8 @@ interface Page {
   title: [string, string];
   facts: Fact[];
   text: string;
+  // Phase 17 (A56): the page in 40 words or fewer, shown with COPY_V2.
+  textV2?: string;
   // A real company whose numbers the page uses: its small card sits beside them.
   company?: GuideCompany;
   // "clues" is filled in by GuidePage (it needs the Research link).
@@ -62,6 +65,8 @@ const PAGES: Page[] = [
     ],
     text:
       "A company's financial year is divided into four quarters of three months. After each quarter, the company publishes its results: how much it sold and how much profit it made. Companies listed in India must report within 45 days, or within 60 days after the last quarter of the year. You forecast three numbers before results day.",
+    // A56 (7 Dec audit): 40 words at most. COPY_V2, DRAFT.
+    textV2: "A company's year has four quarters of three months. After each, it publishes results: what it sold and what it kept as profit. Listed Indian companies report within 45 days (60 after the year's last quarter). You forecast three numbers.",
     object: <QuartersObject />,
     layout: "picker",
   },
@@ -75,6 +80,8 @@ const PAGES: Page[] = [
     ],
     text:
       "Revenue is the money a company receives from its sales, before any costs. Revenue growth compares a quarter with the same quarter a year earlier: (this year − last year) ÷ last year. Maruti Suzuki's revenue rose from ₹42,344 crore to ₹53,356 crore, so it grew 26%. One crore is 1,00,00,000 rupees.",
+    // A56 (7 Dec audit): 40 words at most. COPY_V2, DRAFT.
+    textV2: "Revenue is the money a company takes in from sales, before costs. Growth compares a quarter with the same quarter a year earlier. Maruti Suzuki's revenue rose from ₹42,344 crore to ₹53,356 crore: 26% growth. One crore is 1,00,00,000 rupees.",
     object: <RevenueObject />,
     layout: "split",
   },
@@ -88,6 +95,8 @@ const PAGES: Page[] = [
     ],
     text:
       "Operating margin is the share of sales left after paying for materials, staff and other running costs. From July to September 2026, Marico had about ₹18 left from every ₹100 of sales, so its operating margin was 18.2%. A higher margin means more of each sale is left over.",
+    // A56 (7 Dec audit): 40 words at most. COPY_V2, DRAFT.
+    textV2: "Operating margin is the share of sales left after materials, staff and other running costs. From July to September 2026, Marico kept about ₹18 of every ₹100 of sales: a margin of 18.2%. Higher means more is left.",
     object: <MarginObject />,
     layout: "split",
   },
@@ -112,6 +121,8 @@ const PAGES: Page[] = [
     ],
     text:
       "No one knows the exact number before results day, so you give a range: a low and a high. Aim for a range that would contain the actual result 8 times out of 10. A narrow range misses often. A wide range rarely misses, but width reduces your score.",
+    // A56 (7 Dec audit): 40 words at most. COPY_V2, DRAFT.
+    textV2: "No one knows the number before results day, so you give a range: a low and a high. Aim to catch the result 8 times out of 10. Narrow ranges miss often; wide ones rarely miss, but width costs points.",
     object: <DropObject />,
     layout: "split",
   },
@@ -125,6 +136,8 @@ const PAGES: Page[] = [
     ],
     text:
       "Each number you forecast starts at 100 points. Each percentage point of your range's width costs 2 points. If the result falls outside your range, each point you missed by costs 20 more. Scores cannot go below 0. Here the result is Marico's actual operating margin: 18.2%.",
+    // A56 (7 Dec audit): 40 words at most. COPY_V2, DRAFT.
+    textV2: "Each number starts at 100 points. Each percentage point of width costs 2. If the result lands outside, each point you missed by costs 20 more. Scores never go below 0. Here the result is Marico's operating margin: 18.2%.",
     object: <ScoreObject />,
     layout: "split",
   },
@@ -138,6 +151,8 @@ const PAGES: Page[] = [
     ],
     text:
       "The lazy guess assumes the number will be the same as last year. If the middle of your range is closer to the result than the lazy guess, you earn 10 bonus points. If it is equally close, there is no bonus. For Maruti Suzuki, the lazy guess was 13.1%; its revenue actually grew 26%.",
+    // A56 (7 Dec audit): 40 words at most. COPY_V2, DRAFT.
+    textV2: "The lazy guess says nothing changes from last year. If your range's middle lands closer to the result than the lazy guess, you earn 10 bonus points; a tie earns none. For Maruti Suzuki it was 13.1%; revenue grew 26%.",
     object: <LazyObject />,
     layout: "split",
   },
@@ -173,6 +188,8 @@ const PAGES: Page[] = [
     ],
     text:
       "Start with a practice company. Its results are already published, so you see your score immediately. Mystery mode hides the company's name, so you forecast from the numbers alone. When a company opens for forecasts, you can forecast it in the league.",
+    // A56 (7 Dec audit): 40 words at most. COPY_V2, DRAFT.
+    textV2: "Start with a practice company. Its results are out, so you see your score at once. Mystery mode hides the name, so you forecast from the numbers alone. When a company opens, forecast it in the league.",
     object: <YourTurnObject />,
     layout: "stage",
   },
@@ -231,6 +248,7 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
   const stackRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLParagraphElement>(null);
+  const dotsRef = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -412,6 +430,8 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
       if (c !== shownPage) {
         shownPage = c;
         if (counter) counter.textContent = `${c + 1} / ${N}`;
+        const dots = dotsRef.current;
+        if (dots) [...dots.children].forEach((d, i) => d.setAttribute("class", i === c ? "is-current" : i < c ? "is-done" : ""));
       }
       // React hears about the page only once everything has come to rest.
       if (resting && c !== currentRef.current) {
@@ -799,6 +819,12 @@ export default function GuidePage({ onOpenResearch }: { onOpenResearch?: () => v
           </button>
         </div>
       )}
+      {/* A55 (7 Dec audit): progress dots at the top, not a tiny counter at the bottom. */}
+      <ol className="g2-dots" aria-hidden="true" ref={dotsRef}>
+        {PAGES.map((_, i) => (
+          <li key={i} className={i === current ? "is-current" : i < current ? "is-done" : ""} />
+        ))}
+      </ol>
       <p className="g2-counter" aria-hidden="true" ref={counterRef}>
         {`${current + 1} / ${PAGES.length}`}
       </p>
@@ -869,7 +895,7 @@ function LayoutSection({ page, index, sectionRef, sheetRef, dimRef, spacerRef }:
   const titleRef = useFitTitle(page.title.join(" ").split(/\s+/));
   const last = index === PAGE_COUNT - 1;
   const layout = page.layout;
-  const [lead, rest] = firstSentence(page.text);
+  const [lead, rest] = firstSentence(COPY_V2 && page.textV2 ? page.textV2 : page.text);
   return (
     <>
       <section className={`g2-page ${last ? "is-last" : ""}`} aria-labelledby={id} ref={sectionRef}>

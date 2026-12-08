@@ -125,6 +125,9 @@ class Settings(BaseSettings):
     # ("2027-01-04"). Hriday sets it; until then Home keeps its approved line
     # without a date.
     season_opens: Optional[str] = None
+    # Phase 17 (A68): the rewritten voice (docs/claude/voice.md), DRAFT until
+    # Hriday approves it. Off: the approved wording. Mirrors VITE_COPY_V2.
+    copy_v2: bool = False
 
     # Secret key for hashing client IPs before the rate limiter stores them
     # (rate_limit.py). Set in Vercel; without it each process makes up its

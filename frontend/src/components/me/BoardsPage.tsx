@@ -1,3 +1,4 @@
+import { copy } from "../../lib/copy";
 import { useEffect, useState } from "react";
 import { ApiError, type Board, type BoardKind, fetchBoard } from "../../lib/api";
 import { n } from "../../lib/scoring";
@@ -64,7 +65,7 @@ export default function BoardsPage({ user }: { user: UserPublic | null }) {
       <header className="page-hero">
         <HeroWaves />
         <h1 className="hero-title">Leaderboards</h1>
-        <p className="hero-lede">Ranked by average score, never by how much you play. Handles only.</p>
+        <p className="hero-lede">{copy("boardsLede")}</p>
       </header>
 
       {/* Wide screens: three equal tabs. Phones: one select, so nothing wraps.

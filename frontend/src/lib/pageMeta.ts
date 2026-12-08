@@ -3,8 +3,11 @@
 // their own once the company's name has loaded.
 import type { Route } from "./router";
 
+export const HOME_TITLE = "Stackly: forecast Indian companies' results";
+
 export function setPageTitle(page: string | null): void {
-  document.title = page ? `${page} · Stackly` : "Stackly";
+  // A69 (7 Dec audit): Home's title says what the site is. DRAFT wording.
+  document.title = page ? `${page} · Stackly` : HOME_TITLE;
 }
 
 export function titleForRoute(route: Route): string | null | undefined {

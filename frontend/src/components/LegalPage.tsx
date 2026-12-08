@@ -1,3 +1,4 @@
+import { copy } from "../lib/copy";
 import { useEffect, useState } from "react";
 import { fetchConsentOptions } from "../lib/api";
 import SiteFooter from "./SiteFooter";
@@ -101,7 +102,7 @@ const PRIVACY: Section[] = [
     // Master plan phase 6, approved by Hriday 2026-11-24 (decisions item 8, "levels" not "points").
     heading: "Your progress",
     body: [
-      "If you're signed in, we save your quick rounds, daily challenges, level and badges so you can see your progress. Leaderboards show your handle only, never your name or school, and you can hide yourself in Settings. Students waiting for parental consent are never on a leaderboard and nothing they play is saved.",
+      copy("privacyProgress"),
     ],
   },
   {

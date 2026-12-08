@@ -1,3 +1,4 @@
+import { fill } from "../../lib/copy";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ApiError, fetchLeagueEvent, fetchMyResult, fetchOutcome } from "../../lib/api";
 import { GAMES_ENABLED } from "../../lib/features";
@@ -274,7 +275,7 @@ export default function ResultsPage({ eventId, user, onOpenAuth }: ResultsPagePr
       <ResultsHero
         event={ev}
         level={level}
-        meta={`${ev.season_label} results. Your forecast was locked before they were announced (${formatIst(result.lock_at)}).`}
+        meta={fill("resultsMeta", { season: ev.season_label, time: formatIst(result.lock_at) })}
       />
 
       <section className="section glass panel results-score" aria-label="Your score">

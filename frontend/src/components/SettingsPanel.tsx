@@ -124,13 +124,15 @@ export default function SettingsPanel({
           <Choice
             label="Sound"
             value={sound ? "on" : "off"}
-            options={[{ value: "off", label: "Off" }, { value: "on", label: "On" }]}
+            // A51 (7 Dec audit): every switch lists its "on" choice first.
+            options={[{ value: "on", label: "On" }, { value: "off", label: "Off" }]}
             onPick={(v) => {
               setSound(v === "on");
               setSoundState(v === "on");
             }}
           />
-          <Choice
+          {/* A50 (7 Dec audit): only on phones and tablets that can vibrate. */}
+          {canVibrate() && <Choice
             label="Vibration"
             value={vibration ? "on" : "off"}
             options={[{ value: "on", label: "On" }, { value: "off", label: "Off" }]}
@@ -138,7 +140,7 @@ export default function SettingsPanel({
               setVibration(v === "on");
               setVibrationState(v === "on");
             }}
-          />
+          />}
           <Choice
             label="Motion"
             value={motion}
@@ -284,4 +286,12 @@ export default function SettingsPanel({
       </div>
     </>
   );
+}
+
+function canVibrate(): boolean {
+  try {
+    return typeof navigator.vibrate === "function" && window.matchMedia("(pointer: coarse)").matches;
+  } catch {
+    return false;
+  }
 }

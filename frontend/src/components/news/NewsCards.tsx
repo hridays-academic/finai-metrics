@@ -13,8 +13,10 @@ const ICONS = new Set([
 
 // Self-hosted, so showing it never contacts the publisher.
 function PublisherMark({ domain, name }: { domain?: string | null; name: string }) {
-  const file = domain ? [...ICONS].find((f) => f.startsWith(`${domain}.`)) : undefined;
-  if (file) return <img className="publisher-icon" src={`/publishers/${file}`} alt="" width={16} height={16} />;
+  // A62 (7 Dec audit): one look for every publisher (a letter), so no
+  // outlet looks different for lacking a stored icon.
+  void domain;
+  void ICONS;
   return (
     <span className="publisher-icon publisher-monogram" aria-hidden="true">
       {name.charAt(0)}
@@ -39,15 +41,7 @@ function NewsCard({ item, top = false, affects = [] }: { item: NewsItem; top?: b
   });
   return (
     <article className={`news-card theme-${item.theme} ${top ? "news-card-top" : ""}`}>
-      {top && (
-        <>
-          {/* The company cards' material (engraving, grain) in a deep shade of
-              the story's theme colour. */}
-          <div className="news-card-art" aria-hidden="true">
-            <ThemeIcon theme={item.theme} size={64} />
-          </div>
-        </>
-      )}
+      {/* A18 (7 Dec audit): no clip-art icon on the top story. */}
       <div className="news-card-body">
         <div className="news-card-meta">
           <PublisherMark domain={item.publisher_domain} name={item.publisher} />

@@ -2,20 +2,24 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { NewsItem } from "../../lib/types";
-import LearnBasics, { VARSITY } from "./LearnBasics";
+import LearnBasics, { VARSITY, VIDEOS, Video } from "./LearnBasics";
 import { splitByDay } from "./ResearchLanding";
 
 afterEach(cleanup);
 
 describe("Learn the basics (RW8, T8, X1)", () => {
-  it("links the approved Varsity chapters and loads a video only on click, from youtube-nocookie", () => {
+  it("links the approved Varsity chapters; the videos are hidden (A16, 7 Dec)", () => {
     const { container } = render(<LearnBasics />);
     expect(VARSITY.flatMap((v) => v.links).every((l) => l.url.startsWith("https://zerodha.com/varsity/chapter/"))).toBe(true);
     expect(container.querySelector("iframe")).toBeNull();
-    fireEvent.click(screen.getAllByRole("button", { name: /^Play:/ })[0]);
-    const frame = container.querySelector("iframe")!;
-    expect(frame.getAttribute("src")).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/8rUc0MaMzik/);
-    expect(screen.getAllByText("Zerodha Varsity on YouTube")).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: /^Play:/ })).toBeNull();
+  });
+
+  it("a video, when shown, loads only on click, from youtube-nocookie", () => {
+    const { container } = render(<Video {...VIDEOS[0]} />);
+    expect(container.querySelector("iframe")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Play:/ }));
+    expect(container.querySelector("iframe")!.getAttribute("src")).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/8rUc0MaMzik/);
   });
 });
 

@@ -11266,3 +11266,118 @@ a.news-card-headline:hover {
 .app-main details[open]:not(.fine-print):not(.recent-more):not(.about-company) > summary::before {
   transform: rotate(45deg);
 }
+
+/* ---- Research (A20): macro cards like every other card; an even grid. ---- */
+.macro-chart {
+  border-top: 0;
+  background: var(--card);
+  box-shadow: none;
+  border: 1px solid var(--hairline);
+}
+.macro-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--tile-gap, 12px);
+}
+.macro-grid > * {
+  width: auto !important;
+  flex: none !important;
+}
+.publisher-monogram {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+/* ---- Settings and sign-in (A13, A52, A53): a popover, not a full-height
+   sheet; the sign-in sheet opens with the ball and one line. ---- */
+.settings-panel.sheet {
+  top: calc(var(--topbar-height) + var(--space-2));
+  bottom: auto;
+  width: 400px;
+  max-height: calc(100vh - var(--topbar-height) - var(--space-6));
+  padding: var(--space-6);
+  gap: var(--space-5);
+  background: var(--card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+:root[data-mode="light"] .settings-panel.sheet {
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+}
+.settings-panel-header h2 {
+  font-family: var(--font-sans);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+@media (max-width: 640px) {
+  .settings-panel.sheet {
+    top: auto;
+    right: var(--space-2);
+    bottom: var(--space-2);
+    left: var(--space-2);
+    width: auto;
+    max-height: calc(100dvh - var(--space-8));
+    padding: var(--space-5);
+  }
+}
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.auth-brand-line {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.auth-google {
+  display: flex;
+  justify-content: stretch;
+}
+.auth-google > div {
+  width: 100%;
+}
+
+/* ---- How to play (A55): progress dots at the top; the counter hides. ---- */
+.g2-counter {
+  display: none;
+}
+.g2-dots {
+  position: fixed;
+  top: calc(var(--topbar-height) + 10px);
+  left: 50%;
+  z-index: var(--z-float);
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  list-style: none;
+  border-radius: 999px;
+  background: var(--g2-counter-bg, color-mix(in srgb, var(--card) 85%, transparent));
+  transform: translateX(-50%);
+}
+.g2-dots > li {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 25%, transparent);
+  transition: background var(--duration-press, 150ms) ease, transform var(--duration-press, 150ms) ease;
+}
+.g2-dots > li.is-done {
+  background: color-mix(in srgb, var(--text) 55%, transparent);
+}
+.g2-dots > li.is-current {
+  background: var(--text);
+  transform: scale(1.25);
+}

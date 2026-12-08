@@ -48,3 +48,23 @@ def test_labour_strikes_and_deals_are_kept(title):
 ])
 def test_theme_lines_match_direction_and_subject(title, expected):
     assert nc.classify(title, company=False) == expected
+
+
+def test_near_duplicates_dropped_and_three_a_theme_a_day():
+    """A17 (7 Dec audit)."""
+    from datetime import datetime, timezone
+
+    from app.services import news
+
+    assert news.near_duplicate("Rupee rises 14 paise to 92.89 against U.S. dollar in early trade",
+                               "Rupee rises 14 paise to 92.89 against US dollar in early trade")
+    assert not news.near_duplicate("Rupee falls to record low", "RBI holds repo rate at 5.5%")
+    t = datetime(2026, 12, 7, 6, 0, tzinfo=timezone.utc)
+    rows = [{"title": f"Rupee story number {i} about {w}", "theme": "rupee", "published_at": t}
+            for i, w in enumerate(["exports", "imports", "oil", "gold", "dollars"])]
+    rows.insert(1, {"title": "Rupee story number 0 about exports", "theme": "rupee", "published_at": t})
+    rows.append({"title": "RBI holds repo rate", "theme": "rates", "published_at": t})
+    kept = news._thin(rows)
+    assert [r["theme"] for r in kept].count("rupee") == 3
+    assert sum(r["title"] == "Rupee story number 0 about exports" for r in kept) == 1
+    assert kept[-1]["theme"] == "rates"

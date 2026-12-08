@@ -1,3 +1,4 @@
+import { copy } from "../../lib/copy";
 import { useState } from "react";
 
 // RW8/T8/X1 (master plan phase 7): Zerodha Varsity's reading list and two
@@ -25,12 +26,17 @@ export const VARSITY: { concept: string; links: { label: string; url: string }[]
   { concept: "IT services (dollar revenue, the rupee)", links: [{ label: "Read", url: "https://zerodha.com/varsity/chapter/information-technology/" }] },
 ];
 
+// A16 (7 Dec audit): without a thumbnail the two videos showed as grey boxes.
+// There is no stored copy of these thumbnails (and storing YouTube's images
+// would copy them), so the videos are hidden; the reading list stays.
+const SHOW_TEACHING_VIDEOS = false;
+
 export const VIDEOS = [
   { id: "8rUc0MaMzik", title: "Zerodha Varsity | 1. Introduction to fundamental analysis" },
   { id: "fTIOzRPOXsk", title: "Zerodha | How to read an annual report with Karthik Rangappa" },
 ];
 
-function Video({ id, title }: { id: string; title: string }) {
+export function Video({ id, title }: { id: string; title: string }) {
   const [on, setOn] = useState(false);
   return (
     <figure className="learn-video">
@@ -59,7 +65,7 @@ export default function LearnBasics() {
       <h2 className="panel-title" id="learn-basics-title">
         Learn the basics
       </h2>
-      <p className="section-text">Short chapters from Zerodha Varsity, a free course, on the ideas behind the league's numbers.</p>
+      <p className="section-text">{copy("learnBasicsIntro")}</p>
       <ul className="learn-list">
         {VARSITY.map((v) => (
           <li key={v.concept}>
@@ -76,11 +82,13 @@ export default function LearnBasics() {
         ))}
       </ul>
       <p className="footnote">Reading list: Zerodha Varsity.</p>
-      <div className="learn-videos">
-        {VIDEOS.map((v) => (
-          <Video key={v.id} {...v} />
-        ))}
-      </div>
+      {SHOW_TEACHING_VIDEOS && (
+        <div className="learn-videos">
+          {VIDEOS.map((v) => (
+            <Video key={v.id} {...v} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

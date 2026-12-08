@@ -17,6 +17,7 @@ still applies around it: the server's fixed replies run first and the output
 check runs on every sentence.
 """
 import re
+from app.config import get_settings
 from dataclasses import dataclass, field
 from typing import Iterator, Optional
 
@@ -37,6 +38,8 @@ class Entry:
     min_hits: Optional[int] = None  # groups that must match (default: all)
     draft: bool = False
     source: str = ""
+    # Phase 17 (A68): the rewrite shown with COPY_V2 (DRAFT, decisions note).
+    answer_v2: Optional[str] = None
 
 
 # Approved text (copied word for word).
@@ -88,7 +91,9 @@ FAQ: list[Entry] = [
     Entry("practice", G10, [{"practice"}], {"what", "how", "start"}, source="guide p10"),
     Entry("mystery", "In Mystery mode, Practice and quick rounds hide the company's name, so you forecast from the "
           "numbers alone. You can switch Mystery mode off on the Practice page.", [{"hidden", "mystery"}],
-          {"why", "what", "company", "name"}, draft=True),
+          {"why", "what", "company", "name"}, draft=True,
+          answer_v2="Mystery mode hides the company's name and dates, so you forecast from the numbers alone. Practice "
+                    "offers it once each sector has at least three companies."),
     Entry("league", "The Results League is where you forecast a company before its results come out. Your ranges are "
           "scored when the company publishes its results, and your average counts on the season leaderboard.",
           [{"league"}], {"what", "how", "forecast"}, draft=True),
@@ -109,13 +114,16 @@ FAQ: list[Entry] = [
           "balls and slabs for the slider. Levels and badges have no money value.", [{"level", "badge"}],
           {"what", "for"}, draft=True),
     Entry("signin", "If you're signed in, we save your quick rounds, daily challenges, level and badges so you can see "
-          "your progress.", [{"sign", "account", "save", "login"}], {"without", "need", "play"}, source="Privacy, Your progress"),
+          "your progress.", [{"sign", "account", "save", "login"}], {"without", "need", "play"}, source="Privacy, Your progress",
+          answer_v2="Signed in, we keep your forecasts, practice scores, level and badges, so you can see your progress."),
     Entry("gold", "Gold card: +20 points if the result lands inside your range.", [{"gold"}], source="quick round, Stop 2"),
     Entry("daily", "The same 10 cards for everyone today. It counts once.", [{"daily"}], {"challenge", "what", "how"},
           source="daily challenge, phase 6"),
     # DRAFT entries (decisions note, "Answers mode").
     Entry("combo", "Three or five cards in a row inside your range give a combo: those cards' points are multiplied "
-          "by 2 or by 3.", [{"combo"}], draft=True),
+          "by 2 or by 3.", [{"combo"}], draft=True,
+          answer_v2="Combos belonged to quick rounds, which are switched off for now. In the league and Practice, each "
+                    "number is scored on its own."),
     Entry("colours", "The colours show how hard a company is: emerald is Easy, cobalt is Medium and violet is Hard. "
           "Hard companies unlock at Level 2.", [{"colour", "difficulty", "easy", "hard", "medium"}],
           {"what", "meaning", "start", "which", "unlock"}, draft=True),
@@ -138,7 +146,9 @@ FAQ: list[Entry] = [
     Entry("why_30", "Stackly shows share prices that are at least 30 days old, so the game is about understanding "
           "results, not trading.", [{"price"}, {"why"}], {"old", "30", "days"}, draft=True),
     Entry("signed_out", "Yes. You can play quick rounds and Practice without an account. Sign in to keep your scores, "
-          "level and badges.", [{"sign", "account", "login"}, {"without", "need", "must"}], {"play"}, draft=True),
+          "level and badges.", [{"sign", "account", "login"}, {"without", "need", "must"}], {"play"}, draft=True,
+          answer_v2="Yes. Practice works without an account. Sign in to keep your scores, level and badges, and to "
+                    "forecast live companies."),
     Entry("which_difficulty", "Start with Easy (emerald) companies: their margin and sales have moved least in recent "
           "quarters, so they're easier to forecast. Move to Medium and Hard once your ranges catch the result about 8 "
           "times in 10.", [{"difficulty", "colour", "easy", "hard", "medium"}, {"start", "first", "begin", "which"}],
@@ -170,7 +180,8 @@ FAQ: list[Entry] = [
     Entry("when_scored", "League ranges are scored after the company publishes its results.", [{"score"}, {"when"}],
           {"league", "range"}, draft=True),
     Entry("level_up", "Your level goes up as you play: league forecasts, Practice and quick rounds all count, with a "
-          "daily limit on Practice and quick rounds.", [{"level"}, {"how", "grow", "get", "up"}], draft=True),
+          "daily limit on Practice and quick rounds.", [{"level"}, {"how", "grow", "get", "up"}], draft=True,
+          answer_v2="Your level goes up with league forecasts and Practice. Practice counts up to a daily limit."),
     Entry("practice_count", "Practice doesn't change your league scores. If you're signed in, it adds to your level, "
           "up to a daily limit.", [{"practice"}, {"count", "save", "level", "matter"}], draft=True),
     Entry("compare_companies", "Companies in the same sector face similar costs and demand, so comparing their margins "
@@ -370,7 +381,7 @@ def answer(question: str, ctx: Context) -> tuple[str, str]:
     for e in FAQ + _glossary_entries():
         s = _score(e, q, ctx.kind)
         if s > score:
-            best, key, score = e.answer, e.key, s
+            best, key, score = (e.answer_v2 if e.answer_v2 and get_settings().copy_v2 else e.answer), e.key, s
     for found, name in ((_lazy_answer(ctx, q), "lazy"), (_figure_answer(ctx, q), "figures"),
                         (_measure_answer(ctx, q), "definition")):
         if found and found[0] > score:  # approved text wins a tie

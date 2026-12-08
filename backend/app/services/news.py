@@ -494,6 +494,39 @@ def _still_fits(row: dict, view: str) -> bool:
     return True
 
 
+# A17 (7 Dec audit): the same story from two outlets, and 9 of 20 "Today"
+# items about the rupee. Near-duplicate titles are dropped, and each theme
+# shows at most PER_THEME_A_DAY stories a day (India time).
+PER_THEME_A_DAY = 3
+_STOP = {"the", "a", "an", "of", "to", "in", "on", "for", "and", "as", "at", "by", "is", "with", "from", "its", "after"}
+
+
+def _words(title: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9.]+", title.lower()) if w not in _STOP}
+
+
+def near_duplicate(a: str, b: str) -> bool:
+    wa, wb = _words(a), _words(b)
+    if not wa or not wb:
+        return False
+    return len(wa & wb) / len(wa | wb) >= 0.6
+
+
+def _thin(rows) -> list:
+    kept: list = []
+    per_day: dict[tuple[str, str], int] = {}
+    for r in rows:
+        day = (r["published_at"] + timedelta(hours=5, minutes=30)).date().isoformat()
+        key = (r["theme"], day)
+        if per_day.get(key, 0) >= PER_THEME_A_DAY:
+            continue
+        if any(near_duplicate(r["title"], k["title"]) for k in kept[-40:]):
+            continue
+        per_day[key] = per_day.get(key, 0) + 1
+        kept.append(r)
+    return kept
+
+
 def news_list(conn: psycopg.Connection, view: str, limit: int, offset: int) -> dict:
     """General (company_id IS NULL) headlines for a view: "all", "economy"
     or a sector key. In "all", each row uses its economy line when it has
@@ -509,7 +542,7 @@ def news_list(conn: psycopg.Connection, view: str, limit: int, offset: int) -> d
         # from the start and slice afterwards (offsets count shown items).
         (themes, (offset + limit) * 4 + 1),
     ).fetchall()
-    rows = [r for r in rows if _still_fits(dict(r), view)][offset:]
+    rows = _thin(r for r in rows if _still_fits(dict(r), view))[offset:]
     items = []
     for r in rows[:limit]:
         v = view

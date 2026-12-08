@@ -31,10 +31,13 @@ export function splitByDay(items: NewsItem[], now = new Date()): { today: NewsIt
   };
 }
 
+const PER_DAY = 6;
+
 export default function ResearchLanding({ onPick }: { onPick?: (symbol: string) => void } = {}) {
   const [view, setView] = useState<NewsView>("all");
   const [items, setItems] = useState<NewsItem[] | null>(null);
   const [hasMore, setHasMore] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [events, setEvents] = useState<WorldEvent[]>([]);
@@ -52,6 +55,7 @@ export default function ResearchLanding({ onPick }: { onPick?: (symbol: string) 
     let cancelled = false;
     setItems(null);
     setError(null);
+    setExpanded(false);
     fetchNews(view)
       .then((r) => {
         if (cancelled) return;
@@ -131,20 +135,26 @@ export default function ResearchLanding({ onPick }: { onPick?: (symbol: string) 
         {items && items.length === 0 && (
           <p className="empty-note">No recent headlines on these topics yet. They're checked every hour.</p>
         )}
+        {/* A63: six a day until "Show more"; A19: "This week" only with 3 or
+            more stories (or when there is nothing from today). */}
         {groups && groups.today.length > 0 && (
           <>
             <h3 className="news-group-title">Today</h3>
-            <NewsCards items={groups.today} affects={affects} />
+            <NewsCards items={expanded ? groups.today : groups.today.slice(0, PER_DAY)} affects={affects} />
           </>
         )}
-        {groups && groups.week.length > 0 && (
+        {groups && (groups.week.length >= 3 || (groups.today.length === 0 && groups.week.length > 0)) && (
           <>
             <h3 className="news-group-title">This week</h3>
-            <NewsCards items={groups.week} topStory={groups.today.length === 0} affects={affects} />
+            <NewsCards items={expanded ? groups.week : groups.week.slice(0, PER_DAY)} topStory={groups.today.length === 0} affects={affects} />
           </>
         )}
-        {hasMore && (
-          <button type="button" className="btn btn-secondary" onClick={showMore}>
+        {groups && (hasMore || (!expanded && (groups.today.length > PER_DAY || groups.week.length > PER_DAY))) && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => (expanded || !(groups.today.length > PER_DAY || groups.week.length > PER_DAY) ? showMore() : setExpanded(true))}
+          >
             Show more
           </button>
         )}

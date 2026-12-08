@@ -1,3 +1,4 @@
+import { copy } from "../lib/copy";
 import { useState } from "react";
 import FeedbackSheet from "./FeedbackSheet";
 import { LogoMark } from "./Logo";
@@ -15,7 +16,7 @@ export default function SiteFooter() {
           <LogoMark tight size={24} />
           <span className="logo-wordmark">Stackly</span>
         </span>
-        <span className="site-footer-tagline">Forecast real companies' results. Free, for students.</span>
+        <span className="site-footer-tagline">{copy("footerTagline")}</span>
         <a className="site-footer-contact" href="mailto:stackly.user.support@gmail.com">
           stackly.user.support@gmail.com
         </a>

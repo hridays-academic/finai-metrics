@@ -1,3 +1,4 @@
+import { copy, fill } from "../../lib/copy";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ErrorState from "../ErrorState";
 import { ApiError, fetchNext, type NextUp, fetchLeagueConfig, fetchProgress, type Progress, fetchLeagueEvents, fetchMyResult, fetchMySeason, fetchPracticeCases, fetchResearchHistory, fetchRecentResults } from "../../lib/api";
@@ -427,7 +428,7 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
           Forecast company <span className="hero-title-gold">results</span>
         </h1>
         {/* H2 (approved 2.30): what the game is, in one line. */}
-        <p className="hero-lede">Forecast a real company's next results as a range. The closer and tighter your range, the more points.</p>
+        <p className="hero-lede">{copy("homeLede")}</p>
         {!user && (
           <p className="hero-note">
             {/* W2 (approved 2026-11-24, decisions 2.15). */}
@@ -509,8 +510,8 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
           <p className="section-text">
             {/* A22: the date when SEASON_OPENS is set (approved 2.31 wording). */}
             {nextUp?.season_opens
-              ? `The January season opens around ${formatDay(nextUp.season_opens, false)}. Practise now.`
-              : "The January season opens in early January. Practise now."}
+              ? fill("seasonOpensOn", { date: formatDay(nextUp.season_opens, false) })
+              : copy("seasonOpens")}
           </p>
           {waiting.length === 0 && nextUp && nextUp.results.length > 0 && (
             <ul className="group season-calendar">
@@ -711,7 +712,7 @@ function PracticeWhileYouWait() {
           All practice companies
         </a>
       </div>
-      <p className="section-text">Try a past quarter. You'll see your score straight away.</p>
+      <p className="section-text">{copy("practiceWaitLine")}</p>
       {/* A35: three equal tiles. */}
       <ul className="company-grid practice-grid fill-last-row home-practice-row">
         {cards.map((c, i) => (

@@ -1,3 +1,4 @@
+import { copy } from "../../lib/copy";
 import { type FormEvent, forwardRef, useEffect, useRef, useState } from "react";
 import { refreshLeaguePass } from "../../hooks/useLeaguePass";
 import ErrorState from "../ErrorState";
@@ -122,9 +123,7 @@ export default function PracticeCasePage({ code, onOpenAuth }: Props) {
           <span>{practice.sector_name}</span>
         </p>
         {practice.description && <p className="section-text">{practice.description}</p>}
-        <p className="practice-note-line">
-          A past quarter. Everything here is as it was before the results came out. Practice scores don't count in the league.
-        </p>
+        <p className="practice-note-line">{copy("roundNote")}</p>
       </header>
 
       <div className="round-main">

@@ -53,6 +53,8 @@ export function renderGoogleButton(container: HTMLElement, onCredential: (creden
     type: "standard",
     theme: "outline",
     size: "large",
+    // A13 (7 Dec audit): rounded, like the site's controls.
+    shape: "pill",
     // Match the form's own full width (GSI only accepts a fixed pixel
     // width, capped at 400) so it lines up with the inputs above it.
     width: Math.min(400, Math.max(200, Math.floor(container.clientWidth) || 280)),

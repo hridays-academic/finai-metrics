@@ -1,8 +1,10 @@
+import { copy } from "../lib/copy";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { signUp, logIn, logOut, loginWithGoogle, fetchActivity, ApiError } from "../lib/api";
 import { setAuthToken, clearAuthToken } from "../lib/auth";
 import type { ActivityEntry, UserPublic } from "../lib/types";
 import GoogleSignInButton from "./GoogleSignInButton";
+import { LogoMark } from "./Logo";
 import { useSheet } from "../hooks/useSheet";
 import { recordUsage } from "../lib/reports";
 
@@ -115,6 +117,13 @@ export default function AuthPanel({ user, onAuthChange, onClose }: AuthPanelProp
     <>
       <div className="settings-backdrop" onClick={onClose} aria-hidden="true" />
       <div className="settings-panel sheet" role="dialog" aria-modal="true" aria-label="Account" ref={sheetRef} tabIndex={-1}>
+        {/* A53 (7 Dec audit): the ball and a line at the top. DRAFT wording. */}
+        {!user && mode !== "forgot" && (
+          <div className="auth-brand">
+            <LogoMark tight size={28} />
+            <p className="auth-brand-line">{copy("authBrandLine")}</p>
+          </div>
+        )}
         <div className="settings-panel-header">
           <h2>
             {user ? "Your account" : mode === "signup" ? "Create your account" : mode === "forgot" ? "Reset password" : "Sign in"}
@@ -246,7 +255,7 @@ export default function AuthPanel({ user, onAuthChange, onClose }: AuthPanelProp
                   Forgot password?
                 </button>
               ) : (
-                <p className="field-hint auth-forgot-note">Forgot your password? Sign in with Google, or ask your teacher.</p>
+                <p className="field-hint auth-forgot-note">Forgot your password? Use Continue with Google, or ask your teacher.</p>
               ))}
 
 
