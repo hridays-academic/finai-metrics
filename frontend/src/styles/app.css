@@ -11470,3 +11470,22 @@ a.news-card-headline:hover {
     line-height: 1.15;
   }
 }
+
+/* Research's company tiles while loading: the same box as a loaded tile. */
+.research-company-skeleton {
+  cursor: default;
+  border-color: transparent;
+}
+.research-companies,
+.research-companies[aria-busy="true"] {
+  min-height: 0;
+}
+@media (max-width: 640px) {
+  .research-companies {
+    min-height: 0;
+  }
+}
+/* Practice while loading: at least a screen tall, so the footer never starts on screen. */
+.practice-page > [aria-label="Loading practice companies"] {
+  min-height: 100vh;
+}

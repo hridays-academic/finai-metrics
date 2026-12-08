@@ -33,6 +33,25 @@ export function splitByDay(items: NewsItem[], now = new Date()): { today: NewsIt
 
 const PER_DAY = 6;
 
+// How many league and practice companies Research listed last time (this
+// browser only), so the loading placeholders hold the same space.
+const COUNT_KEY = "stackly-research-company-count";
+function lastCompanyCount(): number {
+  try {
+    const n = Number(localStorage.getItem(COUNT_KEY));
+    return Number.isInteger(n) && n > 0 && n <= 60 ? n : 7;
+  } catch {
+    return 7;
+  }
+}
+function rememberCompanyCount(n: number): void {
+  try {
+    localStorage.setItem(COUNT_KEY, String(n));
+  } catch {
+    // storage unavailable: the default holds the space
+  }
+}
+
 export default function ResearchLanding({ onPick }: { onPick?: (symbol: string) => void } = {}) {
   const [view, setView] = useState<NewsView>("all");
   const [items, setItems] = useState<NewsItem[] | null>(null);
@@ -48,7 +67,12 @@ export default function ResearchLanding({ onPick }: { onPick?: (symbol: string) 
   useEffect(() => {
     fetchWorldEvents().then(setEvents).catch(() => {});
     fetchMacro().then(setMacro).catch(() => {});
-    fetchResearchCompanies().then(setCompanies).catch(() => setCompanies([]));
+    fetchResearchCompanies()
+      .then((list) => {
+        rememberCompanyCount(list.length);
+        setCompanies(list);
+      })
+      .catch(() => setCompanies([]));
   }, []);
 
   useEffect(() => {
@@ -93,6 +117,17 @@ export default function ResearchLanding({ onPick }: { onPick?: (symbol: string) 
             League and practice companies
           </h2>
           <ul className="research-company-grid">
+            {/* While loading: as many placeholders as last time, so nothing below moves (CLS 0). */}
+            {companies === null &&
+              Array.from({ length: lastCompanyCount() }, (_, i) => (
+                <li key={`ph-${i}`}>
+                  {/* The tile's own box with blank lines: exactly a loaded tile's height. */}
+                  <div className="research-company research-company-skeleton skeleton" aria-hidden="true">
+                    <strong>&nbsp;</strong>
+                    <span>&nbsp;</span>
+                  </div>
+                </li>
+              ))}
             {(companies ?? []).map((c) => (
               <li key={c.symbol}>
                 <button type="button" className="research-company sector-neutral has-material" onClick={() => onPick?.(c.symbol)}>
