@@ -128,6 +128,9 @@ class Settings(BaseSettings):
     # Phase 17 (A68): the rewritten voice (docs/claude/voice.md), DRAFT until
     # Hriday approves it. Off: the approved wording. Mirrors VITE_COPY_V2.
     copy_v2: bool = False
+    # Phase 18: Ripple, the daily game. Off in production until Hriday says
+    # otherwise; /api/ripple/* answers 404 while off. Mirrors VITE_RIPPLE_ENABLED.
+    ripple_enabled: bool = False
 
     # Secret key for hashing client IPs before the rate limiter stores them
     # (rate_limit.py). Set in Vercel; without it each process makes up its

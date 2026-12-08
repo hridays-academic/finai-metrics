@@ -630,4 +630,47 @@ LEAGUE_SCHEMA_STATEMENTS = [
         updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )
     """,
+    # Phase 18 (v25): Ripple. Approval of a content day (Admin > Ripple);
+    # unapproved days never go live.
+    """
+    CREATE TABLE IF NOT EXISTS ripple_approvals (
+        day_n INTEGER PRIMARY KEY,
+        approved_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        approved_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+    """,
+    # A saved play: the first one a day, signed-in students who may save only.
+    """
+    CREATE TABLE IF NOT EXISTS ripple_plays (
+        id BIGSERIAL PRIMARY KEY,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        day_n INTEGER NOT NULL,
+        total INTEGER NOT NULL CHECK (total BETWEEN 0 AND 500),
+        result JSONB NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        UNIQUE (user_id, day_n)
+    )
+    """,
+    # "How everyone did": totals only, never who did what.
+    """
+    CREATE TABLE IF NOT EXISTS ripple_day_stats (
+        day_n INTEGER PRIMARY KEY,
+        players INTEGER NOT NULL DEFAULT 0,
+        score_sum BIGINT NOT NULL DEFAULT 0,
+        found_on_clue INTEGER[] NOT NULL DEFAULT '{0,0,0,0,0}'
+    )
+    """,
+    # Points (Daily Stack and points plan, section 3): earned, never bought.
+    # One row per award; unique per source and ref, so an award never doubles.
+    """
+    CREATE TABLE IF NOT EXISTS points_ledger (
+        id BIGSERIAL PRIMARY KEY,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        source TEXT NOT NULL CHECK (source IN ('ripple')),
+        ref TEXT NOT NULL,
+        points INTEGER NOT NULL CHECK (points >= 0),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        UNIQUE (user_id, source, ref)
+    )
+    """,
 ]

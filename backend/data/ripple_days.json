@@ -1,0 +1,530 @@
+{
+ "note": "Ripple days (phase 18). DRAFT content: every line needs Hriday's approval, a day at a time, in Admin > Ripple. Unapproved days never go live. Country codes are ISO 3166 numeric, as in the Natural Earth map. Vault copy: Areas/Ripple days (for approval).",
+ "days": [
+  {
+   "n": 1,
+   "date": "2026-12-10",
+   "origin": "us-europe",
+   "event": {
+    "text": "The Barbie film (July 2023), whose sets used huge amounts of bright pink paint",
+    "where": "840",
+    "lat": 34.1,
+    "lon": -118.3,
+    "source": "https://www.npr.org/2023/06/05/1180133265/barbie-movie-pink-paint-shortage"
+   },
+   "clues": [
+    {
+     "country": "840",
+     "text": "A paint maker says one shade of fluorescent pink has run out worldwide.",
+     "source": "https://www.npr.org/2023/06/05/1180133265/barbie-movie-pink-paint-shortage"
+    },
+    {
+     "country": "484",
+     "text": "Cinemas take about $54 million from one summer release.",
+     "source": "https://uk.news.yahoo.com/barbie-reaches-1-34b-become-174138841.html"
+    },
+    {
+     "country": "036",
+     "text": "Cinemas take about $53 million from the same release.",
+     "source": "https://uk.news.yahoo.com/barbie-reaches-1-34b-become-174138841.html"
+    },
+    {
+     "country": "276",
+     "text": "Cinemas take about $51 million from it too.",
+     "source": "https://uk.news.yahoo.com/barbie-reaches-1-34b-become-174138841.html"
+    },
+    {
+     "country": "250",
+     "text": "Another $44 million at the box office, from a film about a doll.",
+     "source": "https://uk.news.yahoo.com/barbie-reaches-1-34b-become-174138841.html"
+    }
+   ],
+   "cards": [
+    "A pop star's world tour with pink stage sets",
+    "A new pink games console",
+    "The Barbie film, July 2023",
+    "A football club's new pink kit",
+    "A pink drink going viral at a coffee chain",
+    "A royal wedding decorated in pink"
+   ],
+   "answer_card": 2,
+   "reveal": "The film's Barbieland sets were painted so pink that Rosco's fluorescent pink ran out worldwide, and the film took over $1.3 billion at cinemas.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "Outside the US, which country's cinemas took the most from Barbie?",
+     "answer": "826",
+     "explain": "The UK: about $115 million.",
+     "source": "https://uk.news.yahoo.com/barbie-reaches-1-34b-become-174138841.html"
+    },
+    {
+     "kind": "updown",
+     "question": "Mattel makes Barbie dolls. From July to September 2023, did its sales go up or down compared with a year earlier?",
+     "answer": "up",
+     "explain": "Up: net sales rose 9%, with dolls up 27%.",
+     "source": "https://www.businesswire.com/news/home/20231025241289/en"
+    },
+    {
+     "kind": "range",
+     "question": "By how much did Mattel's net sales change from July to September 2023, compared with a year earlier?",
+     "unit": "%",
+     "answer": 9.0,
+     "min": -20,
+     "max": 40,
+     "explain": "+9%, to $1.92 billion.",
+     "source": "https://www.businesswire.com/news/home/20231025241289/en"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "date": "2026-12-11",
+   "origin": "us-europe",
+   "event": {
+    "text": "A severe drought in Spain that halved its olive oil harvest (2022 to 2023)",
+    "where": "724",
+    "lat": 37.8,
+    "lon": -3.8,
+    "source": "https://www.bloomberg.com/news/articles/2023-09-06/stealing-liquid-gold-record-olive-oil-prices-are-luring-thieves"
+   },
+   "clues": [
+    {
+     "country": "724",
+     "text": "Supermarkets in Madrid fit security tags to bottles of one kitchen staple.",
+     "source": "https://fortune.com/europe/2023/11/20/shoplifting-spain-supermarkets-locking-up-olive-oil-shortage"
+    },
+    {
+     "country": "840",
+     "text": "The price of a cooking oil more than doubles to a record.",
+     "source": "https://www.nbcnews.com/business/business-news/olive-oil-prices-surge-100-record-highs-spark-cooking-oil-thefts-rcna105773"
+    },
+    {
+     "country": "724",
+     "text": "Thieves take 50,000 litres of it from a mill in Cordoba, ready for bottling.",
+     "source": "https://www.bloomberg.com/news/articles/2023-09-06/stealing-liquid-gold-record-olive-oil-prices-are-luring-thieves"
+    },
+    {
+     "country": "724",
+     "text": "A supermarket chain chains its 5-litre bottles to the shelves.",
+     "source": "https://fortune.com/europe/2023/11/20/shoplifting-spain-supermarkets-locking-up-olive-oil-shortage"
+    },
+    {
+     "country": "724",
+     "text": "Official figures: its price rose 44.4% in a year, more than any other processed food.",
+     "source": "https://deoleo.com/en/8800/"
+    }
+   ],
+   "cards": [
+    "A new EU tax on cooking oils",
+    "A drought in Spain, 2022 to 2023",
+    "A strike at Spanish ports",
+    "A craze for the Mediterranean diet online",
+    "Frost destroying Italy's vineyards",
+    "A ban on palm oil in Europe"
+   ],
+   "answer_card": 1,
+   "reveal": "Spain grows more olive oil than any other country. A drought cut its 2022 to 2023 harvest in half, and prices hit records.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "Which country's olive oil export earnings rose almost 80% in the 2023 to 2024 season?",
+     "answer": "788",
+     "explain": "Tunisia: up almost 80%, to 4.3 billion dinars by the end of June 2024.",
+     "source": "https://www.wam.ae/en/article/b453aee-tunisia-revenues-from-olive-oil-exports-80-43"
+    },
+    {
+     "kind": "updown",
+     "question": "Deoleo makes Carbonell and Bertolli olive oil. In 2023, did it sell more or less olive oil by volume than in 2022?",
+     "answer": "down",
+     "explain": "Less: volumes fell as prices rose, though sales in euros edged up.",
+     "source": "https://deoleo.com/en/8800/"
+    },
+    {
+     "kind": "range",
+     "question": "By how much did Spain's olive oil output fall in the 2022 to 2023 season?",
+     "unit": "%",
+     "answer": -50.0,
+     "min": -90,
+     "max": 20,
+     "explain": "About -50%: the drought cut the harvest in half.",
+     "source": "https://www.bloomberg.com/news/articles/2023-09-06/stealing-liquid-gold-record-olive-oil-prices-are-luring-thieves"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "date": "2026-12-12",
+   "origin": "global",
+   "event": {
+    "text": "The giant container ship Ever Given, stuck across the Suez Canal for six days (March 2021)",
+    "where": "818",
+    "lat": 30.0,
+    "lon": 32.6,
+    "source": "https://www.npr.org/2021/03/24/980619232/massive-container-ship-runs-aground-in-suez-canal-halting-traffic"
+   },
+   "clues": [
+    {
+     "country": "752",
+     "text": "A furniture company says some of its containers are held up at sea.",
+     "source": "https://www.supplychaindive.com/news/timeline-ever-given-evergreen-blocked-suez-canal-supply-chain/597660/"
+    },
+    {
+     "country": null,
+     "text": "More than 300 ships wait in a queue.",
+     "source": "https://www.bts.gov/data-spotlight/ever-given-suez-canal"
+    },
+    {
+     "country": "710",
+     "text": "Some ships turn to sail all the way round the Cape of Good Hope instead.",
+     "source": "https://www.aljazeera.com/economy/2021/3/26/rerouting-suez-canal-jam-sends-ripple-through-global-trade"
+    },
+    {
+     "country": null,
+     "text": "About 12% of world trade usually passes the blocked spot.",
+     "source": "https://www.bts.gov/data-spotlight/ever-given-suez-canal"
+    },
+    {
+     "country": "818",
+     "text": "Tugs and diggers work for days to free one ship.",
+     "source": "https://www.npr.org/2021/03/24/980619232/massive-container-ship-runs-aground-in-suez-canal-halting-traffic"
+    }
+   ],
+   "cards": [
+    "A strike at the port of Rotterdam",
+    "A typhoon closing ports in China",
+    "A shortage of shipping containers",
+    "A drought lowering the Panama Canal",
+    "A container ship stuck in the Suez Canal, March 2021",
+    "A new tax on ships entering Europe"
+   ],
+   "answer_card": 4,
+   "reveal": "The Ever Given ran aground on 23 March 2021 and blocked the Suez Canal for six days, stopping ships carrying about 12% of world trade.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "The Ever Given was on its way to a port in which country?",
+     "answer": "528",
+     "explain": "The Netherlands: it was sailing to Rotterdam.",
+     "source": "https://www.bts.gov/data-spotlight/ever-given-suez-canal"
+    },
+    {
+     "kind": "updown",
+     "question": "Did the Suez Canal earn more or less in 2021 than in 2020?",
+     "answer": "up",
+     "explain": "More: a record $6.3 billion, despite the six days lost.",
+     "source": "https://maritime-executive.com/article/suez-canal-authority-reports-record-6-3b-in-revenues-in-2021"
+    },
+    {
+     "kind": "range",
+     "question": "By how much did the Suez Canal's revenue change in 2021, compared with 2020?",
+     "unit": "%",
+     "answer": 12.8,
+     "min": -30,
+     "max": 40,
+     "explain": "+12.8%, to $6.3 billion.",
+     "source": "https://maritime-executive.com/article/suez-canal-authority-reports-record-6-3b-in-revenues-in-2021"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "date": "2026-12-13",
+   "origin": "india",
+   "event": {
+    "text": "Heat, then heavy rain, that cut India's tomato supply in summer 2023",
+    "where": "356",
+    "lat": 13.1,
+    "lon": 78.1,
+    "source": "https://www.aljazeera.com/economy/2023/8/3/caught-between-drought-and-deluge-tomato-prices-in-india-crash-and-soar"
+   },
+   "clues": [
+    {
+     "country": "356",
+     "text": "McDonald's restaurants in New Delhi run out of one burger topping.",
+     "source": "https://time.com/6298825/india-tomato-crisis/"
+    },
+    {
+     "country": "356",
+     "text": "Shops charge up to ₹200 a kilo for one vegetable.",
+     "source": "https://www.udayavani.com/english-news/heavy-rains-further-push-up-retail-tomato-prices-up-to-rs-200-kg-other-veggies-also-get-costlier"
+    },
+    {
+     "country": "356",
+     "text": "A home-cooked vegetarian thali costs 34% more than a month earlier.",
+     "source": "https://www.downtoearth.org.in/news/rising-tomato-prices-made-thali-dearer-in-july-cost-of-platter-surged-by-34--91075"
+    },
+    {
+     "country": "356",
+     "text": "Government agencies sell one vegetable at a cut price of ₹70 a kilo in Delhi.",
+     "source": "https://theprint.in/economy/centre-further-slashes-retail-tomato-prices-to-be-now-sold-at-rs-70-kg/1677102"
+    },
+    {
+     "country": "356",
+     "text": "Vegetable prices are 37% higher than a year earlier.",
+     "source": "https://www.business-standard.com/amp/economy/news/retail-inflation-rises-7-44-in-july-food-inflation-in-double-digits-123081400887_1.html"
+    }
+   ],
+   "cards": [
+    "Bad weather hitting India's tomato crop, summer 2023",
+    "A truckers' strike across north India",
+    "A new GST on vegetables",
+    "A pest destroying onion farms",
+    "A ban on vegetable exports",
+    "A burger chain's new menu"
+   ],
+   "answer_card": 0,
+   "reveal": "An early heatwave, then extreme rain, cut tomato supply in summer 2023. Prices roughly tripled in a month.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "India imported tomatoes from which neighbour to bring prices down?",
+     "answer": "524",
+     "explain": "Nepal: the first lorries reached Varanasi, Lucknow and Kanpur in August 2023.",
+     "source": "https://kathmandupost.com/money/2023/08/11/nepal-sends-tomatoes-to-india-and-asks-for-rice"
+    },
+    {
+     "kind": "updown",
+     "question": "Did India's retail inflation go up or down in July 2023, compared with June?",
+     "answer": "up",
+     "explain": "Up: from 4.87% in June to 7.44% in July.",
+     "source": "https://www.business-standard.com/amp/economy/news/retail-inflation-rises-7-44-in-july-food-inflation-in-double-digits-123081400887_1.html"
+    },
+    {
+     "kind": "range",
+     "question": "What was India's retail inflation rate in July 2023?",
+     "unit": "%",
+     "answer": 7.44,
+     "min": 0,
+     "max": 15,
+     "explain": "7.44%, a 15-month high.",
+     "source": "https://www.business-standard.com/amp/economy/news/retail-inflation-rises-7-44-in-july-food-inflation-in-double-digits-123081400887_1.html"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "date": "2026-12-14",
+   "origin": "global",
+   "event": {
+    "text": "Heavy rain and plant disease that cut cocoa harvests in Côte d'Ivoire and Ghana (2023 to 2024)",
+    "where": "384",
+    "lat": 6.8,
+    "lon": -5.3,
+    "source": "https://fortune.com/2024/12/21/cocoa-price-outlook-top-commodity-2024-chocolate-costs/"
+   },
+   "clues": [
+    {
+     "country": "840",
+     "text": "A candy maker raises its prices as one ingredient's cost almost triples.",
+     "source": "https://fortune.com/2024/12/21/cocoa-price-outlook-top-commodity-2024-chocolate-costs/"
+    },
+    {
+     "country": "288",
+     "text": "Farmers struggle with rising costs even as their crop sells at record prices.",
+     "source": "https://www.myjoyonline.com/global-cocoa-prices-hit-record-highs-but-ghanaian-farmers-grapple-with-rising-costs/"
+    },
+    {
+     "country": "826",
+     "text": "Futures for one crop end 2024 up 161% in London.",
+     "source": "https://finance.yahoo.com/news/cocoa-tops-global-commodities-rally-051926467.html"
+    },
+    {
+     "country": "840",
+     "text": "The same crop passes $12,000 a tonne in New York, a record.",
+     "source": "https://bnnbloomberg.ca/investing/commodities/2024/12/18/cocoa-soars-above-12000-to-reach-fresh-record-on-supply-fears"
+    },
+    {
+     "country": null,
+     "text": "The world's biggest shortfall of it in more than 60 years.",
+     "source": "https://fortune.com/2024/12/21/cocoa-price-outlook-top-commodity-2024-chocolate-costs/"
+    }
+   ],
+   "cards": [
+    "A new sugar tax across Europe",
+    "A strike at the port of Rotterdam",
+    "A craze for dark chocolate online",
+    "Frost on Brazil's coffee farms",
+    "Poor cocoa harvests in West Africa, 2023 to 2024",
+    "A ban on palm oil in snacks"
+   ],
+   "answer_card": 4,
+   "reveal": "Côte d'Ivoire and Ghana grow most of the world's cocoa. Heavy rain and disease cut their harvests, and cocoa became 2024's biggest-rising commodity.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "Lindt raised its chocolate prices to cover cocoa. Which country is Lindt based in?",
+     "answer": "756",
+     "explain": "Switzerland.",
+     "source": "https://www.swissinfo.ch/eng/swiss-made/lindt-spr%c3%bcngli-with-strong-growth-in-2024/88717690"
+    },
+    {
+     "kind": "updown",
+     "question": "In 2024, did Lindt sell more or less chocolate by volume than in 2023?",
+     "answer": "down",
+     "explain": "Less: volume fell by a mid-single-digit percentage, though sales rose thanks to higher prices.",
+     "source": "https://ng.investing.com/news/stock-market-news/lindt-reports-significant-free-cash-flow-beat-for-2024-solid-margins-shares-pop-1793884"
+    },
+    {
+     "kind": "range",
+     "question": "By how much did New York cocoa futures rise in 2024?",
+     "unit": "%",
+     "answer": 178.0,
+     "min": 0,
+     "max": 300,
+     "explain": "+178%, ending the year at $11,675 a tonne.",
+     "source": "https://finance.yahoo.com/news/cocoa-tops-global-commodities-rally-051926467.html"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "date": "2026-12-15",
+   "origin": "india",
+   "event": {
+    "text": "India's ban on exports of non-basmati white rice (20 July 2023)",
+    "where": "356",
+    "lat": 28.6,
+    "lon": 77.2,
+    "source": "https://www.fas.usda.gov/data/india-india-bans-export-non-basmati-white-rice"
+   },
+   "clues": [
+    {
+     "country": "840",
+     "text": "Indian grocery stores limit shoppers to one bag of a staple per family.",
+     "source": "https://www.ksat.com/business/2023/07/29/india-cuts-rice-exports-triggering-panic-buying-of-food-staple-by-some-indian-expats-in-the-us/"
+    },
+    {
+     "country": "124",
+     "text": "Videos of crowded shops and empty shelves of one staple go viral.",
+     "source": "https://fortune.com/2023/07/29/indians-in-america-panic-buy-exports-basmati-rice/"
+    },
+    {
+     "country": null,
+     "text": "Prices of one grain rise 15 to 25% around the world in a month.",
+     "source": "https://www.aljazeera.com/economy/2023/8/16/how-indias-ban-on-some-rice-exports-is-ricocheting-around-the-world"
+    },
+    {
+     "country": "840",
+     "text": "The US farm ministry's office abroad files a note about a supplier's new export rule.",
+     "source": "https://www.fas.usda.gov/data/india-india-bans-export-non-basmati-white-rice"
+    },
+    {
+     "country": "356",
+     "text": "Basmati and parboiled are left out of the rule.",
+     "source": "https://www.fas.usda.gov/data/india-india-bans-export-non-basmati-white-rice"
+    }
+   ],
+   "cards": [
+    "A failed rice harvest in Thailand",
+    "A shipping strike at Asian ports",
+    "India's ban on some rice exports, July 2023",
+    "A new US tax on imported food",
+    "A viral diet trend",
+    "Floods on Pakistan's farms"
+   ],
+   "answer_card": 2,
+   "reveal": "India, the world's biggest rice exporter, banned exports of non-basmati white rice on 20 July 2023 to keep prices down at home.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "Asia's benchmark white rice price rose over 20% within weeks. Which country's price is that benchmark?",
+     "answer": "764",
+     "explain": "Thailand's.",
+     "source": "https://www.aljazeera.com/economy/2023/8/16/how-indias-ban-on-some-rice-exports-is-ricocheting-around-the-world"
+    },
+    {
+     "kind": "updown",
+     "question": "A year later, were world rice prices higher or lower than before the ban?",
+     "answer": "up",
+     "explain": "Higher: a year on, the curbs were still keeping prices up.",
+     "source": "https://www.cgiar.org/news-events/news/after-a-year-indias-rice-export-restrictions-continue-to-fuel-high-prices"
+    },
+    {
+     "kind": "range",
+     "question": "About what share of India's rice exports did the ban cover?",
+     "unit": "%",
+     "answer": 25.0,
+     "min": 0,
+     "max": 100,
+     "explain": "About 25%.",
+     "source": "https://www.fas.usda.gov/data/india-india-bans-export-non-basmati-white-rice"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "date": "2026-12-16",
+   "origin": "global",
+   "event": {
+    "text": "The eruption of Eyjafjallajökull, a volcano under a glacier in Iceland (April 2010)",
+    "where": "352",
+    "lat": 63.6,
+    "lon": -19.6,
+    "source": "https://en.wikipedia.org/wiki/Effects_of_the_April_2010_Eyjafjallaj%C3%B6kull_eruption"
+   },
+   "clues": [
+    {
+     "country": "826",
+     "text": "Airports close and most of Europe's sky becomes a no-fly zone.",
+     "source": "https://www.pri.org/stories/2010-04-19/ash-clouds-economic-fallout-reverberates-throughout-globe"
+    },
+    {
+     "country": null,
+     "text": "About 100,000 flights are cancelled in about a week, the biggest disruption to air travel on record.",
+     "source": "https://www.guinnessworldrecords.com/world-records/biggest-climatic-disruption-to-air-travel-"
+    },
+    {
+     "country": null,
+     "text": "About 6.8 million travellers are delayed.",
+     "source": "https://www.pri.org/stories/2010-04-19/ash-clouds-economic-fallout-reverberates-throughout-globe"
+    },
+    {
+     "country": null,
+     "text": "Airlines lose about $1.7 billion in revenue.",
+     "source": "https://volcanoes.usgs.gov/volcanic_ash/ash_clouds_air_routes_eyjafjallajokull.html"
+    },
+    {
+     "country": "352",
+     "text": "Ash rises kilometres into the sky from under a glacier.",
+     "source": "https://en.wikipedia.org/wiki/Effects_of_the_April_2010_Eyjafjallaj%C3%B6kull_eruption"
+    }
+   ],
+   "cards": [
+    "A strike by air traffic controllers across Europe",
+    "A computer failure at Europe's air traffic agency",
+    "A huge solar storm",
+    "A snowstorm across northern Europe",
+    "A volcano erupting in Iceland, April 2010",
+    "A pilots' strike at a big airline"
+   ],
+   "answer_card": 4,
+   "reveal": "Ash from Eyjafjallajökull closed much of Europe's airspace for about a week in April 2010, grounding planes and stranding cargo.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "Which African country's flower farms lost about $2 million to $3 million a day because their flowers couldn't fly to Europe?",
+     "answer": "404",
+     "explain": "Kenya: cut flowers rotted at Nairobi airport.",
+     "source": "https://www.npr.org/2010/04/22/126183569/flower-industry-wilts-from-volcanic-ash-disruptions"
+    },
+    {
+     "kind": "updown",
+     "question": "IATA first put airlines' losses at $200 million a day. At the peak, were the daily losses higher or lower than that?",
+     "answer": "up",
+     "explain": "Higher: about $400 million a day in the worst three days.",
+     "source": "https://www.iata.org/en/iata-repository/publications/economic-reports/impact-of-ash-plume"
+    },
+    {
+     "kind": "range",
+     "question": "About how many flights were cancelled, in thousands?",
+     "unit": " thousand",
+     "answer": 100.0,
+     "min": 0,
+     "max": 300,
+     "explain": "About 100,000 (estimates run from 95,000 to 108,000).",
+     "source": "https://www.guinnessworldrecords.com/world-records/biggest-climatic-disruption-to-air-travel-"
+    }
+   ]
+  }
+ ]
+}

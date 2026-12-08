@@ -69,6 +69,8 @@ def test_every_user_linked_table_is_cleared_or_kept_on_purpose(conn, client, sco
         "classroom_answers": "INSERT INTO classroom_answers (session_id, user_id, card_index, low, high) VALUES (%(s)s, %(u)s, 0, 1, 2)",
         "guide_usage": "INSERT INTO guide_usage (user_id, day, questions, redirects) VALUES (%(u)s, current_date, 3, 1)",
         "season_map": "INSERT INTO season_map (user_id, term_start, steps) VALUES (%(u)s, current_date, 4)",
+        "ripple_plays": "INSERT INTO ripple_plays (user_id, day_n, total, result) VALUES (%(u)s, 1, 300, '{}')",
+        "points_ledger": "INSERT INTO points_ledger (user_id, source, ref, points) VALUES (%(u)s, 'ripple', '1', 300)",
     }
     for table, sql in inserts.items():
         conn.execute(sql, {"u": uid, "e": ev, "c": cls, "s": sess, "p": period, "l": lg})

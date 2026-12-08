@@ -1,0 +1,176 @@
+"""Ripple (phase 18): scoring, the content's rules, the approval gate and saving."""
+import re
+from datetime import date
+
+import pytest
+
+from app.config import get_settings
+from app.services import db as db_service, ripple
+from tests.test_practice import ADMIN, _signup, admin_env  # noqa: F401 -- fixtures
+
+
+@pytest.fixture
+def on(monkeypatch):
+    monkeypatch.setenv("RIPPLE_ENABLED", "true")
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
+def _profile(client, h, handle, age="18_plus"):
+    assert client.patch("/api/league/me", json={"handle": handle, "age_band": age}, headers=h).status_code == 200
+
+
+def _today_is(monkeypatch, n):
+    """Make day n today's date."""
+    days = [dict(d) for d in ripple.days()]
+    for d in days:
+        if d["n"] == n:
+            d["date"] = date.today().isoformat()
+    monkeypatch.setattr(ripple, "days", lambda: days)
+    monkeypatch.setattr(ripple.progress, "today", lambda conn: date.today())
+
+
+# ---------- Pure ----------
+
+def test_detective_points_follow_the_plan():
+    assert [ripple.detective_points(c, 0) for c in range(1, 6)] == [200, 150, 100, 60, 30]
+    assert ripple.detective_points(1, 1) == 150  # a wrong card costs a step too
+    assert ripple.detective_points(3, 2) == 30
+    assert ripple.detective_points(5, 1) == 0
+
+
+def test_map_points_by_distance():
+    assert ripple.map_points("826", "826") == (100, 0.0)
+    near, km = ripple.map_points("250", "826")  # France for the UK
+    assert 70 < near < 100 and 300 < km < 1200
+    assert ripple.map_points("036", "826")[0] == 0  # Australia is far
+    assert ripple.map_points("nope", "826") == (0, None)
+
+
+def test_range_points_like_the_league_simplified():
+    # Span 60 (-20 to 40): 2 units a league point.
+    assert ripple.range_points(8, 10, 9, -20, 40) == 98  # 1 point wide, inside
+    assert ripple.range_points(10, 8, 9, -20, 40) == 98  # ends either way round
+    assert ripple.range_points(12, 14, 9, -20, 40) == 68  # 1 wide, missed by 1.5
+    assert ripple.range_points(-20, 40, 9, -20, 40) == 40  # the whole bar
+    assert ripple.range_points(30, 40, 9, -20, 40) == 0
+
+
+def test_max_is_500():
+    assert ripple.DETECTIVE[0] + 3 * ripple.FORWARD_MAX == ripple.MAX_SCORE == 500
+
+
+# ---------- The content's rules ----------
+
+def test_seven_days_each_complete_and_sourced():
+    days = ripple.days()
+    assert [d["n"] for d in days] == list(range(1, 8))
+    dates = [date.fromisoformat(d["date"]) for d in days]
+    assert all((b - a).days == 1 for a, b in zip(dates, dates[1:]))
+    cents = ripple.centroids()
+    for d in days:
+        assert len(d["clues"]) == 5 and len(d["cards"]) == 6 and 0 <= d["answer_card"] < 6
+        assert [f["kind"] for f in d["forward"]] == ["map", "updown", "range"]
+        assert d["event"]["where"] in cents
+        facts = [d["event"], *d["clues"], *d["forward"]]
+        assert all(re.match(r"^https://", f["source"]) for f in facts), d["n"]
+        assert all(c["country"] is None or c["country"] in cents for c in d["clues"])
+        m, u, r = d["forward"]
+        assert m["answer"] in cents and u["answer"] in ("up", "down")
+        assert r["min"] < r["answer"] < r["max"]
+    origins = [d["origin"] for d in days]
+    assert origins.count("india") == 2 and origins.count("global") >= 3
+
+
+def test_no_grim_topics_and_the_voice_rules():
+    banned = re.compile(r"\b(war|wars|attack\w*|kill\w*|death\w*|dead|died|bomb\w*|terror\w*)\b", re.I)
+    for d in ripple.days():
+        texts = [d["event"]["text"], d["reveal"], *d["cards"], *(c["text"] for c in d["clues"]),
+                 *(f["question"] for f in d["forward"]), *(f["explain"] for f in d["forward"])]
+        for t in texts:
+            assert not banned.search(t), t
+            assert "—" not in t and "!" not in t, t
+
+
+# ---------- The API ----------
+
+def test_off_by_default(client):
+    assert client.get("/api/ripple/today").status_code == 404
+
+
+def test_unapproved_days_never_go_live_on_production(client, on, monkeypatch):
+    monkeypatch.setattr(db_service, "DATABASE_LABEL", "production")
+    _today_is(monkeypatch, 3)
+    assert client.get("/api/ripple/today").json() == {"n": None}
+    assert client.get("/api/ripple/days/3").status_code == 404
+    assert client.post("/api/ripple/days/3/guess", json={"card": 4}).status_code == 404
+
+
+def test_a_preview_database_opens_any_day_and_saves_nothing(client, on):
+    out = client.get("/api/ripple/days/1").json()
+    assert out["preview"] is True and len(out["clues"]) == 5 and len(out["cards"]) == 6
+    text = str(out)
+    assert "answer_card" not in text and "reveal" not in text and "explain" not in text and "826" not in str(out["forward"])
+    assert client.post("/api/ripple/days/1/guess", json={"card": 0}).json() == {"right": False, "event": None,
+                                                                                "reveal": None, "event_source": None}
+    right = client.post("/api/ripple/days/1/guess", json={"card": 2}).json()
+    assert right["right"] and "Barbie" in right["event"]
+    res = client.post("/api/ripple/days/1/forward", json={"index": 0, "country": "826"}).json()
+    assert res["points"] == 100 and res["answer"] == "United Kingdom"
+    body = {"clues_shown": 2, "wrong_cards": [0], "found_card": 2, "answers": [
+        {"index": 0, "country": "826"}, {"index": 1, "direction": "up"}, {"index": 2, "low": 8, "high": 10}]}
+    play = client.post("/api/ripple/days/1/finish", json=body).json()
+    assert (play["detective"], play["forward"], play["total"]) == (100, [100, 100, 98], 398)
+    assert play["saved"] is False and play["not_saved_reason"] == "preview"
+
+
+def test_approved_day_saves_once_with_points(conn, client, on, monkeypatch):
+    admin = _signup(client, ADMIN)
+    _today_is(monkeypatch, 5)
+    assert client.put("/api/admin/ripple/5", headers=admin, json={"approved": True}).status_code == 204
+    assert client.get("/api/ripple/today").json() == {"n": 5}
+    assert [d["approved"] for d in client.get("/api/admin/ripple", headers=admin).json()][4] is True
+    h = _signup(client, "player@example.com")
+    _profile(client, h, "Asha_07")
+    young = _signup(client, "young@example.com")
+    _profile(client, young, "Young_1", "under_18")
+    body = {"clues_shown": 1, "wrong_cards": [], "found_card": 4, "answers": [
+        {"index": 0, "country": "756"}, {"index": 1, "direction": "down"}, {"index": 2, "low": 170, "high": 190}]}
+    first = client.post("/api/ripple/days/5/finish", headers=h, json=body).json()
+    assert first["saved"] is True and first["total"] == 200 + 100 + 100 + first["forward"][2]
+    assert first["points_balance"] == first["total"]
+    again = client.post("/api/ripple/days/5/finish", headers=h, json=body).json()
+    assert again["saved"] is False and again["not_saved_reason"] == "already_played"
+    assert client.get("/api/me/points", headers=h).json() == {"points": first["total"]}
+    # Consent-pending and signed-out play, but nothing is saved.
+    assert client.post("/api/ripple/days/5/finish", headers=young, json=body).json()["saved"] is False
+    assert client.post("/api/ripple/days/5/finish", json=body).json()["not_saved_reason"] == "signed_out"
+    assert conn.execute("SELECT count(*) FROM points_ledger").fetchone()[0] == 1
+    assert client.get("/api/ripple/days/5", headers=h).json()["played"]["total"] == first["total"]
+    # You can't claim the forecasts without finding the event.
+    bad = dict(body, found_card=0)
+    assert client.post("/api/ripple/days/5/finish", headers=h, json=bad).status_code == 422
+
+
+def test_how_everyone_did_at_30_players_totals_only(conn, client, on, monkeypatch):
+    admin = _signup(client, ADMIN)
+    _today_is(monkeypatch, 2)
+    client.put("/api/admin/ripple/2", headers=admin, json={"approved": True})
+    body = {"clues_shown": 3, "wrong_cards": [], "found_card": 1, "answers": [
+        {"index": 0, "country": "788"}, {"index": 1, "direction": "down"}, {"index": 2, "low": -60, "high": -40}]}
+    for i in range(3):
+        h = _signup(client, f"p{i}@example.com")
+        _profile(client, h, f"Player_{i}")
+        client.post("/api/ripple/days/2/finish", headers=h, json=body)
+    assert client.get("/api/ripple/days/2/stats").json() is None  # under 30
+    monkeypatch.setattr(ripple, "STATS_MIN_PLAYERS", 3)
+    stats = client.get("/api/ripple/days/2/stats").json()
+    assert stats["players"] == 3 and stats["found_on_clue"] == [0, 0, 3, 0, 0]
+    assert set(stats) == {"players", "average", "found_on_clue"}
+
+
+def test_admin_only(client, on):
+    h = _signup(client, "someone@example.com")
+    assert client.get("/api/admin/ripple", headers=h).status_code == 403
+    assert client.put("/api/admin/ripple/1", headers=h, json={"approved": True}).status_code == 403
