@@ -47,3 +47,9 @@ export const COPY_V2: boolean =
 // Phase 17 (A23): Home keeps a slot at the top for the new daily game
 // (phase 18, Ripple). Off unless VITE_RIPPLE_ENABLED=true.
 export const RIPPLE_ENABLED = import.meta.env.VITE_RIPPLE_ENABLED === "true";
+
+// Phase 18 (Part 2): three whole-site directions to compare, preview only.
+// ?look=pixel|paper|arcade on a preview address (kept for the tab); the
+// production addresses ignore it, and the current look stays the default.
+export type Look = "current" | "pixel" | "paper" | "arcade";
+export const LOOK: Look = (override("look", ["pixel", "paper", "arcade", "current"]) as Look | null) ?? "current";

@@ -3,7 +3,7 @@
  "days": [
   {
    "n": 1,
-   "date": "2026-12-10",
+   "date": "2026-12-21",
    "origin": "us-europe",
    "event": {
     "text": "The Barbie film (July 2023), whose sets used huge amounts of bright pink paint",
@@ -78,7 +78,7 @@
   },
   {
    "n": 2,
-   "date": "2026-12-11",
+   "date": "2026-12-22",
    "origin": "us-europe",
    "event": {
     "text": "A severe drought in Spain that halved its olive oil harvest (2022 to 2023)",
@@ -153,7 +153,7 @@
   },
   {
    "n": 3,
-   "date": "2026-12-12",
+   "date": "2026-12-23",
    "origin": "global",
    "event": {
     "text": "The giant container ship Ever Given, stuck across the Suez Canal for six days (March 2021)",
@@ -228,7 +228,7 @@
   },
   {
    "n": 4,
-   "date": "2026-12-13",
+   "date": "2026-12-24",
    "origin": "india",
    "event": {
     "text": "Heat, then heavy rain, that cut India's tomato supply in summer 2023",
@@ -303,7 +303,7 @@
   },
   {
    "n": 5,
-   "date": "2026-12-14",
+   "date": "2026-12-25",
    "origin": "global",
    "event": {
     "text": "Heavy rain and plant disease that cut cocoa harvests in Côte d'Ivoire and Ghana (2023 to 2024)",
@@ -378,7 +378,7 @@
   },
   {
    "n": 6,
-   "date": "2026-12-15",
+   "date": "2026-12-26",
    "origin": "india",
    "event": {
     "text": "India's ban on exports of non-basmati white rice (20 July 2023)",
@@ -453,7 +453,7 @@
   },
   {
    "n": 7,
-   "date": "2026-12-16",
+   "date": "2026-12-27",
    "origin": "global",
    "event": {
     "text": "The eruption of Eyjafjallajökull, a volcano under a glacier in Iceland (April 2010)",

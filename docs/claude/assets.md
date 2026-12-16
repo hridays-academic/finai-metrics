@@ -1,0 +1,22 @@
+<!-- Phase 18 (8 Dec 2026). Every font, map and image the site ships, and its licence. -->
+# Assets and licences
+
+Rule (Hriday, phase 18): fonts, maps and any assets must have an open licence
+(OFL, public domain or similar), recorded here. No AI-generated images: every
+sprite and illustration is drawn in code.
+
+| Asset | Where | Licence | Notes |
+|---|---|---|---|
+| Atkinson Hyperlegible Next | `frontend/public/fonts/atkinson-hyperlegible-next.woff2` | SIL OFL 1.1 (`OFL-AtkinsonHyperlegibleNext.txt`) | Body text everywhere |
+| Barlow Condensed (700, 800) | `frontend/public/fonts/barlow-condensed-*.woff2` | SIL OFL 1.1 (`OFL-BarlowCondensed.txt`) | The condensed display moment |
+| Pixelify Sans (variable, 400–700) | `frontend/public/fonts/PixelifySans.woff2` | SIL OFL 1.1 (`OFL-PixelifySans.txt`), © 2021 The Pixelify Sans Project Authors | Ripple's display text (titles, score, clue labels) and the pixel look. Body text, clues and buttons stay in Atkinson at 16 px or more |
+| Newsreader (variable) | `frontend/public/fonts/Newsreader.woff2` | SIL OFL 1.1 (`OFL-Newsreader.txt`), © 2020 The Newsreader Project Authors | The paper look only (preview) |
+| Bricolage Grotesque (variable) | `frontend/public/fonts/BricolageGrotesque.woff2` | SIL OFL 1.1 (`OFL-BricolageGrotesque.txt`), © 2022 The Bricolage Grotesque Project Authors | The arcade look only (preview) |
+| World map | `frontend/src/components/ripple/worldGrid.ts`, `backend/data/ripple_centroids.json` | Natural Earth 1:110m Admin 0 countries: **public domain**. Packaged as TopoJSON by world-atlas@2.0.2: ISC (© Michael Bostock) | Rasterised to a 320 x 140 pixel grid by `frontend/scripts/raster-world.mjs` (own TopoJSON decoder; re-running it on world-atlas@2.0.2 reproduces both files exactly, checked 16 Dec) |
+| Ripple sprites, palette, rings, splashes | `frontend/src/components/ripple/pixels.ts` | Original, drawn for Stackly as pixel data | 16 colours including Stackly gold |
+| The looks' ball art (pixel, ink, sticker) | `frontend/src/components/LookArt.tsx` | Original, drawn in code (canvas pixels and SVG) | Preview only |
+| Chiptune blips | `frontend/src/lib/chip.ts` | Generated in the browser (Web Audio square waves) | Off unless Settings > Sound is On |
+
+The font files were downloaded from Google Fonts (fonts.gstatic.com, the
+latin subset) on 8 Dec 2026; the licence texts come from the google/fonts
+repository. Fonts are self-hosted, so pages never contact Google.

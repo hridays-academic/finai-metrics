@@ -12,6 +12,7 @@ import { GAMES_ENABLED, RIPPLE_ENABLED } from "../../lib/features";
 import { mysteryInEffect } from "../../lib/practice";
 import { dayRandom } from "../../lib/homeTiles";
 import RippleCard from "../ripple/RippleCard";
+import LookArt from "../LookArt";
 import RangeLine from "../RangeLine";
 import { formatOutcome, metricShortName, outcomeSummary } from "./outcome";
 import LockCountdown from "./LockCountdown";
@@ -464,6 +465,7 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
         </div>
         <div className="hero-toy">
           <HeroObject />
+          <LookArt />
         </div>
       </header>
 
