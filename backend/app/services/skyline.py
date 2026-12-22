@@ -28,6 +28,10 @@ end, when it is revealed (it never reaches the browser before finish).
   only turn an unfinished answer into 0.
 - Saved for signed-in players who may save (progress.may_save) only: points
   and tier per turn, never the pieces chosen.
+- Phase 26, the building is your running performance: a hidden level from
+  0 to 20 that only goes up. 100 adds 4, 85 adds 3, 50 adds 2, 25 adds 1 and
+  a 0 changes nothing; the move depends on that answer alone. The level picks
+  one of nine buildings (BUILDINGS); players see its name, never the number.
 - Phase 25, typed answers (SKYLINE_TYPED; day 1 so far, from
   data/skyline_typed.json): one question, one typed answer, matched against a
   server-side list (services/skyline_match.py, no AI). Each accepted answer
@@ -44,7 +48,7 @@ from pathlib import Path
 from typing import Literal, Optional
 
 import psycopg
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 from app.config import get_settings
 from app.services import audit, db as db_service, progress, skyline_match
@@ -65,6 +69,30 @@ STATS_MIN_PLAYERS = 30
 CLOCK_SECONDS = 30
 CLOCK_ALLOWANCE = 5
 STAGES = ("Stall", "Shop", "Chain", "Factory", "Enterprise", "Dynasty")
+LEVEL_MOVE = (4, 3, 2, 1, 0)  # by tier: 100, 85, 50, 25, 0
+LEVEL_MAX = 20
+# (lowest level, name), in order. DRAFT names (vault: Phase 26 decisions).
+BUILDINGS = ((0, "Shed"), (2, "Small shop"), (4, "Corner shop"), (6, "Store"), (8, "Factory"),
+             (11, "Office tower"), (14, "Skyscraper"), (17, "Mansion"), (19, "Empire"))
+
+
+def level_move(tier: int) -> int:
+    return LEVEL_MOVE[tier] if 0 <= tier < len(LEVEL_MOVE) else 0
+
+
+def levels(tiers: list[int]) -> list[int]:
+    """The level after each turn. It never goes down and never passes 20."""
+    out, level = [], 0
+    for tier in tiers:
+        level = min(LEVEL_MAX, level + level_move(tier))
+        out.append(level)
+    return out
+
+
+def building_for(level: int) -> int:
+    """Which of the nine buildings a level shows (0 = shed .. 8 = empire)."""
+    level = max(0, min(LEVEL_MAX, level))
+    return max(i for i, (low, _) in enumerate(BUILDINGS) if level >= low)
 
 queue = Queue(table="skyline_approvals", start_key="skyline_start")
 
@@ -405,6 +433,12 @@ class TurnResult(BaseModel):
     answer: Optional[str] = None  # a call's true figure, as shown
     real: RealOut
 
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def level_move(self) -> int:
+        """Phase 26: how far this answer moves the building up (0 for no answer)."""
+        return level_move(self.tier)
+
 
 def _counts(conn: psycopg.Connection, n: int, t: int) -> dict[str, int]:
     return {r["plan"]: r["n"] for r in conn.execute(
@@ -580,6 +614,8 @@ class PlayOut(BaseModel):
     became: str
     sources: list[str]
     turn_sources: list[list[str]] = []  # per turn, shown at the reveal
+    levels: list[int] = []  # phase 26: the building's level after each turn
+    building: Optional[str] = None  # the finished building's name
     league_text: Optional[str] = None
     league_href: Optional[str] = None
     saved: bool
@@ -607,6 +643,8 @@ def finish(conn: psycopg.Connection, n: int, user: Optional[dict], body: FinishI
                   total=total, company=d["company"], became=end["became"],
                   sources=end["sources"],
                   turn_sources=[[r.real.source, *r.real.also] if r.real and r.real.source else [] for r in results],
+                  levels=levels([r.tier for r in results]),
+                  building=BUILDINGS[building_for(levels([r.tier for r in results])[-1])][1],
                   league_text=(end.get("league") or {}).get("text"),
                   league_href=(end.get("league") or {}).get("href"), saved=False, not_saved_reason=reason)
     live = queue.today_number(conn) == n

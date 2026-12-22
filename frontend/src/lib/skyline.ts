@@ -5,6 +5,28 @@ import { useSyncExternalStore } from "react";
 // shut"), so the points, one icon and one light colour always show with them.
 export const TIER_POINTS = [100, 85, 50, 25, 0] as const;
 export const TIER_ICON = ["star", "sun", "half", "dot", "shut"] as const;
+// Phase 26: the hidden level (0 to 20) picks one of nine buildings. Mirrors
+// the server's BUILDINGS (services/skyline.py); players see the name only.
+export const LEVEL_MOVE = [4, 3, 2, 1, 0] as const; // by tier: 100, 85, 50, 25, 0
+export const BUILDING_LOW = [0, 2, 4, 6, 8, 11, 14, 17, 19] as const;
+/** DRAFT names (vault: Phase 26 decisions). */
+export const BUILDING_NAMES = ["Shed", "Small shop", "Corner shop", "Store", "Factory", "Office tower", "Skyscraper", "Mansion", "Empire"] as const;
+
+export function buildingFor(level: number): number {
+  const l = Math.max(0, Math.min(20, level));
+  let b = 0;
+  BUILDING_LOW.forEach((low, i) => {
+    if (l >= low) b = i;
+  });
+  return b;
+}
+
+/** The level after each turn: it never goes down and never passes 20. */
+export function levelsFor(tiers: number[]): number[] {
+  let level = 0;
+  return tiers.map((t) => (level = Math.min(20, level + (LEVEL_MOVE[t] ?? 0))));
+}
+
 // Phase 26: five turns of 100; naming the company is gone (the sign is covered until the end).
 export const MAX_DAY = 500;
 

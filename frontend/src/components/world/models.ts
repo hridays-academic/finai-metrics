@@ -42,6 +42,12 @@ export interface Built {
   /** The sign board (phase 26: covered by a cloth until the end): centre x, bottom y, front z, size. */
   sign?: { x: number; y: number; z: number; w: number; h: number };
   studs: number;
+  /** Phase 26: the height of the main roof (the roof upgrade and stars stand on it). */
+  roof?: number;
+  /** Phase 26: one moving detail, called each drawn frame with the time in seconds. */
+  tick?: (t: number) => void;
+  /** Phase 26: the shed's crooked sign (a 25 on the first question straightens it). */
+  crooked?: Object3D;
   awning?: Group;
   doorPivot?: Group;
   person?: Group;
@@ -341,5 +347,6 @@ export function shop(): Built {
     group, layers, taps, glass, lamps, door: new Vector3(0, 0, zf + 1.2),
     radius: 13, height: H + BRICK * 4, studs: built.studCount, awning, doorPivot, person,
     sign: { x: 0, y: BRICK * 6.6, z: zf + 1.5, w: 10, h: 2.6 },
+    roof: H + PLATE + BRICK * 0.8,
   };
 }

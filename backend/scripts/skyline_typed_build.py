@@ -373,7 +373,7 @@ def main():
                 },
                 {
                     "kind": "typed", "year": 1992, "title": "One more product", "stage": 2,
-                    "story": "Millions of homes buy your cheap powder now, and shops everywhere stock it.",
+                    "story": "By 1992 the real company's cheap powder was in millions of homes and shops everywhere.",
                     "question": "Name another product to sell to the same homes.",
                     "answers": answers(PRODUCTS),
                     "real": {
@@ -385,7 +385,7 @@ def main():
                 },
                 {
                     "kind": "typed", "year": 1995, "title": "The cheapest powder", "stage": 3,
-                    "story": "Big rivals cut prices to fight you. Your costs depend on chemicals bought from others.",
+                    "story": "By 1995 big rivals were cutting prices to fight it. Its costs depended on chemicals bought from others.",
                     "question": "Name a way to keep your powder the cheapest.",
                     "answers": answers(COSTS),
                     "real": {
@@ -397,7 +397,7 @@ def main():
                 },
                 {
                     "kind": "typed", "year": 2016, "title": "A new industry", "stage": 4,
-                    "story": "Your plants make soda ash and salt, but washing powder sales are slowing.",
+                    "story": "By 2016 the real company made soda ash and salt, but washing powder sales were slowing.",
                     "question": "Name a new industry to grow the group into.",
                     "answers": answers(INDUSTRY),
                     "real": {

@@ -1,0 +1,130 @@
+import { getSound } from "./prefs";
+
+// Phase 26: Skyline's result sounds, made in the browser (no files, nothing
+// to license). Silent unless sound is on (off by default; the switch on the
+// game screen and Settings > Sound are the same setting).
+let ctx: AudioContext | null = null;
+
+function audio(): AudioContext | null {
+  if (!getSound()) return null;
+  try {
+    ctx ??= new AudioContext();
+    if (ctx.state === "suspended") void ctx.resume();
+    return ctx;
+  } catch {
+    return null;
+  }
+}
+
+function tone(a: AudioContext, freq: number, at: number, ms: number, vol: number, type: OscillatorType = "sine", slideTo?: number) {
+  const o = a.createOscillator();
+  const g = a.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, at);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, at + ms / 1000);
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(vol, at + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + ms / 1000);
+  o.connect(g).connect(a.destination);
+  o.start(at);
+  o.stop(at + ms / 1000 + 0.02);
+}
+
+function noise(a: AudioContext, at: number, ms: number, vol: number, filter: BiquadFilterType, freq: number) {
+  const n = Math.max(1, Math.floor((a.sampleRate * ms) / 1000));
+  const buf = a.createBuffer(1, n, a.sampleRate);
+  const d = buf.getChannelData(0);
+  let s = 7;
+  for (let i = 0; i < n; i++) {
+    s = (s * 16807) % 2147483647;
+    d[i] = (s / 2147483647) * 2 - 1;
+  }
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  const f = a.createBiquadFilter();
+  f.type = filter;
+  f.frequency.value = freq;
+  const g = a.createGain();
+  g.gain.setValueAtTime(vol, at);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + ms / 1000);
+  src.connect(f).connect(g).connect(a.destination);
+  src.start(at);
+}
+
+const clinks = (a: AudioContext, at: number, n: number) => {
+  for (let i = 0; i < n; i++) tone(a, 2400 + ((i * 397) % 1300), at + i * 0.06 + ((i * 13) % 5) * 0.01, 120, 0.03, "triangle");
+};
+
+export const SKY_SOUND = {
+  /** 25: a click and a small bell. */
+  small() {
+    const a = audio();
+    if (!a) return;
+    const t = a.currentTime;
+    noise(a, t, 30, 0.08, "highpass", 3000);
+    tone(a, 1320, t + 0.05, 600, 0.05);
+    tone(a, 2640, t + 0.05, 300, 0.015);
+  },
+  /** 50: a cheerful pop. */
+  pop() {
+    const a = audio();
+    if (!a) return;
+    const t = a.currentTime;
+    tone(a, 620, t, 140, 0.1, "sine", 240);
+    noise(a, t, 40, 0.05, "bandpass", 1200);
+    clinks(a, t + 0.15, 3);
+  },
+  /** 85: a warm chord. */
+  chord() {
+    const a = audio();
+    if (!a) return;
+    const t = a.currentTime;
+    for (const [f, v] of [[261.6, 0.05], [329.6, 0.04], [392, 0.04], [523.3, 0.02]] as const) {
+      tone(a, f, t, 1100, v, "triangle");
+    }
+    clinks(a, t + 0.3, 6);
+  },
+  /** 100: a deep boom, then coins. */
+  boom() {
+    const a = audio();
+    if (!a) return;
+    const t = a.currentTime + 0.9; // as the giant coin lands
+    tone(a, 90, t, 1200, 0.25, "sine", 38);
+    noise(a, t, 500, 0.12, "lowpass", 400);
+    clinks(a, t + 0.45, 14);
+  },
+  /** 0: a slow fly, then a flat "pfft". */
+  fly() {
+    const a = audio();
+    if (!a) return;
+    const t = a.currentTime;
+    const o = a.createOscillator();
+    const lfo = a.createOscillator();
+    const lg = a.createGain();
+    const g = a.createGain();
+    o.type = "sawtooth";
+    o.frequency.value = 190;
+    lfo.frequency.value = 23;
+    lg.gain.value = 18;
+    lfo.connect(lg).connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.025, t + 0.1);
+    g.gain.setValueAtTime(0.025, t + 0.8);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.0);
+    o.connect(g).connect(a.destination);
+    o.start(t);
+    lfo.start(t);
+    o.stop(t + 1.05);
+    lfo.stop(t + 1.05);
+    noise(a, t + 1.15, 160, 0.06, "bandpass", 700);
+  },
+  /** A tapped coin. */
+  clink() {
+    const a = audio();
+    if (!a) return;
+    clinks(a, a.currentTime, 1);
+  },
+  forTier(tier: number) {
+    [this.boom, this.chord, this.pop, this.small, this.fly][tier]?.call(this);
+  },
+};

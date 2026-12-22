@@ -58,3 +58,22 @@ describe("Pieces on a phone (phase 23)", () => {
     expect(screen.getByRole("button", { name: "Free samples" })).toBeTruthy();
   });
 });
+
+describe("Skyline's building level (phase 26)", () => {
+  it("gives the right level and building for all 3,125 sets of five answers", async () => {
+    const { levelsFor, buildingFor, BUILDING_LOW } = await import("../../lib/skyline");
+    let n = 0;
+    for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) for (let c = 0; c < 5; c++) for (let d = 0; d < 5; d++) for (let e = 0; e < 5; e++) {
+      const tiers = [a, b, c, d, e];
+      const lv = levelsFor(tiers);
+      const sum = tiers.reduce((x, t) => x + [4, 3, 2, 1, 0][t], 0);
+      expect(lv[4]).toBe(Math.min(20, sum));
+      expect(lv.every((v, i) => v >= 0 && v <= 20 && (i === 0 || v >= lv[i - 1]))).toBe(true);
+      const kind = buildingFor(lv[4]);
+      expect(lv[4]).toBeGreaterThanOrEqual(BUILDING_LOW[kind]);
+      if (kind < 8) expect(lv[4]).toBeLessThan(BUILDING_LOW[kind + 1]);
+      n++;
+    }
+    expect(n).toBe(3125);
+  });
+});

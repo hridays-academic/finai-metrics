@@ -21,6 +21,7 @@ export const coinText = (points: number) => (points * COINS_PER_POINT).toLocaleS
 const Points = forwardRef<PointsHandle, { total: number }>(function Points({ total }, ref) {
   const [shown, setShown] = useState(total);
   const [bump, setBump] = useState(0);
+  const [shrug, setShrug] = useState(false);
   const rolling = useRef<{ stop: () => void } | null>(null);
 
   useEffect(() => {
@@ -32,8 +33,14 @@ const Points = forwardRef<PointsHandle, { total: number }>(function Points({ tot
       const from = shown;
       const target = from + points;
       const [delay, ms] = ROLL_TIMING[tier] ?? [0, 600];
+      setShrug(false);
       if (!points || prefersReducedMotion()) {
         setShown(target);
+        // A 0: the counter gives a tiny shrug.
+        if (!points && tier === 4) {
+          setShrug(true);
+          setBump((b) => b + 1);
+        }
         return Promise.resolve();
       }
       return new Promise<void>((resolve) => {
@@ -72,7 +79,7 @@ const Points = forwardRef<PointsHandle, { total: number }>(function Points({ tot
   const digits = coinText(shown);
   return (
     <span className="sky-points" aria-label={`${coinText(total)} coins`}>
-      <span className="sky-points-n" key={bump} aria-hidden="true">
+      <span className={`sky-points-n ${shrug ? "is-shrug" : ""}`} key={bump} aria-hidden="true">
         {digits.split("").map((d, i) => (
           <span className={d === "," ? "sky-digit is-comma" : "sky-digit"} key={`${digits.length - i}-${d}`}>
             {d}

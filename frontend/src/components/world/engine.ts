@@ -33,6 +33,8 @@ import {
   PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
+  Box3,
+  DoubleSide,
   Raycaster,
   RepeatWrapping,
   BackSide,
@@ -53,6 +55,8 @@ import { OUTLINE, SOLID, piece } from "./kit";
 import { Garden } from "./garden";
 import { COINS_FOR_TIER, CoinPile } from "./coins";
 import { shop, stall, type Built, type StallVersion } from "./models";
+import { BUILDING_LOW, buildingFor, figure, makeBuilding } from "./buildings";
+import { makeFeature, type Feature } from "./features";
 
 const SKY_DAY = [0x3d8de0, 0x78b8ef, 0xbde3f8];
 const SKY_NIGHT = [0x0b1534, 0x18245e, 0x333a7d];
@@ -172,6 +176,22 @@ export class WorldEngine {
   private cracks = 0;
   private shake = 0;
   private tappedCoin = -1;
+  // Phase 26: the building follows a hidden level (0 to 20); each question
+  // adds its own upgrade in its own place; a crowd grows with the building.
+  private levelMode = false;
+  private level = 0;
+  private features: (number | null)[] = [null, null, null, null, null];
+  private featureRoot = new Group();
+  private featureTicks: ((t: number) => void)[] = [];
+  private featureLamps: Mesh[] = [];
+  private crowdRoot = new Group();
+  private crowdTick: ((t: number) => void) | null = null;
+  private still = false;
+  private pan = 0; // the ending's camera glide along the street
+  private focus = new Vector3(); // the reveal leans towards the sign
+  private focusK = 0;
+  private pull = 1;
+  private streetRoot = new Group();
   private bandsHigh = 10;
 
   constructor(host: HTMLElement, opts: WorldOptions) {
@@ -192,7 +212,7 @@ export class WorldEngine {
     this.scene.fog = new Fog(0xbde3f8, 140, 520);
     this.garden = new Garden({ phone });
     this.coins = new CoinPile(this.light);
-    this.scene.add(this.garden.root, this.stage, this.coins.root, this.starRow);
+    this.scene.add(this.garden.root, this.stage, this.coins.root, this.starRow, this.featureRoot, this.crowdRoot, this.streetRoot);
 
     this.hemi = new HemisphereLight(0xcfe6ff, 0x5a8a4a, 1.1);
     this.key = new DirectionalLight(0xfff1d6, 2.2);
@@ -279,16 +299,19 @@ export class WorldEngine {
     const portrait = h > w;
     const beta = ((portrait ? 8 : 9) * Math.PI) / 180 + this.tilt.y;
     const az = this.baseAz() + this.yaw + this.tilt.x;
-    const d = this.dist * this.push;
-    const ty = Math.max(this.built?.height ?? 10, this.coins.height * 0.8) * 0.42;
-    const tx = this.built ? this.coins.root.position.x * (0.18 + 0.05 * this.coins.size) : 0;
-    this.camera.position.set(tx + Math.sin(az) * Math.cos(beta) * d, ty + Math.sin(beta) * d, Math.cos(az) * Math.cos(beta) * d);
+    const d = this.dist * this.push * this.pull;
+    const ty0 = Math.max(this.built?.height ?? 10, this.coins.height * 0.8) * 0.42;
+    const tx0 = (this.built ? this.coins.root.position.x * (0.18 + 0.05 * this.coins.size) : 0) + this.pan;
+    const tx = tx0 + (this.focus.x - tx0) * this.focusK;
+    const tyf = ty0 + (this.focus.y - ty0) * this.focusK;
+    const tz = this.focus.z * this.focusK;
+    this.camera.position.set(tx + Math.sin(az) * Math.cos(beta) * d, tyf + Math.sin(beta) * d, tz + Math.cos(az) * Math.cos(beta) * d);
     if (this.shake > 0) {
       const now = performance.now();
       this.camera.position.x += Math.sin(now * 0.09) * this.shake * 0.7;
       this.camera.position.y += Math.sin(now * 0.131) * this.shake * 0.5;
     }
-    this.camera.lookAt(tx, ty, 0);
+    this.camera.lookAt(tx, tyf, tz);
     this.camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h);
     this.camera.updateProjectionMatrix();
     // How many degrees of sky sit between the horizon and the top of the free sky.
@@ -375,17 +398,367 @@ export class WorldEngine {
   // ---------- The building ----------
 
   private make(stageN: number): Built {
-    const b = stageN === 0 ? stall(this.version) : shop();
+    const b = this.levelMode ? this.byLevel(this.level) : stageN === 0 ? stall(this.version) : shop();
     this.cover(b);
     this.dress(b);
     return b;
+  }
+
+  /**
+   * The building for a level. Within one type, more levels show more: a gold
+   * band along the top, then a row of roof lights (better materials).
+   */
+  private byLevel(level: number): Built {
+    const type = buildingFor(level);
+    const b = makeBuilding(type, this.version);
+    const sub = level - BUILDING_LOW[type];
+    if (sub > 0 && type < 8) {
+      const box = new Box3().setFromObject(b.group);
+      const w = box.max.x - box.min.x;
+      const d = box.max.z - box.min.z;
+      const extra = piece((k) => {
+        const y = Math.min(b.height - 0.6, box.max.y - 0.6);
+        k.box(-w * 0.42, y, box.max.z - 1.2, w * 0.84, 0.35, 0.4, 0xe0b23a, { studs: false, edge: false });
+        if (sub > 1) for (let x = -w * 0.38; x < w * 0.38; x += 2.2) k.box(x, y + 0.35, box.max.z - 1.1, 0.5, 0.5, 0.5, 0xfff1c4, { studs: false, edge: false });
+        void d;
+      });
+      b.group.add(extra);
+    }
+    return b;
+  }
+
+  /** Where each question's upgrade goes, beside the current building. */
+  private placeFeatures() {
+    const b = this.built;
+    if (!b) return;
+    const box = new Box3().setFromObject(b.group);
+    const door = b.door;
+    const at = [
+      new Vector3(door.x, 0, door.z + 0.3),
+      new Vector3(box.min.x - 5.5, 0, (box.min.z + Math.min(box.max.z, 4)) / 2),
+      new Vector3(box.max.x + 6, 0, Math.min(box.min.z + 3, -3)),
+      new Vector3(0, b.roof ?? b.height, Math.min(0, door.z - 3)),
+      new Vector3(Math.min(box.min.x, -6) - 2, 0, door.z + 9),
+    ];
+    this.featureRoot.children.forEach((g) => {
+      const q = g.userData.q as number;
+      g.position.copy(at[q - 1]);
+    });
+    // The shed's crooked sign is straightened by any answer on the first question.
+    if (b.crooked && this.features[0] !== null) b.crooked.rotation.z = 0;
+  }
+
+  private addFeature(q: number, tier: number): Group | null {
+    const f: Feature | null = makeFeature(q, tier);
+    if (!f) return null;
+    f.group.userData.q = q;
+    this.featureRoot.add(f.group);
+    if (f.tick) this.featureTicks.push(f.tick);
+    if (f.lamps) {
+      this.featureLamps.push(...f.lamps);
+      for (const l of f.lamps) (l.material as MeshStandardMaterial).emissive.setRGB(1, 0.8, 0.42);
+    }
+    this.dressGroup(f.group);
+    return f.group;
+  }
+
+  private dressGroup(g: Object3D) {
+    g.traverse((m) => {
+      if (!(m instanceof Mesh)) return;
+      if (m.material === SOLID) m.material = this.body;
+      else if (m.material === OUTLINE) m.material = this.edge;
+    });
+  }
+
+  /** The crowd grows with the building: scarcely anyone at first, busy streets at the top. */
+  private placeCrowd() {
+    const want = [0, 1, 2, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20][Math.max(0, Math.min(20, this.level))];
+    const have = this.crowdRoot.children.length;
+    for (let i = have; i < want; i++) {
+      const f = figure(40 + i * 5);
+      f.userData.i = i;
+      this.dressGroup(f);
+      this.crowdRoot.add(f);
+    }
+    const b = this.built;
+    const z0 = (b?.door.z ?? 3) + 4;
+    const span = Math.max(10, (b?.radius ?? 10) * 1.1);
+    this.crowdTick = (t) => {
+      this.crowdRoot.children.forEach((f) => {
+        const i = f.userData.i as number;
+        const dir = i % 2 ? 1 : -1;
+        const k = ((t * 0.05 * (0.7 + (i % 3) * 0.2) + i * 0.137) % 1) * 2 - 1;
+        f.position.set(k * span * dir, Math.abs(Math.sin(t * 6 + i)) * 0.12, z0 + (i % 4) * 1.6);
+        f.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+      });
+    };
+  }
+
+  /** Straight to a scene (a refresh, the test tools, or the end): level, upgrades and coins. */
+  world(state: { level: number; features: (number | null)[]; tiers: number[] }) {
+    this.levelMode = true;
+    this.level = Math.max(0, Math.min(20, state.level));
+    this.featureRoot.clear();
+    this.featureTicks = [];
+    this.featureLamps = [];
+    this.features = [null, null, null, null, null];
+    state.features.forEach((tier, i) => {
+      if (tier === null || tier > 3) return;
+      this.features[i] = tier;
+      this.addFeature(i + 1, tier);
+    });
+    this.stage.clear();
+    this.built = this.make(0);
+    this.stage.add(this.built.group);
+    this.placePile();
+    this.placeFeatures();
+    this.placeCrowd();
+    this.coins.set(0);
+    this.setCoins(state.tiers);
+    this.stars = 0;
+    this.starRow.clear();
+    for (const t of state.tiers) if (t === 0) this.addStar();
+    this.closed = false;
+    this.shutter.visible = false;
+    this.paintGlass();
+    this.kick();
+  }
+
+  /**
+   * A question's own upgrade arrives in its place (after the coins). The
+   * 25 is small and gentle; a 0 brings nothing at all (see nothing()).
+   */
+  feature(q: number, tier: number): Promise<void> {
+    this.levelMode = true;
+    if (tier > 3) return this.nothing();
+    if (q < 1 || q > 5 || this.features[q - 1] !== null) return Promise.resolve();
+    this.features[q - 1] = tier;
+    const g = this.addFeature(q, tier);
+    this.placeFeatures();
+    if (!g) return Promise.resolve();
+    if (this.reduced) {
+      this.kick();
+      return Promise.resolve();
+    }
+    const ms = [1200, 1000, 800, 600][tier];
+    const parts = g.children;
+    return this.run(ms, (t) => {
+      parts.forEach((c, i) => {
+        const k = clamp01(t * 1.4 - (i / Math.max(1, parts.length)) * 0.4);
+        c.visible = k > 0;
+        c.scale.setScalar(Math.max(0.001, k < 1 ? ease(k) * (1 + 0.15 * Math.sin(k * Math.PI)) : 1));
+      });
+    }).then(() => parts.forEach((c) => (c.visible = true, c.scale.setScalar(1))));
+  }
+
+  /**
+   * A 0 changes nothing, and that is the joke (about 1.5 seconds): the world
+   * goes still, a fly lands on the sign, rubs its legs and leaves, and a leaf
+   * rolls past. No coins, nothing built, nothing taken away.
+   */
+  nothing(): Promise<void> {
+    const b = this.built;
+    if (!b || this.reduced) return Promise.resolve();
+    const s = b.sign ?? { x: 0, y: b.height * 0.6, z: b.door.z, w: 4, h: 1.5 };
+    const fly = new Group();
+    const body = new Mesh(new SphereGeometry(0.32, 8, 6), new MeshStandardMaterial({ color: 0x15161c, flatShading: true }));
+    body.scale.set(1.5, 1, 1);
+    const wingMat = new MeshBasicMaterial({ color: 0xdfe8f2, transparent: true, opacity: 0.7, side: DoubleSide });
+    const wings = [-1, 1].map((side) => {
+      const w = new Mesh(new PlaneGeometry(0.7, 0.35), wingMat);
+      w.position.set(-0.1, 0.25, side * 0.25);
+      w.rotation.x = Math.PI / 2;
+      fly.add(w);
+      return w;
+    });
+    fly.add(body);
+    const leaf = piece((k) => k.box(-0.5, 0, -0.35, 1.0, 0.12, 0.7, 0x7aa83a, { studs: false }));
+    this.dressGroup(leaf);
+    this.scene.add(fly, leaf);
+    const land = new Vector3(s.x + s.w * 0.25, s.y + s.h + 0.35, s.z + 0.2);
+    const from = new Vector3(land.x - 26, land.y + 6, land.z + 10);
+    const to = new Vector3(land.x + 24, land.y + 10, land.z + 4);
+    const lz = b.door.z + 5;
+    this.still = true;
+    this.timeScale = 0;
+    return this.run(1500, (t) => {
+      const flap = Math.sin(t * 160) * 0.6;
+      if (t < 0.4) {
+        const k = t / 0.4;
+        fly.position.lerpVectors(from, land, 1 - (1 - k) ** 2);
+        fly.position.y += Math.sin(k * 9) * 0.6 * (1 - k);
+        wings.forEach((w, i) => (w.rotation.y = (i ? 1 : -1) * flap));
+      } else if (t < 0.72) {
+        // It rubs its legs: a tiny shuffle, wings still.
+        fly.position.copy(land);
+        fly.rotation.y = Math.sin(t * 60) * 0.12;
+        body.position.y = Math.abs(Math.sin(t * 70)) * 0.05;
+        wings.forEach((w) => (w.rotation.y = 0));
+      } else {
+        const k = (t - 0.72) / 0.28;
+        fly.position.lerpVectors(land, to, k * k);
+        wings.forEach((w, i) => (w.rotation.y = (i ? 1 : -1) * flap));
+      }
+      leaf.position.set(-18 + t * 34, 0.2 + Math.abs(Math.sin(t * 14)) * 0.3, lz);
+      leaf.rotation.z = -t * 14;
+    }).then(() => {
+      this.scene.remove(fly, leaf);
+      this.still = false;
+      this.timeScale = 1;
+      this.kick();
+    });
+  }
+
+  /**
+   * The building grows (about 2.5 seconds, a tap skips it): the old one
+   * bursts into blocks, scaffolding snaps up, floors stack one by one,
+   * windows light upwards and the roof lands with a thud. A bigger jump
+   * is a bigger show. Nothing is taken away: upgrades, coins and stars stay.
+   */
+  async grow(level: number): Promise<void> {
+    this.levelMode = true;
+    const to = Math.max(this.level, Math.min(20, level));
+    if (to === this.level && this.built) return;
+    const jump = buildingFor(to) - buildingFor(this.level);
+    this.level = to;
+    const old = this.built;
+    if (this.reduced || !old) {
+      this.show(0);
+      this.placeFeatures();
+      this.placeCrowd();
+      return;
+    }
+    const ms = 1700 + Math.min(3, Math.max(0, jump)) * 280;
+    // 1. The old building bursts into blocks.
+    const parts0 = old.group.children.slice();
+    const dirs = parts0.map((_, i) => new Vector3(Math.sin(i * 2.4) * 6, 4 + (i % 3) * 2, Math.cos(i * 2.4) * 6));
+    await this.run(ms * 0.22, (t) => {
+      parts0.forEach((c, i) => {
+        c.position.set(dirs[i].x * t, dirs[i].y * t - 20 * t * t, dirs[i].z * t);
+        c.rotation.x = t * (i % 2 ? 2 : -2);
+        c.scale.setScalar(Math.max(0.01, 1 - t * 0.9));
+      });
+    });
+    this.stage.clear();
+    this.built = this.make(0);
+    const b = this.built;
+    this.placePile();
+    this.placeFeatures();
+    this.placeCrowd();
+    this.closed = false;
+    this.shutter.visible = false;
+    // 2. Scaffolding snaps up around the new building.
+    const box = new Box3().setFromObject(b.group);
+    const scaffold = piece((k) => {
+      const h = Math.min(box.max.y, b.height + 1);
+      for (const x of [box.min.x - 0.8, box.max.x + 0.4]) for (const z of [box.min.z - 0.8, box.max.z + 0.4]) k.box(x, 0, z, 0.35, h, 0.35, 0xc9a24a, { studs: false });
+      for (let y = 3; y < h; y += 3) {
+        k.box(box.min.x - 0.8, y, box.max.z + 0.4, box.max.x - box.min.x + 1.6, 0.25, 0.6, 0xa97f3a, { studs: false, edge: false });
+        k.box(box.max.x + 0.4, y, box.min.z - 0.8, 0.6, 0.25, box.max.z - box.min.z + 1.6, 0xa97f3a, { studs: false, edge: false });
+      }
+    });
+    this.stage.add(scaffold, b.group);
+    const layers = b.layers.length ? b.layers : [b.group];
+    const others = b.group.children.filter((c) => !layers.includes(c as Group));
+    const glass = [...b.glass].sort((a, c) => a.position.y - c.position.y);
+    layers.forEach((l) => (l.visible = false));
+    others.forEach((o) => (o.visible = false));
+    let thud = false;
+    await this.run(ms * 0.78, (t) => {
+      scaffold.scale.y = Math.max(0.01, ease(clamp01(t / 0.15)));
+      scaffold.visible = t < 0.92;
+      // 3. Floors stack one by one; the last (the roof) lands with a thud.
+      layers.forEach((l, i) => {
+        const at = 0.1 + (i / layers.length) * 0.6;
+        const k = clamp01((t - at) / 0.14);
+        l.visible = k > 0;
+        l.position.y = (1 - ease(k)) * (i === layers.length - 1 ? 14 : 6);
+        if (i === layers.length - 1 && k >= 1 && !thud) {
+          thud = true;
+          this.puff(new Vector3(0, 0, b.door.z), 0);
+        }
+      });
+      if (thud) this.shake = Math.max(0, 0.6 - (t - 0.72) * 4);
+      // 4. Windows light upwards.
+      const lit = clamp01((t - 0.55) / 0.35);
+      glass.forEach((g, i) => {
+        const v = i / Math.max(1, glass.length) < lit ? 1 : 0;
+        (g.material as MeshStandardMaterial).emissive.setRGB(0.95 * v, 0.72 * v, 0.32 * v);
+      });
+      others.forEach((o) => (o.visible = t > 0.8));
+      if (thud) this.puff(new Vector3(0, 0, b.door.z), (t - 0.72) * 3);
+    });
+    this.stage.remove(scaffold);
+    layers.forEach((l) => {
+      l.visible = true;
+      l.position.y = 0;
+    });
+    others.forEach((o) => (o.visible = true));
+    this.shake = 0;
+    this.dust.forEach((d) => (d.visible = false));
+    this.paintGlass();
+    b.person && (b.person.visible = false);
+    this.spawnWave(30 + jump * 12, 0xfff1c0, 900);
+  }
+
+  /** The level shown now (for the page's label). */
+  get levelNow() {
+    return this.level;
+  }
+
+  /**
+   * The ending: the camera pulls back to a street with the building after
+   * each turn, glides from the first to your finished one, which lights up
+   * with everything you earned. Then the reveal.
+   */
+  async ending(levels: number[]): Promise<void> {
+    if (!this.built || levels.length < 2) return;
+    this.streetRoot.clear();
+    const earlier = levels.slice(0, -1);
+    let x = -(this.built.radius + 4);
+    for (let i = earlier.length - 1; i >= 0; i--) {
+      const lv = earlier[i];
+      const b = makeBuilding(buildingFor(lv), this.version);
+      this.dress(b);
+      const s = 0.55;
+      x -= b.radius * s;
+      b.group.scale.setScalar(s);
+      b.group.position.set(x, 0, -4);
+      x -= b.radius * s + 3;
+      this.streetRoot.add(b.group);
+    }
+    // dress() above was for the street's copies; the night light follows the final building again.
+    this.dress(this.built);
+    const far = x;
+    if (this.reduced) {
+      this.pan = 0;
+      this.pull = 1;
+      this.lightAll();
+      return;
+    }
+    await this.run(4200, (t) => {
+      // Pull back and start at the shed, then glide along to the finished building.
+      const k = ease(clamp01(t / 0.85));
+      this.pull = 1 + 0.9 * Math.sin(Math.min(1, t * 1.2) * Math.PI * 0.5) * (1 - clamp01((t - 0.7) / 0.3));
+      this.pan = far * 0.85 * (1 - k);
+      if (t > 0.85) this.lightAll(clamp01((t - 0.85) / 0.15));
+    });
+    this.pan = 0;
+    this.pull = 1;
+    this.lightAll();
+  }
+
+  private lightAll(v = 1) {
+    for (const g of this.built?.glass ?? []) (g.material as MeshStandardMaterial).emissive.setRGB(0.95 * v, 0.72 * v, 0.32 * v);
+    for (const l of [...(this.built?.lamps ?? []), ...this.featureLamps]) (l.material as MeshStandardMaterial).emissive.setRGB(1 * v, 0.8 * v, 0.42 * v);
+    this.kick();
   }
 
   /** The pile stands front right of the building, clear of its door and path. */
   private placePile() {
     const r = this.built?.radius ?? 11;
     this.coins.root.position.set(r * 0.55 + 5.5, 0, 6);
-    this.starRow.position.set(0, (this.built?.height ?? 10) + 0.5, 1.5);
+    this.starRow.position.set(0, (this.built?.roof ?? this.built?.height ?? 10) + 1.2, 1.5);
   }
 
   /** Straight to the pile for these results (a refresh or the test tools). */
@@ -441,18 +814,25 @@ export class WorldEngine {
     const lights = [this.hemi, this.key, this.rim];
     const base = lights.map((l) => l.intensity);
     const dim = (k: number) => lights.forEach((l, i) => (l.intensity = base[i] * (1 - 0.55 * k)));
-    await this.run(2100, (t) => {
-      dim(t < 0.25 ? ease(t / 0.25) : t < 0.75 ? 1 : 1 - ease((t - 0.75) / 0.25));
-      const drop = clamp01((t - 0.22) / 0.3);
+    // The camera leans in towards the sign while the name lights up, then settles back.
+    this.focus.set(s.x, s.y + s.h / 2, s.z);
+    await this.run(3000, (t) => {
+      const lean = t < 0.2 ? ease(t / 0.2) : t < 0.8 ? 1 : 1 - ease((t - 0.8) / 0.2);
+      this.focusK = lean;
+      this.push = 1 - 0.45 * lean;
+      dim(t < 0.18 ? ease(t / 0.18) : t < 0.75 ? 1 : 1 - ease((t - 0.75) / 0.25));
+      const drop = clamp01((t - 0.2) / 0.22);
       if (cloth) {
         cloth.position.y = -easeIn(drop) * (s.y + 0.5);
         cloth.position.z = drop * 1.2;
         cloth.visible = drop < 1;
       }
-      mat.opacity = ease(clamp01((t - 0.45) / 0.25));
-      this.plate?.scale.setScalar(0.92 + 0.08 * ease(clamp01((t - 0.45) / 0.3)));
+      mat.opacity = ease(clamp01((t - 0.38) / 0.18));
+      this.plate?.scale.setScalar(0.92 + 0.08 * ease(clamp01((t - 0.38) / 0.25)));
     });
     dim(0);
+    this.push = 1;
+    this.focusK = 0;
   }
 
   /** The building wears its own materials, so night light reaches it and not the garden. */
@@ -590,7 +970,7 @@ export class WorldEngine {
     if (!this.built) return Promise.resolve();
     const add = COINS_FOR_TIER[tier] ?? 0;
     if (this.reduced) {
-      if (tier === 4) this.closeUp();
+      if (tier === 4 && !this.levelMode) this.closeUp();
       this.coins.set(this.coins.count + add);
       if (tier <= 1) this.crackNow(tier === 0, 1);
       if (tier === 0) this.addStar();
@@ -632,7 +1012,8 @@ export class WorldEngine {
         for (const g of b.lamps) (g.material as MeshStandardMaterial).emissive.setRGB(1.0 * v, 0.8 * v, 0.42 * v);
       }).then(() => this.paintGlass());
     }
-    // 0 points: the shutter rolls down and the lights go off, quietly.
+    // 0 points: on typed days, nothing at all (feature() plays the fly); older days keep the shutter.
+    if (this.levelMode) return Promise.resolve();
     return this.closeUp(true);
   }
 
@@ -1106,6 +1487,12 @@ export class WorldEngine {
       }
     }
     this.garden.tick(now / 1000, dt * this.timeScale, this.reduced);
+    if (!this.reduced && !this.still) {
+      const ts = now / 1000;
+      this.built?.tick?.(ts);
+      for (const f of this.featureTicks) f(ts);
+      this.crowdTick?.(ts);
+    }
     this.moveBall(dt);
     this.placeCamera();
     const t0 = performance.now();

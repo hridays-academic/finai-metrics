@@ -24,11 +24,13 @@ import {
 } from "../../lib/api";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import { ON_PREVIEW_HOST } from "../../lib/features";
-import { markPlayedHere, MAX_DAY, setForcedStills, shareText, stillUrl, useNoClock, forcedStills } from "../../lib/skyline";
+import { BUILDING_LOW, BUILDING_NAMES, buildingFor, markPlayedHere, MAX_DAY, setForcedStills, shareText, stillUrl, useNoClock, forcedStills } from "../../lib/skyline";
 import { formatDay } from "../../lib/leagueFormat";
 import { setMotion, getMotion } from "../../lib/prefs";
 import { toast } from "../../lib/toast";
 import { SOUND } from "../../lib/chip";
+import { SKY_SOUND } from "../../lib/skySound";
+import SoundSwitch from "../ripple/SoundSwitch";
 import type { UserPublic } from "../../lib/types";
 import RangeSlab from "../RangeSlab";
 import ErrorState from "../ErrorState";
@@ -149,6 +151,9 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
   const [pick, setPick] = useState<{ what: string | null; how: string | null }>({ what: null, how: null });
   const [range, setRange] = useState<[number, number] | null>(null);
   const [results, setResults] = useState<SkylineResult[]>([]);
+  // Phase 26 (typed days): the hidden level the building shows, 0 to 20. It
+  // only goes up; the server says how far each answer moves it.
+  const [grown, setGrown] = useState(0);
   const answers = useRef<Answer[]>([]);
   const [left, setLeft] = useState<number | null>(null);
   const deadline = useRef<number | null>(null);
@@ -170,6 +175,40 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
   const say = (text: string) => {
     if (live.current) live.current.textContent = text;
   };
+  const levelAfter = (rs: SkylineResult[]) => Math.min(20, rs.reduce((a, r) => a + (r.level_move ?? 0), 0));
+  const featuresOf = (rs: SkylineResult[]) => [1, 2, 3, 4, 5].map((q) => rs.find((r) => r.t === q)?.tier ?? null);
+
+  // Phase 26: a refresh mid-game keeps the day (this tab only, on this device; nothing is sent).
+  const runKey = `stackly-skyline-run-${day.n}`;
+  const keep = (rs: SkylineResult[], level: number) => {
+    if (!typed) return;
+    try {
+      sessionStorage.setItem(runKey, JSON.stringify({ results: rs, answers: answers.current, grown: level }));
+    } catch {
+      // no storage here: a refresh starts the day again
+    }
+  };
+  useEffect(() => {
+    if (!typed || day.played) return;
+    let saved: { results: SkylineResult[]; answers: Answer[]; grown: number } | null = null;
+    try {
+      saved = JSON.parse(sessionStorage.getItem(runKey) ?? "null");
+    } catch {
+      saved = null;
+    }
+    if (!saved?.results?.length) {
+      stage.current?.world?.({ level: 0, features: [null, null, null, null, null], tiers: [] });
+      return;
+    }
+    const rs = saved.results;
+    answers.current = saved.answers ?? [];
+    setResults(rs);
+    const level = levelAfter(rs);
+    setGrown(level);
+    stage.current?.world?.({ level, features: featuresOf(rs), tiers: rs.map((r) => r.tier) });
+    if (rs.length >= turns) void finish();
+    else void goTurn(rs.length + 1);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- Turns ----------
 
@@ -371,10 +410,16 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
     setResults((rs) => [...rs.filter((x) => x.t !== t), r]);
     setStep("result");
     stage.current?.setLamp(1, false);
-    if (r.tier === 0) SOUND.hit();
+    SKY_SOUND.forTier(r.tier);
     setSlam({ tier: r.tier, key: Date.now() });
-    void stage.current?.radiance(r.tier).then(() => setSlam(null));
+    // The coins first, then this question's own upgrade (or, for a 0, nothing at all).
+    void stage.current
+      ?.radiance(r.tier)
+      .then(() => stage.current?.feature?.(r.t, r.tier))
+      .then(() => setSlam(null));
     void points.current?.roll(r.points, r.tier);
+    const rs = [...results.filter((x) => x.t !== r.t), r];
+    keep(rs, grown);
   }
 
   async function typedTry(body: SkylineAnswerIn): Promise<SkylineTry | null> {
@@ -428,7 +473,13 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
     document.querySelector(".app-shell-content")?.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
     const opts = stageAfter(day.trade, tiers, t, pre?.year ?? nextYear ?? year);
     if (pre) setBrief(pre);
-    await stage.current?.upgrade(opts, opts.grand);
+    if (typed) {
+      // Every accepted answer grows the building; a 0 leaves it as it was.
+      const level = levelAfter(results);
+      if (level > grown) await stage.current?.grow?.(level);
+      setGrown(level);
+      keep(results, level);
+    } else await stage.current?.upgrade(opts, opts.grand);
     if (t < turns) void goTurn(t + 1, pre);
     else void finish();
   }
@@ -445,6 +496,11 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
       countEvent("skyline_finish");
       setPlay(out);
       setStep("end");
+      try {
+        sessionStorage.removeItem(runKey);
+      } catch {
+        // nothing kept
+      }
       announcePoints(out.points_balance);
       if (out.saved && !out.archive && out.points_balance !== null) toast.success(`Skyline saved: +${out.total} points`, `You have ${out.points_balance} points.`);
     } catch {
@@ -472,7 +528,8 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
   const result = results.find((r) => r.t === t) ?? null;
   const tierName = (tier: number) => day.tiers[tier] ?? "Shop shut";
   const sentence = ready && brief?.kind === "move" ? planSentence(ready.what, ready.how, pick) : null;
-  const sceneLabel = `${STAGE_NAMES[Math.min(5, built)]} in ${year}.`;
+  const placeName = typed ? BUILDING_NAMES[buildingFor(step === "end" && play?.levels?.length ? play.levels[play.levels.length - 1] : grown)] : STAGE_NAMES[Math.min(5, built)];
+  const sceneLabel = `${placeName} in ${year}.`;
 
   return (
     <div
@@ -483,13 +540,14 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
         <div className="sky-hud">
           <span className="sky-hud-year glass-layer is-clear">
             <YearRoll year={step === "end" && play ? year : year} />
-            <span className="sky-hud-stage">{STAGE_NAMES[Math.min(5, built)]}</span>
+            <span className="sky-hud-stage">{placeName}</span>
           </span>
+          {typed && step !== "intro" && <SoundSwitch />}
         </div>
         {typed && step !== "intro" && step !== "end" && <Points ref={points} total={results.reduce((a, r) => a + r.points, 0)} />}
         {slam && !prefersReducedMotion() && (
-          <p className={`sky-slam tier-${slam.tier}`} key={slam.key} aria-hidden="true">
-            {tierName(slam.tier)}
+          <p className={`sky-slam tier-${slam.tier} ${typed && slam.tier === 4 ? "is-nothing" : ""}`} key={slam.key} aria-hidden="true">
+            {typed && slam.tier === 4 ? "Nothing." : tierName(slam.tier)}
           </p>
         )}
         {!typed && left !== null && step === "play" && (
@@ -571,6 +629,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
                     </ActionButton>
                     {!noClock && !typed && <p className="sky-hint">30 seconds start when you tap Ready. Need longer? Settings has Play without the clock.</p>}
                     {!noClock && typed && t === 1 && <p className="sky-hint">You get 30 seconds after Ready. Settings can turn the clock off.</p>}
+                    {typed && t === 1 && <p className="sky-hint">Better answers build bigger.</p>}
                   </>
                 )}
                 {(step === "play" || step === "result") && ready && brief.kind === "move" && (
@@ -625,7 +684,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
         {step === "end" && play && <SkylineEnd day={day} play={play} user={user} onOpenAuth={onOpenAuth} stage={stage} mode={mode} />}
       </div>
 
-      {tools && <TestTools day={day} days={days} onReplay={onReplay} onJump={jumpTo} />}
+      {tools && <TestTools day={day} days={days} onReplay={onReplay} onJump={jumpTo} stage={typed ? stage : null} onLevel={setGrown} />}
     </div>
   );
 }
@@ -646,7 +705,13 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode }: { day: Skyline
   useEffect(() => {
     let cancelled = false;
     const others = (houses: SkylineHouse[]) => houses.filter((h) => h.n !== day.n).map((h) => stageAfter(h.trade, h.tiers, 5, 2020));
-    const revealed = stage.current?.reveal?.(play.company) ?? Promise.resolve();
+    // Typed days: the street of the building after each turn, then the reveal.
+    if (day.played && day.kinds.includes("typed")) {
+      const lv = play.levels?.length ? play.levels[play.levels.length - 1] : 0;
+      stage.current?.world?.({ level: lv, features: play.tiers.map((x) => x), tiers: play.tiers });
+    }
+    const street = !day.played && play.levels?.length ? stage.current?.ending?.(play.levels) ?? Promise.resolve() : Promise.resolve();
+    const revealed = street.then(() => stage.current?.reveal?.(play.company));
     Promise.all([revealed, user ? fetchSkylineStreet().catch(() => [] as SkylineHouse[]) : Promise.resolve([] as SkylineHouse[])]).then(([, houses]) => {
       if (!cancelled) void stage.current?.street(others(houses));
     });
@@ -778,8 +843,18 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode }: { day: Skyline
 
 // ---------- Test tools (previews only, never production) ----------
 
-function TestTools({ day, days, onReplay, onJump }: { day: SkylineDay; days: number[]; onReplay: () => void; onJump: (stage: number, right: boolean) => void }) {
+function TestTools({ day, days, onReplay, onJump, stage, onLevel }: { day: SkylineDay; days: number[]; onReplay: () => void; onJump: (stage: number, right: boolean) => void; stage: React.RefObject<StageHandle> | null; onLevel?: (level: number) => void }) {
   const [open, setOpen] = useState(false);
+  // Phase 26 (typed days): any building, any set of upgrades, any result on any question.
+  const [level, setLevel] = useState(0);
+  const [ups, setUps] = useState<number | null>(null);
+  const [q, setQ] = useState(1);
+  const scene = (lv: number, up: number | null) => {
+    setLevel(lv);
+    setUps(up);
+    onLevel?.(lv);
+    stage?.current?.world?.({ level: lv, features: [1, 2, 3, 4, 5].map(() => up), tiers: up === null ? [] : [up, up, up, up, up] });
+  };
   const [right, setRight] = useState(true);
   const [reduced, setReduced] = useState(getMotion() === "reduced");
   const [stills, setStills] = useState(forcedStills());
@@ -813,6 +888,49 @@ function TestTools({ day, days, onReplay, onJump }: { day: SkylineDay; days: num
               Wrong (plain)
             </button>
           </div>
+          {stage && (
+            <>
+              <div className="sky-tools-row">
+                <span>Building</span>
+                {BUILDING_NAMES.map((name, i) => (
+                  <button key={name} type="button" className={`chip ${buildingFor(level) === i ? "active" : ""}`} onClick={() => scene(BUILDING_LOW[i], ups)}>
+                    {name}
+                  </button>
+                ))}
+              </div>
+              <div className="sky-tools-row">
+                <span>Upgrades</span>
+                {([[0, "All 100"], [1, "All 85"], [2, "All 50"], [3, "All 25"], [null, "None"]] as const).map(([up, label]) => (
+                  <button key={label} type="button" className={`chip ${ups === up ? "active" : ""}`} onClick={() => scene(level, up)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div className="sky-tools-row">
+                <span>Play on question</span>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button key={n} type="button" className={`chip ${q === n ? "active" : ""}`} onClick={() => setQ(n)}>
+                    {n}
+                  </button>
+                ))}
+                {[0, 1, 2, 3, 4].map((tier) => (
+                  <button
+                    key={tier}
+                    type="button"
+                    className="chip"
+                    onClick={() => {
+                      setOpen(false);
+                      scene(level, null);
+                      SKY_SOUND.forTier(tier);
+                      void stage.current?.radiance(tier).then(() => stage.current?.feature?.(q, tier));
+                    }}
+                  >
+                    {[100, 85, 50, 25, 0][tier]}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
           <div className="sky-tools-row">
             <span>Jump to</span>
             {STAGE_NAMES.map((s, i) => (

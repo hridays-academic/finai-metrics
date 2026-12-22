@@ -909,7 +909,7 @@ export const adminSetRippleApproved = (n: number, approved: boolean) => leagueRe
 export type SkylineTrade = "shop" | "factory" | "tech";
 export interface SkylinePlay {
   n: number; trade: SkylineTrade; tiers: number[]; points: number[]; total: number;
-  company: string; became: string; sources: string[]; turn_sources?: string[][]; league_text: string | null; league_href: string | null;
+  company: string; became: string; sources: string[]; turn_sources?: string[][]; levels?: number[]; building?: string | null; league_text: string | null; league_href: string | null;
   saved: boolean; archive: boolean; not_saved_reason: string | null; points_balance: number | null;
 }
 export interface SkylineDay {
@@ -931,6 +931,7 @@ export interface SkylineAnswerIn { clock?: string | null; what?: string | null; 
 export interface SkylineResult {
   t: number; kind: SkylineKind; tier: number; points: number; why: string; plan: string | null; rare: boolean | null;
   versus: "beats" | "matches" | "level" | null; answer: string | null; real: { plan: string | null; text: string; source?: string | null; also?: string[] };
+  level_move?: number;
 }
 export interface SkylineToday { n: number | null; number?: number | null; preview_n?: number | null; preview_days?: number[]; archive?: RipplePastDay[]; test_tools?: boolean }
 export interface SkylineHouse { n: number; number: number | null; date: string; trade: SkylineTrade; tiers: number[]; total: number; company: string }

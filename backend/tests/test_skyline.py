@@ -367,3 +367,32 @@ def test_wikipedia_is_never_the_only_source():
                 assert (d["n"], t) in allowed, (d["n"], t)
         assert any("wikipedia.org" not in s for s in d["ending"]["sources"])
         assert not any("wikipedia.org" in s for s in d["ending"]["sources"])
+
+
+# ---------- Phase 26: the building only grows ----------
+
+def test_every_combination_of_five_answers_gives_the_right_level_and_building():
+    from itertools import product
+    names = [name for _, name in skyline.BUILDINGS]
+    seen = set()
+    for tiers in product(range(5), repeat=5):
+        lv = skyline.levels(list(tiers))
+        expected = sum({0: 4, 1: 3, 2: 2, 3: 1, 4: 0}[x] for x in tiers)
+        assert lv[-1] == min(20, expected) and all(0 <= v <= 20 for v in lv)
+        assert lv == sorted(lv)  # it never shrinks
+        b = skyline.building_for(lv[-1])
+        low = skyline.BUILDINGS[b][0]
+        high = skyline.BUILDINGS[b + 1][0] - 1 if b + 1 < len(skyline.BUILDINGS) else 20
+        assert low <= lv[-1] <= high
+        seen.add(names[b])
+    assert len(seen) == 9 and len(list(product(range(5), repeat=5))) == 3125
+    assert skyline.levels([0] * 5) == [4, 8, 12, 16, 20] and skyline.levels([4] * 5) == [0] * 5
+    assert skyline.levels([2, 0, 3]) == [2, 6, 7]  # the prompt's example: small shop, store, a little more
+
+
+def test_turn_results_and_the_finish_carry_the_level(client, on):
+    ready = client.post("/api/skyline/days/1/turns/1/ready", json={"clocked": False}).json()
+    res = client.post("/api/skyline/days/1/turns/1/answer", json={"clock": ready["clock"], **plan(1, 1, "w1", "h2")}).json()
+    assert res["level_move"] == 3
+    out = client.post("/api/skyline/days/1/finish", json={"answers": _real_answers(skyline.day(1))}).json()
+    assert out["levels"] == skyline.levels(out["tiers"]) and out["building"] in [n for _, n in skyline.BUILDINGS]

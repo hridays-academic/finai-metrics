@@ -21,10 +21,21 @@ export interface StageHandle {
   street: (others: BuildOpts[]) => Promise<void>;
   /** Phase 26: the cloth drops and the real name lights up on the sign (3D world only). */
   reveal?: (name: string) => Promise<void>;
+  /** Phase 26 (3D world only): straight to a scene; grow to a level; a question's upgrade; the ending street. */
+  world?: (state: WorldState) => void;
+  grow?: (level: number) => Promise<void>;
+  feature?: (q: number, tier: number) => Promise<void>;
+  ending?: (levels: number[]) => Promise<void>;
   skip: () => void;
   snapshot: () => string | null;
   /** Where the building is on screen (phase 25: points fly out of it). */
   point?: () => { x: number; y: number } | null;
+}
+
+export interface WorldState {
+  level: number;
+  features: (number | null)[];
+  tiers: number[];
 }
 
 interface Props {
@@ -155,6 +166,8 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial,
   const host = useRef<HTMLDivElement>(null);
   const night = useNight();
   const reduced = prefersReducedMotion();
+  // The scene asked for before the 3D code has loaded (a refresh mid-game, or the end).
+  const pending = useRef<WorldState | null>(null);
 
   useEffect(() => setShell(document.querySelector<HTMLElement>(".app-shell")), []);
 
@@ -190,6 +203,7 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial,
         });
         made.setBall(ballSkinColours().G);
         made.show(stillsParam("bare") ? -1 : Number(stillsParam("stage") ?? current.current.stage));
+        if (pending.current) made.world(pending.current);
         engine.current = made;
         setMode("3d");
         onMode?.("3d");
@@ -222,6 +236,25 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial,
     async street() {},
     async reveal(name) {
       await engine.current?.reveal(name);
+    },
+    world(state) {
+      pending.current = state;
+      engine.current?.world(state);
+    },
+    async grow(level) {
+      if (pending.current) pending.current = { ...pending.current, level };
+      await engine.current?.grow(level);
+    },
+    async feature(q, tier) {
+      if (pending.current && tier <= 3) {
+        const features = pending.current.features.slice();
+        features[q - 1] = tier;
+        pending.current = { ...pending.current, features };
+      }
+      await engine.current?.feature(q, tier);
+    },
+    async ending(levels) {
+      await engine.current?.ending(levels);
     },
     skip() {
       engine.current?.skip();

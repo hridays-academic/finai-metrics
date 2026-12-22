@@ -215,6 +215,33 @@
 .sky-digit.is-comma {
   animation: none;
 }
+/* A 0: the counter's tiny shrug (phase 26). */
+.sky-points-n.is-shrug {
+  animation: sky-shrug 700ms ease-in-out 1;
+}
+@keyframes sky-shrug {
+  0%, 100% { transform: none; }
+  25% { transform: translateY(-3px) rotate(-3deg); }
+  55% { transform: translateY(-3px) rotate(3deg); }
+}
+/* A 0: "Nothing." fades in across the building, then drops flat. */
+.sky-slam.is-nothing {
+  font-size: clamp(28px, 4.4vw, 48px);
+  color: #e8ebf3;
+  animation: slam-nothing 1500ms ease-in both;
+  transform-origin: 50% 100%;
+}
+@keyframes slam-nothing {
+  0% { opacity: 0; transform: translate(-50%, -50%); }
+  25% { opacity: 1; transform: translate(-50%, -50%); }
+  70% { opacity: 1; transform: translate(-50%, -50%) perspective(400px) rotateX(0); }
+  100% { opacity: 0; transform: translate(-50%, -10%) perspective(400px) rotateX(85deg); }
+}
+.sky-hud .map-control {
+  pointer-events: auto;
+  margin-left: auto;
+}
+
 /* The end screen: the coins under the score out of 500. */
 .sky-coins {
   margin: calc(-1 * var(--space-2)) 0 var(--space-3);
