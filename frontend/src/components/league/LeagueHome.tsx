@@ -574,8 +574,10 @@ export default function LeagueHome({ user, onOpenAuth, visible, mode = "league" 
         </section>
       )}
 
-      {!recentLoaded && <div className="glass panel skeleton-panel" aria-busy="true" aria-label="Loading recent results" />}
-      {(recent.length > 0 || side) && (
+      {/* Phase 19: held until the companies above have loaded, so it never
+          shows first and then gets pushed down (CLS). */}
+      {(!recentLoaded || upcoming === null) && <div className="glass panel skeleton-panel" aria-busy="true" aria-label="Loading recent results" />}
+      {upcoming !== null && recentLoaded && (recent.length > 0 || side) && (
         <div className={`home-columns ${side && recent.length > 0 ? "" : "single"}`}>
           {recent.length > 0 && (
             <section className="glass panel" aria-labelledby="recent-title" data-scrub="panel" data-i={0}>
