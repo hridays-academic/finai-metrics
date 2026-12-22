@@ -807,10 +807,10 @@ export interface RippleClue { country: string | null; country_name: string | nul
 export interface RippleForwardQ { kind: "map" | "updown" | "range"; question: string; unit: string | null; min: number | null; max: number | null }
 export interface RipplePlay {
   n: number; clues_shown: number; wrong_cards: number; detective: number; forward: number[]; total: number;
-  saved: boolean; not_saved_reason: string | null; points_balance: number | null;
+  saved: boolean; archive?: boolean; not_saved_reason: string | null; points_balance: number | null;
 }
 export interface RippleDay {
-  n: number; date: string; approved: boolean; preview: boolean;
+  n: number; number: number | null; date: string | null; approved: boolean; archive: boolean; preview: boolean;
   event_where: string; event_lat: number; event_lon: number;
   clues: RippleClue[]; cards: string[]; forward: RippleForwardQ[]; played: RipplePlay | null;
 }
@@ -818,12 +818,15 @@ export interface RippleGuess { right: boolean; event: string | null; reveal: str
 export interface RippleForwardIn { index: number; country?: string | null; direction?: "up" | "down" | null; low?: number | null; high?: number | null }
 export interface RippleForwardResult { index: number; points: number; answer: string; explain: string; source: string; km: number | null }
 export interface RippleStats { players: number; average: number; found_on_clue: number[] }
+export interface RipplePastDay { n: number; number: number | null; date: string; played: boolean }
+export interface RippleToday { n: number | null; number?: number | null; preview_n?: number | null; archive?: RipplePastDay[] }
 export interface RippleAdminDay {
-  n: number; date: string; origin: string; event: string; approved: boolean; answer_card: number; reveal: string; event_source: string;
+  n: number; number: number | null; date: string | null; locked: boolean; origin: string; event: string; approved: boolean; answer_card: number; reveal: string; event_source: string;
   clues: { country: string | null; text: string; source: string }[]; cards: string[];
   forward: { kind: string; question: string; answer: string | number; explain: string; source: string }[];
 }
-export const fetchRippleToday = () => leagueRequest<{ n: number | null; preview_n?: number | null }>("GET", "/ripple/today");
+export interface RippleAdminState { start: string | null; today: string; days: RippleAdminDay[] }
+export const fetchRippleToday = () => leagueRequest<RippleToday>("GET", "/ripple/today");
 export const fetchRippleDay = (n: number) => leagueRequest<RippleDay>("GET", `/ripple/days/${n}`);
 export const rippleGuess = (n: number, card: number) => leagueRequest<RippleGuess>("POST", `/ripple/days/${n}/guess`, { card });
 export const rippleForward = (n: number, body: RippleForwardIn) => leagueRequest<RippleForwardResult>("POST", `/ripple/days/${n}/forward`, body);
@@ -831,5 +834,8 @@ export const rippleFinish = (n: number, body: { clues_shown: number; wrong_cards
   leagueRequest<RipplePlay>("POST", `/ripple/days/${n}/finish`, body);
 export const fetchRippleStats = (n: number) => leagueRequest<RippleStats | null>("GET", `/ripple/days/${n}/stats`);
 export const fetchMyPoints = () => leagueRequest<{ points: number }>("GET", "/me/points");
-export const adminRippleDays = () => leagueRequest<RippleAdminDay[]>("GET", "/admin/ripple");
+export const adminRippleDays = () => leagueRequest<RippleAdminState>("GET", "/admin/ripple");
+export const adminSetRippleStart = (date: string) => leagueRequest<void>("PUT", "/admin/ripple/start", { date });
+export const adminMoveRippleDay = (n: number, date: string) => leagueRequest<void>("PUT", `/admin/ripple/${n}/date`, { date });
+export const adminSwapRippleDays = (a: number, b: number) => leagueRequest<void>("POST", "/admin/ripple/swap", { a, b });
 export const adminSetRippleApproved = (n: number, approved: boolean) => leagueRequest<void>("PUT", `/admin/ripple/${n}`, { approved });

@@ -1,4 +1,5 @@
 """Ripple (phase 18). See services/ripple.py. Every route is 404 while RIPPLE_ENABLED is off."""
+from datetime import date
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -16,18 +17,38 @@ def _on() -> None:
         raise HTTPException(status_code=404, detail="Not found.")
 
 
+class PastDay(BaseModel):
+    n: int
+    number: Optional[int]
+    date: str
+    played: bool  # signed in: you have a saved play of it
+
+
 class TodayOut(BaseModel):
     n: Optional[int]
+    number: Optional[int] = None
     # Dev and test databases only (never production): a day to try when
     # none is live today, opened as a preview that saves nothing.
     preview_n: Optional[int] = None
+    # The last 7 live days, newest first (once each, no points).
+    archive: list[PastDay] = []
 
 
 @router.get("/api/ripple/today", response_model=TodayOut, dependencies=[Depends(_on)])
-def today() -> TodayOut:
+def today(user: Optional[dict] = Depends(optional_user)) -> TodayOut:
     with get_conn() as conn:
         n = ripple.today_number(conn)
-        return TodayOut(n=n, preview_n=None if n is not None or not ripple.preview_allowed() else ripple.days()[0]["n"])
+        past = ripple.archive_days(conn)
+        mine: set[int] = set()
+        if user and past:
+            mine = {r["day_n"] for r in conn.execute(
+                "SELECT day_n FROM ripple_plays WHERE user_id = %s AND day_n = ANY(%s)",
+                (user["id"], [k for k, _ in past])).fetchall()}
+        return TodayOut(
+            n=n, number=ripple.number_of(conn, n) if n is not None else None,
+            preview_n=None if n is not None or not ripple.preview_allowed() else ripple.days()[0]["n"],
+            archive=[PastDay(n=k, number=ripple.number_of(conn, k), date=d.isoformat(), played=k in mine) for k, d in past],
+        )
 
 
 @router.get("/api/ripple/days/{n}", response_model=ripple.DayOut, dependencies=[Depends(_on)])
@@ -70,10 +91,37 @@ def my_points(user: dict = Depends(require_user)) -> BalanceOut:
         return BalanceOut(points=ripple.balance(conn, user["id"]))
 
 
-@router.get("/api/admin/ripple", response_model=list[ripple.AdminDayOut])
-def admin_list(admin: dict = Depends(require_admin)) -> list[ripple.AdminDayOut]:
+@router.get("/api/admin/ripple", response_model=ripple.AdminRippleOut)
+def admin_list(admin: dict = Depends(require_admin)) -> ripple.AdminRippleOut:
     with get_conn() as conn:
-        return ripple.admin_days(conn)
+        return ripple.admin_state(conn)
+
+
+class DateIn(BaseModel):
+    date: date
+
+
+class SwapIn(BaseModel):
+    a: int
+    b: int
+
+
+@router.put("/api/admin/ripple/start", status_code=204)
+def admin_start(body: DateIn, admin: dict = Depends(require_admin)) -> None:
+    with get_conn() as conn:
+        ripple.set_start(conn, admin, body.date)
+
+
+@router.post("/api/admin/ripple/swap", status_code=204)
+def admin_swap(body: SwapIn, admin: dict = Depends(require_admin)) -> None:
+    with get_conn() as conn:
+        ripple.swap(conn, admin, body.a, body.b)
+
+
+@router.put("/api/admin/ripple/{n}/date", status_code=204)
+def admin_move(n: int, body: DateIn, admin: dict = Depends(require_admin)) -> None:
+    with get_conn() as conn:
+        ripple.move(conn, admin, n, body.date)
 
 
 class ApproveIn(BaseModel):

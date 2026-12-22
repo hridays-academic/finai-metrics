@@ -1,9 +1,8 @@
 {
- "note": "Ripple days (phase 18). DRAFT content: every line needs Hriday's approval, a day at a time, in Admin > Ripple. Unapproved days never go live. Country codes are ISO 3166 numeric, as in the Natural Earth map. Vault copy: Areas/Ripple days (for approval).",
+ "note": "Ripple days (phase 18). DRAFT content: every line needs Hriday's approval, a day at a time, in Admin > Ripple. Unapproved days never go live. Dates are not in this file: an approved day takes the next free date from RIPPLE_START (Admin > Ripple). Country codes are ISO 3166 numeric, as in the Natural Earth map. Vault copy: Areas/Ripple days (for approval).",
  "days": [
   {
    "n": 1,
-   "date": "2026-12-21",
    "origin": "us-europe",
    "event": {
     "text": "The Barbie film (July 2023), whose sets used huge amounts of bright pink paint",
@@ -78,7 +77,6 @@
   },
   {
    "n": 2,
-   "date": "2026-12-22",
    "origin": "us-europe",
    "event": {
     "text": "A severe drought in Spain that halved its olive oil harvest (2022 to 2023)",
@@ -153,7 +151,6 @@
   },
   {
    "n": 3,
-   "date": "2026-12-23",
    "origin": "global",
    "event": {
     "text": "The giant container ship Ever Given, stuck across the Suez Canal for six days (March 2021)",
@@ -228,7 +225,6 @@
   },
   {
    "n": 4,
-   "date": "2026-12-24",
    "origin": "india",
    "event": {
     "text": "Heat, then heavy rain, that cut India's tomato supply in summer 2023",
@@ -303,7 +299,6 @@
   },
   {
    "n": 5,
-   "date": "2026-12-25",
    "origin": "global",
    "event": {
     "text": "Heavy rain and plant disease that cut cocoa harvests in Côte d'Ivoire and Ghana (2023 to 2024)",
@@ -378,7 +373,6 @@
   },
   {
    "n": 6,
-   "date": "2026-12-26",
    "origin": "india",
    "event": {
     "text": "India's ban on exports of non-basmati white rice (20 July 2023)",
@@ -453,7 +447,6 @@
   },
   {
    "n": 7,
-   "date": "2026-12-27",
    "origin": "global",
    "event": {
     "text": "The eruption of Eyjafjallajökull, a volcano under a glacier in Iceland (April 2010)",

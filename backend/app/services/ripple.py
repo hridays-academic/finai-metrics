@@ -7,8 +7,9 @@ answers three forward ripples (a map tap, up or down, a range), up to 100
 each. Max 500 a day.
 
 - Content lives in backend/data/ripple_days.json (DRAFT, sourced). A day goes
-  live only on its date (India time) and only once Hriday approves it in
-  Admin > Ripple. Unapproved days are never served on production; preview
+  live only once Hriday approves it in Admin > Ripple, on the date the queue
+  gives it (phase 19: next free date from RIPPLE_START, India time); the last
+  7 live days stay playable once each, for no points. Unapproved days are never served on production; preview
   databases (dev/test) may open any day for checking, saving nothing.
 - The true event card and the forward answers stay on the server until the
   player has answered.
@@ -19,6 +20,7 @@ each. Max 500 a day.
 """
 import json
 import math
+from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Optional
@@ -67,10 +69,43 @@ def country_name(code: Optional[str]) -> Optional[str]:
     return c[2] if c else None
 
 
-# ---------- Approval ----------
+# ---------- Approval and dates ----------
+#
+# Dates are not in the content file (phase 19). An approved day takes the
+# next free date on or after max(RIPPLE_START, today); before a start date is
+# set, approved days wait in the queue without a date. Days whose date is
+# today or earlier are history: they can't be moved or swapped.
+
+ARCHIVE_DAYS = 7
+START_KEY = "ripple_start"
+
 
 def approved(conn: psycopg.Connection) -> set[int]:
     return {r["day_n"] for r in conn.execute("SELECT day_n FROM ripple_approvals").fetchall()}
+
+
+def schedule(conn: psycopg.Connection) -> dict[int, Optional[date]]:
+    """Every approved day and its date (None while it waits for a start date)."""
+    return {r["day_n"]: r["live_on"] for r in conn.execute("SELECT day_n, live_on FROM ripple_approvals").fetchall()}
+
+
+def start_date(conn: psycopg.Connection) -> Optional[date]:
+    row = conn.execute("SELECT value FROM site_switches WHERE key = %s", (START_KEY,)).fetchone()
+    return date.fromisoformat(row["value"]) if row else None
+
+
+def _queue(conn: psycopg.Connection) -> None:
+    """Give every approved day without a date the next free date, in the order approved."""
+    start = start_date(conn)
+    if start is None:
+        return
+    taken = {r["live_on"] for r in conn.execute("SELECT live_on FROM ripple_approvals WHERE live_on IS NOT NULL").fetchall()}
+    slot = max(start, progress.today(conn))
+    for r in conn.execute("SELECT day_n FROM ripple_approvals WHERE live_on IS NULL ORDER BY approved_at, day_n").fetchall():
+        while slot in taken:
+            slot += timedelta(days=1)
+        conn.execute("UPDATE ripple_approvals SET live_on = %s WHERE day_n = %s", (slot, r["day_n"]))
+        taken.add(slot)
 
 
 def set_approved(conn: psycopg.Connection, admin: dict, n: int, on: bool) -> None:
@@ -78,9 +113,63 @@ def set_approved(conn: psycopg.Connection, admin: dict, n: int, on: bool) -> Non
     if on:
         conn.execute("""INSERT INTO ripple_approvals (day_n, approved_by) VALUES (%s, %s)
                         ON CONFLICT (day_n) DO NOTHING""", (n, admin["id"]))
+        _queue(conn)
     else:
         conn.execute("DELETE FROM ripple_approvals WHERE day_n = %s", (n,))
     audit.write(conn, admin["id"], "update", "ripple_approval", n, {"approved": on})
+
+
+def set_start(conn: psycopg.Connection, admin: dict, start: date) -> None:
+    """Set RIPPLE_START and re-queue every day not yet live from it, keeping their order."""
+    today = progress.today(conn)
+    conn.execute("""INSERT INTO site_switches (key, value) VALUES (%s, %s)
+                    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()""",
+                 (START_KEY, start.isoformat()))
+    order = [r["day_n"] for r in conn.execute(
+        """SELECT day_n FROM ripple_approvals WHERE live_on IS NULL OR live_on > %s
+           ORDER BY live_on NULLS LAST, approved_at, day_n""", (today,)).fetchall()]
+    conn.execute("UPDATE ripple_approvals SET live_on = NULL WHERE live_on IS NULL OR live_on > %s", (today,))
+    taken = {r["live_on"] for r in conn.execute("SELECT live_on FROM ripple_approvals WHERE live_on IS NOT NULL").fetchall()}
+    slot = max(start, today)
+    for n in order:
+        while slot in taken:
+            slot += timedelta(days=1)
+        conn.execute("UPDATE ripple_approvals SET live_on = %s WHERE day_n = %s", (slot, n))
+        taken.add(slot)
+    audit.write(conn, admin["id"], "update", "site_switch", START_KEY, {"value": start.isoformat()})
+
+
+def _movable(conn: psycopg.Connection, n: int) -> Optional[date]:
+    sched = schedule(conn)
+    if n not in sched:
+        raise LeagueError(422, "not_approved", f"Day {n} isn't approved, so it has no date.")
+    current = sched[n]
+    if current is not None and current <= progress.today(conn):
+        raise LeagueError(422, "already_live", f"Day {n} has already been live, so its date can't change.")
+    return current
+
+
+def move(conn: psycopg.Connection, admin: dict, n: int, to: date) -> None:
+    before = _movable(conn, n)
+    if to < progress.today(conn):
+        raise LeagueError(422, "date_passed", "Pick today or a later date.")
+    holder = conn.execute("SELECT day_n FROM ripple_approvals WHERE live_on = %s", (to,)).fetchone()
+    if holder and holder["day_n"] != n:
+        raise LeagueError(409, "date_taken", f"Day {holder['day_n']} already has that date. Swap the two days instead.")
+    conn.execute("UPDATE ripple_approvals SET live_on = %s WHERE day_n = %s", (to, n))
+    audit.write(conn, admin["id"], "update", "ripple_date", n,
+                {"from": before.isoformat() if before else None, "to": to.isoformat()})
+
+
+def swap(conn: psycopg.Connection, admin: dict, a: int, b: int) -> None:
+    if a == b:
+        raise LeagueError(422, "same_day", "Pick two different days.")
+    da, db_ = _movable(conn, a), _movable(conn, b)
+    conn.execute("UPDATE ripple_approvals SET live_on = NULL WHERE day_n IN (%s, %s)", (a, b))
+    conn.execute("UPDATE ripple_approvals SET live_on = %s WHERE day_n = %s", (db_, a))
+    conn.execute("UPDATE ripple_approvals SET live_on = %s WHERE day_n = %s", (da, b))
+    audit.write(conn, admin["id"], "update", "ripple_swap", f"{a}:{b}",
+                {"a": a, "b": b, "a_now": db_.isoformat() if db_ else None, "b_now": da.isoformat() if da else None})
 
 
 def preview_allowed() -> bool:
@@ -89,17 +178,34 @@ def preview_allowed() -> bool:
 
 
 def today_number(conn: psycopg.Connection) -> Optional[int]:
-    """Today's Ripple (India time), if its day is approved."""
-    today = progress.today(conn).isoformat()
-    ok = approved(conn)
-    return next((d["n"] for d in days() if d["date"] == today and d["n"] in ok), None)
+    """Today's Ripple (India time): the approved day dated today, if any."""
+    row = conn.execute("SELECT day_n FROM ripple_approvals WHERE live_on = %s", (progress.today(conn),)).fetchone()
+    return row["day_n"] if row else None
+
+
+def archive_days(conn: psycopg.Connection) -> list[tuple[int, date]]:
+    """The last 7 days that were live before today, newest first. Playable once each, no points."""
+    rows = conn.execute(
+        """SELECT day_n, live_on FROM ripple_approvals WHERE live_on < %s ORDER BY live_on DESC LIMIT %s""",
+        (progress.today(conn), ARCHIVE_DAYS)).fetchall()
+    return [(r["day_n"], r["live_on"]) for r in rows]
+
+
+def number_of(conn: psycopg.Connection, n: int) -> Optional[int]:
+    """The public number (Ripple #4): the day's place among dated days, oldest first."""
+    row = conn.execute(
+        """SELECT (SELECT count(*) FROM ripple_approvals b WHERE b.live_on <= a.live_on) AS k
+           FROM ripple_approvals a WHERE a.day_n = %s AND a.live_on IS NOT NULL""", (n,)).fetchone()
+    return row["k"] if row else None
+
+
+def is_archive(conn: psycopg.Connection, n: int) -> bool:
+    return any(k == n for k, _ in archive_days(conn))
 
 
 def playable(conn: psycopg.Connection, n: int) -> bool:
-    d = day(n)
-    if n in approved(conn) and d["date"] <= progress.today(conn).isoformat():
-        return True
-    return preview_allowed()
+    day(n)
+    return today_number(conn) == n or is_archive(conn, n) or preview_allowed()
 
 
 # ---------- What the browser sees ----------
@@ -121,9 +227,11 @@ class ForwardOut(BaseModel):
 
 class DayOut(BaseModel):
     n: int
-    date: str
+    number: Optional[int] = None  # the public number, once the day has a date
+    date: Optional[str] = None
     approved: bool
-    preview: bool  # opened on a preview database before approval: nothing is saved
+    archive: bool = False  # one of the last 7 days: playable once, no points
+    preview: bool  # opened on a preview database, not live: nothing is saved
     event_where: str
     event_lat: float
     event_lon: float
@@ -138,13 +246,17 @@ def day_out(conn: psycopg.Connection, n: int, user: Optional[dict]) -> DayOut:
         raise LeagueError(404, "no_such_ripple", "There is no Ripple with that number.")
     d = day(n)
     ok = n in approved(conn)
+    when = schedule(conn).get(n)
+    live = today_number(conn) == n
+    old = not live and is_archive(conn, n)
     mine = None
     if user:
         row = conn.execute("SELECT * FROM ripple_plays WHERE user_id = %s AND day_n = %s", (user["id"], n)).fetchone()
         if row:
             mine = PlayOut(**json.loads(row["result"]) if isinstance(row["result"], str) else row["result"])
     return DayOut(
-        n=n, date=d["date"], approved=ok, preview=not ok,
+        n=n, number=number_of(conn, n), date=when.isoformat() if when else None, approved=ok, archive=old,
+        preview=not (live or old),
         event_where=d["event"]["where"], event_lat=d["event"]["lat"], event_lon=d["event"]["lon"],
         clues=[ClueOut(country=c["country"], country_name=country_name(c["country"]), text=c["text"], source=c["source"])
                for c in d["clues"]],
@@ -271,6 +383,7 @@ class PlayOut(BaseModel):
     forward: list[int]
     total: int
     saved: bool
+    archive: bool = False  # a past day: no points
     not_saved_reason: Optional[str] = None
     points_balance: Optional[int] = None
 
@@ -294,18 +407,27 @@ def finish(conn: psycopg.Connection, n: int, user: Optional[dict], body: FinishI
     reason = progress.not_saved_reason(user)
     out = PlayOut(n=n, clues_shown=body.clues_shown, wrong_cards=wrong, detective=det, forward=fwd, total=total,
                   saved=False, not_saved_reason=reason)
-    if n not in approved(conn):
+    live = today_number(conn) == n
+    old = not live and is_archive(conn, n)
+    out.archive = old
+    if not (live or old):
         out.not_saved_reason = "preview"
         return out
     if reason is not None:
         return out
     row = conn.execute(
-        """INSERT INTO ripple_plays (user_id, day_n, total, result) VALUES (%s, %s, %s, %s)
+        """INSERT INTO ripple_plays (user_id, day_n, total, result, archive) VALUES (%s, %s, %s, %s, %s)
            ON CONFLICT (user_id, day_n) DO NOTHING RETURNING id""",
-        (user["id"], n, total, json.dumps(out.model_dump() | {"saved": True})),
+        (user["id"], n, total, json.dumps(out.model_dump() | {"saved": True}), old),
     ).fetchone()
     if row is None:
         out.not_saved_reason = "already_played"
+        return out
+    if old:
+        # The last 7 days: saved once so it can't be replayed, but no points
+        # and no part in that day's "How everyone did".
+        out.saved = True
+        out.points_balance = balance(conn, user["id"])
         return out
     conn.execute("""INSERT INTO points_ledger (user_id, source, ref, points) VALUES (%s, 'ripple', %s, %s)
                     ON CONFLICT (user_id, source, ref) DO NOTHING""", (user["id"], str(n), total))
@@ -341,7 +463,9 @@ def balance(conn: psycopg.Connection, user_id: int) -> int:
 
 class AdminDayOut(BaseModel):
     n: int
-    date: str
+    number: Optional[int] = None
+    date: Optional[str] = None
+    locked: bool = False  # live today or earlier: the date can't change
     origin: str
     event: str
     approved: bool
@@ -354,10 +478,27 @@ class AdminDayOut(BaseModel):
 
 
 def admin_days(conn: psycopg.Connection) -> list[AdminDayOut]:
-    ok = approved(conn)
-    return [AdminDayOut(n=d["n"], date=d["date"], origin=d["origin"], event=d["event"]["text"], approved=d["n"] in ok,
+    sched = schedule(conn)
+    today = progress.today(conn)
+    ok = set(sched)
+    return [AdminDayOut(n=d["n"], number=number_of(conn, d["n"]),
+                        date=sched[d["n"]].isoformat() if sched.get(d["n"]) else None,
+                        locked=bool(sched.get(d["n"]) and sched[d["n"]] <= today),
+                        origin=d["origin"], event=d["event"]["text"], approved=d["n"] in ok,
                         clues=d["clues"], cards=d["cards"], answer_card=d["answer_card"], reveal=d["reveal"],
                         forward=d["forward"], event_source=d["event"]["source"]) for d in days()]
+
+
+class AdminRippleOut(BaseModel):
+    start: Optional[str]
+    today: str
+    days: list[AdminDayOut]
+
+
+def admin_state(conn: psycopg.Connection) -> AdminRippleOut:
+    start = start_date(conn)
+    return AdminRippleOut(start=start.isoformat() if start else None, today=progress.today(conn).isoformat(),
+                          days=sorted(admin_days(conn), key=lambda d: (d.date is None, d.date or "", d.n)))
 
 
 def enabled() -> bool:

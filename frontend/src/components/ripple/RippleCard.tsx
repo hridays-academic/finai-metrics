@@ -6,11 +6,13 @@ import RippleCanvas from "./RippleCanvas";
 // today's Ripple as a pixel-art card. Shown only while RIPPLE_ENABLED is on.
 export default function RippleCard() {
   const [n, setN] = useState<number | null | undefined>(undefined);
+  const [number, setNumber] = useState<number | null>(null);
   const [previewN, setPreviewN] = useState<number | null>(null);
   useEffect(() => {
     fetchRippleToday()
       .then((r) => {
         setN(r.n);
+        setNumber(r.number ?? null);
         setPreviewN(r.preview_n ?? null);
       })
       .catch(() => setN(null));
@@ -23,7 +25,7 @@ export default function RippleCard() {
       <div className="ripple-card-text">
         <p className="ripple-card-kicker pixel-display">Today</p>
         <h2 className="ripple-card-title pixel-display" id="ripple-card-title">
-          {n ? `Ripple #${n}` : "Ripple"}
+          {number ? `Ripple #${number}` : "Ripple"}
         </h2>
         <p className="section-text">One real event, five clues, three forecasts. About three minutes.</p>
         {n === null && previewN ? (

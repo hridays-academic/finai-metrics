@@ -673,4 +673,11 @@ LEAGUE_SCHEMA_STATEMENTS = [
         UNIQUE (user_id, source, ref)
     )
     """,
+    # Phase 19 (v26): Ripple dates come from approval, not the content file.
+    # An approved day takes the next free date from RIPPLE_START (Admin >
+    # Ripple, kept in site_switches); Admin can move a day or swap two.
+    "ALTER TABLE ripple_approvals ADD COLUMN IF NOT EXISTS live_on DATE",
+    "CREATE UNIQUE INDEX IF NOT EXISTS ripple_approvals_live_on ON ripple_approvals (live_on)",
+    # A play of one of the last 7 days, after its date: saved once, no points.
+    "ALTER TABLE ripple_plays ADD COLUMN IF NOT EXISTS archive BOOLEAN NOT NULL DEFAULT FALSE",
 ]

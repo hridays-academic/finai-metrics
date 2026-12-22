@@ -10,6 +10,7 @@ import {
   type RippleGuess,
   type RipplePlay,
   type RippleStats,
+  type RippleToday,
   rippleFinish,
   rippleForward,
   rippleGuess,
@@ -43,8 +44,27 @@ const NOT_SAVED: Record<string, string> = {
   profile_required: "Choose a handle and your age group to keep your points.",
   terms_required: "Agree to the Terms to keep your points.",
   already_played: "You've played this Ripple already, so this one isn't saved.",
-  preview: "Preview: this day isn't approved yet, so nothing is saved.",
+  preview: "Preview: this day isn't live, so nothing is saved.",
 };
+
+// Signed out, a past day is kept as played in this browser only, so each of
+// the last 7 days plays once (signed in, the server keeps it).
+const PLAYED_KEY = "stackly-ripple-played";
+export function playedHere(): number[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(PLAYED_KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x): x is number => typeof x === "number") : [];
+  } catch {
+    return [];
+  }
+}
+function markPlayedHere(n: number) {
+  try {
+    localStorage.setItem(PLAYED_KEY, JSON.stringify([...new Set([...playedHere(), n])].slice(-30)));
+  } catch {
+    /* private mode: nothing kept */
+  }
+}
 
 function dayParam(): number | null {
   const m = /[?&]day=(\d+)/.exec(window.location.hash);
@@ -53,46 +73,95 @@ function dayParam(): number | null {
 
 export default function RipplePage({ user, onOpenAuth }: { user: UserPublic | null; onOpenAuth: () => void }) {
   const [day, setDay] = useState<RippleDay | null>(null);
-  const [none, setNone] = useState(false);
+  const [none, setNone] = useState<RippleToday | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const on = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
     const n = dayParam();
-    (n ? Promise.resolve({ n }) : fetchRippleToday())
-      .then(({ n: today }) => {
-        if (today === null) {
-          if (!cancelled) setNone(true);
+    setDay(null);
+    setNone(null);
+    (n ? Promise.resolve({ n } as RippleToday) : fetchRippleToday())
+      .then((t) => {
+        if (t.n === null) {
+          if (!cancelled) setNone(t);
           return;
         }
-        return fetchRippleDay(today).then((d) => !cancelled && setDay(d));
+        return fetchRippleDay(t.n).then((d) => !cancelled && setDay(d));
       })
       .catch((e) => !cancelled && setError(e instanceof ApiError ? e.message : "We couldn't load today's Ripple."));
     return () => {
       cancelled = true;
     };
-  }, [user?.id]);
+  }, [user?.id, hash]);
 
   return (
     <div className="page ripple-page">
       <header className="ripple-head">
-        <h1 className="ripple-title pixel-display">Ripple{day ? ` #${day.n}` : ""}</h1>
+        <h1 className="ripple-title pixel-display">Ripple{day?.number ? ` #${day.number}` : ""}</h1>
         <p className="ripple-line">One real event sent ripples around the world. Find it from the clues, then forecast what it did next.</p>
         <p className="ripple-when">New Ripple at midnight, India time.</p>
       </header>
       {error && <ErrorState message={error} />}
-      {none && (
-        <section className="section">
-          <p className="section-text">There's no Ripple today yet. Practice is open in the meantime.</p>
-          <a className="btn btn-secondary" href="#/practice">
-            Practice
-          </a>
-        </section>
-      )}
+      {none && <NoRippleToday today={none} signedIn={!!user} />}
       {!day && !none && !error && <SkeletonRound label="Loading today's Ripple" numbers={2} />}
       {day && <RippleGame key={day.n} day={day} user={user} onOpenAuth={onOpenAuth} />}
       <SiteFooter />
     </div>
+  );
+}
+
+// A day with no approved Ripple: the line, Practice, and the last 7 days.
+function NoRippleToday({ today, signedIn }: { today: RippleToday; signedIn: boolean }) {
+  const here = playedHere();
+  const past = today.archive ?? [];
+  return (
+    <section className="section ripple-none" aria-labelledby="ripple-none-title">
+      <h2 className="ripple-step pixel-display" id="ripple-none-title">
+        No Ripple today
+      </h2>
+      <p className="section-text">There's no Ripple today yet. Practice is open in the meantime.</p>
+      <a className="btn btn-secondary" href="#/practice">
+        Practice
+      </a>
+      {today.preview_n && (
+        // Preview databases only.
+        <a className="btn btn-primary" href={`#/ripple?day=${today.preview_n}`}>
+          Play a preview
+        </a>
+      )}
+      {past.length > 0 && (
+        <div className="ripple-past">
+          <h3 className="section-title">The last 7 days</h3>
+          <p className="section-text">Each one plays once, for no points.</p>
+          <ul className="ripple-past-list">
+            {past.map((d) => {
+              const played = signedIn ? d.played : d.played || here.includes(d.n);
+              return (
+                <li key={d.n}>
+                  {played && !signedIn ? (
+                    <span className="ripple-past-item is-played">
+                      <span className="pixel-display">Ripple #{d.number}</span> <span>{formatDay(d.date, false)}</span> <span>Played</span>
+                    </span>
+                  ) : (
+                    <a className={`ripple-past-item ${played ? "is-played" : ""}`} href={`#/ripple?day=${d.n}`}>
+                      <span className="pixel-display">Ripple #{d.number}</span> <span>{formatDay(d.date, false)}</span>
+                      {played && <span>Played</span>}
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -165,6 +234,7 @@ function RippleGame({ day, onOpenAuth }: { day: RippleDay; user?: UserPublic | n
     setBusy(true);
     try {
       const out = await rippleFinish(day.n, { clues_shown: shown, wrong_cards: wrong, found_card: found!.card, answers });
+      if (day.archive) markPlayedHere(day.n);
       setPlay(out);
       setPhase("end");
       next({ kind: "replay" });
@@ -187,6 +257,11 @@ function RippleGame({ day, onOpenAuth }: { day: RippleDay; user?: UserPublic | n
   return (
     <div className="ripple-game">
       {day.preview && <p className="ripple-preview" role="note">{NOT_SAVED.preview}</p>}
+      {day.archive && !day.played && (
+        <p className="ripple-preview" role="note">
+          A past day: it plays once, for no points.
+        </p>
+      )}
       <div className="ripple-stage">
         <RippleCanvas
           event={phase === "detective" ? null : { lat: day.event_lat, lon: day.event_lon }}
@@ -330,7 +405,7 @@ function RippleEnd({ day, play, onOpenAuth }: { day: RippleDay; play: RipplePlay
   const [count, setCount] = useState(() => (prefersReducedMotion() ? play.total : 0));
   const [stats, setStats] = useState<RippleStats | null>(null);
   const [copied, setCopied] = useState(false);
-  const text = shareText(day.n, play.clues_shown, play.forward, play.total);
+  const text = shareText(day.number ?? day.n, play.clues_shown, play.forward, play.total);
 
   // The total counts up once (under 4 seconds), and a tap skips it.
   useEffect(() => {
@@ -381,7 +456,10 @@ function RippleEnd({ day, play, onOpenAuth }: { day: RippleDay; play: RipplePlay
           </div>
         ))}
       </dl>
-      {play.saved && play.points_balance !== null && <p className="section-text">Saved. You have {play.points_balance} points.</p>}
+      {play.saved && play.archive && <p className="section-text">Saved. Past days score no points.</p>}
+      {play.saved && !play.archive && play.points_balance !== null && (
+        <p className="section-text">Saved. You have {play.points_balance} points.</p>
+      )}
       {!play.saved && play.not_saved_reason && (
         <p className="section-text">
           {NOT_SAVED[play.not_saved_reason] ?? ""}{" "}
@@ -420,7 +498,7 @@ function RippleEnd({ day, play, onOpenAuth }: { day: RippleDay; play: RipplePlay
         </div>
       )}
       <p className="ripple-when">
-        New Ripple at midnight, India time. This was the Ripple for {formatDay(day.date, false)}.
+        New Ripple at midnight, India time.{day.date ? ` This was the Ripple for ${formatDay(day.date, false)}.` : ""}
       </p>
     </section>
   );
