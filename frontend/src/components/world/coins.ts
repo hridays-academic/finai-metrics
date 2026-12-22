@@ -1,0 +1,248 @@
+import {
+  AdditiveBlending,
+  CanvasTexture,
+  CylinderGeometry,
+  DynamicDrawUsage,
+  Euler,
+  Group,
+  InstancedMesh,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  PlaneGeometry,
+  Quaternion,
+  SRGBColorSpace,
+  Vector3,
+} from "three";
+
+// Phase 26, the coin pile: big pretend gold coins beside the building, the
+// score you can see. Coins are instanced; each lands on a fixed slot of a
+// heap that grows as nested cones, so a handful is a small mound and a full
+// day stands taller than the shop. Nothing is random: every slot, tilt and
+// fall path comes from the coin's number. Once coins land they stay still.
+// No currency sign, no reels, nothing that looks like betting.
+
+/** Coins added per result (tier 0 = 100 points .. tier 4 = 0). Five 100s make the biggest pile. */
+export const COINS_FOR_TIER = [160, 90, 30, 6, 0] as const;
+const MAX = COINS_FOR_TIER[0] * 5;
+const R0 = 4.6; // the full pile's radius
+const H = 11; // the full pile's height (taller than the shop)
+const COIN_R = 0.72;
+const COIN_T = 0.2;
+
+const hash = (n: number) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+interface Slot {
+  pos: Vector3;
+  tilt: Euler;
+}
+
+/** Slots on nested cones: filled in order, the heap keeps its shape as it grows. */
+export function slots(): Slot[] {
+  const out: (Slot & { p: number })[] = [];
+  const layers = Math.round(H / (COIN_T * 1.25));
+  for (let k = 0; k < layers; k++) {
+    const y = k * COIN_T * 1.25 + COIN_T / 2;
+    const r = R0 * (1 - y / H);
+    const n = Math.max(1, Math.floor((Math.PI * r * r) / 1.12));
+    for (let i = 0; i < n; i++) {
+      const id = k * 977 + i;
+      const a = i * 2.39996 + k * 0.7;
+      const rr = Math.sqrt((i + 0.5) / n) * r;
+      const pos = new Vector3(Math.cos(a) * rr, y, Math.sin(a) * rr);
+      const tilt = new Euler((hash(id) - 0.5) * 0.5, hash(id + 1) * Math.PI, (hash(id + 2) - 0.5) * 0.5);
+      out.push({ pos, tilt, p: y + rr * (H / R0) });
+    }
+  }
+  return out.sort((a, b) => a.p - b.p).slice(0, MAX);
+}
+
+export class CoinPile {
+  readonly root = new Group();
+  readonly mesh: InstancedMesh;
+  private slots = slots();
+  private shown = 0;
+  private m = new Matrix4();
+  private q = new Quaternion();
+  private one = new Vector3(1, 1, 1);
+  private e = new Euler();
+  private v = new Vector3();
+  private hidden = new Vector3(0, -50, 0);
+  /** Slow machines get half the coins per pour (the speed rule: cut coins first). */
+  thin = false;
+  private cracks: Mesh[] = [];
+  readonly material: MeshStandardMaterial;
+
+  constructor(light: boolean) {
+    const geo = new CylinderGeometry(COIN_R, COIN_R, COIN_T, light ? 10 : 16);
+    this.material = new MeshStandardMaterial({ color: 0xf4c13a, metalness: 0.45, roughness: 0.38, emissive: 0x3a2604, flatShading: true });
+    this.mesh = new InstancedMesh(geo, this.material, MAX);
+    this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+    this.mesh.count = 0;
+    this.mesh.castShadow = !light;
+    this.mesh.frustumCulled = false;
+    this.root.add(this.mesh);
+    // The crack's two materials, compiled at the start under the lawn, so
+    // the first 85 or 100 doesn't stall a slow machine while shaders build.
+    const dot = crackTexture(0, false, false);
+    for (const glow of [false, true]) {
+      const warm = new Mesh(
+        new PlaneGeometry(0.01, 0.01),
+        new MeshBasicMaterial({ map: dot, transparent: true, depthWrite: false, opacity: 0.01, ...(glow ? { blending: AdditiveBlending } : {}) })
+      );
+      warm.position.set(0, -40, 0);
+      this.root.add(warm);
+    }
+  }
+
+  get count() {
+    return this.shown;
+  }
+
+  /** How far the pile reaches from its centre now (for framing). */
+  get size() {
+    if (!this.shown) return 1.5;
+    return Math.max(1.5, this.slots[this.shown - 1].pos.length() + COIN_R);
+  }
+
+  get height() {
+    if (!this.shown) return 0;
+    return this.slots[this.shown - 1].pos.y + 1;
+  }
+
+  private place(i: number, at: Vector3, tilt: Euler, spin = 0, flip = tilt.x) {
+    this.q.setFromEuler(this.e.set(flip, tilt.y + spin, tilt.z));
+    this.m.compose(at, this.q, this.one);
+    this.mesh.setMatrixAt(i, this.m);
+  }
+
+  /** Straight to a number of coins (a refresh, reduced motion, or skipping). */
+  set(n: number) {
+    const to = Math.min(this.slots.length, Math.max(0, n));
+    for (let i = 0; i < to; i++) this.place(i, this.slots[i].pos, this.slots[i].tilt);
+    this.shown = to;
+    this.mesh.count = to;
+    this.mesh.instanceMatrix.needsUpdate = true;
+    this.mesh.computeBoundingSphere();
+  }
+
+  /**
+   * Coins fall from the sky onto their slots over `ms`. Returns a step
+   * function for the engine's animation loop (t from 0 to 1).
+   */
+  pour(add: number, landslide: boolean): (t: number) => void {
+    const from = this.shown;
+    const to = Math.min(this.slots.length, from + (this.thin ? Math.ceil(add / 2) : add));
+    this.mesh.count = to;
+    const fall = landslide ? 0.32 : 0.4;
+    return (t: number) => {
+      for (let i = from; i < to; i++) {
+        const s = this.slots[i];
+        const at = ((i - from) / Math.max(1, to - from)) * (1 - fall);
+        const k = Math.min(1, Math.max(0, (t - at) / fall));
+        const h = hash(i + 9);
+        // A landslide pours from up the hill behind; ordinary drops fall from straight above.
+        const sx = landslide ? s.pos.x - 6 - h * 4 : s.pos.x + (h - 0.5) * 2;
+        const sy = s.pos.y + 14 + h * 8;
+        const e = k * k;
+        const bounce = k >= 1 ? 0 : Math.max(0, Math.sin(Math.min(1, (k - 0.82) / 0.18) * Math.PI)) * 0.25;
+        if (k >= 1 && t < 1) {
+          this.place(i, s.pos, s.tilt);
+          continue;
+        }
+        this.v.set(sx + (s.pos.x - sx) * (landslide ? 1 - (1 - k) ** 2 : k), sy + (s.pos.y - sy) * e + bounce, s.pos.z);
+        this.place(i, k <= 0 ? this.hidden : this.v, s.tilt, (1 - k) * 9 * (h + 0.5));
+      }
+      this.mesh.instanceMatrix.needsUpdate = true;
+      if (t >= 1) {
+        this.set(to);
+      }
+    };
+  }
+
+  /** A tapped coin hops and spins, then settles back on its slot. */
+  spin(i: number): (t: number) => void {
+    const s = this.slots[i];
+    if (!s) return () => {};
+    return (t: number) => {
+      const hop = Math.sin(Math.PI * t) * 0.9;
+      this.v.set(s.pos.x, s.pos.y + hop, s.pos.z);
+      this.place(i, this.v, s.tilt, t * Math.PI * 4, (Math.PI / 2) * Math.sin(Math.PI * t));
+      this.mesh.instanceMatrix.needsUpdate = true;
+    };
+  }
+
+  /** A crack in the lawn beside the pile. Small for 85, big and gold-lit for 100. It stays for the day. */
+  crack(big: boolean, index: number): { mesh: Mesh; glow: Mesh | null } {
+    const size = big ? 14 : 7;
+    const seed = index * 31 + (big ? 7 : 3);
+    const tex = crackTexture(seed, big, false);
+    const mesh = new Mesh(new PlaneGeometry(size, size), new MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 }));
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.rotation.z = hash(seed) * Math.PI * 2;
+    mesh.position.set((hash(seed + 1) - 0.5) * 3, 0.06 + this.cracks.length * 0.002, R0 * 0.6 + (hash(seed + 2) - 0.2) * 3);
+    mesh.renderOrder = 1;
+    this.root.add(mesh);
+    this.cracks.push(mesh);
+    let glow: Mesh | null = null;
+    if (big) {
+      glow = new Mesh(
+        new PlaneGeometry(size, size),
+        new MeshBasicMaterial({ map: crackTexture(seed, true, true), transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0 })
+      );
+      glow.rotation.copy(mesh.rotation);
+      glow.position.copy(mesh.position).setY(mesh.position.y + 0.01);
+      glow.renderOrder = 2;
+      this.root.add(glow);
+    }
+    return { mesh, glow };
+  }
+}
+
+/** Jagged branching lines from the centre; fixed by the seed. */
+function crackTexture(seed: number, big: boolean, glow: boolean): CanvasTexture {
+  const S = 256;
+  const c = document.createElement("canvas");
+  c.width = S;
+  c.height = S;
+  const g = c.getContext("2d");
+  if (g) {
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    const arms = big ? 7 : 4;
+    let n = seed;
+    const rnd = () => hash(n++);
+    const draw = (x: number, y: number, a: number, len: number, w: number, depth: number) => {
+      g.lineWidth = w;
+      g.beginPath();
+      g.moveTo(x, y);
+      let px = x;
+      let py = y;
+      const steps = 5;
+      for (let s = 0; s < steps; s++) {
+        a += (rnd() - 0.5) * 0.9;
+        px += Math.cos(a) * (len / steps);
+        py += Math.sin(a) * (len / steps);
+        g.lineTo(px, py);
+      }
+      g.stroke();
+      if (depth > 0) draw(px, py, a + (rnd() - 0.5) * 1.4, len * 0.55, w * 0.6, depth - 1);
+    };
+    if (glow) {
+      g.strokeStyle = "rgba(255, 205, 70, 1)";
+      g.shadowColor = "rgba(255, 190, 40, 1)";
+      g.shadowBlur = 10;
+    } else g.strokeStyle = "rgba(40, 26, 14, 0.85)";
+    for (let i = 0; i < arms; i++) {
+      const a = (i / arms) * Math.PI * 2 + rnd();
+      draw(S / 2, S / 2, a, (big ? 0.4 : 0.3) * S * (0.7 + rnd() * 0.3), glow ? 3 : big ? 6 : 4, 2);
+    }
+  }
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}

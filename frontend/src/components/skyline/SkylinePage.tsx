@@ -39,7 +39,7 @@ import Stage, { type StageHandle } from "./Stage";
 import Pieces, { planSentence } from "./Pieces";
 import ResultBar from "./ResultBar";
 import TypedAnswer from "./TypedAnswer";
-import Points, { type PointsHandle } from "./Points";
+import Points, { coinText, type PointsHandle } from "./Points";
 import TierMark from "./TierMark";
 import YearRoll from "./YearRoll";
 import { shareSkyline } from "./shareSkyline";
@@ -374,7 +374,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
     if (r.tier === 0) SOUND.hit();
     setSlam({ tier: r.tier, key: Date.now() });
     void stage.current?.radiance(r.tier).then(() => setSlam(null));
-    void points.current?.fly(stage.current?.point?.() ?? null, r.points);
+    void points.current?.roll(r.points, r.tier);
   }
 
   async function typedTry(body: SkylineAnswerIn): Promise<SkylineTry | null> {
@@ -693,6 +693,7 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode }: { day: Skyline
         <span className="sky-total-value">{play.total}</span>
         <span className="sky-total-of"> / {MAX_DAY}</span>
       </button>
+      <p className="sky-coins">{coinText(play.total)} coins</p>
       <ol className="sky-rows">
         {play.tiers.map((tier, i) => (
           <li key={i} className={`sky-row ${step >= i + 1 ? "is-in" : ""}`}>

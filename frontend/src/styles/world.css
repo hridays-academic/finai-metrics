@@ -171,7 +171,7 @@
   margin-bottom: var(--space-5);
 }
 
-/* ---------- Points: the total on the HUD, and studs flying into it ---------- */
+/* ---------- Coins: the running total on the HUD (phase 26) ---------- */
 .sky-points {
   position: absolute;
   z-index: 3;
@@ -212,37 +212,14 @@
   font-size: var(--text-sm);
   color: var(--text-2);
 }
-.sky-fly {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-toast, 90);
-  pointer-events: none;
+.sky-digit.is-comma {
+  animation: none;
 }
-.sky-fly-stud {
-  position: absolute;
-  left: -6px;
-  top: -6px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff1b0 0 25%, #f2c14e 30% 70%, #b8860b 75%);
-  box-shadow: 0 0 0 1.5px #6b4a00;
-}
-.sky-fly-pop {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  font-size: 28px;
-  font-weight: 900;
-  color: #ffd35a;
-  -webkit-text-stroke: 2px #3d2a00;
-  paint-order: stroke fill;
-  animation: sky-pop 700ms ease-out forwards;
-}
-@keyframes sky-pop {
-  0% { transform: translate(-50%, -20%) scale(0.5); opacity: 0; }
-  25% { transform: translate(-50%, -70%) scale(1.15); opacity: 1; }
-  70% { transform: translate(-50%, -90%) scale(1); opacity: 1; }
-  100% { transform: translate(-50%, -110%) scale(0.9); opacity: 0; }
+/* The end screen: the coins under the score out of 500. */
+.sky-coins {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- The tier name, sized to the result ---------- */
@@ -264,7 +241,8 @@
 .sky-slam.tier-0 {
   font-size: clamp(40px, 7vw, 76px);
   color: #ffd35a;
-  animation: slam-big 2000ms cubic-bezier(.2, 1.4, .4, 1) forwards;
+  /* Phase 26: it lands after the giant coin hits (0.9 s into the 100). */
+  animation: slam-big 2000ms cubic-bezier(.2, 1.4, .4, 1) 900ms both;
 }
 .sky-slam.tier-1 {
   font-size: clamp(32px, 5vw, 56px);

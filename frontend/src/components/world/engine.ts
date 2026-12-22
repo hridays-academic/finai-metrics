@@ -19,6 +19,7 @@ import {
   BoxGeometry,
   CanvasTexture,
   Color,
+  CylinderGeometry,
   DirectionalLight,
   Fog,
   Group,
@@ -50,7 +51,8 @@ import {
 import { bodies, dusk, getDaylight, onDaylight, type Daylight } from "../../lib/daylight";
 import { OUTLINE, SOLID, piece } from "./kit";
 import { Garden } from "./garden";
-import { C, shop, stall, type Built, type StallVersion } from "./models";
+import { COINS_FOR_TIER, CoinPile } from "./coins";
+import { shop, stall, type Built, type StallVersion } from "./models";
 
 const SKY_DAY = [0x3d8de0, 0x78b8ef, 0xbde3f8];
 const SKY_NIGHT = [0x0b1534, 0x18245e, 0x333a7d];
@@ -163,6 +165,13 @@ export class WorldEngine {
   private cloth: Group | null = null;
   private plate: Mesh | null = null;
   private revealed: string | null = null;
+  // Phase 26: the coin pile, cracks that stay, gold stars for each 100, and a camera shake.
+  private coins!: CoinPile;
+  private stars = 0;
+  private starRow = new Group();
+  private cracks = 0;
+  private shake = 0;
+  private tappedCoin = -1;
   private bandsHigh = 10;
 
   constructor(host: HTMLElement, opts: WorldOptions) {
@@ -182,7 +191,8 @@ export class WorldEngine {
 
     this.scene.fog = new Fog(0xbde3f8, 140, 520);
     this.garden = new Garden({ phone });
-    this.scene.add(this.garden.root, this.stage);
+    this.coins = new CoinPile(this.light);
+    this.scene.add(this.garden.root, this.stage, this.coins.root, this.starRow);
 
     this.hemi = new HemisphereLight(0xcfe6ff, 0x5a8a4a, 1.1);
     this.key = new DirectionalLight(0xfff1d6, 2.2);
@@ -257,7 +267,7 @@ export class WorldEngine {
     const cx = box.left + box.width / 2;
     const cy = box.top + box.height * 0.64;
     // The model's radius spans a little under half the box's smaller side.
-    const radius = this.built?.radius ?? 12;
+    const radius = (this.built?.radius ?? 12) + (this.built ? this.coins.size * 0.55 : 0);
     const px = Math.max(60, 0.46 * Math.min(box.width, box.height));
     const vf = (this.camera.fov * Math.PI) / 180;
     this.dist = (radius * h) / (2 * px * Math.tan(vf / 2));
@@ -270,9 +280,15 @@ export class WorldEngine {
     const beta = ((portrait ? 8 : 9) * Math.PI) / 180 + this.tilt.y;
     const az = this.baseAz() + this.yaw + this.tilt.x;
     const d = this.dist * this.push;
-    const ty = (this.built?.height ?? 10) * 0.42;
-    this.camera.position.set(Math.sin(az) * Math.cos(beta) * d, ty + Math.sin(beta) * d, Math.cos(az) * Math.cos(beta) * d);
-    this.camera.lookAt(0, ty, 0);
+    const ty = Math.max(this.built?.height ?? 10, this.coins.height * 0.8) * 0.42;
+    const tx = this.built ? this.coins.root.position.x * (0.18 + 0.05 * this.coins.size) : 0;
+    this.camera.position.set(tx + Math.sin(az) * Math.cos(beta) * d, ty + Math.sin(beta) * d, Math.cos(az) * Math.cos(beta) * d);
+    if (this.shake > 0) {
+      const now = performance.now();
+      this.camera.position.x += Math.sin(now * 0.09) * this.shake * 0.7;
+      this.camera.position.y += Math.sin(now * 0.131) * this.shake * 0.5;
+    }
+    this.camera.lookAt(tx, ty, 0);
     this.camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h);
     this.camera.updateProjectionMatrix();
     // How many degrees of sky sit between the horizon and the top of the free sky.
@@ -363,6 +379,19 @@ export class WorldEngine {
     this.cover(b);
     this.dress(b);
     return b;
+  }
+
+  /** The pile stands front right of the building, clear of its door and path. */
+  private placePile() {
+    const r = this.built?.radius ?? 11;
+    this.coins.root.position.set(r * 0.55 + 5.5, 0, 6);
+    this.starRow.position.set(0, (this.built?.height ?? 10) + 0.5, 1.5);
+  }
+
+  /** Straight to the pile for these results (a refresh or the test tools). */
+  setCoins(tiers: number[]) {
+    this.coins.set(tiers.reduce((a, t) => a + (COINS_FOR_TIER[t] ?? 0), 0));
+    this.kick();
   }
 
   /** A canvas cloth tied over the sign, or the name once it is revealed. */
@@ -481,6 +510,7 @@ export class WorldEngine {
     }
     this.built = this.make(Math.min(1, stageN));
     this.stage.add(this.built.group);
+    this.placePile();
     this.closed = false;
     this.shutter.visible = false;
     this.paintGlass();
@@ -509,6 +539,7 @@ export class WorldEngine {
     this.stageN = stageN;
     this.stage.clear();
     this.built = this.make(Math.min(1, stageN));
+    this.placePile();
     this.closed = false;
     this.shutter.visible = false;
     this.paintGlass();
@@ -550,61 +581,142 @@ export class WorldEngine {
 
   // ---------- Results (Part E) ----------
 
-  /** The reaction matches the tier: bigger for better, a let-down for weak, quiet for none. */
+  /**
+   * The reaction matches the tier (phase 26): coins pour onto the pile, a
+   * few for 25 up to a landslide for 100; 85 cracks the lawn a little, 100
+   * gets its own moment. Nothing is random and nothing is taken away.
+   */
   radiance(tier: number): Promise<void> {
     if (!this.built) return Promise.resolve();
+    const add = COINS_FOR_TIER[tier] ?? 0;
     if (this.reduced) {
       if (tier === 4) this.closeUp();
+      this.coins.set(this.coins.count + add);
+      if (tier <= 1) this.crackNow(tier === 0, 1);
+      if (tier === 0) this.addStar();
+      this.kick();
       return Promise.resolve();
     }
     const b = this.built;
     const h = b.height;
-    if (tier === 0) {
-      this.timeScale = 0.2;
-      this.spawnBurst(h * 0.55, 34, 1300);
-      this.spawnWave(60, 0xffc83d, 1700);
-      this.partClouds(1800);
-      return this.run(2000, (t) => {
-        // Time slows, the camera pushes in and eases back out.
-        this.push = t < 0.25 ? 1 - 0.12 * ease(t / 0.25) : t < 0.5 ? 0.88 : 1 - 0.12 * (1 - ease((t - 0.5) / 0.5));
-        if (t > 0.3) this.timeScale = 1;
-        b.layers.forEach((l, i) => (l.position.y = bounce(t * 1.6 - i * 0.12) * 1.6));
-      }).then(() => {
-        this.push = 1;
-        this.timeScale = 1;
-      });
-    }
+    if (tier === 0) return this.hundred(b, add);
     if (tier === 1) {
+      const pour = this.coins.pour(add, false);
+      const c = this.coins.crack(false, this.cracks++);
+      const m = c.mesh.material as MeshBasicMaterial;
       this.spawnBurst(h * 0.5, 22, 900);
-      this.spawnWave(34, 0xffd27a, 1200);
-      return this.run(1300, (t) => b.layers.forEach((l, i) => (l.position.y = bounce(t * 1.8 - i * 0.12) * 0.9)));
+      return this.run(1500, (t) => {
+        pour(t);
+        m.opacity = clamp01((t - 0.55) / 0.15);
+        this.shake = t > 0.55 && t < 0.75 ? 0.25 * (1 - (t - 0.55) / 0.2) : 0;
+        b.layers.forEach((l, i) => (l.position.y = bounce(t * 1.8 - i * 0.12) * 0.7));
+      }).then(() => {
+        this.shake = 0;
+        m.opacity = 1;
+      });
     }
     if (tier === 2) {
+      const pour = this.coins.pour(add, false);
       this.spawnBurst(h * 0.5, 12, 500);
-      return this.run(700, (t) => (b.group.position.y = bounce(t) * 0.5));
+      return this.run(1000, (t) => {
+        pour(t);
+        b.group.position.y = bounce(t) * 0.4;
+      });
     }
     if (tier === 3) {
-      // A comic let-down: one brick plops, a puff of dust, the awning sags and springs back.
-      const brick = new Mesh(new BoxGeometry(2, 1.2, 1), new MeshStandardMaterial({ color: C.blue, flatShading: true }));
-      const land = 0.6;
-      brick.position.set(-2.5, h + 6, 4.5);
-      this.scene.add(brick);
-      return this.run(700, (t) => {
-        const k = clamp01(t / 0.45);
-        brick.position.y = land + (1 - k * k) * (h + 5);
-        if (t > 0.45) {
-          brick.position.y = land + bounce((t - 0.45) / 0.3) * 0.4;
-          this.puff(brick.position, (t - 0.45) / 0.55);
-        }
-        if (b.awning) b.awning.scale.y = 1 - 0.22 * bounce((t - 0.4) / 0.6);
-      }).then(() => {
-        this.scene.remove(brick);
-        this.dust.forEach((d) => (d.visible = false));
-        if (b.awning) b.awning.scale.y = 1;
-      });
+      // Gentle, not a joke: a few coins clink down and the lamps come on.
+      const pour = this.coins.pour(add, false);
+      return this.run(800, (t) => {
+        pour(t);
+        const v = 0.4 + 0.6 * clamp01((t - 0.2) / 0.3) * (t < 0.35 ? (Math.sin(t * 90) > 0 ? 1 : 0.3) : 1);
+        for (const g of b.lamps) (g.material as MeshStandardMaterial).emissive.setRGB(1.0 * v, 0.8 * v, 0.42 * v);
+      }).then(() => this.paintGlass());
     }
     // 0 points: the shutter rolls down and the lights go off, quietly.
     return this.closeUp(true);
+  }
+
+  /**
+   * The 100 (about 3 seconds; a tap skips it): everything freezes and the
+   * sky dims, one giant coin slams into the pile, the lawn splits with gold
+   * light and a ring rolls out bending the trees, then the landslide.
+   */
+  private hundred(b: Built, add: number): Promise<void> {
+    const pile = this.coins.root.position;
+    const top = this.coins.height + 1.2;
+    const giant = new Mesh(new CylinderGeometry(2.6, 2.6, 0.7, 20), this.coins.material);
+    giant.rotation.x = Math.PI / 2 - 0.35;
+    giant.position.set(pile.x, top + 40, pile.z);
+    this.scene.add(giant);
+    const lights = [this.hemi, this.key, this.rim];
+    const base = lights.map((l) => l.intensity);
+    const dim = (k: number) => lights.forEach((l, i) => (l.intensity = base[i] * (1 - 0.5 * k)));
+    const crack = this.coins.crack(true, this.cracks++);
+    const cm = crack.mesh.material as MeshBasicMaterial;
+    const gm = crack.glow?.material as MeshBasicMaterial | undefined;
+    const pour = this.coins.pour(add, true);
+    const trees = this.garden.trees.map((tr) => ({ tr, d: tr.position.distanceTo(pile), z0: tr.rotation.z }));
+    let slammed = false;
+    this.timeScale = 0;
+    return this.run(3000, (t) => {
+      // 1. Freeze and dim (0 to 0.15).
+      dim(t < 0.15 ? ease(t / 0.15) : t < 0.32 ? 1 : 1 - ease(clamp01((t - 0.32) / 0.2)));
+      // 2. The giant coin falls (0.12 to 0.3) and slams.
+      const f = clamp01((t - 0.12) / 0.18);
+      giant.position.y = top + 40 * (1 - f * f);
+      giant.rotation.z = f * 2.4;
+      if (f >= 1 && !slammed) {
+        slammed = true;
+        this.timeScale = 1;
+        this.spawnWave(70, 0xffc83d, 1600);
+        this.puff(new Vector3(pile.x, 0, pile.z), 0);
+      }
+      const after = clamp01((t - 0.3) / 0.7);
+      if (slammed) {
+        giant.scale.set(1 + 0.25 * Math.sin(Math.min(1, after * 6) * Math.PI), 1 - 0.3 * Math.sin(Math.min(1, after * 6) * Math.PI), 1);
+        giant.position.y = top - after * 3;
+        giant.visible = after < 0.35;
+        this.shake = after < 0.25 ? 0.9 * (1 - after / 0.25) : 0;
+        cm.opacity = clamp01(after * 8);
+        if (gm) gm.opacity = after < 0.15 ? after / 0.15 : 1 - 0.6 * clamp01((after - 0.15) / 0.6);
+        this.puff(new Vector3(pile.x, 0, pile.z), after * 2.2);
+        // The ring reaches each tree in turn and bends it away.
+        for (const x of trees) {
+          const at = clamp01((after * 70 - x.d + 3) / 14);
+          x.tr.rotation.z = x.z0 + Math.sin(at * Math.PI) * 0.16 * (1 - at * 0.5);
+        }
+      }
+      this.push = t < 0.3 ? 1 - 0.08 * ease(t / 0.3) : 1 - 0.08 * (1 - ease(after));
+      // 3. The landslide (after the tier name lands, from 0.45).
+      pour(clamp01((t - 0.45) / 0.5));
+      b.layers.forEach((l, i) => (l.position.y = bounce(after * 1.6 - i * 0.12) * 1.2));
+    }).then(() => {
+      this.scene.remove(giant);
+      giant.geometry.dispose();
+      dim(0);
+      this.timeScale = 1;
+      this.shake = 0;
+      this.push = 1;
+      cm.opacity = 1;
+      if (gm) gm.opacity = 0.4;
+      trees.forEach((x) => (x.tr.rotation.z = x.z0));
+      this.dust.forEach((d) => (d.visible = false));
+      this.addStar();
+    });
+  }
+
+  private crackNow(big: boolean, glow: number) {
+    const c = this.coins.crack(big, this.cracks++);
+    (c.mesh.material as MeshBasicMaterial).opacity = 1;
+    if (c.glow) (c.glow.material as MeshBasicMaterial).opacity = 0.4 * glow;
+  }
+
+  /** A small gold star stays on the building for each 100. */
+  private addStar() {
+    this.stars++;
+    this.starRow.clear();
+    for (let i = 0; i < this.stars; i++) this.starRow.add(starSprite(i, this.stars));
+    this.kick();
   }
 
   private closeUp(animate = false): Promise<void> {
@@ -652,16 +764,6 @@ export class WorldEngine {
     }).then(() => (this.wave.visible = false));
   }
 
-  private partClouds(ms: number) {
-    const start = this.garden.clouds.map((c) => c.position.x);
-    void this.run(ms, (t) => {
-      this.garden.clouds.forEach((c, i) => {
-        const side = Math.sign(start[i] - this.camera.position.x * 0) || 1;
-        c.position.x = start[i] + side * 60 * Math.sin(Math.PI * t);
-      });
-    }).then(() => this.garden.clouds.forEach((c, i) => (c.position.x = start[i])));
-  }
-
   private puff(at: Vector3, t: number) {
     this.dust.forEach((d, i) => {
       const a = (i / this.dust.length) * Math.PI * 2;
@@ -687,6 +789,7 @@ export class WorldEngine {
     this.ray.setFromCamera(v, this.camera);
     const targets: { obj: Object3D; kind: string }[] = [
       ...(this.built?.taps ?? []),
+      { obj: this.coins.mesh, kind: "coin" },
       ...this.garden.taps,
       { obj: this.ball, kind: "ball" },
     ];
@@ -696,7 +799,10 @@ export class WorldEngine {
       const hit = this.ray.intersectObject(t.obj, true)[0];
       // The lawn is the floor: anything standing on it wins.
       const d = hit ? hit.distance + (t.kind === "grass" ? 1e4 : 0) : Infinity;
-      if (hit && (!best || d < best.d)) best = { obj: t.obj, kind: t.kind, point: hit.point, d };
+      if (hit && (!best || d < best.d)) {
+        best = { obj: t.obj, kind: t.kind, point: hit.point, d };
+        if (t.kind === "coin") this.tappedCoin = hit.instanceId ?? -1;
+      }
     }
     if (!best) {
       // Stars and the sun are far: compare directions instead.
@@ -780,6 +886,10 @@ export class WorldEngine {
     const o = obj;
     const y0 = o.position.y;
     switch (kind) {
+      case "coin": {
+        if (this.tappedCoin >= 0) void this.run(650, this.coins.spin(this.tappedCoin));
+        break;
+      }
       case "tree": {
         void this.run(900, (t) => (o.rotation.z = Math.sin(t * 22) * 0.06 * (1 - t)));
         this.leaves(o.position, o.scale.x);
@@ -1029,6 +1139,10 @@ export class WorldEngine {
 
   private lighten() {
     this.light = true;
+    if (this.coins) {
+      this.coins.thin = true;
+      this.coins.mesh.castShadow = false;
+    }
     this.renderer.shadowMap.enabled = false;
     if (this.key) this.key.castShadow = false;
     if (this.garden) this.garden.studs.visible = false;
@@ -1158,4 +1272,35 @@ function namePlate(name: string, s: { x: number; y: number; z: number; w: number
   m.position.set(s.x, s.y + s.h / 2, s.z + 0.1);
   m.renderOrder = 2;
   return m;
+}
+
+let starTex: CanvasTexture | null = null;
+/** A small gold star above the building, one for each 100. */
+function starSprite(i: number, n: number): Sprite {
+  if (!starTex) {
+    const c = document.createElement("canvas");
+    c.width = 64;
+    c.height = 64;
+    const g = c.getContext("2d");
+    if (g) {
+      g.beginPath();
+      for (let k = 0; k < 10; k++) {
+        const r = k % 2 === 0 ? 30 : 13;
+        const a = -Math.PI / 2 + (k * Math.PI) / 5;
+        g.lineTo(32 + Math.cos(a) * r, 33 + Math.sin(a) * r);
+      }
+      g.closePath();
+      g.fillStyle = "#ffc629";
+      g.strokeStyle = "#8a5a00";
+      g.lineWidth = 3;
+      g.fill();
+      g.stroke();
+    }
+    starTex = new CanvasTexture(c);
+    starTex.colorSpace = SRGBColorSpace;
+  }
+  const s = new Sprite(new SpriteMaterial({ map: starTex, transparent: true, depthWrite: false }));
+  s.scale.setScalar(1.6);
+  s.position.set((i - (n - 1) / 2) * 1.8, 0, 0);
+  return s;
 }
