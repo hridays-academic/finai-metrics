@@ -11,10 +11,12 @@
 //    204 so the block itself logs nothing; each one is listed), at 1440 and
 //    390: Home, Quick round (plays one card; while the games are hidden,
 //    GAMES_ENABLED off since 7 Dec, #/play must land on Home), Practice, Research, the
-//    Sign-in sheet, Me, Leaderboards, Classes, For schools. Any console
+//    Sign-in sheet, Me, Leaderboards, Classes, For schools, Ripple, the
+//    Forecast league and the Shop. Any console
 //    error or page error fails. An /api GET answering 5xx also fails.
-// 3. /api/play/cards, /api/play/daily, /api/boards/week and
-//    /api/league/companies must return 200.
+// 3. /api/play/cards, /api/play/daily, /api/boards/week,
+//    /api/league/companies, /api/ripple/today and /api/shop must return 200.
+// Phase 19 added Ripple, the league page and the shop: 31 checks in all.
 //
 // Playing a card needs POST /api/play/cards/{id}/reveal. It is blocked like
 // every other write and answered with a stub, so the card's screen is tested
@@ -58,7 +60,7 @@ try {
 }
 
 // 3. The four GET endpoints (run before the browser so a dead API fails fast).
-for (const path of ["/api/play/cards", "/api/play/daily", "/api/boards/week", "/api/league/companies"]) {
+for (const path of ["/api/play/cards", "/api/play/daily", "/api/boards/week", "/api/league/companies", "/api/ripple/today", "/api/shop"]) {
   try {
     const r = await fetch(base + path, { cache: "no-store" });
     let size = "";
@@ -89,7 +91,7 @@ async function playOneCard(page) {
 async function playOrHome(page) {
   if (await page.locator(".quick-round").count()) return playOneCard(page);
   await page.waitForFunction(() => location.hash === "#/" || location.hash === "", null, { timeout: 10000 });
-  await page.locator(".home-hero").waitFor({ timeout: 10000 });
+  await page.locator(".home-hero, .ripple-card-home.is-hero").first().waitFor({ timeout: 10000 }); // phase 19: Ripple leads Home
   if (await page.locator(".quick-round").count()) throw new Error("#/play still shows a quick round");
 }
 async function openSignIn(page) {
@@ -106,6 +108,10 @@ const PAGES = [
   ["Leaderboards", "#/boards"],
   ["Classes", "#/classes"],
   ["For schools", "#/schools"],
+  // Phase 19 (games first): Ripple, the league page and the shop.
+  ["Ripple", "#/ripple"],
+  ["Forecast league", "#/league"],
+  ["Shop", "#/shop"],
 ];
 
 const blocked = [];

@@ -10,6 +10,7 @@ import "./styles/legacy.css";
 import "./styles/app.css";
 // Phase 18: the three preview looks (only with ?look= on a preview address).
 import "./styles/looks.css";
+import "./styles/launch.css";
 
 // Phase 17: the look (design-system.md) and the voice (voice.md) being compared.
 document.documentElement.setAttribute("data-texture", SITE_TEXTURE);

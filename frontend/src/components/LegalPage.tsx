@@ -2,13 +2,14 @@ import { copy } from "../lib/copy";
 import { useEffect, useState } from "react";
 import { fetchConsentOptions } from "../lib/api";
 import SiteFooter from "./SiteFooter";
+import { RIPPLE_ENABLED } from "../lib/features";
 
 // The Privacy Policy and Terms of Use (#/privacy, #/terms), approved by
 // Hriday 2026-11-05. Placeholders in [BRACKETS] are his to fill in. If
 // either page changes materially, bump auth_service.TERMS_VERSION so every
 // account is asked to agree again. Never add a claim of legal compliance.
 
-export const LEGAL_UPDATED = "25 November 2026";
+export const LEGAL_UPDATED = RIPPLE_ENABLED ? "22 December 2026" : "25 November 2026";
 
 type Block = string | { list: string[] };
 interface Section {
@@ -258,6 +259,23 @@ const GUIDE_TERMS: Section = {
   ],
 };
 
+// Phase 19, DRAFT (decisions note): Ripple, points and the shop, and the
+// launch numbers (Part E, pending the DPDP s.9 lawyer check). Shown only
+// with Ripple on; going live bumps auth_service.TERMS_VERSION.
+const RIPPLE_PRIVACY: Section = {
+  heading: "Ripple, points and the shop",
+  body: [
+    "If you're signed in and saving, we keep each Ripple day you play (your answers and score) and a list of the points you earn and spend, so Me can show your balance, your history and the companies you have met. If you're signed out, or waiting for a parent or guardian to agree, nothing you play is saved; past days you played are remembered only in your browser.",
+    "To see whether people come back, we count, as totals, how many signed-in players played Ripple or the league each week and how many played again the next week. A group under 10 is never shown, and nobody sees who played. For signed-out visitors we keep daily totals only, such as how many Ripple games were started.",
+  ],
+};
+const RIPPLE_TERMS: Section = {
+  heading: "Points and the shop",
+  body: [
+    "You earn points by playing Ripple, from scored league forecasts and from practice. They can only be spent on looks in the shop, at fixed prices. Points can't be bought, sold, swapped or turned into money, and may be corrected if a result is corrected. Nothing in the shop is random, and nothing in it is needed to forecast.",
+  ],
+};
+
 function withGuide(sections: Section[], extra: Section, after: string): Section[] {
   const at = sections.findIndex((s) => s.heading === after);
   return at < 0 ? [...sections, extra] : [...sections.slice(0, at + 1), extra, ...sections.slice(at + 1)];
@@ -271,7 +289,12 @@ export default function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
       .then((o) => setGuideLive(Boolean(o.guide_live)))
       .catch(() => setGuideLive(false));
   }, []);
-  const base = kind === "privacy" ? PRIVACY : TERMS;
+  const plain = kind === "privacy" ? PRIVACY : TERMS;
+  const base = !RIPPLE_ENABLED
+    ? plain
+    : kind === "privacy"
+      ? withGuide(plain, RIPPLE_PRIVACY, "Your progress")
+      : withGuide(plain, RIPPLE_TERMS, "3. No money and no prizes");
   const sections = !guideLive
     ? base
     : kind === "privacy"

@@ -1,0 +1,432 @@
+/* =====================================================================
+   Phase 19 (launch): games first. Home's Ripple hero, points, the shop,
+   the league in beta, results night, the game slab, share and skins.
+   Pixelify Sans only for titles, scores and labels (.pixel-display);
+   body text and buttons stay Atkinson Hyperlegible Next, 14 px floor.
+   ===================================================================== */
+
+/* ---------- Home: the hero IS today's Ripple ---------- */
+.home-games {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.ripple-card-home.is-hero {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+  padding: var(--space-6);
+  margin-top: var(--space-4);
+}
+.ripple-card-home.is-hero .ripple-card-art {
+  order: 2;
+}
+.ripple-card-home.is-hero .ripple-card-title {
+  font-size: clamp(40px, 6vw, 64px);
+  line-height: 1.05;
+}
+.ripple-card-home.is-hero .hero-lede {
+  margin: 0 0 var(--space-5);
+  max-width: 44ch;
+  color: #f4f1e8;
+  font-size: var(--text-lg);
+  line-height: 1.45;
+}
+.btn.btn-play {
+  min-height: 56px;
+  padding-inline: var(--space-8);
+  font-size: var(--text-lg);
+}
+.ripple-card-time {
+  margin: var(--space-3) 0 0;
+  color: #b9c3d1;
+  font-size: var(--text-sm);
+}
+@media (max-width: 640px) {
+  .ripple-card-home.is-hero {
+    grid-template-columns: 1fr;
+    padding: var(--space-4);
+    margin-top: var(--space-2);
+  }
+  .ripple-card-home.is-hero .ripple-card-art {
+    order: 0;
+  }
+  .btn.btn-play {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Points and the shop, under the hero (signed in). */
+.points-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+}
+.points-strip-value {
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+.points-strip-value .pixel-display {
+  color: var(--gold);
+  font-size: 28px;
+  margin-right: 4px;
+}
+.points-strip-line {
+  flex: 1 1 260px;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+/* The forecast league, quieter. */
+.league-beta .section-title {
+  font-size: var(--text-lg);
+}
+.beta-tag {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 2px 8px;
+  border: 2px solid currentColor;
+  color: var(--text-2);
+  font-family: var(--font-pixel);
+  font-size: var(--text-sm);
+  vertical-align: middle;
+}
+.league-beta-note {
+  margin: 0;
+}
+
+/* ---------- Ripple: first-visit hints ---------- */
+.ripple-hints {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3) var(--space-4);
+  list-style: none;
+  border-left: 4px solid var(--gold);
+  background: color-mix(in srgb, var(--card, #16263d) 80%, transparent);
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-md);
+}
+.ripple-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ripple-share-text {
+  flex-basis: 100%;
+}
+
+/* ---------- Shop ---------- */
+.shop-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.shop-balance {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-md);
+}
+.shop-balance .pixel-display {
+  color: var(--gold);
+  font-size: 36px;
+  margin-right: 6px;
+}
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.shop-item {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 3px solid var(--px-ink, var(--hairline));
+  background: var(--card, var(--surface));
+  box-shadow: 4px 4px 0 var(--px-ink, transparent);
+}
+.shop-item.is-equipped {
+  outline: 3px solid var(--gold);
+  outline-offset: -3px;
+}
+.shop-art {
+  width: 96px;
+  height: 72px;
+  image-rendering: pixelated;
+}
+.shop-item-name {
+  font-weight: 700;
+  font-size: var(--text-md);
+}
+.shop-item-price {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.shop-item-state {
+  color: var(--gold);
+  font-family: var(--font-pixel);
+  font-size: var(--text-sm);
+}
+.shop-item-short {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Me: points, collection, history ---------- */
+.me-collection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.me-collection li {
+  padding: 6px 10px;
+  border: 2px solid var(--px-ink, var(--hairline));
+  background: var(--card, var(--surface));
+  font-size: var(--text-sm);
+}
+.me-collection li span {
+  color: var(--text-2);
+}
+.me-points-history li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+.me-ripple .pixel-display {
+  color: var(--gold);
+}
+
+/* ---------- Results night ---------- */
+.results-night {
+  padding: var(--space-4) var(--space-5);
+  border: 4px solid #070b12;
+  background: #0d1a2b;
+  color: #f4f1e8;
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.results-night .section-title {
+  color: #f2c14e;
+}
+.results-night .btn-tertiary {
+  color: #7fe0cf;
+}
+.night-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+.night-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.2fr) minmax(0, 3fr) minmax(110px, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-md);
+}
+.night-track {
+  position: relative;
+  height: 28px;
+  background: #2c3b4c;
+  border: 3px solid #070b12;
+}
+.night-range {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  background: #f2c14e;
+}
+.night-ball {
+  position: absolute;
+  bottom: 2px;
+  translate: -50% 0;
+  line-height: 0;
+}
+.night-ball.is-dropping {
+  animation: night-drop 520ms steps(6, end) both;
+}
+@keyframes night-drop {
+  0% { transform: translateY(-48px); }
+  70% { transform: translateY(0); }
+  85% { transform: translateY(-6px); }
+  100% { transform: translateY(0); }
+}
+.night-value {
+  text-align: right;
+  font-size: var(--text-md);
+}
+.night-row:not(.is-on) .night-value {
+  color: #b9c3d1;
+}
+.night-verdict {
+  display: block;
+  font-size: var(--text-sm);
+}
+.night-row.is-hit.is-on .night-verdict {
+  color: #f2c14e;
+}
+.night-row.is-miss.is-on .night-verdict {
+  color: #b9c3d1;
+}
+.night-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 3px solid #070b12;
+}
+.night-total-label {
+  font-weight: 700;
+}
+.night-total-value {
+  color: #f2c14e;
+  font-size: 48px;
+}
+@media (max-width: 640px) {
+  .night-row {
+    grid-template-columns: 1fr auto;
+  }
+  .night-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+.pixel-ball {
+  image-rendering: pixelated;
+  display: block;
+}
+.results-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ---------- The game slab (forecast form and practice) ---------- */
+.range-slab-lazy-ball {
+  position: absolute;
+  top: -6px;
+  translate: -50% 0;
+  pointer-events: none;
+  line-height: 0;
+  z-index: 1;
+}
+.range-slab.is-game .range-slab-mark.is-lazy {
+  display: none;
+}
+.range-slab-live {
+  position: absolute;
+  top: 12px;
+  translate: -50% 0;
+  padding: 0 4px;
+  color: #070b12;
+  font-size: var(--text-sm);
+  line-height: 20px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ---------- The pixel look: slab, knobs, worn slab skins ---------- */
+[data-look="pixel"] .range-slab-slab.slab {
+  border-radius: 0;
+  background: #2c3b4c;
+  border: 3px solid #070b12;
+  box-shadow: inset 0 3px 0 #3d5065;
+}
+[data-look="pixel"][data-mode="light"] .range-slab-slab.slab {
+  background: #b9b2a0;
+  box-shadow: inset 0 3px 0 #d6cfbc;
+}
+[data-look="pixel"] .slab-range.range-slab-range {
+  border-radius: 0;
+  background: #f2c14e;
+  border: 3px solid #070b12;
+  box-shadow: inset 0 3px 0 #ffe39a, inset 0 -4px 0 #b07f22;
+}
+[data-look="pixel"] .slab-range.range-slab-range::before {
+  display: none;
+}
+[data-look="pixel"] .range-slab-knob::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 16px;
+  width: 12px;
+  height: 32px;
+  background: #f4f1e8;
+  border: 3px solid #070b12;
+  box-shadow: inset -2px -3px 0 #b9c3d1;
+}
+[data-look="pixel"][data-slab="slab-wood"] .range-slab-slab.slab {
+  background: repeating-linear-gradient(90deg, #7a5230 0 12px, #8a5f3a 12px 24px);
+  box-shadow: inset 0 3px 0 #b5835a;
+}
+[data-look="pixel"][data-slab="slab-neon"] .range-slab-slab.slab {
+  background: #2a1a4a;
+  box-shadow: inset 0 3px 0 #7fe0cf, 0 0 0 2px #7fe0cf;
+}
+
+/* Chunky presses on every action button, in every look but "current". */
+[data-look] .btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .night-ball.is-dropping {
+    animation: none;
+  }
+  [data-look] .btn:active:not(:disabled),
+  [data-look="pixel"] .btn:hover {
+    transform: none;
+  }
+}
+:root[data-motion="reduced"] .night-ball.is-dropping {
+  animation: none;
+}
+
+/* The pixel look lists companies one per row: no tile spans or the
+   taller second row from the wide-screen grid. */
+[data-look="pixel"] .home .company-grid > li,
+[data-look="pixel"] .practice-page .company-grid > li {
+  grid-column: 1 / -1 !important;
+}
+[data-look="pixel"] .home .company-grid .sector-tile,
+[data-look="pixel"] .practice-page .company-grid .sector-tile {
+  min-height: 0 !important;
+}
+
+/* Phones: five tabs. Pixelify is wider than the body face, so the phone
+   tab bar keeps Atkinson (14 px) and all five labels fit from 320 px. */
+@media (max-width: 640px) {
+  [data-look="pixel"] .primary-nav .nav-tab-label {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Light mode: bright gold text fails contrast on cream, so gold text uses
+   the light theme's deeper gold (--gold, #a86a00). Dark panels keep it. */
+[data-look="pixel"][data-mode="light"] .results-score-value,
+[data-look="pixel"][data-mode="light"] .hero-title-gold {
+  color: var(--gold);
+}
+
+/* Disabled buttons look disabled in the pixel look too. */
+[data-look="pixel"] .btn:disabled,
+[data-look="pixel"] .btn[aria-disabled="true"] {
+  background: transparent;
+  color: var(--text-2);
+  box-shadow: none;
+  border-style: dashed;
+  cursor: not-allowed;
+  transform: none;
+}
