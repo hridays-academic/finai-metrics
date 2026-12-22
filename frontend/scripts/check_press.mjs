@@ -9,7 +9,7 @@ import { chromium } from "playwright";
 import fs from "node:fs";
 const TOKEN = process.env.STACKLY_TEST_TOKEN ?? "";
 const BASE = process.argv[3] ?? "http://localhost:5173";
-const PAGES = [["home", "#/", true], ["home-out", "#/", false], ["ripple", "#/ripple", true], ["practice", "#/practice", true], ["practice-round", "#/practice/0757ac", true],
+const PAGES = [["home", "#/", true], ["home-out", "#/", false], ["ripple", "#/ripple", true], ["skyline", "#/skyline?day=1", false], ["practice", "#/practice", true], ["practice-round", "#/practice/0757ac", true],
   ["league", "#/league", true], ["event", "#/event/1", true], ["results", "#/results/5", true], ["research", "#/research", true], ["boards", "#/boards", true],
   ["me", "#/me", true], ["learn", "#/learn", false], ["schools", "#/schools", false], ["classes", "#/classes", true], ["shop", "#/shop", true], ["admin", "#/admin", true], ["notfound", "#/nope", false]];
 const SEL = 'button, a.btn, [role="tab"], [role="switch"], [role="slider"], .nav-tab, .link-button, summary, a.ripple-past-item';

@@ -13,6 +13,7 @@ import { mysteryInEffect } from "../../lib/practice";
 import { dayRandom } from "../../lib/homeTiles";
 import RippleCard from "../ripple/RippleCard";
 import SkylineHome, { SkylineStreet } from "../skyline/SkylineHome";
+import { usePracticeOpen } from "../../lib/practiceOpen";
 import LookArt from "../LookArt";
 import RangeLine from "../RangeLine";
 import { formatOutcome, metricShortName, outcomeSummary } from "./outcome";
@@ -426,13 +427,16 @@ export default function LeagueHome({ user, onOpenAuth, visible, mode = "league" 
 
   const side = user && (season || upcoming !== null);
 
+  // Phase 22: Home's Practice section only once practice quarters are
+  // approved, so an empty section never takes space and then collapses.
+  const practiceOpen = usePracticeOpen();
   if (mode === "home") {
     return (
       <div className="page home home-games">
         {SKYLINE_ENABLED ? <SkylineHome /> : <RippleCard hero />}
         {user && <PointsStrip />}
         {SKYLINE_ENABLED && user && <SkylineStreet title="Your street" />}
-        <PracticeWhileYouWait title="Practice" />
+        {practiceOpen && <PracticeWhileYouWait title="Practice" />}
         <LeagueBeta open={open} loaded={upcoming !== null} seasonOpens={nextUp?.season_opens ?? null} />
         {recent.length > 0 && (
           <section className="glass panel" aria-labelledby="recent-title">

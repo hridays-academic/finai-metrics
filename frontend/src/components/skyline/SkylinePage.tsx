@@ -115,9 +115,16 @@ export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | n
           <p className="section-text">There's no Skyline today yet. A new one starts at midnight, India time.</p>
         </section>
       )}
-      {!day && !none && !error && <div className="sky-loading" aria-busy="true" aria-label="Loading today's Skyline" />}
+      {!day && !none && !error && (
+        <div className="sky-game" aria-busy="true" aria-label="Loading today's Skyline">
+          <div className="sky-stage sky-loading-stage" />
+          <div className="sky-panel">
+            <div className="sky-loading" />
+          </div>
+        </div>
+      )}
       {day && <SkylineGame key={`${day.n}:${round}`} day={day} user={user} onOpenAuth={onOpenAuth} tools={tools} onReplay={() => setRound((r) => r + 1)} days={today?.preview_days ?? []} />}
-      <SiteFooter />
+      {(day || none || error) && <SiteFooter />}
     </div>
   );
 }

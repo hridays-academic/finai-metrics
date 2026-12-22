@@ -285,6 +285,7 @@ export default function App() {
         setPracticeOpen(open);
         try {
           localStorage.setItem("stackly-practice-open", open ? "1" : "0");
+          window.dispatchEvent(new Event("stackly:practice-open"));
         } catch {
           /* private mode */
         }
