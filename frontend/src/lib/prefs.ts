@@ -4,7 +4,7 @@
 // storage just means the defaults).
 export type MotionPref = "full" | "reduced";
 
-const KEYS = { sound: "stackly-sound", vibration: "stackly-vibration", motion: "stackly-motion" } as const;
+const KEYS = { sound: "stackly-sound", vibration: "stackly-vibration", motion: "stackly-motion", stillBg: "stackly-still-bg" } as const;
 
 function read(key: string): string | null {
   try {
@@ -27,6 +27,13 @@ export const setSound = (on: boolean): void => write(KEYS.sound, on ? "on" : "of
 export const getVibration = (): boolean => read(KEYS.vibration) !== "off";
 export const setVibration = (on: boolean): void => write(KEYS.vibration, on ? "on" : "off");
 export const getMotion = (): MotionPref => (read(KEYS.motion) === "reduced" ? "reduced" : "full");
+// Phase 24 (DRAFT): "Still background" stops the garden moving (theme-init.js sets it before the first paint).
+export const getStillBg = (): boolean => read(KEYS.stillBg) === "on";
+export function setStillBg(on: boolean): void {
+  write(KEYS.stillBg, on ? "on" : "off");
+  if (on) document.documentElement.setAttribute("data-still-bg", "on");
+  else document.documentElement.removeAttribute("data-still-bg");
+}
 export function setMotion(m: MotionPref): void {
   write(KEYS.motion, m);
   if (m === "reduced") document.documentElement.setAttribute("data-motion", "reduced");

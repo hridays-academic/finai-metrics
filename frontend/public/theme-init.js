@@ -27,6 +27,8 @@
   // K5: "Motion: Reduced" from Settings, before the first paint.
   try {
     if (localStorage.getItem("stackly-motion") === "reduced") document.documentElement.setAttribute("data-motion", "reduced");
+    // Phase 24: "Still background" from Settings.
+    if (localStorage.getItem("stackly-still-bg") === "on") document.documentElement.setAttribute("data-still-bg", "on");
     // Phase 6: the ball and slab chosen in Settings (unlocked by level).
     var ball = localStorage.getItem("stackly-ball");
     if (ball) document.documentElement.setAttribute("data-ball", ball);
@@ -39,7 +41,7 @@
 // hide the browser's from the first paint so the page doesn't shift.
 (function () {
   try {
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    if (window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 761px)").matches) {
       document.documentElement.classList.add("custom-scrollbar");
     }
   } catch (e) {}

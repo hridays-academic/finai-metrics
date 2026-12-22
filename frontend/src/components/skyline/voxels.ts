@@ -31,8 +31,19 @@ export interface BuildOpts {
 export const STAGE_NAMES = ["Stall", "Shop", "Chain", "Factory", "Enterprise", "Dynasty"] as const;
 
 const COL = {
-  ground: 0x161618,
-  kerb: 0x222225,
+  // Phase 24: the building stands on a studded lawn with a stone path, in the garden.
+  ground: 0x6dbd4e,
+  ground2: 0x64b347,
+  kerb: 0x4e993a,
+  path: 0xddd5c1,
+  paper: 0xf3efe4,
+  ink: 0x2b2f3a,
+  frame: 0xc4423a,
+  frame2: 0x2f6fb0,
+  powder: 0x3f6fc2,
+  choc: 0x5a3420,
+  cloth: 0x2f3f7a,
+  pot: 0xb5653d,
   dark: 0x2a2a2e,
   wheel: 0x111113,
   wood: 0x6e4b2f,
@@ -214,46 +225,118 @@ function goldBand(b: Builder, x0: number, y: number, z0: number, w: number, d: n
   }
 }
 
+// Phase 24: a bicycle you can recognise, side on: two wheels, a frame, a
+// saddle, handlebars, a rack with a crate of goods, and a lantern.
+function bicycle(b: Builder, x: number, z: number, frame: number, load: "crate" | "basket") {
+  // Wheels of radius 3, so they read as wheels from the game's camera.
+  for (const cx of [x, x + 8]) {
+    for (let a = 0; a < 28; a++) b.set(Math.round(cx + 3 * Math.cos((a / 28) * Math.PI * 2)), Math.round(3 + 3 * Math.sin((a / 28) * Math.PI * 2)), z, COL.wheel);
+    b.set(cx, 3, z, 0x9aa0aa);
+    b.set(cx + 1, 3, z, 0x9aa0aa);
+  }
+  // The frame: chain stay, seat tube, top tube, down tube, head tube, fork.
+  for (const [dx, dy] of [[1, 3], [2, 3], [3, 3], [3, 4], [3, 5], [3, 6], [4, 6], [5, 6], [6, 6], [4, 4], [5, 5], [6, 5], [7, 6], [7, 7], [7, 5], [8, 4]]) b.set(x + dx, dy, z, frame);
+  b.set(x + 2, 7, z, COL.ink);
+  b.set(x + 3, 7, z, COL.ink); // the saddle
+  for (const dz of [-1, 0, 1]) b.set(x + 7, 8, z + dz, COL.ink); // the handlebars
+  b.set(x + 3, 2, z + 1, COL.ink);
+  b.set(x + 3, 2, z - 1, COL.ink); // pedals
+  if (load === "crate") {
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) b.set(x + dx, 6, z + dz, COL.dark);
+    b.box(x - 1, 7, z - 1, 3, 2, 3, COL.wood);
+    // Packets of powder: white with a blue band.
+    b.set(x - 1, 9, z, COL.paper);
+    b.set(x, 9, z, COL.powder);
+    b.set(x + 1, 9, z, COL.paper);
+    b.set(x, 9, z - 1, COL.paper);
+    b.set(x, 10, z, COL.paper);
+  } else {
+    b.box(x + 8, 6, z - 1, 2, 2, 3, COL.woodHi);
+    b.set(x + 8, 8, z, COL.choc);
+  }
+  b.set(x + 9, 7, z, COL.lit, "glow"); // a small lantern on the front
+}
+
+// A painted board on a pole: no letters, a coloured band and marks.
+function sign(b: Builder, x: number, y: number, z: number, w: number, band: number) {
+  // A framed board: a coloured top band and a painted line, flush with the face.
+  b.box(x, y, z, w, 3, 1, COL.paper);
+  for (let dx = 0; dx < w; dx++) b.set(x + dx, y + 2, z, band);
+  for (let dx = 1; dx < w - 1; dx++) b.set(x + dx, y + 1, z, dx % 3 === 0 ? COL.paper : band);
+  b.set(x - 1, y, z, COL.wood);
+  b.set(x + w, y, z, COL.wood);
+  b.set(x - 1, y + 1, z, COL.wood);
+  b.set(x + w, y + 1, z, COL.wood);
+}
+
+function plant(b: Builder, x: number, z: number) {
+  b.set(x, 0, z, COL.pot);
+  b.set(x, 1, z, COL.leaf, "leaf");
+  b.set(x - 1, 2, z, COL.leafHi, "leaf");
+  b.set(x + 1, 2, z, COL.leaf, "leaf");
+  b.set(x, 2, z, COL.leafHi, "leaf");
+  b.set(x, 3, z, COL.leaf, "leaf");
+}
+
 function stall(b: Builder, o: BuildOpts, t: (typeof TRADE)[Trade]): Partial<Model> {
-  if (o.trade === "shop") {
-    b.box(0, 1, 0, 6, 2, 3, COL.wood);
-    wheel(b, 1, 1, 3, 1);
-    wheel(b, 4, 1, 3, 1);
-    for (const [x, z] of [[0, 0], [5, 0], [0, 2], [5, 2]]) for (let y = 3; y < 6; y++) b.set(x, y, z, COL.woodHi);
-    for (let x = -1; x <= 6; x++) for (let z = -1; z <= 3; z++) b.set(x, 6, z, (x + 10) % 2 ? t.stripeA : t.stripeB);
-    crates(b, 1, 1, 2, COL.cream);
-    b.set(1, 3, 1, COL.lit, "glow");
-    b.set(3, 3, 1, COL.lit, "glow");
-    return { door: [2, 0, 4], roof: [3, 7, 1] };
-  }
   if (o.trade === "factory") {
-    wheel(b, 1, 2, 2, 2);
-    wheel(b, 7, 2, 2, 2);
-    for (let i = 1; i <= 7; i++) b.set(i, 3, 2, COL.dark);
-    for (let i = 0; i < 3; i++) b.set(4 + i, 4 + i, 2, COL.dark);
-    b.set(6, 7, 2, COL.dark);
-    b.set(7, 7, 2, COL.dark);
-    b.box(-1, 4, 1, 3, 3, 3, COL.cream);
-    b.set(0, 5, 3, t.accent);
-    // A small table with packets.
-    b.box(9, 0, 1, 4, 3, 3, COL.wood);
-    for (const x of [9, 11]) b.set(x, 3, 2, COL.white);
-    b.set(10, 3, 2, COL.lit, "glow");
-    b.set(12, 3, 2, COL.lit, "glow");
-    return { door: [6, 0, 4], roof: [0, 7, 2] };
+    // A bicycle loaded with packets, a sign on a pole, a folding table and a mixing tub.
+    bicycle(b, 1, 4, COL.frame2, "crate");
+    sign(b, 11, 3, 1, 3, COL.powder); // the sign stands at the back of the table, facing you
+    b.box(10, 2, 1, 5, 1, 3, COL.woodHi);
+    for (const [lx, lz] of [[10, 1], [14, 1], [10, 3], [14, 3]]) for (let y = 0; y < 2; y++) b.set(lx, y, lz, COL.wood);
+    for (const x of [11, 13]) {
+      b.set(x, 3, 2, COL.paper);
+      b.set(x, 4, 2, COL.powder);
+    }
+    b.set(12, 3, 2, COL.paper);
+    b.set(12, 3, 3, COL.lit, "glow");
+    b.box(16, 0, 1, 3, 2, 3, 0x6b7280);
+    for (let x = 17; x < 18; x++) b.set(x, 2, 2, COL.paper);
+    plant(b, 17, 5);
+    crates(b, 10, 5, 2, COL.cream);
+    return { door: [5, 0, 6], roof: [0, 11, 3] };
   }
-  b.box(0, 0, 0, 7, 3, 4, COL.wood);
-  b.box(0, 3, 0, 7, 1, 4, t.accent);
-  for (let y = 4; y < 7; y++) b.set(0, y, 0, COL.dark);
-  for (let x = 0; x < 7; x++) b.set(x, 7, 0, t.accent);
-  b.set(2, 4, 2, COL.white);
-  b.set(3, 4, 2, COL.white);
-  b.set(3, 5, 2, COL.white);
-  b.set(5, 4, 1, COL.dark);
-  b.set(5, 5, 1, COL.dark);
-  b.set(5, 6, 2, COL.lit, "glow");
-  b.set(1, 5, 1, COL.lit, "glow");
-  return { door: [3, 0, 5], roof: [3, 8, 0] };
+  if (o.trade === "shop") {
+    // A market stall: a counter of sweets under a striped awning, a sign, a lantern; a bicycle with a basket.
+    b.box(0, 0, 0, 7, 3, 3, COL.wood);
+    for (let x = 1; x < 6; x++) b.set(x, 1, 3, COL.cream);
+    for (const [x, z] of [[0, 0], [6, 0], [0, 2], [6, 2]]) for (let y = 3; y < 7; y++) b.set(x, y, z, COL.woodHi);
+    for (let x = -1; x <= 7; x++)
+      for (let z = -1; z <= 3; z++) b.set(x, 7 + (z < 1 ? 1 : 0), z, (x + 10) % 2 ? t.stripeA : t.stripeB);
+    for (let x = -1; x <= 7; x++) b.set(x, 6, 3, (x + 10) % 2 ? t.stripeA : t.stripeB);
+    sign(b, 1, 9, 2, 5, t.stripeA);
+    b.set(1, 3, 1, COL.choc);
+    b.set(2, 3, 1, COL.choc);
+    b.set(2, 4, 1, COL.choc);
+    b.set(4, 3, 1, COL.cream);
+    b.set(5, 3, 1, COL.cream);
+    b.set(4, 4, 1, COL.gold);
+    b.set(3, 5, 3, COL.lit, "glow");
+    crates(b, 9, 1, 3, COL.wood);
+    bicycle(b, -2, 6, COL.frame, "basket");
+    plant(b, 9, 4);
+    return { door: [3, 0, 4], roof: [3, 11, 2] };
+  }
+  // A card maker's workshop front: a bench of card stacks under a beam, a
+  // cloth curtain, a standing sign, a paper lantern and a handcart.
+  b.box(0, 0, 0, 7, 2, 3, COL.wood);
+  for (const [x, z] of [[0, 0], [6, 0], [0, 2], [6, 2]]) for (let y = 2; y < 7; y++) b.set(x, y, z, COL.wood);
+  for (let x = -1; x <= 7; x++) for (let z = -1; z <= 3; z++) b.set(x, 7, z, z % 2 ? t.roof : COL.wood);
+  for (let x = 1; x < 6; x++) if (x !== 3) for (let y = 5; y < 7; y++) b.set(x, y, 2, COL.cloth);
+  for (const [x, h] of [[1, 2], [2, 3], [4, 2], [5, 1]] as [number, number][]) {
+    for (let y = 2; y < 2 + h; y++) b.set(x, y, 1, COL.paper);
+    b.set(x, 2 + h, 1, 0xc0392b);
+  }
+  b.box(8, 0, 2, 1, 6, 1, COL.paper);
+  b.set(8, 5, 3, 0xc0392b);
+  for (const y of [1, 3]) b.set(8, y, 3, COL.ink);
+  b.set(-1, 4, 3, COL.lit, "glow");
+  b.set(-1, 5, 3, 0xc0392b);
+  b.set(-1, 6, 3, COL.dark);
+  vehicle(b, 10, 4, o.year, t.accent);
+  plant(b, 12, 1);
+  return { door: [3, 0, 4], roof: [3, 8, 1] };
 }
 
 function shopFront(b: Builder, x0: number, z0: number, w: number, h: number, d: number, t: (typeof TRADE)[Trade], o: BuildOpts) {
@@ -432,10 +515,12 @@ function build(o: BuildOpts): Model {
     maxZ = Math.max(maxZ, v.z);
     maxY = Math.max(maxY, v.y);
   }
-  for (let x = minX - 1; x <= maxX + 1; x++)
-    for (let z = minZ - 1; z <= maxZ + 2; z++) {
-      const edge = x === minX - 1 || x === maxX + 1 || z === minZ - 1 || z === maxZ + 2;
-      b.set(x, -1, z, edge ? COL.kerb : COL.ground);
+  // Phase 24: a studded lawn plate with a stone path from the door to the front edge.
+  for (let x = minX - 2; x <= maxX + 2; x++)
+    for (let z = minZ - 2; z <= maxZ + 3; z++) {
+      const edge = x === minX - 2 || x === maxX + 2 || z === minZ - 2 || z === maxZ + 3;
+      const onPath = z > door[2] && (x === door[0] || x === door[0] - 1);
+      b.set(x, -1, z, edge ? COL.kerb : onPath ? COL.path : (x + z) % 2 ? COL.ground : COL.ground2);
     }
   const vox = [...b.map.values()];
   // Centre the model on the origin, so every stage turns about its middle.
@@ -452,7 +537,7 @@ function build(o: BuildOpts): Model {
     roof: shift(roof),
     lamp: shift(lamp),
     front: shift([door[0], 0, door[2] + 2]),
-    size: [maxX - minX + 3, maxY + 2, maxZ - minZ + 4],
+    size: [maxX - minX + 5, maxY + 2, maxZ - minZ + 6],
   };
 }
 

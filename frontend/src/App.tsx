@@ -27,7 +27,8 @@ import { DAILY_GAME, DAILY_GAME_PATH, GAMES_ENABLED, RIPPLE_ENABLED, SHOW_EXTRA_
 import { showsHome, showsPractice, showsResearch } from "./lib/routeViews";
 import { usePageMotion } from "./hooks/usePageMotion";
 import { fetchCompany, fetchMe, fetchPracticeOpen, fetchShop, markGuideSeen, recordVisit, ApiError, type GuidePage } from "./lib/api";
-import { wearAll } from "./lib/look";
+import { useLook, wearAll } from "./lib/look";
+import Garden from "./components/garden/Garden";
 import { guideCard } from "./lib/guideCard";
 import { mysteryInEffectNow } from "./lib/practice";
 import { getAuthToken } from "./lib/auth";
@@ -72,7 +73,7 @@ function samePage(a: HomePage, b: HomePage): boolean {
 let visitRecorded = false;
 
 export default function App() {
-  const { theme, choice, setChoice } = useTheme();
+  const { theme, choice, setChoice, setMode } = useTheme();
   // 7 Dec (Hriday): the scroll motion on every ordinary page is back, as it
   // was on 24 Nov (hooks/usePageMotion.ts).
   usePageMotion();
@@ -114,6 +115,14 @@ export default function App() {
     }
   }, [gameHidden]);
   const showHome = showsHome(route, view);
+  // Phase 24: the garden. The full scene on Skyline and Home; the sky and a
+  // low strip of garden everywhere else.
+  const look = useLook();
+  const gardenScene: "full" | "strip" =
+    route?.name === "skyline" || (showHome && !(DAILY_GAME && route?.name === "league")) ? "full" : "strip";
+  useEffect(() => {
+    document.documentElement.setAttribute("data-scene", gardenScene);
+  }, [gardenScene]);
   // The loose ball plays on Home only: leaving Home puts it back on the slider.
   useEffect(() => {
     if (!showHome) ballStore.dock();
@@ -445,8 +454,11 @@ export default function App() {
       >
         Skip to content
       </a>
+      {look === "black" && <Garden scene={gardenScene} />}
       <div className="app-shell-content">
         <Header
+          mode={theme}
+          onToggleMode={() => setMode(theme === "dark" ? "light" : "dark")}
           onOpenSettings={() => setSettingsOpen(true)}
           onOpenAuth={() => setAuthOpen(true)}
           onGoHome={handleGoHome}

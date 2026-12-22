@@ -1,0 +1,293 @@
+/* =====================================================================
+   Phase 24: the garden. Replaces phase 22's "true black": the site sits in
+   a pixel garden (components/garden), blue sky by day, navy and indigo by
+   night, never black. The look keeps its id ("black") because accounts
+   store it; it now means this design.
+
+   Reading: text never sits on the garden. Three levels in both modes:
+     1. the garden (background),
+     2. panels: solid off-white by day, dark navy by night, a fine border
+        and a soft shadow,
+     3. choice tiles inside panels: white by day, a lighter navy by night,
+        with a stronger edge.
+   Gold: a fill with dark text by day (gold text on off-white is too
+   faint), gold text only by night; --gold-ink is gold you read.
+   The panels change at once with the mode (no colour fade), so they are
+   readable at every moment while the sky takes its 1.6 s.
+   ===================================================================== */
+
+:root[data-look="black"] {
+  --panel: #141c37;
+  --panel-edge: rgba(176, 194, 255, 0.22);
+  --panel-shadow: 0 18px 44px -18px rgba(4, 8, 24, 0.7), 0 2px 0 rgba(255, 255, 255, 0.04) inset;
+  --page: #141c37;
+  --card: #212b52;
+  --raised: #2a3562;
+  --fill: #2a3562;
+  --text: #f3f5fc;
+  --text-2: #b9c1dc;
+  --hairline: rgba(176, 194, 255, 0.16);
+  --hairline-strong: rgba(176, 194, 255, 0.3);
+  --control-border: rgba(200, 212, 255, 0.55);
+  --separator: rgba(176, 194, 255, 0.14);
+  --link: #f3f5fc;
+  --gold: #f2c14e;
+  --gold-fill: #f2c14e;
+  --gold-ink: #f2c14e;
+  --on-gold: #17130a;
+  --glass: rgba(20, 28, 55, 0.97);
+  --solid-glass: #141c37;
+  --glass-solid: #141c37;
+  --recessed-fill: #0f1630;
+  --disabled-bg: #262f55;
+  --disabled-text: #9ea7c6;
+  --card-shadow: var(--panel-shadow);
+  --shadow-panel: var(--panel-shadow);
+  --accent-tint: rgba(176, 194, 255, 0.1);
+  --accent-tint-press: rgba(176, 194, 255, 0.16);
+  --track: #2f3a68;
+  --gl-fill: rgba(20, 28, 55, 0.95);
+  --gl-solid: #141c37;
+  --gl-edge: rgba(176, 194, 255, 0.24);
+  --gl-edge-top: rgba(176, 194, 255, 0.34);
+  --gl-text: #f3f5fc;
+  --gl-text-2: #c9d0e8;
+  --gl-clear-fill: rgba(20, 28, 55, 0.9);
+  --sky-fallback: linear-gradient(180deg, #0b1534 0%, #18245e 45%, #333a7d 62%, #1d3c5a 62%, #24554f 100%);
+}
+:root[data-look="black"][data-mode="light"] {
+  --panel: #f9f6ee;
+  --panel-edge: rgba(46, 58, 92, 0.18);
+  --panel-shadow: 0 16px 40px -20px rgba(30, 50, 90, 0.45), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  --page: #f9f6ee;
+  --card: #ffffff;
+  --raised: #efe9da;
+  --fill: #efe9da;
+  --text: #1a1f2e;
+  --text-2: #4a5166;
+  --hairline: rgba(46, 58, 92, 0.14);
+  --hairline-strong: rgba(46, 58, 92, 0.26);
+  --control-border: rgba(46, 58, 92, 0.52);
+  --separator: rgba(46, 58, 92, 0.12);
+  --link: #1a1f2e;
+  --gold: #7a5300;
+  --gold-fill: #f2c14e;
+  --gold-ink: #7a5300;
+  --on-gold: #17130a;
+  --glass: rgba(249, 246, 238, 0.98);
+  --solid-glass: #f9f6ee;
+  --glass-solid: #f9f6ee;
+  --recessed-fill: #ffffff;
+  --disabled-bg: #e6e1d3;
+  --disabled-text: #6a6f80;
+  --accent-tint: rgba(46, 58, 92, 0.06);
+  --accent-tint-press: rgba(46, 58, 92, 0.1);
+  --track: #d6d0c0;
+  --gl-fill: rgba(249, 246, 238, 0.97);
+  --gl-solid: #f9f6ee;
+  --gl-edge: rgba(46, 58, 92, 0.2);
+  --gl-edge-top: rgba(255, 255, 255, 0.95);
+  --gl-text: #1a1f2e;
+  --gl-text-2: #3f4659;
+  --gl-clear-fill: rgba(249, 246, 238, 0.95);
+  --sky-fallback: linear-gradient(180deg, #3d8de0 0%, #78b8ef 45%, #bde3f8 62%, #62a85a 62%, #6dbd4e 100%);
+}
+
+/* ---------- The garden behind everything ---------- */
+:root[data-look="black"],
+:root[data-look="black"] body {
+  background: var(--sky-fallback) fixed;
+}
+[data-look="black"] .app-shell-content {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+.garden {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100lvh;
+  z-index: 0;
+  display: block;
+  image-rendering: pixelated;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.garden.is-ready {
+  opacity: 1;
+}
+.garden.is-fading {
+  opacity: 0.35;
+}
+
+/* ---------- The top bar and the phone's tab bar: solid panels ---------- */
+[data-look="black"] .app-header::before {
+  background: var(--panel) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-bottom: 1px solid var(--panel-edge) !important;
+  box-shadow: 0 8px 24px -16px rgba(10, 20, 50, 0.5);
+}
+@media (max-width: 640px) {
+  [data-look="black"] .primary-nav {
+    background: var(--panel) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border-top: 1px solid var(--panel-edge);
+  }
+}
+
+/* ---------- Pages with the sky and a low strip of garden: one solid panel ---------- */
+[data-look="black"][data-scene="strip"] .app-main {
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: 24px;
+  box-shadow: var(--panel-shadow);
+  margin: var(--space-6) auto var(--space-10);
+  max-width: min(1280px, calc(100% - 2 * var(--space-6)));
+}
+@media (max-width: 640px) {
+  [data-look="black"][data-scene="strip"] .app-main {
+    margin: var(--space-3) var(--space-2) calc(var(--tabbar-height) + var(--space-6) + env(safe-area-inset-bottom));
+    max-width: none;
+    border-radius: 18px;
+  }
+}
+
+/* Panels, tiles and the footer on the full scene (Skyline and Home). */
+[data-look="black"] .g-panel,
+[data-look="black"][data-scene="full"] .site-footer {
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: 22px;
+  box-shadow: var(--panel-shadow);
+  color: var(--text);
+}
+[data-look="black"][data-scene="full"] .site-footer {
+  padding: var(--space-6);
+  margin-top: var(--space-8);
+}
+
+/* ---------- Buttons ---------- */
+[data-look="black"] .btn-primary {
+  background: var(--gold-fill);
+  color: var(--on-gold);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 0 1px rgba(122, 83, 0, 0.35), 0 10px 26px -12px rgba(160, 110, 10, 0.6);
+}
+[data-look="black"] .btn-secondary,
+[data-look="black"] .icon-button {
+  border: 1px solid var(--control-border);
+}
+[data-look="black"] .btn-secondary {
+  background: var(--card);
+}
+.daylight-button {
+  color: var(--gold-ink);
+}
+.daylight-button svg {
+  transition: transform 300ms ease;
+}
+.daylight-button.is-night svg {
+  transform: rotate(-20deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .daylight-button svg {
+    transition: none;
+  }
+}
+
+/* Gold you read is --gold-ink (dark gold by day). */
+[data-look="black"] .sky-kicker,
+[data-look="black"] .sky-versus,
+[data-look="black"] .sky-reveal,
+[data-look="black"] .sky-total-value,
+[data-look="black"] .sky-rare {
+  color: var(--gold-ink);
+}
+
+/* ---------- Skyline in the garden ---------- */
+[data-look="black"] .sky-stage,
+[data-look="black"] .sky-loading-stage,
+[data-look="black"] .sky-home,
+[data-look="black"] .sky-street-house img {
+  background: transparent;
+}
+[data-look="black"] .sky-home::after {
+  content: none;
+}
+/* The HUD over the scene: small solid capsules. */
+[data-look="black"] .sky-stage .glass-layer {
+  background: var(--gl-fill) !important;
+  border: 1px solid var(--panel-edge) !important;
+  color: var(--gl-text) !important;
+  box-shadow: 0 6px 18px -10px rgba(10, 20, 50, 0.6);
+}
+[data-look="black"] .sky-panel.g-panel {
+  padding: var(--space-6);
+  gap: var(--space-5);
+}
+@media (max-width: 1023px) {
+  [data-look="black"] .sky-panel.g-panel {
+    margin: 0 var(--space-3);
+    padding: var(--space-5) var(--space-4);
+  }
+}
+@media (max-width: 760px) {
+  [data-look="black"] .sky-game.step-play .sky-panel.g-panel,
+  [data-look="black"] .sky-game.step-result .sky-panel.g-panel {
+    padding: var(--space-4) var(--space-3);
+  }
+}
+/* Level 3: the choice tiles, a step lighter (night) or whiter (day) than the panel. */
+[data-look="black"] .sky-piece {
+  background: var(--card);
+  border: 1px solid var(--control-border);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 4px 10px -8px rgba(10, 20, 50, 0.5);
+}
+[data-look="black"] .sky-piece.is-on {
+  background: var(--card);
+  border: 2px solid var(--gold-ink);
+}
+[data-look="black"] .sky-plan {
+  border-color: var(--control-border);
+  background: var(--recessed-fill);
+}
+[data-look="black"] .sky-plan.is-joined {
+  border-color: var(--gold-ink);
+}
+[data-look="black"] .sky-plan-half.is-set {
+  background: var(--card);
+}
+[data-look="black"] .sky-back {
+  border-color: var(--control-border);
+  background: var(--card);
+}
+[data-look="black"] .sky-result.answer-bar {
+  background: var(--panel) !important;
+  border: 1px solid var(--panel-edge) !important;
+  color: var(--text) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* Home: the stall on the lawn, the words in their own panel. */
+[data-look="black"] .sky-home-copy.g-panel {
+  margin: var(--space-4);
+  padding: var(--space-6);
+}
+[data-look="black"] .sky-home-title {
+  color: var(--text);
+}
+[data-look="black"] .sky-home-lede {
+  color: var(--text-2);
+}
+[data-look="black"] .sky-home-meta {
+  color: var(--text-2);
+}
+@media (min-width: 1024px) {
+  [data-look="black"] .sky-home-copy.g-panel {
+    margin: var(--space-10) 0 var(--space-10) var(--space-8);
+    padding: var(--space-8);
+  }
+}

@@ -3,8 +3,10 @@
 //
 // - Rendered at a low resolution and scaled up with hard pixel edges
 //   (image-rendering: pixelated); glow is stepped in bands, not a smooth blur.
-// - Black space, one warm key light, soft shadows, a faint reflection on a
-//   black floor, windows that glow gold. A fixed three-quarter camera; a drag
+// - Phase 24: no background (the garden shows through); the model stands
+//   on a studded lawn plate; sun or moon key light, a sky fill and a light
+//   from behind for a bright edge, all following lib/daylight; studs,
+//   seams and brick-to-brick colour. Windows glow gold at night. A fixed three-quarter camera; a drag
 //   turns the model a little and it settles back.
 // - Nothing loops while you think: a frame is drawn only when something
 //   changes (an animation, a drag, the clock's lamp, a resize).
@@ -13,7 +15,9 @@ import {
   AdditiveBlending,
   BoxGeometry,
   CanvasTexture,
+  CircleGeometry,
   Color,
+  CylinderGeometry,
   DirectionalLight,
   DoubleSide,
   Group,
@@ -35,12 +39,56 @@ import {
   type Material,
 } from "three";
 import { COLOURS, model, type BuildOpts, type Model, type Vox } from "./voxels";
+import { dusk, getDaylight, onDaylight } from "../../lib/daylight";
 
 const MAX = 7000;
 const FOV = 30;
 const AZIMUTH = (36 * Math.PI) / 180;
 const ELEVATION = (21 * Math.PI) / 180;
-const SKY_BY_ERA = [0x070504, 0x060505, 0x050506, 0x040405, 0x020203, 0x000000];
+const STALL_AZIMUTH = (18 * Math.PI) / 180;
+
+// Phase 24: the stud style. Each block face carries a thin seam and a soft
+// bevel (a lit top-left edge, a shaded bottom-right); top faces get a round
+// stud. Our own design: no maker's logo on the studs, no figures.
+function brickTexture(): CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = c.height = 8;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#ececec";
+  g.fillRect(0, 0, 8, 8);
+  g.fillStyle = "#ffffff";
+  g.fillRect(0, 0, 8, 1);
+  g.fillRect(0, 0, 1, 8);
+  g.fillStyle = "#b4b4b4";
+  g.fillRect(0, 7, 8, 1);
+  g.fillRect(7, 0, 1, 8);
+  const t = new CanvasTexture(c);
+  t.magFilter = NearestFilter;
+  t.minFilter = NearestFilter;
+  t.generateMipmaps = false;
+  return t;
+}
+
+// A soft round shadow under the model, where it meets the lawn.
+function contactTexture(): CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d")!;
+  const r = g.createRadialGradient(32, 32, 4, 32, 32, 32);
+  r.addColorStop(0, "rgba(10,20,40,0.55)");
+  r.addColorStop(0.6, "rgba(10,20,40,0.22)");
+  r.addColorStop(1, "rgba(10,20,40,0)");
+  g.fillStyle = r;
+  g.fillRect(0, 0, 64, 64);
+  return new CanvasTexture(c);
+}
+
+const hash3 = (x: number, y: number, z: number) => {
+  const s = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453;
+  return s - Math.floor(s);
+};
+const THIN = new Set([COLOURS.wheel, COLOURS.ink, COLOURS.dark, COLOURS.frame, COLOURS.frame2]);
+const lerpHex = (a: number, b: number, t: number) => new Color(a).lerp(new Color(b), t);
 
 type Anim = { start: number; dur: number; step: (t: number) => void; done?: () => void };
 
@@ -162,12 +210,21 @@ export class SkylineEngine {
   private sweep: Mesh;
   private shutter: Mesh;
   private key: DirectionalLight;
+  private rim: DirectionalLight;
+  private hemi: HemisphereLight;
+  private studs: InstancedMesh;
+  private maxStuds: number;
+  private contact: Mesh;
+  private night = 1;
+  private offDay: () => void = () => {};
   private placed: Placed | null = null;
   private anims: Anim[] = [];
   private raf = 0;
   private yaw = 0;
   private dist = 60;
   private target = new Vector3(0, 6, 0);
+  // Phase 24: the stall faces you more, so the bicycle reads side on.
+  private azimuth = AZIMUTH;
   private host: HTMLElement;
   private reduced: boolean;
   private onSlow?: () => void;
@@ -187,7 +244,8 @@ export class SkylineEngine {
     this.host = host;
     this.reduced = opts.reduced;
     this.onSlow = opts.onSlow;
-    this.renderer = new WebGLRenderer({ antialias: false, powerPreference: "low-power", preserveDrawingBuffer: true });
+    this.renderer = new WebGLRenderer({ antialias: false, alpha: true, powerPreference: "low-power", preserveDrawingBuffer: true });
+    this.renderer.setClearColor(0x000000, 0);
     this.renderer.setPixelRatio(1);
     this.renderer.shadowMap.enabled = true; // switched off below in the light mode
     this.renderer.shadowMap.type = PCFSoftShadowMap;
@@ -196,13 +254,14 @@ export class SkylineEngine {
     if (this.light) this.renderer.shadowMap.enabled = false;
     this.canvas.className = "skyline-canvas";
     host.appendChild(this.canvas);
-    this.scene.background = new Color(0x000000);
+    // Phase 24: no background; the garden shows through.
 
     const geo = new BoxGeometry(1, 1, 1);
     const mirrorMat = () => new MeshBasicMaterial({ transparent: true, opacity: 0.5, side: DoubleSide, depthWrite: false });
-    this.solid = new VoxLayer(geo, new MeshStandardMaterial({ roughness: 0.85, metalness: 0.04 }), mirrorMat(), true);
+    const brick = brickTexture();
+    this.solid = new VoxLayer(geo, new MeshStandardMaterial({ roughness: 0.72, metalness: 0.02, map: brick }), mirrorMat(), true);
     this.win = new VoxLayer(geo, new MeshBasicMaterial({ toneMapped: false }), mirrorMat(), false);
-    this.gold = new VoxLayer(geo, new MeshStandardMaterial({ roughness: 0.32, metalness: 0.75, emissive: new Color(0x3a2600) }), mirrorMat(), true);
+    this.gold = new VoxLayer(geo, new MeshStandardMaterial({ roughness: 0.32, metalness: 0.75, emissive: new Color(0x3a2600), map: brick }), mirrorMat(), true);
     this.lamp = new VoxLayer(geo, new MeshBasicMaterial({ toneMapped: false }), mirrorMat(), false);
     for (const l of [this.solid, this.win, this.gold, this.lamp]) {
       this.root.add(l.mesh);
@@ -216,6 +275,24 @@ export class SkylineEngine {
     // at 1440 ran at 20 fps). The mirror layers stay unattached.
     this.root.add(this.neighbours);
 
+    // Studs on every top face: one instanced mesh, fewer and simpler on phones.
+    const phone = typeof window !== "undefined" && window.innerWidth < 760;
+    this.maxStuds = this.light ? 1200 : phone ? 2200 : 4200;
+    this.studs = new InstancedMesh(
+      new CylinderGeometry(0.3, 0.3, 0.22, this.light || phone ? 8 : 12),
+      new MeshStandardMaterial({ roughness: 0.6, metalness: 0.02 }),
+      this.maxStuds
+    );
+    this.studs.count = 0;
+    this.studs.frustumCulled = false;
+    this.studs.receiveShadow = true;
+    this.root.add(this.studs);
+    this.contact = new Mesh(new CircleGeometry(1, 24), new MeshBasicMaterial({ map: contactTexture(), transparent: true, depthWrite: false }));
+    this.contact.rotation.x = -Math.PI / 2;
+    this.contact.position.y = -0.47;
+    this.contact.renderOrder = 2;
+    this.root.add(this.contact);
+
     this.key = new DirectionalLight(0xffdcae, 3.4);
     this.key.castShadow = !this.light;
     this.key.shadow.mapSize.set(512, 512);
@@ -223,7 +300,12 @@ export class SkylineEngine {
     this.key.shadow.radius = 3;
     this.scene.add(this.key);
     this.scene.add(this.key.target);
-    this.scene.add(new HemisphereLight(0x8a93a8, 0x1a1410, 1.1));
+    this.hemi = new HemisphereLight(0x8a93a8, 0x1a1410, 1.1);
+    this.scene.add(this.hemi);
+    // A light from behind: a bright edge that separates the model from the garden.
+    this.rim = new DirectionalLight(0xffffff, 1);
+    this.scene.add(this.rim);
+    this.scene.add(this.rim.target);
 
     this.halo = new Sprite(new SpriteMaterial({ map: bandTexture("255,196,110"), transparent: true, opacity: 0.09, blending: AdditiveBlending, depthWrite: false }));
     this.scene.add(this.halo);
@@ -256,6 +338,11 @@ export class SkylineEngine {
     this.ball.castShadow = true;
     this.root.add(this.ball);
 
+    this.setDaylight(getDaylight().p);
+    this.offDay = onDaylight((d) => {
+      this.setDaylight(d.p);
+      this.draw();
+    });
     this.canvas.addEventListener("pointerdown", this.onDown);
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(host);
@@ -367,12 +454,16 @@ export class SkylineEngine {
   }
 
   private place() {
-    const dir = new Vector3(Math.sin(AZIMUTH) * Math.cos(ELEVATION), Math.sin(ELEVATION), Math.cos(AZIMUTH) * Math.cos(ELEVATION));
+    const az = this.azimuth;
+    const dir = new Vector3(Math.sin(az) * Math.cos(ELEVATION), Math.sin(ELEVATION), Math.cos(az) * Math.cos(ELEVATION));
     this.camera.position.copy(this.target).addScaledVector(dir, this.dist);
     this.camera.lookAt(this.target);
     this.root.rotation.y = this.yaw;
-    this.key.position.set(this.target.x - 40, this.target.y + 70, this.target.z + 30);
+    const low = dusk(getDaylight().p);
+    this.key.position.set(this.target.x + 45, this.target.y + 70 * (1 - 0.55 * low), this.target.z + 38);
     this.key.target.position.copy(this.target);
+    this.rim.position.copy(this.target).addScaledVector(dir, -60).add(new Vector3(0, 40, 0));
+    this.rim.target.position.copy(this.target);
     const span = this.placed ? Math.max(...this.placed.model.size) : 20;
     const cam = this.key.shadow.camera;
     cam.left = cam.bottom = -span;
@@ -403,18 +494,43 @@ export class SkylineEngine {
   }
 
   private writeLayer(layer: VoxLayer, vox: Vox[], pos?: (v: Vox, i: number) => [number, number, number, number]) {
+    const vary = layer === this.solid;
     vox.forEach((v, i) => {
       const [x, y, z, s] = pos ? pos(v, i) : [v.x, v.y, v.z, 1];
       layer.put(i, x, y, z, s);
-      layer.colour(i, v.c);
+      // Small colour differences from brick to brick.
+      layer.colour(i, vary ? new Color(v.c).multiplyScalar(0.93 + 0.12 * hash3(v.x, v.y, v.z)) : v.c);
     });
     layer.setCount(vox.length);
     layer.flag();
   }
 
   private windowColour(v: Vox, lit: number) {
-    const off = new Color(v.k === "glass" ? COLOURS.glass : COLOURS.unlit);
-    return off.lerp(new Color(COLOURS.lit), lit);
+    // By day an unlit window shows the sky and a lit one is pale; at night unlit is dark and lit glows warm.
+    const n = this.night;
+    const off = lerpHex(v.k === "glass" ? 0x7fa6c9 : 0x6f8aa6, v.k === "glass" ? COLOURS.glass : COLOURS.unlit, n);
+    return off.lerp(lerpHex(0xffe7ad, COLOURS.lit, n), lit);
+  }
+
+  /** Phase 24: the light on the building follows the garden's (p: 0 day, 1 night). */
+  setDaylight(p: number) {
+    const du = dusk(p);
+    this.night = clamp01((p - 0.55) / 0.35);
+    const key = lerpHex(0xfff1d8, 0xa9bcff, p).lerp(new Color(0xffa066), du * 0.6);
+    this.key.color.copy(key);
+    this.key.intensity = 2.9 + (1.6 - 2.9) * p - 0.8 * du;
+    this.hemi.color.copy(lerpHex(0xcfe6ff, 0x42519a, p));
+    this.hemi.groundColor.copy(lerpHex(0x6aa457, 0x1d3038, p));
+    this.hemi.intensity = 1.35 + (1.15 - 1.35) * p;
+    this.rim.color.copy(lerpHex(0xfff6e6, 0x9fb6ff, p));
+    this.rim.intensity = 1.2 + (1.0 - 1.2) * p;
+    this.halo.material.opacity = 0.09 * this.night;
+    this.lampGlow.visible = this.night > 0.2;
+    if (this.placed) {
+      this.paintWindows();
+      this.paintLamp();
+    }
+    this.place();
   }
 
   private paintWindows() {
@@ -436,6 +552,33 @@ export class SkylineEngine {
     this.lampGlow.position.set(x, y, z);
     this.lampGlow.scale.setScalar(3 + 3 * this.lampLevel);
     this.lampGlow.material.opacity = 0.08 + 0.4 * this.lampLevel;
+  }
+
+  // A stud on every top face of a solid, gold or leaf block.
+  private placeStuds(m: Model | null) {
+    if (!m) {
+      this.studs.count = 0;
+      return;
+    }
+    const filled = new Set(m.vox.map((v) => `${v.x},${v.y},${v.z}`));
+    const a = this.studs.instanceMatrix.array as Float32Array;
+    const c = new Color();
+    let n = 0;
+    for (const v of m.vox) {
+      if (n >= this.maxStuds) break;
+      if (v.k === "glow" || v.k === "glass" || v.k === "lamp") continue;
+      if (THIN.has(v.c)) continue; // wheels, frames and ink: thin parts stay smooth
+      if (filled.has(`${v.x},${v.y + 1},${v.z}`)) continue;
+      a.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, v.x, v.y + 0.61, v.z, 1], n * 16);
+      c.set(v.c).multiplyScalar(1.04 + 0.06 * hash3(v.x, v.y, v.z));
+      this.studs.setColorAt(n, c);
+      n++;
+    }
+    this.studs.count = n;
+    this.studs.instanceMatrix.needsUpdate = true;
+    if (this.studs.instanceColor) this.studs.instanceColor.needsUpdate = true;
+    const [w, , d] = m.size;
+    this.contact.scale.set(w * 0.62, d * 0.62, 1);
   }
 
   private restBall() {
@@ -460,8 +603,10 @@ export class SkylineEngine {
     this.shutter.visible = false;
     this.burst.material.opacity = 0;
     this.halo.material.opacity = 0.09;
+    this.placeStuds(p.model);
     this.dist = this.fitDistance(p.model);
-    this.target.set(0, p.model.size[1] * 0.38, 0);
+    this.target.set(0, p.model.size[1] * 0.46, 0);
+    this.azimuth = o.stage === 0 ? STALL_AZIMUTH : AZIMUTH;
     this.neighbours.clear();
     this.restBall();
     this.place();
@@ -473,9 +618,8 @@ export class SkylineEngine {
     this.draw();
   }
 
-  setEra(year: number) {
-    const era = year < 1930 ? 0 : year < 1950 ? 1 : year < 1965 ? 2 : year < 1980 ? 3 : year < 2005 ? 4 : 5;
-    (this.scene.background as Color).set(SKY_BY_ERA[era]);
+  // The garden is the sky now (phase 24); kept so callers need not change.
+  setEra(_year: number) {
     this.draw();
   }
 
@@ -601,11 +745,14 @@ export class SkylineEngine {
     const distA = this.dist;
     const distB = this.fitDistance(to.model);
     const tyA = this.target.y;
-    const tyB = to.model.size[1] * 0.38;
+    const tyB = to.model.size[1] * 0.46;
+    const azA = this.azimuth;
+    const azB = next.stage === 0 ? STALL_AZIMUTH : AZIMUTH;
     const fromLayers: [VoxLayer, Vox[]][] = [[this.solid, from.solid], [this.gold, from.gold], [this.win, from.win], [this.lamp, from.lamp]];
     const toLayers: [VoxLayer, Vox[]][] = [[this.solid, to.solid], [this.gold, to.gold], [this.win, to.win], [this.lamp, to.lamp]];
     let phase = 0;
     const total = 1500;
+    this.placeStuds(null);
     return this.run(total, (t) => {
       const ms = t * total;
       // 1. The ball drops onto the roof.
@@ -664,6 +811,7 @@ export class SkylineEngine {
         const kc = ease(clamp01((ms - 700) / 550));
         this.dist = distA + (distB - distA) * kc;
         this.target.y = tyA + (tyB - tyA) * kc;
+        this.azimuth = azA + (azB - azA) * kc;
         this.place();
         const [fx, , fz] = to.model.front;
         this.ball.position.set(fx + 2, 0.6 + 6 * (1 - kc), fz);
@@ -683,6 +831,7 @@ export class SkylineEngine {
         (this.sweep.material as MeshBasicMaterial).opacity = 0.35 * Math.sin(Math.PI * k);
       }
       if (t >= 1) {
+        this.placeStuds(to.model);
         (this.sweep.material as MeshBasicMaterial).opacity = 0;
         to.win.forEach((v, i) => this.win.colour(i, this.windowColour(v, to.winLit[i])));
         this.win.flag();
@@ -728,7 +877,9 @@ export class SkylineEngine {
     const offset = 26;
     const solids: [VoxLayer, Vox[]][] = [[this.solid, p.solid], [this.gold, p.gold], [this.win, p.win], [this.lamp, p.lamp]];
     const tx = this.target.x;
+    this.placeStuds(null);
     return this.run(1600, (t) => {
+      if (t >= 1) this.placeStuds(p.model);
       const k = ease(t);
       const slide = offset * (1 - ease(clamp01(t * 1.3)));
       for (const [layer, vox] of solids) {
@@ -776,6 +927,7 @@ export class SkylineEngine {
 
   dispose() {
     this.disposed = true;
+    this.offDay();
     const live = this.anims;
     this.anims = [];
     for (const a of live) a.done?.();

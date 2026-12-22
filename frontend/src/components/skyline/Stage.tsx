@@ -3,6 +3,7 @@ import type { BuildOpts } from "./voxels";
 import type { SkylineEngine } from "./engine";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import { forcedStills, stillUrl } from "../../lib/skyline";
+import { useNight } from "../../lib/daylight";
 import { ballSkinColours } from "../ripple/pixels";
 
 // The scene behind the game (phase 22). The first paint is a still picture
@@ -32,7 +33,9 @@ const Stage = forwardRef<StageHandle, Props>(function Stage({ initial, label, ch
   const engine = useRef<SkylineEngine | null>(null);
   const current = useRef<BuildOpts>(initial);
   const [mode, setMode] = useState<"loading" | "3d" | "stills">(forcedStills() ? "stills" : "loading");
-  const [still, setStill] = useState(() => stillUrl(initial.trade, initial.stage, initial.grand));
+  const [stillOpts, setStill] = useState<BuildOpts>(initial);
+  const night = useNight();
+  const still = stillUrl(stillOpts.trade, stillOpts.stage, stillOpts.grand, night);
   const [fading, setFading] = useState(false);
   const reduced = prefersReducedMotion();
 
@@ -76,7 +79,7 @@ const Stage = forwardRef<StageHandle, Props>(function Stage({ initial, label, ch
     new Promise<void>((resolve) => {
       setFading(true);
       window.setTimeout(() => {
-        setStill(stillUrl(o.trade, o.stage, o.grand));
+        setStill(o);
         engine.current?.show(o, o.grand);
         setFading(false);
         resolve();
@@ -86,7 +89,7 @@ const Stage = forwardRef<StageHandle, Props>(function Stage({ initial, label, ch
   useImperativeHandle(ref, () => ({
     show(o, litAll) {
       current.current = o;
-      setStill(stillUrl(o.trade, o.stage, o.grand));
+      setStill(o);
       engine.current?.setEra(o.year);
       engine.current?.show(o, litAll);
     },
@@ -95,7 +98,7 @@ const Stage = forwardRef<StageHandle, Props>(function Stage({ initial, label, ch
       const e = engine.current;
       if (!e || reduced) return crossFade(o);
       e.setEra(o.year);
-      setStill(stillUrl(o.trade, o.stage, o.grand));
+      setStill(o);
       await e.upgrade(o, { lit: grand ? 1 : 0.4, sweep: grand });
     },
     async radiance(tier) {

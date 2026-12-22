@@ -66,8 +66,10 @@ export function setForcedStills(on: boolean): void {
   }
 }
 
-export function stillUrl(trade: string, stage: number, grand: boolean): string {
-  return `/skyline/stills/${trade}-${stage}-${grand ? "g" : "p"}.png`;
+// Phase 24: stills on a clear background, lit by day or by night.
+export function stillUrl(trade: string, stage: number, grand: boolean, night?: boolean): string {
+  const n = night ?? (typeof document === "undefined" || document.documentElement.getAttribute("data-mode") !== "light");
+  return `/skyline/stills/${trade}-${stage}-${grand ? "g" : "p"}-${n ? "night" : "day"}.png`;
 }
 
 // Signed out, a day is kept as played in this browser only (nothing is sent).

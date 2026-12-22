@@ -23,7 +23,7 @@ import {
 } from "../../lib/api";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import { ON_PREVIEW_HOST } from "../../lib/features";
-import { bonusAt, markPlayedHere, MAX_DAY, setForcedStills, shareText, useNoClock, forcedStills } from "../../lib/skyline";
+import { bonusAt, markPlayedHere, MAX_DAY, setForcedStills, shareText, stillUrl, useNoClock, forcedStills } from "../../lib/skyline";
 import { formatDay } from "../../lib/leagueFormat";
 import { setMotion, getMotion } from "../../lib/prefs";
 import { toast } from "../../lib/toast";
@@ -118,7 +118,7 @@ export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | n
       {!day && !none && !error && (
         <div className="sky-game" aria-busy="true" aria-label="Loading today's Skyline">
           <div className="sky-stage sky-loading-stage" />
-          <div className="sky-panel">
+          <div className="sky-panel g-panel">
             <div className="sky-loading" />
           </div>
         </div>
@@ -430,7 +430,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
       </Stage>
       <p className="visually-hidden" aria-live="polite" ref={live} />
 
-      <div className="sky-panel">
+      <div className="sky-panel g-panel">
         {day.preview && <p className="sky-note" role="note">{NOT_SAVED.preview}</p>}
         {day.archive && !day.played && <p className="sky-note" role="note">A past day: it plays once, for no points.</p>}
         {away && step === "result" && (
@@ -572,7 +572,7 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode }: { day: Skyline
 
   async function sharePicture() {
     countEvent("share_skyline");
-    const picture = stage.current?.snapshot() ?? `/skyline/stills/${play.trade}-5-${play.tiers[4] <= 1 ? "g" : "p"}.png`;
+    const picture = stage.current?.snapshot() ?? stillUrl(play.trade, 5, play.tiers[4] <= 1);
     const how = await shareSkyline({ picture, number, total: play.total, tiers: play.tiers, text });
     setImaged(how === "shared" ? "Shared" : how === "saved" ? "Picture saved" : null);
   }

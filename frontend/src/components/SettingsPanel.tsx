@@ -10,7 +10,7 @@ import { SHOW_EXTRA_TOOLS } from "../lib/features";
 import { SKYLINE_ENABLED } from "../lib/features";
 import { setNoClock, useNoClock } from "../lib/skyline";
 import {
-  BALLS, type BallFinish, getBall, getMotion, getSlab, getSound, getVibration, type MotionPref, setBall, setMotion, setSlab,
+  BALLS, type BallFinish, getBall, getMotion, getStillBg, setStillBg, getSlab, getSound, getVibration, type MotionPref, setBall, setMotion, setSlab,
   setSound, setVibration, SLABS, type SlabColour,
 } from "../lib/prefs";
 import CoinAmount from "./CoinAmount";
@@ -67,6 +67,7 @@ export default function SettingsPanel({
   const noClock = useNoClock();
   const [vibration, setVibrationState] = useState(getVibration);
   const [motion, setMotionState] = useState<MotionPref>(getMotion);
+  const [stillBg, setStillBgState] = useState(getStillBg);
   // Phase 6: leaderboards and the cosmetics your level has unlocked.
   const [ball, setBallState] = useState<BallFinish>(getBall);
   const [slab, setSlabState] = useState<SlabColour>(getSlab);
@@ -168,6 +169,16 @@ export default function SettingsPanel({
             onPick={(v) => {
               setMotion(v);
               setMotionState(v);
+            }}
+          />
+          {/* Phase 24 (DRAFT): the garden behind the site can stand still. */}
+          <Choice
+            label="Still background"
+            value={stillBg ? "on" : "off"}
+            options={[{ value: "on", label: "On" }, { value: "off", label: "Off" }]}
+            onPick={(v) => {
+              setStillBg(v === "on");
+              setStillBgState(v === "on");
             }}
           />
           {user && (

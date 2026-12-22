@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchSkylineDay, fetchSkylineStreet, fetchSkylineToday, type SkylineDay, type SkylineHouse } from "../../lib/api";
 import { playedHere, stillUrl } from "../../lib/skyline";
+import { useNight } from "../../lib/daylight";
 import { formatDay } from "../../lib/leagueFormat";
 
 // Home's hero (phase 22, DRAFT wording): today's stall glowing on black, a
@@ -22,10 +23,11 @@ export default function SkylineHome() {
     };
   }, []);
   const played = !!day && (!!day.played || playedHere().includes(day.n));
+  const night = useNight();
   return (
     <section className="sky-home" aria-labelledby="sky-home-title">
-      <img className="sky-home-still" src={stillUrl(day?.trade ?? "shop", 0, false)} alt="" width={640} height={640} fetchPriority="high" />
-      <div className="sky-home-copy">
+      <img className="sky-home-still" src={stillUrl(day?.trade ?? "shop", 0, false, night)} alt="" width={640} height={640} fetchPriority="high" />
+      <div className="sky-home-copy g-panel">
         <p className="sky-kicker pixel-display">Skyline{day?.number ? ` #${day.number}` : ""}</p>
         <h1 className="sky-home-title" id="sky-home-title">
           Grow a mystery company from one stall to a fortune
@@ -50,6 +52,7 @@ export function SkylineStreet({ title, onLoaded }: { title: string; onLoaded?: (
       .catch(() => setHouses([]))
       .finally(() => onLoaded?.());
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const night = useNight();
   if (!houses || houses.length === 0) return null;
   return (
     <section className="section sky-street-section" aria-labelledby="sky-street-title">
@@ -63,7 +66,7 @@ export function SkylineStreet({ title, onLoaded }: { title: string; onLoaded?: (
           const grand = (h.tiers[4] ?? 4) <= 1;
           return (
             <li key={h.n} className="sky-street-house">
-              <img src={stillUrl(h.trade, 5, grand)} alt={`${h.company}, ${grand ? "a grand" : "a plain"} building`} width={148} height={148} loading="lazy" />
+              <img src={stillUrl(h.trade, 5, grand, night)} alt={`${h.company}, ${grand ? "a grand" : "a plain"} building`} width={148} height={148} loading="lazy" />
               <p>{h.company}</p>
               <p className="tier-points">{h.total}</p>
               <p className="sky-when">{formatDay(h.date, false)}</p>
