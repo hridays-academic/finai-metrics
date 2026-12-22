@@ -135,6 +135,9 @@ class Settings(BaseSettings):
     # code and days stay, switched off). /api/skyline/* answers 404 while off.
     # Mirrors VITE_SKYLINE_ENABLED.
     skyline_enabled: bool = False
+    # Phase 25: typed answers (one question, a typed answer, a server-side
+    # list). Off: the phase 22 What + How and number turns. Day 1 only so far.
+    skyline_typed: bool = False
 
     # Secret key for hashing client IPs before the rate limiter stores them
     # (rate_limit.py). Set in Vercel; without it each process makes up its

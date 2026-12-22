@@ -765,4 +765,16 @@ LEAGUE_SCHEMA_STATEMENTS = [
     """,
     "ALTER TABLE points_ledger DROP CONSTRAINT IF EXISTS points_ledger_source_check",
     "ALTER TABLE points_ledger ADD CONSTRAINT points_ledger_source_check CHECK (source IN ('ripple', 'league', 'practice', 'shop', 'skyline'))",
+    # Phase 25 (v28): typed answers that matched nothing, written on dev and
+    # test databases only (skyline.preview_allowed), so the lists can grow.
+    # No user, account, device or IP. Production never writes here.
+    """
+    CREATE TABLE IF NOT EXISTS skyline_misses (
+        id BIGSERIAL PRIMARY KEY,
+        day_n INTEGER NOT NULL,
+        turn INTEGER NOT NULL,
+        typed TEXT NOT NULL,
+        at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+    """,
 ]

@@ -1,0 +1,32 @@
+{
+  "note": "Written on 22 Dec 2026 before the answer lists existed (phase 25, Part D). Each try is what a student might type; sensible=true means a fair answer we should accept. Never edit these to fit the list.",
+  "1:1": [
+    ["market", true], ["local market", true], ["the market", true], ["markets", true], ["markit", true], ["vegetable market", true], ["sabzi mandi", true], ["mandi", true],
+    ["kirana", true], ["kirana store", true], ["kirana shop", true], ["kiranna", true], ["grocery store", true], ["grocery", true], ["grocrey shop", true], ["general store", true],
+    ["door to door", true], ["door-to-door", true], ["doorto door", true], ["house to house", true], ["at peoples homes", true], ["homes", true], ["neighbours", true], ["neighbors", true],
+    ["village", true], ["villages", true], ["villege", true], ["small towns", true], ["haat", true], ["weekly market", true], ["village fair", true], ["mela", true], ["fair", true],
+    ["street", true], ["roadside", true], ["footpath", true], ["bus stand", true], ["bus stop", true], ["railway station", true], ["train station", true], ["station", true],
+    ["temple", true], ["outside a temple", true], ["school", true], ["schools", true], ["college", true], ["hostel", true], ["office", true], ["factory gate", true], ["mill workers", true],
+    ["dhobi", true], ["dhobis", true], ["laundry", true], ["laundromat", true], ["washerman", true], ["river ghat", true], ["ghat", true], ["well", true],
+    ["supermarket", true], ["super market", true], ["mall", true], ["online", true], ["amazon", true], ["shop", true], ["store", true], ["chemist", true], ["medical store", true],
+    ["hotels", true], ["hospital", true], ["restaurants", true], ["army", true], ["slum", true], ["chawl", true], ["housing society", true], ["apartment", true],
+    ["cycle", true], ["from my bicycle", true], ["on a cart", true], ["handcart", true], ["thela", true],
+    ["asdf", false], ["idk", false], ["nirma", false], ["moon", false], ["washing powder", false], ["cheap", false], ["sell it", false], ["the backyard", false]
+  ],
+  "1:2": [
+    ["free samples", true], ["free sample", true], ["samples", true], ["freesamples", true], ["free trial", true], ["sample packets", true], ["small packets", true], ["sachets", true], ["sachet", true],
+    ["advertisement", true], ["advert", true], ["ads", true], ["ad", true], ["advertising", true], ["advertisment", true], ["adverstisement", true], ["tv ad", true], ["tv advert", true], ["television", true],
+    ["radio", true], ["radio ad", true], ["jingle", true], ["a jingle", true], ["catchy song", true], ["song", true], ["jingel", true],
+    ["newspaper", true], ["newspaper ad", true], ["poster", true], ["posters", true], ["billboard", true], ["hoarding", true], ["hoardings", true], ["wall painting", true], ["painted walls", true],
+    ["discount", true], ["discounts", true], ["low price", true], ["cheap price", true], ["sale", true], ["offer", true], ["buy one get one", true], ["bogo", true], ["buy 1 get 1 free", true], ["free gift", true], ["gift", true],
+    ["money back guarantee", true], ["money-back", true], ["refund", true], ["guarantee", true],
+    ["demo", true], ["demonstration", true], ["live demo", true], ["wash test", true],
+    ["word of mouth", true], ["referral", true], ["refer a friend", true], ["reviews", true],
+    ["celebrity", true], ["celebrity endorsement", true], ["film star", true], ["cricketer", true], ["bollywood actor", true],
+    ["social media", true], ["instagram", true], ["influencer", true], ["youtube", true], ["whatsapp", true],
+    ["contest", true], ["competition", true], ["lucky draw", true], ["coupons", true], ["coupon", true],
+    ["mascot", true], ["logo", true], ["nice packaging", true], ["packaging", true], ["bright packet", true],
+    ["loudspeaker", true], ["van with speaker", true], ["cinema ad", true], ["sponsor cricket", true], ["sponsorship", true],
+    ["qwerty", false], ["nirma", false], ["soap", false], ["money", false], ["sell", false], ["bicycle", false]
+  ]
+}

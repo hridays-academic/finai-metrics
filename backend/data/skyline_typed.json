@@ -1,0 +1,1592 @@
+{
+  "note": "Phase 25 typed turns (DRAFT wording; vault: Areas/Phase 25 prompt). Day 1 only, for the slice. Built by scripts/skyline_typed_build.py; edit there.",
+  "days": [
+    {
+      "n": 1,
+      "turns": [
+        {
+          "kind": "typed",
+          "year": 1969,
+          "title": "The first packets",
+          "stage": 0,
+          "story": "You mix a cheap washing powder in your backyard. Nobody has heard of your brand.",
+          "question": "Name a place to sell cheap washing powder.",
+          "hint": "One to three words is plenty. Try a place you have walked past.",
+          "answers": [
+            {
+              "id": "a01",
+              "tier": 0,
+              "why": "They wash clothes all day, so they get through powder fast.",
+              "say": [
+                "dhobi",
+                "dhobis",
+                "dhobi ghat",
+                "washerman",
+                "washermen",
+                "washer man",
+                "laundry man",
+                "laundrymen"
+              ]
+            },
+            {
+              "id": "a02",
+              "tier": 0,
+              "why": "That's where families washed clothes, so the need is right there.",
+              "say": [
+                "river ghat",
+                "ghat",
+                "riverbank",
+                "river bank",
+                "river",
+                "riverside",
+                "bathing ghat"
+              ]
+            },
+            {
+              "id": "a03",
+              "tier": 0,
+              "why": "The women washing there are the ones who choose the powder.",
+              "say": [
+                "village pond",
+                "pond",
+                "talab",
+                "lake",
+                "tank"
+              ]
+            },
+            {
+              "id": "a04",
+              "tier": 0,
+              "why": "People gather there every day to fetch water and wash.",
+              "say": [
+                "village well",
+                "well",
+                "handpump",
+                "hand pump",
+                "public tap",
+                "water tap",
+                "tap"
+              ]
+            },
+            {
+              "id": "a05",
+              "tier": 0,
+              "why": "Villagers come once a week to buy what they need in one go.",
+              "say": [
+                "haat",
+                "weekly market",
+                "weekly bazaar",
+                "village haat",
+                "shandy",
+                "santhe",
+                "sunday market",
+                "weekly haat"
+              ]
+            },
+            {
+              "id": "a06",
+              "tier": 0,
+              "why": "Workers paid each week want cheap things that do the job.",
+              "say": [
+                "mill workers",
+                "mill",
+                "textile mill",
+                "mill gate",
+                "factory gate",
+                "factory workers",
+                "workers"
+              ]
+            },
+            {
+              "id": "a07",
+              "tier": 0,
+              "why": "Many families packed close together, all washing by hand.",
+              "say": [
+                "chawl",
+                "chawls",
+                "slum",
+                "slums",
+                "basti",
+                "jhuggi"
+              ]
+            },
+            {
+              "id": "a08",
+              "tier": 0,
+              "why": "Huge crowds from many villages, all in one day.",
+              "say": [
+                "mela",
+                "village fair",
+                "fair",
+                "melas",
+                "jatra",
+                "fairground"
+              ]
+            },
+            {
+              "id": "a09",
+              "tier": 0,
+              "why": "Laundries use powder by the sack, every single day.",
+              "say": [
+                "laundry",
+                "laundries",
+                "laundromat",
+                "laundry shop",
+                "dry cleaner",
+                "dry cleaners",
+                "ironing shop",
+                "istriwala",
+                "presswala"
+              ]
+            },
+            {
+              "id": "a10",
+              "tier": 0,
+              "why": "Every family stops there daily, so they'd see your packets.",
+              "say": [
+                "milk booth",
+                "dairy",
+                "milk shop",
+                "milk dairy",
+                "doodhwala",
+                "milkman"
+              ]
+            },
+            {
+              "id": "a11",
+              "tier": 0,
+              "why": "Women's groups trust each other's tips and buy together.",
+              "say": [
+                "mahila mandal",
+                "self help group",
+                "womens group",
+                "ladies club",
+                "kitty party"
+              ]
+            },
+            {
+              "id": "a12",
+              "tier": 1,
+              "why": "You meet the buyer face to face and can show the powder works.",
+              "say": [
+                "door to door",
+                "house to house",
+                "homes",
+                "people homes",
+                "houses",
+                "doorstep",
+                "door step",
+                "every house",
+                "home",
+                "peoples homes"
+              ]
+            },
+            {
+              "id": "a13",
+              "tier": 1,
+              "why": "Neighbours trust you already, and tell their friends.",
+              "say": [
+                "neighbours",
+                "neighbors",
+                "neighbourhood",
+                "neighborhood",
+                "nearby houses",
+                "mohalla",
+                "next door"
+              ]
+            },
+            {
+              "id": "a14",
+              "tier": 1,
+              "why": "Small shops are where most families buy things every day.",
+              "say": [
+                "kirana",
+                "kirana store",
+                "kirana shop",
+                "corner shop",
+                "small shop",
+                "small shops",
+                "local shop",
+                "local store",
+                "provision store",
+                "bania",
+                "baniya",
+                "neighbourhood shop",
+                "paan shop"
+              ]
+            },
+            {
+              "id": "a15",
+              "tier": 1,
+              "why": "Everyone visits once a month for rations.",
+              "say": [
+                "ration shop",
+                "ration store",
+                "fair price shop",
+                "ration"
+              ]
+            },
+            {
+              "id": "a16",
+              "tier": 1,
+              "why": "Co-ops sell cheap staples to members who count every rupee.",
+              "say": [
+                "cooperative store",
+                "co op store",
+                "cooperative",
+                "co op",
+                "consumer cooperative",
+                "society store"
+              ]
+            },
+            {
+              "id": "a17",
+              "tier": 1,
+              "why": "Big brands barely reached villages, where price mattered most.",
+              "say": [
+                "village",
+                "villages",
+                "rural areas",
+                "countryside",
+                "gaon",
+                "rural india",
+                "rural"
+              ]
+            },
+            {
+              "id": "a18",
+              "tier": 1,
+              "why": "Small towns had few brands and plenty of hand-washing.",
+              "say": [
+                "small towns",
+                "small town",
+                "towns",
+                "town",
+                "kasba",
+                "qasba"
+              ]
+            },
+            {
+              "id": "a19",
+              "tier": 1,
+              "why": "Lots of homes in one place, so one visit reaches many buyers.",
+              "say": [
+                "housing society",
+                "society",
+                "apartment",
+                "apartments",
+                "building",
+                "flats",
+                "colony",
+                "housing colony"
+              ]
+            },
+            {
+              "id": "a20",
+              "tier": 1,
+              "why": "You go to the buyers instead of waiting for them.",
+              "say": [
+                "bicycle",
+                "cycle",
+                "from my bicycle",
+                "on a bicycle",
+                "on my cycle",
+                "bike"
+              ]
+            },
+            {
+              "id": "a21",
+              "tier": 1,
+              "why": "A cart takes the stall to wherever the crowd is.",
+              "say": [
+                "cart",
+                "handcart",
+                "hand cart",
+                "thela",
+                "pushcart",
+                "push cart",
+                "hawker",
+                "hawking",
+                "pheriwala",
+                "feriwala"
+              ]
+            },
+            {
+              "id": "a22",
+              "tier": 1,
+              "why": "They do most of the washing and choose what to buy.",
+              "say": [
+                "housewives",
+                "housewife",
+                "women",
+                "mothers",
+                "ladies",
+                "homemakers"
+              ]
+            },
+            {
+              "id": "a23",
+              "tier": 2,
+              "why": "Crowds come, but so do louder sellers.",
+              "say": [
+                "market",
+                "local market",
+                "markets",
+                "bazaar",
+                "bazar",
+                "market place",
+                "marketplace"
+              ]
+            },
+            {
+              "id": "a24",
+              "tier": 2,
+              "why": "Shoppers come for food, not for something new to wash with.",
+              "say": [
+                "vegetable market",
+                "sabzi mandi",
+                "sabzi market",
+                "mandi",
+                "grain market",
+                "fish market",
+                "fruit market"
+              ]
+            },
+            {
+              "id": "a25",
+              "tier": 2,
+              "why": "Fine, but a new brand gets the back shelf.",
+              "say": [
+                "grocery",
+                "grocery store",
+                "grocery shop",
+                "general store",
+                "general stores",
+                "departmental store",
+                "department store",
+                "provision shop"
+              ]
+            },
+            {
+              "id": "a26",
+              "tier": 2,
+              "why": "Passers-by might stop, if they're not in a hurry.",
+              "say": [
+                "street",
+                "streets",
+                "roadside",
+                "road side",
+                "footpath",
+                "pavement",
+                "street corner",
+                "stall",
+                "street stall",
+                "road"
+              ]
+            },
+            {
+              "id": "a27",
+              "tier": 2,
+              "why": "Busy, but travellers rarely buy powder on the way.",
+              "say": [
+                "railway station",
+                "train station",
+                "station",
+                "railway",
+                "train",
+                "platform"
+              ]
+            },
+            {
+              "id": "a28",
+              "tier": 2,
+              "why": "Crowded, but people are rushing to catch a bus.",
+              "say": [
+                "bus stand",
+                "bus stop",
+                "bus station",
+                "bus depot"
+              ]
+            },
+            {
+              "id": "a29",
+              "tier": 2,
+              "why": "One deal moves a lot, but they want a cut you can't spare yet.",
+              "say": [
+                "wholesaler",
+                "wholesale",
+                "distributor",
+                "dealer",
+                "stockist",
+                "agent",
+                "wholesale market"
+              ]
+            },
+            {
+              "id": "a30",
+              "tier": 2,
+              "why": "Students wash their own clothes, but buy very little.",
+              "say": [
+                "hostel",
+                "hostels",
+                "pg",
+                "paying guest",
+                "dormitory",
+                "boarding school"
+              ]
+            },
+            {
+              "id": "a31",
+              "tier": 2,
+              "why": "Friends and family will buy once, to be kind.",
+              "say": [
+                "friends",
+                "family",
+                "relatives",
+                "friends and family"
+              ]
+            },
+            {
+              "id": "a32",
+              "tier": 2,
+              "why": "Workmates might try it, but they shop at home.",
+              "say": [
+                "colleagues",
+                "coworkers",
+                "workplace",
+                "workmates"
+              ]
+            },
+            {
+              "id": "a33",
+              "tier": 2,
+              "why": "Farmers' clothes get dirty, but cash is tight until harvest.",
+              "say": [
+                "farmers",
+                "farm",
+                "fields",
+                "kisan"
+              ]
+            },
+            {
+              "id": "a34",
+              "tier": 2,
+              "why": "Pots and pans shops see the same buyers, but it's a stretch.",
+              "say": [
+                "utensil shop",
+                "bartan shop",
+                "steel shop",
+                "kitchen shop"
+              ]
+            },
+            {
+              "id": "a35",
+              "tier": 2,
+              "why": "Tailors and cloth shops meet people who care about clothes.",
+              "say": [
+                "cloth shop",
+                "tailor",
+                "tailors",
+                "saree shop",
+                "textile shop",
+                "clothes shop",
+                "clothing store"
+              ]
+            },
+            {
+              "id": "a36",
+              "tier": 2,
+              "why": "A soap shop already has buyers, and already has rivals.",
+              "say": [
+                "soap shop",
+                "soap store",
+                "soap seller"
+              ]
+            },
+            {
+              "id": "a37",
+              "tier": 3,
+              "why": "The first idea everyone has, and too vague to plan with.",
+              "say": [
+                "shop",
+                "shops",
+                "store",
+                "stores",
+                "a shop"
+              ]
+            },
+            {
+              "id": "a38",
+              "tier": 3,
+              "why": "There were almost none in 1969, and they want known brands.",
+              "say": [
+                "supermarket",
+                "super market",
+                "hypermarket",
+                "big bazaar",
+                "dmart",
+                "d mart",
+                "reliance fresh",
+                "big store"
+              ]
+            },
+            {
+              "id": "a39",
+              "tier": 3,
+              "why": "No malls in 1969, and the rent would eat every rupee.",
+              "say": [
+                "mall",
+                "malls",
+                "shopping mall",
+                "shopping centre",
+                "shopping center"
+              ]
+            },
+            {
+              "id": "a40",
+              "tier": 3,
+              "why": "No internet for decades yet.",
+              "say": [
+                "online",
+                "internet",
+                "website",
+                "amazon",
+                "flipkart",
+                "e commerce",
+                "ecommerce",
+                "app",
+                "instagram"
+              ]
+            },
+            {
+              "id": "a41",
+              "tier": 3,
+              "why": "Nobody looks for washing powder next to medicine.",
+              "say": [
+                "chemist",
+                "medical store",
+                "pharmacy",
+                "medical shop",
+                "chemist shop"
+              ]
+            },
+            {
+              "id": "a42",
+              "tier": 3,
+              "why": "Children don't buy the family's washing powder.",
+              "say": [
+                "school",
+                "schools",
+                "college",
+                "colleges",
+                "university"
+              ]
+            },
+            {
+              "id": "a43",
+              "tier": 3,
+              "why": "Office workers aren't shopping for powder at work.",
+              "say": [
+                "office",
+                "offices",
+                "bank",
+                "company",
+                "corporate"
+              ]
+            },
+            {
+              "id": "a44",
+              "tier": 3,
+              "why": "They buy in bulk from suppliers they already know.",
+              "say": [
+                "hotel",
+                "hotels",
+                "restaurant",
+                "restaurants",
+                "dhaba",
+                "canteen"
+              ]
+            },
+            {
+              "id": "a45",
+              "tier": 3,
+              "why": "Hospitals buy from approved suppliers, not a new name.",
+              "say": [
+                "hospital",
+                "hospitals",
+                "clinic"
+              ]
+            },
+            {
+              "id": "a46",
+              "tier": 3,
+              "why": "Government buyers want tenders and years of records.",
+              "say": [
+                "army",
+                "army camp",
+                "police",
+                "government",
+                "military"
+              ]
+            },
+            {
+              "id": "a47",
+              "tier": 3,
+              "why": "Too far before anyone at home knows your name.",
+              "say": [
+                "abroad",
+                "export",
+                "dubai",
+                "america",
+                "another country",
+                "foreign"
+              ]
+            },
+            {
+              "id": "a48",
+              "tier": 3,
+              "why": "People come to pray, not to shop.",
+              "say": [
+                "temple",
+                "outside a temple",
+                "mosque",
+                "church",
+                "gurudwara",
+                "dargah"
+              ]
+            },
+            {
+              "id": "a49",
+              "tier": 3,
+              "why": "People came for a film, not for powder.",
+              "say": [
+                "cinema",
+                "movie theatre",
+                "theatre",
+                "theater",
+                "movie hall"
+              ]
+            },
+            {
+              "id": "a50",
+              "tier": 3,
+              "why": "Crowds pass by, but nobody carries washing powder home from there.",
+              "say": [
+                "park",
+                "garden",
+                "beach",
+                "playground"
+              ]
+            },
+            {
+              "id": "a51",
+              "tier": 3,
+              "why": "Travellers don't buy washing powder.",
+              "say": [
+                "airport",
+                "port",
+                "highway",
+                "petrol pump"
+              ]
+            },
+            {
+              "id": "a52",
+              "tier": 3,
+              "why": "Guests come to celebrate, not to buy.",
+              "say": [
+                "wedding",
+                "weddings",
+                "party",
+                "function"
+              ]
+            },
+            {
+              "id": "a53",
+              "tier": 3,
+              "why": "Customers come for a haircut, not powder.",
+              "say": [
+                "barber",
+                "barber shop",
+                "salon",
+                "beauty parlour"
+              ]
+            },
+            {
+              "id": "a54",
+              "tier": 3,
+              "why": "Tea drinkers aren't thinking about laundry.",
+              "say": [
+                "tea stall",
+                "chai stall",
+                "chai shop",
+                "tea shop"
+              ]
+            },
+            {
+              "id": "a55",
+              "tier": 3,
+              "why": "Sweets and snacks, not soap.",
+              "say": [
+                "sweet shop",
+                "mithai shop",
+                "bakery",
+                "halwai"
+              ]
+            },
+            {
+              "id": "a56",
+              "tier": 3,
+              "why": "A hardware shop sells tools; powder looks out of place.",
+              "say": [
+                "hardware shop",
+                "hardware store",
+                "kirana hardware"
+              ]
+            },
+            {
+              "id": "a57",
+              "tier": 3,
+              "why": "The post office doesn't sell goods.",
+              "say": [
+                "post office",
+                "post"
+              ]
+            },
+            {
+              "id": "a58",
+              "tier": 3,
+              "why": "Pilgrims carry little and buy offerings.",
+              "say": [
+                "pilgrims",
+                "pilgrimage",
+                "tirth"
+              ]
+            },
+            {
+              "id": "a59",
+              "tier": 3,
+              "why": "Drivers are passing through, not doing laundry.",
+              "say": [
+                "truck drivers",
+                "truck stop",
+                "auto stand",
+                "taxi stand"
+              ]
+            },
+            {
+              "id": "a60",
+              "tier": 3,
+              "why": "Gyms didn't exist for most people then.",
+              "say": [
+                "gym",
+                "gyms",
+                "sports club"
+              ]
+            },
+            {
+              "id": "a61",
+              "tier": 3,
+              "why": "Your own backyard is where you make it; nobody walks by.",
+              "say": [
+                "backyard",
+                "garage",
+                "courtyard"
+              ]
+            },
+            {
+              "id": "a62",
+              "tier": 3,
+              "why": "Prisons buy through the government, slowly.",
+              "say": [
+                "jail",
+                "prison"
+              ]
+            }
+          ],
+          "real": {
+            "answer": "door to door",
+            "text": "He cycled door to door around his town, selling packets at about ₹3.50 a kilo, a quarter of the big brand's price.",
+            "source": "https://www.thebetterindia.com/171504/gujarat-nirma-karsanbhai-patel-make-in-india/",
+            "also": [
+              "https://www.business-standard.com/article/economy-policy/inventor-of-low-cost-detergents-110080400121_1.html"
+            ]
+          }
+        },
+        {
+          "kind": "typed",
+          "year": 1975,
+          "title": "Beyond home",
+          "stage": 1,
+          "story": "Your powder sells well near home, but most people have never heard of it.",
+          "question": "Name something that gets people to try a brand nobody knows.",
+          "answers": [
+            {
+              "id": "a01",
+              "tier": 0,
+              "why": "A catchy song with the name sticks in everyone's head.",
+              "say": [
+                "jingle",
+                "a jingle",
+                "catchy song",
+                "song",
+                "catchy jingle",
+                "theme song",
+                "ad song",
+                "advertising song"
+              ]
+            },
+            {
+              "id": "a02",
+              "tier": 0,
+              "why": "Nobody fears trying if they can get their money back.",
+              "say": [
+                "money back guarantee",
+                "money back",
+                "refund",
+                "guarantee",
+                "full refund",
+                "money back offer"
+              ]
+            },
+            {
+              "id": "a03",
+              "tier": 0,
+              "why": "Seeing a dirty shirt come clean beats any promise.",
+              "say": [
+                "demo",
+                "demonstration",
+                "live demo",
+                "wash test",
+                "washing demo",
+                "show it working",
+                "before and after",
+                "side by side test",
+                "comparison test"
+              ]
+            },
+            {
+              "id": "a04",
+              "tier": 0,
+              "why": "If the dhobi uses it, the whole street notices.",
+              "say": [
+                "give dhobis free",
+                "dhobi",
+                "dhobis",
+                "washermen",
+                "laundry men"
+              ]
+            },
+            {
+              "id": "a05",
+              "tier": 0,
+              "why": "Tiny cheap packets let anyone try it for a coin or two.",
+              "say": [
+                "sachets",
+                "sachet",
+                "small packets",
+                "small packet",
+                "mini packs",
+                "trial pack",
+                "one rupee pack",
+                "small pack"
+              ]
+            },
+            {
+              "id": "a06",
+              "tier": 0,
+              "why": "Painted walls stay up for years in every village.",
+              "say": [
+                "wall painting",
+                "painted walls",
+                "wall ads",
+                "wall writing",
+                "wall advert",
+                "graffiti"
+              ]
+            },
+            {
+              "id": "a07",
+              "tier": 0,
+              "why": "A van with a loudspeaker reaches villages no paper does.",
+              "say": [
+                "loudspeaker",
+                "van with speaker",
+                "loudspeaker van",
+                "announcement van",
+                "megaphone",
+                "mic announcement",
+                "rickshaw announcement"
+              ]
+            },
+            {
+              "id": "a08",
+              "tier": 0,
+              "why": "Swap their old soap bar for a packet, and they'll try it.",
+              "say": [
+                "exchange offer",
+                "swap old soap",
+                "exchange",
+                "trade in"
+              ]
+            },
+            {
+              "id": "a09",
+              "tier": 0,
+              "why": "A street play draws a crowd and makes them laugh.",
+              "say": [
+                "street play",
+                "nukkad natak",
+                "skit",
+                "drama",
+                "puppet show"
+              ]
+            },
+            {
+              "id": "a10",
+              "tier": 1,
+              "why": "Free packets get it into homes, but they cost you.",
+              "say": [
+                "free samples",
+                "free sample",
+                "samples",
+                "sample",
+                "free trial",
+                "sample packets",
+                "trial",
+                "free packet",
+                "freebies"
+              ]
+            },
+            {
+              "id": "a11",
+              "tier": 1,
+              "why": "Radio reaches far, cheaply, even where there's no TV.",
+              "say": [
+                "radio",
+                "radio ad",
+                "radio advert",
+                "radio advertisement",
+                "radio jingle",
+                "vividh bharati"
+              ]
+            },
+            {
+              "id": "a12",
+              "tier": 1,
+              "why": "Film audiences sit still and watch the ads.",
+              "say": [
+                "cinema ad",
+                "cinema advert",
+                "ad in cinema",
+                "movie ad",
+                "theatre ad",
+                "slide in cinema"
+              ]
+            },
+            {
+              "id": "a13",
+              "tier": 1,
+              "why": "A friendly character people remember.",
+              "say": [
+                "mascot",
+                "cartoon character",
+                "brand character",
+                "character"
+              ]
+            },
+            {
+              "id": "a14",
+              "tier": 1,
+              "why": "A bright packet stands out on a crowded shelf.",
+              "say": [
+                "packaging",
+                "nice packaging",
+                "bright packet",
+                "bright packaging",
+                "colourful packet",
+                "attractive packing",
+                "packet design"
+              ]
+            },
+            {
+              "id": "a15",
+              "tier": 1,
+              "why": "A much lower price makes trying it an easy choice.",
+              "say": [
+                "low price",
+                "cheap price",
+                "lower price",
+                "cheaper",
+                "cheap",
+                "price cut",
+                "undercut",
+                "affordable"
+              ]
+            },
+            {
+              "id": "a16",
+              "tier": 1,
+              "why": "People trust what their friends say.",
+              "say": [
+                "word of mouth",
+                "tell friends",
+                "recommendations",
+                "recommendation",
+                "spread the word"
+              ]
+            },
+            {
+              "id": "a17",
+              "tier": 1,
+              "why": "Paying buyers to bring friends grows it on its own.",
+              "say": [
+                "referral",
+                "refer a friend",
+                "referral bonus",
+                "refer"
+              ]
+            },
+            {
+              "id": "a18",
+              "tier": 1,
+              "why": "Going door to door, you can show it and answer questions.",
+              "say": [
+                "door to door",
+                "house to house",
+                "door to door sales",
+                "salesmen",
+                "salesman",
+                "sales team"
+              ]
+            },
+            {
+              "id": "a19",
+              "tier": 1,
+              "why": "A stall at a mela meets thousands in a day.",
+              "say": [
+                "mela stall",
+                "fair stall",
+                "stall at a fair",
+                "mela",
+                "fair",
+                "exhibition",
+                "trade fair"
+              ]
+            },
+            {
+              "id": "a20",
+              "tier": 1,
+              "why": "Shopkeepers push what earns them more.",
+              "say": [
+                "shopkeeper margin",
+                "dealer margin",
+                "commission",
+                "pay shopkeepers more",
+                "shop margin",
+                "credit to shops"
+              ]
+            },
+            {
+              "id": "a21",
+              "tier": 2,
+              "why": "Few homes had a TV yet, and it's costly.",
+              "say": [
+                "tv ad",
+                "tv advert",
+                "television",
+                "tv",
+                "tv commercial",
+                "television ad",
+                "commercial",
+                "doordarshan"
+              ]
+            },
+            {
+              "id": "a22",
+              "tier": 2,
+              "why": "Papers reach readers, but most can't picture a powder from print.",
+              "say": [
+                "newspaper",
+                "newspaper ad",
+                "newspapers",
+                "paper ad",
+                "magazine",
+                "magazine ad"
+              ]
+            },
+            {
+              "id": "a23",
+              "tier": 2,
+              "why": "Cheap and visible, though easy to walk past.",
+              "say": [
+                "poster",
+                "posters",
+                "banner",
+                "banners",
+                "flyers",
+                "flyer",
+                "pamphlets",
+                "leaflets",
+                "leaflet",
+                "pamphlet",
+                "handbills"
+              ]
+            },
+            {
+              "id": "a24",
+              "tier": 2,
+              "why": "Seen by many, but they cost a lot for a small brand.",
+              "say": [
+                "billboard",
+                "billboards",
+                "hoarding",
+                "hoardings",
+                "big sign"
+              ]
+            },
+            {
+              "id": "a25",
+              "tier": 2,
+              "why": "Fun, but people enter for the prize, not the powder.",
+              "say": [
+                "contest",
+                "competition",
+                "lucky draw",
+                "raffle",
+                "lottery",
+                "quiz"
+              ]
+            },
+            {
+              "id": "a26",
+              "tier": 2,
+              "why": "Money off works, but it trains people to wait for it.",
+              "say": [
+                "coupons",
+                "coupon",
+                "voucher",
+                "vouchers",
+                "cashback"
+              ]
+            },
+            {
+              "id": "a27",
+              "tier": 2,
+              "why": "A gift gets attention, but the gift gets remembered, not you.",
+              "say": [
+                "free gift",
+                "gift",
+                "gifts",
+                "free bucket",
+                "free bowl",
+                "free spoon"
+              ]
+            },
+            {
+              "id": "a28",
+              "tier": 2,
+              "why": "Two for one gets a try, but it costs you a lot.",
+              "say": [
+                "buy one get one",
+                "bogo",
+                "buy 1 get 1 free",
+                "buy one get one free",
+                "two for one",
+                "2 for 1"
+              ]
+            },
+            {
+              "id": "a29",
+              "tier": 2,
+              "why": "A sale gets a try from bargain hunters.",
+              "say": [
+                "discount",
+                "discounts",
+                "sale",
+                "offer",
+                "offers",
+                "deal"
+              ]
+            },
+            {
+              "id": "a30",
+              "tier": 2,
+              "why": "Sponsoring a team puts your name in front of crowds, for a price.",
+              "say": [
+                "sponsorship",
+                "sponsor",
+                "sponsor cricket",
+                "sponsor a team",
+                "sponsor an event"
+              ]
+            },
+            {
+              "id": "a31",
+              "tier": 2,
+              "why": "Stars sell, but they cost more than you earn in a year.",
+              "say": [
+                "celebrity",
+                "celebrity endorsement",
+                "film star",
+                "cricketer",
+                "bollywood actor",
+                "actor",
+                "actress",
+                "famous person",
+                "brand ambassador"
+              ]
+            },
+            {
+              "id": "a32",
+              "tier": 2,
+              "why": "Happy buyers' words help, once you have some.",
+              "say": [
+                "reviews",
+                "review",
+                "testimonials",
+                "testimonial",
+                "ratings"
+              ]
+            },
+            {
+              "id": "a33",
+              "tier": 2,
+              "why": "A good shop display helps, once the shop stocks you.",
+              "say": [
+                "display",
+                "shop display",
+                "window display",
+                "shelf display",
+                "stand"
+              ]
+            },
+            {
+              "id": "a34",
+              "tier": 2,
+              "why": "A short, sharp line helps people remember you.",
+              "say": [
+                "slogan",
+                "tagline",
+                "catchy slogan",
+                "motto"
+              ]
+            },
+            {
+              "id": "a35",
+              "tier": 2,
+              "why": "A placement in a film costs a lot but gets seen.",
+              "say": [
+                "film placement",
+                "product placement",
+                "in a movie",
+                "movie placement"
+              ]
+            },
+            {
+              "id": "a36",
+              "tier": 2,
+              "why": "Schools reach families, but children don't buy powder.",
+              "say": [
+                "school programme",
+                "school visit",
+                "school event"
+              ]
+            },
+            {
+              "id": "a37",
+              "tier": 3,
+              "why": "The first idea everyone has; it needs to say how.",
+              "say": [
+                "advertisement",
+                "advert",
+                "ads",
+                "ad",
+                "advertising",
+                "advertisment",
+                "advertise",
+                "adverts"
+              ]
+            },
+            {
+              "id": "a38",
+              "tier": 3,
+              "why": "Marketing is the whole job, not a plan.",
+              "say": [
+                "marketing",
+                "promotion",
+                "promote",
+                "publicity",
+                "branding",
+                "brand"
+              ]
+            },
+            {
+              "id": "a39",
+              "tier": 3,
+              "why": "No social media for decades yet.",
+              "say": [
+                "social media",
+                "instagram",
+                "facebook",
+                "twitter",
+                "influencer",
+                "influencers",
+                "youtube",
+                "whatsapp",
+                "tiktok",
+                "reels",
+                "snapchat"
+              ]
+            },
+            {
+              "id": "a40",
+              "tier": 3,
+              "why": "No internet for decades yet.",
+              "say": [
+                "website",
+                "online ads",
+                "google ads",
+                "internet",
+                "email",
+                "emails",
+                "online",
+                "pop up ads",
+                "app",
+                "sms",
+                "text message"
+              ]
+            },
+            {
+              "id": "a41",
+              "tier": 3,
+              "why": "A logo alone won't make anyone try it.",
+              "say": [
+                "logo",
+                "new logo",
+                "brand logo"
+              ]
+            },
+            {
+              "id": "a42",
+              "tier": 3,
+              "why": "A new name doesn't tell anyone what it's for.",
+              "say": [
+                "new name",
+                "rename",
+                "change name",
+                "name change"
+              ]
+            },
+            {
+              "id": "a43",
+              "tier": 3,
+              "why": "A higher price makes a new name harder to try.",
+              "say": [
+                "premium",
+                "high price",
+                "expensive",
+                "raise price",
+                "luxury"
+              ]
+            },
+            {
+              "id": "a44",
+              "tier": 3,
+              "why": "Fireworks and balloons are gone in a minute.",
+              "say": [
+                "fireworks",
+                "balloons",
+                "balloon",
+                "skywriting",
+                "airplane banner"
+              ]
+            },
+            {
+              "id": "a45",
+              "tier": 3,
+              "why": "Phoning strangers in 1975 meant few phones and big bills.",
+              "say": [
+                "phone calls",
+                "telemarketing",
+                "call people",
+                "cold calling"
+              ]
+            },
+            {
+              "id": "a46",
+              "tier": 3,
+              "why": "Selling abroad first means nobody at home knows you.",
+              "say": [
+                "export",
+                "sell abroad",
+                "abroad"
+              ]
+            },
+            {
+              "id": "a47",
+              "tier": 3,
+              "why": "Making it better matters, but nobody knows to try it yet.",
+              "say": [
+                "better quality",
+                "improve quality",
+                "quality",
+                "better product",
+                "make it better"
+              ]
+            },
+            {
+              "id": "a48",
+              "tier": 3,
+              "why": "A new smell is nice, but it won't bring first-time buyers.",
+              "say": [
+                "perfume",
+                "fragrance",
+                "nice smell",
+                "scent"
+              ]
+            },
+            {
+              "id": "a49",
+              "tier": 3,
+              "why": "Bigger packs ask more of someone who's never tried it.",
+              "say": [
+                "bigger packs",
+                "big pack",
+                "family pack",
+                "bulk pack"
+              ]
+            },
+            {
+              "id": "a50",
+              "tier": 3,
+              "why": "Begging for a try puts people off.",
+              "say": [
+                "beg",
+                "ask nicely",
+                "please"
+              ]
+            },
+            {
+              "id": "a51",
+              "tier": 3,
+              "why": "Free delivery helps once people want it.",
+              "say": [
+                "free delivery",
+                "home delivery",
+                "delivery"
+              ]
+            },
+            {
+              "id": "a52",
+              "tier": 3,
+              "why": "Shouting louder than rivals rarely works.",
+              "say": [
+                "shout",
+                "shouting",
+                "yell"
+              ]
+            },
+            {
+              "id": "a53",
+              "tier": 3,
+              "why": "A clever name helps a little, but not on its own.",
+              "say": [
+                "catchy name",
+                "good name",
+                "nice name"
+              ]
+            },
+            {
+              "id": "a54",
+              "tier": 3,
+              "why": "Copying the big brand's look gets you into trouble.",
+              "say": [
+                "copy big brand",
+                "copy",
+                "fake",
+                "look like surf"
+              ]
+            },
+            {
+              "id": "a55",
+              "tier": 3,
+              "why": "Giving the whole thing away for free sinks you.",
+              "say": [
+                "free",
+                "give it free",
+                "free for everyone",
+                "give away"
+              ]
+            },
+            {
+              "id": "a56",
+              "tier": 3,
+              "why": "A flash mob was decades away, and it's costly.",
+              "say": [
+                "flash mob",
+                "dance",
+                "event"
+              ]
+            },
+            {
+              "id": "a57",
+              "tier": 3,
+              "why": "Emails and texts didn't exist for buyers then.",
+              "say": [
+                "newsletter",
+                "mailers",
+                "mailing list"
+              ]
+            },
+            {
+              "id": "a58",
+              "tier": 3,
+              "why": "Loyalty cards need regular buyers first.",
+              "say": [
+                "loyalty card",
+                "loyalty program",
+                "points card",
+                "membership"
+              ]
+            },
+            {
+              "id": "a59",
+              "tier": 3,
+              "why": "Stickers are cheap but forgotten fast.",
+              "say": [
+                "stickers",
+                "sticker",
+                "badges"
+              ]
+            },
+            {
+              "id": "a60",
+              "tier": 3,
+              "why": "Writing letters to strangers rarely gets a reply.",
+              "say": [
+                "letters",
+                "post letters"
+              ]
+            },
+            {
+              "id": "a61",
+              "tier": 3,
+              "why": "Shops won't stock a name nobody asks for.",
+              "say": [
+                "put it in shops",
+                "shops",
+                "stores",
+                "supermarket"
+              ]
+            }
+          ],
+          "real": {
+            "answer": "jingle",
+            "text": "A short, catchy jingle with the brand's name went out on the radio in 1975 and later on TV. It ran for decades.",
+            "source": "https://www.afaqs.com/news/advertising/50-years-on-nirma-reworks-its-iconic-jingle-for-a-changed-india-10910320"
+          }
+        }
+      ]
+    }
+  ]
+}

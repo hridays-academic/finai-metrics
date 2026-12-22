@@ -27,6 +27,12 @@ naming the company adds 100 before turn 2, then 80, 60, 40, 20. Max 600.
   only turn an unfinished answer into 0.
 - Saved for signed-in players who may save (progress.may_save) only: points
   and tier per turn, never the pieces chosen.
+- Phase 25, typed answers (SKYLINE_TYPED; day 1 so far, from
+  data/skyline_typed.json): one question, one typed answer, matched against a
+  server-side list (services/skyline_match.py, no AI). Each accepted answer
+  has a tier and a reason. A miss costs nothing and the player tries again
+  until the clock runs out; the list never reaches the browser. Misses are
+  kept on dev and test databases only, with nothing about who typed them.
 """
 import hashlib
 import json
@@ -40,7 +46,7 @@ import psycopg
 from pydantic import BaseModel, Field
 
 from app.config import get_settings
-from app.services import audit, db as db_service, progress
+from app.services import audit, db as db_service, progress, skyline_match
 from app.services.daily_queue import Queue
 from app.services.league_service import LeagueError
 
@@ -65,9 +71,17 @@ queue = Queue(table="skyline_approvals", start_key="skyline_start")
 
 # ---------- Content ----------
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=2)
+def _days(typed: bool) -> list[dict]:
+    out = json.loads((DATA / "skyline_days.json").read_text(encoding="utf-8"))["days"]
+    if typed:
+        swap = {d["n"]: d for d in json.loads((DATA / "skyline_typed.json").read_text(encoding="utf-8"))["days"]}
+        out = [d | {"turns": swap[d["n"]]["turns"]} if d["n"] in swap else d for d in out]
+    return out
+
+
 def days() -> list[dict]:
-    return json.loads((DATA / "skyline_days.json").read_text(encoding="utf-8"))["days"]
+    return _days(get_settings().skyline_typed)
 
 
 def day(n: int) -> dict:
@@ -255,15 +269,21 @@ def _check(conn: psycopg.Connection, n: int) -> dict:
 
 # ---------- What the browser sees ----------
 
+Kind = Literal["move", "call", "typed"]
+
+
 class TurnBrief(BaseModel):
     """What shows before Ready: no pieces, no answers."""
     t: int
-    kind: Literal["move", "call"]
+    kind: Kind
     year: int
     title: str
     situation: Optional[str] = None
     have: Optional[str] = None
     question: Optional[str] = None
+    story: Optional[str] = None  # typed turns
+    hint: Optional[str] = None  # typed turns: shown on the first turn only
+    stage: Optional[int] = None  # typed turns: the building this turn happens in
 
 
 class PieceOut(BaseModel):
@@ -297,7 +317,7 @@ class DayOut(BaseModel):
     scene: str
     tiers: list[str]  # the day's four names, best first; the zero tier is always "Shop shut"
     turns: int
-    kinds: list[Literal["move", "call"]]
+    kinds: list[Kind]
     played: Optional["PlayOut"] = None
 
 
@@ -319,6 +339,9 @@ def day_out(conn: psycopg.Connection, n: int, user: Optional[dict]) -> DayOut:
 
 def brief(conn: psycopg.Connection, n: int, t: int) -> TurnBrief:
     tr = turn(_check(conn, n), t)
+    if tr["kind"] == "typed":
+        return TurnBrief(t=t, kind="typed", year=tr["year"], title=tr["title"], story=tr["story"],
+                         question=tr["question"], hint=tr.get("hint"), stage=tr.get("stage"))
     if tr["kind"] == "move":
         return TurnBrief(t=t, kind="move", year=tr["year"], title=tr["title"], situation=tr["situation"], have=tr["have"])
     return TurnBrief(t=t, kind="call", year=tr["year"], title=tr["title"], question=tr["question"])
@@ -335,6 +358,8 @@ def ready(conn: psycopg.Connection, n: int, t: int, clocked: bool) -> TurnReady:
         _sweep(conn)
         clock = secrets.token_urlsafe(12)
         conn.execute("INSERT INTO skyline_clocks (id, day_n, turn) VALUES (%s, %s, %s)", (clock, n, t))
+    if tr["kind"] == "typed":
+        return TurnReady(t=t, clock=clock)
     if tr["kind"] == "move":
         return TurnReady(t=t, clock=clock, what=[PieceOut(**p) for p in shown(n, t, tr["what"])],
                          how=[PieceOut(**p) for p in shown(n, t, tr["how"])])
@@ -361,17 +386,20 @@ class AnswerIn(BaseModel):
     how: Optional[str] = Field(default=None, max_length=8)
     low: Optional[float] = None
     high: Optional[float] = None
+    text: Optional[str] = Field(default=None, max_length=60)  # typed turns
+    pick: Optional[str] = Field(default=None, max_length=8)  # typed: a "Did you mean" choice
 
 
 class RealOut(BaseModel):
     plan: Optional[str] = None  # the real move as one of the plans (move turns)
     text: str
     source: str
+    also: list[str] = []  # more sources
 
 
 class TurnResult(BaseModel):
     t: int
-    kind: Literal["move", "call"]
+    kind: Kind
     tier: int  # 0 best .. 4 "Shop shut"
     points: int
     why: str
@@ -404,6 +432,8 @@ def fmt(tr: dict, v: float) -> str:
 def score_turn(conn: Optional[psycopg.Connection], n: int, t: int, body: AnswerIn, late: bool = False) -> TurnResult:
     d = day(n)
     tr = turn(d, t)
+    if tr["kind"] == "typed":
+        return score_typed(n, t, tr, body, late)
     if tr["kind"] == "move":
         real = tr["real"]
         real_out = RealOut(plan=sentence(tr, real["what"], real["how"]), text=real["text"], source=real["source"])
@@ -432,6 +462,87 @@ def score_turn(conn: Optional[psycopg.Connection], n: int, t: int, body: AnswerI
                       real=real_out)
 
 
+# ---------- Typed turns (phase 25) ----------
+
+def _typed_answer(n: int, t: int, tr: dict, body: AnswerIn) -> tuple[Optional[dict], Optional[str]]:
+    """The accepted answer for what was sent (a picked choice wins), and the corrected spelling if we fixed it."""
+    by_id = {a["id"]: a for a in tr["answers"]}
+    if body.pick:
+        found = next((a for a in tr["answers"] if _token(n, t, a["id"]) == body.pick), None)
+        if found is None:
+            raise LeagueError(422, "no_such_choice", "That choice isn't part of this turn.")
+        return found, None
+    if not body.text:
+        return None, None
+    m = skyline_match.match(tr["answers"], body.text)
+    return (by_id[m.answer], m.corrected) if m.status == "accepted" else (None, None)
+
+
+def _real_answer(tr: dict) -> Optional[dict]:
+    real = tr["real"].get("answer")
+    return next((a for a in tr["answers"] if real in a["say"]), None) if real else None
+
+
+def score_typed(n: int, t: int, tr: dict, body: AnswerIn, late: bool) -> TurnResult:
+    real = tr["real"]
+    real_out = RealOut(text=real["text"], source=real["source"], also=real.get("also", []))
+    found, _ = (None, None) if late else _typed_answer(n, t, tr, body)
+    if found is None:
+        return TurnResult(t=t, kind="typed", tier=4, points=0, why="No answer in time. The story carries on.", real=real_out)
+    tier = found["tier"]
+    mine = _real_answer(tr)
+    versus = None
+    if mine is not None:
+        versus = "matches" if mine["id"] == found["id"] else "level" if tier == mine["tier"] else "beats" if tier < mine["tier"] else None
+    return TurnResult(t=t, kind="typed", tier=tier, points=TIER_POINTS[tier], why=found["why"], plan=found["say"][0],
+                      rare=tier == 0, versus=versus, real=real_out)
+
+
+class ChoiceOut(BaseModel):
+    id: str
+    text: str
+
+
+class TryOut(BaseModel):
+    """One typed try: scored (the turn is over), unsure (pick one of up to two), or unknown (try again)."""
+    status: Literal["scored", "unsure", "unknown"]
+    corrected: Optional[str] = None
+    choices: list[ChoiceOut] = []
+    result: Optional[TurnResult] = None
+
+
+def _still_in_time(conn: psycopg.Connection, clock: Optional[str], n: int, t: int) -> bool:
+    if not clock:
+        return True
+    row = conn.execute("SELECT started_at FROM skyline_clocks WHERE id = %s AND day_n = %s AND turn = %s",
+                       (clock, n, t)).fetchone()
+    if row is None:
+        return True
+    return datetime.now(timezone.utc) - row["started_at"] <= timedelta(seconds=CLOCK_SECONDS + CLOCK_ALLOWANCE)
+
+
+def try_typed(conn: psycopg.Connection, n: int, t: int, body: AnswerIn) -> TryOut:
+    tr = turn(_check(conn, n), t)
+    if tr["kind"] != "typed":
+        raise LeagueError(422, "not_typed", "This turn isn't answered by typing.")
+    if not _still_in_time(conn, body.clock, n, t) or (not body.text and not body.pick):
+        _clock_late(conn, body.clock, n, t)  # the row goes; out of time or nothing sent scores 0
+        return TryOut(status="scored", result=score_typed(n, t, tr, body, late=True))
+    if body.pick:
+        _clock_late(conn, body.clock, n, t)
+        return TryOut(status="scored", result=score_typed(n, t, tr, body, late=False))
+    m = skyline_match.match(tr["answers"], body.text or "")
+    if m.status == "accepted":
+        _clock_late(conn, body.clock, n, t)
+        return TryOut(status="scored", corrected=m.corrected, result=score_typed(n, t, tr, body, late=False))
+    if m.status == "unsure":
+        by_id = {a["id"]: a for a in tr["answers"]}
+        return TryOut(status="unsure", choices=[ChoiceOut(id=_token(n, t, c), text=by_id[c]["say"][0]) for c in m.choices])
+    if preview_allowed():
+        conn.execute("INSERT INTO skyline_misses (day_n, turn, typed) VALUES (%s, %s, %s)", (n, t, (body.text or "")[:60]))
+    return TryOut(status="unknown")
+
+
 def answer(conn: psycopg.Connection, n: int, t: int, body: AnswerIn) -> TurnResult:
     _check(conn, n)
     late = _clock_late(conn, body.clock, n, t)
@@ -448,7 +559,12 @@ class NameOut(BaseModel):
 
 def name_right(d: dict, guess: str) -> bool:
     g = _norm(guess)
-    return bool(g) and (g == _norm(d["company"]) or g in {_norm(a) for a in d["aliases"]})
+    if not g:
+        return False
+    if g == _norm(d["company"]) or g in {_norm(a) for a in d["aliases"]}:
+        return True
+    # Phase 25: the same spelling help as typed answers ("nirmaa").
+    return skyline_match.match([{"id": "c", "say": [d["company"], *d["aliases"]]}], guess).status == "accepted"
 
 
 def name(conn: psycopg.Connection, n: int, body: NameIn) -> NameOut:
@@ -463,7 +579,7 @@ class FinishAnswer(AnswerIn):
 
 
 class FinishIn(BaseModel):
-    answers: list[FinishAnswer] = Field(min_length=TURNS, max_length=TURNS)
+    answers: list[FinishAnswer] = Field(min_length=1, max_length=TURNS)
     name_guess: Optional[str] = Field(default=None, max_length=80)
     name_turn: Optional[int] = Field(default=None, ge=1, le=TURNS)
 
@@ -495,9 +611,10 @@ class StatsOut(BaseModel):
 def finish(conn: psycopg.Connection, n: int, user: Optional[dict], body: FinishIn) -> PlayOut:
     d = _check(conn, n)
     by_t = {a.t: a for a in body.answers}
-    if sorted(by_t) != list(range(1, TURNS + 1)):
-        raise LeagueError(422, "all_turns", "Send one answer for each of the five turns.")
-    results = [score_turn(conn, n, t, by_t[t], late=by_t[t].timed_out) for t in range(1, TURNS + 1)]
+    count = len(d["turns"])
+    if sorted(by_t) != list(range(1, count + 1)):
+        raise LeagueError(422, "all_turns", "Send one answer for each turn.")
+    results = [score_turn(conn, n, t, by_t[t], late=by_t[t].timed_out) for t in range(1, count + 1)]
     named = bool(body.name_guess) and body.name_turn is not None and name_right(d, body.name_guess)
     bonus = NAME_BONUS[body.name_turn] if named else 0
     total = min(MAX_SCORE, sum(r.points for r in results) + bonus)
@@ -526,7 +643,7 @@ def finish(conn: psycopg.Connection, n: int, user: Optional[dict], body: FinishI
     if not old:
         conn.execute("""INSERT INTO points_ledger (user_id, source, ref, points) VALUES (%s, 'skyline', %s, %s)
                         ON CONFLICT (user_id, source, ref) DO NOTHING""", (user["id"], str(n), total))
-        for t in range(1, TURNS + 1):
+        for t in range(1, count + 1):
             a = by_t[t]
             tr = d["turns"][t - 1]
             if tr["kind"] == "move" and a.what and a.how and not a.timed_out:

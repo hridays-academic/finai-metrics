@@ -2,11 +2,12 @@
 from datetime import date
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
+from app.config import get_settings
 from app.routes.deps import optional_user, require_admin, require_user
-from app.services import skyline
+from app.services import rate_limit, skyline
 from app.services.db import get_conn
 
 router = APIRouter()
@@ -84,7 +85,29 @@ def answer(n: int, t: int, body: skyline.AnswerIn) -> skyline.TurnResult:
         return skyline.answer(conn, n, t, body)
 
 
-@router.post("/api/skyline/days/{n}/name", response_model=skyline.NameOut, dependencies=[Depends(_on)])
+# Phase 25: a typed try. Limited per IP so the answer list can't be harvested
+# by guessing (generous enough for a classroom behind one address).
+TRY_LIMITS = [(60, 60), (3600, 600)]
+
+
+def _try_limit(request: Request) -> None:
+    if not get_settings().auth_rate_limits_enabled:  # the test suite only
+        return
+    ip = rate_limit.client_ip(request.headers, request.client.host if request.client else None)
+    result = rate_limit.check_key("skyline_try", ip, TRY_LIMITS)
+    if not result.allowed:
+        raise HTTPException(status_code=429, detail="Too many tries at once. Wait a moment and try again.",
+                            headers={"Retry-After": str(result.retry_after)})
+
+
+@router.post("/api/skyline/days/{n}/turns/{t}/try", response_model=skyline.TryOut,
+             dependencies=[Depends(_on), Depends(_try_limit)])
+def try_typed(n: int, t: int, body: skyline.AnswerIn) -> skyline.TryOut:
+    with get_conn() as conn:
+        return skyline.try_typed(conn, n, t, body)
+
+
+@router.post("/api/skyline/days/{n}/name", response_model=skyline.NameOut, dependencies=[Depends(_on), Depends(_try_limit)])
 def name(n: int, body: skyline.NameIn) -> skyline.NameOut:
     with get_conn() as conn:
         return skyline.name(conn, n, body)
