@@ -1,0 +1,1993 @@
+{
+  "note": "Skyline (phase 22). DRAFT: every line waits for Hriday's approval (vault: Areas/Skyline days (for approval).md). Facts carry a source; the scores are Stackly's judgement of a plan, not facts. Pieces: gives = needs it meets, costs = limits it runs into, pop = how obvious it looks (1 to 6), used only for the prepared estimate under 30 players.",
+  "days": [
+    {
+      "n": 1,
+      "company": "Nirma",
+      "aliases": [
+        "nirma",
+        "nirma ltd",
+        "nirma limited",
+        "nirma group"
+      ],
+      "secret": [
+        "nirma",
+        "karsanbhai",
+        "patel",
+        "nirupama",
+        "searles",
+        "nuvoco",
+        "sabki pasand"
+      ],
+      "origin": "India",
+      "trade": "factory",
+      "start_year": 1969,
+      "scene": "1969, western India. A chemist mixes washing powder in his backyard after work and sells it from his bicycle.",
+      "tiers": [
+        "Spotless",
+        "Fresh",
+        "Rinsed",
+        "Stained"
+      ],
+      "turns": [
+        {
+          "kind": "move",
+          "year": 1969,
+          "title": "The first packets",
+          "situation": "The big brand's washing powder costs more than most families can pay, so they scrub clothes with hard soap bars. Nobody has heard of yours.",
+          "have": "One bicycle, a backyard and your evenings. No money for adverts.",
+          "needs": {
+            "cheap": [
+              25,
+              "a price most families can pay"
+            ],
+            "reach": [
+              15,
+              "a way to reach buyers"
+            ],
+            "trust": [
+              20,
+              "a reason to try a name nobody knows"
+            ]
+          },
+          "limits": {
+            "money": [
+              25,
+              "It needs money you don't have."
+            ],
+            "shelf": [
+              20,
+              "Big shops won't stock a name nobody knows."
+            ],
+            "copy": [
+              20,
+              "A copy of the big brand looks like a fake, which puts people off."
+            ],
+            "upfront": [
+              15,
+              "It costs more than families have on the day."
+            ]
+          },
+          "what": [
+            {
+              "id": "w1",
+              "text": "Sell a much cheaper powder",
+              "gives": [
+                "cheap"
+              ],
+              "costs": [],
+              "pop": 6
+            },
+            {
+              "id": "w2",
+              "text": "Copy the big brand's box and colours",
+              "gives": [],
+              "costs": [
+                "copy"
+              ],
+              "pop": 2
+            },
+            {
+              "id": "w3",
+              "text": "Sell a stronger, premium powder",
+              "gives": [],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "w4",
+              "text": "Sell big family-size sacks",
+              "gives": [],
+              "costs": [
+                "upfront"
+              ],
+              "pop": 1
+            },
+            {
+              "id": "w5",
+              "text": "Give a free sample to every home",
+              "gives": [
+                "trust"
+              ],
+              "costs": [
+                "money"
+              ],
+              "pop": 3
+            },
+            {
+              "id": "w6",
+              "text": "Sell tiny packets, enough for one wash",
+              "gives": [
+                "cheap"
+              ],
+              "costs": [],
+              "pop": 1
+            }
+          ],
+          "how": [
+            {
+              "id": "h1",
+              "text": "with adverts in newspapers and cinemas",
+              "gives": [
+                "reach"
+              ],
+              "costs": [
+                "money"
+              ],
+              "pop": 3
+            },
+            {
+              "id": "h2",
+              "text": "door to door, with money back if it doesn't work",
+              "gives": [
+                "reach",
+                "trust"
+              ],
+              "costs": [],
+              "pop": 3
+            },
+            {
+              "id": "h3",
+              "text": "through big city department stores",
+              "gives": [
+                "reach"
+              ],
+              "costs": [
+                "shelf"
+              ],
+              "pop": 2
+            },
+            {
+              "id": "h4",
+              "text": "through local grocers, paid once it sells",
+              "gives": [
+                "reach"
+              ],
+              "costs": [],
+              "pop": 5
+            },
+            {
+              "id": "h5",
+              "text": "at the weekly village markets",
+              "gives": [
+                "reach"
+              ],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "h6",
+              "text": "with a painted sign on your bicycle",
+              "gives": [],
+              "costs": [],
+              "pop": 2
+            }
+          ],
+          "fixes": {
+            "w1+h4": {
+              "add": 12,
+              "why": "A low price in shops people already use. Waiting to be paid is hard with no savings, but it works."
+            },
+            "w6+h2": {
+              "add": 8,
+              "why": "One wash costs almost nothing, so trying an unknown name feels safe, and you're there to answer questions."
+            },
+            "w6+h5": {
+              "add": 14,
+              "why": "A one-wash packet costs almost nothing, so a market crowd will try it."
+            },
+            "w5+h2": {
+              "add": 10,
+              "why": "Samples and a promise build trust fast, but giving powder away costs money you don't have."
+            },
+            "w3+h2": {
+              "add": 5,
+              "why": "Door to door builds trust, but a premium powder is still more than most families can pay."
+            }
+          },
+          "real": {
+            "what": "w1",
+            "how": "h2",
+            "text": "He made the powder himself and sold it for a fraction of the big brand's price, cycling door to door and promising money back if it didn't work.",
+            "source": "https://www.thebetterindia.com/171504/gujarat-nirma-karsanbhai-patel-make-in-india/"
+          },
+          "leak_words": [
+            "money back",
+            "door to door"
+          ]
+        },
+        {
+          "kind": "call",
+          "year": 1969,
+          "title": "Your price",
+          "question": "The big brand sells for about ₹13 a kilo. What price per kilo did he charge for his powder?",
+          "unit": "₹ a kilo",
+          "prefix": "₹",
+          "min": 0,
+          "max": 15,
+          "step": 0.5,
+          "answer": 3.5,
+          "tight": 1.5,
+          "wide": 4,
+          "near": 1.5,
+          "explain": "About ₹3.50 a kilo, roughly a quarter of the big brand's price. Some accounts say ₹3.",
+          "source": "https://en.wikipedia.org/wiki/Karsanbhai_Patel",
+          "leak_words": [
+            "quarter",
+            "fourth",
+            "3.5",
+            "₹3"
+          ]
+        },
+        {
+          "kind": "move",
+          "year": 1975,
+          "title": "Beyond home",
+          "situation": "Your powder sells well near home, but most of the country has never heard of it. The big brands spend far more on adverts than you can.",
+          "have": "A cheap powder people like, a small sales team and a little money saved.",
+          "needs": {
+            "known": [
+              30,
+              "people across the country hearing of it"
+            ],
+            "remember": [
+              20,
+              "something people remember"
+            ],
+            "low": [
+              15,
+              "keeping the price low"
+            ]
+          },
+          "limits": {
+            "money": [
+              25,
+              "It costs far more than you have."
+            ],
+            "slow": [
+              15,
+              "It would take years to reach the whole country."
+            ],
+            "margin": [
+              15,
+              "It leaves almost nothing to grow with."
+            ]
+          },
+          "what": [
+            {
+              "id": "w1",
+              "text": "Cut the price even further",
+              "gives": [
+                "low"
+              ],
+              "costs": [
+                "margin"
+              ],
+              "pop": 3
+            },
+            {
+              "id": "w2",
+              "text": "Make a short, catchy song about it",
+              "gives": [
+                "remember"
+              ],
+              "costs": [],
+              "pop": 5
+            },
+            {
+              "id": "w3",
+              "text": "Pay a film star to praise it",
+              "gives": [
+                "remember"
+              ],
+              "costs": [
+                "money"
+              ],
+              "pop": 4
+            },
+            {
+              "id": "w4",
+              "text": "Open your own shops in every city",
+              "gives": [],
+              "costs": [
+                "money",
+                "slow"
+              ],
+              "pop": 1
+            },
+            {
+              "id": "w5",
+              "text": "Print the low price big on every packet",
+              "gives": [
+                "low"
+              ],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "w6",
+              "text": "Launch a soap bar as well",
+              "gives": [],
+              "costs": [],
+              "pop": 2
+            }
+          ],
+          "how": [
+            {
+              "id": "h1",
+              "text": "played on the radio, and later on TV",
+              "gives": [
+                "known"
+              ],
+              "costs": [],
+              "pop": 6
+            },
+            {
+              "id": "h2",
+              "text": "on huge billboards in the big cities",
+              "gives": [
+                "known"
+              ],
+              "costs": [
+                "money"
+              ],
+              "pop": 3
+            },
+            {
+              "id": "h3",
+              "text": "by salesmen visiting every town",
+              "gives": [
+                "known"
+              ],
+              "costs": [
+                "slow"
+              ],
+              "pop": 2
+            },
+            {
+              "id": "h4",
+              "text": "in national newspapers",
+              "gives": [
+                "known"
+              ],
+              "costs": [],
+              "pop": 3
+            },
+            {
+              "id": "h5",
+              "text": "painted on village walls",
+              "gives": [
+                "known"
+              ],
+              "costs": [
+                "slow"
+              ],
+              "pop": 1
+            },
+            {
+              "id": "h6",
+              "text": "with a free gift in every packet",
+              "gives": [
+                "remember"
+              ],
+              "costs": [
+                "margin"
+              ],
+              "pop": 2
+            }
+          ],
+          "fixes": {
+            "w2+h1": {
+              "add": 10,
+              "why": "A tune people hum does the advertising for you, and radio time is cheap."
+            },
+            "w2+h4": {
+              "add": -20,
+              "why": "A song can't be heard in a newspaper."
+            },
+            "w2+h5": {
+              "add": -20,
+              "why": "A song can't be heard on a wall."
+            },
+            "w5+h5": {
+              "add": 24,
+              "why": "Walls are cheap to paint, and a big low price is easy to remember."
+            },
+            "w5+h4": {
+              "add": 12,
+              "why": "A big low price in every paper is easy to remember, and newspaper space is affordable."
+            },
+            "w3+h1": {
+              "add": 5,
+              "why": "A star on the radio gets noticed fast, but the fee eats your savings."
+            }
+          },
+          "real": {
+            "what": "w2",
+            "how": "h1",
+            "text": "A short, catchy jingle with the brand's name went out on the radio in 1975 and later on TV. It ran for decades and became one of the best-known songs in Indian advertising.",
+            "source": "https://www.afaqs.com/news/advertising/50-years-on-nirma-reworks-its-iconic-jingle-for-a-changed-india-10910320"
+          },
+          "leak_words": [
+            "jingle",
+            "song",
+            "tune"
+          ]
+        },
+        {
+          "kind": "call",
+          "year": 1987,
+          "title": "Top of the market",
+          "question": "By 1987-88 your powder had overtaken the big brand. What share of India's detergent market did it have?",
+          "unit": "%",
+          "suffix": "%",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "answer": 60,
+          "tight": 12,
+          "wide": 30,
+          "near": 10,
+          "explain": "About 60%. In 1987-88 it took first place from the big brand it had once undercut.",
+          "source": "https://www.business-standard.com/article/companies/nirma-the-price-warrior-trades-up-117102301207_1.html",
+          "leak_words": [
+            "60",
+            "three in five",
+            "sixty"
+          ]
+        },
+        {
+          "kind": "move",
+          "year": 1995,
+          "title": "The main ingredient",
+          "situation": "Your powder now sells across India. Its main ingredient, soda ash, keeps rising in price, and suppliers sometimes run short.",
+          "have": "Strong profits, land by the salt pans on the coast, and engineers.",
+          "needs": {
+            "supply": [
+              30,
+              "a steady supply"
+            ],
+            "cost": [
+              30,
+              "a lower cost per packet"
+            ]
+          },
+          "limits": {
+            "price_up": [
+              25,
+              "Buyers chose you for the low price."
+            ],
+            "quality": [
+              20,
+              "The powder would wash worse."
+            ],
+            "risky": [
+              15,
+              "It leaves the business at the mercy of one company."
+            ],
+            "swing": [
+              10,
+              "Prices from abroad swing too."
+            ],
+            "money": [
+              10,
+              "It ties up a lot of money."
+            ]
+          },
+          "what": [
+            {
+              "id": "w1",
+              "text": "Make your own soda ash",
+              "gives": [
+                "supply",
+                "cost"
+              ],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "w2",
+              "text": "Raise the price of the powder",
+              "gives": [],
+              "costs": [
+                "price_up"
+              ],
+              "pop": 3
+            },
+            {
+              "id": "w3",
+              "text": "Use less soda ash in each packet",
+              "gives": [
+                "cost"
+              ],
+              "costs": [
+                "quality"
+              ],
+              "pop": 2
+            },
+            {
+              "id": "w4",
+              "text": "Sign a long deal with one big supplier",
+              "gives": [
+                "supply"
+              ],
+              "costs": [
+                "risky"
+              ],
+              "pop": 3
+            },
+            {
+              "id": "w5",
+              "text": "Import cheaper soda ash from abroad",
+              "gives": [
+                "cost"
+              ],
+              "costs": [
+                "swing"
+              ],
+              "pop": 6
+            },
+            {
+              "id": "w6",
+              "text": "Switch to making liquid soap",
+              "gives": [],
+              "costs": [],
+              "pop": 1
+            }
+          ],
+          "how": [
+            {
+              "id": "h1",
+              "text": "in a big plant beside the salt pans",
+              "gives": [],
+              "costs": [],
+              "pop": 1
+            },
+            {
+              "id": "h2",
+              "text": "a little at a time",
+              "gives": [],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "h3",
+              "text": "paid for with a large bank loan",
+              "gives": [],
+              "costs": [
+                "money"
+              ],
+              "pop": 2
+            },
+            {
+              "id": "h4",
+              "text": "together with a rival maker",
+              "gives": [
+                "cost"
+              ],
+              "costs": [
+                "risky"
+              ],
+              "pop": 1
+            },
+            {
+              "id": "h5",
+              "text": "from several suppliers at once",
+              "gives": [
+                "supply"
+              ],
+              "costs": [],
+              "pop": 6
+            },
+            {
+              "id": "h6",
+              "text": "kept in big warehouse stockpiles",
+              "gives": [
+                "supply"
+              ],
+              "costs": [
+                "money"
+              ],
+              "pop": 2
+            }
+          ],
+          "fixes": {
+            "w1+h1": {
+              "add": 8,
+              "why": "Salt is a raw material for soda ash, so a plant beside the salt pans makes it cheaply and keeps it coming."
+            },
+            "w4+h5": {
+              "add": 20,
+              "why": "Several suppliers on long deals keep it coming. It costs no less, but nobody can squeeze you."
+            },
+            "w1+h4": {
+              "add": 5,
+              "why": "Sharing a plant halves the cost of building it, but your rival has a say over your supply."
+            },
+            "w5+h5": {
+              "add": 22,
+              "why": "Cheaper soda ash from several countries at once keeps costs down and never leaves you short."
+            },
+            "w1+h2": {
+              "add": -30,
+              "why": "A soda ash plant can't be built a little at a time."
+            },
+            "w2+h5": {
+              "add": -10,
+              "why": "More suppliers help, but buyers chose you for the low price."
+            },
+            "w1+h5": {
+              "add": -25,
+              "why": "You can't make it yourself and buy it from suppliers at the same time."
+            }
+          },
+          "real": {
+            "what": "w1",
+            "how": "h1",
+            "text": "In 1997 the business set up its own soda ash plant and salt works at Kalatalav on the Gujarat coast, so it made its main ingredient itself.",
+            "source": "https://nirma.co.in/"
+          },
+          "leak_words": [
+            "own soda ash",
+            "salt works",
+            "kalatalav"
+          ]
+        }
+      ],
+      "ending": {
+        "became": "Nirma. Karsanbhai Patel named it after his daughter, Nirupama. The backyard powder became a group making detergents, soda ash, salt and cement. In 2007 it bought Searles Valley Minerals in the US, which reports said made it the world's seventh largest soda ash maker.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Nirma",
+          "https://www.business-standard.com/article/companies/nirma-to-buy-us-soda-ash-maker-svm-107112801066_1.html"
+        ],
+        "league": {
+          "text": "Forecast a consumer goods company in the league",
+          "href": "#/league"
+        }
+      }
+    },
+    {
+      "n": 2,
+      "company": "Ferrero",
+      "aliases": [
+        "ferrero",
+        "ferrero group",
+        "ferrero spa",
+        "nutella"
+      ],
+      "secret": [
+        "ferrero",
+        "nutella",
+        "kinder",
+        "rocher",
+        "giandujot",
+        "supercrema",
+        "alba",
+        "pietro",
+        "michele",
+        "tic tac",
+        "butterfinger"
+      ],
+      "origin": "Italy",
+      "trade": "shop",
+      "start_year": 1946,
+      "scene": "1946, a small hill town in northern Italy. A pastry maker opens a sweet kitchen just after the war.",
+      "tiers": [
+        "Golden",
+        "Risen",
+        "Doughy",
+        "Burnt"
+      ],
+      "turns": [
+        {
+          "kind": "move",
+          "year": 1946,
+          "title": "Sweet, without much cocoa",
+          "situation": "Everyone wants chocolate, but after the war cocoa is scarce and very expensive. Hazelnuts grow on every hill around the town.",
+          "have": "A small kitchen, farmers nearby, and customers with very little money.",
+          "needs": {
+            "cheap": [
+              25,
+              "a price people can pay"
+            ],
+            "sweet": [
+              20,
+              "the chocolate taste people want"
+            ],
+            "supply": [
+              20,
+              "ingredients you can actually get"
+            ]
+          },
+          "limits": {
+            "cocoa": [
+              25,
+              "It needs a lot of cocoa, which you can't get."
+            ],
+            "money": [
+              15,
+              "It costs money you don't have."
+            ],
+            "few": [
+              15,
+              "Very few people can afford it."
+            ]
+          },
+          "what": [
+            {
+              "id": "w1",
+              "text": "Make classic solid chocolate bars",
+              "gives": [
+                "sweet"
+              ],
+              "costs": [
+                "cocoa"
+              ],
+              "pop": 3
+            },
+            {
+              "id": "w2",
+              "text": "Make a sweet paste of mostly hazelnuts and a little cocoa",
+              "gives": [
+                "sweet",
+                "supply"
+              ],
+              "costs": [],
+              "pop": 6
+            },
+            {
+              "id": "w3",
+              "text": "Bake plain hazelnut biscuits",
+              "gives": [
+                "supply",
+                "cheap"
+              ],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "w4",
+              "text": "Buy cocoa from abroad and charge more",
+              "gives": [
+                "sweet"
+              ],
+              "costs": [
+                "money",
+                "few"
+              ],
+              "pop": 2
+            },
+            {
+              "id": "w5",
+              "text": "Make fruit sweets from local fruit",
+              "gives": [
+                "supply",
+                "cheap"
+              ],
+              "costs": [],
+              "pop": 1
+            },
+            {
+              "id": "w6",
+              "text": "Coat whole hazelnuts in chocolate",
+              "gives": [
+                "sweet",
+                "supply"
+              ],
+              "costs": [
+                "cocoa"
+              ],
+              "pop": 2
+            }
+          ],
+          "how": [
+            {
+              "id": "h1",
+              "text": "shaped in a block that shops slice onto bread",
+              "gives": [
+                "cheap"
+              ],
+              "costs": [],
+              "pop": 1
+            },
+            {
+              "id": "h2",
+              "text": "in fancy gift boxes",
+              "gives": [],
+              "costs": [
+                "money"
+              ],
+              "pop": 2
+            },
+            {
+              "id": "h3",
+              "text": "sold by weight from big jars",
+              "gives": [
+                "cheap"
+              ],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "h4",
+              "text": "in small wrapped pieces",
+              "gives": [],
+              "costs": [],
+              "pop": 6
+            },
+            {
+              "id": "h5",
+              "text": "only for rich families in the city",
+              "gives": [],
+              "costs": [
+                "few"
+              ],
+              "pop": 1
+            },
+            {
+              "id": "h6",
+              "text": "from a cart at the town market",
+              "gives": [],
+              "costs": [],
+              "pop": 2
+            }
+          ],
+          "fixes": {
+            "w2+h1": {
+              "add": 5,
+              "why": "Hazelnuts are cheap and local, a little cocoa goes a long way, and a slice on bread costs very little."
+            },
+            "w2+h4": {
+              "add": 12,
+              "why": "Local hazelnuts and a little cocoa give the taste people want, in pieces families can afford one at a time."
+            },
+            "w3+h6": {
+              "add": 0,
+              "why": "Cheap, local and easy to sell at a market, but it isn't the chocolate taste people want."
+            },
+            "w5+h3": {
+              "add": -5,
+              "why": "Cheap and easy to make, but fruit sweets aren't the chocolate taste people want."
+            },
+            "w6+h1": {
+              "add": -30,
+              "why": "Whole coated nuts can't be sliced onto bread, and they still need a lot of cocoa."
+            },
+            "w2+h6": {
+              "add": 14,
+              "why": "A cheap hazelnut sweet sold where everyone already shops. Simple, and it fits the town."
+            }
+          },
+          "real": {
+            "what": "w2",
+            "how": "h1",
+            "text": "He made a paste of hazelnuts, sugar and a little cocoa, shaped in a loaf that could be sliced and eaten on bread. It cost far less than chocolate.",
+            "source": "https://www.ferrero.com/uk/en/about-us/a-story-of-a-family"
+          },
+          "leak_words": [
+            "hazelnut paste",
+            "loaf",
+            "slice"
+          ]
+        },
+        {
+          "kind": "call",
+          "year": 1946,
+          "title": "The first year",
+          "question": "The sweet sells fast. By the end of 1946, how many workers did the kitchen employ?",
+          "unit": "workers",
+          "min": 0,
+          "max": 200,
+          "step": 5,
+          "answer": 50,
+          "tight": 25,
+          "wide": 70,
+          "near": 20,
+          "explain": "More than 50 workers by the end of the first year, so it had to move to bigger rooms in the town.",
+          "source": "https://www.encyclopedia.com/books/politics-and-business-magazines/ferrero-spa",
+          "leak_words": [
+            "50 workers",
+            "fifty"
+          ]
+        },
+        {
+          "kind": "move",
+          "year": 1968,
+          "title": "Chocolate for children",
+          "situation": "Your sweets now sell all over the country. Parents want to give children chocolate, but a whole bar feels like too much, and dark chocolate is too strong for small children.",
+          "have": "Big factories, shops everywhere that stock you, and a name parents know.",
+          "needs": {
+            "kids": [
+              25,
+              "a taste children like"
+            ],
+            "portion": [
+              25,
+              "a portion parents are happy with"
+            ],
+            "parents": [
+              15,
+              "a reason parents trust it"
+            ]
+          },
+          "limits": {
+            "trust": [
+              20,
+              "Parents trust cheap sweets less."
+            ],
+            "price": [
+              15,
+              "It pushes the price up a lot."
+            ],
+            "seasonal": [
+              15,
+              "It only sells a few weeks a year."
+            ]
+          },
+          "what": [
+            {
+              "id": "w1",
+              "text": "Make a milkier chocolate",
+              "gives": [
+                "kids",
+                "parents"
+              ],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "w2",
+              "text": "Make a cheaper, lower-quality bar",
+              "gives": [],
+              "costs": [
+                "trust"
+              ],
+              "pop": 1
+            },
+            {
+              "id": "w3",
+              "text": "Put a small toy with every bar",
+              "gives": [
+                "kids"
+              ],
+              "costs": [
+                "price"
+              ],
+              "pop": 3
+            },
+            {
+              "id": "w4",
+              "text": "Make bigger family bars",
+              "gives": [],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "w5",
+              "text": "Make dark chocolate with less sugar",
+              "gives": [
+                "parents"
+              ],
+              "costs": [],
+              "pop": 1
+            },
+            {
+              "id": "w6",
+              "text": "Put cartoon characters on the wrappers",
+              "gives": [
+                "kids"
+              ],
+              "costs": [],
+              "pop": 6
+            }
+          ],
+          "how": [
+            {
+              "id": "h1",
+              "text": "as small bars, each one wrapped",
+              "gives": [
+                "portion"
+              ],
+              "costs": [],
+              "pop": 6
+            },
+            {
+              "id": "h2",
+              "text": "in a big block you break up",
+              "gives": [],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "h3",
+              "text": "with a smiling child's face on the pack",
+              "gives": [
+                "parents"
+              ],
+              "costs": [],
+              "pop": 1
+            },
+            {
+              "id": "h4",
+              "text": "sold only at Christmas and Easter",
+              "gives": [
+                "portion"
+              ],
+              "costs": [
+                "seasonal"
+              ],
+              "pop": 2
+            },
+            {
+              "id": "h5",
+              "text": "with adverts during children's TV",
+              "gives": [
+                "kids"
+              ],
+              "costs": [
+                "trust"
+              ],
+              "pop": 3
+            },
+            {
+              "id": "h6",
+              "text": "in packs of eight small bars",
+              "gives": [
+                "portion"
+              ],
+              "costs": [],
+              "pop": 2
+            }
+          ],
+          "fixes": {
+            "w1+h3": {
+              "add": 12,
+              "why": "A gentle milky taste and a pack that says it's made for children: parents trust it, though the portion is still a whole bar."
+            },
+            "w6+h6": {
+              "add": 12,
+              "why": "Characters children love, in small bars parents can hand out one at a time."
+            },
+            "w3+h6": {
+              "add": 5,
+              "why": "Children love the toy and the bars are small, but the toy makes every pack cost more."
+            },
+            "w1+h4": {
+              "add": -10,
+              "why": "A taste children love, sold only a few weeks a year."
+            },
+            "w5+h1": {
+              "add": 5,
+              "why": "Small bars parents are happy with, but dark chocolate is still too strong for small children."
+            },
+            "w4+h6": {
+              "add": -20,
+              "why": "Big bars and small bars at once don't make sense."
+            }
+          },
+          "real": {
+            "what": "w1",
+            "how": "h1",
+            "text": "In 1968 it launched a chocolate with more milk and less cocoa, made for children, sold as small bars each wrapped on its own, so parents could hand out one at a time.",
+            "source": "https://www.ferrero.com/uk/en/about-us/a-story-of-a-family"
+          },
+          "leak_words": [
+            "milkier",
+            "more milk",
+            "each one wrapped"
+          ]
+        },
+        {
+          "kind": "call",
+          "year": 2014,
+          "title": "The nut buyer",
+          "question": "The business now buys hazelnuts on a huge scale. About what share of all the hazelnuts grown in the world does it use?",
+          "unit": "%",
+          "suffix": "%",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "answer": 25,
+          "tight": 10,
+          "wide": 30,
+          "near": 10,
+          "explain": "About a quarter of all the hazelnuts grown in the world.",
+          "source": "https://fortune.com/2018/01/17/everything-to-know-about-ferrero-nutella-maker-nestle/",
+          "leak_words": [
+            "quarter",
+            "25"
+          ]
+        },
+        {
+          "kind": "move",
+          "year": 2017,
+          "title": "The biggest sweets market",
+          "situation": "The family business is one of Europe's biggest sweet makers, but in the US, the world's biggest sweets market, it's small. American shoppers stay loyal to brands they grew up with.",
+          "have": "Strong profits, family owners who plan in decades, and no outside shareholders to please.",
+          "needs": {
+            "big": [
+              25,
+              "a big place in the US quickly"
+            ],
+            "loved": [
+              25,
+              "brands Americans already love"
+            ],
+            "fit": [
+              10,
+              "something your teams can run"
+            ]
+          },
+          "limits": {
+            "slow": [
+              20,
+              "It would take many years."
+            ],
+            "risky": [
+              15,
+              "It puts the family's main brands at risk."
+            ],
+            "control": [
+              25,
+              "The family would lose control of its own business."
+            ]
+          },
+          "what": [
+            {
+              "id": "w1",
+              "text": "Buy famous American sweet brands",
+              "gives": [
+                "big",
+                "loved"
+              ],
+              "costs": [],
+              "pop": 6
+            },
+            {
+              "id": "w2",
+              "text": "Launch your European sweets in the US",
+              "gives": [
+                "fit"
+              ],
+              "costs": [
+                "slow"
+              ],
+              "pop": 3
+            },
+            {
+              "id": "w3",
+              "text": "Price below every American rival",
+              "gives": [
+                "big"
+              ],
+              "costs": [
+                "risky"
+              ],
+              "pop": 2
+            },
+            {
+              "id": "w4",
+              "text": "Open your own sweet shops in US cities",
+              "gives": [],
+              "costs": [
+                "slow"
+              ],
+              "pop": 1
+            },
+            {
+              "id": "w5",
+              "text": "Invent new sweets just for Americans",
+              "gives": [
+                "fit"
+              ],
+              "costs": [
+                "slow"
+              ],
+              "pop": 2
+            },
+            {
+              "id": "w6",
+              "text": "Team up with an American sweet maker",
+              "gives": [
+                "loved"
+              ],
+              "costs": [],
+              "pop": 2
+            }
+          ],
+          "how": [
+            {
+              "id": "h1",
+              "text": "from a big food company that wants to sell them",
+              "gives": [
+                "big"
+              ],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "h2",
+              "text": "one state at a time",
+              "gives": [
+                "fit"
+              ],
+              "costs": [
+                "slow"
+              ],
+              "pop": 2
+            },
+            {
+              "id": "h3",
+              "text": "with a huge TV advert campaign",
+              "gives": [
+                "big"
+              ],
+              "costs": [],
+              "pop": 3
+            },
+            {
+              "id": "h4",
+              "text": "paid for by selling part of the family business",
+              "gives": [],
+              "costs": [
+                "control"
+              ],
+              "pop": 1
+            },
+            {
+              "id": "h5",
+              "text": "made in factories you build there",
+              "gives": [
+                "fit"
+              ],
+              "costs": [
+                "slow"
+              ],
+              "pop": 2
+            },
+            {
+              "id": "h6",
+              "text": "through the big supermarket chains",
+              "gives": [
+                "big"
+              ],
+              "costs": [],
+              "pop": 6
+            }
+          ],
+          "fixes": {
+            "w1+h1": {
+              "add": 12,
+              "why": "Brands Americans already love, with their factories and teams, all at once."
+            },
+            "w1+h6": {
+              "add": 5,
+              "why": "Loved brands on every shelf. Buying them still needs a seller."
+            },
+            "w2+h3": {
+              "add": 14,
+              "why": "Big adverts make new sweets known fast, but loyal shoppers take years to switch."
+            },
+            "w6+h6": {
+              "add": 12,
+              "why": "A partner's loved brands with your recipes, on every supermarket shelf."
+            },
+            "w6+h1": {
+              "add": -10,
+              "why": "Teaming up with a seller who wants out makes no sense."
+            },
+            "w1+h4": {
+              "add": -5,
+              "why": "The brands would be yours, but the family business would no longer be fully the family's."
+            }
+          },
+          "real": {
+            "what": "w1",
+            "how": "h1",
+            "text": "In 2018 it agreed to pay $2.8 billion for Nestlé's US sweets business, with famous American brands, and became the third largest sweets company in the US.",
+            "source": "https://www.ferrero.com/news/ferrero-to-acquire-nestle-s-us-confectionary-business"
+          },
+          "leak_words": [
+            "$2.8",
+            "billion",
+            "american brands"
+          ]
+        }
+      ],
+      "ending": {
+        "became": "Ferrero. Pietro Ferrero's hazelnut loaf became Nutella, and the children's chocolate became Kinder. The Ferrero family still owns the business, one of the world's biggest sweet makers.",
+        "sources": [
+          "https://www.ferrero.com/uk/en/about-us/a-story-of-a-family",
+          "https://en.wikipedia.org/wiki/Ferrero_SpA"
+        ],
+        "league": {
+          "text": "Forecast a food company in the league",
+          "href": "#/league"
+        }
+      }
+    },
+    {
+      "n": 3,
+      "company": "Nintendo",
+      "aliases": [
+        "nintendo",
+        "nintendo co",
+        "nintendo co ltd",
+        "nintendo company"
+      ],
+      "secret": [
+        "nintendo",
+        "yamauchi",
+        "yokoi",
+        "fusajiro",
+        "hiroshi",
+        "game boy",
+        "gameboy",
+        "famicom",
+        "nes",
+        "mario",
+        "ultra hand",
+        "tetris",
+        "disney",
+        "hanafuda",
+        "kyoto"
+      ],
+      "origin": "Japan",
+      "trade": "tech",
+      "start_year": 1889,
+      "scene": "1889, an old city in Japan. A craftsman paints playing cards by hand in a small workshop.",
+      "tiers": [
+        "Crisp",
+        "Sharp",
+        "Smudged",
+        "Torn"
+      ],
+      "turns": [
+        {
+          "kind": "move",
+          "year": 1959,
+          "title": "Cards for everyone",
+          "situation": "Seventy years on, the business still makes playing cards. Most people think card games are only for adults, and sales have stopped growing.",
+          "have": "Machines that print cards well, a known name in card shops, and children with pocket money.",
+          "needs": {
+            "kids": [
+              25,
+              "a reason children want them"
+            ],
+            "families": [
+              20,
+              "a place families already shop"
+            ],
+            "fresh": [
+              15,
+              "something new to look at"
+            ]
+          },
+          "limits": {
+            "money": [
+              15,
+              "It costs money the business doesn't have."
+            ],
+            "skills": [
+              20,
+              "It needs skills the business doesn't have."
+            ],
+            "staff": [
+              15,
+              "It needs far more people."
+            ]
+          },
+          "what": [
+            {
+              "id": "w1",
+              "text": "Print famous cartoon characters on the cards",
+              "gives": [
+                "kids",
+                "fresh"
+              ],
+              "costs": [],
+              "pop": 6
+            },
+            {
+              "id": "w2",
+              "text": "Make the cards cheaper",
+              "gives": [],
+              "costs": [],
+              "pop": 3
+            },
+            {
+              "id": "w3",
+              "text": "Print the cards in brighter colours",
+              "gives": [
+                "fresh"
+              ],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "w4",
+              "text": "Start making electronic toys",
+              "gives": [],
+              "costs": [
+                "skills"
+              ],
+              "pop": 2
+            },
+            {
+              "id": "w5",
+              "text": "Invent simple card games for children",
+              "gives": [
+                "kids"
+              ],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "w6",
+              "text": "Make giant cards",
+              "gives": [
+                "fresh"
+              ],
+              "costs": [],
+              "pop": 1
+            }
+          ],
+          "how": [
+            {
+              "id": "h1",
+              "text": "sold in toy shops, not card shops",
+              "gives": [
+                "families"
+              ],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "h2",
+              "text": "sold in the same card shops as before",
+              "gives": [],
+              "costs": [],
+              "pop": 6
+            },
+            {
+              "id": "h3",
+              "text": "with big newspaper adverts",
+              "gives": [],
+              "costs": [
+                "money"
+              ],
+              "pop": 3
+            },
+            {
+              "id": "h4",
+              "text": "with a booklet of games in every box",
+              "gives": [
+                "kids"
+              ],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "h5",
+              "text": "sold door to door",
+              "gives": [
+                "families"
+              ],
+              "costs": [
+                "staff"
+              ],
+              "pop": 1
+            },
+            {
+              "id": "h6",
+              "text": "given away free with sweets",
+              "gives": [
+                "kids",
+                "families"
+              ],
+              "costs": [
+                "money"
+              ],
+              "pop": 2
+            }
+          ],
+          "fixes": {
+            "w1+h1": {
+              "add": 5,
+              "why": "Characters children love, sold where families already shop for toys."
+            },
+            "w1+h2": {
+              "add": 15,
+              "why": "Characters children love will sell anywhere, but card shops aren't where families take children."
+            },
+            "w5+h1": {
+              "add": 12,
+              "why": "Games made for children, sold where families shop for toys."
+            },
+            "w1+h4": {
+              "add": 10,
+              "why": "Characters children love, and a booklet of games they can play, though nothing changes where the cards are sold."
+            },
+            "w3+h1": {
+              "add": 10,
+              "why": "Bright cards in toy shops get noticed, but children need a reason to want them."
+            },
+            "w4+h1": {
+              "add": -10,
+              "why": "Toy shops are right, but the business can't make electronics yet."
+            }
+          },
+          "real": {
+            "what": "w1",
+            "how": "h1",
+            "text": "In 1959 it printed famous cartoon characters on its playing cards and sold them to families through toy shops, with booklets of games.",
+            "source": "https://en.wikipedia.org/wiki/History_of_Nintendo"
+          },
+          "leak_words": [
+            "cartoon",
+            "toy shop"
+          ]
+        },
+        {
+          "kind": "call",
+          "year": 1959,
+          "title": "The card boom",
+          "question": "In their first year, how many packs of the new cards sold?",
+          "unit": "thousand packs",
+          "min": 0,
+          "max": 2000,
+          "step": 50,
+          "answer": 600,
+          "tight": 250,
+          "wide": 700,
+          "near": 200,
+          "explain": "At least 600,000 packs in a year. The business became the biggest card maker in the country.",
+          "source": "https://en.wikipedia.org/wiki/History_of_Nintendo",
+          "leak_words": [
+            "600",
+            "six hundred"
+          ]
+        },
+        {
+          "kind": "move",
+          "year": 1966,
+          "title": "The engineer's gadget",
+          "situation": "The card boom is over and sales are falling fast. A young engineer who looks after your card machines has built an extending grabber arm in his spare time, just for fun.",
+          "have": "A factory, shops that already stock your cards, and an engineer who likes to tinker.",
+          "needs": {
+            "new": [
+              25,
+              "something new to sell"
+            ],
+            "fast": [
+              20,
+              "something ready in months, not years"
+            ],
+            "fun": [
+              15,
+              "something people want to play with"
+            ]
+          },
+          "limits": {
+            "money": [
+              15,
+              "It costs money the business doesn't have."
+            ],
+            "slow": [
+              20,
+              "It would take years."
+            ],
+            "stale": [
+              15,
+              "It's more of what's already falling."
+            ]
+          },
+          "what": [
+            {
+              "id": "w1",
+              "text": "Turn his gadget into a toy",
+              "gives": [
+                "new",
+                "fun"
+              ],
+              "costs": [],
+              "pop": 6
+            },
+            {
+              "id": "w2",
+              "text": "Print even more card designs",
+              "gives": [],
+              "costs": [
+                "stale"
+              ],
+              "pop": 3
+            },
+            {
+              "id": "w3",
+              "text": "Tell him to get back to the machines",
+              "gives": [],
+              "costs": [],
+              "pop": 1
+            },
+            {
+              "id": "w4",
+              "text": "Sell his idea to a big toy company",
+              "gives": [
+                "fast"
+              ],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "w5",
+              "text": "Build a huge new toy factory",
+              "gives": [
+                "new"
+              ],
+              "costs": [
+                "money",
+                "slow"
+              ],
+              "pop": 2
+            },
+            {
+              "id": "w6",
+              "text": "Make family board games",
+              "gives": [
+                "new",
+                "fun"
+              ],
+              "costs": [],
+              "pop": 2
+            }
+          ],
+          "how": [
+            {
+              "id": "h1",
+              "text": "in toy shops in time for Christmas",
+              "gives": [
+                "fast"
+              ],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "h2",
+              "text": "only after years of testing",
+              "gives": [],
+              "costs": [
+                "slow"
+              ],
+              "pop": 1
+            },
+            {
+              "id": "h3",
+              "text": "through the card shops you already use",
+              "gives": [
+                "fast"
+              ],
+              "costs": [],
+              "pop": 6
+            },
+            {
+              "id": "h4",
+              "text": "with a TV advert of children playing",
+              "gives": [
+                "fun"
+              ],
+              "costs": [
+                "money"
+              ],
+              "pop": 3
+            },
+            {
+              "id": "h5",
+              "text": "sold abroad first",
+              "gives": [],
+              "costs": [
+                "slow"
+              ],
+              "pop": 1
+            },
+            {
+              "id": "h6",
+              "text": "as a free gift with card packs",
+              "gives": [
+                "fast"
+              ],
+              "costs": [
+                "money"
+              ],
+              "pop": 2
+            }
+          ],
+          "fixes": {
+            "w1+h3": {
+              "add": -10,
+              "why": "A great toy, but card shops are the wrong place for it."
+            },
+            "w6+h1": {
+              "add": -5,
+              "why": "Families buy board games at Christmas, and your card printing machines can make them quickly."
+            },
+            "w4+h1": {
+              "add": 5,
+              "why": "Quick money for the idea, but the business gets nothing new of its own to sell."
+            },
+            "w1+h4": {
+              "add": 10,
+              "why": "Children see it and want it, though adverts cost money and it isn't ready yet."
+            },
+            "w6+h3": {
+              "add": -15,
+              "why": "Board games fit card shops, but those shops' sales are falling."
+            }
+          },
+          "real": {
+            "what": "w1",
+            "how": "h1",
+            "text": "The boss saw the arm, moved the engineer to making products, and sold it as a toy in time for Christmas 1966. It sold more than a million.",
+            "source": "https://en.wikipedia.org/wiki/Ultra_Hand"
+          },
+          "leak_words": [
+            "into a toy",
+            "christmas"
+          ]
+        },
+        {
+          "kind": "call",
+          "year": 1983,
+          "title": "The home machine",
+          "question": "In 1983 the business launched a home games machine that played swappable cartridges. Over its whole life, how many did it sell around the world?",
+          "unit": "million",
+          "min": 0,
+          "max": 200,
+          "step": 1,
+          "answer": 61.91,
+          "tight": 20,
+          "wide": 60,
+          "near": 15,
+          "explain": "61.91 million machines worldwide, by the business's own figures.",
+          "source": "https://www.nintendo.co.jp/ir/en/finance/hard_soft/index.html",
+          "leak_words": [
+            "61",
+            "62 million"
+          ]
+        },
+        {
+          "kind": "move",
+          "year": 1989,
+          "title": "Games in your pocket",
+          "situation": "Children want to take games everywhere. Colour screens of the time are expensive and drain batteries in a few hours.",
+          "have": "Engineers who use old, cheap parts in clever ways, a big library of games, and shops everywhere.",
+          "needs": {
+            "cheap": [
+              20,
+              "a price parents will pay"
+            ],
+            "battery": [
+              25,
+              "batteries that last"
+            ],
+            "hook": [
+              20,
+              "a game everyone wants to play"
+            ]
+          },
+          "limits": {
+            "money": [
+              15,
+              "It makes each machine cost much more."
+            ],
+            "drain": [
+              20,
+              "The batteries run out fast."
+            ],
+            "home": [
+              25,
+              "It can't leave the house."
+            ],
+            "skills": [
+              20,
+              "It needs parts nobody can make cheaply yet."
+            ]
+          },
+          "what": [
+            {
+              "id": "w1",
+              "text": "Make a cheap handheld with a simple grey screen",
+              "gives": [
+                "cheap",
+                "battery"
+              ],
+              "costs": [],
+              "pop": 6
+            },
+            {
+              "id": "w2",
+              "text": "Make a handheld with a bright colour screen",
+              "gives": [],
+              "costs": [
+                "money",
+                "drain"
+              ],
+              "pop": 3
+            },
+            {
+              "id": "w3",
+              "text": "Make a bigger home machine",
+              "gives": [],
+              "costs": [
+                "home"
+              ],
+              "pop": 2
+            },
+            {
+              "id": "w4",
+              "text": "Make games for other companies' machines",
+              "gives": [
+                "hook"
+              ],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "w5",
+              "text": "Make tiny toys that play one game each",
+              "gives": [
+                "cheap",
+                "battery"
+              ],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "w6",
+              "text": "Make a phone that plays games",
+              "gives": [],
+              "costs": [
+                "skills"
+              ],
+              "pop": 1
+            }
+          ],
+          "how": [
+            {
+              "id": "h1",
+              "text": "sold with a simple puzzle game in the box",
+              "gives": [
+                "hook"
+              ],
+              "costs": [],
+              "pop": 2
+            },
+            {
+              "id": "h2",
+              "text": "sold with lots of games at a high price",
+              "gives": [
+                "hook"
+              ],
+              "costs": [
+                "money"
+              ],
+              "pop": 2
+            },
+            {
+              "id": "h3",
+              "text": "that plugs into the TV",
+              "gives": [],
+              "costs": [
+                "home"
+              ],
+              "pop": 2
+            },
+            {
+              "id": "h4",
+              "text": "with a rechargeable battery",
+              "gives": [
+                "battery"
+              ],
+              "costs": [
+                "money"
+              ],
+              "pop": 3
+            },
+            {
+              "id": "h5",
+              "text": "with games from famous films",
+              "gives": [
+                "hook"
+              ],
+              "costs": [
+                "money"
+              ],
+              "pop": 6
+            },
+            {
+              "id": "h6",
+              "text": "that two players can link with a cable",
+              "gives": [
+                "hook"
+              ],
+              "costs": [],
+              "pop": 1
+            }
+          ],
+          "fixes": {
+            "w1+h1": {
+              "add": 5,
+              "why": "Cheap, lasts for hours, and comes with a game anyone can pick up."
+            },
+            "w2+h4": {
+              "add": 15,
+              "why": "A rechargeable battery helps the colour screen, but each machine costs far more."
+            },
+            "w5+h1": {
+              "add": -25,
+              "why": "Cheap and long-lasting, but a toy that plays one game can't play a puzzle game too."
+            },
+            "w4+h1": {
+              "add": -15,
+              "why": "Other companies' machines still drain batteries and cost a lot."
+            },
+            "w5+h6": {
+              "add": -20,
+              "why": "Linking two one-game toys adds little."
+            },
+            "w5+h2": {
+              "add": -25,
+              "why": "A toy that plays one game can't come with lots of games."
+            },
+            "w1+h2": {
+              "add": -10,
+              "why": "A cheap machine sold at a high price isn't cheap any more."
+            }
+          },
+          "real": {
+            "what": "w1",
+            "how": "h1",
+            "text": "In 1989 it launched a cheap handheld with a simple grey screen that ran for 10 to 14 hours on four AA batteries. Outside Japan it came with a falling-blocks puzzle game in the box.",
+            "source": "https://www.smithsonianmag.com/innovation/thirty-years-ago-game-boy-changed-way-america-played-video-games-180972743/"
+          },
+          "leak_words": [
+            "handheld",
+            "grey screen",
+            "puzzle game",
+            "aa batteries"
+          ]
+        }
+      ],
+      "ending": {
+        "became": "Nintendo. Fusajiro Yamauchi's card workshop in Kyoto became one of the world's biggest games companies. The 1983 machine was the Famicom (the NES), and the 1989 handheld was the Game Boy, which with its colour successor sold 118.69 million.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/History_of_Nintendo",
+          "https://www.nintendo.co.jp/ir/en/finance/hard_soft/index.html"
+        ],
+        "league": {
+          "text": "Forecast a technology company in the league",
+          "href": "#/league"
+        }
+      }
+    }
+  ]
+}

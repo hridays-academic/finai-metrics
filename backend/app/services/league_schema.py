@@ -712,4 +712,57 @@ LEAGUE_SCHEMA_STATEMENTS = [
         PRIMARY KEY (day, event)
     )
     """,
+    # Phase 22 (v27): Skyline. The same approval queue as Ripple (its own
+    # start date in site_switches, "skyline_start"); saved plays keep points
+    # and tiers per turn, never the pieces chosen.
+    """
+    CREATE TABLE IF NOT EXISTS skyline_approvals (
+        day_n INTEGER PRIMARY KEY,
+        approved_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        approved_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        live_on DATE
+    )
+    """,
+    "CREATE UNIQUE INDEX IF NOT EXISTS skyline_approvals_live_on ON skyline_approvals (live_on)",
+    """
+    CREATE TABLE IF NOT EXISTS skyline_plays (
+        id BIGSERIAL PRIMARY KEY,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        day_n INTEGER NOT NULL,
+        total INTEGER NOT NULL CHECK (total BETWEEN 0 AND 600),
+        result JSONB NOT NULL,
+        archive BOOLEAN NOT NULL DEFAULT FALSE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        UNIQUE (user_id, day_n)
+    )
+    """,
+    # How many players chose each plan: totals only, never who.
+    """
+    CREATE TABLE IF NOT EXISTS skyline_plan_counts (
+        day_n INTEGER NOT NULL,
+        turn INTEGER NOT NULL,
+        plan TEXT NOT NULL,
+        n INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (day_n, turn, plan)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS skyline_day_stats (
+        day_n INTEGER PRIMARY KEY,
+        players INTEGER NOT NULL DEFAULT 0,
+        score_sum BIGINT NOT NULL DEFAULT 0
+    )
+    """,
+    # The 30 seconds: one row per clocked turn, no user id, deleted once the
+    # turn is scored (and swept after an hour).
+    """
+    CREATE TABLE IF NOT EXISTS skyline_clocks (
+        id TEXT PRIMARY KEY,
+        day_n INTEGER NOT NULL,
+        turn INTEGER NOT NULL,
+        started_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+    """,
+    "ALTER TABLE points_ledger DROP CONSTRAINT IF EXISTS points_ledger_source_check",
+    "ALTER TABLE points_ledger ADD CONSTRAINT points_ledger_source_check CHECK (source IN ('ripple', 'league', 'practice', 'shop', 'skyline'))",
 ]

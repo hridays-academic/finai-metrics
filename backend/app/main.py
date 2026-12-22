@@ -71,6 +71,7 @@ from app.cache_headers import cache_control
 from app.routes import reports as reports_routes
 from app.routes import play as play_routes
 from app.routes import ripple as ripple_routes
+from app.routes import skyline as skyline_routes
 from app.routes import shop as shop_routes
 from app.routes import progress as progress_routes
 from app.routes import schools as schools_routes
@@ -610,6 +611,7 @@ def _yfinance_price_symbol(symbol: str) -> str:
 app.include_router(practice_routes.router, dependencies=[Depends(_rate_limited)])
 app.include_router(play_routes.router, dependencies=[Depends(_rate_limited)])
 app.include_router(ripple_routes.router, dependencies=[Depends(_rate_limited)])
+app.include_router(skyline_routes.router, dependencies=[Depends(_rate_limited)])
 app.include_router(shop_routes.router, dependencies=[Depends(_rate_limited)])
 
 

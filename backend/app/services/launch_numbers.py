@@ -20,7 +20,8 @@ from pydantic import BaseModel
 from app.services import progress
 from app.services.db import get_conn
 
-EVENTS = frozenset({"ripple_start", "ripple_finish", "share_ripple", "share_results"})
+EVENTS = frozenset({"ripple_start", "ripple_finish", "share_ripple", "share_results",
+                    "skyline_start", "skyline_finish", "share_skyline"})
 MIN_GROUP = 10
 
 
@@ -87,9 +88,11 @@ def _daily(conn: psycopg.Connection, start: date, end: date) -> list[DayRow]:
     while d >= start:
         out.append(DayRow(
             day=d.isoformat(), visits=visits.get(d, 0),
-            ripple_started=ev.get((d, "ripple_start"), 0), ripple_finished=ev.get((d, "ripple_finish"), 0),
+            # Phase 22: the daily game's columns count Ripple and Skyline together.
+            ripple_started=ev.get((d, "ripple_start"), 0) + ev.get((d, "skyline_start"), 0),
+            ripple_finished=ev.get((d, "ripple_finish"), 0) + ev.get((d, "skyline_finish"), 0),
             forecasts=forecasts.get(d, 0), practice_rounds=practice.get(d, 0), shop_purchases=shop.get(d, 0),
-            shares=ev.get((d, "share_ripple"), 0) + ev.get((d, "share_results"), 0),
+            shares=ev.get((d, "share_ripple"), 0) + ev.get((d, "share_results"), 0) + ev.get((d, "share_skyline"), 0),
         ))
         d -= timedelta(days=1)
     return out
@@ -99,7 +102,8 @@ def _weekly(conn: psycopg.Connection, first_monday: date, this_monday: date) -> 
     ist = "AT TIME ZONE 'Asia/Kolkata'"
     # Totals per week only; the sets below never leave this function.
     rows = conn.execute(f"""
-        WITH r AS (SELECT DISTINCT user_id, date_trunc('week', created_at {ist})::date AS w FROM ripple_plays
+        WITH r AS (SELECT DISTINCT user_id, date_trunc('week', created_at {ist})::date AS w
+                   FROM (SELECT user_id, created_at FROM ripple_plays UNION ALL SELECT user_id, created_at FROM skyline_plays) g
                    WHERE (created_at {ist})::date >= %(s)s),
              l AS (SELECT DISTINCT f.user_id, date_trunc('week', f.submitted_at {ist})::date AS w FROM forecasts f
                    JOIN forecast_events e ON e.id = f.event_id AND e.kind = 'league'

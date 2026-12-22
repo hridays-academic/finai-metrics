@@ -131,6 +131,10 @@ class Settings(BaseSettings):
     # Phase 18: Ripple, the daily game. Off in production until Hriday says
     # otherwise; /api/ripple/* answers 404 while off. Mirrors VITE_RIPPLE_ENABLED.
     ripple_enabled: bool = False
+    # Phase 22: Skyline, the daily business game that replaces Ripple (Ripple's
+    # code and days stay, switched off). /api/skyline/* answers 404 while off.
+    # Mirrors VITE_SKYLINE_ENABLED.
+    skyline_enabled: bool = False
 
     # Secret key for hashing client IPs before the rate limiter stores them
     # (rate_limit.py). Set in Vercel; without it each process makes up its

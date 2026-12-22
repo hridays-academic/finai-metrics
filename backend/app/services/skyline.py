@@ -1,0 +1,557 @@
+"""
+Skyline (phase 22; vault: Areas/Phase 22 prompt, Areas/Skyline days (for approval)).
+
+Live the real life of a mystery company, from its first stall to a family
+fortune, and work out who it is. Five turns a day: three "Make your move"
+turns (join one What piece and one How piece into a plan) and two "Call it"
+turns (a range). Each turn scores 100, 85, 50, 25 or 0 (fixed tiers);
+naming the company adds 100 before turn 2, then 80, 60, 40, 20. Max 600.
+
+- Content: backend/data/skyline_days.json (DRAFT, sourced). Days go live
+  through the same approval queue and start date as Ripple (Admin >
+  Skyline); preview databases may open any day, saving nothing.
+- How a plan is judged (no AI, no free text): the turn lists what it needs
+  (weights) and its limits (penalties); each piece meets needs and runs into
+  limits; fixed rules add them up to an inner score from 0 to 70, with
+  hand-written corrections ("fixes"). Players see only the tier and one line
+  saying why. It is Stackly's judgement of a plan, not a fact.
+- Rare: under 10% of players chose the plan. Under 30 players for that turn
+  the share is a prepared estimate (each piece's "pop"); after that, real
+  totals per plan (never who chose what). Rarity only counts when the plan
+  works well (inner score 50+).
+- The 30 seconds (Hriday, 22 Dec: the one place the site uses a limit):
+  "ready" starts a clock row for that turn only (no user id); scoring
+  deletes it; rows older than an hour are swept. Five seconds' allowance for
+  slow networks. "Play without the clock" scores the same, so the clock can
+  only turn an unfinished answer into 0.
+- Saved for signed-in players who may save (progress.may_save) only: points
+  and tier per turn, never the pieces chosen.
+"""
+import json
+import secrets
+from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal, Optional
+
+import psycopg
+from pydantic import BaseModel, Field
+
+from app.config import get_settings
+from app.services import audit, db as db_service, progress
+from app.services.daily_queue import Queue
+from app.services.league_service import LeagueError
+
+DATA = Path(__file__).resolve().parent.parent.parent / "data"
+TIER_POINTS = (100, 85, 50, 25, 0)
+SHUT = "Shop shut"
+NAME_BONUS = {1: 100, 2: 80, 3: 60, 4: 40, 5: 20}
+TURNS = 5
+MAX_SCORE = TURNS * 100 + NAME_BONUS[1]  # 600
+INNER_MAX = 70
+WORKS = 50
+PARTLY = 30
+RARE_SHARE = 0.10
+REAL_SHARES_FROM = 30
+STATS_MIN_PLAYERS = 30
+CLOCK_SECONDS = 30
+CLOCK_ALLOWANCE = 5
+STAGES = ("Stall", "Shop", "Chain", "Factory", "Enterprise", "Dynasty")
+
+queue = Queue(table="skyline_approvals", start_key="skyline_start")
+
+
+# ---------- Content ----------
+
+@lru_cache(maxsize=1)
+def days() -> list[dict]:
+    return json.loads((DATA / "skyline_days.json").read_text(encoding="utf-8"))["days"]
+
+
+def day(n: int) -> dict:
+    found = next((d for d in days() if d["n"] == n), None)
+    if found is None:
+        raise LeagueError(404, "no_such_skyline", "There is no Skyline with that number.")
+    return found
+
+
+def turn(d: dict, t: int) -> dict:
+    if not 1 <= t <= len(d["turns"]):
+        raise LeagueError(404, "no_such_turn", "That turn doesn't exist.")
+    return d["turns"][t - 1]
+
+
+def _norm(s: str) -> str:
+    return " ".join("".join(ch for ch in s.lower() if ch.isalnum() or ch == " ").split())
+
+
+# ---------- Judging a plan (pure) ----------
+
+def _piece(tr: dict, pid: str) -> dict:
+    for p in tr["what"] + tr["how"]:
+        if p["id"] == pid:
+            return p
+    raise LeagueError(422, "no_such_piece", "That piece isn't part of this turn.")
+
+
+def plan_key(what: str, how: str) -> str:
+    return f"{what}+{how}"
+
+
+def sentence(tr: dict, what: str, how: str) -> str:
+    return f"{_piece(tr, what)['text']}, {_piece(tr, how)['text']}."
+
+
+def _join(words: list[str], word: str = "and") -> str:
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + f" {word} " + words[-1]
+
+
+def inner_score(tr: dict, what: str, how: str) -> tuple[int, str]:
+    """The inner score (0 to 70, never shown) and the one line saying why."""
+    w, h = _piece(tr, what), _piece(tr, how)
+    if w not in tr["what"] or h not in tr["how"]:
+        raise LeagueError(422, "bad_plan", "Join one What piece and one How piece.")
+    gives = set(w["gives"]) | set(h["gives"])
+    costs = set(w["costs"]) | set(h["costs"])
+    needs, limits = tr["needs"], tr["limits"]
+    score = sum(needs[t][0] for t in needs if t in gives) - sum(limits[t][0] for t in limits if t in costs)
+    fix = tr.get("fixes", {}).get(plan_key(what, how))
+    if fix:
+        score += fix.get("add", 0)
+    score = max(0, min(INNER_MAX, score))
+    if fix and fix.get("why"):
+        return score, fix["why"]
+    met = [needs[t][1] for t in needs if t in gives]
+    missed = [needs[t][1] for t in needs if t not in gives and needs[t][0] >= 15]
+    hits = [limits[t][1] for t in limits if t in costs]
+    if met and missed:
+        line = f"It gives you {_join(met)}, but not {_join(missed, "or")}."
+    elif met:
+        line = f"It gives you {_join(met)}."
+    else:
+        line = f"It doesn't give you {_join(missed, 'or')}." if missed else "It doesn't change much."
+    if hits:
+        line += " " + " ".join(hits)
+    return score, line
+
+
+def estimated_share(tr: dict, what: str, how: str) -> float:
+    total = sum(p["pop"] for p in tr["what"]) * sum(p["pop"] for p in tr["how"])
+    return _piece(tr, what)["pop"] * _piece(tr, how)["pop"] / total
+
+
+def tier_for_move(score: int, rare: bool) -> int:
+    if score >= WORKS:
+        return 0 if rare else 1
+    return 2 if score >= PARTLY else 3
+
+
+def tier_for_call(tr: dict, low: float, high: float) -> int:
+    if low > high:
+        low, high = high, low
+    a = tr["answer"]
+    width = high - low
+    if low <= a <= high:
+        if width <= tr["tight"]:
+            return 0
+        if width <= tr["wide"]:
+            return 1
+        return 2
+    miss = low - a if a < low else a - high
+    return 2 if miss <= tr["near"] else 3
+
+
+def all_plans(tr: dict) -> list[tuple[str, str]]:
+    return [(w["id"], h["id"]) for w in tr["what"] for h in tr["how"]]
+
+
+def table(tr: dict) -> list[dict]:
+    """Every plan on a move turn, with the prepared estimate (for the approval note and the tests)."""
+    out = []
+    for w, h in all_plans(tr):
+        score, why = inner_score(tr, w, h)
+        share = estimated_share(tr, w, h)
+        tier = tier_for_move(score, share < RARE_SHARE)
+        out.append({"what": w, "how": h, "plan": sentence(tr, w, h), "score": score, "share": share,
+                    "tier": tier, "points": TIER_POINTS[tier], "why": why,
+                    "real": (w, h) == (tr["real"]["what"], tr["real"]["how"])})
+    return out
+
+
+# ---------- Dates and approval (Ripple's queue) ----------
+
+def preview_allowed() -> bool:
+    return db_service.DATABASE_LABEL in ("dev", "test")
+
+
+def playable(conn: psycopg.Connection, n: int) -> bool:
+    day(n)
+    return queue.today_number(conn) == n or queue.is_archive(conn, n) or preview_allowed()
+
+
+def _check(conn: psycopg.Connection, n: int) -> dict:
+    if not playable(conn, n):
+        raise LeagueError(404, "no_such_skyline", "There is no Skyline with that number.")
+    return day(n)
+
+
+# ---------- What the browser sees ----------
+
+class TurnBrief(BaseModel):
+    """What shows before Ready: no pieces, no answers."""
+    t: int
+    kind: Literal["move", "call"]
+    year: int
+    title: str
+    situation: Optional[str] = None
+    have: Optional[str] = None
+    question: Optional[str] = None
+
+
+class PieceOut(BaseModel):
+    id: str
+    text: str
+
+
+class TurnReady(BaseModel):
+    t: int
+    clock: Optional[str] = None  # None when playing without the clock
+    seconds: int = CLOCK_SECONDS
+    what: list[PieceOut] = []
+    how: list[PieceOut] = []
+    unit: Optional[str] = None
+    prefix: Optional[str] = None
+    suffix: Optional[str] = None
+    min: Optional[float] = None
+    max: Optional[float] = None
+    step: Optional[float] = None
+
+
+class DayOut(BaseModel):
+    n: int
+    number: Optional[int] = None
+    date: Optional[str] = None
+    approved: bool
+    archive: bool = False
+    preview: bool
+    trade: Literal["shop", "factory", "tech"]
+    start_year: int
+    scene: str
+    tiers: list[str]  # the day's four names, best first; the zero tier is always "Shop shut"
+    turns: int
+    kinds: list[Literal["move", "call"]]
+    played: Optional["PlayOut"] = None
+
+
+def day_out(conn: psycopg.Connection, n: int, user: Optional[dict]) -> DayOut:
+    d = _check(conn, n)
+    when = queue.schedule(conn).get(n)
+    live = queue.today_number(conn) == n
+    old = not live and queue.is_archive(conn, n)
+    mine = None
+    if user:
+        row = conn.execute("SELECT result FROM skyline_plays WHERE user_id = %s AND day_n = %s", (user["id"], n)).fetchone()
+        if row:
+            mine = PlayOut(**(json.loads(row["result"]) if isinstance(row["result"], str) else row["result"]))
+    return DayOut(n=n, number=queue.number_of(conn, n), date=when.isoformat() if when else None,
+                  approved=n in queue.approved(conn), archive=old, preview=not (live or old),
+                  trade=d["trade"], start_year=d["start_year"], scene=d["scene"], tiers=d["tiers"] + [SHUT],
+                  turns=len(d["turns"]), kinds=[x["kind"] for x in d["turns"]], played=mine)
+
+
+def brief(conn: psycopg.Connection, n: int, t: int) -> TurnBrief:
+    tr = turn(_check(conn, n), t)
+    if tr["kind"] == "move":
+        return TurnBrief(t=t, kind="move", year=tr["year"], title=tr["title"], situation=tr["situation"], have=tr["have"])
+    return TurnBrief(t=t, kind="call", year=tr["year"], title=tr["title"], question=tr["question"])
+
+
+def _sweep(conn: psycopg.Connection) -> None:
+    conn.execute("DELETE FROM skyline_clocks WHERE started_at < now() - interval '1 hour'")
+
+
+def ready(conn: psycopg.Connection, n: int, t: int, clocked: bool) -> TurnReady:
+    tr = turn(_check(conn, n), t)
+    clock = None
+    if clocked:
+        _sweep(conn)
+        clock = secrets.token_urlsafe(12)
+        conn.execute("INSERT INTO skyline_clocks (id, day_n, turn) VALUES (%s, %s, %s)", (clock, n, t))
+    if tr["kind"] == "move":
+        return TurnReady(t=t, clock=clock, what=[PieceOut(id=p["id"], text=p["text"]) for p in tr["what"]],
+                         how=[PieceOut(id=p["id"], text=p["text"]) for p in tr["how"]])
+    return TurnReady(t=t, clock=clock, unit=tr["unit"], prefix=tr.get("prefix"), suffix=tr.get("suffix"),
+                     min=tr["min"], max=tr["max"], step=tr["step"])
+
+
+def _clock_late(conn: psycopg.Connection, clock: Optional[str], n: int, t: int) -> bool:
+    """True when a clocked turn arrives after 30 seconds plus the allowance. The row goes either way."""
+    if not clock:
+        return False
+    row = conn.execute("DELETE FROM skyline_clocks WHERE id = %s AND day_n = %s AND turn = %s RETURNING started_at",
+                       (clock, n, t)).fetchone()
+    if row is None:
+        return False  # swept or already scored: judge the answer, as without the clock
+    return datetime.now(timezone.utc) - row["started_at"] > timedelta(seconds=CLOCK_SECONDS + CLOCK_ALLOWANCE)
+
+
+# ---------- Answers ----------
+
+class AnswerIn(BaseModel):
+    clock: Optional[str] = Field(default=None, max_length=40)
+    what: Optional[str] = Field(default=None, max_length=4)
+    how: Optional[str] = Field(default=None, max_length=4)
+    low: Optional[float] = None
+    high: Optional[float] = None
+
+
+class RealOut(BaseModel):
+    plan: Optional[str] = None  # the real move as one of the plans (move turns)
+    text: str
+    source: str
+
+
+class TurnResult(BaseModel):
+    t: int
+    kind: Literal["move", "call"]
+    tier: int  # 0 best .. 4 "Shop shut"
+    points: int
+    why: str
+    plan: Optional[str] = None  # your plan, as one sentence
+    rare: Optional[bool] = None
+    versus: Optional[Literal["beats", "matches"]] = None  # your plan against the real move
+    answer: Optional[str] = None  # a call's true figure, as shown
+    real: RealOut
+
+
+def _counts(conn: psycopg.Connection, n: int, t: int) -> dict[str, int]:
+    return {r["plan"]: r["n"] for r in conn.execute(
+        "SELECT plan, n FROM skyline_plan_counts WHERE day_n = %s AND turn = %s", (n, t)).fetchall()}
+
+
+def share_of(conn: Optional[psycopg.Connection], n: int, t: int, tr: dict, what: str, how: str) -> float:
+    if conn is not None:
+        counts = _counts(conn, n, t)
+        total = sum(counts.values())
+        if total >= REAL_SHARES_FROM:
+            return counts.get(plan_key(what, how), 0) / total
+    return estimated_share(tr, what, how)
+
+
+def fmt(tr: dict, v: float) -> str:
+    s = f"{v:,.2f}".rstrip("0").rstrip(".")
+    return f"{tr.get('prefix') or ''}{s}{tr.get('suffix') or ''}" + ("" if tr.get("suffix") or tr.get("prefix") else f" {tr['unit']}")
+
+
+def score_turn(conn: Optional[psycopg.Connection], n: int, t: int, body: AnswerIn, late: bool = False) -> TurnResult:
+    d = day(n)
+    tr = turn(d, t)
+    if tr["kind"] == "move":
+        real = tr["real"]
+        real_out = RealOut(plan=sentence(tr, real["what"], real["how"]), text=real["text"], source=real["source"])
+        if late or not body.what or not body.how:
+            return TurnResult(t=t, kind="move", tier=4, points=0, why="No plan was joined in time. The story carries on.", real=real_out)
+        score, why = inner_score(tr, body.what, body.how)
+        rare = score >= WORKS and share_of(conn, n, t, tr, body.what, body.how) < RARE_SHARE
+        tier = tier_for_move(score, rare)
+        real_score, _ = inner_score(tr, real["what"], real["how"])
+        is_real = (body.what, body.how) == (real["what"], real["how"])
+        versus = "matches" if is_real or score == real_score else "beats" if score > real_score else None
+        return TurnResult(t=t, kind="move", tier=tier, points=TIER_POINTS[tier], why=why,
+                          plan=sentence(tr, body.what, body.how), rare=rare if score >= WORKS else None,
+                          versus=versus, real=real_out)
+    real_out = RealOut(text=tr["explain"], source=tr["source"])
+    if late or body.low is None or body.high is None:
+        return TurnResult(t=t, kind="call", tier=4, points=0, why="No range was set in time. The story carries on.",
+                          answer=fmt(tr, tr["answer"]), real=real_out)
+    tier = tier_for_call(tr, body.low, body.high)
+    lo, hi = sorted((body.low, body.high))
+    why = {0: "Inside, with a tight range.", 1: "Inside, with a wider range.",
+           2: "Inside, but the range was very wide." if lo <= tr["answer"] <= hi else "Just missed.",
+           3: "Missed by a lot."}[tier]
+    return TurnResult(t=t, kind="call", tier=tier, points=TIER_POINTS[tier], why=why, answer=fmt(tr, tr["answer"]),
+                      real=real_out)
+
+
+def answer(conn: psycopg.Connection, n: int, t: int, body: AnswerIn) -> TurnResult:
+    _check(conn, n)
+    late = _clock_late(conn, body.clock, n, t)
+    return score_turn(conn, n, t, body, late)
+
+
+class NameIn(BaseModel):
+    guess: str = Field(min_length=1, max_length=80)
+
+
+class NameOut(BaseModel):
+    right: bool
+
+
+def name_right(d: dict, guess: str) -> bool:
+    g = _norm(guess)
+    return bool(g) and (g == _norm(d["company"]) or g in {_norm(a) for a in d["aliases"]})
+
+
+def name(conn: psycopg.Connection, n: int, body: NameIn) -> NameOut:
+    return NameOut(right=name_right(_check(conn, n), body.guess))
+
+
+# ---------- A finished day ----------
+
+class FinishAnswer(AnswerIn):
+    t: int = Field(ge=1, le=TURNS)
+    timed_out: bool = False
+
+
+class FinishIn(BaseModel):
+    answers: list[FinishAnswer] = Field(min_length=TURNS, max_length=TURNS)
+    name_guess: Optional[str] = Field(default=None, max_length=80)
+    name_turn: Optional[int] = Field(default=None, ge=1, le=TURNS)
+
+
+class PlayOut(BaseModel):
+    n: int
+    trade: str
+    tiers: list[int]
+    points: list[int]
+    named: bool
+    name_bonus: int
+    total: int
+    company: str
+    became: str
+    sources: list[str]
+    league_text: Optional[str] = None
+    league_href: Optional[str] = None
+    saved: bool
+    archive: bool = False
+    not_saved_reason: Optional[str] = None
+    points_balance: Optional[int] = None
+
+
+class StatsOut(BaseModel):
+    players: int
+    average: float
+
+
+def finish(conn: psycopg.Connection, n: int, user: Optional[dict], body: FinishIn) -> PlayOut:
+    d = _check(conn, n)
+    by_t = {a.t: a for a in body.answers}
+    if sorted(by_t) != list(range(1, TURNS + 1)):
+        raise LeagueError(422, "all_turns", "Send one answer for each of the five turns.")
+    results = [score_turn(conn, n, t, by_t[t], late=by_t[t].timed_out) for t in range(1, TURNS + 1)]
+    named = bool(body.name_guess) and body.name_turn is not None and name_right(d, body.name_guess)
+    bonus = NAME_BONUS[body.name_turn] if named else 0
+    total = min(MAX_SCORE, sum(r.points for r in results) + bonus)
+    reason = progress.not_saved_reason(user)
+    end = d["ending"]
+    out = PlayOut(n=n, trade=d["trade"], tiers=[r.tier for r in results], points=[r.points for r in results],
+                  named=named, name_bonus=bonus, total=total, company=d["company"], became=end["became"],
+                  sources=end["sources"], league_text=(end.get("league") or {}).get("text"),
+                  league_href=(end.get("league") or {}).get("href"), saved=False, not_saved_reason=reason)
+    live = queue.today_number(conn) == n
+    old = not live and queue.is_archive(conn, n)
+    out.archive = old
+    if not (live or old):
+        out.not_saved_reason = "preview"
+        return out
+    if reason is not None:
+        return out
+    row = conn.execute(
+        """INSERT INTO skyline_plays (user_id, day_n, total, result, archive) VALUES (%s, %s, %s, %s, %s)
+           ON CONFLICT (user_id, day_n) DO NOTHING RETURNING id""",
+        (user["id"], n, total, json.dumps(out.model_dump() | {"saved": True, "points_balance": None}), old)).fetchone()
+    if row is None:
+        out.not_saved_reason = "already_played"
+        return out
+    out.saved = True
+    if not old:
+        conn.execute("""INSERT INTO points_ledger (user_id, source, ref, points) VALUES (%s, 'skyline', %s, %s)
+                        ON CONFLICT (user_id, source, ref) DO NOTHING""", (user["id"], str(n), total))
+        for t in range(1, TURNS + 1):
+            a = by_t[t]
+            if d["turns"][t - 1]["kind"] == "move" and a.what and a.how and not a.timed_out:
+                # Totals per plan only: nothing here says who chose what.
+                conn.execute("""INSERT INTO skyline_plan_counts (day_n, turn, plan, n) VALUES (%s, %s, %s, 1)
+                                ON CONFLICT (day_n, turn, plan) DO UPDATE SET n = skyline_plan_counts.n + 1""",
+                             (n, t, plan_key(a.what, a.how)))
+        conn.execute("""INSERT INTO skyline_day_stats (day_n, players, score_sum) VALUES (%s, 1, %s)
+                        ON CONFLICT (day_n) DO UPDATE SET players = skyline_day_stats.players + 1,
+                            score_sum = skyline_day_stats.score_sum + EXCLUDED.score_sum""", (n, total))
+        audit.write(conn, None, "award", "points", f"{user['id']}:skyline:{n}", {"points": total})
+    out.points_balance = conn.execute("SELECT coalesce(sum(points), 0) AS p FROM points_ledger WHERE user_id = %s",
+                                      (user["id"],)).fetchone()["p"]
+    return out
+
+
+def stats(conn: psycopg.Connection, n: int) -> Optional[StatsOut]:
+    row = conn.execute("SELECT * FROM skyline_day_stats WHERE day_n = %s", (n,)).fetchone()
+    if not row or row["players"] < STATS_MIN_PLAYERS:
+        return None
+    return StatsOut(players=row["players"], average=round(row["score_sum"] / row["players"], 1))
+
+
+# ---------- Your street (#/me) ----------
+
+class StreetHouse(BaseModel):
+    n: int
+    number: Optional[int]
+    date: str
+    trade: str
+    tiers: list[int]
+    total: int
+    company: str
+
+
+def street(conn: psycopg.Connection, user: dict) -> list[StreetHouse]:
+    rows = conn.execute(
+        """SELECT day_n, result, (created_at AT TIME ZONE 'Asia/Kolkata')::date AS d FROM skyline_plays
+           WHERE user_id = %s ORDER BY created_at""", (user["id"],)).fetchall()
+    out = []
+    for r in rows:
+        res = json.loads(r["result"]) if isinstance(r["result"], str) else r["result"]
+        out.append(StreetHouse(n=r["day_n"], number=queue.number_of(conn, r["day_n"]), date=r["d"].isoformat(),
+                               trade=res["trade"], tiers=res["tiers"], total=res["total"], company=res["company"]))
+    return out
+
+
+# ---------- Admin ----------
+
+class AdminDayOut(BaseModel):
+    n: int
+    number: Optional[int] = None
+    date: Optional[str] = None
+    locked: bool = False
+    origin: str
+    company: str
+    approved: bool
+    scene: str
+
+
+class AdminSkylineOut(BaseModel):
+    start: Optional[str]
+    today: str
+    days: list[AdminDayOut]
+
+
+def admin_state(conn: psycopg.Connection) -> AdminSkylineOut:
+    sched = queue.schedule(conn)
+    today = progress.today(conn)
+    start = queue.start_date(conn)
+    out = [AdminDayOut(n=d["n"], number=queue.number_of(conn, d["n"]),
+                       date=sched[d["n"]].isoformat() if sched.get(d["n"]) else None,
+                       locked=bool(sched.get(d["n"]) and sched[d["n"]] <= today), origin=d["origin"],
+                       company=d["company"], approved=d["n"] in sched, scene=d["scene"]) for d in days()]
+    return AdminSkylineOut(start=start.isoformat() if start else None, today=today.isoformat(),
+                           days=sorted(out, key=lambda x: (x.date is None, x.date or "", x.n)))
+
+
+def set_approved(conn: psycopg.Connection, admin: dict, n: int, on: bool) -> None:
+    day(n)
+    queue.set_approved(conn, admin, n, on)
+
+
+def enabled() -> bool:
+    return get_settings().skyline_enabled
+
+
+DayOut.model_rebuild()
