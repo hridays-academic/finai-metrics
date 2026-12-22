@@ -684,7 +684,9 @@ LEAGUE_SCHEMA_STATEMENTS = [
     # daily cap as for XP) too, and the shop's purchases as negative rows
     # (phase 19). Points are never bought with money.
     "ALTER TABLE points_ledger DROP CONSTRAINT IF EXISTS points_ledger_source_check",
-    "ALTER TABLE points_ledger ADD CONSTRAINT points_ledger_source_check CHECK (source IN ('ripple', 'league', 'practice', 'shop'))",
+    # Every migration replays these statements, so this list must already allow
+    # every later source (v27 added 'skyline'), or rows written since fail it.
+    "ALTER TABLE points_ledger ADD CONSTRAINT points_ledger_source_check CHECK (source IN ('ripple', 'league', 'practice', 'shop', 'skyline'))",
     "ALTER TABLE points_ledger DROP CONSTRAINT IF EXISTS points_ledger_points_check",
     """ALTER TABLE points_ledger ADD CONSTRAINT points_ledger_points_check
        CHECK (CASE WHEN source = 'shop' THEN points < 0 ELSE points >= 0 END)""",

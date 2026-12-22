@@ -204,3 +204,18 @@ class TestConstraints:
     def test_age_band_values_constrained(self, conn):
         with pytest.raises(psycopg.errors.CheckViolation):
             conn.execute("UPDATE users SET age_band = 'twelve' WHERE id = %s", (_user(conn),))
+
+
+
+def test_migrations_replay_with_skyline_points(conn):
+    """Every bump replays the schema; an older statement once re-added the
+    points source check without 'skyline' and broke the dev database (v28)."""
+    uid = _user(conn, "replay@example.com")
+    conn.execute(
+        "INSERT INTO points_ledger (user_id, source, ref, points) VALUES (%s, 'skyline', 'day-1', 100)",
+        (uid,),
+    )
+    conn.execute("UPDATE schema_version SET version = 0")
+    db_module.init_db()
+    assert conn.execute("SELECT version FROM schema_version").fetchone()[0] == db_module.SCHEMA_VERSION
+    assert conn.execute("SELECT count(*) FROM points_ledger WHERE source = 'skyline'").fetchone()[0] == 1
