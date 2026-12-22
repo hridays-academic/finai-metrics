@@ -60,11 +60,18 @@ import { makeFeature, type Feature } from "./features";
 
 const SKY_DAY = [0x3d8de0, 0x78b8ef, 0xbde3f8];
 const SKY_NIGHT = [0x0b1534, 0x18245e, 0x333a7d];
-const SKY_DUSK = [0x4d4c95, 0xd9759a, 0xf7a862];
+// Phase 26: the sunset in deep orange and purple, the sunrise in pink and pale gold.
+const SKY_DUSK = [0x3b2f86, 0xc4508a, 0xff8a3c];
+const SKY_DAWN = [0x6f7cc4, 0xf2a6c2, 0xffe0a6];
 const HILITE = new MeshBasicMaterial({ color: 0xfff3c0, side: OUTLINE.side });
 
 const ease = (t: number) => 1 - (1 - t) ** 3;
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+/** A fixed number from 0 to 1 for each index (the order the windows light in). */
+const hash01 = (i: number) => {
+  const x = Math.sin(i * 12.9898 + 4.1414) * 43758.5453;
+  return x - Math.floor(x);
+};
 const bounce = (t: number) => Math.sin(Math.PI * clamp01(t)) * (1 - clamp01(t)) * 2.2;
 
 export interface WorldOptions {
@@ -337,10 +344,18 @@ export class WorldEngine {
     const p = d.p;
     this.night = p;
     const du = dusk(p);
-    const mix = (i: number) => new Color(SKY_DAY[i]).lerp(new Color(SKY_NIGHT[i]), p).lerp(new Color(SKY_DUSK[i]), du * (0.35 + 0.3 * i));
+    const dawn = d.path === "toDay";
+    const glow = dawn ? SKY_DAWN : SKY_DUSK;
+    // The sunrise's pink and gold show earlier and stronger than the sunset's colours.
+    const w = dawn ? Math.min(1, Math.sqrt(du) * 1.25) : du;
+    const mix = (i: number) => new Color(SKY_DAY[i]).lerp(new Color(SKY_NIGHT[i]), p).lerp(new Color(glow[i]), w * (0.45 + 0.3 * i));
     const sky = { top: mix(0), mid: mix(1), hor: mix(2) };
     this.garden.setDaylight(p, du, sky);
-    (this.scene.fog as Fog).color.copy(sky.hor);
+    const fog = this.scene.fog as Fog;
+    fog.color.copy(sky.hor);
+    // Low mist at sunrise: the far hills fade into the pale gold.
+    fog.near = 140 - (dawn ? 105 : 30) * du;
+    fog.far = 520 - (dawn ? 250 : 60) * du;
     // Sun and moon on their arcs: across the view, up to just under the top bar.
     const b = bodies(d);
     const hf = 2 * Math.atan(Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.aspect);
@@ -365,7 +380,7 @@ export class WorldEngine {
     src.y = Math.max(0.28, src.y + (fromSun ? 0.45 : 0.55) - du * 0.3);
     src.normalize();
     this.key.position.copy(src.multiplyScalar(80));
-    this.key.color.set(fromSun ? 0xfff1d6 : 0xc8d6ff).lerp(new Color(0xffa060), du * 0.7);
+    this.key.color.set(fromSun ? 0xfff1d6 : 0xc8d6ff).lerp(new Color(dawn ? 0xffd2a8 : 0xff7f3a), du * 0.75);
     this.key.intensity = (fromSun ? 2.3 : 1.15) * (1 - du * 0.35);
     this.hemi.color.set(0xcfe6ff).lerp(new Color(0x6f80c8), p);
     this.hemi.groundColor.set(0x5a8a4a).lerp(new Color(0x1d3442), p);
@@ -379,15 +394,18 @@ export class WorldEngine {
   }
 
   private paintGlass() {
-    const lit = clamp01((this.night - 0.55) / 0.45);
     if (!this.built) return;
-    for (const g of this.built.glass) {
+    // Windows light one by one through the sunset (each at its own moment), lamps first.
+    const lit = clamp01((this.night - 0.3) / 0.12);
+    this.built.glass.forEach((g, i) => {
+      const at = 0.28 + 0.55 * hash01(i);
+      const own = clamp01((this.night - at) / 0.04);
       const on = this.windowsOn.get(g) ?? false;
-      const v = this.closed ? 0 : Math.max(lit, on ? 1 : 0);
+      const v = this.closed ? 0 : Math.max(own, on ? 1 : 0);
       const m = g.material as MeshStandardMaterial;
       m.emissive.setRGB(0.95 * v, 0.72 * v, 0.32 * v);
       m.color.set(v > 0.1 ? 0xffe2a0 : 0x9cc4dd);
-    }
+    });
     for (const g of this.built.lamps) {
       const on = this.lampOn.get(g);
       const v = this.closed ? 0 : on === undefined ? lit : on ? 1 : 0;
@@ -1337,7 +1355,7 @@ export class WorldEngine {
       const glasses: Mesh[] = [];
       obj.traverse((m) => m instanceof Mesh && (this.built?.lamps.includes(m) || this.garden.lampGlass.includes(m)) && glasses.push(m));
       for (const g of glasses) {
-        const now = this.lampOn.get(g) ?? this.night > 0.6;
+        const now = this.lampOn.get(g) ?? this.night > 0.35;
         this.lampOn.set(g, !now);
         const v = !now ? 1 : 0;
         (g.material as MeshStandardMaterial).emissive.setRGB(1.0 * v, 0.8 * v, 0.42 * v);

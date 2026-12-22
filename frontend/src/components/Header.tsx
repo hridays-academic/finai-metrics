@@ -35,21 +35,29 @@ function HeaderPoints({ userId }: { userId: number }) {
   );
 }
 
-// Phase 24: day and night. Light mode is day, dark is night; the icon
-// changes at once and the garden plays the sunset or the sunrise behind.
-// DRAFT labels.
-function DaylightButton({ mode, onToggle }: { mode: "light" | "dark"; onToggle: () => void }) {
+// Phase 24: day and night; phase 26 adds Auto (the sky follows this
+// device's clock). One button steps Auto, Day, Night. DRAFT labels.
+type SkyChoice = "auto" | "light" | "dark";
+const SKY_NEXT: Record<SkyChoice, SkyChoice> = { auto: "light", light: "dark", dark: "auto" };
+const SKY_LABEL: Record<SkyChoice, string> = { auto: "Sky: follows the clock", light: "Sky: day", dark: "Sky: night" };
+const SKY_TO: Record<SkyChoice, string> = { auto: "Follow the clock", light: "Switch to day", dark: "Switch to night" };
+
+function DaylightButton({ mode, choice, onChoose }: { mode: "light" | "dark"; choice: SkyChoice; onChoose: (c: SkyChoice) => void }) {
   const night = mode === "dark";
+  const next = SKY_NEXT[choice];
+  const label = `${SKY_LABEL[choice]}. ${SKY_TO[next]}`;
   return (
     <button
       type="button"
-      className={`icon-button daylight-button ${night ? "is-night" : "is-day"}`}
-      aria-label={night ? "Switch to day" : "Switch to night"}
-      title={night ? "Switch to day" : "Switch to night"}
-      onClick={onToggle}
+      className={`icon-button daylight-button ${night ? "is-night" : "is-day"} ${choice === "auto" ? "is-auto" : ""}`}
+      aria-label={label}
+      title={label}
+      onClick={() => onChoose(next)}
     >
       <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
-        {night ? (
+        {choice === "auto" ? (
+          <path fill="currentColor" d="M5 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1V5h1V3h1V2h2zM5 3v1H4v1H3v6h1v1h1v1h6v-1h1v-1h1V5h-1V4h-1V3zM7 4h2v4h3v2H7z" />
+        ) : night ? (
           <path fill="currentColor" d="M5 2h3v1h-3zM4 3h3v1h-3zM3 4h4v1h-4zM2 5h4v1h-4zM2 6h4v1h-4zM2 7h5v1h-5zM2 8h5v1h-5zM2 9h7v1h-7zM13 9h1v1h-1zM2 10h12v1h-12zM3 11h10v1h-10zM4 12h8v1h-8zM5 13h6v1h-6z" />
         ) : (
           <path fill="currentColor" d="M7 0h2v2H7zM7 14h2v2H7zM0 7h2v2H0zM14 7h2v2h-2zM2 2h2v2H2zM12 2h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2zM6 4h4v1h1v1h1v4h-1v1h-1v1H6v-1H5v-1H4V6h1V5h1z" />
@@ -61,7 +69,9 @@ function DaylightButton({ mode, onToggle }: { mode: "light" | "dark"; onToggle: 
 
 interface HeaderProps {
   mode: "light" | "dark";
-  onToggleMode: () => void;
+  /** Auto, Day (light) or Night (dark); "Match my device" shows as Auto's next step. */
+  sky: SkyChoice | "device";
+  onSky: (c: SkyChoice) => void;
   onOpenSettings: () => void;
   onOpenAuth: () => void;
   onGoHome: () => void;
@@ -70,7 +80,7 @@ interface HeaderProps {
   nav: ReactNode;
 }
 
-export default function Header({ mode, onToggleMode, onOpenSettings, onOpenAuth, onGoHome, user, nav }: HeaderProps) {
+export default function Header({ mode, sky, onSky, onOpenSettings, onOpenAuth, onGoHome, user, nav }: HeaderProps) {
   return (
     <header className="app-header">
       <Logo onClick={onGoHome} />
@@ -94,7 +104,7 @@ export default function Header({ mode, onToggleMode, onOpenSettings, onOpenAuth,
             Sign in
           </button>
         )}
-        <DaylightButton mode={mode} onToggle={onToggleMode} />
+        <DaylightButton mode={mode} choice={sky === "device" ? "auto" : sky} onChoose={onSky} />
         <button
           type="button"
           className="icon-button"

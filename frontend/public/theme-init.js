@@ -16,8 +16,16 @@
       }
     }
   } catch (e) {}
-  if (!mode) mode = "dark";
+  // Phase 26: Auto (the default) follows this device's clock: dark from 6:30 pm to 6:30 am.
+  var sky = "fixed";
+  if (!mode) {
+    var d = new Date();
+    var h = d.getHours() + d.getMinutes() / 60;
+    mode = h >= 18.5 || h < 6.5 ? "dark" : "light";
+    sky = "auto";
+  }
   document.documentElement.setAttribute("data-mode", mode);
+  document.documentElement.setAttribute("data-sky", sky);
   try {
     if (localStorage.getItem("stackly-motion") === "reduced") document.documentElement.setAttribute("data-motion", "reduced");
     if (localStorage.getItem("stackly-still-bg") === "on") document.documentElement.setAttribute("data-still-bg", "on");

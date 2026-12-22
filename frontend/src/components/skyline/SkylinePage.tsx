@@ -29,6 +29,7 @@ import { formatDay } from "../../lib/leagueFormat";
 import { setMotion, getMotion } from "../../lib/prefs";
 import { toast } from "../../lib/toast";
 import { SOUND } from "../../lib/chip";
+import { CLOCK_EVENT, clockText, setClockOverride, setTurnLive } from "../../lib/skyClock";
 import { SKY_SOUND } from "../../lib/skySound";
 import SoundSwitch from "../ripple/SoundSwitch";
 import type { UserPublic } from "../../lib/types";
@@ -233,6 +234,10 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
     },
     [day.n]
   );
+
+  // The panels' day and night never switch while a turn runs (phase 26).
+  useEffect(() => setTurnLive(step === "play"), [step]);
+  useEffect(() => () => setTurnLive(false), []);
 
   function start() {
     countEvent("skyline_start");
@@ -542,7 +547,10 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
             <YearRoll year={step === "end" && play ? year : year} />
             <span className="sky-hud-stage">{placeName}</span>
           </span>
-          {typed && step !== "intro" && <SoundSwitch />}
+          <span className="sky-hud-right">
+            {typed && step !== "intro" && <SoundSwitch />}
+            <SkyClock />
+          </span>
         </div>
         {typed && step !== "intro" && step !== "end" && <Points ref={points} total={results.reduce((a, r) => a + r.points, 0)} />}
         {slam && !prefersReducedMotion() && (
@@ -843,6 +851,27 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode }: { day: Skyline
 
 // ---------- Test tools (previews only, never production) ----------
 
+const TOOL_HOURS: [number, string][] = [[3, "3:00"], [6.25, "6:15"], [6.5, "6:30"], [6.75, "6:45"], [10, "10:00"], [14, "14:00"], [18.25, "18:15"], [18.5, "18:30"], [18.75, "18:45"], [21, "21:00"]];
+
+/** This device's time, in a corner (phase 26). Read here, never sent or stored. */
+function SkyClock() {
+  const [text, setText] = useState(() => clockText());
+  useEffect(() => {
+    const update = () => setText(clockText());
+    const timer = window.setInterval(update, 15000);
+    window.addEventListener(CLOCK_EVENT, update);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener(CLOCK_EVENT, update);
+    };
+  }, []);
+  return (
+    <time className="sky-time glass-layer is-clear" aria-label={`Time on this device: ${text}`}>
+      {text}
+    </time>
+  );
+}
+
 function TestTools({ day, days, onReplay, onJump, stage, onLevel }: { day: SkylineDay; days: number[]; onReplay: () => void; onJump: (stage: number, right: boolean) => void; stage: React.RefObject<StageHandle> | null; onLevel?: (level: number) => void }) {
   const [open, setOpen] = useState(false);
   // Phase 26 (typed days): any building, any set of upgrades, any result on any question.
@@ -931,6 +960,29 @@ function TestTools({ day, days, onReplay, onJump, stage, onLevel }: { day: Skyli
               </div>
             </>
           )}
+          <div className="sky-tools-row">
+            <span>Hour (Auto sky)</span>
+            {TOOL_HOURS.map(([h, label]) => (
+              <button
+                key={label}
+                type="button"
+                className="chip"
+                onClick={() => {
+                  try {
+                    localStorage.setItem("stackly-mode", "auto");
+                  } catch {
+                    // storage unavailable: the pretend hour still applies
+                  }
+                  setClockOverride(h);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+            <button type="button" className="chip" onClick={() => setClockOverride(null)}>
+              Real time
+            </button>
+          </div>
           <div className="sky-tools-row">
             <span>Jump to</span>
             {STAGE_NAMES.map((s, i) => (

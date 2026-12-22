@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { CLOCK_EVENT, clockHour, skyAt } from "./skyClock";
 // Day and night (phase 24). Light mode is day, dark mode is night; this
 // keeps one number, p (0 = day, 1 = night), that the garden and the 3D
 // building both read, so the sky, the light on the building and the windows
@@ -14,11 +15,14 @@ import { useSyncExternalStore } from "react";
 // - It follows <html data-mode>, which useTheme sets, so every way of
 //   changing the mode (the top bar's button, Settings, the device) is the
 //   same switch.
+// - Phase 26: in Auto (<html data-sky="auto">) the target follows this
+//   device's clock (lib/skyClock.ts), so p rests anywhere from 0 to 1 at
+//   sunrise and sunset; it is checked every 20 seconds.
 
 export type Path = "toNight" | "toDay";
 export interface Daylight {
   p: number; // 0 day .. 1 night
-  target: 0 | 1;
+  target: number;
   path: Path;
   moving: boolean;
 }
@@ -27,7 +31,8 @@ const DURATION = 1600;
 type Listener = (d: Daylight) => void;
 
 const listeners = new Set<Listener>();
-let state: Daylight = { p: modeNow(), target: modeNow() as 0 | 1, path: "toNight", moving: false };
+let state: Daylight = { p: targetNow().p, target: targetNow().p, path: targetNow().path ?? "toNight", moving: false };
+let clockTimer = 0;
 let raf = 0;
 let last = 0;
 let observer: MutationObserver | null = null;
@@ -35,6 +40,21 @@ let observer: MutationObserver | null = null;
 function modeNow(): 0 | 1 {
   if (typeof document === "undefined") return 1;
   return document.documentElement.getAttribute("data-mode") === "light" ? 0 : 1;
+}
+
+function auto(): boolean {
+  return typeof document !== "undefined" && document.documentElement.getAttribute("data-sky") === "auto";
+}
+
+/** Where the sky should be now: the clock's in Auto, else day or night by the mode. */
+function targetNow(): { p: number; path?: Path } {
+  if (auto()) return skyAt(clockHour());
+  return { p: modeNow() };
+}
+
+function follow() {
+  const t = targetNow();
+  setDaylightTarget(t.p, t.path);
 }
 
 function emit() {
@@ -56,8 +76,9 @@ function tick(now: number) {
   raf = 0;
   const dt = last ? Math.min(64, now - last) : 16;
   last = now;
-  const dir = state.target === 1 ? 1 : -1;
-  const p = Math.min(1, Math.max(0, state.p + (dir * dt) / DURATION));
+  const dir = state.target > state.p ? 1 : -1;
+  const step = (dir * dt) / DURATION;
+  const p = Math.abs(state.target - state.p) <= Math.abs(step) ? state.target : state.p + step;
   const done = p === state.target;
   state = { ...state, p, moving: !done };
   emit();
@@ -65,20 +86,21 @@ function tick(now: number) {
   else last = 0;
 }
 
-/** Turn towards day (0) or night (1). */
-export function setDaylightTarget(target: 0 | 1) {
+/** Turn towards day (0), night (1) or anything between (the clock's sunrise and sunset). */
+export function setDaylightTarget(target: number, clockPath?: Path) {
   if (target === state.target && (state.moving || state.p === target)) return;
+  const pathFor = (): Path => clockPath ?? (target > state.p ? "toNight" : "toDay");
   if (calm()) {
     cancelAnimationFrame(raf);
     raf = 0;
     last = 0;
-    state = { p: target, target, path: target === 1 ? "toNight" : "toDay", moving: false };
+    state = { p: target, target, path: pathFor(), moving: false };
     emit();
     return;
   }
   // From rest a new path starts; part-way, the same path turns round.
   const atRest = !state.moving;
-  state = { ...state, target, path: atRest ? (target === 1 ? "toNight" : "toDay") : state.path, moving: true };
+  state = { ...state, target, path: atRest ? pathFor() : state.path, moving: true };
   emit();
   if (!raf) raf = requestAnimationFrame(tick);
 }
@@ -90,15 +112,20 @@ export function getDaylight(): Daylight {
 export function onDaylight(l: Listener): () => void {
   listeners.add(l);
   if (!observer && typeof MutationObserver !== "undefined") {
-    state = { ...state, p: state.moving ? state.p : modeNow(), target: modeNow() };
-    observer = new MutationObserver(() => setDaylightTarget(modeNow()));
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode"] });
+    const t = targetNow();
+    state = { ...state, p: state.moving ? state.p : t.p, target: t.p, path: state.moving ? state.path : t.path ?? state.path };
+    observer = new MutationObserver(follow);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode", "data-sky"] });
+    window.addEventListener(CLOCK_EVENT, follow);
+    clockTimer = window.setInterval(() => auto() && follow(), 20000);
   }
   return () => {
     listeners.delete(l);
     if (!listeners.size && observer) {
       observer.disconnect();
       observer = null;
+      window.removeEventListener(CLOCK_EVENT, follow);
+      window.clearInterval(clockTimer);
     }
   };
 }
@@ -141,7 +168,7 @@ export function dusk(p: number): number {
 export function useNight(): boolean {
   return useSyncExternalStore(
     (f) => onDaylight(f),
-    () => getDaylight().target === 1,
+    () => getDaylight().target >= 0.5,
     () => true
   );
 }

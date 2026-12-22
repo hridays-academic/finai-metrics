@@ -401,7 +401,8 @@ export class Garden {
     this.cloudMat.color.setScalar(1 - 0.3 * p);
     (this.stars.material as PointsMaterial).opacity = Math.max(0, (p - 0.45) / 0.55);
     (this.twinkle.material as PointsMaterial).opacity = Math.max(0, (p - 0.45) / 0.55);
-    const lit = Math.max(0, (p - 0.6) / 0.4);
+    // Lamps come on at dusk (phase 26), before the sky is fully dark.
+    const lit = Math.min(1, Math.max(0, (p - 0.3) / 0.15));
     for (const g of this.lampGlass) (g.material as MeshStandardMaterial).emissive.setRGB(1.0 * lit, 0.78 * lit, 0.4 * lit);
     for (const g of this.lampGlow) (g.material as SpriteMaterial).opacity = lit;
     for (const m of this.pools) (m.material as MeshBasicMaterial).opacity = 0.22 * lit;

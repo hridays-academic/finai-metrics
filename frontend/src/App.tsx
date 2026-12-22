@@ -73,7 +73,7 @@ function samePage(a: HomePage, b: HomePage): boolean {
 let visitRecorded = false;
 
 export default function App() {
-  const { theme, choice, setChoice, setMode } = useTheme();
+  const { theme, choice, setChoice } = useTheme();
   // 7 Dec (Hriday): the scroll motion on every ordinary page is back, as it
   // was on 24 Nov (hooks/usePageMotion.ts).
   usePageMotion();
@@ -458,7 +458,8 @@ export default function App() {
       <div className="app-shell-content">
         <Header
           mode={theme}
-          onToggleMode={() => setMode(theme === "dark" ? "light" : "dark")}
+          sky={choice}
+          onSky={setChoice}
           onOpenSettings={() => setSettingsOpen(true)}
           onOpenAuth={() => setAuthOpen(true)}
           onGoHome={handleGoHome}

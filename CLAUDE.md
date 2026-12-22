@@ -116,6 +116,12 @@ The data limiter (40 a minute per IP) counts Skyline's calls: clear
 and the turns' source links (URLs often carry the name) reach the browser
 only with `/finish` (`turn_sources`); the sign wears a cloth until the
 reveal, and the share picture always shows the cloth.
+Typed days grow a building from a hidden level (0 to 20, server side,
+`skyline.levels`; never goes down; `lib/skyline.ts` mirrors the table).
+The look's default is now Auto (`stackly-mode` "auto" or unset): the sky
+follows the device clock (`lib/skyClock.ts`, never sent or stored), the
+panels switch at 6:30 and 18:30 but never while `html[data-turn="live"]`;
+visual baselines pin "dark".
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

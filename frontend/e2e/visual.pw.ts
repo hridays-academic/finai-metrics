@@ -16,6 +16,8 @@ async function mockApi(page: Page) {
   await page.addInitScript(() => {
     try {
       localStorage.setItem("stackly_guide_seen", "1");
+      // Phase 26: Auto (the clock) is the default; the baselines keep the night look whatever the hour.
+      localStorage.setItem("stackly-mode", "dark");
       // Same three practice tiles every time.
       Math.random = () => 0.42;
     } catch {}

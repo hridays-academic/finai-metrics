@@ -1,7 +1,7 @@
 import { toast } from "../lib/toast";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useSheet } from "../hooks/useSheet";
-import type { ThemeMode } from "../hooks/useTheme";
+import type { ThemeChoice } from "../hooks/useTheme";
 import { deleteAccount, ApiError, fetchProgress, setLeaderboardHidden } from "../lib/api";
 import { clearAuthToken } from "../lib/auth";
 import type { UserPublic } from "../lib/types";
@@ -18,13 +18,15 @@ import CoinAmount from "./CoinAmount";
 interface SettingsPanelProps {
   user: UserPublic | null;
   onAccountDeleted: () => void;
-  choice: ThemeMode | "device";
-  onSetChoice: (choice: ThemeMode | "device") => void;
+  choice: ThemeChoice;
+  onSetChoice: (choice: ThemeChoice) => void;
   onClose: () => void;
 }
 
 // K5 (master plan; wording approved 2026-11-24, decisions 2.19).
-const MODE_OPTIONS: { value: ThemeMode | "device"; label: string }[] = [
+// Phase 26: "Follow the clock" (DRAFT) is the default.
+const MODE_OPTIONS: { value: ThemeChoice; label: string }[] = [
+  { value: "auto", label: "Follow the clock" },
   { value: "device", label: "Match my device" },
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
