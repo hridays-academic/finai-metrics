@@ -1,0 +1,808 @@
+/* =====================================================================
+   Phase 22: Skyline. The 3D scene is full-bleed behind the bars; the
+   panel beside it (desktop) or below it (phone) holds the words.
+   Pixel face for titles, tier names and the year; everything you read
+   is the text face. Calm under reduced motion.
+   ===================================================================== */
+
+.sky-page {
+  padding-top: 0;
+}
+.sky-loading,
+.sky-turn-skeleton {
+  min-height: 240px;
+  border-radius: var(--radius-panel);
+  background: linear-gradient(90deg, var(--card), var(--raised), var(--card));
+  background-size: 200% 100%;
+  animation: sky-shimmer 1.6s linear infinite;
+}
+@keyframes sky-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+:root {
+  /* The scene runs under the top bar: back over the bar and the main padding. */
+  --sky-pull: calc(-1 * (var(--topbar-height) + var(--space-6)));
+}
+@media (max-width: 760px) {
+  :root {
+    --sky-pull: calc(-1 * (var(--topbar-height) + var(--space-4)));
+  }
+}
+.sky-game {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+.sky-stage,
+.sky-home {
+  margin-top: var(--sky-pull);
+}
+/* Back over .app-main's side padding (app.css: 24 px, 16 px at 640 and
+   under, 40 px on the right beside the custom scrollbar). */
+:root {
+  --sky-left: var(--space-6);
+  --sky-right: var(--space-6);
+}
+:root.custom-scrollbar {
+  --sky-right: 40px;
+}
+@media (max-width: 640px) {
+  :root {
+    --sky-left: var(--space-4);
+  }
+  :root:not(.custom-scrollbar) {
+    --sky-right: var(--space-4);
+  }
+}
+@media (max-width: 1023px) {
+  .sky-stage,
+  .sky-home {
+    margin-left: calc(-1 * var(--sky-left));
+    margin-right: calc(-1 * var(--sky-right));
+  }
+}
+@media (min-width: 1024px) {
+  .sky-game {
+    grid-template-columns: minmax(0, 1.35fr) minmax(360px, 1fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+}
+
+/* ---------- The scene ---------- */
+.sky-stage {
+  position: relative;
+  height: max(320px, 54svh);
+  background: #000;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (min-width: 1024px) {
+  .sky-stage {
+    position: sticky;
+    top: 0;
+    height: min(100svh, 820px);
+    border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+  }
+}
+.sky-scene,
+.sky-still,
+.sky-canvas-host,
+.sky-canvas-host canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sky-still {
+  object-fit: cover;
+  image-rendering: pixelated;
+  transition: opacity 400ms ease;
+}
+.sky-canvas-host canvas,
+.skyline-canvas {
+  image-rendering: pixelated;
+  display: block;
+}
+.sky-stage.is-3d .sky-still {
+  opacity: 0;
+}
+.sky-stage.is-loading .sky-still,
+.sky-stage.is-stills .sky-still {
+  opacity: 1;
+}
+.sky-canvas-host.is-fading,
+.sky-still.is-fading {
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+/* The HUD floats on the scene: clear glass, under the top bar. */
+.sky-hud {
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  top: calc(var(--topbar-height) + var(--space-3));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+.sky-hud > * {
+  pointer-events: auto;
+}
+.sky-hud-year,
+.sky-hud-name,
+.sky-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: 999px !important;
+  font-size: var(--text-md);
+}
+.sky-hud-name {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sky-hud-name:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+.sky-hud-stage {
+  color: var(--gl-text-2);
+  font-size: var(--text-sm);
+}
+.sky-clock {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  min-width: 56px;
+  justify-content: center;
+  font-family: var(--font-pixel);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  transition: color 600ms ease;
+}
+/* One soft change at five seconds: the number turns warm. No flashing. */
+.sky-clock.is-low {
+  color: #ffb36b;
+}
+
+/* The year rolls like a counter. */
+.year-roll {
+  display: inline-flex;
+  font-size: 20px;
+  line-height: 1;
+  height: 1em;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.year-roll-col {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+}
+.year-roll-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.year-roll-strip > span {
+  height: 1em;
+}
+
+/* ---------- The panel ---------- */
+.sky-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: 0 var(--space-4) var(--space-10);
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .sky-panel {
+    padding: var(--space-8) 0 var(--space-10);
+  }
+}
+.sky-note {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.sky-kicker {
+  margin: 0 0 var(--space-2);
+  color: var(--gold);
+  font-size: var(--text-md);
+  letter-spacing: 0.02em;
+}
+.sky-title,
+.sky-reveal {
+  margin: 0 0 var(--space-4);
+  font-size: clamp(28px, 4.2vw, 40px);
+  line-height: 1.12;
+}
+.sky-lede,
+.sky-situation,
+.sky-have,
+.sky-became {
+  margin: 0 0 var(--space-4);
+  color: var(--text-2);
+  font-size: var(--text-md);
+  line-height: 1.55;
+  max-width: 60ch;
+}
+.sky-have {
+  color: var(--text);
+}
+.sky-result-label {
+  display: inline-block;
+  margin-right: var(--space-1);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.sky-turn-title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-xl);
+  line-height: 1.2;
+}
+.sky-rules {
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+}
+.sky-rules li {
+  padding-left: var(--space-5);
+  position: relative;
+  line-height: 1.5;
+}
+.sky-rules li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+}
+.sky-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-7);
+}
+.sky-hint {
+  margin: var(--space-3) 0 0;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.btn-play {
+  min-height: 52px;
+  min-width: 180px;
+  font-size: var(--text-lg);
+}
+.sky-lock {
+  margin-top: var(--space-6);
+  width: 100%;
+  min-height: 52px;
+}
+.sky-call {
+  margin-top: var(--space-4);
+}
+
+/* ---------- Tier marks: icon, name and points, always together ---------- */
+.tier-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-pixel);
+  font-size: var(--text-md);
+}
+.tier-mark.is-compact {
+  font-size: var(--text-sm);
+}
+.tier-points {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.tier-points::before {
+  content: "+";
+}
+.tier-icon {
+  image-rendering: pixelated;
+  flex: none;
+}
+.tier-0 .tier-icon,
+.tier-mark.tier-0 .tier-name {
+  color: var(--gold);
+}
+.tier-1 .tier-icon {
+  color: #ffa94d;
+}
+.tier-2 .tier-icon {
+  color: #8fb8ff;
+}
+.tier-3 .tier-icon {
+  color: #b9a6e0;
+}
+.tier-4 .tier-icon {
+  color: #6e6e73;
+}
+
+/* ---------- Pieces ---------- */
+.sky-move {
+  display: grid;
+  gap: var(--space-5);
+}
+.sky-plan {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: var(--space-2);
+  min-height: 72px;
+  padding: var(--space-2);
+  border-radius: var(--radius-panel);
+  border: 1px dashed var(--hairline-strong, var(--hairline));
+  position: relative;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.sky-plan.is-target {
+  border-color: var(--gold);
+}
+.sky-plan.is-joined {
+  border-style: solid;
+  border-color: rgba(242, 193, 78, 0.6);
+  box-shadow: 0 0 0 1px rgba(242, 193, 78, 0.25), 0 12px 40px -16px rgba(242, 193, 78, 0.5);
+}
+.sky-plan-half {
+  display: flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+.sky-plan-half.is-set {
+  background: var(--raised);
+  color: var(--text);
+}
+.sky-plan-join {
+  width: 8px;
+  align-self: center;
+  height: 8px;
+  background: var(--hairline-strong, var(--hairline));
+}
+.is-joined .sky-plan-join {
+  background: var(--gold);
+}
+.sky-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  background: var(--gold);
+  box-shadow: 12px 0 var(--gold), -12px 0 var(--gold), 0 12px var(--gold), 0 -12px var(--gold);
+  animation: sky-spark 500ms steps(5) forwards;
+  pointer-events: none;
+}
+@keyframes sky-spark {
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.sky-pieces {
+  display: grid;
+  gap: var(--space-2);
+}
+.sky-pieces-label {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+.sky-pieces > div,
+.sky-pieces ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sky-piece {
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  border: 1px solid var(--hairline);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+.sky-piece.is-what {
+  box-shadow: inset 3px 0 0 rgba(255, 255, 255, 0.35);
+}
+.sky-piece.is-how {
+  box-shadow: inset 3px 0 0 rgba(242, 193, 78, 0.55);
+}
+.sky-piece.is-on {
+  background: var(--raised);
+  border-color: var(--gold);
+}
+.sky-piece:active {
+  transform: scale(var(--press-scale, 0.97));
+}
+.sky-piece:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.sky-piece.is-on:disabled {
+  opacity: 1;
+}
+.sky-piece.is-lifted {
+  opacity: 0.35;
+}
+.sky-piece.is-ghost {
+  position: fixed;
+  z-index: var(--z-float);
+  width: min(44vw, 220px);
+  transform: translate(-50%, -60%) rotate(-2deg);
+  pointer-events: none;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Result bar ---------- */
+.sky-result .answer-bar-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.sky-rare {
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  background: rgba(242, 193, 78, 0.16);
+  color: var(--gold);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.sky-result-line {
+  margin: 0 0 var(--space-2);
+}
+.sky-figure {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.sky-real {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--gl-edge, var(--hairline));
+}
+.sky-real p {
+  margin: 0 0 var(--space-2);
+}
+.sky-real-text {
+  line-height: 1.5;
+}
+.sky-versus {
+  color: var(--gold);
+  font-weight: 600;
+}
+.sky-foot-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-legal);
+  color: var(--gl-text-2, var(--text-2));
+}
+
+/* ---------- The ending ---------- */
+.sky-end {
+  display: grid;
+  gap: var(--space-4);
+}
+.sky-reveal {
+  font-family: var(--font-pixel);
+  font-size: clamp(40px, 7vw, 64px);
+  color: var(--gold);
+  margin: 0;
+}
+.sky-sources {
+  margin: 0;
+  font-size: var(--text-legal);
+  color: var(--text-2);
+}
+.sky-total {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-pixel);
+  cursor: default;
+}
+.sky-total-value {
+  font-size: 64px;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.sky-total-of {
+  font-size: var(--text-xl);
+  color: var(--text-2);
+}
+.sky-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hairline);
+}
+.sky-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  border-bottom: 1px solid var(--hairline);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+.sky-row.is-in {
+  opacity: 1;
+  transform: none;
+}
+.sky-row-label {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.sky-row-value {
+  font-family: var(--font-pixel);
+}
+.sky-share {
+  display: grid;
+  gap: var(--space-3);
+  transition: opacity 300ms ease;
+}
+.sky-share.is-waiting {
+  opacity: 0;
+  pointer-events: none;
+}
+.sky-share-actions,
+.sky-end-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.sky-when,
+.sky-stats {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Name sheet ---------- */
+.sky-name-list {
+  margin: var(--space-2) 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+  max-height: 240px;
+  overflow: auto;
+  border-radius: var(--radius-control);
+}
+.sky-name-option {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+.sky-name-option.is-active,
+.sky-name-option:hover {
+  background: var(--accent-tint);
+}
+
+/* ---------- Test tools (previews only) ---------- */
+.sky-tools {
+  position: fixed;
+  left: var(--space-4);
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  z-index: var(--z-float);
+}
+@media (max-width: 760px) {
+  .sky-tools {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+.sky-tools-toggle {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: 999px !important;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.sky-tools-panel {
+  position: absolute;
+  left: 0;
+  bottom: 48px;
+  width: min(92vw, 420px);
+  padding: var(--space-4);
+  border-radius: var(--radius-panel) !important;
+  display: grid;
+  gap: var(--space-3);
+}
+.sky-tools-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--gl-text-2);
+}
+.sky-tools-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Home hero: the stall glowing, a headline, one gold Play ---------- */
+.sky-home {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: min(78svh, 720px);
+  overflow: hidden;
+  background: #000;
+}
+@media (min-width: 1024px) {
+  .sky-home {
+    border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+  }
+}
+.sky-home-still {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--topbar-height);
+  width: 100%;
+  height: 62%;
+  object-fit: contain;
+  object-position: center top;
+  image-rendering: pixelated;
+}
+.sky-home::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.88) 92%);
+  pointer-events: none;
+}
+.sky-home-copy {
+  position: relative;
+  z-index: 1;
+  padding: var(--space-8) var(--space-5) var(--space-9);
+  max-width: 640px;
+  color: #f5f5f7;
+}
+@media (min-width: 1024px) {
+  .sky-home-copy {
+    padding: var(--space-10) var(--space-10) var(--space-10);
+  }
+}
+.sky-home-title {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-pixel);
+  font-size: clamp(36px, 6vw, 64px);
+  line-height: 1.05;
+  color: #f5f5f7;
+}
+.sky-home-lede {
+  margin: 0 0 var(--space-6);
+  color: #c7c7cc;
+  font-size: var(--text-lg);
+  line-height: 1.45;
+  max-width: 44ch;
+}
+.sky-home-meta {
+  margin: var(--space-4) 0 0;
+  color: #a1a1a6;
+  font-size: var(--text-sm);
+}
+
+/* ---------- Your street (Home and Me) ---------- */
+.sky-street {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+  scroll-snap-type: x mandatory;
+}
+.sky-street-house {
+  flex: none;
+  width: 148px;
+  scroll-snap-align: start;
+  text-align: center;
+}
+.sky-street-house img {
+  width: 148px;
+  height: 148px;
+  object-fit: cover;
+  image-rendering: pixelated;
+  border-radius: var(--radius-control);
+  background: #000;
+}
+.sky-street-house p {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+.sky-street-house .tier-points {
+  font-family: var(--font-pixel);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-loading,
+  .sky-turn-skeleton {
+    animation: none;
+  }
+  .year-roll-strip,
+  .sky-row,
+  .sky-share {
+    transition: none;
+  }
+  .sky-spark {
+    display: none;
+  }
+}
+[data-motion="reduced"] .year-roll-strip,
+[data-motion="reduced"] .sky-row,
+[data-motion="reduced"] .sky-share {
+  transition: none;
+}
+[data-motion="reduced"] .sky-spark {
+  display: none;
+}
+
+/* Wide screens: the stall to the right of the headline, not under it. */
+@media (min-width: 1024px) {
+  .sky-home {
+    align-items: center;
+  }
+  .sky-home-still {
+    left: 42%;
+    right: 0;
+    width: 58%;
+    top: var(--topbar-height);
+    height: calc(100% - var(--topbar-height));
+    object-position: center;
+  }
+  .sky-home::after {
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.9) 30%, rgba(0, 0, 0, 0) 60%);
+  }
+}

@@ -17,6 +17,7 @@ export type Route =
   | { name: "play" }
   | { name: "daily" }
   | { name: "ripple" }
+  | { name: "skyline" }
   | { name: "shop" }
   | { name: "me" }
   | { name: "boards" }
@@ -38,6 +39,7 @@ export function parseHash(hash: string): Route {
   if (path === "/play") return { name: "play" };
   if (path === "/daily") return { name: "daily" };
   if (path === "/ripple") return { name: "ripple" };
+  if (path === "/skyline") return { name: "skyline" };
   if (path === "/shop") return { name: "shop" };
   if (path === "/me") return { name: "me" };
   if (path === "/boards") return { name: "boards" };

@@ -2,14 +2,14 @@ import { copy } from "../lib/copy";
 import { useEffect, useState } from "react";
 import { fetchConsentOptions } from "../lib/api";
 import SiteFooter from "./SiteFooter";
-import { RIPPLE_ENABLED } from "../lib/features";
+import { DAILY_GAME, SKYLINE_ENABLED } from "../lib/features";
 
 // The Privacy Policy and Terms of Use (#/privacy, #/terms), approved by
 // Hriday 2026-11-05. Placeholders in [BRACKETS] are his to fill in. If
 // either page changes materially, bump auth_service.TERMS_VERSION so every
 // account is asked to agree again. Never add a claim of legal compliance.
 
-export const LEGAL_UPDATED = RIPPLE_ENABLED ? "22 December 2026" : "25 November 2026";
+export const LEGAL_UPDATED = SKYLINE_ENABLED ? "23 December 2026" : DAILY_GAME ? "22 December 2026" : "25 November 2026";
 
 type Block = string | { list: string[] };
 interface Section {
@@ -276,6 +276,23 @@ const RIPPLE_TERMS: Section = {
   ],
 };
 
+// Phase 22, DRAFT (decisions note): Skyline replaces Ripple's lines while it is on.
+const SKYLINE_PRIVACY: Section = {
+  heading: "Skyline, points and the shop",
+  body: [
+    "If you're signed in and saving, we keep each Skyline day you play (your score, the tier of each turn and whether you named the company) and a list of the points you earn and spend, so Me can show your balance, your history and your street. We don't keep which pieces you joined with your name; we only add one to a total for each plan, and those totals are shown only once at least 30 people have played. If you're signed out, or waiting for a parent or guardian to agree, nothing you play is saved; past days you played are remembered only in your browser.",
+    "Each turn has 30 seconds once you tap Ready. To check the time fairly, the server notes when the turn started, without your name, and deletes that note as soon as the turn is scored (or within an hour). It is used for nothing else. You can play without the clock in Settings, for the same points.",
+    "To see whether people come back, we count, as totals, how many signed-in players played Skyline or the league each week and how many played again the next week. A group under 10 is never shown, and nobody sees who played. For signed-out visitors we keep daily totals only, such as how many Skyline games were started.",
+  ],
+};
+const SKYLINE_TERMS: Section = {
+  heading: "Points and the shop",
+  body: [
+    "You earn points by playing Skyline, from scored league forecasts and from practice. They can only be spent on looks in the shop, at fixed prices. Points can't be bought, sold, swapped or turned into money, and may be corrected if a result is corrected. Nothing in the shop is random, and nothing in it is needed to forecast.",
+    "Skyline tells real companies' stories from public sources, linked on each turn. How well a plan scores is Stackly's judgement, not a fact, and nothing in Skyline is advice to buy or sell shares.",
+  ],
+};
+
 function withGuide(sections: Section[], extra: Section, after: string): Section[] {
   const at = sections.findIndex((s) => s.heading === after);
   return at < 0 ? [...sections, extra] : [...sections.slice(0, at + 1), extra, ...sections.slice(at + 1)];
@@ -290,11 +307,11 @@ export default function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
       .catch(() => setGuideLive(false));
   }, []);
   const plain = kind === "privacy" ? PRIVACY : TERMS;
-  const base = !RIPPLE_ENABLED
+  const base = !DAILY_GAME
     ? plain
     : kind === "privacy"
-      ? withGuide(plain, RIPPLE_PRIVACY, "Your progress")
-      : withGuide(plain, RIPPLE_TERMS, "3. No money and no prizes");
+      ? withGuide(plain, SKYLINE_ENABLED ? SKYLINE_PRIVACY : RIPPLE_PRIVACY, "Your progress")
+      : withGuide(plain, SKYLINE_ENABLED ? SKYLINE_TERMS : RIPPLE_TERMS, "3. No money and no prizes");
   const sections = !guideLive
     ? base
     : kind === "privacy"

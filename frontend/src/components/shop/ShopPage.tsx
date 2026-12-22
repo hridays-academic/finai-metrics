@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError, fetchShop, shopBuy, shopEquip, type ShopItem, type ShopSlot, type ShopState } from "../../lib/api";
 import { wearAll } from "../../lib/look";
+import { announcePoints } from "../Header";
 import { n } from "../../lib/scoring";
 import { toast } from "../../lib/toast";
 import ActionButton from "../ActionButton";
@@ -50,6 +51,7 @@ export default function ShopPage({ user, onOpenAuth }: { user: UserPublic | null
     try {
       const next = await shopBuy(item.id);
       setShop(next);
+      announcePoints(next.balance);
       setFresh(item.id);
       toast.success(`Bought: ${item.name}`, "Tap Wear to use it.");
       setNote(`Bought: ${item.name}. Tap Wear to use it.`);
@@ -165,7 +167,7 @@ const SLAB_COLOURS: Record<string, [string, string]> = {
   "slab-neon": ["#7fe0cf", "#2a1a4a"],
 };
 const THEME_COLOURS: Record<string, string[]> = {
-  "theme-pixel": [PALETTE.ink, PALETTE.sea2, PALETTE.gold],
+  "theme-pixel": ["#000000", "#151517", "#f2c14e"],
   "theme-paper": ["#f4efe3", "#1c1a17", "#8a5a00"],
   "theme-arcade": ["#ffd23f", "#ff5e5b", "#3d5afe"],
 };

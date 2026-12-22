@@ -1,0 +1,704 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ApiError,
+  countEvent,
+  fetchSkylineDay,
+  fetchSkylineStats,
+  fetchSkylineStreet,
+  fetchSkylineToday,
+  fetchSkylineTurn,
+  skylineAnswer,
+  skylineFinish,
+  skylineName,
+  skylineReady,
+  type SkylineAnswerIn,
+  type SkylineBrief,
+  type SkylineDay,
+  type SkylineFinishIn,
+  type SkylineHouse,
+  type SkylinePlay,
+  type SkylineReady,
+  type SkylineResult,
+  type SkylineToday,
+} from "../../lib/api";
+import { prefersReducedMotion } from "../../hooks/useOnceVisible";
+import { ON_PREVIEW_HOST } from "../../lib/features";
+import { bonusAt, markPlayedHere, MAX_DAY, setForcedStills, shareText, useNoClock, forcedStills } from "../../lib/skyline";
+import { formatDay } from "../../lib/leagueFormat";
+import { setMotion, getMotion } from "../../lib/prefs";
+import { toast } from "../../lib/toast";
+import { SOUND } from "../../lib/chip";
+import type { UserPublic } from "../../lib/types";
+import RangeSlab from "../RangeSlab";
+import ErrorState from "../ErrorState";
+import SiteFooter from "../SiteFooter";
+import ActionButton from "../ActionButton";
+import { announcePoints } from "../Header";
+import Stage, { type StageHandle } from "./Stage";
+import Pieces, { planSentence } from "./Pieces";
+import NameSheet from "./NameSheet";
+import ResultBar from "./ResultBar";
+import TierMark from "./TierMark";
+import YearRoll from "./YearRoll";
+import { shareSkyline } from "./shareSkyline";
+import { STAGE_NAMES, stageAfter, type BuildOpts } from "./voxels";
+
+// #/skyline (phase 22; vault: Areas/Phase 22 prompt). Live the real life of a
+// mystery company, from its first stall to a family fortune, and work out
+// who it is. Five turns, about three minutes. Every line here is DRAFT.
+//
+// #/skyline plays today's approved day; #/skyline?day=2 opens day 2 (on
+// production only once approved and dated; on a preview database any day,
+// saving nothing).
+
+const CLOCK = 30;
+
+const NOT_SAVED: Record<string, string> = {
+  signed_out: "Sign in to keep your points and your building.",
+  consent_pending: "Nothing is saved until a parent or guardian agrees.",
+  profile_required: "Choose a handle and your age group to keep your points.",
+  terms_required: "Agree to the Terms to keep your points.",
+  already_played: "You've played this day already, so this one isn't saved.",
+  preview: "Preview: this day isn't live, so nothing is saved.",
+};
+
+function dayParam(): number | null {
+  const m = /[?&]day=(\d+)/.exec(window.location.hash);
+  return m ? Number(m[1]) : null;
+}
+
+export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | null; onOpenAuth: () => void }) {
+  const [today, setToday] = useState<SkylineToday | null>(null);
+  const [day, setDay] = useState<SkylineDay | null>(null);
+  const [none, setNone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [hash, setHash] = useState(() => window.location.hash);
+  const [round, setRound] = useState(0); // the test tools' "replay from the start"
+  useEffect(() => {
+    const on = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const asked = dayParam();
+    fetchSkylineToday()
+      .then((t) => {
+        if (cancelled) return;
+        setToday(t);
+        const n = asked ?? t.n ?? t.preview_n ?? null;
+        if (n === null) {
+          setDay(null);
+          setNone(true);
+          return;
+        }
+        return fetchSkylineDay(n).then((d) => {
+          if (cancelled) return;
+          setNone(false);
+          setDay(d);
+        });
+      })
+      .catch((e) => !cancelled && setError(e instanceof ApiError ? e.message : "We couldn't load today's Skyline."));
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id, hash]);
+
+  const tools = !!today?.test_tools && ON_PREVIEW_HOST;
+  return (
+    <div className="page sky-page">
+      {error && <ErrorState message={error} />}
+      {none && (
+        <section className="section sky-none">
+          <h1 className="sky-title pixel-display">Skyline</h1>
+          <p className="section-text">There's no Skyline today yet. A new one starts at midnight, India time.</p>
+        </section>
+      )}
+      {!day && !none && !error && <div className="sky-loading" aria-busy="true" aria-label="Loading today's Skyline" />}
+      {day && <SkylineGame key={`${day.n}:${round}`} day={day} user={user} onOpenAuth={onOpenAuth} tools={tools} onReplay={() => setRound((r) => r + 1)} days={today?.preview_days ?? []} />}
+      <SiteFooter />
+    </div>
+  );
+}
+
+type Step = "intro" | "brief" | "play" | "result" | "moving" | "finishing" | "end";
+type Answer = SkylineFinishIn["answers"][number];
+
+function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: SkylineDay; user: UserPublic | null; onOpenAuth: () => void; tools: boolean; onReplay: () => void; days: number[] }) {
+  const stage = useRef<StageHandle>(null);
+  const noClock = useNoClock();
+  const [step, setStep] = useState<Step>(day.played ? "end" : "intro");
+  const [t, setT] = useState(1);
+  const [brief, setBrief] = useState<SkylineBrief | null>(null);
+  const [ready, setReady] = useState<SkylineReady | null>(null);
+  const [pick, setPick] = useState<{ what: string | null; how: string | null }>({ what: null, how: null });
+  const [range, setRange] = useState<[number, number] | null>(null);
+  const [results, setResults] = useState<SkylineResult[]>([]);
+  const answers = useRef<Answer[]>([]);
+  const [left, setLeft] = useState<number | null>(null);
+  const deadline = useRef<number | null>(null);
+  const [name, setName] = useState<{ guess: string; turn: number; right: boolean } | null>(null);
+  const [naming, setNaming] = useState(false);
+  const [play, setPlay] = useState<SkylinePlay | null>(day.played);
+  const [busy, setBusy] = useState(false);
+  const [away, setAway] = useState(false);
+  const [mode, setMode] = useState<"3d" | "stills">("3d");
+  const live = useRef<HTMLParagraphElement>(null);
+  const hiddenAt = useRef<number | null>(null);
+  const tiers = results.map((r) => r.tier);
+  const year = brief?.year ?? day.start_year;
+  const built = step === "end" ? 5 : step === "moving" ? t : t - 1;
+  const initial = useMemo<BuildOpts>(
+    () => (day.played ? stageAfter(day.trade, day.played.tiers, 5, 2020) : stageAfter(day.trade, [], 0, day.start_year)),
+    [] // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  const say = (text: string) => {
+    if (live.current) live.current.textContent = text;
+  };
+
+  // ---------- Turns ----------
+
+  const goTurn = useCallback(
+    async (n: number, pre?: SkylineBrief) => {
+      setT(n);
+      setReady(null);
+      setPick({ what: null, how: null });
+      setRange(null);
+      setLeft(null);
+      deadline.current = null;
+      setStep("brief");
+      if (pre) setBrief(pre);
+      else {
+        setBrief(null);
+        try {
+          setBrief(await fetchSkylineTurn(day.n, n));
+        } catch {
+          toast.error("The next turn didn't load", "Check your connection and try again.", () => void goTurn(n));
+        }
+      }
+    },
+    [day.n]
+  );
+
+  function start() {
+    countEvent("skyline_start");
+    void goTurn(1);
+  }
+
+  async function onReady() {
+    try {
+      const r = await skylineReady(day.n, t, !noClock);
+      setReady(r);
+      setStep("play");
+      if (r.clock) {
+        deadline.current = Date.now() + CLOCK * 1000;
+        setLeft(CLOCK);
+        stage.current?.setLamp(1, false);
+        say(`${CLOCK} seconds. The pieces are ready.`);
+      } else {
+        say("The pieces are ready. Take your time.");
+      }
+    } catch {
+      toast.error("That didn't go through", "Nothing was counted. Try again.", () => void onReady());
+      return false;
+    }
+  }
+
+  // The clock: the server holds the start; here the lamp dims, with a number beside it.
+  useEffect(() => {
+    if (step !== "play" || deadline.current === null) return;
+    const id = window.setInterval(() => {
+      const ms = (deadline.current ?? 0) - Date.now();
+      const s = Math.max(0, Math.ceil(ms / 1000));
+      setLeft((old) => {
+        if (old !== s) {
+          stage.current?.setLamp(s / CLOCK, s <= 5);
+          if (s === 10) say("10 seconds left.");
+        }
+        return s;
+      });
+      if (ms <= 0) {
+        window.clearInterval(id);
+        if (hiddenAt.current !== null) setAway(true);
+        void lockIn(true);
+      }
+    }, 200);
+    return () => window.clearInterval(id);
+  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Leaving the app pauses nothing; coming back shows a kind message.
+  useEffect(() => {
+    const on = () => {
+      if (document.hidden) hiddenAt.current = Date.now();
+      else hiddenAt.current = null;
+    };
+    document.addEventListener("visibilitychange", on);
+    return () => document.removeEventListener("visibilitychange", on);
+  }, []);
+
+  const locking = useRef(false);
+  async function lockIn(timeUp = false) {
+    if (!ready || locking.current) return false;
+    locking.current = true;
+    const kind = brief?.kind ?? "move";
+    const joined = kind === "move" ? !!(pick.what && pick.how) : !!range;
+    const body: SkylineAnswerIn = { clock: ready.clock };
+    if (joined && kind === "move") Object.assign(body, { what: pick.what, how: pick.how });
+    if (joined && kind === "call") Object.assign(body, { low: range![0], high: range![1] });
+    deadline.current = null;
+    try {
+      const r = await skylineAnswer(day.n, t, body);
+      answers.current = [...answers.current.filter((a) => a.t !== t), { ...body, clock: undefined, t, timed_out: r.tier === 4 }];
+      setResults((rs) => [...rs.filter((x) => x.t !== t), r]);
+      setStep("result");
+      stage.current?.setLamp(1, false);
+      if (r.tier === 0) SOUND.hit();
+      void stage.current?.radiance(r.tier);
+      if (timeUp) say(joined ? "Time. Your plan was locked in." : "Time. The story carries on.");
+    } catch {
+      toast.error("Your answer didn't go through", "Your pick is still here. Try again.", () => void lockIn(timeUp));
+      return false;
+    } finally {
+      locking.current = false;
+    }
+  }
+
+  async function next() {
+    if (busy) return;
+    const nextYear = t < 5 ? null : year;
+    setBusy(true);
+    let pre: SkylineBrief | undefined;
+    try {
+      if (t < 5) pre = await fetchSkylineTurn(day.n, t + 1);
+    } catch {
+      setBusy(false);
+      toast.error("The next turn didn't load", "Check your connection and try again.", () => void next());
+      return;
+    }
+    setBusy(false);
+    setStep("moving");
+    setAway(false);
+    // The upgrade is the moment: on a phone the scene may be scrolled away.
+    document.querySelector(".app-shell-content")?.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    const opts = stageAfter(day.trade, tiers, t, pre?.year ?? nextYear ?? year);
+    if (pre) setBrief(pre);
+    await stage.current?.upgrade(opts, opts.grand);
+    if (t < 5) void goTurn(t + 1, pre);
+    else void finish();
+  }
+
+  async function finish() {
+    setStep("finishing");
+    setBusy(true);
+    try {
+      const body: SkylineFinishIn = {
+        answers: [1, 2, 3, 4, 5].map((n) => answers.current.find((a) => a.t === n) ?? { t: n, timed_out: true }),
+        name_guess: name?.guess ?? null,
+        name_turn: name?.turn ?? null,
+      };
+      const out = await skylineFinish(day.n, body);
+      if (!user) markPlayedHere(day.n);
+      countEvent("skyline_finish");
+      setPlay(out);
+      setStep("end");
+      announcePoints(out.points_balance);
+      if (out.saved && !out.archive && out.points_balance !== null) toast.success(`Skyline saved: +${out.total} points`, `You have ${out.points_balance} points.`);
+    } catch {
+      setStep("result");
+      toast.error("Your day wasn't saved", "Your answers are still here. Try again.", () => void finish());
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function guessName(g: string): Promise<boolean> {
+    const turn = step === "intro" ? 1 : t;
+    try {
+      const r = await skylineName(day.n, g);
+      setName({ guess: g, turn, right: r.right });
+      if (r.right) toast.success("Right", `${bonusAt(turn)} points are added at the end.`);
+      else toast.info("Not this one", "The story carries on.");
+      return r.right;
+    } catch {
+      toast.error("Your guess didn't go through", "It wasn't used up. Try again.");
+      throw new Error("failed");
+    }
+  }
+
+  // ---------- Test tools (previews only) ----------
+
+  function jumpTo(stageN: number, right: boolean) {
+    const fake: SkylineResult[] = Array.from({ length: stageN }, (_, i) => ({
+      t: i + 1, kind: "move", tier: right ? 0 : 3, points: right ? 100 : 25, why: "", plan: null, rare: null, versus: null, answer: null,
+      real: { plan: null, text: "", source: "" },
+    }));
+    setResults(fake);
+    answers.current = fake.map((r) => ({ t: r.t, timed_out: true }));
+    stage.current?.show(stageAfter(day.trade, fake.map((r) => r.tier), stageN, year), right);
+    if (stageN >= 5) void finish();
+    else void goTurn(stageN + 1);
+  }
+
+  const result = results.find((r) => r.t === t) ?? null;
+  const tierName = (tier: number) => day.tiers[tier] ?? "Shop shut";
+  const sentence = ready && brief?.kind === "move" ? planSentence(ready.what, ready.how, pick) : null;
+  const sceneLabel = `${STAGE_NAMES[Math.min(5, built)]} in ${year}.`;
+
+  return (
+    <div className={`sky-game step-${step} ${step === "result" ? "has-answer-bar" : ""}`} onClick={step === "moving" ? () => stage.current?.skip() : undefined}>
+      <Stage ref={stage} initial={initial} label={sceneLabel} onMode={setMode}>
+        <div className="sky-hud">
+          <span className="sky-hud-year glass-layer is-clear">
+            <YearRoll year={step === "end" && play ? year : year} />
+            <span className="sky-hud-stage">{STAGE_NAMES[Math.min(5, built)]}</span>
+          </span>
+          {step !== "end" && (
+            <button
+              type="button"
+              className="sky-hud-name glass-layer is-clear"
+              onClick={(e) => {
+                e.stopPropagation();
+                setNaming(true);
+              }}
+              disabled={!!name || step === "finishing"}
+            >
+              {name ? (name.right ? "Named" : "Guess used") : "Name the company"}
+            </button>
+          )}
+        </div>
+        {left !== null && step === "play" && (
+          <span className={`sky-clock glass-layer is-clear ${left <= 5 ? "is-low" : ""}`} aria-hidden="true">
+            {left}
+          </span>
+        )}
+      </Stage>
+      <p className="visually-hidden" aria-live="polite" ref={live} />
+
+      <div className="sky-panel">
+        {day.preview && <p className="sky-note" role="note">{NOT_SAVED.preview}</p>}
+        {day.archive && !day.played && <p className="sky-note" role="note">A past day: it plays once, for no points.</p>}
+        {away && step === "result" && (
+          <p className="sky-note" role="status">
+            Welcome back. The clock kept going while you were away, so that turn closed. The story carries on.
+          </p>
+        )}
+
+        {step === "intro" && (
+          <section className="sky-intro" aria-labelledby="sky-title">
+            <p className="sky-kicker pixel-display">Skyline{day.number ? ` #${day.number}` : ""}</p>
+            <h1 className="sky-title" id="sky-title">
+              {day.scene}
+            </h1>
+            <p className="sky-lede">Live this company's real turning points and grow it from a stall to a family fortune. Work out who it is on the way.</p>
+            <ul className="sky-rules">
+              <li>Five turns. Three times you make a move, twice you call a number.</li>
+              <li>{noClock ? "You're playing without the clock." : "Each turn has 30 seconds once you tap Ready. Reading comes first, with no clock."}</li>
+              <li>Name the company whenever you like. One guess, worth more the earlier you're right.</li>
+            </ul>
+            <div className="sky-tiers" aria-label="How turns score">
+              {[0, 1, 2, 3, 4].map((tier) => (
+                <TierMark key={tier} tier={tier} name={tierName(tier)} compact />
+              ))}
+            </div>
+            <button type="button" className="btn btn-primary btn-play" onClick={start} data-main-action>
+              Play
+            </button>
+          </section>
+        )}
+
+        {(step === "brief" || step === "play" || step === "result" || step === "moving") && (
+          <section className="sky-turn" aria-labelledby="sky-turn-title">
+            <p className="sky-kicker pixel-display">
+              Turn {t} of 5 · {brief?.kind === "call" ? "Call it" : "Make your move"}
+            </p>
+            {!brief ? (
+              <div className="sky-turn-skeleton" aria-busy="true" />
+            ) : (
+              <>
+                <h2 className="sky-turn-title" id="sky-turn-title">
+                  {brief.title}
+                </h2>
+                {brief.situation && <p className="sky-situation">{brief.situation}</p>}
+                {brief.have && (
+                  <p className="sky-have">
+                    <span className="sky-result-label">You have</span> {brief.have}
+                  </p>
+                )}
+                {brief.question && <p className="sky-situation">{brief.question}</p>}
+                {step === "brief" && (
+                  <>
+                    <ActionButton className="btn btn-primary btn-play" busyLabel="Getting ready..." onAction={onReady} data-main-action>
+                      Ready
+                    </ActionButton>
+                    {!noClock && <p className="sky-hint">30 seconds start when you tap Ready. Need longer? Settings has Play without the clock.</p>}
+                  </>
+                )}
+                {(step === "play" || step === "result") && ready && brief.kind === "move" && (
+                  <Pieces what={ready.what} how={ready.how} pick={pick} onPick={setPick} disabled={step !== "play"} />
+                )}
+                {(step === "play" || step === "result") && ready && brief.kind === "call" && (
+                  <div className="sky-call">
+                    <RangeSlab
+                      label={brief.question ?? brief.title}
+                      unit={ready.suffix ?? (ready.prefix ? "" : ready.unit ?? "")}
+                      domain={[ready.min ?? 0, ready.max ?? 100]}
+                      step={ready.step ?? 1}
+                      value={range}
+                      onChange={setRange}
+                      disabled={step !== "play"}
+                      plain
+                    />
+                    {ready.unit && !ready.suffix && <p className="sky-hint">In {ready.unit}.</p>}
+                  </div>
+                )}
+                {step === "play" && (
+                  <ActionButton
+                    className="btn btn-primary sky-lock"
+                    busyLabel="Locking in..."
+                    disabled={brief.kind === "move" ? !(pick.what && pick.how) : !range}
+                    onAction={() => lockIn(false)}
+                    data-main-action
+                  >
+                    {brief.kind === "move" ? (sentence ? "Lock in this plan" : "Join a What and a How") : range ? "Lock in this range" : "Set a range"}
+                  </ActionButton>
+                )}
+              </>
+            )}
+          </section>
+        )}
+
+        {step === "result" && result && (
+          <ResultBar result={result} tierName={tierName(result.tier)} continueLabel={t < 5 ? "Grow the business" : "See who it was"} onContinue={next} busy={busy} />
+        )}
+        {step === "finishing" && <div className="sky-turn-skeleton" aria-busy="true" aria-label="Saving your day" />}
+
+        {step === "end" && play && <SkylineEnd day={day} play={play} user={user} onOpenAuth={onOpenAuth} stage={stage} mode={mode} />}
+      </div>
+
+      {naming && <NameSheet turn={step === "intro" ? 1 : t} onGuess={guessName} onClose={() => setNaming(false)} />}
+      {tools && <TestTools day={day} days={days} onReplay={onReplay} onJump={jumpTo} />}
+    </div>
+  );
+}
+
+// ---------- The ending ----------
+
+function SkylineEnd({ day, play, user, onOpenAuth, stage, mode }: { day: SkylineDay; play: SkylinePlay; user: UserPublic | null; onOpenAuth: () => void; stage: React.RefObject<StageHandle>; mode: "3d" | "stills" }) {
+  const rows = play.tiers.length + 1;
+  const [step, setStep] = useState(() => (prefersReducedMotion() || day.played ? rows + 1 : 0));
+  const [stats, setStats] = useState<{ players: number; average: number } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [imaged, setImaged] = useState<string | null>(null);
+  const number = day.number ?? day.n;
+  const text = shareText(number, play.tiers, play.total, play.named);
+  const ref = useRef<HTMLElement>(null);
+
+  // The finished building slides into your street (signed in: your earlier days).
+  useEffect(() => {
+    let cancelled = false;
+    const others = (houses: SkylineHouse[]) => houses.filter((h) => h.n !== day.n).map((h) => stageAfter(h.trade, h.tiers, 5, 2020));
+    (user ? fetchSkylineStreet().catch(() => [] as SkylineHouse[]) : Promise.resolve([] as SkylineHouse[])).then((houses) => {
+      if (!cancelled) void stage.current?.street(others(houses));
+    });
+    fetchSkylineStats(day.n).then((s) => !cancelled && setStats(s)).catch(() => {});
+    if (!day.played) ref.current?.scrollIntoView?.({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    return () => {
+      cancelled = true;
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Wordle's pattern: the rows come in one at a time, then the share moment. A tap skips it.
+  useEffect(() => {
+    if (step > rows) return;
+    const id = window.setTimeout(() => setStep((x) => x + 1), step === 0 ? 900 : 380);
+    return () => window.clearTimeout(id);
+  }, [step, rows]);
+
+  async function sharePicture() {
+    countEvent("share_skyline");
+    const picture = stage.current?.snapshot() ?? `/skyline/stills/${play.trade}-5-${play.tiers[4] <= 1 ? "g" : "p"}.png`;
+    const how = await shareSkyline({ picture, number, total: play.total, tiers: play.tiers, text });
+    setImaged(how === "shared" ? "Shared" : how === "saved" ? "Picture saved" : null);
+  }
+
+  return (
+    <section ref={ref} className="sky-end" aria-labelledby="sky-end-title" onClick={step <= rows ? () => setStep(rows + 1) : undefined}>
+      <p className="sky-kicker pixel-display">It was</p>
+      <h2 className="sky-reveal" id="sky-end-title">
+        {play.company}
+      </h2>
+      <p className="sky-became">{play.became}</p>
+      <p className="sky-sources">
+        Sources:{" "}
+        {play.sources.map((s, i) => (
+          <span key={s}>
+            {i > 0 && ", "}
+            <a href={s} target="_blank" rel="noopener noreferrer">
+              {new URL(s).hostname.replace(/^www\./, "")}
+            </a>
+          </span>
+        ))}
+      </p>
+      <button type="button" className="sky-total" onClick={() => setStep(rows + 1)} aria-label={`${play.total} of ${MAX_DAY} points`}>
+        <span className="sky-total-value">{play.total}</span>
+        <span className="sky-total-of"> / {MAX_DAY}</span>
+      </button>
+      <ol className="sky-rows">
+        {play.tiers.map((tier, i) => (
+          <li key={i} className={`sky-row ${step >= i + 1 ? "is-in" : ""}`}>
+            <span className="sky-row-label">Turn {i + 1}</span>
+            <TierMark tier={tier} name={day.tiers[tier] ?? "Shop shut"} />
+          </li>
+        ))}
+        <li className={`sky-row ${step >= rows ? "is-in" : ""}`}>
+          <span className="sky-row-label">Naming it</span>
+          <span className="sky-row-value">{play.named ? `+${play.name_bonus}` : "Not named"}</span>
+        </li>
+      </ol>
+      {play.saved && !play.archive && play.points_balance !== null && <p className="section-text">Saved, with your building. You have {play.points_balance} points.</p>}
+      {play.saved && play.archive && <p className="section-text">Saved. Past days score no points.</p>}
+      {!play.saved && play.not_saved_reason && (
+        <p className="section-text">
+          {NOT_SAVED[play.not_saved_reason] ?? ""}{" "}
+          {play.not_saved_reason === "signed_out" && (
+            <button type="button" className="link-button" onClick={onOpenAuth}>
+              Sign in
+            </button>
+          )}
+        </p>
+      )}
+      <div className={`sky-share ${step > rows ? "is-in" : "is-waiting"}`}>
+        <pre className="ripple-share-text">{text}</pre>
+        <div className="sky-share-actions">
+          <button type="button" className="btn btn-primary btn-compact" onClick={sharePicture} data-main-action>
+            {imaged ?? "Share your building"}
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-compact glass-capsule"
+            onClick={() => {
+              countEvent("share_skyline");
+              navigator.clipboard
+                ?.writeText(text)
+                .then(() => {
+                  setCopied(true);
+                  toast.success("Copied", "Paste it anywhere to share your day.");
+                  window.setTimeout(() => setCopied(false), 1500);
+                })
+                .catch(() => toast.error("Couldn't copy", "Select the text above and copy it instead."));
+            }}
+          >
+            {copied ? (
+              <>
+                <span className="btn-tick" aria-hidden="true" />
+                Copied
+              </>
+            ) : (
+              "Copy the squares"
+            )}
+          </button>
+        </div>
+      </div>
+      {stats && (
+        <p className="section-text sky-stats">
+          {stats.players} players today. Average {stats.average} points.
+        </p>
+      )}
+      <div className="sky-end-links">
+        {user && (
+          <a className="btn btn-secondary glass-capsule" href="#/me">
+            See your street
+          </a>
+        )}
+        {play.league_href && (
+          <a className="btn btn-tertiary" href={play.league_href}>
+            {play.league_text}
+          </a>
+        )}
+      </div>
+      <p className="sky-when">
+        A new Skyline starts at midnight, India time.{day.date ? ` This was the Skyline for ${formatDay(day.date, false)}.` : ""}
+        {mode === "stills" ? " Showing still pictures on this device." : ""}
+      </p>
+    </section>
+  );
+}
+
+// ---------- Test tools (previews only, never production) ----------
+
+function TestTools({ day, days, onReplay, onJump }: { day: SkylineDay; days: number[]; onReplay: () => void; onJump: (stage: number, right: boolean) => void }) {
+  const [open, setOpen] = useState(false);
+  const [right, setRight] = useState(true);
+  const [reduced, setReduced] = useState(getMotion() === "reduced");
+  const [stills, setStills] = useState(forcedStills());
+  return (
+    <div className="sky-tools">
+      <button type="button" className="sky-tools-toggle glass-layer" aria-expanded={open} onClick={(e) => (e.stopPropagation(), setOpen(!open))}>
+        Test tools
+      </button>
+      {open && (
+        <div className="sky-tools-panel glass-layer" onClick={(e) => e.stopPropagation()}>
+          <p className="sky-tools-title">Preview only. Nothing here is saved.</p>
+          <div className="sky-tools-row">
+            <span>Day</span>
+            {days.map((n) => (
+              <a key={n} className={`chip ${n === day.n ? "active" : ""}`} href={`#/skyline?day=${n}`} onClick={() => setOpen(false)}>
+                {n}
+              </a>
+            ))}
+          </div>
+          <div className="sky-tools-row">
+            <button type="button" className="chip" onClick={onReplay}>
+              Replay from the start
+            </button>
+          </div>
+          <div className="sky-tools-row">
+            <span>Versions</span>
+            <button type="button" className={`chip ${right ? "active" : ""}`} aria-pressed={right} onClick={() => setRight(true)}>
+              Right (grand)
+            </button>
+            <button type="button" className={`chip ${!right ? "active" : ""}`} aria-pressed={!right} onClick={() => setRight(false)}>
+              Wrong (plain)
+            </button>
+          </div>
+          <div className="sky-tools-row">
+            <span>Jump to</span>
+            {STAGE_NAMES.map((s, i) => (
+              <button key={s} type="button" className="chip" onClick={() => onJump(i, right)}>
+                {s}
+              </button>
+            ))}
+          </div>
+          <div className="sky-tools-row">
+            <button
+              type="button"
+              className={`chip ${reduced ? "active" : ""}`}
+              aria-pressed={reduced}
+              onClick={() => {
+                setMotion(reduced ? "full" : "reduced");
+                setReduced(!reduced);
+                onReplay();
+              }}
+            >
+              Reduced motion
+            </button>
+            <button
+              type="button"
+              className={`chip ${stills ? "active" : ""}`}
+              aria-pressed={stills}
+              onClick={() => {
+                setForcedStills(!stills);
+                setStills(!stills);
+                onReplay();
+              }}
+            >
+              Still pictures
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

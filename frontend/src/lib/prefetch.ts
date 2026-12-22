@@ -6,6 +6,7 @@ import { getAuthToken } from "./auth";
 // first GETs. Each page is pre-loaded at most once per 10 seconds.
 const CODE: Record<string, () => Promise<unknown>> = {
   ripple: () => import("../components/ripple/RipplePage"),
+  skyline: () => import("../components/skyline/SkylinePage"),
   practice: () => import("../components/practice/PracticePage"),
   shop: () => import("../components/shop/ShopPage"),
   me: () => import("../components/me/MePage"),
@@ -15,6 +16,7 @@ const CODE: Record<string, () => Promise<unknown>> = {
 };
 const DATA: Record<string, string[]> = {
   ripple: ["/ripple/today"],
+  skyline: ["/skyline/today"],
   league: ["/league/events?scope=upcoming"],
   home: ["/league/events?scope=upcoming"],
   shop: ["/shop"],

@@ -3,7 +3,7 @@ import { labelWidth } from "../RangeLine";
 import ResultsNight from "./ResultsNight";
 import { shareCardImage, type ShareCard } from "../../lib/shareCard";
 import { countEvent } from "../../lib/api";
-import { RIPPLE_ENABLED } from "../../lib/features";
+import { DAILY_GAME } from "../../lib/features";
 import { fill } from "../../lib/copy";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ApiError, fetchLeagueEvent, fetchMyResult, fetchOutcome } from "../../lib/api";
@@ -285,7 +285,7 @@ export default function ResultsPage({ eventId, user, onOpenAuth }: ResultsPagePr
         meta={fill("resultsMeta", { season: ev.season_label, time: formatIst(result.lock_at) })}
       />
 
-      {RIPPLE_ENABLED && <ResultsNight eventId={ev.id} metrics={result.metrics} score={result.event_score} />}
+      {DAILY_GAME && <ResultsNight eventId={ev.id} metrics={result.metrics} score={result.event_score} />}
 
       <section className="section glass panel results-score" aria-label="Your score">
         <div className="results-score-label">Your score</div>
@@ -402,7 +402,7 @@ function ShareScore({ text, card }: { text: string; card: ShareCard }) {
         type="button"
         className="btn btn-secondary btn-compact"
         onClick={() => {
-          if (RIPPLE_ENABLED) countEvent("share_results");
+          if (DAILY_GAME) countEvent("share_results");
           navigator.clipboard
             ?.writeText(text)
             .then(() => {
@@ -422,7 +422,7 @@ function ShareScore({ text, card }: { text: string; card: ShareCard }) {
           "Copy for sharing"
         )}
       </button>
-      {RIPPLE_ENABLED && (
+      {DAILY_GAME && (
         <button
           type="button"
           className="btn btn-primary btn-compact"

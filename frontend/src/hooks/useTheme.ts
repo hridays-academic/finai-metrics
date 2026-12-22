@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 
 // One choice, saved per browser: Light or Dark, set as `data-mode` on <html>
-// (theme.css). Until a visitor picks one in Settings, the device's
-// light/dark setting decides (Light if unknown), and it keeps following the
-// device.
+// (theme.css). Phase 22 (Part C): dark is the default until a visitor picks
+// Light, or "Match my device" (saved as "device", then it follows the device).
 export type ThemeMode = "dark" | "light";
 
 // Charts use this only as a useEffect dependency, to know when to re-read
@@ -15,10 +14,10 @@ const MODE_KEY = "stackly-mode"; // was "finai-metrics-mode"; public/theme-init.
 // longer exists (Aurora/Graphite palettes, 2026-11-15; the old single key).
 const OLD_KEYS = ["finai-metrics-palette", "finai-metrics-theme", "finai-metrics-mode"];
 
-function readStored(): ThemeMode | null {
+function readStored(): ThemeMode | "device" | null {
   try {
     const v = localStorage.getItem(MODE_KEY);
-    return v === "light" || v === "dark" ? v : null;
+    return v === "light" || v === "dark" || v === "device" ? v : null;
   } catch {
     return null;
   }
@@ -43,9 +42,9 @@ export function useTheme(): {
   choice: ThemeMode | "device";
   setChoice: (c: ThemeMode | "device") => void;
 } {
-  const [chosen, setChosen] = useState<ThemeMode | null>(readStored);
+  const [chosen, setChosen] = useState<ThemeMode | "device" | null>(readStored);
   const [device, setDevice] = useState<ThemeMode>(deviceMode);
-  const mode = chosen ?? device;
+  const mode: ThemeMode = chosen === "device" ? device : chosen ?? "dark";
 
   useEffect(() => {
     try {
@@ -79,16 +78,16 @@ export function useTheme(): {
     }
   }, []);
 
-  // K5: "Match my device" forgets the saved choice.
-  const choice: ThemeMode | "device" = chosen ?? "device";
+  // K5: "Match my device" is saved too, since the default is dark.
+  const choice: ThemeMode | "device" = chosen ?? "dark";
   const setChoice = useCallback(
     (c: ThemeMode | "device") => {
       if (c !== "device") return setMode(c);
-      setChosen(null);
+      setChosen("device");
       try {
-        localStorage.removeItem(MODE_KEY);
+        localStorage.setItem(MODE_KEY, "device");
       } catch {
-        // nothing stored
+        // storage unavailable: the choice still applies for this visit
       }
     },
     [setMode]

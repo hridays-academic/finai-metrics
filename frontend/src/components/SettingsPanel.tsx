@@ -7,6 +7,8 @@ import { clearAuthToken } from "../lib/auth";
 import type { UserPublic } from "../lib/types";
 import { getStartingBalance, setStartingBalance } from "../lib/portfolio";
 import { SHOW_EXTRA_TOOLS } from "../lib/features";
+import { SKYLINE_ENABLED } from "../lib/features";
+import { setNoClock, useNoClock } from "../lib/skyline";
 import {
   BALLS, type BallFinish, getBall, getMotion, getSlab, getSound, getVibration, type MotionPref, setBall, setMotion, setSlab,
   setSound, setVibration, SLABS, type SlabColour,
@@ -62,6 +64,7 @@ export default function SettingsPanel({
   onClose,
 }: SettingsPanelProps) {
   const [sound, setSoundState] = useState(getSound);
+  const noClock = useNoClock();
   const [vibration, setVibrationState] = useState(getVibration);
   const [motion, setMotionState] = useState<MotionPref>(getMotion);
   // Phase 6: leaderboards and the cosmetics your level has unlocked.
@@ -148,6 +151,16 @@ export default function SettingsPanel({
               setVibrationState(v === "on");
             }}
           />}
+          {SKYLINE_ENABLED && (
+            // Phase 22 (DRAFT): Skyline's 30 seconds are optional, with the same points.
+            <Choice
+              label="Play without the clock"
+              value={noClock ? "on" : "off"}
+              options={[{ value: "on", label: "On" }, { value: "off", label: "Off" }]}
+              onPick={(v) => setNoClock(v === "on")}
+              announce
+            />
+          )}
           <Choice
             label="Motion"
             value={motion}

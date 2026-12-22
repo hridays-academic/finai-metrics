@@ -33,6 +33,9 @@ interface RangeSlabProps {
   // Phase 19 (games first): last year as a grey pixel "lazy guess" ball to
   // beat, and what the range scores if the result lands inside, on the slab.
   game?: boolean;
+  // Skyline's calls (phase 22): scored by tier, not the league's formula, so
+  // none of the league's points lines or width nudges.
+  plain?: boolean;
 }
 
 const NARROW = 1; // points of width
@@ -41,7 +44,7 @@ const HIT = 22; // px either side of an end that grabs it
 
 const round1 = (v: number) => Math.round(v * 10) / 10;
 
-export default function RangeSlab({ label, unit, domain, value, onChange, lastYear = null, lastQuarter = null, disabled = false, step = 0.1, result = null, game = false }: RangeSlabProps) {
+export default function RangeSlab({ label, unit, domain, value, onChange, lastYear = null, lastQuarter = null, disabled = false, step = 0.1, result = null, game = false, plain = false }: RangeSlabProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   // Phase 20: a handle turns to glass while it's held (Apple's slider rule).
   const [held, setHeld] = useState<"low" | "high" | "both" | null>(null);
@@ -219,15 +222,19 @@ export default function RangeSlab({ label, unit, domain, value, onChange, lastYe
 
       <p className="range-slab-line" aria-live="polite">
         {value === null
-          ? game
-            ? "Drag along the bar to set your low and high. The grey ball is the lazy guess, last year's figure: beat it."
-            : "Drag along the bar to set your low and high. Last year is marked."
-          : `If the result lands inside: ${n(insidePoints!)} points. Each point it misses by: −${n(missPerPoint)}.`}
+          ? lastYear === null
+            ? "Drag along the bar to set your low and high."
+            : game
+              ? "Drag along the bar to set your low and high. The grey ball is the lazy guess, last year's figure: beat it."
+              : "Drag along the bar to set your low and high. Last year is marked."
+          : plain
+            ? `Your range: ${n(value[0])}${unit} to ${n(value[1])}${unit}.`
+            : `If the result lands inside: ${n(insidePoints!)} points. Each point it misses by: −${n(missPerPoint)}.`}
       </p>
-      {width !== null && width < NARROW && (
+      {!plain && width !== null && width < NARROW && (
         <p className="range-slab-nudge">This is narrow. Would a result just outside it surprise you? If not, widen it.</p>
       )}
-      {width !== null && width > WIDE && (
+      {!plain && width !== null && width > WIDE && (
         <p className="range-slab-nudge">This is wide. Its width costs {n(widthCost(value![0], value![1]))} points. Can you narrow it?</p>
       )}
     </div>

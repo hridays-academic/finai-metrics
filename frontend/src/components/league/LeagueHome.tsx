@@ -8,10 +8,11 @@ import PracticeTile from "../practice/PracticeTile";
 import GameTiles from "../play/GameTiles";
 import SeasonMap from "../me/SeasonMap";
 import SiteFooter from "../SiteFooter";
-import { GAMES_ENABLED, RIPPLE_ENABLED } from "../../lib/features";
+import { DAILY_GAME, DAILY_GAME_PATH, GAMES_ENABLED, SKYLINE_ENABLED } from "../../lib/features";
 import { mysteryInEffect } from "../../lib/practice";
 import { dayRandom } from "../../lib/homeTiles";
 import RippleCard from "../ripple/RippleCard";
+import SkylineHome, { SkylineStreet } from "../skyline/SkylineHome";
 import LookArt from "../LookArt";
 import RangeLine from "../RangeLine";
 import { formatOutcome, metricShortName, outcomeSummary } from "./outcome";
@@ -428,8 +429,9 @@ export default function LeagueHome({ user, onOpenAuth, visible, mode = "league" 
   if (mode === "home") {
     return (
       <div className="page home home-games">
-        <RippleCard hero />
+        {SKYLINE_ENABLED ? <SkylineHome /> : <RippleCard hero />}
         {user && <PointsStrip />}
+        {SKYLINE_ENABLED && user && <SkylineStreet title="Your street" />}
         <PracticeWhileYouWait title="Practice" />
         <LeagueBeta open={open} loaded={upcoming !== null} seasonOpens={nextUp?.season_opens ?? null} />
         {recent.length > 0 && (
@@ -494,9 +496,9 @@ export default function LeagueHome({ user, onOpenAuth, visible, mode = "league" 
       </header>
 
       {/* Phase 19: Ripple leads Home now; the league page links back to it. */}
-      {RIPPLE_ENABLED && (
+      {DAILY_GAME && (
         <p className="hero-note league-beta-note">
-          The forecast league is in beta. <a href="#/ripple">Play today's Ripple</a>
+          The forecast league is in beta. <a href={DAILY_GAME_PATH}>{SKYLINE_ENABLED ? "Play today's Skyline" : "Play today's Ripple"}</a>
         </p>
       )}
       {GAMES_ENABLED && <GamesFirst user={user} next={open.find((e) => !e.submitted) ?? null} />}
@@ -771,7 +773,7 @@ function PointsStrip() {
       <span className="points-strip-value">
         <span className="pixel-display">{points.toLocaleString("en-IN")}</span> points
       </span>
-      <span className="points-strip-line">From Ripple, the league and practice. Spend them on balls, slabs and themes.</span>
+      <span className="points-strip-line">{SKYLINE_ENABLED ? "From Skyline, the league and practice." : "From Ripple, the league and practice."} Spend them on balls, slabs and themes.</span>
       <a className="btn btn-secondary btn-compact" href="#/shop">
         Shop
       </a>

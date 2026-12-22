@@ -48,13 +48,33 @@ export const COPY_V2: boolean =
 // (phase 18, Ripple). Off unless VITE_RIPPLE_ENABLED=true.
 export const RIPPLE_ENABLED = import.meta.env.VITE_RIPPLE_ENABLED === "true";
 
-// Phase 18 (Part 2) built three whole-site directions; phase 19 (Hriday, 22
-// Dec) made pixel the look everywhere. Paper and arcade are themes in the
+// Phase 22: Skyline, the daily business game, replaces Ripple (Ripple's code
+// and 21 days stay, switched off). Off unless VITE_SKYLINE_ENABLED=true; the
+// backend's SKYLINE_ENABLED must match. Skyline wins if both are on.
+export const SKYLINE_ENABLED = import.meta.env.VITE_SKYLINE_ENABLED === "true";
+// What phase 19 built around Ripple (games-first Home, the shop, points, the
+// Forecast league tab) runs for whichever daily game is on.
+export const DAILY_GAME = RIPPLE_ENABLED || SKYLINE_ENABLED;
+export const DAILY_GAME_PATH = SKYLINE_ENABLED ? "#/skyline" : "#/ripple";
+
+// Previews only (never on the production addresses): Skyline's "Test tools"
+// button, and only when the server says the database is a preview one.
+export const ON_PREVIEW_HOST = (() => {
+  try {
+    return !PRODUCTION_HOSTS.includes(window.location.hostname);
+  } catch {
+    return false;
+  }
+})();
+
+// Phase 18 (Part 2) built three whole-site directions; phase 19 made pixel
+// the look everywhere; phase 22 (Part C) replaced it with black: #000, two
+// near-black surfaces, white hairlines, gold the only accent. Paper and arcade are themes in the
 // shop (lib/look.ts applies the one you wear). VITE_LOOK=current at build
 // time brings back the phase 17 look; a preview address still takes
 // ?look=pixel|paper|arcade|current (kept for the tab; production ignores it).
-export type Look = "current" | "pixel" | "paper" | "arcade";
-const LOOKS: Look[] = ["pixel", "paper", "arcade", "current"];
+export type Look = "current" | "black" | "pixel" | "paper" | "arcade";
+const LOOKS: Look[] = ["black", "pixel", "paper", "arcade", "current"];
 export const LOOK_PREVIEW: Look | null = override("look", LOOKS) as Look | null;
 export const LOOK: Look =
-  LOOK_PREVIEW ?? (LOOKS.includes(import.meta.env.VITE_LOOK as Look) ? (import.meta.env.VITE_LOOK as Look) : "pixel");
+  LOOK_PREVIEW ?? (LOOKS.includes(import.meta.env.VITE_LOOK as Look) ? (import.meta.env.VITE_LOOK as Look) : "black");

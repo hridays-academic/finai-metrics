@@ -1,6 +1,39 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Logo from "./Logo";
 import type { UserPublic } from "../lib/types";
+import { fetchMyPoints } from "../lib/api";
+import { DAILY_GAME } from "../lib/features";
+
+// Phase 22 (Part D): a signed-in player's points and the shop, on every page.
+// "stackly:points" (detail: the new balance) keeps it current after a game or a purchase.
+export const POINTS_EVENT = "stackly:points";
+export function announcePoints(balance: number | null) {
+  if (balance !== null) window.dispatchEvent(new CustomEvent(POINTS_EVENT, { detail: balance }));
+}
+
+function HeaderPoints({ userId }: { userId: number }) {
+  const [points, setPoints] = useState<number | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetchMyPoints()
+      .then((r) => !cancelled && setPoints(r.points))
+      .catch(() => {});
+    const on = (e: Event) => setPoints((e as CustomEvent<number>).detail);
+    window.addEventListener(POINTS_EVENT, on);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(POINTS_EVENT, on);
+    };
+  }, [userId]);
+  if (points === null) return null;
+  return (
+    <a className="header-points" href="#/shop" aria-label={`${points.toLocaleString("en-IN")} points. Open the shop`}>
+      <span className="header-points-dot" aria-hidden="true" />
+      <span className="header-points-value">{points.toLocaleString("en-IN")}</span>
+      <span className="header-points-shop">Shop</span>
+    </a>
+  );
+}
 
 interface HeaderProps {
   onOpenSettings: () => void;
@@ -17,6 +50,7 @@ export default function Header({ onOpenSettings, onOpenAuth, onGoHome, user, nav
       <Logo onClick={onGoHome} />
       {nav}
       <div className="app-header-actions">
+        {user && DAILY_GAME && <HeaderPoints userId={user.id} />}
         {/* Signing in is optional (every feature works signed-out), so this
             is a quiet labeled button rather than a banner -- an unlabeled
             person glyph wasn't recognizable as "sign in". */}

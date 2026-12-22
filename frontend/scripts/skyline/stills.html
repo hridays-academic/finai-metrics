@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}#h{width:640px;height:640px;position:relative}</style></head>
+<body><div id="h"></div><script type="module">
+// Phase 22: renders Skyline's 36 stills (6 stages x 3 trades x plain/grand)
+// with the real engine, for Home, the street, the share card and weak devices.
+import { SkylineEngine } from "/src/components/skyline/engine.ts";
+const YEARS = [1950, 1965, 1980, 1995, 2010, 2020];
+const e = new SkylineEngine(document.getElementById("h"), { reduced: true });
+window.shots = [];
+for (const trade of ["shop", "factory", "tech"]) for (let stage = 0; stage < 6; stage++) for (const grand of [false, true]) {
+  e.show({ trade, stage, grand, golds: grand ? [1, 2, 3, 4, 5] : [], year: YEARS[stage] }, grand);
+  await new Promise((r) => setTimeout(r, 120));
+  window.shots.push({ name: `${trade}-${stage}-${grand ? "g" : "p"}.png`, data: e.snapshot() });
+}
+window.done = true;
+</script></body></html>

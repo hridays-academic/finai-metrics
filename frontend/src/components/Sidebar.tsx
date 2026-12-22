@@ -1,9 +1,9 @@
 import { prefetchOn } from "../lib/prefetch";
 import { type MouseEvent, type ReactElement, useEffect, useState } from "react";
-import { GAMES_ENABLED, RIPPLE_ENABLED, SHOW_EXTRA_TOOLS } from "../lib/features";
+import { GAMES_ENABLED, RIPPLE_ENABLED, SHOW_EXTRA_TOOLS, SKYLINE_ENABLED } from "../lib/features";
 import type { UserPublic } from "../lib/types";
 
-export type View = "home" | "ripple" | "league" | "play" | "daily" | "practice" | "boards" | "search" | "calculator" | "simulator" | "trading";
+export type View = "home" | "ripple" | "skyline" | "league" | "play" | "daily" | "practice" | "boards" | "search" | "calculator" | "simulator" | "trading";
 
 interface SidebarProps {
   view: View | null;
@@ -20,11 +20,16 @@ interface SidebarProps {
   // Tests set these; the app uses lib/features.ts's GAMES_ENABLED and RIPPLE_ENABLED.
   games?: boolean;
   ripple?: boolean;
+  skyline?: boolean;
+  // Phase 22 (Part D): the Practice tab hides until practice quarters are
+  // approved, and comes back by itself once they are.
+  practice?: boolean;
 }
 
 const DEFAULT_HREFS: Partial<Record<View, string>> = {
   home: "#/",
   ripple: "#/ripple",
+  skyline: "#/skyline",
   league: "#/league",
   play: "#/play",
   daily: "#/daily",
@@ -67,6 +72,17 @@ const RIPPLE_TAB: Tab = {
       <circle cx="12" cy="12" r="2.4" fill="currentColor" />
       <path d="M7.5 12a4.5 4.5 0 0 1 9 0M4 12a8 8 0 0 1 16 0" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       <path d="M4 17.5h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  ),
+};
+const SKYLINE_TAB: Tab = {
+  key: "skyline",
+  label: "Skyline",
+  // Three buildings of a street, the middle one tallest.
+  icon: (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M3.5 20.5h17M5 20.5V12h4v8.5M9 20.5V5.5h6v15M15 20.5V9.5h4v11" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M11.5 9h1M11.5 12.5h1M11.5 16h1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   ),
 };
@@ -121,7 +137,8 @@ const TABS: Tab[] = [
   },
   {
     key: "boards",
-    label: "Leaderboards",
+    // Phase 22 (Part D, DRAFT): "Boards", so it never touches "Research" at 390 px.
+    label: "Boards",
     // Three bars of a podium.
     icon: (
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -148,13 +165,15 @@ const TABS: Tab[] = [
 // Header.tsx's gear icon: 1.6-1.8 stroke width, currentColor, no fill.
 const byKey = (key: View) => TABS.find((t) => t.key === key)!;
 
-export function menuTabs(games: boolean, ripple = false): Tab[] {
+export function menuTabs(games: boolean, ripple = false, skyline = false, practice = true): Tab[] {
   if (games) return TABS;
-  if (ripple) return [RIPPLE_TAB, byKey("practice"), LEAGUE_TAB, byKey("search"), byKey("boards")];
-  return [HOME_TAB, byKey("practice"), byKey("search"), byKey("boards")];
+  const maybe = (t: Tab[]) => t.filter((x) => practice || x.key !== "practice");
+  if (skyline) return maybe([SKYLINE_TAB, byKey("practice"), LEAGUE_TAB, byKey("search"), byKey("boards")]);
+  if (ripple) return maybe([RIPPLE_TAB, byKey("practice"), LEAGUE_TAB, byKey("search"), byKey("boards")]);
+  return maybe([HOME_TAB, byKey("practice"), byKey("search"), byKey("boards")]);
 }
 
-export default function Sidebar({ view, onChange, user, adminActive = false, onOpenAdmin, hrefs = {}, games = GAMES_ENABLED, ripple = RIPPLE_ENABLED }: SidebarProps) {
+export default function Sidebar({ view, onChange, user, adminActive = false, onOpenAdmin, hrefs = {}, games = GAMES_ENABLED, ripple = RIPPLE_ENABLED, skyline = SKYLINE_ENABLED, practice = true }: SidebarProps) {
   // A plain click follows the link (a history entry); the tab you're already
   // on goes back to its start instead. Modified clicks open a new tab as usual.
   // Phase 20: the tapped tab lights up at once, even while the page it opens
@@ -180,7 +199,7 @@ export default function Sidebar({ view, onChange, user, adminActive = false, onO
   });
   return (
     <nav className="primary-nav" aria-label="Primary">
-      {menuTabs(games, ripple).map((t) => (
+      {menuTabs(games, ripple, skyline, practice).map((t) => (
         <a key={t.key} className={`nav-tab ${shown === t.key ? "active" : ""}`} {...link(t.key)}>
           {t.icon}
           <span className="nav-tab-label">{t.label}</span>

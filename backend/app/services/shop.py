@@ -38,7 +38,7 @@ ITEMS: tuple[Item, ...] = (
     Item(id="slab-plain", slot="slab", name="Plain slab", price=0),
     Item(id="slab-wood", slot="slab", name="Wood slab", price=400),
     Item(id="slab-neon", slot="slab", name="Neon slab", price=800),
-    Item(id="theme-pixel", slot="theme", name="Pixel theme", price=0),
+    Item(id="theme-pixel", slot="theme", name="Black theme", price=0),
     Item(id="theme-paper", slot="theme", name="Paper theme", price=2000),
     Item(id="theme-arcade", slot="theme", name="Arcade theme", price=2500),
     Item(id="splash-classic", slot="splash", name="Classic splash", price=0),

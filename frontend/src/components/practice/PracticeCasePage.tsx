@@ -1,5 +1,5 @@
 import { toast } from "../../lib/toast";
-import { RIPPLE_ENABLED } from "../../lib/features";
+import { DAILY_GAME } from "../../lib/features";
 import { copy } from "../../lib/copy";
 import { type FormEvent, forwardRef, useEffect, useRef, useState } from "react";
 import { refreshLeaguePass } from "../../hooks/useLeaguePass";
@@ -286,7 +286,7 @@ function PracticeForm({
               }}
               lastYear={lastYear?.[m.key] ?? null}
               lastQuarter={lastQuarter?.[m.key] ?? null}
-              game={RIPPLE_ENABLED}
+              game={DAILY_GAME}
             />
             <p className={`field-hint ${(width !== null && width < 0) || (width === null && tried) ? "field-hint-error" : ""}`}>
               {width === null

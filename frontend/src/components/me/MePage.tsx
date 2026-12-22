@@ -7,7 +7,8 @@ import ErrorState from "../ErrorState";
 import SiteFooter from "../SiteFooter";
 import { HeroWaves } from "../league/CardArt";
 import SeasonMap from "./SeasonMap";
-import { GAMES_ENABLED, RIPPLE_ENABLED } from "../../lib/features";
+import { GAMES_ENABLED, DAILY_GAME, SKYLINE_ENABLED } from "../../lib/features";
+import { SkylineStreet } from "../skyline/SkylineHome";
 import { fetchMyPoints, type MePoints, type PointsRow } from "../../lib/api";
 
 // #/me (master plan phase 6: E2, E4, E6, E7, E8, E13, I2, H16; vault: Areas/Phase 6 plan).
@@ -43,7 +44,7 @@ export default function MePage({ user, onOpenAuth }: { user: UserPublic | null; 
   // (points_ledger). Earned, never bought; spent only in the shop.
   const [mine, setMine] = useState<MePoints | null>(null);
   useEffect(() => {
-    if (user && RIPPLE_ENABLED) fetchMyPoints().then(setMine).catch(() => setMine(null));
+    if (user && DAILY_GAME) fetchMyPoints().then(setMine).catch(() => setMine(null));
   }, [user?.id]);
 
   const caught = p && p.ranges > 0 ? Math.round((p.ranges_inside / p.ranges) * 10) : null;
@@ -121,6 +122,7 @@ export default function MePage({ user, onOpenAuth }: { user: UserPublic | null; 
           </section>
 
           {mine && <MeRipple mine={mine} />}
+          {SKYLINE_ENABLED && <SkylineStreet title="Your street" />}
 
           {/* 7 Dec: the season map moves with cards, so it hides with the games. */}
           {GAMES_ENABLED && <SeasonMap userId={user!.id} />}
@@ -205,7 +207,7 @@ export default function MePage({ user, onOpenAuth }: { user: UserPublic | null; 
                 </li>
               ))}
             </ul>
-            <p className="section-text">{RIPPLE_ENABLED ? <>Choose your ball and slab in Settings, or find more in the <a href="#/shop">shop</a>.</> : "Choose your ball and slab in Settings."}</p>
+            <p className="section-text">{DAILY_GAME ? <>Choose your ball and slab in Settings, or find more in the <a href="#/shop">shop</a>.</> : "Choose your ball and slab in Settings."}</p>
           </section>
 
           <div className="quick-end-actions">
@@ -233,6 +235,7 @@ export default function MePage({ user, onOpenAuth }: { user: UserPublic | null; 
 // your points came from.
 function pointsLine(r: PointsRow): string {
   if (r.source === "ripple") return r.ripple_number ? `Ripple #${r.ripple_number}` : "Ripple";
+  if (r.source === "skyline") return "Skyline";
   if (r.source === "league") return "League forecast scored";
   if (r.source === "practice") return "Practice quarter";
   return `Shop: ${r.item ?? "an item"}`;
@@ -249,19 +252,23 @@ function MeRipple({ mine }: { mine: MePoints }) {
           <dt>Points</dt>
           <dd className="pixel-display">{n(mine.points)}</dd>
         </div>
-        <div>
-          <dt>Ripple days this month</dt>
-          <dd>{mine.ripple_days_this_month}</dd>
-        </div>
-        <div>
-          <dt>Companies met in Ripple</dt>
-          <dd>{mine.collection.length}</dd>
-        </div>
+        {!SKYLINE_ENABLED && (
+          <>
+            <div>
+              <dt>Ripple days this month</dt>
+              <dd>{mine.ripple_days_this_month}</dd>
+            </div>
+            <div>
+              <dt>Companies met in Ripple</dt>
+              <dd>{mine.collection.length}</dd>
+            </div>
+          </>
+        )}
       </dl>
       <p className="section-text">
-        Points come from Ripple, scored league forecasts and practice. Spend them in the <a href="#/shop">shop</a>.
+        Points come from {SKYLINE_ENABLED ? "Skyline" : "Ripple"}, scored league forecasts and practice. Spend them in the <a href="#/shop">shop</a>.
       </p>
-      {mine.collection.length > 0 && (
+      {!SKYLINE_ENABLED && mine.collection.length > 0 && (
         <>
           <h3 className="me-group-title">Your collection</h3>
           <ul className="me-collection">

@@ -2,12 +2,13 @@ import { useSyncExternalStore } from "react";
 import { setBallSkin, setSplashStyle } from "../components/ripple/pixels";
 import { LOOK, LOOK_PREVIEW, type Look } from "./features";
 
-// The look on screen (phase 19): pixel by default; a signed-in student who
+// The look on screen (phase 22): black by default; a signed-in student who
 // wears the shop's paper or arcade theme sees that instead. A preview
 // address's ?look= wins over both. Kept in localStorage so the page paints
 // in your theme before the account loads.
 const KEY = "stackly-theme";
-const THEMES: Record<string, Look> = { "theme-pixel": "pixel", "theme-paper": "paper", "theme-arcade": "arcade" };
+// "theme-pixel" keeps its id (it is stored on accounts) and now wears black.
+const THEMES: Record<string, Look> = { "theme-pixel": "black", "theme-paper": "paper", "theme-arcade": "arcade" };
 const listeners = new Set<() => void>();
 
 function stored(): Look | null {
@@ -18,7 +19,7 @@ function stored(): Look | null {
   }
 }
 
-let current: Look = LOOK_PREVIEW ?? (LOOK === "pixel" ? stored() ?? LOOK : LOOK);
+let current: Look = LOOK_PREVIEW ?? (LOOK === "black" ? stored() ?? LOOK : LOOK);
 
 function paint() {
   const html = document.documentElement;
@@ -42,8 +43,8 @@ export function wearTheme(item: string | null): void {
   } catch {
     /* private mode: the theme applies for this page only */
   }
-  if (LOOK_PREVIEW || LOOK !== "pixel") return;
-  const next = (item && THEMES[item]) || "pixel";
+  if (LOOK_PREVIEW || LOOK !== "black") return;
+  const next = (item && THEMES[item]) || "black";
   if (next === current) return;
   current = next;
   paint();

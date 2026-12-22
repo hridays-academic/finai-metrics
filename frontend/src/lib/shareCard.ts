@@ -18,7 +18,7 @@ const PX = 12; // one art pixel
 
 export async function drawShareCard(card: ShareCard): Promise<HTMLCanvasElement> {
   try {
-    await document.fonts?.load(`96px "Pixelify Sans"`);
+    await Promise.all([document.fonts?.load(`96px "Pixelify Sans"`), document.fonts?.load(`96px "Pixel Digits"`, "0123456789+")]);
   } catch {
     /* falls back to monospace */
   }
@@ -54,7 +54,7 @@ export async function drawShareCard(card: ShareCard): Promise<HTMLCanvasElement>
   drawSprite(ag, BALL.idle, 8, 12);
   g.drawImage(art, W / 2 - 8 * PX * 2, 1380 - 12 * PX * 2, 16 * PX * 2, 14 * PX * 2);
 
-  const font = (px: number) => `${px}px "Pixelify Sans", ui-monospace, monospace`;
+  const font = (px: number) => `${px}px "Pixel Digits", "Pixelify Sans", ui-monospace, monospace`;
   g.textAlign = "center";
   g.textBaseline = "alphabetic";
   g.fillStyle = PALETTE.clueHi;
@@ -103,7 +103,7 @@ export async function drawShareCard(card: ShareCard): Promise<HTMLCanvasElement>
 function fitSize(g: CanvasRenderingContext2D, text: string, start: number, max: number): number {
   let px = start;
   for (; px > 48; px -= 6) {
-    g.font = `${px}px "Pixelify Sans", ui-monospace, monospace`;
+    g.font = `${px}px "Pixel Digits", "Pixelify Sans", ui-monospace, monospace`;
     if (g.measureText(text).width <= max) break;
   }
   return px;
@@ -113,7 +113,15 @@ function fitSize(g: CanvasRenderingContext2D, text: string, start: number, max: 
 // downloads it. Returns what happened, for the button's label.
 export async function shareCardImage(card: ShareCard, fileName: string, text: string): Promise<"shared" | "saved" | "failed"> {
   try {
-    const canvas = await drawShareCard(card);
+    return await shareCanvas(await drawShareCard(card), fileName, text);
+  } catch {
+    return "failed";
+  }
+}
+
+// Phase 22: any drawn canvas (Skyline's building card) shares the same way.
+export async function shareCanvas(canvas: HTMLCanvasElement, fileName: string, text: string): Promise<"shared" | "saved" | "failed"> {
+  try {
     const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/png"));
     if (!blob) return "failed";
     const file = new File([blob], fileName, { type: "image/png" });

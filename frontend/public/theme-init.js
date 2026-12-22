@@ -1,6 +1,6 @@
 // Sets Light/Dark before the page draws, so a Dark visitor never sees a
 // flash of the light page. Mirrors hooks/useTheme.ts: a saved
-// choice wins, else the device setting, else Light. A separate file
+// choice wins ("device" follows the device), else Dark. A separate file
 // because the CSP allows no inline scripts.
 (function () {
   var mode = null;
@@ -13,14 +13,16 @@
     }
     var v = localStorage.getItem("stackly-mode");
     if (v === "light" || v === "dark") mode = v;
-  } catch (e) {}
-  if (!mode) {
-    try {
-      mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    } catch (e) {
-      mode = "light";
+    if (v === "device") {
+      try {
+        mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      } catch (e) {
+        mode = "dark";
+      }
     }
-  }
+  } catch (e) {}
+  // Phase 22 (Part C): dark is the default until a visitor chooses.
+  if (!mode) mode = "dark";
   document.documentElement.setAttribute("data-mode", mode);
   // K5: "Motion: Reduced" from Settings, before the first paint.
   try {

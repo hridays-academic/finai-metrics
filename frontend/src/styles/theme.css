@@ -36,6 +36,18 @@
   font-display: swap;
 }
 
+/* Phase 22: in the pixel face, Pixelify's digits were easy to misread
+   ("+200" read as "+800", "+25" as "+28"). Digits, signs and the rupee come
+   from Inter (OFL, public/fonts/OFL-Inter.txt) instead; letters stay pixel. */
+@font-face {
+  font-family: "Pixel Digits";
+  src: url("/fonts/InterDigits.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0030-0039, U+002B, U+0025, U+002E, U+002C, U+2212, U+20B9;
+}
+
 @font-face {
   font-family: "Newsreader";
   src: url("/fonts/Newsreader.woff2") format("woff2");
@@ -221,7 +233,7 @@
   /* Type */
   --font-sans: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-head: "Barlow Condensed", "Arial Narrow", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-pixel: "Pixelify Sans", ui-monospace, monospace;
+  --font-pixel: "Pixel Digits", "Pixelify Sans", ui-monospace, monospace;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   /* Type sizes (2026-11-18, Hriday: "text smaller everywhere"): about 10%
      below the v3 sizes. */

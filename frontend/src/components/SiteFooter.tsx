@@ -2,7 +2,16 @@ import { copy } from "../lib/copy";
 import { useState } from "react";
 import FeedbackSheet from "./FeedbackSheet";
 import { LogoMark } from "./Logo";
-import { GAMES_ENABLED } from "../lib/features";
+import { DAILY_GAME, GAMES_ENABLED, SKYLINE_ENABLED } from "../lib/features";
+
+// Practice shows only once practice quarters are approved (App.tsx keeps the flag).
+function practiceOpen(): boolean {
+  try {
+    return localStorage.getItem("stackly-practice-open") === "1";
+  } catch {
+    return false;
+  }
+}
 
 // The notice at the bottom of every page (2026-10), with the legal links
 // (2026-11) and "Something wrong? Tell us" (Y3, 2026-11-25).
@@ -22,12 +31,18 @@ export default function SiteFooter() {
         </a>
       </div>
       <p className="site-footer-notice">Educational forecasting game. Not investment advice. Company data may be delayed or incomplete.</p>
+      {/* Phase 22 (Part D, DRAFT): one line about the daily game. */}
+      {SKYLINE_ENABLED && (
+        <p className="site-footer-notice">Skyline tells real companies' stories from public sources. Plan scores are Stackly's judgement, not facts.</p>
+      )}
       {/* H14 (phase 9): the main places, then help and legal. DRAFT grouping. */}
       <p className="site-footer-links site-footer-grid">
+        {SKYLINE_ENABLED && <a href="#/skyline">Skyline</a>}
         <a href="#/learn">How to play</a>
-        <a href="#/practice">Practice</a>
+        {practiceOpen() && <a href="#/practice">Practice</a>}
         {GAMES_ENABLED && <a href="#/daily">Daily challenge</a>}
-        <a href="#/boards">Leaderboards</a>
+        <a href="#/boards">Boards</a>
+        {DAILY_GAME && <a href="#/shop">Shop</a>}
         <a href="#/research">Research</a>
       </p>
       <p className="site-footer-links site-footer-grid">

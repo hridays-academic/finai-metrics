@@ -304,6 +304,7 @@ export type VisitPage =
   | "play"
   | "daily"
   | "ripple"
+  | "skyline"
   | "shop"
   | "me"
   | "boards"
@@ -338,7 +339,9 @@ export function recordVisit(page: VisitPage): void {
 
 // Launch numbers (phase 19): a daily total of a few actions. Only the event
 // name is sent. See backend/app/services/launch_numbers.py.
-export type CountedEvent = "ripple_start" | "ripple_finish" | "share_ripple" | "share_results";
+export type CountedEvent =
+  | "ripple_start" | "ripple_finish" | "share_ripple" | "share_results"
+  | "skyline_start" | "skyline_finish" | "share_skyline";
 export function countEvent(event: CountedEvent): void {
   fetch(`${BASE_URL}/count`, {
     method: "POST",
@@ -868,7 +871,7 @@ export const rippleForward = (n: number, body: RippleForwardIn) => leagueRequest
 export const rippleFinish = (n: number, body: { clues_shown: number; wrong_cards: number[]; found_card: number; answers: RippleForwardIn[] }) =>
   leagueRequest<RipplePlay>("POST", `/ripple/days/${n}/finish`, body);
 export const fetchRippleStats = (n: number) => leagueRequest<RippleStats | null>("GET", `/ripple/days/${n}/stats`);
-export interface PointsRow { source: "ripple" | "league" | "practice" | "shop"; ref: string; points: number; day: string; ripple_number: number | null; item: string | null }
+export interface PointsRow { source: "ripple" | "league" | "practice" | "shop" | "skyline"; ref: string; points: number; day: string; ripple_number: number | null; item: string | null }
 export interface MePoints {
   points: number; history: PointsRow[]; ripple_days_this_month: number;
   collection: { company: string; ripple_number: number | null; day_n: number }[];
@@ -901,3 +904,51 @@ export const adminSetRippleStart = (date: string) => leagueRequest<void>("PUT", 
 export const adminMoveRippleDay = (n: number, date: string) => leagueRequest<void>("PUT", `/admin/ripple/${n}/date`, { date });
 export const adminSwapRippleDays = (a: number, b: number) => leagueRequest<void>("POST", "/admin/ripple/swap", { a, b });
 export const adminSetRippleApproved = (n: number, approved: boolean) => leagueRequest<void>("PUT", `/admin/ripple/${n}`, { approved });
+
+// ---------- Skyline (phase 22) ----------
+export type SkylineTrade = "shop" | "factory" | "tech";
+export interface SkylinePlay {
+  n: number; trade: SkylineTrade; tiers: number[]; points: number[]; named: boolean; name_bonus: number; total: number;
+  company: string; became: string; sources: string[]; league_text: string | null; league_href: string | null;
+  saved: boolean; archive: boolean; not_saved_reason: string | null; points_balance: number | null;
+}
+export interface SkylineDay {
+  n: number; number: number | null; date: string | null; approved: boolean; archive: boolean; preview: boolean;
+  trade: SkylineTrade; start_year: number; scene: string; tiers: string[]; turns: number; kinds: ("move" | "call")[];
+  played: SkylinePlay | null;
+}
+export interface SkylineBrief { t: number; kind: "move" | "call"; year: number; title: string; situation: string | null; have: string | null; question: string | null }
+export interface SkylinePiece { id: string; text: string }
+export interface SkylineReady {
+  t: number; clock: string | null; seconds: number; what: SkylinePiece[]; how: SkylinePiece[];
+  unit: string | null; prefix: string | null; suffix: string | null; min: number | null; max: number | null; step: number | null;
+}
+export interface SkylineAnswerIn { clock?: string | null; what?: string | null; how?: string | null; low?: number | null; high?: number | null }
+export interface SkylineResult {
+  t: number; kind: "move" | "call"; tier: number; points: number; why: string; plan: string | null; rare: boolean | null;
+  versus: "beats" | "matches" | null; answer: string | null; real: { plan: string | null; text: string; source: string };
+}
+export interface SkylineToday { n: number | null; number?: number | null; preview_n?: number | null; preview_days?: number[]; archive?: RipplePastDay[]; test_tools?: boolean }
+export interface SkylineHouse { n: number; number: number | null; date: string; trade: SkylineTrade; tiers: number[]; total: number; company: string }
+export interface SkylineFinishIn {
+  answers: (SkylineAnswerIn & { t: number; timed_out?: boolean })[];
+  name_guess?: string | null; name_turn?: number | null;
+}
+export const fetchSkylineToday = () => leagueRequest<SkylineToday>("GET", "/skyline/today");
+export const fetchSkylineDay = (n: number) => leagueRequest<SkylineDay>("GET", `/skyline/days/${n}`);
+export const fetchSkylineTurn = (n: number, t: number) => leagueRequest<SkylineBrief>("GET", `/skyline/days/${n}/turns/${t}`);
+export const skylineReady = (n: number, t: number, clocked: boolean) =>
+  leagueRequest<SkylineReady>("POST", `/skyline/days/${n}/turns/${t}/ready`, { clocked });
+export const skylineAnswer = (n: number, t: number, body: SkylineAnswerIn) =>
+  leagueRequest<SkylineResult>("POST", `/skyline/days/${n}/turns/${t}/answer`, body);
+export const skylineName = (n: number, guess: string) => leagueRequest<{ right: boolean }>("POST", `/skyline/days/${n}/name`, { guess });
+export const skylineFinish = (n: number, body: SkylineFinishIn) => leagueRequest<SkylinePlay>("POST", `/skyline/days/${n}/finish`, body);
+export const fetchSkylineStats = (n: number) => leagueRequest<{ players: number; average: number } | null>("GET", `/skyline/days/${n}/stats`);
+export const fetchSkylineStreet = () => leagueRequest<SkylineHouse[]>("GET", "/skyline/street");
+export interface SkylineAdminDay { n: number; number: number | null; date: string | null; locked: boolean; origin: string; company: string; approved: boolean; scene: string }
+export interface SkylineAdminState { start: string | null; today: string; days: SkylineAdminDay[] }
+export const adminSkylineDays = () => leagueRequest<SkylineAdminState>("GET", "/admin/skyline");
+export const adminSetSkylineStart = (date: string) => leagueRequest<void>("PUT", "/admin/skyline/start", { date });
+export const adminMoveSkylineDay = (n: number, date: string) => leagueRequest<void>("PUT", `/admin/skyline/${n}/date`, { date });
+export const adminSwapSkylineDays = (a: number, b: number) => leagueRequest<void>("POST", "/admin/skyline/swap", { a, b });
+export const adminSetSkylineApproved = (n: number, approved: boolean) => leagueRequest<void>("PUT", `/admin/skyline/${n}`, { approved });

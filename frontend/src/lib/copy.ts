@@ -33,9 +33,10 @@ export const COPY = {
     v1: "Try a past quarter. You'll see your score straight away.",
     v2: "Past quarters, scored on the spot.",
   },
+  // Phase 22 (DRAFT): no date is promised while SEASON_OPENS is unset.
   seasonOpens: {
-    v1: "The January season opens in early January. Practise now.",
-    v2: "The next season opens in early January. Practise until then.",
+    v1: "The next season is being prepared.",
+    v2: "The next season is being prepared.",
   },
   seasonOpensOn: {
     v1: "The January season opens around {date}. Practise now.",
