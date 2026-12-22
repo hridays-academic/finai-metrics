@@ -445,7 +445,9 @@
   --hud-bg: #161f45;
   --hud-edge: #4d5c99;
 }
-:root[data-style="sign"][data-look="black"][data-mode="light"][data-scene="full"] {
+/* Colours apply on every page (no cream anywhere in this style); shapes and
+   type stay on Skyline and Home for now. */
+:root[data-style="sign"][data-look="black"][data-mode="light"] {
   --panel: #ffffff;
   --page: #ffffff;
   --card: #ffffff;
