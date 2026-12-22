@@ -3,7 +3,11 @@
 // their own once the company's name has loaded.
 import type { Route } from "./router";
 
-export const HOME_TITLE = "Stackly: forecast Indian companies' results";
+import { RIPPLE_ENABLED } from "./features";
+
+export const LEAGUE_HOME_TITLE = "Stackly: forecast Indian companies' results";
+// Phase 19 (games first): with Ripple on, Home pitches the game. DRAFT.
+export const HOME_TITLE = RIPPLE_ENABLED ? "Stackly Ripple: find the event, forecast what it did next" : LEAGUE_HOME_TITLE;
 
 export function setPageTitle(page: string | null): void {
   // A69 (7 Dec audit): Home's title says what the site is. DRAFT wording.
@@ -14,7 +18,9 @@ export function titleForRoute(route: Route): string | null | undefined {
   if (route === null) return null;
   switch (route.name) {
     case "league":
-      return null;
+      return RIPPLE_ENABLED ? "Forecast league (beta)" : null;
+    case "shop":
+      return "Shop";
     case "practice":
       return route.code ? "Practice round" : "Practice";
     case "learn":

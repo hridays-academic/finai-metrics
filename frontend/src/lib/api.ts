@@ -304,6 +304,7 @@ export type VisitPage =
   | "play"
   | "daily"
   | "ripple"
+  | "shop"
   | "me"
   | "boards"
   | "schools"
@@ -333,6 +334,18 @@ export function recordVisit(page: VisitPage): void {
   }).catch(() => {
     // Counting is best-effort; never surface an error for it.
   });
+}
+
+// Launch numbers (phase 19): a daily total of a few actions. Only the event
+// name is sent. See backend/app/services/launch_numbers.py.
+export type CountedEvent = "ripple_start" | "ripple_finish" | "share_ripple" | "share_results";
+export function countEvent(event: CountedEvent): void {
+  fetch(`${BASE_URL}/count`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ event }),
+    keepalive: true,
+  }).catch(() => {});
 }
 
 export interface DailyVisits {
@@ -833,7 +846,34 @@ export const rippleForward = (n: number, body: RippleForwardIn) => leagueRequest
 export const rippleFinish = (n: number, body: { clues_shown: number; wrong_cards: number[]; found_card: number; answers: RippleForwardIn[] }) =>
   leagueRequest<RipplePlay>("POST", `/ripple/days/${n}/finish`, body);
 export const fetchRippleStats = (n: number) => leagueRequest<RippleStats | null>("GET", `/ripple/days/${n}/stats`);
-export const fetchMyPoints = () => leagueRequest<{ points: number }>("GET", "/me/points");
+export interface PointsRow { source: "ripple" | "league" | "practice" | "shop"; ref: string; points: number; day: string; ripple_number: number | null; item: string | null }
+export interface MePoints {
+  points: number; history: PointsRow[]; ripple_days_this_month: number;
+  collection: { company: string; ripple_number: number | null; day_n: number }[];
+}
+export const fetchMyPoints = () => leagueRequest<MePoints>("GET", "/me/points");
+
+// ---------- The shop (phase 19) ----------
+export type ShopSlot = "ball" | "slab" | "theme" | "splash";
+export interface ShopItem { id: string; slot: ShopSlot; name: string; price: number; owned: boolean; equipped: boolean }
+export interface ShopState {
+  items: ShopItem[]; balance: number | null; can_buy: boolean; not_saved_reason: string | null;
+  equipped: Record<ShopSlot, string>;
+}
+export const fetchShop = () => leagueRequest<ShopState>("GET", "/shop");
+export const shopBuy = (item: string) => leagueRequest<ShopState>("POST", "/shop/buy", { item });
+export const shopEquip = (item: string) => leagueRequest<ShopState>("PUT", "/shop/equip", { item });
+
+// ---------- Launch numbers (Admin, phase 19) ----------
+export interface LaunchDay {
+  day: string; visits: number; ripple_started: number; ripple_finished: number; forecasts: number;
+  practice_rounds: number; shop_purchases: number; shares: number;
+}
+export interface LaunchWeek {
+  week: string; ripple_players: number | null; league_players: number | null; both: number | null;
+  ripple_returned: number | null; league_returned: number | null;
+}
+export const fetchLaunchNumbers = () => leagueRequest<{ days: LaunchDay[]; weeks: LaunchWeek[]; min_group: number }>("GET", "/admin/launch-numbers");
 export const adminRippleDays = () => leagueRequest<RippleAdminState>("GET", "/admin/ripple");
 export const adminSetRippleStart = (date: string) => leagueRequest<void>("PUT", "/admin/ripple/start", { date });
 export const adminMoveRippleDay = (n: number, date: string) => leagueRequest<void>("PUT", `/admin/ripple/${n}/date`, { date });

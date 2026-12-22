@@ -1,8 +1,8 @@
 import type { MouseEvent, ReactElement } from "react";
-import { GAMES_ENABLED, SHOW_EXTRA_TOOLS } from "../lib/features";
+import { GAMES_ENABLED, RIPPLE_ENABLED, SHOW_EXTRA_TOOLS } from "../lib/features";
 import type { UserPublic } from "../lib/types";
 
-export type View = "home" | "play" | "daily" | "practice" | "boards" | "search" | "calculator" | "simulator" | "trading";
+export type View = "home" | "ripple" | "league" | "play" | "daily" | "practice" | "boards" | "search" | "calculator" | "simulator" | "trading";
 
 interface SidebarProps {
   view: View | null;
@@ -16,12 +16,15 @@ interface SidebarProps {
   // I1 (master plan): the tabs are real links, so Back and Forward move
   // between them and they open in a new tab.
   hrefs?: Partial<Record<View, string>>;
-  // Tests set this; the app uses lib/features.ts's GAMES_ENABLED.
+  // Tests set these; the app uses lib/features.ts's GAMES_ENABLED and RIPPLE_ENABLED.
   games?: boolean;
+  ripple?: boolean;
 }
 
 const DEFAULT_HREFS: Partial<Record<View, string>> = {
   home: "#/",
+  ripple: "#/ripple",
+  league: "#/league",
   play: "#/play",
   daily: "#/daily",
   practice: "#/practice",
@@ -51,6 +54,34 @@ const HOME_TAB: Tab = {
 // every screen; Home is the logo and the live league sits under Practice.
 // 7 Dec (games hidden, GAMES_ENABLED off): Home, Practice, Research,
 // Leaderboards. Me is reached from Home's level line either way.
+// Phase 19 (Hriday, 22 Dec: games first): with Ripple on, the menu is
+// Ripple, Practice, League, Research, Leaderboards; Home is the logo. The
+// league stays one tap away.
+const RIPPLE_TAB: Tab = {
+  key: "ripple",
+  label: "Ripple",
+  // Rings spreading from a dropped ball.
+  icon: (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="2.4" fill="currentColor" />
+      <path d="M7.5 12a4.5 4.5 0 0 1 9 0M4 12a8 8 0 0 1 16 0" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M4 17.5h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  ),
+};
+const LEAGUE_TAB: Tab = {
+  key: "league",
+  label: "League",
+  // A range bar with a ball: the forecast slab.
+  icon: (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="3.5" y="13.5" width="17" height="5" rx="1" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M9 13.5v5M15 13.5v5" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="12" cy="8" r="3" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  ),
+};
+
 const TABS: Tab[] = [
   {
     key: "play",
@@ -116,11 +147,13 @@ const TABS: Tab[] = [
 // Header.tsx's gear icon: 1.6-1.8 stroke width, currentColor, no fill.
 const byKey = (key: View) => TABS.find((t) => t.key === key)!;
 
-export function menuTabs(games: boolean): Tab[] {
-  return games ? TABS : [HOME_TAB, byKey("practice"), byKey("search"), byKey("boards")];
+export function menuTabs(games: boolean, ripple = false): Tab[] {
+  if (games) return TABS;
+  if (ripple) return [RIPPLE_TAB, byKey("practice"), LEAGUE_TAB, byKey("search"), byKey("boards")];
+  return [HOME_TAB, byKey("practice"), byKey("search"), byKey("boards")];
 }
 
-export default function Sidebar({ view, onChange, user, adminActive = false, onOpenAdmin, hrefs = {}, games = GAMES_ENABLED }: SidebarProps) {
+export default function Sidebar({ view, onChange, user, adminActive = false, onOpenAdmin, hrefs = {}, games = GAMES_ENABLED, ripple = RIPPLE_ENABLED }: SidebarProps) {
   // A plain click follows the link (a history entry); the tab you're already
   // on goes back to its start instead. Modified clicks open a new tab as usual.
   const link = (key: View) => ({
@@ -134,7 +167,7 @@ export default function Sidebar({ view, onChange, user, adminActive = false, onO
   });
   return (
     <nav className="primary-nav" aria-label="Primary">
-      {menuTabs(games).map((t) => (
+      {menuTabs(games, ripple).map((t) => (
         <a key={t.key} className={`nav-tab ${view === t.key ? "active" : ""}`} {...link(t.key)}>
           {t.icon}
           <span className="nav-tab-label">{t.label}</span>

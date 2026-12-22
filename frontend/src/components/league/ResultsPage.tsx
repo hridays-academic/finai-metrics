@@ -1,4 +1,8 @@
 import { labelWidth } from "../RangeLine";
+import ResultsNight from "./ResultsNight";
+import { shareCardImage, type ShareCard } from "../../lib/shareCard";
+import { countEvent } from "../../lib/api";
+import { RIPPLE_ENABLED } from "../../lib/features";
 import { fill } from "../../lib/copy";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ApiError, fetchLeagueEvent, fetchMyResult, fetchOutcome } from "../../lib/api";
@@ -280,6 +284,8 @@ export default function ResultsPage({ eventId, user, onOpenAuth }: ResultsPagePr
         meta={fill("resultsMeta", { season: ev.season_label, time: formatIst(result.lock_at) })}
       />
 
+      {RIPPLE_ENABLED && <ResultsNight eventId={ev.id} metrics={result.metrics} score={result.event_score} />}
+
       <section className="section glass panel results-score" aria-label="Your score">
         <div className="results-score-label">Your score</div>
         <div className="results-score-value">{n(result.event_score)}</div>
@@ -288,7 +294,16 @@ export default function ResultsPage({ eventId, user, onOpenAuth }: ResultsPagePr
           <p>{result.event_score_explanation}</p>
           {result.crowd_explanation && <p>{result.crowd_explanation}</p>}
           {/* A42 (7 Dec audit): a share card. Wording approved (2.36, phase 16 button). */}
-          <ShareScore text={`I scored ${n(result.event_score)} on ${possessive(ev.company.name)} results. Stackly`} />
+          <ShareScore
+            text={`I scored ${n(result.event_score)} on ${possessive(ev.company.name)} results. Stackly`}
+            card={{
+              kicker: "Stackly results night",
+              title: ev.company.name,
+              big: n(result.event_score),
+              lines: [`${result.metrics.filter((m) => m.hit).length} of ${result.metrics.length} inside my range`, ev.season_label],
+              marks: result.metrics.map((m) => (m.hit ? "hit" : m.beat_lazy ? "near" : "miss")),
+            }}
+          />
         </div>
       </section>
 
@@ -376,8 +391,9 @@ function possessive(name: string): string {
 }
 
 // "Copy for sharing" / "Copied" (approved in phase 16). The text holds no handle or school.
-function ShareScore({ text }: { text: string }) {
+function ShareScore({ text, card }: { text: string; card: ShareCard }) {
   const [copied, setCopied] = useState(false);
+  const [imaged, setImaged] = useState<string | null>(null);
   return (
     <p className="results-share">
       <span className="results-share-text">{text}</span>
@@ -385,11 +401,25 @@ function ShareScore({ text }: { text: string }) {
         type="button"
         className="btn btn-secondary btn-compact"
         onClick={() => {
+          if (RIPPLE_ENABLED) countEvent("share_results");
           navigator.clipboard?.writeText(text).then(() => setCopied(true)).catch(() => {});
         }}
       >
         {copied ? "Copied" : "Copy for sharing"}
       </button>
+      {RIPPLE_ENABLED && (
+        <button
+          type="button"
+          className="btn btn-primary btn-compact"
+          onClick={async () => {
+            countEvent("share_results");
+            const how = await shareCardImage(card, "stackly-results.png", text);
+            setImaged(how === "shared" ? "Shared" : how === "saved" ? "Image saved" : null);
+          }}
+        >
+          {imaged ?? "Share as a picture"}
+        </button>
+      )}
     </p>
   );
 }

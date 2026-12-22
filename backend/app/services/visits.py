@@ -30,6 +30,7 @@ PAGES = frozenset({
     # daily challenge, profile and boards (phase 6)
     "daily",
     "ripple",
+    "shop",
     "me",
     "boards",
     # schools (phase 8)

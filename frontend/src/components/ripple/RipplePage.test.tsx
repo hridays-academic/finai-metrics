@@ -30,6 +30,7 @@ vi.mock("../../lib/api", () => ({
   fetchRippleStats: vi.fn(() => Promise.resolve(null)),
   rippleForward: vi.fn(),
   rippleFinish: vi.fn(),
+  countEvent: vi.fn(),
 }));
 vi.mock("../SiteFooter", () => ({ default: () => null }));
 

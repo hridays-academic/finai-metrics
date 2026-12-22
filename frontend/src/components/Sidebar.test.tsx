@@ -132,3 +132,19 @@ describe("the tabs are real links (I1, T17, T22)", () => {
     expect(document.querySelectorAll(".nav-tab.active, [aria-current='page']")).toHaveLength(0);
   });
 });
+
+describe("Games-first menu (phase 19)", () => {
+  it("with Ripple on: Ripple, Practice, League, Research, Leaderboards", () => {
+    render(<Sidebar view="ripple" onChange={vi.fn()} user={null} games={false} ripple />);
+    const names = screen.getAllByRole("link").map((a) => a.textContent?.trim());
+    expect(names).toEqual(expect.arrayContaining(["Ripple", "Practice", "League", "Research", "Leaderboards"]));
+    expect(screen.getByRole("link", { name: "Ripple" }).getAttribute("href")).toBe("#/ripple");
+    expect(screen.getByRole("link", { name: "League" }).getAttribute("href")).toBe("#/league");
+  });
+
+  it("with Ripple off: the menu as before", () => {
+    render(<Sidebar view="home" onChange={vi.fn()} user={null} games={false} ripple={false} />);
+    expect(screen.queryByRole("link", { name: "Ripple" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Home" })).toBeTruthy();
+  });
+});

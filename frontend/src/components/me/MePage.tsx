@@ -8,7 +8,7 @@ import SiteFooter from "../SiteFooter";
 import { HeroWaves } from "../league/CardArt";
 import SeasonMap from "./SeasonMap";
 import { GAMES_ENABLED, RIPPLE_ENABLED } from "../../lib/features";
-import { fetchMyPoints } from "../../lib/api";
+import { fetchMyPoints, type MePoints, type PointsRow } from "../../lib/api";
 
 // #/me (master plan phase 6: E2, E4, E6, E7, E8, E13, I2, H16; vault: Areas/Phase 6 plan).
 // Level and XP, days played, how often your ranges caught the result,
@@ -39,10 +39,11 @@ export default function MePage({ user, onOpenAuth }: { user: UserPublic | null; 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
-  // Phase 18: points from Ripple (points_ledger). Earned, never bought.
-  const [points, setPoints] = useState<number | null>(null);
+  // Phase 18/19: points from Ripple, league forecasts and practice
+  // (points_ledger). Earned, never bought; spent only in the shop.
+  const [mine, setMine] = useState<MePoints | null>(null);
   useEffect(() => {
-    if (user && RIPPLE_ENABLED) fetchMyPoints().then((r) => setPoints(r.points)).catch(() => setPoints(null));
+    if (user && RIPPLE_ENABLED) fetchMyPoints().then(setMine).catch(() => setMine(null));
   }, [user?.id]);
 
   const caught = p && p.ranges > 0 ? Math.round((p.ranges_inside / p.ranges) * 10) : null;
@@ -83,12 +84,6 @@ export default function MePage({ user, onOpenAuth }: { user: UserPublic | null; 
               {n(p.xp)} XP. {n(p.next_level - p.xp)} more for Level {p.level + 1}.
             </p>
             <dl className="hero-stats">
-              {points !== null && (
-                <div>
-                  <dt>Points</dt>
-                  <dd>{n(points)}</dd>
-                </div>
-              )}
               <div>
                 <dt>This term</dt>
                 <dd>Played {p.days_played_this_term} {p.days_played_this_term === 1 ? "day" : "days"}</dd>
@@ -124,6 +119,8 @@ export default function MePage({ user, onOpenAuth }: { user: UserPublic | null; 
               </div>
             )}
           </section>
+
+          {mine && <MeRipple mine={mine} />}
 
           {/* 7 Dec: the season map moves with cards, so it hides with the games. */}
           {GAMES_ENABLED && <SeasonMap userId={user!.id} />}
@@ -208,7 +205,7 @@ export default function MePage({ user, onOpenAuth }: { user: UserPublic | null; 
                 </li>
               ))}
             </ul>
-            <p className="section-text">Choose your ball and slab in Settings.</p>
+            <p className="section-text">{RIPPLE_ENABLED ? <>Choose your ball and slab in Settings, or find more in the <a href="#/shop">shop</a>.</> : "Choose your ball and slab in Settings."}</p>
           </section>
 
           <div className="quick-end-actions">
@@ -228,5 +225,71 @@ export default function MePage({ user, onOpenAuth }: { user: UserPublic | null; 
       )}
       <SiteFooter />
     </div>
+  );
+}
+
+// Phase 19 (DRAFT wording): points, Ripple days this month (a count that
+// can't be lost, never a streak), the companies met in Ripple, and where
+// your points came from.
+function pointsLine(r: PointsRow): string {
+  if (r.source === "ripple") return r.ripple_number ? `Ripple #${r.ripple_number}` : "Ripple";
+  if (r.source === "league") return "League forecast scored";
+  if (r.source === "practice") return "Practice quarter";
+  return `Shop: ${r.item ?? "an item"}`;
+}
+
+function MeRipple({ mine }: { mine: MePoints }) {
+  return (
+    <section className="glass panel me-ripple" aria-labelledby="me-points-title">
+      <h2 className="section-title" id="me-points-title">
+        Points
+      </h2>
+      <dl className="hero-stats">
+        <div>
+          <dt>Points</dt>
+          <dd className="pixel-display">{n(mine.points)}</dd>
+        </div>
+        <div>
+          <dt>Ripple days this month</dt>
+          <dd>{mine.ripple_days_this_month}</dd>
+        </div>
+        <div>
+          <dt>Companies met in Ripple</dt>
+          <dd>{mine.collection.length}</dd>
+        </div>
+      </dl>
+      <p className="section-text">
+        Points come from Ripple, scored league forecasts and practice. Spend them in the <a href="#/shop">shop</a>.
+      </p>
+      {mine.collection.length > 0 && (
+        <>
+          <h3 className="me-group-title">Your collection</h3>
+          <ul className="me-collection">
+            {mine.collection.map((c) => (
+              <li key={c.day_n}>
+                <strong>{c.company}</strong>
+                {c.ripple_number ? <span> Ripple #{c.ripple_number}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {mine.history.length > 0 && (
+        <>
+          <h3 className="me-group-title">Recent points</h3>
+          <ul className="group me-points-history">
+            {mine.history.map((r, i) => (
+              <li key={`${r.source}-${r.ref}-${i}`}>
+                <span>{pointsLine(r)}</span>
+                <span className="me-forecast-meta">
+                  {r.points > 0 ? "+" : ""}
+                  {n(r.points)} · {formatDay(r.day, false)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }

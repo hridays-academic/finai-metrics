@@ -1,3 +1,4 @@
+import { RIPPLE_ENABLED } from "../../lib/features";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { ApiError, saveForecast } from "../../lib/api";
 import { clearForecastDraft, getForecastDraft, setForecastDraft, type Range } from "../../lib/forecastDrafts";
@@ -141,6 +142,7 @@ export default function ForecastForm(props: ForecastFormProps) {
               lastYear={lastYear?.[m.key] ?? null}
               lastQuarter={lastQuarter?.[m.key] ?? null}
               disabled={readOnly}
+              game={RIPPLE_ENABLED}
             />
             <p className={`field-hint ${(width !== null && width < 0) || (width === null && tried) ? "field-hint-error" : ""}`}>
               {width === null

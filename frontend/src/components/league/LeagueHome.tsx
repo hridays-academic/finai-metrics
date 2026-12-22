@@ -23,7 +23,7 @@ import HeroObject from "./HeroObject";
 import FinePrint from "../FinePrint";
 import { HeroWaves, TileMaterial } from "./CardArt";
 import { pickHomeTiles } from "../../lib/homeTiles";
-import { markPassSeen } from "../../lib/api";
+import { fetchMyPoints, markPassSeen } from "../../lib/api";
 import { showsPassPrize, useLeaguePass } from "../../hooks/useLeaguePass";
 import { PassChip, PassMoment } from "./LeaguePass";
 import { SkeletonTiles } from "../Skeleton";
@@ -34,6 +34,10 @@ interface LeagueHomeProps {
   // False while a company page or another tab is showing. Home stays
   // mounted so its scroll position and the companies shown survive.
   visible: boolean;
+  // Phase 19 (games first, with Ripple on): "home" is Home, led by today's
+  // Ripple with the league as a quieter beta section; "league" (#/league)
+  // is the league page as it was. Without Ripple it's always "league".
+  mode?: "home" | "league";
 }
 
 const CARD_COUNT = 4;
@@ -293,7 +297,7 @@ function SeasonSoFar({ season }: { season: Season }) {
 }
 
 // The default landing page: a stock picker over the open forecast events.
-export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProps) {
+export default function LeagueHome({ user, onOpenAuth, visible, mode = "league" }: LeagueHomeProps) {
   const [upcoming, setUpcoming] = useState<EventSummary[] | null>(null);
   const [scored, setScored] = useState<EventSummary[]>([]);
   const [config, setConfig] = useState<LeagueConfig | null>(null);
@@ -421,6 +425,26 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
 
   const side = user && (season || upcoming !== null);
 
+  if (mode === "home") {
+    return (
+      <div className="page home home-games">
+        <RippleCard hero />
+        {user && <PointsStrip />}
+        <PracticeWhileYouWait title="Practice" />
+        <LeagueBeta open={open} loaded={upcoming !== null} seasonOpens={nextUp?.season_opens ?? null} />
+        {recent.length > 0 && (
+          <section className="glass panel" aria-labelledby="recent-title">
+            <h2 className="panel-title" id="recent-title">
+              Just reported
+            </h2>
+            <RecentResults results={recent.slice(0, 5)} mine={recentMine} />
+          </section>
+        )}
+        <SiteFooter />
+      </div>
+    );
+  }
+
   return (
     <div className="page home">
       <header className="home-hero">
@@ -469,8 +493,12 @@ export default function LeagueHome({ user, onOpenAuth, visible }: LeagueHomeProp
         </div>
       </header>
 
-      {/* A23: the slot for the new daily game (phase 18). */}
-      {RIPPLE_ENABLED && <RippleCard />}
+      {/* Phase 19: Ripple leads Home now; the league page links back to it. */}
+      {RIPPLE_ENABLED && (
+        <p className="hero-note league-beta-note">
+          The forecast league is in beta. <a href="#/ripple">Play today's Ripple</a>
+        </p>
+      )}
       {GAMES_ENABLED && <GamesFirst user={user} next={open.find((e) => !e.submitted) ?? null} />}
       {/* Games hidden: Practice first only when nothing is open, as on 24 Nov. */}
       {!GAMES_ENABLED && upcoming !== null && open.length === 0 && <PracticeWhileYouWait />}
@@ -688,7 +716,7 @@ export function GuideStrip() {
 // Hidden if there are none or they can't load.
 // S9 (master plan): placeholders shaped like what's coming, holding its
 // space so the page doesn't jump when the data arrives.
-function PracticeWhileYouWait() {
+function PracticeWhileYouWait({ title = "Practice while you wait" }: { title?: string }) {
   const [cards, setCards] = useState<PracticeCard[] | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -709,7 +737,7 @@ function PracticeWhileYouWait() {
     <section className="section practice-wait" aria-labelledby="practice-wait-title">
       <div className="section-head" data-scrub="title">
         <h2 className="section-title" id="practice-wait-title">
-          Practice while you wait
+          {title}
         </h2>
         <a className="btn btn-tertiary" href="#/practice">
           All practice companies
@@ -722,6 +750,62 @@ function PracticeWhileYouWait() {
           <PracticeTile key={c.code} card={c} index={i} />
         ))}
       </ul>
+    </section>
+  );
+}
+
+// Phase 19 (DRAFT wording): a signed-in student's points and the shop, on
+// Home under the Ripple hero. Points are earned, never bought.
+function PointsStrip() {
+  const [points, setPoints] = useState<number | null>(null);
+  useEffect(() => {
+    fetchMyPoints()
+      .then((r) => setPoints(r.points))
+      .catch(() => setPoints(null));
+  }, []);
+  if (points === null) return null;
+  return (
+    <div className="points-strip strip-panel">
+      <span className="points-strip-value">
+        <span className="pixel-display">{points.toLocaleString("en-IN")}</span> points
+      </span>
+      <span className="points-strip-line">From Ripple, the league and practice. Spend them on balls, slabs and themes.</span>
+      <a className="btn btn-secondary btn-compact" href="#/shop">
+        Shop
+      </a>
+    </div>
+  );
+}
+
+// Phase 19 (DRAFT wording): the forecast league, quieter, under Practice:
+// the open companies and when each closes, or when the season opens.
+function LeagueBeta({ open, loaded, seasonOpens }: { open: EventSummary[]; loaded: boolean; seasonOpens: string | null }) {
+  if (!loaded) return null;
+  return (
+    <section className="section league-beta" aria-labelledby="league-beta-title">
+      <div className="section-head">
+        <h2 className="section-title" id="league-beta-title">
+          Forecast league <span className="beta-tag">beta</span>
+        </h2>
+        <a className="btn btn-tertiary" href="#/league">
+          Open the league
+        </a>
+      </div>
+      <p className="section-text">Forecast a real Indian company's next quarterly results as a range, then get scored when they report.</p>
+      {open.length > 0 ? (
+        <ul className="group">
+          {open.slice(0, 4).map((e) => (
+            <li key={e.id} className="list-row">
+              <a className="list-row-main" href={`#/event/${e.id}`}>
+                <span className="list-row-title">{e.company.name}</span>
+                <span className="list-row-sub">Closes {formatDay(e.lock_at, true)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="section-text">{seasonOpens ? fill("seasonOpensOn", { date: formatDay(seasonOpens, false) }) : copy("seasonOpens")}</p>
+      )}
     </section>
   );
 }

@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
-import { LOOK } from "../lib/features";
+import { useLook } from "../lib/look";
 import { BALL, drawSprite, PALETTE } from "./ripple/pixels";
 
 // Phase 18 (Part 2): the ball in each preview look, beside Home's headline.
 // Drawn here (pixel data and SVG), no image files. Decorative.
 export default function LookArt() {
+  const LOOK = useLook();
   if (LOOK === "pixel") return <PixelBall />;
   if (LOOK === "paper") return <InkBall />;
   if (LOOK === "arcade") return <StickerBall />;

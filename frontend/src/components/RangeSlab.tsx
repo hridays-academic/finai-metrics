@@ -1,6 +1,7 @@
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { ALPHA, K, n, widthCost } from "../lib/scoring";
 import { BallSkin } from "./FreeBall";
+import PixelBall from "./ripple/PixelBall";
 
 // The range control (master plan phase 4, F1-F7, F11, A5): Home's slab with
 // the gold range, used by the league form and practice. Wording approved
@@ -29,6 +30,9 @@ interface RangeSlabProps {
   step?: number;
   // Quick rounds: the actual result, shown as Home's ball dropping onto the slab.
   result?: number | null;
+  // Phase 19 (games first): last year as a grey pixel "lazy guess" ball to
+  // beat, and what the range scores if the result lands inside, on the slab.
+  game?: boolean;
 }
 
 const NARROW = 1; // points of width
@@ -37,7 +41,7 @@ const HIT = 22; // px either side of an end that grabs it
 
 const round1 = (v: number) => Math.round(v * 10) / 10;
 
-export default function RangeSlab({ label, unit, domain, value, onChange, lastYear = null, lastQuarter = null, disabled = false, step = 0.1, result = null }: RangeSlabProps) {
+export default function RangeSlab({ label, unit, domain, value, onChange, lastYear = null, lastQuarter = null, disabled = false, step = 0.1, result = null, game = false }: RangeSlabProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ mode: "draw" | "low" | "high" | "body"; anchor: number; start: Pair | null; startX: number } | null>(null);
   const [lo, hi] = widen(domain, value, lastYear, lastQuarter, result);
@@ -117,7 +121,7 @@ export default function RangeSlab({ label, unit, domain, value, onChange, lastYe
   const ticks = niceTicks(lo, hi);
 
   return (
-    <div className={`range-slab ${disabled ? "is-disabled" : ""}`}>
+    <div className={`range-slab ${disabled ? "is-disabled" : ""} ${game ? "is-game" : ""}`}>
       <div className="range-slab-numbers">
         <EditableNumber side="Low" value={value?.[0] ?? null} unit={unit} disabled={disabled} onCommit={(v) => set(v, value ? value[1] : v)} />
         <span className="range-slab-to" aria-hidden="true">
@@ -140,7 +144,17 @@ export default function RangeSlab({ label, unit, domain, value, onChange, lastYe
           {ticks.map((t) => (
             <span key={`tick-${t}`} className="range-slab-tick" style={{ left: pct(t) }} aria-hidden="true" />
           ))}
-          {lastYear !== null && <Mark at={pct(lastYear)} text={`Last year ${n(lastYear)}${unit}`} kind="lazy" />}
+          {lastYear !== null && <Mark at={pct(lastYear)} text={game ? `Lazy guess ${n(lastYear)}${unit}` : `Last year ${n(lastYear)}${unit}`} kind="lazy" />}
+          {game && lastYear !== null && (
+            <span className="range-slab-lazy-ball" style={{ left: pct(lastYear) }} aria-hidden="true">
+              <PixelBall size={2} skin="ball-lazy" />
+            </span>
+          )}
+          {game && value && insidePoints !== null && (
+            <span className="range-slab-live pixel-display" style={{ left: pct((value[0] + value[1]) / 2) }} aria-hidden="true">
+              {n(insidePoints)}
+            </span>
+          )}
           {lastQuarter !== null && <Mark at={pct(lastQuarter)} text={`Last quarter ${n(lastQuarter)}${unit}`} kind="quarter" />}
           {value && (
             <>
@@ -199,7 +213,9 @@ export default function RangeSlab({ label, unit, domain, value, onChange, lastYe
 
       <p className="range-slab-line" aria-live="polite">
         {value === null
-          ? "Drag along the bar to set your low and high. Last year is marked."
+          ? game
+            ? "Drag along the bar to set your low and high. The grey ball is the lazy guess, last year's figure: beat it."
+            : "Drag along the bar to set your low and high. Last year is marked."
           : `If the result lands inside: ${n(insidePoints!)} points. Each point it misses by: −${n(missPerPoint)}.`}
       </p>
       {width !== null && width < NARROW && (

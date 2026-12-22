@@ -14,10 +14,13 @@ import {
   rippleFinish,
   rippleForward,
   rippleGuess,
+  countEvent,
 } from "../../lib/api";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import { SOUND } from "../../lib/chip";
 import { countryName, detectiveWorth, shareText } from "../../lib/ripple";
+import { shareCardImage } from "../../lib/shareCard";
+import { takeFirstRipple } from "../../lib/firstRipple";
 import { formatDay } from "../../lib/leagueFormat";
 import type { UserPublic } from "../../lib/types";
 import RangeSlab from "../RangeSlab";
@@ -76,6 +79,7 @@ export default function RipplePage({ user, onOpenAuth }: { user: UserPublic | nu
   const [none, setNone] = useState<RippleToday | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [hash, setHash] = useState(() => window.location.hash);
+  const [hints] = useState(takeFirstRipple);
   useEffect(() => {
     const on = () => setHash(window.location.hash);
     window.addEventListener("hashchange", on);
@@ -107,6 +111,13 @@ export default function RipplePage({ user, onOpenAuth }: { user: UserPublic | nu
         <h1 className="ripple-title pixel-display">Ripple{day?.number ? ` #${day.number}` : ""}</h1>
         <p className="ripple-line">One real event sent ripples around the world. Find it from the clues, then forecast what it did next.</p>
         <p className="ripple-when">New Ripple at midnight, India time.</p>
+        {hints && (
+          // Phase 19: a first visit lands here; two one-line hints, no guide wall. DRAFT.
+          <ul className="ripple-hints">
+            <li>Each clue lights up a country on the map. Pick the event that links them.</li>
+            <li>Then forecast three things it changed. Fewer clues, more points.</li>
+          </ul>
+        )}
       </header>
       {error && <ErrorState message={error} />}
       {none && <NoRippleToday today={none} signedIn={!!user} />}
@@ -187,8 +198,13 @@ function RippleGame({ day, onOpenAuth }: { day: RippleDay; user?: UserPublic | n
   const q = day.forward[fwd];
   const result = results.find((r) => r.index === fwd) ?? null;
 
+  const started = useRef(false);
   async function pick(card: number) {
     if (busy || wrong.includes(card) || found) return;
+    if (!started.current) {
+      started.current = true;
+      countEvent("ripple_start");
+    }
     setBusy(true);
     try {
       const g = await rippleGuess(day.n, card);
@@ -235,6 +251,7 @@ function RippleGame({ day, onOpenAuth }: { day: RippleDay; user?: UserPublic | n
     try {
       const out = await rippleFinish(day.n, { clues_shown: shown, wrong_cards: wrong, found_card: found!.card, answers });
       if (day.archive) markPlayedHere(day.n);
+      countEvent("ripple_finish");
       setPlay(out);
       setPhase("end");
       next({ kind: "replay" });
@@ -405,7 +422,24 @@ function RippleEnd({ day, play, onOpenAuth }: { day: RippleDay; play: RipplePlay
   const [count, setCount] = useState(() => (prefersReducedMotion() ? play.total : 0));
   const [stats, setStats] = useState<RippleStats | null>(null);
   const [copied, setCopied] = useState(false);
+  const [imaged, setImaged] = useState<string | null>(null);
   const text = shareText(day.number ?? day.n, play.clues_shown, play.forward, play.total);
+  async function shareImage() {
+    countEvent("share_ripple");
+    const how = await shareCardImage(
+      {
+        kicker: "Stackly Ripple",
+        title: `#${day.number ?? day.n}`,
+        big: String(play.total),
+        bigOf: " / 500",
+        lines: [`Found in ${play.clues_shown === 1 ? "1 clue" : `${play.clues_shown} clues`}`, "Can you find it in fewer?"],
+        marks: play.forward.map((p) => (p >= 100 ? "hit" : p > 0 ? "near" : "miss")),
+      },
+      `stackly-ripple-${day.number ?? day.n}.png`,
+      text
+    );
+    setImaged(how === "shared" ? "Shared" : how === "saved" ? "Image saved" : null);
+  }
 
   // The total counts up once (under 4 seconds), and a tap skips it.
   useEffect(() => {
@@ -475,9 +509,15 @@ function RippleEnd({ day, play, onOpenAuth }: { day: RippleDay; play: RipplePlay
         <button
           type="button"
           className="btn btn-secondary btn-compact"
-          onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true)).catch(() => {})}
+          onClick={() => {
+            countEvent("share_ripple");
+            navigator.clipboard?.writeText(text).then(() => setCopied(true)).catch(() => {});
+          }}
         >
           {copied ? "Copied" : "Copy for sharing"}
+        </button>
+        <button type="button" className="btn btn-primary btn-compact" onClick={shareImage}>
+          {imaged ?? "Share as a picture"}
         </button>
       </div>
       {stats && (

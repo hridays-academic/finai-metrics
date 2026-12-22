@@ -24,7 +24,8 @@ import { markFreshNavigation, scrollPageToTop, useScrollMemory } from "./hooks/u
 import { GAMES_ENABLED, RIPPLE_ENABLED, SHOW_EXTRA_TOOLS } from "./lib/features";
 import { showsHome, showsPractice, showsResearch } from "./lib/routeViews";
 import { usePageMotion } from "./hooks/usePageMotion";
-import { fetchCompany, fetchMe, markGuideSeen, recordVisit, ApiError, type GuidePage } from "./lib/api";
+import { fetchCompany, fetchMe, fetchShop, markGuideSeen, recordVisit, ApiError, type GuidePage } from "./lib/api";
+import { wearAll } from "./lib/look";
 import { guideCard } from "./lib/guideCard";
 import { mysteryInEffectNow } from "./lib/practice";
 import { getAuthToken } from "./lib/auth";
@@ -46,6 +47,8 @@ const WorkspacePage = lazy(() => import("./components/workspace/WorkspacePage"))
 const ResearchLanding = lazy(() => import("./components/news/ResearchLanding"));
 const QuickRound = lazy(() => import("./components/play/QuickRound"));
 const RipplePage = lazy(() => import("./components/ripple/RipplePage"));
+import { markFirstRipple } from "./lib/firstRipple";
+const ShopPage = lazy(() => import("./components/shop/ShopPage"));
 const MePage = lazy(() => import("./components/me/MePage"));
 const BoardsPage = lazy(() => import("./components/me/BoardsPage"));
 const SchoolsPage = lazy(() => import("./components/schools/SchoolsPage"));
@@ -95,7 +98,7 @@ export default function App() {
   // 7 Dec: with the card games hidden, #/play and #/daily are Home.
   const gameHidden =
     (!GAMES_ENABLED && (hashRoute?.name === "play" || hashRoute?.name === "daily")) ||
-    (!RIPPLE_ENABLED && hashRoute?.name === "ripple");
+    (!RIPPLE_ENABLED && (hashRoute?.name === "ripple" || hashRoute?.name === "shop"));
   const route = gameHidden ? null : hashRoute;
   useEffect(() => {
     if (gameHidden) {
@@ -120,7 +123,19 @@ export default function App() {
   // 7 Dec (games hidden): Home, Practice, Research, Leaderboards. A league
   // company, results or workspace page belongs to Home, as on 24 Nov; Me,
   // classes, the guide, legal, admin and not-found light nothing.
-  const navView: View | null = !GAMES_ENABLED
+  const navView: View | null = RIPPLE_ENABLED && !GAMES_ENABLED
+    ? route?.name === "ripple"
+      ? "ripple"
+      : route?.name === "league" || leaguePage
+        ? "league"
+        : showPractice
+          ? "practice"
+          : showResearch
+            ? "search"
+            : route?.name === "boards"
+              ? "boards"
+              : null
+    : !GAMES_ENABLED
     ? route?.name === "admin" || isLegalRoute || route?.name === "learn" || route?.name === "notfound" ||
       route?.name === "me" || route?.name === "classes" || route?.name === "live" ||
       route?.name === "schools" || route?.name === "consent" || route?.name === "consentform"
@@ -174,7 +189,7 @@ export default function App() {
   // With the games hidden, the Home tab returns to where Home was last (its
   // list, or a page opened from it), as before 6 Dec.
   const [homeAt, setHomeAt] = useState<HomePage>(homePage);
-  if (!GAMES_ENABLED && navView === "home" && !samePage(homeAt, homePage)) setHomeAt(homePage);
+  if (!GAMES_ENABLED && (navView === "home" || navView === "league") && !samePage(homeAt, homePage)) setHomeAt(homePage);
   const [keptPage, setKeptPage] = useState<HomePage>(homePage);
   if (homePage && !samePage(keptPage, homePage)) setKeptPage(homePage);
   // Home's list mounts on first view and then stays, like Research.
@@ -246,6 +261,20 @@ export default function App() {
     }
   }, []);
 
+  // Phase 19: what you wear from the shop follows the account; signing out
+  // goes back to the defaults (the pixel look, the gold ball).
+  const userId = user?.id ?? null;
+  useEffect(() => {
+    if (!RIPPLE_ENABLED || !authChecked) return;
+    if (userId === null) {
+      wearAll(null);
+      return;
+    }
+    fetchShop()
+      .then((s) => wearAll(s.equipped))
+      .catch(() => {});
+  }, [userId, authChecked]);
+
   // First-visit spotlight (2026-11-18): once per browser and once per
   // account, only when this page load started on Home (never after a shared
   // link), and never on top of the reset-password or terms prompts. Decided
@@ -262,7 +291,14 @@ export default function App() {
       user,
     });
     if (decision === "remember") markGuideSeenHere();
-    if (decision === "show") setSpotlight(true);
+    // Phase 19 (games first): a first-time visitor lands straight in today's
+    // Ripple with two one-line hints, not the guide spotlight.
+    if (decision === "show" && RIPPLE_ENABLED && !GAMES_ENABLED) {
+      markGuideSeenHere();
+      if (user) markGuideSeen().then(setUser).catch(() => {});
+      markFirstRipple();
+      navigate("#/ripple");
+    } else if (decision === "show") setSpotlight(true);
   }, [authChecked, showHome, resetToken, user]);
 
   // Seen in this browser before signing in: the account remembers it too.
@@ -316,6 +352,10 @@ export default function App() {
   // Home's list.
   function handleChangeView(next: View, viaLink = false) {
     setResearchFrom(null);
+    if (RIPPLE_ENABLED && next === "league" && next === navView && homePage) {
+      navigate("#/league");
+      return;
+    }
     if (next === navView) {
       // Home's company page returns to the list; anything else scrolls to the top.
       if (next === "home" && homePage) {
@@ -331,7 +371,7 @@ export default function App() {
       return;
     }
     // Play, Daily and Leaderboards are pages of their own (links): nothing to keep.
-    if (next === "play" || next === "daily" || next === "boards") {
+    if (next === "play" || next === "daily" || next === "boards" || next === "ripple" || next === "league") {
       if (!viaLink) navigate(`#/${next}`);
       return;
     }
@@ -383,7 +423,13 @@ export default function App() {
             <Sidebar
               view={navView}
               onChange={(v) => handleChangeView(v, true)}
-              hrefs={!GAMES_ENABLED ? { home: homeAt ? `#/${homeAt.name}/${homeAt.id}` : "#/" } : undefined}
+              hrefs={
+                !GAMES_ENABLED
+                  ? RIPPLE_ENABLED
+                    ? { league: homeAt ? `#/${homeAt.name}/${homeAt.id}` : "#/league" }
+                    : { home: homeAt ? `#/${homeAt.name}/${homeAt.id}` : "#/" }
+                  : undefined
+              }
               user={user}
               adminActive={route?.name === "admin"}
               onOpenAdmin={handleOpenAdmin}
@@ -411,7 +457,15 @@ export default function App() {
           {/* S3/S8 (master plan): only the page on screen is mounted, so hidden
               pages make no requests and run no effects. Places survive through
               useScrollMemory and lib/forecastDrafts; Research's company lives here. */}
-          {showHome && <LeagueHome user={user} onOpenAuth={() => setAuthOpen(true)} visible />}
+          {showHome && (
+            <LeagueHome
+              key={RIPPLE_ENABLED && route?.name === "league" ? "league" : "home"}
+              user={user}
+              onOpenAuth={() => setAuthOpen(true)}
+              visible
+              mode={RIPPLE_ENABLED && route?.name !== "league" ? "home" : "league"}
+            />
+          )}
 
           {showResearch && (
             <div className="page research-page">
@@ -445,6 +499,7 @@ export default function App() {
           {route?.name === "play" && <QuickRound user={user} />}
           {route?.name === "daily" && <QuickRound key="daily" mode="daily" user={user} />}
           {route?.name === "ripple" && <RipplePage user={user} onOpenAuth={() => setAuthOpen(true)} />}
+          {route?.name === "shop" && RIPPLE_ENABLED && <ShopPage user={user} onOpenAuth={() => setAuthOpen(true)} />}
           {route?.name === "me" && <MePage user={user} onOpenAuth={() => setAuthOpen(true)} />}
           {route?.name === "boards" && <BoardsPage user={user} />}
           {route?.name === "schools" && <SchoolsPage />}

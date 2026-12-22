@@ -48,8 +48,13 @@ export const COPY_V2: boolean =
 // (phase 18, Ripple). Off unless VITE_RIPPLE_ENABLED=true.
 export const RIPPLE_ENABLED = import.meta.env.VITE_RIPPLE_ENABLED === "true";
 
-// Phase 18 (Part 2): three whole-site directions to compare, preview only.
-// ?look=pixel|paper|arcade on a preview address (kept for the tab); the
-// production addresses ignore it, and the current look stays the default.
+// Phase 18 (Part 2) built three whole-site directions; phase 19 (Hriday, 22
+// Dec) made pixel the look everywhere. Paper and arcade are themes in the
+// shop (lib/look.ts applies the one you wear). VITE_LOOK=current at build
+// time brings back the phase 17 look; a preview address still takes
+// ?look=pixel|paper|arcade|current (kept for the tab; production ignores it).
 export type Look = "current" | "pixel" | "paper" | "arcade";
-export const LOOK: Look = (override("look", ["pixel", "paper", "arcade", "current"]) as Look | null) ?? "current";
+const LOOKS: Look[] = ["pixel", "paper", "arcade", "current"];
+export const LOOK_PREVIEW: Look | null = override("look", LOOKS) as Look | null;
+export const LOOK: Look =
+  LOOK_PREVIEW ?? (LOOKS.includes(import.meta.env.VITE_LOOK as Look) ? (import.meta.env.VITE_LOOK as Look) : "pixel");
