@@ -146,7 +146,6 @@ def test_approved_day_saves_once_with_points(conn, client, on, monkeypatch):
     assert first["points_balance"] == first["total"]
     again = client.post("/api/ripple/days/5/finish", headers=h, json=body).json()
     assert again["saved"] is False and again["not_saved_reason"] == "already_played"
-    assert client.get("/api/me/points", headers=h).json() == {"points": first["total"]}
     # Consent-pending and signed-out play, but nothing is saved.
     assert client.post("/api/ripple/days/5/finish", headers=young, json=body).json()["saved"] is False
     assert client.post("/api/ripple/days/5/finish", json=body).json()["not_saved_reason"] == "signed_out"
@@ -155,6 +154,10 @@ def test_approved_day_saves_once_with_points(conn, client, on, monkeypatch):
     # You can't claim the forecasts without finding the event.
     bad = dict(body, found_card=0)
     assert client.post("/api/ripple/days/5/finish", headers=h, json=bad).status_code == 422
+    _today_is(monkeypatch, date.today())  # the play was saved today, in the real month
+    me = client.get("/api/me/points", headers=h).json()
+    assert me["points"] == first["total"] and me["ripple_days_this_month"] == 1 and me["history"][0]["ripple_number"] == 1
+    assert me["collection"] == [{"company": "Lindt & Sprüngli", "ripple_number": 1, "day_n": 5}]
 
 
 def test_how_everyone_did_at_30_players_totals_only(conn, client, on, monkeypatch):

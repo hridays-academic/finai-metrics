@@ -21,7 +21,7 @@ from app.league_models import (
     ScoreRunOut,
 )
 from app.routes.deps import require_admin
-from app.services import audit, league_admin, league_scoring, older_results, visits
+from app.services import audit, launch_numbers, league_admin, league_scoring, older_results, visits
 from app.services.db import get_conn
 
 router = APIRouter(prefix="/api/admin", dependencies=[Depends(require_admin)])
@@ -40,6 +40,12 @@ class VisitsResponse(BaseModel):
 
 class IdOut(BaseModel):
     id: int
+
+
+@router.get("/launch-numbers", response_model=launch_numbers.LaunchNumbers)
+def get_launch_numbers() -> launch_numbers.LaunchNumbers:
+    with get_conn() as conn:
+        return launch_numbers.numbers(conn)
 
 
 @router.get("/visits", response_model=VisitsResponse)

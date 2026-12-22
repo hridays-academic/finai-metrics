@@ -81,14 +81,10 @@ def stats(n: int) -> Optional[ripple.StatsOut]:
         return ripple.stats(conn, n)
 
 
-class BalanceOut(BaseModel):
-    points: int
-
-
-@router.get("/api/me/points", response_model=BalanceOut)
-def my_points(user: dict = Depends(require_user)) -> BalanceOut:
+@router.get("/api/me/points", response_model=ripple.MePoints)
+def my_points(user: dict = Depends(require_user)) -> ripple.MePoints:
     with get_conn() as conn:
-        return BalanceOut(points=ripple.balance(conn, user["id"]))
+        return ripple.me_points(conn, user)
 
 
 @router.get("/api/admin/ripple", response_model=ripple.AdminRippleOut)

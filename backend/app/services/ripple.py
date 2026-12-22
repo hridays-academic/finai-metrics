@@ -459,6 +459,56 @@ def balance(conn: psycopg.Connection, user_id: int) -> int:
                         (user_id,)).fetchone()["p"]
 
 
+# ---------- Me (phase 19) ----------
+
+class LedgerRow(BaseModel):
+    source: str  # ripple, league, practice, shop
+    ref: str
+    points: int
+    day: str
+    ripple_number: Optional[int] = None
+    item: Optional[str] = None  # a shop item's name
+
+
+class MetCompany(BaseModel):
+    company: str
+    ripple_number: Optional[int]
+    day_n: int
+
+
+class MePoints(BaseModel):
+    points: int
+    history: list[LedgerRow]  # newest first, the last 20
+    ripple_days_this_month: int  # never a streak: a count that can't be lost
+    collection: list[MetCompany]  # companies met at the end of a Ripple you played
+
+
+def me_points(conn: psycopg.Connection, user: dict) -> MePoints:
+    from app.services import shop  # the shop imports progress; keep this module light
+    uid = user["id"]
+    rows = conn.execute(
+        """SELECT source, ref, points, (created_at AT TIME ZONE 'Asia/Kolkata')::date AS d
+           FROM points_ledger WHERE user_id = %s ORDER BY created_at DESC, id DESC LIMIT 20""", (uid,)).fetchall()
+    history = []
+    for r in rows:
+        row = LedgerRow(source=r["source"], ref=r["ref"], points=r["points"], day=r["d"].isoformat())
+        if r["source"] == "ripple" and r["ref"].isdigit():
+            row.ripple_number = number_of(conn, int(r["ref"]))
+        if r["source"] == "shop" and r["ref"] in shop.BY_ID:
+            row.item = shop.BY_ID[r["ref"]].name
+        history.append(row)
+    today = progress.today(conn)
+    month = conn.execute(
+        """SELECT count(*) AS n FROM ripple_plays WHERE user_id = %s AND NOT archive
+           AND (created_at AT TIME ZONE 'Asia/Kolkata')::date >= %s""", (uid, today.replace(day=1))).fetchone()["n"]
+    played = [r["day_n"] for r in conn.execute(
+        "SELECT day_n FROM ripple_plays WHERE user_id = %s ORDER BY created_at", (uid,)).fetchall()]
+    by_n = {d["n"]: d for d in days()}
+    collection = [MetCompany(company=by_n[n]["company"], ripple_number=number_of(conn, n), day_n=n)
+                  for n in played if n in by_n and by_n[n].get("company")]
+    return MePoints(points=balance(conn, uid), history=history, ripple_days_this_month=month, collection=collection)
+
+
 # ---------- Admin ----------
 
 class AdminDayOut(BaseModel):

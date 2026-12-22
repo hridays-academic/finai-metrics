@@ -52,7 +52,7 @@ os.environ["AUTH_RATE_LIMITS_ENABLED"] = "false"
 # locked forecasts.
 _WIPE_TABLES = (
     "audit_log", "guide_usage", "guide_spend", "site_switches", "season_map",
-    "ripple_approvals", "ripple_plays", "ripple_day_stats", "points_ledger",
+    "ripple_approvals", "ripple_plays", "ripple_day_stats", "points_ledger", "user_cosmetics", "event_counts_daily",
     "classroom_answers", "classroom_sessions", "consent_requests", "class_members", "classes",
     "card_answers", "xp_awards", "user_badges", "daily_attempts", "daily_challenges",
     "quick_round_attempts", "practice_attempts", "league_members", "leagues",

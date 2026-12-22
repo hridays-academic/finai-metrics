@@ -197,7 +197,19 @@ def award_capped(conn: psycopg.Connection, user_id: int, source: str, ref: str, 
     )
     if given:
         audit.write(conn, None, "award", "xp", f"{user_id}:{source}:{ref}", {"xp": given, "earned": xp})
+        if source == "practice":
+            award_points(conn, user_id, "practice", ref, given)
     return given
+
+
+def award_points(conn: psycopg.Connection, user_id: int, source: str, ref: str, points: int) -> None:
+    """Points (phase 19) for a league forecast or a practice first try: the
+    same number as its XP, set again if the forecast is re-scored."""
+    conn.execute(
+        """INSERT INTO points_ledger (user_id, source, ref, points) VALUES (%s, %s, %s, %s)
+           ON CONFLICT (user_id, source, ref) DO UPDATE SET points = EXCLUDED.points""",
+        (user_id, source, ref, max(0, points)),
+    )
 
 
 def award_league_event(conn: psycopg.Connection, event_id: int) -> None:
@@ -224,6 +236,7 @@ def award_league_event(conn: psycopg.Connection, event_id: int) -> None:
         )
         audit.write(conn, None, "award", "xp", f"{r['user_id']}:league:forecast:{r['id']}",
                     {"xp": xp, "previous": before["xp"] if before else None})
+        award_points(conn, r["user_id"], "league", f"forecast:{r['id']}", xp)
     for user_id in {r["user_id"] for r in rows}:
         check_badges(conn, user_id)
 

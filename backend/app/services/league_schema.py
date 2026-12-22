@@ -680,4 +680,36 @@ LEAGUE_SCHEMA_STATEMENTS = [
     "CREATE UNIQUE INDEX IF NOT EXISTS ripple_approvals_live_on ON ripple_approvals (live_on)",
     # A play of one of the last 7 days, after its date: saved once, no points.
     "ALTER TABLE ripple_plays ADD COLUMN IF NOT EXISTS archive BOOLEAN NOT NULL DEFAULT FALSE",
+    # Points from league forecasts (5 x score) and practice first tries (the
+    # daily cap as for XP) too, and the shop's purchases as negative rows
+    # (phase 19). Points are never bought with money.
+    "ALTER TABLE points_ledger DROP CONSTRAINT IF EXISTS points_ledger_source_check",
+    "ALTER TABLE points_ledger ADD CONSTRAINT points_ledger_source_check CHECK (source IN ('ripple', 'league', 'practice', 'shop'))",
+    "ALTER TABLE points_ledger DROP CONSTRAINT IF EXISTS points_ledger_points_check",
+    """ALTER TABLE points_ledger ADD CONSTRAINT points_ledger_points_check
+       CHECK (CASE WHEN source = 'shop' THEN points < 0 ELSE points >= 0 END)""",
+    # Points for what students had already earned before phase 19.
+    """INSERT INTO points_ledger (user_id, source, ref, points, created_at)
+       SELECT user_id, source, ref, xp, created_at FROM xp_awards WHERE source IN ('league', 'practice') AND xp > 0
+       ON CONFLICT (user_id, source, ref) DO NOTHING""",
+    # What a student wears from the shop: one item per slot.
+    """
+    CREATE TABLE IF NOT EXISTS user_cosmetics (
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        slot TEXT NOT NULL CHECK (slot IN ('ball', 'slab', 'theme', 'splash')),
+        item TEXT NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        PRIMARY KEY (user_id, slot)
+    )
+    """,
+    # Launch numbers (Admin): daily totals of a few actions, like
+    # page_visits_daily. No user ids, no IPs, nothing per person.
+    """
+    CREATE TABLE IF NOT EXISTS event_counts_daily (
+        day DATE NOT NULL,
+        event TEXT NOT NULL,
+        count INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (day, event)
+    )
+    """,
 ]
