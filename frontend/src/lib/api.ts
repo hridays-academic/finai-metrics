@@ -926,7 +926,7 @@ export interface SkylineReady {
 export interface SkylineAnswerIn { clock?: string | null; what?: string | null; how?: string | null; low?: number | null; high?: number | null }
 export interface SkylineResult {
   t: number; kind: "move" | "call"; tier: number; points: number; why: string; plan: string | null; rare: boolean | null;
-  versus: "beats" | "matches" | null; answer: string | null; real: { plan: string | null; text: string; source: string };
+  versus: "beats" | "matches" | "level" | null; answer: string | null; real: { plan: string | null; text: string; source: string };
 }
 export interface SkylineToday { n: number | null; number?: number | null; preview_n?: number | null; preview_days?: number[]; archive?: RipplePastDay[]; test_tools?: boolean }
 export interface SkylineHouse { n: number; number: number | null; date: string; trade: SkylineTrade; tiers: number[]; total: number; company: string }

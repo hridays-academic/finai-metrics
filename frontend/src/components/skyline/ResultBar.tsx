@@ -44,6 +44,7 @@ export default function ResultBar({ result: r, tierName, continueLabel, onContin
         <p className="sky-result-label">What really happened</p>
         <p className="sky-real-text">{r.real.text}</p>
         {move && r.versus === "matches" && <p className="sky-versus">Your plan matches what really happened.</p>}
+        {move && r.versus === "level" && <p className="sky-versus">A different plan, which Stackly scores as well as the real one.</p>}
         {move && r.versus === "beats" && <p className="sky-versus">Stackly scores your plan above the real one.</p>}
       </div>
       <div className="answer-bar-foot">

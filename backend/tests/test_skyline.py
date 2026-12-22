@@ -185,7 +185,7 @@ def test_real_move_reads_as_a_plan_and_versus():
     r = skyline.score_turn(None, 1, 1, skyline.AnswerIn(**plan(1, 1, "w1", "h2")))
     assert r.versus == "matches" and r.points == 85 and r.real.plan.startswith("A much cheaper powder")
     r = skyline.score_turn(None, 1, 1, skyline.AnswerIn(**plan(1, 1, "w6", "h6")))
-    assert r.versus == "matches" and r.points == 100  # another plan that works, and fewer players pick it
+    assert r.versus == "level" and r.points == 100  # another plan that works, and fewer players pick it
     assert skyline.score_turn(None, 1, 1, skyline.AnswerIn(**plan(1, 1, "w2", "h3"))).versus is None
     with pytest.raises(Exception):
         skyline.score_turn(None, 1, 1, skyline.AnswerIn(what=sid(1, 1, "h1"), how=sid(1, 1, "w1")))

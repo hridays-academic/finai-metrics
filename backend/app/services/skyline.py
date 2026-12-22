@@ -377,7 +377,7 @@ class TurnResult(BaseModel):
     why: str
     plan: Optional[str] = None  # your plan, as one sentence
     rare: Optional[bool] = None
-    versus: Optional[Literal["beats", "matches"]] = None  # your plan against the real move
+    versus: Optional[Literal["beats", "matches", "level"]] = None  # your plan against the real move
     answer: Optional[str] = None  # a call's true figure, as shown
     real: RealOut
 
@@ -415,7 +415,7 @@ def score_turn(conn: Optional[psycopg.Connection], n: int, t: int, body: AnswerI
         tier = tier_for_move(score, rare)
         real_score, _ = inner_score(tr, real["what"], real["how"])
         is_real = (what, how) == (real["what"], real["how"])
-        versus = "matches" if is_real or score == real_score else "beats" if score > real_score else None
+        versus = "matches" if is_real else "level" if score == real_score else "beats" if score > real_score else None
         return TurnResult(t=t, kind="move", tier=tier, points=TIER_POINTS[tier], why=why,
                           plan=sentence(tr, what, how), rare=rare if score >= WORKS else None,
                           versus=versus, real=real_out)

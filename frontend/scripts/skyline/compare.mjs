@@ -5,7 +5,7 @@ import fs from "node:fs";
 const [out, tokenFile, ...sites] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
 const TOKEN = JSON.parse(fs.readFileSync(tokenFile)).token;
-const PAGES = [["home", "#/"], ["shop", "#/shop"], ["me", "#/me"]];
+const PAGES = (process.env.PAGES ?? "home=#/,shop=#/shop,me=#/me").split(",").map((x) => x.split("="));
 const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args: ["--use-gl=angle", "--use-angle=metal", "--ignore-gpu-blocklist"] });
 for (const site of sites) {
   const [label, url] = site.split("=");
