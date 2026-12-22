@@ -356,7 +356,7 @@ export function drawFrame(g: CanvasRenderingContext2D, L: Layout, B: Baked, d: D
   const { sun, moon } = bodies(d);
   const R = Math.max(4, Math.round(Math.min(W, H * 1.4) * 0.036));
   // The arc runs from a sky top below the top bar (and the HUD on tall screens) to the horizon.
-  const skyTop = H * (H > W ? 0.185 : 0.1);
+  const skyTop = H * (H > W ? 0.185 : 0.2);
   const arcY = (v: number) => skyTop + ((v - 0.16) / 0.84) * (horizon - skyTop);
   const sx = sun[0] * W, sy = arcY(sun[1]);
   if (sun[1] < 1.3) {
