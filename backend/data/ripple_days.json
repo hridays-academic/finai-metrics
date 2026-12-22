@@ -518,6 +518,1042 @@
      "source": "https://www.guinnessworldrecords.com/world-records/biggest-climatic-disruption-to-air-travel-"
     }
    ]
+  },
+  {
+   "n": 8,
+   "origin": "global",
+   "event": {
+    "text": "A worldwide shortage of computer chips (2021)",
+    "where": "158",
+    "lat": 23.7,
+    "lon": 121.0,
+    "source": "https://www.cnbc.com/2021/08/19/toyota-to-slash-september-production-due-to-global-chip-shortage.html"
+   },
+   "clues": [
+    {
+     "country": "840",
+     "text": "Used car prices jump 45% in a year, the biggest rise ever recorded.",
+     "source": "https://www.bls.gov/news.release/archives/cpi_07132021.pdf"
+    },
+    {
+     "country": "392",
+     "text": "A car maker cuts its September output around the world by 40%.",
+     "source": "https://www.cnbc.com/2021/08/19/toyota-to-slash-september-production-due-to-global-chip-shortage.html"
+    },
+    {
+     "country": "356",
+     "text": "India's biggest car maker expects September output at about 40% of normal.",
+     "source": "https://www.marutisuzuki.com/corporate/media/press-releases/2021/august/impact-on-vehicle-production-in-haryana-and-gujarat-plants"
+    },
+    {
+     "country": null,
+     "text": "Factories that test and package tiny electronic parts can only run part time.",
+     "source": "https://www.nippon.com/en/news/reu20210826KBN2FR0Z1/"
+    },
+    {
+     "country": "158",
+     "text": "One company here makes more than half of the world's made-to-order chips.",
+     "source": "https://www.theregister.com/2021/06/01/q1_2021_foundry_revenue_trendforce/"
+    }
+   ],
+   "cards": [
+    "A steel shortage after a mine closed",
+    "A strike at car factories across Japan",
+    "A worldwide shortage of computer chips, 2021",
+    "A new tax on petrol cars",
+    "A rubber shortage that stopped tyre factories",
+    "A sudden fall in demand for new cars"
+   ],
+   "answer_card": 2,
+   "reveal": "In 2021 the world wanted more laptops, phones and consoles than chip factories could make. Cars use chips too, so car makers everywhere had to slow down.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "About 13% of the world's chips are tested and packaged in one South-East Asian country, where factories had to slow in 2021. Which?",
+     "answer": "458",
+     "explain": "Malaysia: about 13% of the world's chip assembly, testing and packaging.",
+     "source": "https://www.nippon.com/en/news/reu20210826KBN2FR0Z1/"
+    },
+    {
+     "kind": "updown",
+     "question": "Maruti Suzuki is India's biggest car maker. Did it make more or fewer vehicles in September 2021 than in September 2020?",
+     "answer": "down",
+     "explain": "Fewer: 77,782, down from 1,61,668.",
+     "source": "https://www.tribuneindia.com/news/business/maruti-records-over-two-fold-decline-in-sept-production-323517"
+    },
+    {
+     "kind": "range",
+     "question": "By how much did Maruti's production change in September 2021, compared with a year earlier?",
+     "unit": "%",
+     "answer": -51.9,
+     "min": -90,
+     "max": 20,
+     "explain": "-51.9%: 77,782 vehicles, down from 1,61,668.",
+     "source": "https://www.tribuneindia.com/news/business/maruti-records-over-two-fold-decline-in-sept-production-323517"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "origin": "global",
+   "event": {
+    "text": "A drought that lowered the lake feeding the Panama Canal's locks (2023)",
+    "where": "591",
+    "lat": 9.1,
+    "lon": -79.8,
+    "source": "https://pancanal.com/en/the-driest-month-of-october-since-1950"
+   },
+   "clues": [
+    {
+     "country": "840",
+     "text": "Gas tankers from the US Gulf start sailing the long way to Asia.",
+     "source": "https://www.eia.gov/todayinenergy/detail.php?id=60842"
+    },
+    {
+     "country": null,
+     "text": "Ships bid millions of dollars at auction to skip a queue.",
+     "source": "https://fortune.com/2023/11/27/ships-bidding-millions-skip-line-panama-canal-drought"
+    },
+    {
+     "country": "392",
+     "text": "Buyers of US gas look for other routes to get it home.",
+     "source": "https://www.spglobal.com/energy/en/news-research/latest-news/lng/111023-japanese-lifters-of-us-lng-weigh-alternatives-to-panama-canal-amid-tightening-transits"
+    },
+    {
+     "country": null,
+     "text": "Daily crossings on one busy shipping route are cut from about 36 to 24.",
+     "source": "https://www.seatrade-maritime.com/containers/panama-canal-making-drastic-cuts-to-booking-slots-as-drought-worsens"
+    },
+    {
+     "country": "591",
+     "text": "October brings the least rain since 1950.",
+     "source": "https://pancanal.com/en/the-driest-month-of-october-since-1950"
+    }
+   ],
+   "cards": [
+    "A strike by canal workers",
+    "A drought lowering the lake that feeds the Panama Canal, 2023",
+    "A new toll on ships to Asia",
+    "A hurricane closing ports in the Caribbean",
+    "A shortage of ship fuel",
+    "A shipwreck blocking a canal lock"
+   ],
+   "answer_card": 1,
+   "reveal": "Every ship through the Panama Canal uses fresh water from Gatun Lake. In 2023, one of the driest years on record, the canal had to cut how many ships could cross each day.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "In November 2023, more US gas cargoes to Asia went through which country's canal instead?",
+     "answer": "818",
+     "explain": "Egypt: nine went through the Suez Canal, seven round South Africa and six through Panama.",
+     "source": "https://marinelink.com/amp/news/us-lng-exports-panama-canal-shrink-510007"
+    },
+    {
+     "kind": "updown",
+     "question": "Did the number of ships crossing the Panama Canal go up or down in the year to September 2024?",
+     "answer": "down",
+     "explain": "Down: 9,944 crossings, against 14,080 the year before.",
+     "source": "https://en.portnews.ru/news/369166"
+    },
+    {
+     "kind": "range",
+     "question": "By how much did crossings change in that year?",
+     "unit": "%",
+     "answer": -29.4,
+     "min": -70,
+     "max": 20,
+     "explain": "-29.4%: from 14,080 to 9,944.",
+     "source": "https://en.portnews.ru/news/369166"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "origin": "global",
+   "event": {
+    "text": "The launch of Pokémon Go, a phone game that sends players outside to catch creatures (July 2016)",
+    "where": "840",
+    "lat": 37.8,
+    "lon": -122.4,
+    "source": "https://www.guinnessworldrecords.com/world-records/439649-most-revenue-grossed-by-a-mobile-game-in-its-first-month"
+   },
+   "clues": [
+    {
+     "country": "840",
+     "text": "One app sets a record for the most downloads in its first week.",
+     "source": "https://www.macrumors.com/2016/07/22/pokemon-go-app-store-record"
+    },
+    {
+     "country": "392",
+     "text": "About 3,000 burger restaurants become stops in a game.",
+     "source": "https://techcrunch.com/2016/07/21/pokemon-go-is-finally-available-in-japan"
+    },
+    {
+     "country": "392",
+     "text": "10 million people download the same app on its first day here.",
+     "source": "https://www.animenewsnetwork.com/news/2016-07-27/pokemon-go-gets-10-million-downloads-in-japan-on-1st-day-75-million-worldwide/.104690"
+    },
+    {
+     "country": "392",
+     "text": "Fans here wait two weeks longer than players in America for one new game.",
+     "source": "https://fortune.com/2016/07/20/japanese-pokemon-go-launch-delayed/"
+    },
+    {
+     "country": null,
+     "text": "A game earns $500 million faster than any game before it.",
+     "source": "https://techcrunch.com/2016/09/08/pokemon-go-becomes-the-fastest-game-to-ever-hit-500-million-in-revenue"
+    }
+   ],
+   "cards": [
+    "A new games console launch",
+    "A burger chain's free toy offer",
+    "A craze for collecting trading cards",
+    "A summer of record heat",
+    "Pokémon Go, a phone game played outdoors, July 2016",
+    "A new film about video games"
+   ],
+   "answer_card": 4,
+   "reveal": "Pokémon Go launched on 6 July 2016. Players walked to real places to catch creatures on their phones, and it became the fastest-earning mobile game ever.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "On 6 July 2016 the game launched in the US, Australia and one more country. Which?",
+     "answer": "554",
+     "explain": "New Zealand: Australia, New Zealand and the US came first.",
+     "source": "https://pokemongo.com/post/launch?hl=en"
+    },
+    {
+     "kind": "updown",
+     "question": "In July 2016, did McDonald's Japan's sales go up or down compared with a year earlier?",
+     "answer": "up",
+     "explain": "Up, by about 27%, as its restaurants became stops in the game.",
+     "source": "https://adnews.com.au/news/pok-mon-go-spurs-sales-growth-for-mcdonald-s-japan"
+    },
+    {
+     "kind": "range",
+     "question": "How much did Pokémon Go take in its first month, in millions of dollars?",
+     "unit": "",
+     "answer": 206.5,
+     "min": 0,
+     "max": 600,
+     "explain": "$206.5 million, a world record for a mobile game's first month.",
+     "source": "https://www.guinnessworldrecords.com/world-records/439649-most-revenue-grossed-by-a-mobile-game-in-its-first-month"
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "origin": "global",
+   "event": {
+    "text": "A worldwide craze for matcha, Japan's powdered green tea (2024 to 2025)",
+    "where": "392",
+    "lat": 34.9,
+    "lon": 135.8,
+    "source": "https://japantimes.co.jp/life/2025/02/23/food-drink/matcha-shortage-global-solutions"
+   },
+   "clues": [
+    {
+     "country": null,
+     "text": "Videos of one bright green drink fill social media feeds.",
+     "source": "https://www.supplychaindive.com/news/matcha-shortage-social-medias-latest-obsession/761258/"
+    },
+    {
+     "country": "392",
+     "text": "Two famous tea shops limit how much each customer can buy, for the first time.",
+     "source": "https://japantimes.co.jp/life/2025/02/23/food-drink/matcha-shortage-global-solutions"
+    },
+    {
+     "country": "392",
+     "text": "A record 36.9 million visitors arrive in one year.",
+     "source": "https://interaksyon.philstar.com/trends-spotlights/2025/07/04/298740/japan-heat-stressed-matcha-tea-output-struggle-soaring-global-demand/"
+    },
+    {
+     "country": "392",
+     "text": "Tea at a Kyoto auction sells for 170% more than a year earlier.",
+     "source": "https://interaksyon.philstar.com/trends-spotlights/2025/07/04/298740/japan-heat-stressed-matcha-tea-output-struggle-soaring-global-demand/"
+    },
+    {
+     "country": "392",
+     "text": "Farmers can't catch up fast: a new tea field takes five years to harvest.",
+     "source": "https://interaksyon.philstar.com/trends-spotlights/2025/07/04/298740/japan-heat-stressed-matcha-tea-output-struggle-soaring-global-demand/"
+    }
+   ],
+   "cards": [
+    "A craze for matcha, Japan's powdered green tea, 2024 to 2025",
+    "A frost that ruined tea farms in India",
+    "A new tax on coffee in Japan",
+    "A shortage of bubble tea pearls",
+    "A cartoon about a tea shop going viral",
+    "A ban on sugary drinks in schools"
+   ],
+   "answer_card": 0,
+   "reveal": "Videos of bright green matcha drinks spread around the world. Japan's tea farms, which need years to plant new fields, couldn't grow enough.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "Which country is the biggest buyer of Japan's tea?",
+     "answer": "840",
+     "explain": "The United States: about 32% of Japan's tea exports in 2024.",
+     "source": "https://www.thestar.com.my/news/world/2025/12/14/japan039s-green-tea-exports-reach-highest-level-in-over-70-years"
+    },
+    {
+     "kind": "updown",
+     "question": "Did the value of Japan's green tea exports go up or down in 2024?",
+     "answer": "up",
+     "explain": "Up, to 36.4 billion yen.",
+     "source": "https://interaksyon.philstar.com/trends-spotlights/2025/07/04/298740/japan-heat-stressed-matcha-tea-output-struggle-soaring-global-demand/"
+    },
+    {
+     "kind": "range",
+     "question": "By how much did the value of Japan's green tea exports change in 2024?",
+     "unit": "%",
+     "answer": 25,
+     "min": -20,
+     "max": 80,
+     "explain": "+25%, to 36.4 billion yen.",
+     "source": "https://interaksyon.philstar.com/trends-spotlights/2025/07/04/298740/japan-heat-stressed-matcha-tea-output-struggle-soaring-global-demand/"
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "origin": "global",
+   "event": {
+    "text": "A worldwide craze for Labubu, a toothy monster toy sold by Pop Mart (2025)",
+    "where": "156",
+    "lat": 39.9,
+    "lon": 116.4,
+    "source": "https://finance.yahoo.com/news/chinas-pop-mart-maker-labubu-091045947.html"
+   },
+   "clues": [
+    {
+     "country": null,
+     "text": "Pop stars are seen carrying a small furry monster toy.",
+     "source": "https://www.ctvnews.ca/lifestyle/article/labubu-human-sized-figure-sells-for-over-us150000-at-beijing-auction/"
+    },
+    {
+     "country": "156",
+     "text": "One line of toys sold more than 3 billion yuan last year, almost a quarter of its maker's sales.",
+     "source": "https://www.ctvnews.ca/lifestyle/article/labubu-human-sized-figure-sells-for-over-us150000-at-beijing-auction/"
+    },
+    {
+     "country": "156",
+     "text": "A toy 131 cm tall sells at auction for about $150,000.",
+     "source": "https://www.ctvnews.ca/lifestyle/article/labubu-human-sized-figure-sells-for-over-us150000-at-beijing-auction/"
+    },
+    {
+     "country": null,
+     "text": "One toy maker's sales outside China reach about 40% of its total.",
+     "source": "https://www.scmp.com/business/article/3322400/pop-marts-interim-sales-soar-labubu-craze-fuels-chinese-toymakers-record-earnings"
+    },
+    {
+     "country": "156",
+     "text": "One line of toys brings in 4.81 billion yuan in six months.",
+     "source": "https://finance.yahoo.com/news/chinas-pop-mart-maker-labubu-091045947.html"
+    }
+   ],
+   "cards": [
+    "A new cartoon series about monsters",
+    "A worldwide craze for Labubu, a monster toy, 2025",
+    "A shortage of plastic for toy factories",
+    "A record sale of trading cards",
+    "A film about a toy shop",
+    "A new handbag brand from a pop star"
+   ],
+   "answer_card": 1,
+   "reveal": "Labubu, a grinning monster with nine teeth, became the toy everyone wanted in 2025. Its maker, Pop Mart, sold them in sealed boxes, and fans queued around the world.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "Labubu's designer, Kasing Lung, was born in Hong Kong. In which European country does he live part of the time?",
+     "answer": "056",
+     "explain": "Belgium: he lives part-time in Antwerp.",
+     "source": "https://www.lalibre.be/lifestyle/2025/09/06/kasing-lung-le-createur-de-la-poupee-labubu-vit-a-mi-temps-a-anvers-EQT76GJMMRBVDBA7MUQOT6GCXY/"
+    },
+    {
+     "kind": "updown",
+     "question": "From January to June 2025, did Pop Mart's sales go up or down compared with a year earlier?",
+     "answer": "up",
+     "explain": "Up: about three times as much, to 13.88 billion yuan.",
+     "source": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/08/19/pop-marts-labubu-doll-frenzy-drives-huge-revenue-andprofit-growth"
+    },
+    {
+     "kind": "range",
+     "question": "By how much did Pop Mart's sales change from January to June 2025, compared with a year earlier?",
+     "unit": "%",
+     "answer": 204,
+     "min": -20,
+     "max": 300,
+     "explain": "+204%, to 13.88 billion yuan.",
+     "source": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/08/19/pop-marts-labubu-doll-frenzy-drives-huge-revenue-andprofit-growth"
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "origin": "global",
+   "event": {
+    "text": "A severe frost on Brazil's coffee farms (July 2021)",
+    "where": "076",
+    "lat": -21.5,
+    "lon": -45.4,
+    "source": "https://www.aljazeera.com/economy/2021/7/27/unusual-cold-weather-in-brazil-sends-coffee-prices-soaring"
+   },
+   "clues": [
+    {
+     "country": null,
+     "text": "The price of one kind of coffee bean jumps 25% in a week.",
+     "source": "https://ico.org/show_news.asp?id=761"
+    },
+    {
+     "country": null,
+     "text": "Arabica coffee costs the most since 2014.",
+     "source": "https://www.stonex.com/en-gb/insights/prices-for-arabica-coffee-in-july-2021-surged-to-highest-levels-since-november-2014/"
+    },
+    {
+     "country": null,
+     "text": "Traders worry about next year's coffee, not just this year's.",
+     "source": "https://www.aljazeera.com/economy/2021/7/27/unusual-cold-weather-in-brazil-sends-coffee-prices-soaring"
+    },
+    {
+     "country": "076",
+     "text": "Officials expect next year's arabica harvest of 38.7 million bags, then keep cutting the number.",
+     "source": "https://agenciabrasil.ebc.com.br/en/economia/noticia/2022-01/brazils-coffee-harvest-estimated-grow-168-2022"
+    },
+    {
+     "country": "076",
+     "text": "Farmers in Minas Gerais find blackened leaves on their coffee bushes.",
+     "source": "https://www.aljazeera.com/economy/2021/7/27/unusual-cold-weather-in-brazil-sends-coffee-prices-soaring"
+    }
+   ],
+   "cards": [
+    "A severe frost on Brazil's coffee farms, July 2021",
+    "A strike at coffee ports in Colombia",
+    "A disease spreading through tea farms in Kenya",
+    "A new tax on coffee shops in Europe",
+    "A craze for cold coffee drinks",
+    "A shortage of paper cups"
+   ],
+   "answer_card": 0,
+   "reveal": "Brazil grows more coffee than any other country. On 20 July 2021 its coffee region had its worst frost in more than 25 years, after a drought had already hurt the crop.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "Which country is the world's second biggest coffee grower, and the biggest grower of robusta beans?",
+     "answer": "704",
+     "explain": "Vietnam: second only to Brazil, and almost all of its coffee is robusta.",
+     "source": "https://oxfordbusinessgroup.com/reports/vietnam/2017-report/economy/grounds-for-optimism-despite-recent-setbacks-coffee-looks-to-remain-a-major-player"
+    },
+    {
+     "kind": "updown",
+     "question": "In 2022, did Brazil's official forecast for its arabica harvest go up or down between January and September?",
+     "answer": "down",
+     "explain": "Down: from 38.7 million bags in January to 32.41 million in September.",
+     "source": "https://www.stonex.com/en/insights/conab-revises-down-brazil-s-2022-2023-coffee-crop-forecast-to-50-38-million-bags/"
+    },
+    {
+     "kind": "range",
+     "question": "By how much did the arabica forecast change, from 38.7 million bags in January to September's figure?",
+     "unit": "%",
+     "answer": -16.3,
+     "min": -50,
+     "max": 20,
+     "explain": "-16.3%: from 38.7 million bags to 32.41 million.",
+     "source": "https://www.stonex.com/en/insights/conab-revises-down-brazil-s-2022-2023-coffee-crop-forecast-to-50-38-million-bags/"
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "origin": "us-europe",
+   "event": {
+    "text": "A total eclipse of the Sun across Mexico, the US and Canada (8 April 2024)",
+    "where": "840",
+    "lat": 32.8,
+    "lon": -96.8,
+    "source": "https://www.cbsnews.com/news/solar-eclipse-april-8-economy-spending-boom-6-billion"
+   },
+   "clues": [
+    {
+     "country": "840",
+     "text": "Hotel prices in Texas rise by more than 390% for one night in April.",
+     "source": "https://dallasnews.com/business/2023/12/26/texas-hotel-rates-increase-by-over-390-ahead-of-aprils-total-solar-eclipse"
+    },
+    {
+     "country": "840",
+     "text": "Hotels in one region see bookings jump about 1,200% for four days.",
+     "source": "https://wjla.com/news/nation-world/solar-eclipse-bringing-economic-windfall-to-businesses-catering-to-spectators-economy-april-8-path-of-totality-texas-viewing-glasses-american-paper-optics-tourists-visitors-nasa"
+    },
+    {
+     "country": "840",
+     "text": "A factory making cardboard glasses works flat out.",
+     "source": "https://wjla.com/news/nation-world/solar-eclipse-bringing-economic-windfall-to-businesses-catering-to-spectators-economy-april-8-path-of-totality-texas-viewing-glasses-american-paper-optics-tourists-visitors-nasa"
+    },
+    {
+     "country": "124",
+     "text": "Hotels in six cities earn 224% more per room for one night.",
+     "source": "https://www.hospitalitynet.org/news/4121547.html"
+    },
+    {
+     "country": "840",
+     "text": "Small towns plan for crowds bigger than their own population, for one afternoon.",
+     "source": "https://www.pbs.org/newshour/show/eclipse-tourism-is-an-economic-bright-spot-for-small-towns-in-the-path-of-totality"
+    }
+   ],
+   "cards": [
+    "A concert tour across North America",
+    "A total eclipse of the Sun, 8 April 2024",
+    "The Super Bowl in Texas",
+    "A meteor shower seen across America",
+    "A rocket launch watched by millions",
+    "A new national holiday in the US"
+   ],
+   "answer_card": 1,
+   "reveal": "On 8 April 2024 the Moon covered the Sun for a few minutes along a path from Mexico to Canada. Millions travelled to stand in that path.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "Where did the eclipse's path first reach land in North America?",
+     "answer": "484",
+     "explain": "Mexico, on its Pacific coast, before it crossed into Texas.",
+     "source": "https://science.nasa.gov/eclipses/future-eclipses/eclipse-2024/where-when/"
+    },
+    {
+     "kind": "updown",
+     "question": "Did US hotels in the eclipse's path earn more or less than usual that night?",
+     "answer": "up",
+     "explain": "More: hotels in the path saw record revenue gains.",
+     "source": "https://skift.com/2024/04/19/solar-eclipse-boosted-u-s-hotels-with-record-revenue-gains/"
+    },
+    {
+     "kind": "range",
+     "question": "The Perryman Group estimated spending on the eclipse in the US. How much, in billions of dollars, counting its knock-on effects?",
+     "unit": "",
+     "answer": 6,
+     "min": 0,
+     "max": 20,
+     "explain": "About $6 billion, including about $1.6 billion spent directly.",
+     "source": "https://www.cbsnews.com/news/solar-eclipse-april-8-economy-spending-boom-6-billion"
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "origin": "us-europe",
+   "event": {
+    "text": "Taylor Swift's Eras Tour of stadium concerts (2023 to 2024)",
+    "where": "840",
+    "lat": 39.9,
+    "lon": -75.2,
+    "source": "https://www.nbcnews.com/business/consumer/taylor-swift-federal-reserve-credits-eras-tour-boosting-hotels-tourism-rcna94046"
+   },
+   "clues": [
+    {
+     "country": "840",
+     "text": "A central bank report credits one singer for a city's best hotel month since 2020.",
+     "source": "https://www.nbcnews.com/business/consumer/taylor-swift-federal-reserve-credits-eras-tour-boosting-hotels-tourism-rcna94046"
+    },
+    {
+     "country": "840",
+     "text": "95% of the hotel rooms in central Philadelphia are booked on two nights.",
+     "source": "https://billypenn.com/2023/05/21/taylor-swift-eras-tour-philadelphia-economic-impact/"
+    },
+    {
+     "country": "840",
+     "text": "Downtown hotels in Cincinnati take $2.6 million over one weekend.",
+     "source": "https://www.foxbusiness.com/entertainment/federal-reserve-says-taylor-swifts-eras-tour-responsible-rise-hotel-revenue"
+    },
+    {
+     "country": "840",
+     "text": "US hotels earn about $98 million more over three months because of one tour.",
+     "source": "https://www.foxbusiness.com/entertainment/federal-reserve-says-taylor-swifts-eras-tour-responsible-rise-hotel-revenue"
+    },
+    {
+     "country": null,
+     "text": "A tour becomes the first to take more than $1 billion.",
+     "source": "https://guinnessworldrecords.com/world-records/775408-first-music-tour-to-gross-1-billion"
+    }
+   ],
+   "cards": [
+    "A football World Cup in America",
+    "A new airline offering cheap flights",
+    "Taylor Swift's Eras Tour, 2023 to 2024",
+    "A heatwave sending people to the beach",
+    "A film festival in Philadelphia",
+    "A royal visit to the US"
+   ],
+   "answer_card": 2,
+   "reveal": "Taylor Swift's Eras Tour filled stadiums for nights at a time. Fans travelled across countries to see it, and the cities paid attention.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "After months of US stadiums, the tour played its first shows abroad in August 2023. In which country?",
+     "answer": "484",
+     "explain": "Mexico: four nights at Foro Sol in Mexico City from 24 August 2023.",
+     "source": "https://www.nbcnews.com/news/latino/taylor-swift-begins-international-leg-eras-tour-mexico-rcna102214"
+    },
+    {
+     "kind": "updown",
+     "question": "In the Fed's report, did Philadelphia's hotel revenue in May 2023 go up or down compared with other months since 2020?",
+     "answer": "up",
+     "explain": "Up: May was the strongest month for hotel revenue since the pandemic began.",
+     "source": "https://www.nbcnews.com/business/consumer/taylor-swift-federal-reserve-credits-eras-tour-boosting-hotels-tourism-rcna94046"
+    },
+    {
+     "kind": "range",
+     "question": "How much did the tour take from its 2023 shows, in billions of dollars?",
+     "unit": "",
+     "answer": 1.04,
+     "min": 0,
+     "max": 3,
+     "explain": "$1.04 billion from 60 shows, the first tour past $1 billion.",
+     "source": "https://cbsaustin.com/news/entertainment/taylor-swifts-eras-tour-first-tour-to-gross-over-1-billion-report-says-pollstar-north-america-worldwide-60-dates-film-adaptation-beyonce-bruce-springsteen-coldplay-harry-styles-morgan-wallen-ed-sheeran-pink-the-weeknd-drake"
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "origin": "us-europe",
+   "event": {
+    "text": "Lionel Messi joining Inter Miami, a US football club (July 2023)",
+    "where": "840",
+    "lat": 25.96,
+    "lon": -80.24,
+    "source": "https://global.espn.com/football/story/_/id/38082893/the-messi-effect-new-miami-star-brings-big-business-mls"
+   },
+   "clues": [
+    {
+     "country": "840",
+     "text": "A football club's shirts sell out within days.",
+     "source": "https://global.espn.com/football/story/_/id/38082893/the-messi-effect-new-miami-star-brings-big-business-mls"
+    },
+    {
+     "country": "840",
+     "text": "Resale ticket prices for one team's matches jump more than 1,000%.",
+     "source": "https://bleacherreport.com/articles/10078612-lionel-messi-causes-inter-miami-ticket-prices-to-jump-over-1000-following-contract"
+    },
+    {
+     "country": null,
+     "text": "Subscriptions to a football streaming service more than double.",
+     "source": "https://www.fortune.com/2023/08/21/how-much-lionel-messi-mls-apple-adidas-american-soccer-miami"
+    },
+    {
+     "country": "840",
+     "text": "A club's cheapest season ticket rises from $484 to $884.",
+     "source": "https://www.cbsnews.com/news/lionel-messi-inter-miami-us-cheapest-tickets"
+    },
+    {
+     "country": null,
+     "text": "Football fans around the world start following a club in Florida.",
+     "source": "https://global.espn.com/football/story/_/id/38082893/the-messi-effect-new-miami-star-brings-big-business-mls"
+    }
+   ],
+   "cards": [
+    "A new stadium opening in Miami",
+    "Lionel Messi joining Inter Miami, July 2023",
+    "The US hosting the Olympics",
+    "A basketball star moving to Florida",
+    "A football video game's new edition",
+    "A streaming service showing every match free"
+   ],
+   "answer_card": 1,
+   "reveal": "In July 2023 Lionel Messi, the World Cup winner, joined Inter Miami in Major League Soccer. A league few people abroad watched suddenly had the world's most famous player.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "Messi played for which country when he won the 2022 World Cup?",
+     "answer": "032",
+     "explain": "Argentina.",
+     "source": "https://global.espn.com/football/story/_/id/38082893/the-messi-effect-new-miami-star-brings-big-business-mls"
+    },
+    {
+     "kind": "updown",
+     "question": "After Messi joined, did Inter Miami's season-ticket prices for the next season go up or down?",
+     "answer": "up",
+     "explain": "Up: the cheapest package went from $484 to $884.",
+     "source": "https://www.cbsnews.com/news/lionel-messi-inter-miami-us-cheapest-tickets"
+    },
+    {
+     "kind": "range",
+     "question": "By how much did the cheapest season ticket's price change, from $484 to $884?",
+     "unit": "%",
+     "answer": 82.6,
+     "min": -20,
+     "max": 300,
+     "explain": "+82.6%: from $484 to $884 for 17 matches.",
+     "source": "https://www.cbsnews.com/news/lionel-messi-inter-miami-us-cheapest-tickets"
+    }
+   ]
+  },
+  {
+   "n": 17,
+   "origin": "us-europe",
+   "event": {
+    "text": "Very low water on the River Rhine after a dry summer (August 2022)",
+    "where": "276",
+    "lat": 50.08,
+    "lon": 7.76,
+    "source": "https://www.euronews.com/2022/08/13/shipping-rhine-germany"
+   },
+   "clues": [
+    {
+     "country": null,
+     "text": "Barges on one river sail only about a quarter full.",
+     "source": "https://www.euronews.com/2022/08/13/shipping-rhine-germany"
+    },
+    {
+     "country": "756",
+     "text": "Shipping a tonne of cargo from Rotterdam to Basel costs three times as much as a month before.",
+     "source": "https://www.spglobal.com/energy/en/news-research/latest-news/chemicals/081522-oil-barge-trade-to-be-hit-further-as-rhine-water-levels-plunge-traders"
+    },
+    {
+     "country": "276",
+     "text": "A chemical company hires flat-bottomed boats and looks at trains.",
+     "source": "https://www.icis.com/explore/resources/news/2022/08/11/10794689/low-rhine-to-hinder-barge-traffic-could-affect-production-basf"
+    },
+    {
+     "country": null,
+     "text": "Power stations worry about coal deliveries arriving late.",
+     "source": "https://www.spglobal.com/energy/en/news-research/latest-news/electric-power/081822-infographic-low-rhine-water-levels-commodity-deliveries-coal-oil-petrochemicals-mtbe-steel-nuclear-kaub"
+    },
+    {
+     "country": "276",
+     "text": "A river gauge at Kaub reads 30 cm.",
+     "source": "https://www.spglobal.com/energy/en/news-research/latest-news/chemicals/081522-oil-barge-trade-to-be-hit-further-as-rhine-water-levels-plunge-traders"
+    }
+   ],
+   "cards": [
+    "A strike by German train drivers",
+    "A flood closing ports on the North Sea",
+    "Very low water on the River Rhine, August 2022",
+    "A ban on coal power in Germany",
+    "A bridge closure in the Alps",
+    "A shortage of barge crews"
+   ],
+   "answer_card": 2,
+   "reveal": "The Rhine carries coal, fuel and chemicals through Germany on barges. In August 2022 the water at Kaub fell to about 30 cm, too shallow for full barges.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "The Rhine meets the sea at Europe's biggest port, Rotterdam. In which country is it?",
+     "answer": "528",
+     "explain": "The Netherlands.",
+     "source": "https://www.euronews.com/2022/08/13/shipping-rhine-germany"
+    },
+    {
+     "kind": "updown",
+     "question": "Did the cost of shipping by barge from Rotterdam to Basel go up or down in the weeks before 12 August 2022?",
+     "answer": "up",
+     "explain": "Up, to a record 260 Swiss francs a tonne.",
+     "source": "https://www.spglobal.com/energy/en/news-research/latest-news/chemicals/081522-oil-barge-trade-to-be-hit-further-as-rhine-water-levels-plunge-traders"
+    },
+    {
+     "kind": "range",
+     "question": "By how much did that freight rate change, from 86.50 francs a tonne on 15 July to 260 in the week to 12 August?",
+     "unit": "%",
+     "answer": 200.6,
+     "min": -20,
+     "max": 400,
+     "explain": "+200.6%: from 86.50 to 260 Swiss francs a tonne.",
+     "source": "https://www.spglobal.com/energy/en/news-research/latest-news/chemicals/081522-oil-barge-trade-to-be-hit-further-as-rhine-water-levels-plunge-traders"
+    }
+   ]
+  },
+  {
+   "n": 18,
+   "origin": "us-europe",
+   "event": {
+    "text": "Wordle, a free daily word game made by one programmer, going viral (January 2022)",
+    "where": "840",
+    "lat": 40.7,
+    "lon": -74.0,
+    "source": "https://www.npr.org/2022/01/31/1077089945/nyt-wordle"
+   },
+   "clues": [
+    {
+     "country": null,
+     "text": "Grids of green, yellow and grey squares appear all over social media.",
+     "source": "https://www.npr.org/2022/01/31/1077089945/nyt-wordle"
+    },
+    {
+     "country": "840",
+     "text": "A game with no adverts and no app gets millions of daily players.",
+     "source": "https://www.cnbc.com/2022/01/31/the-new-york-times-is-buying-wordle.html"
+    },
+    {
+     "country": null,
+     "text": "Players share their results without giving away the answer.",
+     "source": "https://www.npr.org/2022/01/31/1077089945/nyt-wordle"
+    },
+    {
+     "country": "840",
+     "text": "A newspaper pays a price in the low seven figures for a game.",
+     "source": "https://www.cnbc.com/2022/01/31/the-new-york-times-is-buying-wordle.html"
+    },
+    {
+     "country": "840",
+     "text": "A newspaper promises a game will stay free to play.",
+     "source": "https://techcrunch.com/2022/01/31/popular-puzzle-game-wordle-is-being-purchased-by-the-new-york-times"
+    }
+   ],
+   "cards": [
+    "A spelling contest on TV",
+    "A new crossword in a newspaper",
+    "A phone that types faster",
+    "Wordle, a daily word game, going viral, January 2022",
+    "A dictionary adding new words",
+    "A board game's new edition"
+   ],
+   "answer_card": 3,
+   "reveal": "Wordle gives everyone the same five-letter word each day and six tries to find it. Its green and yellow squares spread across social media in January 2022.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "Wordle's maker, Josh Wardle, was born in Wales. In which country is Wales?",
+     "answer": "826",
+     "explain": "The United Kingdom.",
+     "source": "https://www.npr.org/2022/01/31/1077089945/nyt-wordle"
+    },
+    {
+     "kind": "updown",
+     "question": "In the three months after buying Wordle, did The New York Times add more new Games subscribers than ever before, or fewer than usual?",
+     "answer": "up",
+     "explain": "More than ever: its best quarter for new Games subscribers, as Wordle players tried its other puzzles.",
+     "source": "https://techcrunch.com/2022/05/04/wordle-new-york-times-user-growth"
+    },
+    {
+     "kind": "range",
+     "question": "How many Games subscriptions did The New York Times have at the end of September 2021, in thousands?",
+     "unit": "",
+     "answer": 980,
+     "min": 0,
+     "max": 3000,
+     "explain": "About 980,000.",
+     "source": "https://www.cnbc.com/2022/01/31/the-new-york-times-is-buying-wordle.html"
+    }
+   ]
+  },
+  {
+   "n": 19,
+   "origin": "india",
+   "event": {
+    "text": "The launch of Jio, a 4G mobile network with free data for its first months (September 2016)",
+    "where": "356",
+    "lat": 19.07,
+    "lon": 72.88,
+    "source": "https://canalys.com/resources/Jio-launch-a-turning-point-in-the-Indian-market"
+   },
+   "clues": [
+    {
+     "country": "356",
+     "text": "One network signs up 100 million customers in 170 days.",
+     "source": "https://www.ibtimes.co.uk/india-telecom-company-reliance-jio-bags-100-million-customers-170-days-since-launch-1607732"
+    },
+    {
+     "country": "356",
+     "text": "Phone users on one network use about 16 GB of data a month each.",
+     "source": "https://www.analysysmason.com/globalassets/x_migrated-media/media/analysys_mason_reliance_jio_traffic_mar2018_rdnt0_rdmm04.pdf"
+    },
+    {
+     "country": "356",
+     "text": "Three big mobile companies see their sales fall.",
+     "source": "https://www.dawn.com/news/1283491/big-shake-up-in-indias-telecom-market"
+    },
+    {
+     "country": "356",
+     "text": "During a free trial, a new network's users each use about 26 GB of data a month.",
+     "source": "https://www.analysysmason.com/globalassets/x_migrated-media/media/analysys_mason_reliance_jio_traffic_mar2018_rdnt0_rdmm04.pdf"
+    },
+    {
+     "country": "356",
+     "text": "A data plan starts at 19 rupees.",
+     "source": "https://dnaindia.com/business/report-jio-launched-8-years-ago-changed-indian-telecom-industry-free-for-6-months-first-plan-started-with-rs-19-3105093"
+    }
+   ],
+   "cards": [
+    "A ban on imported phones",
+    "The launch of Jio, a 4G network with free data, 2016",
+    "A new satellite for TV channels",
+    "A cricket streaming deal",
+    "A cheaper smartphone from a Chinese brand",
+    "A new tax on mobile calls"
+   ],
+   "answer_card": 1,
+   "reveal": "Jio started full service on 5 September 2016 with free calls and free data until the end of the year. Hundreds of millions of Indians went online on their phones.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "Jio's free-data offer ran until December 2016. Rival Vodafone was a company from which country?",
+     "answer": "826",
+     "explain": "The United Kingdom.",
+     "source": "https://www.dawn.com/news/1283491/big-shake-up-in-indias-telecom-market"
+    },
+    {
+     "kind": "updown",
+     "question": "After Jio's launch, did data use per Jio user rise or fall once it started charging in 2017?",
+     "answer": "down",
+     "explain": "Down: from about 16 GB a month to about 10 GB.",
+     "source": "https://www.analysysmason.com/globalassets/x_migrated-media/media/analysys_mason_reliance_jio_traffic_mar2018_rdnt0_rdmm04.pdf"
+    },
+    {
+     "kind": "range",
+     "question": "How many days did Jio take to reach 100 million customers?",
+     "unit": "",
+     "answer": 170,
+     "min": 0,
+     "max": 730,
+     "explain": "170 days.",
+     "source": "https://www.ibtimes.co.uk/india-telecom-company-reliance-jio-bags-100-million-customers-170-days-since-launch-1607732"
+    }
+   ]
+  },
+  {
+   "n": 20,
+   "origin": "india",
+   "event": {
+    "text": "The Men's Cricket World Cup in India (October to November 2023)",
+    "where": "356",
+    "lat": 23.09,
+    "lon": 72.6,
+    "source": "https://www.icc-cricket.com/media-releases/icc-men-s-cricket-world-cup-2023-delivers-economic-boost-to-india"
+   },
+   "clues": [
+    {
+     "country": "356",
+     "text": "Hotels in 10 cities see bookings jump for six weeks.",
+     "source": "https://abmagazine.accaglobal.com/global/articles/2023/oct/business/cricket-to-boost-india-s-economy.html"
+    },
+    {
+     "country": "356",
+     "text": "59 million people watch one match at the same time online.",
+     "source": "https://www.icc-cricket.com/news/biggest-cricket-world-cup-ever-smashes-broadcast-and-digital-records"
+    },
+    {
+     "country": "356",
+     "text": "295 million people stream one tournament on their phones.",
+     "source": "https://www.icc-cricket.com/news/biggest-cricket-world-cup-ever-smashes-broadcast-and-digital-records"
+    },
+    {
+     "country": "356",
+     "text": "More than 48,000 full and part time jobs come from one event.",
+     "source": "https://www.icc-cricket.com/media-releases/icc-men-s-cricket-world-cup-2023-delivers-economic-boost-to-india"
+    },
+    {
+     "country": "356",
+     "text": "Tourism in 10 host cities brings in about $861 million.",
+     "source": "https://www.icc-cricket.com/media-releases/icc-men-s-cricket-world-cup-2023-delivers-economic-boost-to-india"
+    }
+   ],
+   "cards": [
+    "The IPL's auction",
+    "A new cricket stadium in Mumbai",
+    "The Men's Cricket World Cup in India, 2023",
+    "A Bollywood film about cricket",
+    "The Asian Games",
+    "A cricket video game launch"
+   ],
+   "answer_card": 2,
+   "reveal": "India hosted the 2023 Men's Cricket World Cup in 10 cities. Fans travelled across the country, and the final in Ahmedabad was the most watched ICC match ever.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "Which country won the final in Ahmedabad?",
+     "answer": "036",
+     "explain": "Australia.",
+     "source": "https://www.icc-cricket.com/news/biggest-cricket-world-cup-ever-smashes-broadcast-and-digital-records"
+    },
+    {
+     "kind": "updown",
+     "question": "Did the ICC's report say the World Cup added to India's economy, or took away from it?",
+     "answer": "up",
+     "explain": "Added: about $1.39 billion (11,637 crore rupees).",
+     "source": "https://www.icc-cricket.com/media-releases/icc-men-s-cricket-world-cup-2023-delivers-economic-boost-to-india"
+    },
+    {
+     "kind": "range",
+     "question": "How much did the World Cup add to India's economy, in billions of dollars?",
+     "unit": "",
+     "answer": 1.39,
+     "min": 0,
+     "max": 5,
+     "explain": "About $1.39 billion, measured by Nielsen for the ICC.",
+     "source": "https://www.icc-cricket.com/media-releases/icc-men-s-cricket-world-cup-2023-delivers-economic-boost-to-india"
+    }
+   ]
+  },
+  {
+   "n": 21,
+   "origin": "global",
+   "event": {
+    "text": "A hot summer that shrank Japan's rice harvest (2023)",
+    "where": "392",
+    "lat": 36.2,
+    "lon": 138.3,
+    "source": "https://www.yahoo.com/news/japans-rice-crisis-prices-soar-141637485.html"
+   },
+   "clues": [
+    {
+     "country": "392",
+     "text": "Shops limit how many bags of a staple food each shopper can buy.",
+     "source": "https://www.yahoo.com/news/japans-rice-crisis-prices-soar-141637485.html"
+    },
+    {
+     "country": "392",
+     "text": "A government opens its emergency food store to sell, for the first time.",
+     "source": "https://fortune.com/2025/02/04/japan-rice-reserve-agriculture-stockpile-inflation/"
+    },
+    {
+     "country": "392",
+     "text": "Another 300,000 tonnes are released from the stockpile.",
+     "source": "https://www.staradvertiser.com/2025/05/17/breaking-news/japan-to-release-more-rice-from-stockpiles-to-tackle-shortage-and-rein-in-prices/"
+    },
+    {
+     "country": "410",
+     "text": "A shipment of grain leaves for Japan, the first since 1999.",
+     "source": "https://www.inkl.com/news/rice-crisis-japan-imports-grain-from-south-korea-for-first-time-in-more-than-25-years"
+    },
+    {
+     "country": "840",
+     "text": "A president complains about another country's food import rules.",
+     "source": "https://www.aa.com.tr/en/economy/japans-rising-rice-prices-spark-food-security-concerns/3604661"
+    }
+   ],
+   "cards": [
+    "A craze for sushi abroad",
+    "A hot summer that shrank Japan's rice harvest, 2023",
+    "A new tax on bread in Japan",
+    "A flood in Thailand's rice fields",
+    "A ban on rice exports from Vietnam",
+    "A shortage of rice cookers"
+   ],
+   "answer_card": 1,
+   "reveal": "Extreme heat and drought in 2023 hurt Japan's rice crop. Stocks ran low, and by 2025 a bag of rice cost about twice as much as a year before.",
+   "forward": [
+    {
+     "kind": "map",
+     "question": "Japan buys about 770,000 tonnes of rice a year without tariffs. About half comes from which country?",
+     "answer": "840",
+     "explain": "The United States.",
+     "source": "https://www.aa.com.tr/en/economy/japans-rising-rice-prices-spark-food-security-concerns/3604661"
+    },
+    {
+     "kind": "updown",
+     "question": "By spring 2025, had the price of Japan-grown rice gone up or down compared with a year earlier?",
+     "answer": "up",
+     "explain": "Up: it more than doubled in a year.",
+     "source": "https://www.yahoo.com/news/japans-rice-crisis-prices-soar-141637485.html"
+    },
+    {
+     "kind": "range",
+     "question": "How big was that first shipment of South Korean rice, in tonnes?",
+     "unit": " t",
+     "answer": 2,
+     "min": 0,
+     "max": 50,
+     "explain": "Just 2 tonnes, a tiny start.",
+     "source": "https://www.inkl.com/news/rice-crisis-japan-imports-grain-from-south-korea-for-first-time-in-more-than-25-years"
+    }
+   ]
   }
  ]
 }
