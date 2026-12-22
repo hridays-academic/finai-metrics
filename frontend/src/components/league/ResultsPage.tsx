@@ -1,3 +1,4 @@
+import { toast } from "../../lib/toast";
 import { labelWidth } from "../RangeLine";
 import ResultsNight from "./ResultsNight";
 import { shareCardImage, type ShareCard } from "../../lib/shareCard";
@@ -402,10 +403,24 @@ function ShareScore({ text, card }: { text: string; card: ShareCard }) {
         className="btn btn-secondary btn-compact"
         onClick={() => {
           if (RIPPLE_ENABLED) countEvent("share_results");
-          navigator.clipboard?.writeText(text).then(() => setCopied(true)).catch(() => {});
+          navigator.clipboard
+            ?.writeText(text)
+            .then(() => {
+              setCopied(true);
+              toast.success("Copied", "Paste it anywhere to share your score.");
+              window.setTimeout(() => setCopied(false), 1500);
+            })
+            .catch(() => toast.error("Couldn't copy", "Select the text and copy it instead."));
         }}
       >
-        {copied ? "Copied" : "Copy for sharing"}
+        {copied ? (
+          <>
+            <span className="btn-tick" aria-hidden="true" />
+            Copied
+          </>
+        ) : (
+          "Copy for sharing"
+        )}
       </button>
       {RIPPLE_ENABLED && (
         <button

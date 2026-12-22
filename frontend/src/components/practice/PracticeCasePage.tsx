@@ -1,3 +1,4 @@
+import { toast } from "../../lib/toast";
 import { RIPPLE_ENABLED } from "../../lib/features";
 import { copy } from "../../lib/copy";
 import { type FormEvent, forwardRef, useEffect, useRef, useState } from "react";
@@ -220,6 +221,7 @@ function PracticeForm({
     Object.fromEntries(practice.metrics.map((m) => [m.key, { low: "", high: "" }]))
   );
   const [saving, setSaving] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function submit(e: FormEvent) {
@@ -237,6 +239,7 @@ function PracticeForm({
       setError(`${bad.label}: enter a low and a high, with low no bigger than high.`);
       return;
     }
+    if (saving) return;
     setSaving(true);
     setError(null);
     try {
@@ -245,13 +248,15 @@ function PracticeForm({
       recordUsage("round_submitted", "practice");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't score this. Please try again.");
+      if (!(err instanceof ApiError))
+        toast.error("Your answer wasn't scored", "Your ranges are still here. Check your connection and try again.", () => formRef.current?.requestSubmit());
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <form className="league-form" onSubmit={submit} data-guide-keep>
+    <form className="league-form" onSubmit={submit} data-guide-keep ref={formRef}>
       {/* A44 (7 Dec audit): no prose before the slider; the slab shows the score live. */}
       <MetricSteps metrics={practice.metrics} ranges={Object.fromEntries(
           practice.metrics.map((m) => {
@@ -301,8 +306,9 @@ function PracticeForm({
       }}
       </MetricSteps>
       {error && <div className="form-error">{error}</div>}
-      <button type="submit" className="btn btn-primary btn-block" disabled={saving} aria-busy={saving}>
-        Submit and see my score
+      <button type="submit" className="btn btn-primary btn-block" aria-disabled={saving || undefined} aria-busy={saving || undefined} data-main-action>
+        {saving && <span className="btn-spinner" aria-hidden="true" />}
+        {saving ? "Scoring..." : "Submit and see my score"}
       </button>
     </form>
   );

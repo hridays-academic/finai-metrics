@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, startTransition, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Header from "./components/Header";
 import SettingsPanel from "./components/SettingsPanel";
 import AuthPanel from "./components/AuthPanel";
@@ -10,6 +10,8 @@ import FreeBall from "./components/FreeBall";
 import PageScrollbar from "./components/PageScrollbar";
 import { ballStore } from "./lib/ballStore";
 import SpotlightIntro from "./components/SpotlightIntro";
+import Toaster from "./components/Toaster";
+import { useScrollChrome } from "./hooks/useScrollChrome";
 const AiGuide = lazy(() => import("./components/aiguide/AiGuide"));
 import { guideFlagStored, guideSeenHere, markGuideSeenHere, spotlightDecision, startedOnHome } from "./lib/guideSeen";
 import TermsPrompt from "./components/TermsPrompt";
@@ -73,6 +75,7 @@ export default function App() {
   // 7 Dec (Hriday): the scroll motion on every ordinary page is back, as it
   // was on 24 Nov (hooks/usePageMotion.ts).
   usePageMotion();
+  useScrollChrome();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   // Sign-in is purely for activity tracking, not a gate on using the app --
@@ -422,7 +425,7 @@ export default function App() {
           nav={
             <Sidebar
               view={navView}
-              onChange={(v) => handleChangeView(v, true)}
+              onChange={(v) => startTransition(() => handleChangeView(v, true))}
               hrefs={
                 !GAMES_ENABLED
                   ? RIPPLE_ENABLED
@@ -600,6 +603,7 @@ export default function App() {
       {/* Accounts created before the Terms/Privacy Policy existed (or before
           their latest version) agree here on their next visit. Hidden on
           the legal pages themselves so they can be read first. */}
+      <Toaster />
       {user?.needs_terms && !isLegalRoute && <TermsPrompt onAgreed={setUser} onSignedOut={() => setUser(null)} />}
 
       {spotlight && showHome && (

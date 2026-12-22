@@ -1,3 +1,4 @@
+import { toast } from "../../lib/toast";
 import { RIPPLE_ENABLED } from "../../lib/features";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { ApiError, saveForecast } from "../../lib/api";
@@ -45,6 +46,8 @@ export default function ForecastForm(props: ForecastFormProps) {
   const [note, setNote] = useState(draft?.note ?? forecast?.note ?? "");
   const fromWorksheet = draft?.fromWorksheet === true;
   const [saving, setSaving] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<string | null>(forecast?.updated_at ?? null);
   const [unsaved, setUnsaved] = useState(draft !== undefined);
@@ -90,6 +93,7 @@ export default function ForecastForm(props: ForecastFormProps) {
       setError(`${bad.label}: enter a low and a high, with low no bigger than high.`);
       return;
     }
+    if (saving) return; // no double submits
     setSaving(true);
     setError(null);
     try {
@@ -99,17 +103,27 @@ export default function ForecastForm(props: ForecastFormProps) {
       edited.current = false;
       setUnsaved(false);
       onSaved(saved);
+      // Phase 20: "Saved" only once the server has it, in place and as a toast.
+      setJustSaved(true);
+      window.setTimeout(() => setJustSaved(false), 1000);
+      toast.success("Forecast saved", `${event.company.name}. You can change it until the lock.`);
     } catch (err) {
       if (err instanceof ApiError && err.code === "profile_required") onNeedProfile();
       if (err instanceof ApiError && err.code === "forecast_locked") onLocked();
-      setError(err instanceof ApiError ? err.message : "Couldn't save. Please try again.");
+      const msg = err instanceof ApiError ? err.message : "Couldn't save. Please try again.";
+      setError(msg);
+      // Nothing typed is lost: the ranges stay as they are.
+      if (!(err instanceof ApiError) || (err.code !== "profile_required" && err.code !== "forecast_locked"))
+        toast.error("Your forecast wasn't saved", "Your ranges are still here. Check your connection and try again.", () =>
+          formRef.current?.requestSubmit()
+        );
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <form className="league-form" onSubmit={handleSubmit}>
+    <form className="league-form" onSubmit={handleSubmit} ref={formRef}>
       {/* A44 (7 Dec audit): no prose before the slider; the slab shows the score live. */}
       {fromWorksheet && unsaved && (
         <p className="form-note worksheet-start-note">Started from your worksheet. Change anything before you save.</p>
@@ -224,11 +238,29 @@ export default function ForecastForm(props: ForecastFormProps) {
         <>
           <button
             type="submit"
-            className="btn btn-primary btn-block"
-            disabled={saving || needsConsent}
-            aria-busy={saving}
+            className={`btn btn-primary btn-block ${justSaved ? "is-done" : ""}`}
+            disabled={needsConsent}
+            aria-disabled={saving || undefined}
+            aria-busy={saving || undefined}
+            data-main-action
           >
-            {saving ? "Saving..." : !user ? "Sign in to forecast" : forecast ? "Update forecast" : "Submit forecast"}
+            {saving ? (
+              <>
+                <span className="btn-spinner" aria-hidden="true" />
+                Saving...
+              </>
+            ) : justSaved ? (
+              <>
+                <span className="btn-tick" aria-hidden="true" />
+                Saved
+              </>
+            ) : !user ? (
+              "Sign in to forecast"
+            ) : forecast ? (
+              "Update forecast"
+            ) : (
+              "Submit forecast"
+            )}
           </button>
           {unsaved && <p className="field-hint">Not submitted yet. Your entries are kept until you close or reload this tab.</p>}
           {savedAt && (

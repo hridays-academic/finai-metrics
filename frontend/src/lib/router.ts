@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 
 // Minimal hash routing, no dependency. Hash URLs (#/event/12) are shareable
 // and survive reloads without any server-side routing config. Anything that
@@ -70,7 +70,9 @@ export function parseHash(hash: string): Route {
 export function useHashRoute(): Route {
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
   useEffect(() => {
-    const onChange = () => setRoute(parseHash(window.location.hash));
+    // Phase 20 (Linear's pattern): a transition, so the old page stays on
+    // screen while the new page's code loads, instead of a blank loader.
+    const onChange = () => startTransition(() => setRoute(parseHash(window.location.hash)));
     window.addEventListener("hashchange", onChange);
     return () => window.removeEventListener("hashchange", onChange);
   }, []);

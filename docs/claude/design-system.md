@@ -75,3 +75,78 @@ about 60 fps, CLS 0.
 ## Copy
 
 See voice.md. `COPY_V2` (default off) switches the rewritten lines on.
+
+## Glass, press, busy and toasts (phase 20, 22 Dec)
+
+Code: `frontend/src/styles/glass.css` (loaded last), `lib/glass.ts`,
+`lib/toast.ts`, `components/Toaster.tsx`, `components/ActionButton.tsx`,
+`components/ripple/AnswerBar.tsx`. The patterns behind it: `patterns.md`.
+
+**The rule:** pixel is the game and the content; glass is the controls that
+float above it. Never both in one element.
+
+- **Glass only on** the top bar, the phone tab bar, the settings and sign-in
+  sheets (and the other `.sheet`s), menus and popovers, toasts, the answer
+  bar, and the small controls over the Ripple map (`.map-control`). Never on
+  cards, tiles, tables, news or page backgrounds, and never glass on glass
+  (a sheet's children have no blur). The old content class `.glass` keeps
+  its name but has no blur.
+- **Two variants.** Regular (`.glass-layer`, the default). Clear
+  (`.glass-layer.is-clear`) only over the Ripple map; its fill is the 35%
+  dimming layer (`--gl-clear-fill`) because lit clue pixels are bright.
+- **Neutral.** Glass is never tinted. One main action per page (two at most)
+  is solid gold; mark it `data-main-action`.
+- **One token set** (`--gl-fill`, `--gl-blur`, `--gl-edge`, `--gl-edge-top`,
+  `--gl-highlight`, `--gl-shadow`, `--gl-text`), with
+  `-webkit-backdrop-filter`. Edge refraction (`#glass-refract`) only on
+  Chromium desktops, as an extra.
+- **Fallbacks:** a solid fill when `backdrop-filter` is unsupported
+  (`html.no-backdrop`), under `prefers-reduced-transparency` and under
+  `prefers-contrast: more` (plus a border in the text colour).
+- **Limits:** at most 3 blurred elements on a phone screen; text on glass at
+  least 4.5:1 over the lightest and darkest content (measured on scrolled
+  screenshots, lowest 5.54:1). If 390 px at CPU 4x drops below 55 fps,
+  reduce `--gl-blur` first.
+- **Handles and switches** turn to glass only while held (`.is-active` on
+  the slab knob, `:active` on the guide's knobs and switches).
+
+**Press, hover, focus, disabled, busy.** Every button, link-button, tab,
+switch and handle answers on pointer-down within a frame: scale 0.97 and a
+brightness change (`transition-duration: 0s` on `:active`), then a spring
+back (`--press-out`). Pixel buttons drop by their bevel instead. Tiles
+scale 0.985; disclosure rows dim. Hit areas are at least 44 x 44 (the
+layout box, or an invisible `::before` ring for small controls).
+`frontend/scripts/check_press.mjs` checks both on every page at 390 and
+1440 (556 controls, 0 failures on 22 Dec). Exempt: inline text links in
+sentences, and disabled controls.
+
+**Server actions** use `ActionButton` (or the same markup): the button keeps
+its width and its colour, shows one spinner and a changed label
+("Locking in...", "Buying...", "Signing in..."), sets `aria-busy`, and
+ignores a second tap. A busy button is not styled as disabled.
+
+**Optimistic only** for settings, theme and skin switches, filters and tabs
+(rolled back with a message on failure). **Never** for forecasts, Ripple
+answers, points or purchases: "Saved" only after the server confirms.
+
+**Toasts** (`toast.success / info / error`): one at a time, glass,
+announced through always-present `role="status"` (and `role="alert"` for
+failures) regions. From the top on desktop, above the tab bar on phones
+(moved to the top if a main button would be covered). About 2.5 s; 6 s for
+errors, 9 s with Retry; paused on hover and focus; a swipe or a tap
+dismisses. Only for: forecast saved, Ripple saved with points, item bought,
+skin or theme applied, link or score copied, joined a class, signed in, and
+any failure. A failure says what happened and what to do, offers Retry, and
+keeps what the student entered. A mark (tick, "!", "i") as well as colour;
+the sound and vibration settings add to it. In-place confirmation as well:
+a tick on the button for about 1 s, `CountTo` for points, "Owned" on a
+bought item. Reduced motion: fades only.
+
+**Pages and bars.** Page changes run in a React transition, so the old page
+stays until the new one is ready (no page spinner after the first load), and
+the tapped tab lights up at once. `lib/prefetch.ts` loads a page's code and
+first GETs on hover, focus or touch-start (a GET is reused once within 10 s;
+any write clears them). The bars shrink on scroll down and return on scroll
+up (`hooks/useScrollChrome.ts`, transforms only, the tab bar stays
+visible); sheets grow out of the button that opened them (`useSheet`).
+Forms check each field once you leave it (`FieldCheck`, `aria-invalid`).

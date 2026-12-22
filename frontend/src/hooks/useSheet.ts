@@ -22,6 +22,18 @@ export function useSheet(ref: RefObject<HTMLElement | null>, onClose: () => void
     page?.classList.add("is-behind-sheet");
 
     const panel = ref.current;
+    // Phase 20 (Apple's pattern): the sheet grows out of the button that
+    // opened it (transform only; CSS turns it into a fade under reduced motion).
+    if (panel?.classList.contains("sheet") && opener && opener !== document.body) {
+      const from = opener.getBoundingClientRect();
+      const to = panel.getBoundingClientRect();
+      if (from.width && to.width) {
+        panel.style.setProperty("--sheet-from-x", `${from.left + from.width / 2 - to.left}px`);
+        panel.style.setProperty("--sheet-from-y", `${from.top + from.height / 2 - to.top}px`);
+        panel.classList.add("is-growing");
+        panel.addEventListener("animationend", () => panel.classList.remove("is-growing"), { once: true });
+      }
+    }
     const shown = (el: HTMLElement) => (typeof el.checkVisibility === "function" ? el.checkVisibility() : true);
     const focusables = () => [...(panel?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])].filter(shown);
     const first = focusables()[0];

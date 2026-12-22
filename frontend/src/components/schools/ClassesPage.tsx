@@ -1,3 +1,4 @@
+import { toast } from "../../lib/toast";
 import { FormEvent, useEffect, useState } from "react";
 import {
   ApiError, type Board, type ClassInfo, type ClassStudent, createClass, fetchClassBoard, fetchClasses, fetchClassStudents,
@@ -266,26 +267,41 @@ export default function ClassesPage({ user, id, onOpenAuth }: { user: UserPublic
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
-  async function join(e: FormEvent) {
-    e.preventDefault();
+  const [pending, setPending] = useState<"join" | "create" | null>(null);
+  async function join(e?: FormEvent) {
+    e?.preventDefault();
+    if (pending) return;
+    setPending("join");
     try {
       const c = await joinClass(code.trim());
       setCode("");
+      toast.success("You joined the class", c.name);
       window.location.hash = `#/classes/${c.id}`;
       void load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't join.");
+      const msg = err instanceof ApiError ? err.message : "Couldn't join.";
+      setError(msg);
+      toast.error("You didn't join the class", err instanceof ApiError ? msg : "Check your connection and try again.", () => void join());
+    } finally {
+      setPending(null);
     }
   }
-  async function create(e: FormEvent) {
-    e.preventDefault();
+  async function create(e?: FormEvent) {
+    e?.preventDefault();
+    if (pending) return;
+    setPending("create");
     try {
       const c = await createClass(name.trim());
       setName("");
+      toast.success("Class created", c.name);
       window.location.hash = `#/classes/${c.id}`;
       void load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't create the class.");
+      const msg = err instanceof ApiError ? err.message : "Couldn't create the class.";
+      setError(msg);
+      toast.error("The class wasn't created", err instanceof ApiError ? msg : "Check your connection and try again.", () => void create());
+    } finally {
+      setPending(null);
     }
   }
 
@@ -348,7 +364,8 @@ export default function ClassesPage({ user, id, onOpenAuth }: { user: UserPublic
                   spellCheck={false}
                   onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))}
                 />
-                <button type="submit" className="btn btn-primary" disabled={code.length !== 6} aria-disabled={code.length !== 6}>
+                <button type="submit" className="btn btn-primary" disabled={code.length !== 6} aria-disabled={code.length !== 6 || pending === "join"} aria-busy={pending === "join" || undefined}>
+                  {pending === "join" && <span className="btn-spinner" aria-hidden="true" />}
                   Join
                 </button>
               </div>
@@ -359,7 +376,8 @@ export default function ClassesPage({ user, id, onOpenAuth }: { user: UserPublic
                   <span className="field-label">New class name</span>
                   <input className="input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="e.g. 9B Economics" />
                 </label>
-                <button type="submit" className="btn btn-secondary" disabled={!name.trim()}>
+                <button type="submit" className="btn btn-secondary" disabled={!name.trim()} aria-disabled={pending === "create" || undefined} aria-busy={pending === "create" || undefined}>
+                  {pending === "create" && <span className="btn-spinner" aria-hidden="true" />}
                   Create class
                 </button>
               </form>

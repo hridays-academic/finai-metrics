@@ -43,6 +43,8 @@ const round1 = (v: number) => Math.round(v * 10) / 10;
 
 export default function RangeSlab({ label, unit, domain, value, onChange, lastYear = null, lastQuarter = null, disabled = false, step = 0.1, result = null, game = false }: RangeSlabProps) {
   const trackRef = useRef<HTMLDivElement>(null);
+  // Phase 20: a handle turns to glass while it's held (Apple's slider rule).
+  const [held, setHeld] = useState<"low" | "high" | "both" | null>(null);
   const drag = useRef<{ mode: "draw" | "low" | "high" | "body"; anchor: number; start: Pair | null; startX: number } | null>(null);
   const [lo, hi] = widen(domain, value, lastYear, lastQuarter, result);
   const span = hi - lo || 1;
@@ -70,15 +72,18 @@ export default function RangeSlab({ label, unit, domain, value, onChange, lastYe
       const dHigh = Math.abs(e.clientX - xHigh);
       if (Math.min(dLow, dHigh) <= HIT) {
         drag.current = { mode: dLow <= dHigh ? "low" : "high", anchor: v, start: value, startX: e.clientX };
+        setHeld(drag.current.mode as "low" | "high");
         return;
       }
       if (e.clientX > xLow && e.clientX < xHigh) {
         drag.current = { mode: "body", anchor: v, start: value, startX: e.clientX };
+        setHeld("both");
         return;
       }
     }
     // One drag sets both ends.
     drag.current = { mode: "draw", anchor: v, start: null, startX: e.clientX };
+    setHeld("both");
     set(v, v);
   }
 
@@ -99,6 +104,7 @@ export default function RangeSlab({ label, unit, domain, value, onChange, lastYe
 
   function up() {
     drag.current = null;
+    setHeld(null);
   }
 
   function keys(end: "low" | "high") {
@@ -166,7 +172,7 @@ export default function RangeSlab({ label, unit, domain, value, onChange, lastYe
               {(["low", "high"] as const).map((end) => (
                 <span
                   key={end}
-                  className="range-slab-knob"
+                  className={`range-slab-knob ${held === end || held === "both" ? "is-active" : ""}`}
                   style={{ left: pct(end === "low" ? value[0] : value[1]) }}
                   role="slider"
                   tabIndex={disabled ? -1 : 0}

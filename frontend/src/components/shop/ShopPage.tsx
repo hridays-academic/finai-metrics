@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError, fetchShop, shopBuy, shopEquip, type ShopItem, type ShopSlot, type ShopState } from "../../lib/api";
 import { wearAll } from "../../lib/look";
 import { n } from "../../lib/scoring";
-import { SOUND } from "../../lib/chip";
+import { toast } from "../../lib/toast";
+import ActionButton from "../ActionButton";
+import CountTo from "../CountTo";
 import type { UserPublic } from "../../lib/types";
 import ErrorState from "../ErrorState";
 import SiteFooter from "../SiteFooter";
@@ -32,6 +34,7 @@ export default function ShopPage({ user, onOpenAuth }: { user: UserPublic | null
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [fresh, setFresh] = useState<string | null>(null);
   const load = () =>
     fetchShop()
       .then(setShop)
@@ -40,17 +43,47 @@ export default function ShopPage({ user, onOpenAuth }: { user: UserPublic | null
     load();
   }, [user?.id]);
 
-  async function act(item: ShopItem, f: (id: string) => Promise<ShopState>, done: string) {
-    setBusy(item.id);
+  // Buying counts, so it waits for the server: the button shows it's busy,
+  // then the item flips to "Owned" and the balance counts down.
+  async function buy(item: ShopItem): Promise<boolean> {
     setNote(null);
     try {
-      const next = await f(item.id);
+      const next = await shopBuy(item.id);
+      setShop(next);
+      setFresh(item.id);
+      toast.success(`Bought: ${item.name}`, "Tap Wear to use it.");
+      setNote(`Bought: ${item.name}. Tap Wear to use it.`);
+      return true;
+    } catch (e) {
+      const msg = e instanceof ApiError ? e.message : "Check your connection and try again.";
+      toast.error(`${item.name} wasn't bought`, `${msg} No points were taken.`, () => void buy(item));
+      return false;
+    }
+  }
+
+  // Wearing only changes the look, so it happens at once and rolls back
+  // with a message if the server says no.
+  async function wear(item: ShopItem) {
+    if (!shop) return;
+    const before = shop;
+    const optimistic: ShopState = {
+      ...shop,
+      equipped: { ...shop.equipped, [item.slot]: item.id },
+      items: shop.items.map((i) => (i.slot === item.slot ? { ...i, equipped: i.id === item.id } : i)),
+    };
+    setShop(optimistic);
+    if (user) wearAll(optimistic.equipped);
+    setBusy(item.id);
+    try {
+      const next = await shopEquip(item.id);
       setShop(next);
       if (user) wearAll(next.equipped);
-      SOUND.hit();
-      setNote(done);
+      toast.success(`Now wearing: ${item.name}`);
+      setNote(`Now wearing: ${item.name}.`);
     } catch (e) {
-      setNote(e instanceof ApiError ? e.message : "That didn't work. Try again.");
+      setShop(before);
+      if (user) wearAll(before.equipped);
+      toast.error(`Couldn't switch to ${item.name}`, e instanceof ApiError ? e.message : "Check your connection and try again.", () => void wear(item));
     } finally {
       setBusy(null);
     }
@@ -63,7 +96,7 @@ export default function ShopPage({ user, onOpenAuth }: { user: UserPublic | null
         <p className="hero-lede">Spend the points you earn on balls, slabs, themes and splashes. Fixed prices, no surprises, and points can't be bought.</p>
         {shop?.balance !== null && shop?.balance !== undefined && (
           <p className="shop-balance">
-            <span className="pixel-display">{n(shop.balance)}</span> points
+            <CountTo className="pixel-display" value={shop.balance} /> points
           </p>
         )}
         {shop && !shop.can_buy && shop.not_saved_reason && (
@@ -103,18 +136,16 @@ export default function ShopPage({ user, onOpenAuth }: { user: UserPublic | null
                       {i.equipped ? (
                         <span className="shop-item-state">Wearing</span>
                       ) : i.owned ? (
-                        <button type="button" className="btn btn-secondary btn-compact" disabled={!shop.can_buy || busy !== null} onClick={() => act(i, shopEquip, `Now wearing: ${i.name}.`)}>
-                          Wear
-                        </button>
+                        <>
+                          <span className={`shop-item-owned ${fresh === i.id ? "is-fresh" : ""}`}>Owned</span>
+                          <button type="button" className="btn btn-secondary btn-compact" disabled={!shop.can_buy} aria-disabled={busy !== null || undefined} onClick={() => busy === null && wear(i)}>
+                            Wear
+                          </button>
+                        </>
                       ) : (
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-compact"
-                          disabled={!shop.can_buy || short || busy !== null}
-                          onClick={() => act(i, shopBuy, `Bought: ${i.name}. Tap Wear to use it.`)}
-                        >
+                        <ActionButton className="btn btn-primary btn-compact" busyLabel="Buying..." disabled={!shop.can_buy || short} onAction={() => buy(i)}>
                           Buy
-                        </button>
+                        </ActionButton>
                       )}
                       {short && shop.can_buy && <span className="shop-item-short">{`${n(i.price - (shop.balance ?? 0))} more points`}</span>}
                     </li>

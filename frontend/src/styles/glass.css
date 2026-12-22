@@ -1,0 +1,738 @@
+/* =====================================================================
+   Phase 20: glass controls and instant feedback.
+   Pixel is the game and the content; glass is only the controls floating
+   above it (Apple HIG, Materials: "Don't use Liquid Glass in the content
+   layer"; "Use Liquid Glass effects sparingly"). Rules in
+   docs/claude/design-system.md, "Glass, press, busy and toasts".
+
+   Glass goes ONLY on: the top bar, the phone tab bar, the settings and
+   sign-in sheets, menus and popovers, toasts, the answer bar, and small
+   controls floating over the Ripple map (clear). Never on cards, tiles,
+   tables, news or page backgrounds, and never glass on glass.
+   ===================================================================== */
+
+:root {
+  /* Regular: blurs and adjusts brightness of what's beneath. */
+  --gl-fill: rgba(13, 22, 36, 0.72);
+  --gl-solid: #142033;
+  --gl-blur: blur(18px) saturate(170%) brightness(0.9);
+  --gl-edge: rgba(255, 255, 255, 0.1);
+  --gl-edge-top: rgba(255, 255, 255, 0.3);
+  --gl-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --gl-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.6);
+  --gl-text: #f4f1e8;
+  --gl-text-2: #c3ccd8;
+  /* Clear: only over the Ripple map. The fill IS Apple's 35% dark dimming
+     layer, because lit clue pixels are bright. */
+  --gl-clear-fill: rgba(7, 11, 18, 0.35);
+  --gl-clear-blur: blur(6px) saturate(140%);
+  /* Press: one frame in, a short spring out. */
+  --press-scale: 0.97;
+  --press-out: 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+:root[data-mode="light"] {
+  --gl-fill: rgba(255, 251, 243, 0.74);
+  --gl-solid: #fffaf0;
+  --gl-blur: blur(18px) saturate(170%) brightness(1.06);
+  --gl-edge: rgba(20, 26, 36, 0.12);
+  --gl-edge-top: rgba(255, 255, 255, 0.95);
+  --gl-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  --gl-shadow: 0 10px 28px -12px rgba(20, 26, 36, 0.35);
+  --gl-text: #141a24;
+  --gl-text-2: #3f4655;
+}
+
+/* The one shared material. Components opt in with .glass-layer (or are
+   listed below); .glass-layer.is-clear is the clear variant. */
+.glass-layer,
+.app-header::before,
+.settings-panel.sheet,
+.modal-card.sheet,
+.why-sheet,
+.research-sections-strip,
+.story-strip {
+  background: var(--gl-fill) !important;
+  -webkit-backdrop-filter: var(--gl-blur) !important;
+  backdrop-filter: var(--gl-blur) !important;
+  border: 1px solid var(--gl-edge) !important;
+  border-top-color: var(--gl-edge-top) !important;
+  box-shadow: var(--gl-highlight), var(--gl-shadow) !important;
+  color: var(--gl-text);
+}
+.glass-layer.is-clear {
+  background: var(--gl-clear-fill) !important;
+  -webkit-backdrop-filter: var(--gl-clear-blur) !important;
+  backdrop-filter: var(--gl-clear-blur) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+/* The top bar: a hairline instead of the pixel look's 4 px ink rule, and no
+   side borders or radius on a full-width bar. */
+.app-header::before {
+  border-width: 0 0 1px !important;
+  border-radius: 0 !important;
+}
+@media (max-width: 640px) {
+  .primary-nav {
+    background: var(--gl-fill) !important;
+    -webkit-backdrop-filter: var(--gl-blur) !important;
+    backdrop-filter: var(--gl-blur) !important;
+    border-top: 1px solid var(--gl-edge-top) !important;
+    box-shadow: var(--gl-highlight), 0 -8px 24px -16px rgba(0, 0, 0, 0.5) !important;
+  }
+}
+/* Sheets keep their pixel type, but sit on glass with rounded corners
+   (controls are glass; the pixel ink border belongs to content). */
+.settings-panel.sheet,
+.modal-card.sheet {
+  border-radius: 18px !important;
+}
+.settings-panel.sheet *,
+.modal-card.sheet * {
+  /* Nothing inside a sheet blurs again: no glass on glass. */
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Content is never glass: the old content class .glass (a name kept from
+   2025) is a solid panel now. Blur only ever runs on the list above. */
+.glass,
+.page-scrollbar {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Fallbacks: no backdrop-filter, Reduce Transparency, Increase Contrast.
+   html.no-backdrop is set by lib/glass.ts when the browser lacks it. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-layer, .glass-layer.is-clear, .app-header::before, .settings-panel.sheet, .modal-card.sheet,
+  .why-sheet, .research-sections-strip, .story-strip, .primary-nav {
+    background: var(--gl-solid) !important;
+  }
+}
+html.no-backdrop :is(.glass-layer, .glass-layer.is-clear, .settings-panel.sheet, .modal-card.sheet, .why-sheet,
+  .research-sections-strip, .story-strip, .primary-nav),
+html.no-backdrop .app-header::before {
+  background: var(--gl-solid) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :is(.glass-layer, .glass-layer.is-clear, .settings-panel.sheet, .modal-card.sheet, .why-sheet,
+    .research-sections-strip, .story-strip, .primary-nav),
+  .app-header::before {
+    background: var(--gl-solid) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .glass-layer.is-clear {
+    background: rgba(7, 11, 18, 0.92) !important;
+  }
+}
+@media (prefers-contrast: more) {
+  :is(.glass-layer, .glass-layer.is-clear, .settings-panel.sheet, .modal-card.sheet, .why-sheet,
+    .research-sections-strip, .story-strip, .primary-nav),
+  .app-header::before {
+    background: var(--gl-solid) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border-color: var(--gl-text) !important;
+  }
+  .glass-layer.is-clear {
+    background: #070b12 !important;
+  }
+}
+
+/* Edge refraction: an enhancement on Chromium desktops only (lib/glass.ts
+   sets html.refract). Never needed to read anything. */
+html.refract .app-header::before {
+  -webkit-backdrop-filter: url(#glass-refract) var(--gl-blur) !important;
+  backdrop-filter: url(#glass-refract) var(--gl-blur) !important;
+}
+
+/* =====================================================================
+   Press states (Part B). Pointer-down shows within a frame (:active, with
+   no transition in), then springs back on release. Pixel buttons drop by
+   their bevel instead of shrinking.
+   ===================================================================== */
+:is(.btn, .icon-button, .nav-tab, .link-button, .chip, .segmented button, .ripple-card, .header-avatar,
+  .logo-mark, [role="tab"], .list-row-main, .sector-tile, .tile-link, .toast-action, .toast-close,
+  .map-control, .answer-bar-continue, .recent-more > summary, .fine-print > summary, .why-chip,
+  .ripple-past-item, .shop-item button) {
+  transition:
+    transform var(--press-out),
+    filter 160ms ease-out,
+    background-color 140ms ease-out,
+    color 140ms ease-out,
+    border-color 140ms ease-out,
+    box-shadow 140ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+:is(.btn, .icon-button, .nav-tab, .link-button, .chip, .segmented button, .ripple-card, .header-avatar,
+  .logo-mark, [role="tab"], .list-row-main, .toast-action, .toast-close, .map-control, .answer-bar-continue,
+  .recent-more > summary, .fine-print > summary, .why-chip, .ripple-past-item):active:not(:disabled):not([aria-disabled="true"]) {
+  transition-duration: 0s;
+  transform: scale(var(--press-scale));
+  filter: brightness(0.9);
+}
+/* Large tiles shrink less, so the page doesn't seem to jump. */
+:is(.sector-tile, .tile-link):active {
+  transition-duration: 0s;
+  transform: scale(0.985);
+  filter: brightness(0.94);
+}
+/* Text links: a dim on press is enough. */
+a:not([class]):active {
+  opacity: 0.7;
+}
+/* Pixel buttons: they sink by their 3 px bevel. */
+[data-look="pixel"] .btn:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(3px);
+  filter: brightness(0.95);
+  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.35) !important;
+}
+@media (hover: hover) {
+  :is(.btn, .icon-button, .chip, .link-button):hover:not(:disabled):not([aria-disabled="true"]) {
+    filter: brightness(1.08);
+  }
+}
+/* Busy: keeps its width (ActionButton fixes it), shows a spinner and a new
+   label, and can't be pressed twice. */
+.btn[aria-busy="true"] {
+  cursor: progress;
+  filter: none;
+}
+/* A busy button is still the same button: it keeps its colour (not the
+   greyed disabled look) and shows one spinner, not the old ::after one too. */
+.btn[aria-busy="true"]:has(.btn-spinner)::after {
+  content: none !important;
+}
+.btn-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -2px;
+  animation: btn-spin 700ms linear infinite;
+}
+@keyframes btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* The in-place tick ("Saved", "Copied"). */
+.btn-tick {
+  display: inline-block;
+  width: 10px;
+  height: 6px;
+  margin-right: 8px;
+  border: solid currentColor;
+  border-width: 0 0 3px 3px;
+  transform: translateY(-2px) rotate(-45deg);
+}
+.btn.is-done {
+  animation: btn-done 320ms var(--press-out);
+}
+@keyframes btn-done {
+  from {
+    transform: scale(0.94);
+  }
+}
+
+/* Slider handles and switches turn to glass while touched (Apple's one
+   exception for the content layer). */
+.range-slab-knob.is-active::after,
+.range-slab-knob:active::after {
+  background: var(--gl-fill) !important;
+  -webkit-backdrop-filter: var(--gl-blur);
+  backdrop-filter: var(--gl-blur);
+  border-color: var(--gl-edge-top) !important;
+  box-shadow: var(--gl-highlight), var(--gl-shadow) !important;
+  transform: scale(1.25);
+  transition: transform 0s;
+}
+.range-slab-knob::after {
+  transition: transform var(--press-out);
+}
+.switch:active .switch-thumb,
+.switch:active::after,
+[role="switch"]:active::after {
+  -webkit-backdrop-filter: var(--gl-blur);
+  backdrop-filter: var(--gl-blur);
+  transform: scale(1.15);
+}
+
+/* =====================================================================
+   Hit areas (Part B.2): at least 44 x 44. Small controls grow an invisible
+   ring rather than a bigger look.
+   ===================================================================== */
+:is(.icon-button, .header-avatar, .link-button, .ripple-source, .toast-close, .map-control, .btn-compact, .nav-tab) {
+  position: relative;
+}
+:is(.icon-button, .header-avatar, .ripple-source, .toast-close, .map-control, .link-button)::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+.btn {
+  min-height: 44px;
+}
+.nav-tab {
+  min-height: 44px;
+}
+
+/* =====================================================================
+   Toasts (Part C): one at a time, glass, role="status".
+   ===================================================================== */
+.toast-region {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  left: 50%;
+  top: calc(var(--topbar-height) + 12px);
+  width: min(440px, calc(100vw - 24px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  .toast-region {
+    top: auto;
+    bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 12px);
+  }
+  .toast-region.is-top {
+    top: calc(var(--topbar-height) + 8px);
+    bottom: auto;
+  }
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 16px;
+  font-size: var(--text-md);
+  line-height: 1.35;
+  pointer-events: auto;
+  touch-action: pan-x;
+  animation: toast-in 380ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  will-change: transform;
+}
+@media (max-width: 640px) {
+  .toast {
+    animation-name: toast-in-up;
+  }
+}
+.toast.is-leaving {
+  animation: toast-out 180ms ease-in both;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.96);
+  }
+}
+@keyframes toast-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.toast-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-weight: 800;
+}
+.toast.is-success .toast-icon {
+  background: #2fa596;
+  color: #ffffff;
+}
+.toast.is-error .toast-icon {
+  background: #e0625a;
+  color: #ffffff;
+}
+.toast.is-info .toast-icon {
+  background: var(--gl-text-2);
+  color: var(--gl-solid);
+}
+.toast-text {
+  flex: 1;
+  min-width: 0;
+}
+.toast-text strong {
+  display: block;
+}
+.toast-text span {
+  color: var(--gl-text-2);
+  font-size: var(--text-sm);
+}
+.toast-action {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--gold);
+  color: #070b12;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.toast-close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gl-text-2);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* =====================================================================
+   The answer bar (Ripple; Duolingo's pattern, our own look).
+   ===================================================================== */
+.answer-bar {
+  position: fixed;
+  z-index: calc(var(--z-nav) + 1);
+  left: 50%;
+  bottom: 16px;
+  width: min(720px, calc(100vw - 24px));
+  padding: 16px 18px;
+  border-radius: 20px;
+  transform: translateX(-50%);
+  animation: answer-up 360ms cubic-bezier(0.34, 1.3, 0.64, 1) both;
+}
+@media (max-width: 640px) {
+  .answer-bar {
+    bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 8px);
+  }
+}
+@keyframes answer-up {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 40px);
+  }
+}
+.answer-bar-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 6px;
+}
+.answer-bar-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-weight: 800;
+  color: #070b12;
+}
+.answer-bar.is-right .answer-bar-mark {
+  background: #f2c14e;
+}
+.answer-bar.is-near .answer-bar-mark {
+  background: #7fe0cf;
+}
+.answer-bar.is-wrong .answer-bar-mark {
+  background: #b9c3d1;
+}
+.answer-bar-title {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: var(--text-lg);
+}
+.answer-bar-points {
+  margin-left: auto;
+  font-family: var(--font-pixel);
+  font-size: 24px;
+  color: var(--gold);
+}
+.answer-bar-why {
+  margin: 0 0 10px;
+  color: var(--gl-text-2);
+  font-size: var(--text-md);
+  line-height: 1.45;
+}
+.answer-bar-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.answer-bar-continue {
+  min-width: 160px;
+}
+/* Room under the page so the bar never covers the last thing. */
+.ripple-game.has-answer-bar {
+  padding-bottom: 220px;
+}
+
+/* =====================================================================
+   Controls floating over the Ripple map (clear glass).
+   ===================================================================== */
+.ripple-stage {
+  position: relative;
+}
+.map-controls {
+  position: absolute;
+  inset: auto 8px 8px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+  line-height: 1.2;
+}
+.map-control {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+.map-control svg {
+  flex: none;
+}
+.map-control:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+@media (min-width: 901px) {
+  .ripple-stage {
+    position: sticky;
+  }
+}
+
+/* =====================================================================
+   Bars shrink out of the way on scroll down, back on scroll up (Apple).
+   Transforms only: nothing in the page moves (CLS 0).
+   ===================================================================== */
+/* The header itself is never transformed: the phone tab bar is its child
+   and position: fixed would then follow the header. Its parts move. */
+.app-header::before,
+.app-header > * {
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 200ms;
+}
+html.chrome-compact .app-header::before,
+html.chrome-compact .app-header > * {
+  transform: translateY(calc(var(--topbar-height) * -0.28));
+}
+@media (max-width: 640px) {
+  html.chrome-compact .app-header::before,
+  html.chrome-compact .app-header > :not(.primary-nav) {
+    transform: translateY(calc(var(--topbar-height) * -0.3));
+  }
+  html.chrome-compact .app-header > .primary-nav {
+    /* Labels tuck under the screen edge; the icons stay. */
+    transform: translateY(18px);
+  }
+  html.chrome-compact .primary-nav .nav-tab-label {
+    opacity: 0;
+    transition: opacity 160ms;
+  }
+}
+
+/* Sheets grow out of the button that opened them (useSheet sets
+   --sheet-from-x/y in px relative to the sheet). */
+.sheet.is-growing {
+  animation: sheet-grow 300ms cubic-bezier(0.2, 0.9, 0.25, 1.05) both;
+  transform-origin: var(--sheet-from-x, 50%) var(--sheet-from-y, 0%);
+}
+@keyframes sheet-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* =====================================================================
+   Form checks as you go (Stripe's pattern).
+   ===================================================================== */
+.field-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+.field-check.is-bad {
+  color: #e0625a;
+}
+:root[data-mode="light"] .field-check.is-bad {
+  color: #b3261e;
+}
+.field-check.is-good {
+  color: var(--text-2);
+}
+.field-check::before {
+  flex: none;
+  font-weight: 800;
+}
+.field-check.is-bad::before {
+  content: "!";
+}
+.field-check.is-good::before {
+  content: "\2713";
+}
+input[aria-invalid="true"] {
+  border-color: #e0625a !important;
+  box-shadow: 0 0 0 1px #e0625a;
+}
+
+/* =====================================================================
+   Reduced motion: fades only, no scale, no spring, no shrink.
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn, .icon-button, .nav-tab, .link-button, .chip, .segmented button, .ripple-card, .header-avatar,
+    .logo-mark, [role="tab"], .list-row-main, .sector-tile, .tile-link, .toast-action, .toast-close,
+    .map-control, .answer-bar-continue):active {
+    transform: none !important;
+  }
+  .toast,
+  .toast.is-leaving,
+  .answer-bar,
+  .sheet.is-growing,
+  .btn.is-done {
+    animation-name: fade-only !important;
+  }
+  html.chrome-compact .app-header::before,
+  html.chrome-compact .app-header > * {
+    transform: none !important;
+  }
+  .btn-spinner {
+    animation-duration: 1400ms;
+  }
+}
+:root[data-motion="reduced"] :is(.btn, .icon-button, .nav-tab, .link-button, .chip, .ripple-card, .map-control):active {
+  transform: none !important;
+}
+:root[data-motion="reduced"] :is(.toast, .answer-bar, .sheet.is-growing, .btn.is-done) {
+  animation-name: fade-only !important;
+}
+:root[data-motion="reduced"].chrome-compact .app-header::before,
+:root[data-motion="reduced"].chrome-compact .app-header > * {
+  transform: none !important;
+}
+@keyframes fade-only {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Ripple's end screen: rows arrive one at a time (opacity and a small rise;
+   no layout change), then the share moment. */
+.ripple-row {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 240ms ease-out, transform 240ms ease-out;
+}
+.ripple-row.is-in {
+  opacity: 1;
+  transform: none;
+}
+.ripple-share.is-waiting {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ripple-row {
+    transition: none;
+  }
+}
+.ripple-card.is-picking {
+  filter: brightness(0.92);
+}
+.ripple-card .btn-spinner {
+  margin: 0 8px 0 0;
+}
+.shop-item-owned {
+  color: var(--text-2);
+  font-family: var(--font-pixel);
+  font-size: var(--text-sm);
+}
+.shop-item-owned.is-fresh {
+  color: var(--gold);
+  animation: btn-done 320ms var(--press-out);
+}
+.answer-bar-lead {
+  margin: 4px 0 0;
+  font-weight: 650;
+  color: var(--gl-text);
+}
+
+/* Hit areas, from the automated check (scripts/check_press.mjs). Buttons,
+   chips, tabs and disclosure rows are at least 44 px tall; the chart's
+   period toggles keep their look and grow an invisible ring. */
+:is(.btn, .chip, .segmented > button, .logo-mark) {
+  min-height: 44px !important;
+}
+details > summary {
+  min-height: 44px !important;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.price-chart-period-btn {
+  position: relative;
+}
+.price-chart-period-btn::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+.range-slab-empty {
+  min-height: 44px;
+}
+/* Press states for the rest: disclosure rows dim, drag areas brighten. */
+details > summary:active {
+  opacity: 0.7;
+  transition-duration: 0s;
+}
+.range-slab-empty:active,
+.g2-range-body:active {
+  filter: brightness(1.15);
+}
+/* The guide's handles turn to glass while held, like the slab's. */
+.g2-knob-hit:active .g2-knob,
+.is-dragging .g2-knob-hit:focus .g2-knob {
+  opacity: 1;
+  background: var(--gl-fill);
+  -webkit-backdrop-filter: var(--gl-blur);
+  backdrop-filter: var(--gl-blur);
+  box-shadow: var(--gl-highlight), var(--gl-shadow);
+  transform: translate(-50%, -50%) scale(1.25);
+}
+.ripple-end {
+  scroll-margin-top: calc(var(--topbar-height) + 12px);
+}

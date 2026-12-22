@@ -1,3 +1,4 @@
+import { prefetchOn } from "../../lib/prefetch";
 import { useEffect, useState } from "react";
 import { fetchRippleToday } from "../../lib/api";
 import RippleCanvas from "./RippleCanvas";
@@ -51,13 +52,13 @@ export default function RippleCard({ hero = false }: { hero?: boolean }) {
           <>
             <p className="section-text">There's no Ripple today yet. New Ripple at midnight, India time.</p>
             {past > 0 && (
-              <a className="btn btn-secondary" href="#/ripple">
+              <a className="btn btn-secondary" href="#/ripple" {...prefetchOn("ripple")}>
                 Play a past day
               </a>
             )}
           </>
         ) : (
-          <a className={`btn btn-primary btn-arrow ${hero ? "btn-play" : ""}`} href="#/ripple">
+          <a className={`btn btn-primary btn-arrow ${hero ? "btn-play" : ""}`} href="#/ripple" {...prefetchOn("ripple")}>
             Play
             <span className="btn-arrow-icon" aria-hidden="true" />
           </a>

@@ -29,6 +29,10 @@ import SiteFooter from "../SiteFooter";
 import { SkeletonRound } from "../Skeleton";
 import RippleCanvas, { type Cue } from "./RippleCanvas";
 import SinkBall from "./SinkBall";
+import AnswerBar from "./AnswerBar";
+import SoundSwitch from "./SoundSwitch";
+import ActionButton from "../ActionButton";
+import { toast } from "../../lib/toast";
 import { COUNTRIES } from "./worldGrid";
 
 // #/ripple (phase 18; vault: Areas/Ripple game plan). Work backwards from the
@@ -89,15 +93,22 @@ export default function RipplePage({ user, onOpenAuth }: { user: UserPublic | nu
   useEffect(() => {
     let cancelled = false;
     const n = dayParam();
-    setDay(null);
-    setNone(null);
+    // Phase 20 (Linear's pattern): the old day stays until the new one is
+    // ready; only the very first load shows a placeholder.
     (n ? Promise.resolve({ n } as RippleToday) : fetchRippleToday())
       .then((t) => {
         if (t.n === null) {
-          if (!cancelled) setNone(t);
+          if (!cancelled) {
+            setDay(null);
+            setNone(t);
+          }
           return;
         }
-        return fetchRippleDay(t.n).then((d) => !cancelled && setDay(d));
+        return fetchRippleDay(t.n).then((d) => {
+          if (cancelled) return;
+          setNone(null);
+          setDay(d);
+        });
       })
       .catch((e) => !cancelled && setError(e instanceof ApiError ? e.message : "We couldn't load today's Ripple."));
     return () => {
@@ -199,6 +210,7 @@ function RippleGame({ day, onOpenAuth }: { day: RippleDay; user?: UserPublic | n
   const result = results.find((r) => r.index === fwd) ?? null;
 
   const started = useRef(false);
+  const [picking, setPicking] = useState<number | null>(null);
   async function pick(card: number) {
     if (busy || wrong.includes(card) || found) return;
     if (!started.current) {
@@ -206,6 +218,7 @@ function RippleGame({ day, onOpenAuth }: { day: RippleDay; user?: UserPublic | n
       countEvent("ripple_start");
     }
     setBusy(true);
+    setPicking(card);
     try {
       const g = await rippleGuess(day.n, card);
       if (g.right) {
@@ -215,8 +228,11 @@ function RippleGame({ day, onOpenAuth }: { day: RippleDay; user?: UserPublic | n
       } else {
         setWrong((w) => [...w, card]);
       }
+    } catch {
+      toast.error("That card didn't go through", "Nothing was counted. Check your connection and try again.", () => pick(card));
     } finally {
       setBusy(false);
+      setPicking(null);
     }
   }
 
@@ -236,10 +252,16 @@ function RippleGame({ day, onOpenAuth }: { day: RippleDay; user?: UserPublic | n
       setResults((rs) => [...rs.filter((x) => x.index !== fwd), r]);
       if (r.points >= 100) SOUND.hit();
       next({ kind: "still" });
+    } catch {
+      toast.error("Your answer didn't go through", "Your pick is still here. Try again.", () => lockInRef.current?.());
+      return false;
     } finally {
       setBusy(false);
     }
   }
+
+  const lockInRef = useRef<() => Promise<unknown>>();
+  lockInRef.current = lockIn;
 
   async function nextQuestion() {
     if (fwd < 2) {
@@ -247,6 +269,7 @@ function RippleGame({ day, onOpenAuth }: { day: RippleDay; user?: UserPublic | n
       next({ kind: "still" });
       return;
     }
+    if (busy) return;
     setBusy(true);
     try {
       const out = await rippleFinish(day.n, { clues_shown: shown, wrong_cards: wrong, found_card: found!.card, answers });
@@ -255,6 +278,11 @@ function RippleGame({ day, onOpenAuth }: { day: RippleDay; user?: UserPublic | n
       setPlay(out);
       setPhase("end");
       next({ kind: "replay" });
+      // Only once the server has it: the points earned, as a toast.
+      if (out.saved && out.archive) toast.success("Saved", "Past days score no points.");
+      else if (out.saved && out.points_balance !== null) toast.success(`Ripple saved: +${out.total} points`, `You have ${out.points_balance} points.`);
+    } catch {
+      toast.error("Your day wasn't saved", "Your answers are still here. Try again.", () => void nextQuestion());
     } finally {
       setBusy(false);
     }
@@ -272,7 +300,7 @@ function RippleGame({ day, onOpenAuth }: { day: RippleDay; user?: UserPublic | n
   }, [shown, phase, day.clues]);
 
   return (
-    <div className="ripple-game">
+    <div className={`ripple-game ${phase === "found" || (phase === "forward" && result) ? "has-answer-bar" : ""}`}>
       {day.preview && <p className="ripple-preview" role="note">{NOT_SAVED.preview}</p>}
       {day.archive && !day.played && (
         <p className="ripple-preview" role="note">
@@ -293,6 +321,17 @@ function RippleGame({ day, onOpenAuth }: { day: RippleDay; user?: UserPublic | n
               : "World map with the event's ripples."
           }
         />
+        {/* Phase 20: small controls float over the map on clear glass. */}
+        <div className="map-controls">
+          {phase === "detective" && shown < 5 ? (
+            <button type="button" className="map-control glass-layer is-clear" onClick={moreClue}>
+              Next clue <span aria-hidden="true">({shown + 1} of 5)</span>
+            </button>
+          ) : (
+            <span />
+          )}
+          <SoundSwitch />
+        </div>
       </div>
       <p className="visually-hidden" aria-live="polite" ref={liveRef} />
 
@@ -319,7 +358,16 @@ function RippleGame({ day, onOpenAuth }: { day: RippleDay; user?: UserPublic | n
               const out = wrong.includes(i);
               return (
                 <li key={i}>
-                  <button type="button" className={`ripple-card ${out ? "is-wrong" : ""}`} disabled={out || busy} onClick={() => pick(i)} aria-label={out ? `${text}: not it` : text}>
+                  <button
+                    type="button"
+                    className={`ripple-card ${out ? "is-wrong" : ""} ${picking === i ? "is-picking" : ""}`}
+                    disabled={out}
+                    aria-disabled={busy || undefined}
+                    aria-busy={picking === i || undefined}
+                    onClick={() => pick(i)}
+                    aria-label={out ? `${text}: not it` : text}
+                  >
+                    {picking === i && <span className="btn-spinner" aria-hidden="true" />}
                     <span>{text}</span>
                     {out && <SinkBall />}
                   </button>
@@ -327,15 +375,10 @@ function RippleGame({ day, onOpenAuth }: { day: RippleDay; user?: UserPublic | n
               );
             })}
           </ul>
-          {shown < 5 && (
-            <button type="button" className="btn btn-secondary" onClick={moreClue}>
-              Next clue
-            </button>
-          )}
         </section>
       )}
 
-      {found && phase !== "end" && (
+      {found && phase === "forward" && (
         <section className="ripple-panel ripple-found" aria-labelledby="ripple-found">
           <h2 className="ripple-step pixel-display" id="ripple-found">
             Found it
@@ -345,12 +388,19 @@ function RippleGame({ day, onOpenAuth }: { day: RippleDay; user?: UserPublic | n
           <a className="ripple-source" href={found.guess.event_source ?? "#"} target="_blank" rel="noopener noreferrer">
             Source
           </a>
-          {phase === "found" && (
-            <button type="button" className="btn btn-primary" onClick={() => setPhase("forward")}>
-              Forecast what happened next
-            </button>
-          )}
         </section>
+      )}
+      {phase === "found" && found && (
+        <AnswerBar
+          kind="right"
+          title="Found it"
+          lead={found.guess.event ?? undefined}
+          points={detectiveWorth(shown, wrong.length)}
+          why={found.guess.reveal ?? ""}
+          source={found.guess.event_source ?? undefined}
+          continueLabel="Forecast what happened next"
+          onContinue={() => setPhase("forward")}
+        />
       )}
 
       {phase === "forward" && (
@@ -385,27 +435,34 @@ function RippleGame({ day, onOpenAuth }: { day: RippleDay; user?: UserPublic | n
             />
           )}
           {!result ? (
-            <button
-              type="button"
+            <ActionButton
               className="btn btn-primary"
-              disabled={busy || (q.kind === "map" ? !tapped : q.kind === "updown" ? !direction : !range)}
-              onClick={lockIn}
+              busyLabel="Locking in..."
+              disabled={q.kind === "map" ? !tapped : q.kind === "updown" ? !direction : !range}
+              onAction={lockIn}
+              data-main-action
             >
               Lock in
-            </button>
+            </ActionButton>
           ) : (
-            <div className="ripple-result">
-              <p className="ripple-points pixel-display">+{result.points}</p>
-              <p className="section-text">{result.explain}</p>
-              <a className="ripple-source" href={result.source} target="_blank" rel="noopener noreferrer">
-                Source
-              </a>
-              <button type="button" className="btn btn-primary" disabled={busy} onClick={nextQuestion}>
-                {fwd < 2 ? "Next ripple" : "See your day"}
-              </button>
-            </div>
+            <p className="ripple-points pixel-display" aria-hidden="true">
+              +{result.points}
+            </p>
           )}
         </section>
+      )}
+      {phase === "forward" && result && (
+        <AnswerBar
+          kind={result.points >= 100 ? "right" : result.points > 0 ? "near" : "wrong"}
+          title={result.points >= 100 ? "Right on" : result.points > 0 ? "Close" : "Not this time"}
+          points={result.points}
+          why={result.explain}
+          source={result.source}
+          continueLabel={fwd < 2 ? "Next ripple" : "See your day"}
+          busyLabel="Saving your day..."
+          busy={busy}
+          onContinue={nextQuestion}
+        />
       )}
 
       {phase === "end" && play && <RippleEnd day={day} play={play} onOpenAuth={onOpenAuth} />}
@@ -441,9 +498,27 @@ function RippleEnd({ day, play, onOpenAuth }: { day: RippleDay; play: RipplePlay
     setImaged(how === "shared" ? "Shared" : how === "saved" ? "Image saved" : null);
   }
 
-  // The total counts up once (under 4 seconds), and a tap skips it.
+  // Phase 20 (Wordle's pattern): the rows come in one at a time, then the
+  // total counts up, then the share moment. A tap anywhere skips it; it
+  // plays once; reduced motion shows the last frame.
+  const rows = 1 + play.forward.length;
+  const [step, setStep] = useState(() => (prefersReducedMotion() || day.played ? rows + 1 : 0));
+  const skip = () => {
+    setStep(rows + 1);
+    setCount(play.total);
+  };
   useEffect(() => {
-    if (count >= play.total) return;
+    if (step > rows) return;
+    const id = window.setTimeout(() => {
+      setStep((x) => x + 1);
+      if (step < rows) SOUND.tick();
+    }, step === 0 ? 350 : 420);
+    return () => window.clearTimeout(id);
+  }, [step, rows]);
+
+  // The total counts up once (under 4 seconds) after the rows.
+  useEffect(() => {
+    if (step <= rows || count >= play.total) return;
     const start = performance.now();
     const dur = Math.min(2200, 600 + play.total * 3);
     let raf = 0;
@@ -460,6 +535,13 @@ function RippleEnd({ day, play, onOpenAuth }: { day: RippleDay; play: RipplePlay
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
+  }, [step > rows]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The day's score starts at the top of the screen, so its reveal is seen.
+  const endRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (day.played) return;
+    endRef.current?.scrollIntoView?.({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -467,16 +549,16 @@ function RippleEnd({ day, play, onOpenAuth }: { day: RippleDay; play: RipplePlay
   }, [day.n]);
 
   return (
-    <section className="ripple-panel ripple-end" aria-labelledby="ripple-end">
+    <section ref={endRef} className="ripple-panel ripple-end" aria-labelledby="ripple-end" onClick={step <= rows ? skip : undefined}>
       <h2 className="ripple-step pixel-display" id="ripple-end">
         Your day
       </h2>
-      <button type="button" className="ripple-total pixel-display" onClick={() => setCount(play.total)} aria-label={`${play.total} of 500 points`}>
+      <button type="button" className="ripple-total pixel-display" onClick={skip} aria-label={`${play.total} of 500 points`}>
         {count}
         <span className="ripple-total-of"> / 500</span>
       </button>
       <dl className="ripple-breakdown">
-        <div>
+        <div className={`ripple-row ${step >= 1 ? "is-in" : ""}`}>
           <dt>Finding the event</dt>
           <dd>
             {play.detective} ({play.clues_shown === 1 ? "1 clue" : `${play.clues_shown} clues`}
@@ -484,7 +566,7 @@ function RippleEnd({ day, play, onOpenAuth }: { day: RippleDay; play: RipplePlay
           </dd>
         </div>
         {play.forward.map((p, i) => (
-          <div key={i}>
+          <div key={i} className={`ripple-row ${step >= i + 2 ? "is-in" : ""}`}>
             <dt>Ripple {i + 1}</dt>
             <dd>{p}</dd>
           </div>
@@ -504,17 +586,31 @@ function RippleEnd({ day, play, onOpenAuth }: { day: RippleDay; play: RipplePlay
           )}
         </p>
       )}
-      <div className="ripple-share">
+      <div className={`ripple-share ${step > rows ? "is-in" : "is-waiting"}`}>
         <pre className="ripple-share-text">{text}</pre>
         <button
           type="button"
           className="btn btn-secondary btn-compact"
           onClick={() => {
             countEvent("share_ripple");
-            navigator.clipboard?.writeText(text).then(() => setCopied(true)).catch(() => {});
+            navigator.clipboard
+              ?.writeText(text)
+              .then(() => {
+                setCopied(true);
+                toast.success("Copied", "Paste it anywhere to share your day.");
+                window.setTimeout(() => setCopied(false), 1500);
+              })
+              .catch(() => toast.error("Couldn't copy", "Select the text above and copy it instead."));
           }}
         >
-          {copied ? "Copied" : "Copy for sharing"}
+          {copied ? (
+            <>
+              <span className="btn-tick" aria-hidden="true" />
+              Copied
+            </>
+          ) : (
+            "Copy for sharing"
+          )}
         </button>
         <button type="button" className="btn btn-primary btn-compact" onClick={shareImage}>
           {imaged ?? "Share as a picture"}

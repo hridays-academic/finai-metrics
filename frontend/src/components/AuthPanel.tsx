@@ -1,5 +1,7 @@
 import { copy } from "../lib/copy";
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { toast } from "../lib/toast";
+import FieldCheck from "./FieldCheck";
 import { signUp, logIn, logOut, loginWithGoogle, fetchActivity, ApiError } from "../lib/api";
 import { setAuthToken, clearAuthToken } from "../lib/auth";
 import type { ActivityEntry, UserPublic } from "../lib/types";
@@ -51,6 +53,13 @@ export default function AuthPanel({ user, onAuthChange, onClose }: AuthPanelProp
   const agreedRef = useRef(false);
   agreedRef.current = agreed;
   const [loading, setLoading] = useState(false);
+  // Phase 20: checks as you go, shown once you've left a field.
+  const [touched, setTouched] = useState<{ name?: boolean; email?: boolean; password?: boolean }>({});
+  const fieldErrors = {
+    name: name.trim() === "" ? "Enter your name." : null,
+    email: email.trim() === "" ? "Enter your email address." : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()) ? "That doesn't look like an email address. Check for a missing @ or dot." : null,
+    password: password === "" ? "Enter your password." : mode === "signup" && password.length < 8 ? `Use at least 8 characters (${8 - password.length} more).` : null,
+  };
   const [error, setError] = useState<string | null>(null);
 
   const [activity, setActivity] = useState<ActivityEntry[] | null>(null);
@@ -73,6 +82,10 @@ export default function AuthPanel({ user, onAuthChange, onClose }: AuthPanelProp
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (loading) return; // no double submits
+    // Stripe's pattern: say what's wrong beside the field, before sending.
+    setTouched({ name: true, email: true, password: true });
+    if (fieldErrors.email || fieldErrors.password || (mode === "signup" && fieldErrors.name)) return;
     setLoading(true);
     setError(null);
     try {
@@ -80,8 +93,11 @@ export default function AuthPanel({ user, onAuthChange, onClose }: AuthPanelProp
       if (mode === "signup") recordUsage("signup_done", "signin");
       setAuthToken(res.token);
       onAuthChange(res.user);
+      toast.success(mode === "signup" ? "Account created" : "Signed in", `Welcome, ${res.user.name}.`);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+      if (!(err instanceof ApiError))
+        toast.error(mode === "signup" ? "Your account wasn't created" : "You weren't signed in", "Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -94,6 +110,7 @@ export default function AuthPanel({ user, onAuthChange, onClose }: AuthPanelProp
       const res = await loginWithGoogle(credential, agreedRef.current);
       setAuthToken(res.token);
       onAuthChange(res.user);
+      toast.success("Signed in", `Welcome, ${res.user.name}.`);
     } catch (err) {
       if (err instanceof ApiError && err.code === "terms_required") {
         // A new Google account from the sign-in tab: nothing was created.
@@ -226,12 +243,34 @@ export default function AuthPanel({ user, onAuthChange, onClose }: AuthPanelProp
             {mode === "signup" && (
               <label className="field">
                 <span className="field-label">Name</span>
-                <input className="input" type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required />
+                <input
+                  className="input"
+                  type="text"
+                  autoComplete="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  onBlur={() => setTouched((t) => ({ ...t, name: true }))}
+                  aria-invalid={(touched.name && !!fieldErrors.name) || undefined}
+                  aria-describedby="auth-name-check"
+                  required
+                />
+                <FieldCheck id="auth-name-check" show={touched.name} error={fieldErrors.name} />
               </label>
             )}
             <label className="field">
               <span className="field-label">Email</span>
-              <input className="input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <input
+                className="input"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+                aria-invalid={(touched.email && !!fieldErrors.email) || undefined}
+                aria-describedby="auth-email-check"
+                required
+              />
+              <FieldCheck id="auth-email-check" show={touched.email} error={fieldErrors.email} />
             </label>
             <label className="field">
               <span className="field-label">Password</span>
@@ -241,10 +280,14 @@ export default function AuthPanel({ user, onAuthChange, onClose }: AuthPanelProp
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                onBlur={() => setTouched((t) => ({ ...t, password: true }))}
+                aria-invalid={(touched.password && !!fieldErrors.password) || undefined}
+                aria-describedby="auth-password-check"
                 required
-                minLength={8}
+                minLength={mode === "signup" ? 8 : undefined}
               />
-              {mode === "signup" && <span className="field-hint">At least 8 characters.</span>}
+              {mode === "signup" && !touched.password && <span className="field-hint">At least 8 characters.</span>}
+              <FieldCheck id="auth-password-check" show={touched.password} error={fieldErrors.password} good={mode === "signup" ? "Long enough." : undefined} />
             </label>
 
             {/* T18 (master plan): reset emails need GMAIL_ADDRESS and GMAIL_APP_PASSWORD in
@@ -266,9 +309,12 @@ export default function AuthPanel({ user, onAuthChange, onClose }: AuthPanelProp
             <button
               type="submit"
               className="btn btn-primary btn-block"
-              disabled={loading || (mode === "signup" && !agreed)}
-              aria-busy={loading}
+              disabled={mode === "signup" && !agreed}
+              aria-disabled={loading || undefined}
+              aria-busy={loading || undefined}
+              data-main-action
             >
+              {loading && <span className="btn-spinner" aria-hidden="true" />}
               {loading
                 ? mode === "signup"
                   ? "Creating account..."

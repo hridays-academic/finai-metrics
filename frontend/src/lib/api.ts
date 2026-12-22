@@ -365,7 +365,29 @@ export async function fetchAdminVisits(days: number): Promise<{ days: number; ro
 
 // ---------- Results League ----------
 
-async function leagueRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
+// Phase 20 (pre-load on hover, focus or touch): a GET started early is kept
+// for 10 seconds and used once by the page that asks for it. Any write
+// empties it, so nothing older than the last action is ever shown.
+const warm = new Map<string, { at: number; p: Promise<unknown> }>();
+const WARM_MS = 10_000;
+
+export function warmGet(path: string): void {
+  const key = `${getAuthToken() ? "a" : "-"}${path}`;
+  const hit = warm.get(key);
+  if (hit && Date.now() - hit.at < WARM_MS) return;
+  const p = leagueRequest<unknown>("GET", path, undefined, true);
+  p.catch(() => warm.delete(key));
+  warm.set(key, { at: Date.now(), p });
+}
+
+async function leagueRequest<T>(method: string, path: string, body?: unknown, skipWarm = false): Promise<T> {
+  if (method !== "GET") warm.clear();
+  else if (!skipWarm) {
+    const key = `${getAuthToken() ? "a" : "-"}${path}`;
+    const hit = warm.get(key);
+    warm.delete(key);
+    if (hit && Date.now() - hit.at < WARM_MS) return hit.p as Promise<T>;
+  }
   // S2: signed-in GETs never share an edge-cache entry with anonymous ones.
   if (method === "GET" && getAuthToken()) path += `${path.includes("?") ? "&" : "?"}a=1`;
   const res = await fetch(`${BASE_URL}${path}`, {

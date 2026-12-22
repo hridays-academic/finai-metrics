@@ -507,7 +507,7 @@ button {
 }
 
 .btn:disabled,
-.btn[aria-disabled="true"] {
+.btn[aria-disabled="true"]:not([aria-busy="true"]) {
   background: var(--disabled-bg);
   color: var(--disabled-text);
   box-shadow: none;
@@ -10904,7 +10904,7 @@ a.news-card-headline:hover {
     gap: var(--space-3) var(--space-8);
   }
 }
-.btn[aria-disabled="true"] {
+.btn[aria-disabled="true"]:not([aria-busy="true"]) {
   cursor: default;
 }
 .practice-empty {

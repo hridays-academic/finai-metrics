@@ -1,4 +1,5 @@
-import type { MouseEvent, ReactElement } from "react";
+import { prefetchOn } from "../lib/prefetch";
+import { type MouseEvent, type ReactElement, useEffect, useState } from "react";
 import { GAMES_ENABLED, RIPPLE_ENABLED, SHOW_EXTRA_TOOLS } from "../lib/features";
 import type { UserPublic } from "../lib/types";
 
@@ -156,19 +157,31 @@ export function menuTabs(games: boolean, ripple = false): Tab[] {
 export default function Sidebar({ view, onChange, user, adminActive = false, onOpenAdmin, hrefs = {}, games = GAMES_ENABLED, ripple = RIPPLE_ENABLED }: SidebarProps) {
   // A plain click follows the link (a history entry); the tab you're already
   // on goes back to its start instead. Modified clicks open a new tab as usual.
+  // Phase 20: the tapped tab lights up at once, even while the page it opens
+  // is still loading behind the old one (App changes pages in a transition).
+  const [tapped, setTapped] = useState<View | null>(null);
+  useEffect(() => setTapped(null), [view]);
+  useEffect(() => {
+    if (!tapped) return;
+    const id = window.setTimeout(() => setTapped(null), 6000); // never stuck
+    return () => window.clearTimeout(id);
+  }, [tapped]);
+  const shown = tapped ?? view;
   const link = (key: View) => ({
     href: hrefs[key] ?? DEFAULT_HREFS[key],
-    "aria-current": view === key ? ("page" as const) : undefined,
+    "aria-current": shown === key ? ("page" as const) : undefined,
+    ...prefetchOn(key),
     onClick: (e: MouseEvent<HTMLAnchorElement>) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       if (view === key) e.preventDefault();
+      else setTapped(key);
       onChange(key);
     },
   });
   return (
     <nav className="primary-nav" aria-label="Primary">
       {menuTabs(games, ripple).map((t) => (
-        <a key={t.key} className={`nav-tab ${view === t.key ? "active" : ""}`} {...link(t.key)}>
+        <a key={t.key} className={`nav-tab ${shown === t.key ? "active" : ""}`} {...link(t.key)}>
           {t.icon}
           <span className="nav-tab-label">{t.label}</span>
         </a>

@@ -422,7 +422,7 @@
 
 /* Disabled buttons look disabled in the pixel look too. */
 [data-look="pixel"] .btn:disabled,
-[data-look="pixel"] .btn[aria-disabled="true"] {
+[data-look="pixel"] .btn[aria-disabled="true"]:not([aria-busy="true"]) {
   background: transparent;
   color: var(--text-2);
   box-shadow: none;

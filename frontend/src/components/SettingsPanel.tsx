@@ -1,3 +1,4 @@
+import { toast } from "../lib/toast";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useSheet } from "../hooks/useSheet";
 import type { ThemeMode } from "../hooks/useTheme";
@@ -27,18 +28,24 @@ const MODE_OPTIONS: { value: ThemeMode | "device"; label: string }[] = [
   { value: "dark", label: "Dark" },
 ];
 
-function Choice<T extends string>({ label, value, options, onPick }: {
+function Choice<T extends string>({ label, value, options, onPick, announce = false }: {
   label: string;
   value: T;
   options: { value: T; label: string }[];
   onPick: (v: T) => void;
+  /** Phase 20: a theme or skin change is confirmed with a toast. */
+  announce?: boolean;
 }) {
   return (
     <div className="settings-choice">
       <span className="field-label">{label}</span>
       <div className="segmented" role="group" aria-label={label}>
         {options.map((opt) => (
-          <button key={opt.value} type="button" className={value === opt.value ? "active" : ""} aria-pressed={value === opt.value} onClick={() => onPick(opt.value)}>
+          <button key={opt.value} type="button" className={value === opt.value ? "active" : ""} aria-pressed={value === opt.value} onClick={() => {
+              if (opt.value === value) return;
+              onPick(opt.value);
+              if (announce) toast.success(`${label}: ${opt.label}`);
+            }}>
             {opt.label}
           </button>
         ))}
@@ -120,7 +127,7 @@ export default function SettingsPanel({
 
         <section className="settings-section">
           <h3 className="settings-section-title">On this device</h3>
-          <Choice label="Appearance" value={choice} options={MODE_OPTIONS} onPick={onSetChoice} />
+          <Choice label="Appearance" value={choice} options={MODE_OPTIONS} onPick={onSetChoice} announce />
           <Choice
             label="Sound"
             value={sound ? "on" : "off"}
@@ -154,6 +161,7 @@ export default function SettingsPanel({
             <>
               <Choice
                 label="Ball"
+                announce
                 value={ball}
                 options={BALLS.filter((b) => !b.unlock || unlocked.has(b.unlock))}
                 onPick={(v) => {
@@ -163,6 +171,7 @@ export default function SettingsPanel({
               />
               <Choice
                 label="Slab"
+                announce
                 value={slab}
                 options={SLABS.filter((x) => !x.unlock || unlocked.has(x.unlock))}
                 onPick={(v) => {
