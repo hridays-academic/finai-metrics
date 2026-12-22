@@ -1,6 +1,11 @@
 <!-- Phase 17 (7 Dec 2026, Site audit (7 Dec) A27-A40). The rules every page follows. -->
 # Design system
 
+> **Phase 22 (22 Dec 2026): black replaces pixel as the site's look.** The
+> section "Black (phase 22)" below wins over everything older in this file
+> and in looks.md. Pixel survives only inside the games (Skyline's scene,
+> Ripple) and as the face for the wordmark, headlines and tier names.
+
 Goal: genuine and premium, not templated. One loud moment per page, calm
 everything else. Where this conflicts with an older section of design.md,
 this wins. The CSS lives in the "Design system (phase 17)" layer at the end of
@@ -150,3 +155,41 @@ any write clears them). The bars shrink on scroll down and return on scroll
 up (`hooks/useScrollChrome.ts`, transforms only, the tab bar stays
 visible); sheets grow out of the button that opened them (`useSheet`).
 Forms check each field once you leave it (`FieldCheck`, `aria-invalid`).
+
+
+## Black (phase 22, 22 Dec)
+
+The look every page wears by default (`LOOK = "black"`, `features.ts`; CSS in
+`styles/black.css`, Skyline's in `styles/skyline.css`).
+
+- **Colour.** Page `#000`. Two surfaces only: `#0B0B0C` (resting, `--card`)
+  and `#151517` (raised, `--raised`). No navy anywhere. Hairlines are white
+  at 8 to 12%. **Gold is the only accent**: the one main button, links,
+  "yours". Light mode follows the same rules (white page, `#F5F5F7` /
+  `#EBEBED`, gold text darkened to `#8A6100` for contrast). Dark is the
+  default for first visits.
+- **Depth from light, not colour blocks.** A lit top edge (inset 1 px white
+  at 6%) and a long soft shadow; gold glow only on the main button.
+- **Fewer boxes.** Sections, page headers, Me's panels, Home's points strip
+  and "Just reported" are open: space and a top hairline. Cards stay only
+  for things you tap (shop items, practice tiles).
+- **Type.** `-apple-system` first, Inter (OFL, self-hosted, Latin subset) as
+  the fallback; three weights: 400, 600, 700. The pixel face (Pixelify Sans)
+  only for the wordmark, headlines (`.hero-title`, `.pixel-display`) and
+  inside the game. **Digits are never pixel:** `--font-pixel` starts with
+  "Pixel Digits" (Inter's digits, + % . , − ₹ via `unicode-range`).
+- **Spacing.** An 8 px grid; `--section-gap` 96 px (64 px on phones), at
+  least double phase 20's.
+- **Glass** by Apple's rules (see "Glass, press, busy and toasts"): only
+  controls float. Over the 3D scene, secondary buttons are glass capsules
+  (`.glass-capsule`, `.glass-layer.is-clear`); the main button is solid gold.
+- **The 3D scene** is full-bleed behind the bars (pulled under the top bar
+  with `--sky-pull`; on phones it runs edge to edge). One low-resolution
+  render scaled up with hard edges (`image-rendering: pixelated`); text and
+  numbers on top stay sharp.
+- **CLS 0.** A page whose sections depend on data holds one screen-tall
+  placeholder (`.page-hold`) until they all arrive; Skyline's loading
+  placeholder has the game's own shape.
+- **Themes.** The free theme item `theme-pixel` (now named "Black theme")
+  wears black. Paper and arcade are off the shop's shelf (they fought black);
+  their CSS stays for anyone who owns one.

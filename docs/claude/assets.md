@@ -17,6 +17,12 @@ sprite and illustration is drawn in code.
 | The looks' ball art (pixel, ink, sticker) | `frontend/src/components/LookArt.tsx` | Original, drawn in code (canvas pixels and SVG) | Preview only |
 | Ball skins (marble, cricket, chrome, planet, the grey lazy ball), slab skins, splash styles | `frontend/src/components/ripple/pixels.ts`, `styles/launch.css` | Original colour sets and pixel data, drawn for Stackly (phase 19) | Shop cosmetics; the lazy ball can't be bought |
 | Share card images (Ripple, results night) | `frontend/src/lib/shareCard.ts` | Original, drawn in code at 1080 x 1920 | Score and squares only, no names |
+| Inter (variable, Latin subset) | `frontend/public/fonts/InterVariable.woff2` | SIL OFL 1.1 (`OFL-Inter.txt`), © 2016 The Inter Project Authors (rsms/inter v4.1) | Phase 22: the text fallback after the system face (-apple-system first). Subset with pyftsubset to Latin plus ₹ and − |
+| Inter digits ("Pixel Digits") | `frontend/public/fonts/InterDigits.woff2` | SIL OFL 1.1 (`OFL-Inter.txt`) | Phase 22: digits, + % . , − ₹ only, used through unicode-range wherever the pixel face is used, because Pixelify's digits were misread |
+| Three.js 0.171 | `frontend/node_modules/three` (bundled into `engine-*.js`, loaded only on #/skyline) | MIT, © 2010–2024 three.js authors | Skyline's 3D scene |
+| Skyline voxel buildings (6 stages × 3 trades, plain/grand, gold details, props by decade) | `frontend/src/components/skyline/voxels.ts`, `engine.ts` | Original, built in code for Stackly (phase 22); no models or textures from anywhere else, no AI | The scene, the upgrade, the street |
+| Skyline stills (36 PNGs, 214 × 214) | `frontend/public/skyline/stills/` | Original: rendered by the game's own engine (`frontend/scripts/skyline/stills.html`, `make-stills.mjs`) | Home, the street, weak devices, the share fallback |
+| Skyline tier icons (8 × 8) and share picture | `frontend/src/components/skyline/TierMark.tsx`, `shareSkyline.ts` | Original, drawn in code | The share picture is your building, the score and squares; no names |
 | Chiptune blips | `frontend/src/lib/chip.ts` | Generated in the browser (Web Audio square waves) | Off unless Settings > Sound is On |
 
 The font files were downloaded from Google Fonts (fonts.gstatic.com, the

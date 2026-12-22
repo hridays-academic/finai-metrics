@@ -1,0 +1,155 @@
+import { useEffect, useState } from "react";
+import {
+  ApiError,
+  adminMoveSkylineDay,
+  adminSkylineDays,
+  adminSetSkylineApproved,
+  adminSetSkylineStart,
+  adminSwapSkylineDays,
+  type SkylineAdminDay,
+  type SkylineAdminState,
+} from "../../lib/api";
+import ErrorState from "../ErrorState";
+import { SkeletonRows } from "../Skeleton";
+
+// Admin > Skyline (phase 22): Ripple's queue for Skyline's days. Each day's
+// full tables, sources and tier names are in the vault note "Skyline days
+// (for approval)"; approve a day here only after approving it there. An
+// approved day takes the next free date from the start date (India time).
+export default function AdminSkyline() {
+  const [state, setState] = useState<SkylineAdminState | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [start, setStart] = useState("");
+  const [swapA, setSwapA] = useState("");
+  const [swapB, setSwapB] = useState("");
+  const load = () =>
+    adminSkylineDays()
+      .then((s) => {
+        setState(s);
+        setStart((old) => old || s.start || "");
+      })
+      .catch((e) => setError(e instanceof ApiError ? e.message : "Couldn't load the Skyline days."));
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function act(f: () => Promise<void>) {
+    setBusy(true);
+    setNote(null);
+    try {
+      await f();
+      await load();
+    } catch (e) {
+      setNote(e instanceof ApiError ? e.message : "That didn't work. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (error) return <ErrorState message={error} onRetry={load} />;
+  if (!state) return <SkeletonRows rows={7} label="Loading the Skyline days" />;
+  const dated = state.days.filter((d) => d.approved && d.date && !d.locked);
+  return (
+    <div className="admin-ripple">
+      <p className="section-text">
+        Approve a day once its tables, wording and sources in the vault note "Skyline days (for approval)" are approved. An approved day takes the next free date from the start date. Unapproved days never go live.
+      </p>
+      <form
+        className="admin-ripple-start"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (start) act(() => adminSetSkylineStart(start));
+        }}
+      >
+        <label>
+          Start date (India time){" "}
+          <input type="date" value={start} onChange={(e) => setStart(e.target.value)} required />
+        </label>{" "}
+        <button type="submit" className="btn btn-secondary btn-compact" disabled={busy}>
+          {state.start ? "Change start date" : "Set start date"}
+        </button>
+        <span className="section-text"> {state.start ? `Now ${state.start}. Days not yet live are re-queued from it.` : "No start date yet: approved days wait without a date."}</span>
+      </form>
+      {dated.length >= 2 && (
+        <form
+          className="admin-ripple-swap"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (swapA && swapB) act(() => adminSwapSkylineDays(Number(swapA), Number(swapB)));
+          }}
+        >
+          <label>
+            Swap day{" "}
+            <select value={swapA} onChange={(e) => setSwapA(e.target.value)}>
+              <option value="">Pick</option>
+              {dated.map((d) => (
+                <option key={d.n} value={d.n}>
+                  #{d.n} ({d.date})
+                </option>
+              ))}
+            </select>
+          </label>{" "}
+          <label>
+            with{" "}
+            <select value={swapB} onChange={(e) => setSwapB(e.target.value)}>
+              <option value="">Pick</option>
+              {dated.map((d) => (
+                <option key={d.n} value={d.n}>
+                  #{d.n} ({d.date})
+                </option>
+              ))}
+            </select>
+          </label>{" "}
+          <button type="submit" className="btn btn-secondary btn-compact" disabled={busy || !swapA || !swapB}>
+            Swap
+          </button>
+        </form>
+      )}
+      {note && (
+        <p className="section-text" role="alert">
+          {note}
+        </p>
+      )}
+      {state.days.map((d) => (
+        <AdminSkylineDay key={d.n} d={d} today={state.today} busy={busy} act={act} />
+      ))}
+    </div>
+  );
+}
+
+function AdminSkylineDay({ d, today, busy, act }: { d: SkylineAdminDay; today: string; busy: boolean; act: (f: () => Promise<void>) => void }) {
+  const [to, setTo] = useState(d.date ?? "");
+  const when = d.date ? `${d.date}${d.number ? ` (Skyline #${d.number})` : ""}${d.locked ? (d.date === today ? ", live today" : ", has been live") : ""}` : d.approved ? "approved, waiting for a start date" : "not approved";
+  return (
+    <details className="admin-ripple-day glass panel">
+      <summary>
+        <strong>Day {d.n}</strong> · {when} · {d.company} <span className="admin-ripple-state">{d.approved ? "Approved" : "Not approved"}</span>
+      </summary>
+      <p>
+        {d.company} ({d.origin}). Opening scene: {d.scene}
+      </p>
+      <div className="admin-ripple-actions">
+        <button type="button" className={`btn ${d.approved ? "btn-secondary" : "btn-primary"}`} disabled={busy} onClick={() => act(() => adminSetSkylineApproved(d.n, !d.approved))}>
+          {d.approved ? `Withdraw day ${d.n}` : `Approve day ${d.n}`}
+        </button>
+        {d.approved && !d.locked && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (to) act(() => adminMoveSkylineDay(d.n, to));
+            }}
+          >
+            <label>
+              Move to <input type="date" value={to} min={today} onChange={(e) => setTo(e.target.value)} required />
+            </label>{" "}
+            <button type="submit" className="btn btn-secondary btn-compact" disabled={busy || !to || to === d.date}>
+              Move
+            </button>
+          </form>
+        )}
+      </div>
+    </details>
+  );
+}

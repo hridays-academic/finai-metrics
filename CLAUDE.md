@@ -45,6 +45,10 @@ before changing code there:
   no money or prizes; no buy/sell/hold advice or price targets; share prices
   at least 30 days old; league and practice answers use league figures only,
   never Yahoo; consent-pending under-18s save nothing.
+- **One timer, and only one** (Hriday, 22 Dec 2026): Skyline's turns have a
+  30-second limit once you tap Ready ("Play without the clock" in Settings,
+  same points). No other timer, countdown or streak anywhere (D rules). The
+  server's clock note has no user id and is deleted once the turn is scored.
 - **Gold** means "yours" (your range, your score). Difficulty colour: emerald
   Easy, cobalt Medium, violet Hard. Motion only explains or answers an action;
   everything is calm under reduced motion.
@@ -92,6 +96,11 @@ when v24 is stored); the one before it was stackly-h2621kmcy
 Live switch states: the AI guide off
 (`ENABLE_GUIDE` unset, no key), email off, news videos off, no older
 quarters approved yet (wait a day of stable running first).
+**Phase 22 (Skyline and black, branch `skyline`, 22 Dec, preview only):**
+Skyline replaces Ripple as the daily game when `SKYLINE_ENABLED` /
+`VITE_SKYLINE_ENABLED` are on (Ripple's code and days are kept, off);
+schema v27 (additive Skyline tables); black is the default look
+(docs/claude/design-system.md); Three.js loads only on #/skyline.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

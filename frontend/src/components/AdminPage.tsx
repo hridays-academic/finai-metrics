@@ -5,6 +5,7 @@ import AdminGuide from "./admin/AdminGuide";
 import AdminMore from "./admin/AdminMore";
 import AdminOlderResults from "./admin/AdminOlderResults";
 import AdminRipple from "./admin/AdminRipple";
+import AdminSkyline from "./admin/AdminSkyline";
 import AdminLaunch from "./admin/AdminLaunch";
 import AdminSeason from "./admin/AdminSeason";
 import AdminUsers from "./admin/AdminUsers";
@@ -23,6 +24,7 @@ const TABS = [
   { key: "companies", label: "Companies", Component: AdminCompanies },
   { key: "season", label: "Season", Component: AdminSeason },
   { key: "older", label: "Older results", Component: AdminOlderResults },
+  { key: "skyline", label: "Skyline", Component: AdminSkyline },
   { key: "ripple", label: "Ripple", Component: AdminRipple },
   { key: "launch", label: "Launch numbers", Component: AdminLaunch },
   { key: "students", label: "Students", Component: AdminUsers },
