@@ -1,4 +1,4 @@
-"""Phase 25: typed answers (SKYLINE_TYPED). Day 1 only, for the slice."""
+"""Phase 25: typed answers (SKYLINE_TYPED). Day 1 only; five turns since phase 26."""
 import json
 from pathlib import Path
 
@@ -46,7 +46,7 @@ def test_no_way_of_saying_it_belongs_to_two_answers():
                     assert seen.setdefault(k, a["id"]) == a["id"], (tr["title"], s)
 
 
-@pytest.mark.parametrize("t", [1, 2])
+@pytest.mark.parametrize("t", [1, 2, 3, 4, 5])
 def test_sensible_tries_written_before_the_list_are_accepted(t):
     tr = _turns()[t - 1]
     rows = TRIES[f"1:{t}"]
@@ -73,7 +73,7 @@ def test_spelling_is_fixed_and_shown_but_one_real_answer_is_never_turned_into_an
 
 def test_the_list_never_reaches_the_browser_before_the_turn_is_over(client, typed):
     day = client.get("/api/skyline/days/1").json()
-    assert day["kinds"] == ["typed", "typed"] and day["turns"] == 2
+    assert day["kinds"] == ["typed"] * 5 and day["turns"] == 5
     brief = client.get("/api/skyline/days/1/turns/1").json()
     ready = client.post("/api/skyline/days/1/turns/1/ready", json={"clocked": True}).json()
     blob = json.dumps([day, brief, ready]).lower()
@@ -100,7 +100,7 @@ def test_a_typed_turn_from_miss_to_score(client, typed, conn):
     res = client.post("/api/skyline/days/1/turns/1/try", json={"clock": ready["clock"], "text": "dhoby"}).json()
     assert res["status"] == "scored" and res["corrected"] == "dhobi"
     assert res["result"]["points"] == 100 and res["result"]["rare"] is True and res["result"]["versus"] == "beats"
-    assert res["result"]["real"]["source"].startswith("https://")
+    assert res["result"]["real"]["text"] and res["result"]["real"]["source"] is None
     real = client.post("/api/skyline/days/1/turns/1/try", json={"text": "door-to-door"}).json()
     assert real["result"]["versus"] == "matches" and real["result"]["points"] == 85
 
@@ -114,14 +114,25 @@ def test_late_or_empty_scores_zero_and_bad_choices_are_refused(client, typed, co
     assert client.post("/api/skyline/days/1/turns/2/try", json={"pick": "zzzzzzzz"}).status_code == 422
 
 
-def test_finish_a_typed_day_and_name_with_a_slip(client, typed):
-    assert client.post("/api/skyline/days/1/name", json={"guess": "nirmaa"}).json() == {"right": True}
-    assert client.post("/api/skyline/days/1/name", json={"guess": "surf"}).json() == {"right": False}
-    out = client.post("/api/skyline/days/1/finish", json={
-        "answers": [{"t": 1, "text": "dhobi"}, {"t": 2, "text": "radio", "timed_out": False}],
-        "name_guess": "Nirma", "name_turn": 2}).json()
-    assert out["points"] == [100, 85] and out["name_bonus"] == 80 and out["total"] == 265
-    assert out["not_saved_reason"] == "preview"
+def test_finish_a_typed_day_out_of_500(client, typed):
+    out = client.post("/api/skyline/days/1/finish", json={"answers": [
+        {"t": 1, "text": "dhobi"}, {"t": 2, "text": "radio", "timed_out": False}, {"t": 3, "text": "bath soap"},
+        {"t": 4, "text": "soda ash plant"}, {"t": 5, "text": "glass"}]}).json()
+    assert out["points"] == [100, 85, 85, 100, 100] and out["total"] == 470 and "name_bonus" not in out
+    assert out["not_saved_reason"] == "preview" and out["company"] == "Nirma"
+    assert len(out["turn_sources"]) == 5 and all(s and s[0].startswith("https://") for s in out["turn_sources"])
+
+
+def test_the_name_never_reaches_the_browser_before_the_end(client, typed):
+    blob = [client.get("/api/skyline/days/1").json()]
+    for t in range(1, 6):
+        blob.append(client.get(f"/api/skyline/days/1/turns/{t}").json())
+        ready = client.post(f"/api/skyline/days/1/turns/{t}/ready", json={"clocked": False}).json()
+        blob += [ready, client.post(f"/api/skyline/days/1/turns/{t}/try", json={"text": "qqqq zzzz"}).json()]
+        best = next(a for a in _turns()[t - 1]["answers"] if a["tier"] == 0)["say"][0]
+        blob.append(client.post(f"/api/skyline/days/1/turns/{t}/try", json={"text": best}).json())
+    text = json.dumps(blob).lower()
+    assert "nirma" not in text and "karsanbhai" not in text and "nirupama" not in text
     assert client.post("/api/skyline/days/1/finish", json={"answers": [{"t": 1, "text": "dhobi"}]}).status_code == 422
 
 

@@ -1,5 +1,5 @@
 {
-  "note": "Phase 25 typed turns (DRAFT wording; vault: Areas/Phase 25 prompt). Day 1 only, for the slice. Built by scripts/skyline_typed_build.py; edit there.",
+  "note": "Phase 25 typed turns (DRAFT wording; vault: Areas/Phase 25 prompt). Day 1 only (five turns since phase 26). Built by scripts/skyline_typed_build.py; edit there.",
   "days": [
     {
       "n": 1,
@@ -1584,6 +1584,2305 @@
             "answer": "jingle",
             "text": "A short, catchy jingle with the brand's name went out on the radio in 1975 and later on TV. It ran for decades.",
             "source": "https://www.afaqs.com/news/advertising/50-years-on-nirma-reworks-its-iconic-jingle-for-a-changed-india-10910320"
+          }
+        },
+        {
+          "kind": "typed",
+          "year": 1992,
+          "title": "One more product",
+          "stage": 2,
+          "story": "Millions of homes buy your cheap powder now, and shops everywhere stock it.",
+          "question": "Name another product to sell to the same homes.",
+          "answers": [
+            {
+              "id": "a01",
+              "tier": 0,
+              "why": "Same buyers, same chemistry, and the bar lasts longer at the tap.",
+              "say": [
+                "detergent bar",
+                "detergent cake",
+                "washing bar",
+                "washing cake",
+                "laundry bar",
+                "laundry soap",
+                "washing soap"
+              ]
+            },
+            {
+              "id": "a02",
+              "tier": 0,
+              "why": "The same homes wash pots every day, with almost the same chemicals.",
+              "say": [
+                "dishwash bar",
+                "dish wash",
+                "dishwash",
+                "dishwashing liquid",
+                "dishwashing bar",
+                "utensil cleaner",
+                "bartan bar",
+                "vessel cleaner",
+                "utensil bar",
+                "dish soap"
+              ]
+            },
+            {
+              "id": "a03",
+              "tier": 0,
+              "why": "Every home scrubs pots and floors, and the powder is easy to make.",
+              "say": [
+                "scouring powder",
+                "cleaning powder",
+                "scrubber",
+                "scrub pad",
+                "steel wool",
+                "scouring bar"
+              ]
+            },
+            {
+              "id": "a04",
+              "tier": 0,
+              "why": "Families add it to make white clothes look whiter, and it costs little to make.",
+              "say": [
+                "fabric whitener",
+                "neel",
+                "indigo",
+                "blue",
+                "whitener",
+                "ujala",
+                "bleach"
+              ]
+            },
+            {
+              "id": "a05",
+              "tier": 0,
+              "why": "Every home needs it every day, and you already know cheap factories.",
+              "say": [
+                "salt",
+                "iodised salt",
+                "iodized salt",
+                "table salt",
+                "packaged salt",
+                "namak"
+              ]
+            },
+            {
+              "id": "a06",
+              "tier": 1,
+              "why": "Everyone washes, and soap sells through the same shops as your powder.",
+              "say": [
+                "bath soap",
+                "beauty soap",
+                "toilet soap",
+                "bathing soap",
+                "carbolic soap",
+                "soap",
+                "soap bar",
+                "body soap",
+                "baby soap",
+                "soaps"
+              ]
+            },
+            {
+              "id": "a07",
+              "tier": 1,
+              "why": "A small sachet suits the same budget-minded buyers.",
+              "say": [
+                "shampoo",
+                "shampoo sachet",
+                "hair wash",
+                "shampoos"
+              ]
+            },
+            {
+              "id": "a08",
+              "tier": 1,
+              "why": "Every home brushes teeth daily, and it's a chemistry product too.",
+              "say": [
+                "toothpaste",
+                "tooth paste",
+                "tooth powder",
+                "dant manjan",
+                "manjan"
+              ]
+            },
+            {
+              "id": "a09",
+              "tier": 1,
+              "why": "Better-off homes would pay more for a stronger powder.",
+              "say": [
+                "premium detergent",
+                "better detergent",
+                "washing powder for machines",
+                "machine wash powder",
+                "premium powder",
+                "stronger detergent",
+                "top load detergent"
+              ]
+            },
+            {
+              "id": "a10",
+              "tier": 1,
+              "why": "Some homes want a ready mixed liquid, and you know the chemicals.",
+              "say": [
+                "liquid detergent",
+                "liquid soap",
+                "detergent liquid"
+              ]
+            },
+            {
+              "id": "a11",
+              "tier": 2,
+              "why": "Homes buy it, but floors are washed far less often than clothes.",
+              "say": [
+                "floor cleaner",
+                "phenyl",
+                "phenol",
+                "floor wash",
+                "disinfectant"
+              ]
+            },
+            {
+              "id": "a12",
+              "tier": 2,
+              "why": "Useful, but most homes cleaned toilets with what they had.",
+              "say": [
+                "toilet cleaner",
+                "bathroom cleaner",
+                "harpic"
+              ]
+            },
+            {
+              "id": "a13",
+              "tier": 2,
+              "why": "A fine idea, but liquid soap at the sink was rare then.",
+              "say": [
+                "hand wash",
+                "handwash",
+                "hand soap"
+              ]
+            },
+            {
+              "id": "a14",
+              "tier": 2,
+              "why": "Same shops, but a very different thing to make.",
+              "say": [
+                "hair oil",
+                "coconut oil",
+                "amla oil",
+                "hair oils"
+              ]
+            },
+            {
+              "id": "a15",
+              "tier": 2,
+              "why": "Same shops, but big brands already owned this shelf.",
+              "say": [
+                "talcum powder",
+                "talc",
+                "talcum",
+                "face powder"
+              ]
+            },
+            {
+              "id": "a16",
+              "tier": 2,
+              "why": "Creams sell well, but they need a different kind of factory.",
+              "say": [
+                "face cream",
+                "cold cream",
+                "fairness cream",
+                "cream",
+                "creams",
+                "moisturiser",
+                "moisturizer",
+                "lotion"
+              ]
+            },
+            {
+              "id": "a17",
+              "tier": 2,
+              "why": "A daily need, but nothing like what your factory knows.",
+              "say": [
+                "tea",
+                "chai",
+                "tea leaves",
+                "tea powder"
+              ]
+            },
+            {
+              "id": "a18",
+              "tier": 2,
+              "why": "Families buy them, but baking is a new business to learn.",
+              "say": [
+                "biscuits",
+                "biscuit",
+                "cookies"
+              ]
+            },
+            {
+              "id": "a19",
+              "tier": 2,
+              "why": "A daily need, but the oil trade is crowded and different.",
+              "say": [
+                "cooking oil",
+                "edible oil",
+                "mustard oil",
+                "groundnut oil"
+              ]
+            },
+            {
+              "id": "a20",
+              "tier": 2,
+              "why": "Every kitchen uses them, but it's a farm trade, not chemistry.",
+              "say": [
+                "spices",
+                "masala",
+                "spice",
+                "masalas",
+                "haldi",
+                "turmeric"
+              ]
+            },
+            {
+              "id": "a21",
+              "tier": 2,
+              "why": "Cheap and needed, but the profit on each box is tiny.",
+              "say": [
+                "matchbox",
+                "matches",
+                "match box",
+                "matchboxes"
+              ]
+            },
+            {
+              "id": "a22",
+              "tier": 2,
+              "why": "Homes buy them, but it's a handmade trade.",
+              "say": [
+                "agarbatti",
+                "incense sticks",
+                "incense",
+                "dhoop"
+              ]
+            },
+            {
+              "id": "a23",
+              "tier": 2,
+              "why": "Cheap and handy for power cuts, but simple to copy.",
+              "say": [
+                "candles",
+                "candle"
+              ]
+            },
+            {
+              "id": "a24",
+              "tier": 2,
+              "why": "Homes buy them, but they are a different kind of product.",
+              "say": [
+                "mosquito coil",
+                "mosquito repellent",
+                "insect spray",
+                "cockroach spray",
+                "pest spray",
+                "mosquito spray"
+              ]
+            },
+            {
+              "id": "a25",
+              "tier": 2,
+              "why": "Shops stock them next to powder, but they are cheap to copy.",
+              "say": [
+                "broom",
+                "mop",
+                "brooms",
+                "jhadu",
+                "mops",
+                "pocha"
+              ]
+            },
+            {
+              "id": "a26",
+              "tier": 2,
+              "why": "Fine, but few homes bought a cleaner just for glass.",
+              "say": [
+                "glass cleaner",
+                "window cleaner",
+                "mirror cleaner"
+              ]
+            },
+            {
+              "id": "a27",
+              "tier": 2,
+              "why": "Some families starch clothes, but not many.",
+              "say": [
+                "starch",
+                "cloth starch",
+                "fabric starch"
+              ]
+            },
+            {
+              "id": "a28",
+              "tier": 2,
+              "why": "Men shave every day, but rivals were strong.",
+              "say": [
+                "shaving cream",
+                "shaving soap",
+                "razor",
+                "razors",
+                "blades"
+              ]
+            },
+            {
+              "id": "a29",
+              "tier": 3,
+              "why": "Few homes spent on scent then, and it's nothing like powder.",
+              "say": [
+                "perfume",
+                "deodorant",
+                "deo",
+                "scent",
+                "fragrance",
+                "attar"
+              ]
+            },
+            {
+              "id": "a30",
+              "tier": 3,
+              "why": "Few homes used it then, and it's a different product.",
+              "say": [
+                "sanitiser",
+                "sanitizer",
+                "hand sanitiser",
+                "hand sanitizer"
+              ]
+            },
+            {
+              "id": "a31",
+              "tier": 3,
+              "why": "A food staple: thin profits and nothing your factory knows.",
+              "say": [
+                "rice",
+                "wheat",
+                "flour",
+                "atta",
+                "dal",
+                "pulses",
+                "sugar"
+              ]
+            },
+            {
+              "id": "a32",
+              "tier": 3,
+              "why": "Snacks need cooking and fast delivery, a very different trade.",
+              "say": [
+                "snacks",
+                "chips",
+                "namkeen",
+                "noodles",
+                "instant noodles",
+                "chocolate",
+                "chocolates",
+                "sweets"
+              ]
+            },
+            {
+              "id": "a33",
+              "tier": 3,
+              "why": "Plastic goods need different machines and different shops.",
+              "say": [
+                "mug",
+                "plastic goods",
+                "plastic mugs",
+                "plastic toys",
+                "toys"
+              ]
+            },
+            {
+              "id": "a34",
+              "tier": 3,
+              "why": "A brush is moulded plastic, not chemistry.",
+              "say": [
+                "toothbrush",
+                "toothbrushes",
+                "tooth brush"
+              ]
+            },
+            {
+              "id": "a35",
+              "tier": 3,
+              "why": "Costly machines need a different factory and different shops.",
+              "say": [
+                "washing machine",
+                "washing machines",
+                "fridge",
+                "television",
+                "tv",
+                "fan",
+                "fans"
+              ]
+            },
+            {
+              "id": "a36",
+              "tier": 3,
+              "why": "Clothes are a whole different trade.",
+              "say": [
+                "clothes",
+                "sarees",
+                "saree",
+                "shirts",
+                "shoes",
+                "chappals"
+              ]
+            },
+            {
+              "id": "a37",
+              "tier": 3,
+              "why": "School things sell in other shops to other buyers.",
+              "say": [
+                "pens",
+                "pencils",
+                "notebooks",
+                "school bags",
+                "stationery"
+              ]
+            },
+            {
+              "id": "a38",
+              "tier": 3,
+              "why": "Medicines need doctors, licences and years of tests.",
+              "say": [
+                "medicines",
+                "medicine",
+                "tablets",
+                "ayurvedic medicine"
+              ]
+            },
+            {
+              "id": "a39",
+              "tier": 3,
+              "why": "A phone was rare in Indian homes in 1992.",
+              "say": [
+                "phone",
+                "phones",
+                "mobile",
+                "mobile phone"
+              ]
+            },
+            {
+              "id": "a40",
+              "tier": 3,
+              "why": "A car costs more than the whole business makes.",
+              "say": [
+                "car",
+                "cars",
+                "scooter",
+                "motorbike",
+                "bicycles",
+                "cycles"
+              ]
+            },
+            {
+              "id": "a41",
+              "tier": 3,
+              "why": "Milk spoils in a day, and you have no cold trucks.",
+              "say": [
+                "milk",
+                "dairy",
+                "butter",
+                "ghee",
+                "curd",
+                "paneer"
+              ]
+            },
+            {
+              "id": "a42",
+              "tier": 3,
+              "why": "Drinks need bottling plants and cold shelves.",
+              "say": [
+                "soft drinks",
+                "cold drink",
+                "juice",
+                "water bottles",
+                "bottled water",
+                "soda"
+              ]
+            },
+            {
+              "id": "a43",
+              "tier": 3,
+              "why": "Tobacco harms people, and Stackly won't count it.",
+              "say": [
+                "cigarettes",
+                "bidi",
+                "tobacco",
+                "paan masala",
+                "gutka"
+              ]
+            },
+            {
+              "id": "a44",
+              "tier": 3,
+              "why": "Umbrellas sell for one season only.",
+              "say": [
+                "umbrella",
+                "umbrellas",
+                "raincoat"
+              ]
+            },
+            {
+              "id": "a45",
+              "tier": 3,
+              "why": "Furniture is heavy, slow and nothing like powder.",
+              "say": [
+                "furniture",
+                "chairs",
+                "tables",
+                "sofa"
+              ]
+            },
+            {
+              "id": "a46",
+              "tier": 3,
+              "why": "Jewellery needs trust you haven't built in that trade.",
+              "say": [
+                "jewellery",
+                "jewelry",
+                "gold",
+                "bangles"
+              ]
+            },
+            {
+              "id": "a47",
+              "tier": 3,
+              "why": "Books and papers are a different business.",
+              "say": [
+                "books",
+                "newspaper",
+                "magazines",
+                "comics"
+              ]
+            },
+            {
+              "id": "a48",
+              "tier": 3,
+              "why": "Bulbs and wires need an electrical factory.",
+              "say": [
+                "bulbs",
+                "light bulbs",
+                "tubelight",
+                "batteries",
+                "torch"
+              ]
+            },
+            {
+              "id": "a49",
+              "tier": 3,
+              "why": "Paint is chemistry, but homes rarely buy it.",
+              "say": [
+                "paint",
+                "paints",
+                "wall paint",
+                "distemper"
+              ]
+            },
+            {
+              "id": "a50",
+              "tier": 3,
+              "why": "Few homes would buy one; it's a slow seller.",
+              "say": [
+                "carpet",
+                "carpets",
+                "mats",
+                "curtains",
+                "bedsheets",
+                "towels"
+              ]
+            },
+            {
+              "id": "a51",
+              "tier": 3,
+              "why": "Fertiliser goes to farmers, not to the homes that buy your powder.",
+              "say": [
+                "fertiliser",
+                "fertilizer",
+                "urea",
+                "manure"
+              ]
+            },
+            {
+              "id": "a52",
+              "tier": 3,
+              "why": "Cooking gas needs licences and pipes.",
+              "say": [
+                "gas cylinder",
+                "cooking gas",
+                "lpg",
+                "kerosene"
+              ]
+            },
+            {
+              "id": "a53",
+              "tier": 3,
+              "why": "Bags are cheap and anyone can make them.",
+              "say": [
+                "bags",
+                "plastic bags",
+                "carry bags",
+                "jute bags"
+              ]
+            },
+            {
+              "id": "a54",
+              "tier": 3,
+              "why": "Pet food was almost unknown then.",
+              "say": [
+                "pet food",
+                "dog food",
+                "cat food"
+              ]
+            },
+            {
+              "id": "a55",
+              "tier": 3,
+              "why": "Pickles and jams are a kitchen trade, far from yours.",
+              "say": [
+                "pickle",
+                "pickles",
+                "achar",
+                "jam",
+                "ketchup",
+                "sauce"
+              ]
+            },
+            {
+              "id": "a56",
+              "tier": 3,
+              "why": "Coffee sold mostly in the south and needs roasting.",
+              "say": [
+                "coffee",
+                "coffee powder",
+                "instant coffee"
+              ]
+            },
+            {
+              "id": "a57",
+              "tier": 3,
+              "why": "Hair dye is chemistry, but buyers trust old names.",
+              "say": [
+                "hair dye",
+                "henna",
+                "mehendi",
+                "hair colour",
+                "hair color"
+              ]
+            },
+            {
+              "id": "a58",
+              "tier": 3,
+              "why": "Nappies were hardly sold in 1992 India.",
+              "say": [
+                "diapers",
+                "nappies",
+                "sanitary pads",
+                "pads"
+              ]
+            },
+            {
+              "id": "a59",
+              "tier": 3,
+              "why": "Lipstick and make-up need fashion, not cheap chemistry.",
+              "say": [
+                "lipstick",
+                "makeup",
+                "make up",
+                "kajal",
+                "nail polish"
+              ]
+            },
+            {
+              "id": "a60",
+              "tier": 3,
+              "why": "Shoe polish is tiny and sold rarely.",
+              "say": [
+                "shoe polish",
+                "polish",
+                "boot polish"
+              ]
+            },
+            {
+              "id": "a61",
+              "tier": 3,
+              "why": "Toothpicks and cotton buds make almost nothing each.",
+              "say": [
+                "cotton buds",
+                "toothpicks",
+                "tissues",
+                "tissue paper"
+              ]
+            }
+          ],
+          "real": {
+            "answer": "bath soap",
+            "text": "In 1992 it launched a bath soap and a beauty soap at low prices, through the same shops as its powder.",
+            "source": "https://outlookbusiness.com/strategy-4/feature-17/the-soap-opera-begins-1195",
+            "also": [
+              "https://www.nirma.co.in/soaps.htm"
+            ]
+          }
+        },
+        {
+          "kind": "typed",
+          "year": 1995,
+          "title": "The cheapest powder",
+          "stage": 3,
+          "story": "Big rivals cut prices to fight you. Your costs depend on chemicals bought from others.",
+          "question": "Name a way to keep your powder the cheapest.",
+          "answers": [
+            {
+              "id": "a01",
+              "tier": 0,
+              "why": "Soda ash is the biggest part of the powder, so making it yourself cuts the most.",
+              "say": [
+                "make soda ash",
+                "soda ash plant",
+                "own soda ash",
+                "soda ash",
+                "soda ash factory"
+              ]
+            },
+            {
+              "id": "a02",
+              "tier": 0,
+              "why": "Salt is the starting point for soda ash, and Gujarat's coast has plenty.",
+              "say": [
+                "own salt pans",
+                "salt pans",
+                "salt works",
+                "make salt",
+                "salt farms"
+              ]
+            },
+            {
+              "id": "a03",
+              "tier": 0,
+              "why": "Owning the supplier keeps its profit in your pocket.",
+              "say": [
+                "buy the supplier",
+                "buy a supplier",
+                "take over supplier",
+                "merge with supplier",
+                "buy suppliers",
+                "acquire supplier",
+                "buy the chemical company"
+              ]
+            },
+            {
+              "id": "a04",
+              "tier": 0,
+              "why": "Power is a big cost in a chemical plant, so your own is cheaper.",
+              "say": [
+                "own power plant",
+                "power plant",
+                "captive power",
+                "own electricity",
+                "make own electricity",
+                "generate electricity"
+              ]
+            },
+            {
+              "id": "a05",
+              "tier": 0,
+              "why": "Building next to the salt and the sea saves on moving heavy loads.",
+              "say": [
+                "factory near raw materials",
+                "factory near the sea",
+                "near the sea",
+                "near port",
+                "factory near port",
+                "coast",
+                "near the coast"
+              ]
+            },
+            {
+              "id": "a06",
+              "tier": 0,
+              "why": "Cash on delivery meant shops never owed you money, so you needed no loans.",
+              "say": [
+                "cash only",
+                "cash payment",
+                "cash and carry",
+                "cash on delivery",
+                "no credit",
+                "advance payment"
+              ]
+            },
+            {
+              "id": "a07",
+              "tier": 1,
+              "why": "Make the chemicals yourself and no one else takes a cut.",
+              "say": [
+                "make own raw materials",
+                "own raw materials",
+                "raw materials",
+                "make our own chemicals",
+                "make the chemicals ourselves",
+                "backward integration",
+                "backwards integration",
+                "make own ingredients",
+                "make the ingredients",
+                "vertical integration",
+                "make the chemicals"
+              ]
+            },
+            {
+              "id": "a08",
+              "tier": 1,
+              "why": "The more you make, the less each packet costs.",
+              "say": [
+                "mass production",
+                "economies of scale",
+                "economy of scale",
+                "huge factory",
+                "bigger factory",
+                "big factory",
+                "bigger factories",
+                "more factories",
+                "large scale",
+                "produce more"
+              ]
+            },
+            {
+              "id": "a09",
+              "tier": 1,
+              "why": "Buying a lot at once gets a better price.",
+              "say": [
+                "buy in bulk",
+                "bulk buying",
+                "bulk purchase",
+                "buy wholesale",
+                "buy more at once"
+              ]
+            },
+            {
+              "id": "a10",
+              "tier": 1,
+              "why": "A thin plastic packet costs far less than a box.",
+              "say": [
+                "cheaper packaging",
+                "simple packaging",
+                "plastic packets",
+                "plastic bags",
+                "cheap packaging",
+                "less packaging",
+                "no boxes"
+              ]
+            },
+            {
+              "id": "a11",
+              "tier": 1,
+              "why": "Selling straight to shops cuts out a layer of profit.",
+              "say": [
+                "sell direct to shops",
+                "cut middlemen",
+                "no middlemen",
+                "skip the middleman",
+                "fewer distributors",
+                "direct selling",
+                "direct distribution",
+                "no wholesalers",
+                "cut out middlemen",
+                "middlemen"
+              ]
+            },
+            {
+              "id": "a12",
+              "tier": 1,
+              "why": "Selling more on a tiny profit each still adds up.",
+              "say": [
+                "high volume",
+                "volume",
+                "sell more",
+                "sell in huge numbers",
+                "lower profit",
+                "low margin",
+                "small profit",
+                "low profit",
+                "thin margins"
+              ]
+            },
+            {
+              "id": "a13",
+              "tier": 2,
+              "why": "Machines help, but labour was cheap, so the saving is small.",
+              "say": [
+                "automation",
+                "machines",
+                "automatic machines",
+                "robots",
+                "modern machines",
+                "new machines",
+                "technology"
+              ]
+            },
+            {
+              "id": "a14",
+              "tier": 2,
+              "why": "Less waste and a tidier factory help a little.",
+              "say": [
+                "reduce waste",
+                "less waste",
+                "recycling",
+                "recycle",
+                "reuse",
+                "efficiency",
+                "efficient factory"
+              ]
+            },
+            {
+              "id": "a15",
+              "tier": 2,
+              "why": "Your own trucks help once you sell a lot.",
+              "say": [
+                "own trucks",
+                "own transport",
+                "own lorries",
+                "own vans",
+                "trucks"
+              ]
+            },
+            {
+              "id": "a16",
+              "tier": 2,
+              "why": "Fixed prices help, but suppliers want a good deal too.",
+              "say": [
+                "long contracts",
+                "long term contracts",
+                "contracts",
+                "fixed price deal"
+              ]
+            },
+            {
+              "id": "a17",
+              "tier": 2,
+              "why": "Bargaining saves a little, but suppliers have other buyers.",
+              "say": [
+                "negotiate with suppliers",
+                "bargain with suppliers",
+                "negotiate",
+                "bargain",
+                "haggle",
+                "better deals"
+              ]
+            },
+            {
+              "id": "a18",
+              "tier": 2,
+              "why": "Small packs help buyers, but cost more per gram.",
+              "say": [
+                "smaller packs",
+                "small packs",
+                "sachets",
+                "sachet",
+                "small packets"
+              ]
+            },
+            {
+              "id": "a19",
+              "tier": 2,
+              "why": "Cheap land helps, but you still need roads and workers.",
+              "say": [
+                "cheaper land",
+                "cheap land",
+                "factory in small town",
+                "rural factory",
+                "factory in a village",
+                "cheaper rent",
+                "low rent"
+              ]
+            },
+            {
+              "id": "a20",
+              "tier": 2,
+              "why": "Trains are cheap for heavy loads, if the line goes there.",
+              "say": [
+                "railways",
+                "rail transport",
+                "train",
+                "trains",
+                "goods train",
+                "by rail"
+              ]
+            },
+            {
+              "id": "a21",
+              "tier": 2,
+              "why": "Cheaper fuel saves a bit on the boilers.",
+              "say": [
+                "cheaper fuel",
+                "cheap fuel",
+                "coal",
+                "natural gas"
+              ]
+            },
+            {
+              "id": "a22",
+              "tier": 2,
+              "why": "Trained workers waste less, but it takes years.",
+              "say": [
+                "train workers",
+                "training",
+                "skilled workers",
+                "better workers"
+              ]
+            },
+            {
+              "id": "a23",
+              "tier": 2,
+              "why": "A plain office saves a little, not a lot.",
+              "say": [
+                "no fancy office",
+                "simple office",
+                "small office",
+                "cheap office",
+                "no frills"
+              ]
+            },
+            {
+              "id": "a24",
+              "tier": 2,
+              "why": "Less spent on overheads helps, but it's small next to chemicals.",
+              "say": [
+                "fewer managers",
+                "small team",
+                "fewer staff",
+                "lean team"
+              ]
+            },
+            {
+              "id": "a25",
+              "tier": 2,
+              "why": "Cheaper trucks help, but fuel costs the same for everyone.",
+              "say": [
+                "cheaper transport",
+                "cheap transport",
+                "cheaper delivery",
+                "shared trucks"
+              ]
+            },
+            {
+              "id": "a26",
+              "tier": 2,
+              "why": "Imports had high duties in 1995, so the saving is small.",
+              "say": [
+                "import cheaper",
+                "import chemicals",
+                "imports",
+                "import",
+                "buy from abroad",
+                "import raw materials"
+              ]
+            },
+            {
+              "id": "a27",
+              "tier": 2,
+              "why": "Running all day uses the machines fully.",
+              "say": [
+                "three shifts",
+                "run 24 hours",
+                "night shift",
+                "24 7",
+                "more shifts"
+              ]
+            },
+            {
+              "id": "a28",
+              "tier": 2,
+              "why": "Making it once in one place saves on moving it.",
+              "say": [
+                "one big plant",
+                "single factory",
+                "central factory"
+              ]
+            },
+            {
+              "id": "a29",
+              "tier": 3,
+              "why": "Too vague to plan with: how would you cut them?",
+              "say": [
+                "cut costs",
+                "reduce costs",
+                "lower costs",
+                "save money",
+                "spend less",
+                "cost cutting",
+                "cheaper"
+              ]
+            },
+            {
+              "id": "a30",
+              "tier": 3,
+              "why": "Cheaper chemicals can make a worse powder, and buyers notice.",
+              "say": [
+                "cheaper ingredients",
+                "cheap ingredients",
+                "lower quality",
+                "cheaper chemicals",
+                "less chemicals",
+                "cheap materials"
+              ]
+            },
+            {
+              "id": "a31",
+              "tier": 3,
+              "why": "Ads are what made your name; stopping them hands buyers to rivals.",
+              "say": [
+                "cut advertising",
+                "less advertising",
+                "fewer ads",
+                "no ads",
+                "stop advertising",
+                "no advertising"
+              ]
+            },
+            {
+              "id": "a32",
+              "tier": 3,
+              "why": "Paying workers less loses good workers, and it isn't fair.",
+              "say": [
+                "cheap labour",
+                "cheap labor",
+                "pay workers less",
+                "low wages",
+                "cut salaries",
+                "fire workers",
+                "lay off workers"
+              ]
+            },
+            {
+              "id": "a33",
+              "tier": 3,
+              "why": "A subsidy can end any year; you can't plan on it.",
+              "say": [
+                "government subsidy",
+                "subsidy",
+                "subsidies",
+                "tax break",
+                "tax breaks",
+                "government help",
+                "government support",
+                "tax cut"
+              ]
+            },
+            {
+              "id": "a34",
+              "tier": 3,
+              "why": "Solar power was too costly in 1995.",
+              "say": [
+                "solar power",
+                "solar",
+                "solar panels",
+                "wind power",
+                "windmills"
+              ]
+            },
+            {
+              "id": "a35",
+              "tier": 3,
+              "why": "Cheap electricity helps, but you can't choose the grid's price.",
+              "say": [
+                "cheap electricity",
+                "cheaper electricity",
+                "cheap power",
+                "cheaper power"
+              ]
+            },
+            {
+              "id": "a36",
+              "tier": 3,
+              "why": "A loan adds interest, which raises costs.",
+              "say": [
+                "loan",
+                "loans",
+                "borrow money",
+                "bank loan",
+                "credit"
+              ]
+            },
+            {
+              "id": "a37",
+              "tier": 3,
+              "why": "Raising the price is the opposite of being the cheapest.",
+              "say": [
+                "raise prices",
+                "increase price",
+                "higher price"
+              ]
+            },
+            {
+              "id": "a38",
+              "tier": 3,
+              "why": "Making less doesn't make each packet cheaper.",
+              "say": [
+                "make less",
+                "produce less",
+                "smaller factory",
+                "close factories"
+              ]
+            },
+            {
+              "id": "a39",
+              "tier": 3,
+              "why": "Sharing a factory with rivals hands them your secrets.",
+              "say": [
+                "share factory",
+                "partner with rivals",
+                "work with competitors",
+                "join hands with rivals"
+              ]
+            },
+            {
+              "id": "a40",
+              "tier": 3,
+              "why": "Moving abroad adds shipping and import duty.",
+              "say": [
+                "factory abroad",
+                "factory in china",
+                "move to china",
+                "make in china",
+                "outsource"
+              ]
+            },
+            {
+              "id": "a41",
+              "tier": 3,
+              "why": "Prayer won't change a chemical bill.",
+              "say": [
+                "pray",
+                "prayer",
+                "luck"
+              ]
+            },
+            {
+              "id": "a42",
+              "tier": 3,
+              "why": "Asking customers to pay more doesn't keep it cheap.",
+              "say": [
+                "donations",
+                "ask customers",
+                "crowdfunding"
+              ]
+            },
+            {
+              "id": "a43",
+              "tier": 3,
+              "why": "Selling online didn't exist yet.",
+              "say": [
+                "sell online",
+                "online",
+                "internet",
+                "ecommerce",
+                "e commerce",
+                "website",
+                "app"
+              ]
+            },
+            {
+              "id": "a44",
+              "tier": 3,
+              "why": "Fewer quality checks means more bad batches.",
+              "say": [
+                "skip quality checks",
+                "no testing",
+                "less testing",
+                "no quality control"
+              ]
+            },
+            {
+              "id": "a45",
+              "tier": 3,
+              "why": "Giving it away loses money on every packet.",
+              "say": [
+                "free",
+                "give free",
+                "free powder",
+                "give away"
+              ]
+            },
+            {
+              "id": "a46",
+              "tier": 3,
+              "why": "A merger with a rival is slow and rarely allowed.",
+              "say": [
+                "merge with rival",
+                "buy the rival",
+                "buy competitors",
+                "monopoly",
+                "merger"
+              ]
+            },
+            {
+              "id": "a47",
+              "tier": 3,
+              "why": "Using less powder per packet just gives buyers less.",
+              "say": [
+                "smaller quantity",
+                "less powder",
+                "less in each packet",
+                "shrink the pack",
+                "shrinkflation"
+              ]
+            },
+            {
+              "id": "a48",
+              "tier": 3,
+              "why": "Advertising more costs more, not less.",
+              "say": [
+                "more advertising",
+                "more ads",
+                "bigger ads",
+                "tv ads"
+              ]
+            },
+            {
+              "id": "a49",
+              "tier": 3,
+              "why": "Making it by hand is slower and costs more.",
+              "say": [
+                "handmade",
+                "by hand",
+                "make by hand",
+                "hand made",
+                "manual"
+              ]
+            },
+            {
+              "id": "a50",
+              "tier": 3,
+              "why": "Stock market money isn't free; shareholders want returns.",
+              "say": [
+                "shares",
+                "ipo",
+                "stock market",
+                "sell shares",
+                "investors"
+              ]
+            },
+            {
+              "id": "a51",
+              "tier": 3,
+              "why": "Working from home doesn't apply to a chemical plant.",
+              "say": [
+                "work from home",
+                "remote work"
+              ]
+            },
+            {
+              "id": "a52",
+              "tier": 3,
+              "why": "Cheaper workers abroad means a long way to ship.",
+              "say": [
+                "foreign workers",
+                "workers from abroad"
+              ]
+            },
+            {
+              "id": "a53",
+              "tier": 3,
+              "why": "A cooperative shares profits, but doesn't cut chemical costs.",
+              "say": [
+                "cooperative",
+                "co op",
+                "workers cooperative"
+              ]
+            },
+            {
+              "id": "a54",
+              "tier": 3,
+              "why": "Cheaper paper cartons still cost more than a thin packet.",
+              "say": [
+                "cardboard",
+                "cardboard boxes",
+                "cartons",
+                "paper boxes"
+              ]
+            },
+            {
+              "id": "a55",
+              "tier": 3,
+              "why": "Bribes are illegal, and Stackly won't count them.",
+              "say": [
+                "bribe",
+                "bribes",
+                "bribery",
+                "pay officials"
+              ]
+            },
+            {
+              "id": "a56",
+              "tier": 3,
+              "why": "Price wars hurt you as much as the rival.",
+              "say": [
+                "price war",
+                "undercut",
+                "cut the price",
+                "lower the price",
+                "reduce price",
+                "discount",
+                "discounts"
+              ]
+            },
+            {
+              "id": "a57",
+              "tier": 3,
+              "why": "Selling to only one city makes less, not cheaper.",
+              "say": [
+                "sell locally",
+                "one city",
+                "local only",
+                "only gujarat"
+              ]
+            },
+            {
+              "id": "a58",
+              "tier": 3,
+              "why": "Cheap delivery by bicycle can't reach the whole country.",
+              "say": [
+                "bicycle delivery",
+                "cycle delivery",
+                "bicycles"
+              ]
+            },
+            {
+              "id": "a59",
+              "tier": 3,
+              "why": "Patents protect ideas; they don't cut costs.",
+              "say": [
+                "patent",
+                "patents",
+                "copyright",
+                "trademark"
+              ]
+            },
+            {
+              "id": "a60",
+              "tier": 3,
+              "why": "Hiring family is kind, but doesn't cut chemical costs.",
+              "say": [
+                "hire family",
+                "family workers",
+                "family members"
+              ]
+            },
+            {
+              "id": "a61",
+              "tier": 3,
+              "why": "A new name won't change what it costs to make.",
+              "say": [
+                "rebrand",
+                "new name",
+                "new logo",
+                "rename"
+              ]
+            }
+          ],
+          "real": {
+            "answer": "make own raw materials",
+            "text": "It built its own plants for the main raw materials: one for LAB near Vadodara and one for soda ash near Bhavnagar.",
+            "source": "https://www.icmrindia.org/free%20resources/casestudies/The%20Nirma%20Story3.htm",
+            "also": [
+              "https://www.business-standard.com/article/companies/can-nirma-repeat-1980s-success-with-cement-116071800891_1.html"
+            ]
+          }
+        },
+        {
+          "kind": "typed",
+          "year": 2016,
+          "title": "A new industry",
+          "stage": 4,
+          "story": "Your plants make soda ash and salt, but washing powder sales are slowing.",
+          "question": "Name a new industry to grow the group into.",
+          "answers": [
+            {
+              "id": "a01",
+              "tier": 0,
+              "why": "Soda ash is the main ingredient of glass, and you already make it.",
+              "say": [
+                "glass",
+                "glass factory",
+                "glassware",
+                "glass bottles",
+                "glass making",
+                "window glass",
+                "float glass",
+                "glass industry"
+              ]
+            },
+            {
+              "id": "a02",
+              "tier": 0,
+              "why": "Made from salt, like soda ash, and every factory needs it.",
+              "say": [
+                "caustic soda",
+                "chlor alkali",
+                "chlorine",
+                "bleaching powder",
+                "sodium bicarbonate",
+                "baking soda"
+              ]
+            },
+            {
+              "id": "a03",
+              "tier": 0,
+              "why": "Buy a soda ash maker abroad and own more of the world's supply.",
+              "say": [
+                "buy a foreign company",
+                "buy abroad",
+                "buy a company abroad",
+                "foreign acquisition",
+                "overseas company",
+                "buy an american company",
+                "go global",
+                "expand abroad",
+                "international"
+              ]
+            },
+            {
+              "id": "a04",
+              "tier": 0,
+              "why": "You already make salt, and every kitchen needs it.",
+              "say": [
+                "packaged salt",
+                "edible salt",
+                "iodised salt",
+                "salt",
+                "salt business",
+                "table salt"
+              ]
+            },
+            {
+              "id": "a05",
+              "tier": 0,
+              "why": "Soda ash and its cousins sell to factories all over the world.",
+              "say": [
+                "soda ash",
+                "sell soda ash",
+                "more soda ash",
+                "soda ash exports",
+                "export soda ash"
+              ]
+            },
+            {
+              "id": "a06",
+              "tier": 1,
+              "why": "Big factories, heavy loads and steady demand from building, like soda ash.",
+              "say": [
+                "cement",
+                "cement plant",
+                "cement factory",
+                "cement business",
+                "cement industry",
+                "cements"
+              ]
+            },
+            {
+              "id": "a07",
+              "tier": 1,
+              "why": "You already run chemical plants and know the risks.",
+              "say": [
+                "chemicals",
+                "chemical industry",
+                "chemical",
+                "specialty chemicals",
+                "speciality chemicals",
+                "detergent chemicals",
+                "industrial chemicals",
+                "petrochemicals"
+              ]
+            },
+            {
+              "id": "a08",
+              "tier": 1,
+              "why": "Medicines need chemistry and careful factories, which you know.",
+              "say": [
+                "pharmaceuticals",
+                "pharma",
+                "medicines",
+                "medicine",
+                "drugs",
+                "pharmaceutical",
+                "api",
+                "medical"
+              ]
+            },
+            {
+              "id": "a09",
+              "tier": 1,
+              "why": "Homes and roads need much more than cement.",
+              "say": [
+                "building materials",
+                "construction materials",
+                "gypsum",
+                "plaster",
+                "plaster of paris",
+                "wall putty",
+                "construction chemicals"
+              ]
+            },
+            {
+              "id": "a10",
+              "tier": 2,
+              "why": "Farmers need it, but prices are set by the government.",
+              "say": [
+                "fertilizers",
+                "fertiliser",
+                "fertilizer",
+                "fertilisers",
+                "urea",
+                "agrochemicals",
+                "pesticides"
+              ]
+            },
+            {
+              "id": "a11",
+              "tier": 2,
+              "why": "Paper is big business, but it needs forests and water.",
+              "say": [
+                "paper",
+                "paper mill",
+                "paper industry",
+                "tissue paper",
+                "cardboard"
+              ]
+            },
+            {
+              "id": "a12",
+              "tier": 2,
+              "why": "Plastics are chemistry, but crowded with giants.",
+              "say": [
+                "plastics",
+                "plastic",
+                "polymers",
+                "pvc",
+                "plastic packaging",
+                "packaging"
+              ]
+            },
+            {
+              "id": "a13",
+              "tier": 2,
+              "why": "Steel is huge, but needs ore and enormous plants.",
+              "say": [
+                "steel",
+                "steel plant",
+                "iron",
+                "metals",
+                "aluminium",
+                "aluminum"
+              ]
+            },
+            {
+              "id": "a14",
+              "tier": 2,
+              "why": "Clothes are a big trade, but far from chemistry.",
+              "say": [
+                "textiles",
+                "textile",
+                "clothes",
+                "garments",
+                "fashion",
+                "cotton"
+              ]
+            },
+            {
+              "id": "a15",
+              "tier": 2,
+              "why": "Training people matters, but it doesn't grow the plants.",
+              "say": [
+                "education",
+                "university",
+                "colleges",
+                "schools",
+                "school",
+                "college",
+                "teaching"
+              ]
+            },
+            {
+              "id": "a16",
+              "tier": 2,
+              "why": "Hospitals help people, but they're a different skill.",
+              "say": [
+                "hospitals",
+                "healthcare",
+                "health care",
+                "hospital",
+                "clinics"
+              ]
+            },
+            {
+              "id": "a17",
+              "tier": 2,
+              "why": "Land and buildings tie up money for years.",
+              "say": [
+                "real estate",
+                "property",
+                "housing",
+                "flats",
+                "apartments"
+              ]
+            },
+            {
+              "id": "a18",
+              "tier": 2,
+              "why": "Roads and bridges need government contracts.",
+              "say": [
+                "construction",
+                "infrastructure",
+                "roads",
+                "bridges",
+                "builders"
+              ]
+            },
+            {
+              "id": "a19",
+              "tier": 2,
+              "why": "Power is steady, but heavily regulated.",
+              "say": [
+                "power",
+                "electricity",
+                "power plants",
+                "energy",
+                "power generation",
+                "thermal power"
+              ]
+            },
+            {
+              "id": "a20",
+              "tier": 2,
+              "why": "Green power is growing, but many already compete.",
+              "say": [
+                "solar",
+                "solar energy",
+                "renewable energy",
+                "renewables",
+                "wind energy",
+                "green energy",
+                "solar panels",
+                "green hydrogen"
+              ]
+            },
+            {
+              "id": "a21",
+              "tier": 2,
+              "why": "Beauty products sell well, but need strong brands.",
+              "say": [
+                "cosmetics",
+                "beauty products",
+                "skincare",
+                "personal care",
+                "shampoo",
+                "soaps"
+              ]
+            },
+            {
+              "id": "a22",
+              "tier": 2,
+              "why": "Food is huge, but nothing like a chemical plant.",
+              "say": [
+                "food",
+                "packaged food",
+                "snacks",
+                "food processing",
+                "biscuits",
+                "fmcg"
+              ]
+            },
+            {
+              "id": "a23",
+              "tier": 2,
+              "why": "A daily need, but crowded and farm-based.",
+              "say": [
+                "tea",
+                "cooking oil",
+                "edible oil",
+                "spices",
+                "rice",
+                "flour"
+              ]
+            },
+            {
+              "id": "a24",
+              "tier": 2,
+              "why": "Bricks and tiles sell with cement, but the margins are thin.",
+              "say": [
+                "bricks",
+                "tiles",
+                "ceramics",
+                "sanitaryware",
+                "ceramic tiles",
+                "marble"
+              ]
+            },
+            {
+              "id": "a25",
+              "tier": 2,
+              "why": "Paint is chemistry, but the big names hold the market.",
+              "say": [
+                "paint",
+                "paints",
+                "coatings"
+              ]
+            },
+            {
+              "id": "a26",
+              "tier": 2,
+              "why": "Limestone feeds cement, but mining alone is slow and risky.",
+              "say": [
+                "mining",
+                "minerals",
+                "limestone",
+                "quarry",
+                "quarrying"
+              ]
+            },
+            {
+              "id": "a27",
+              "tier": 2,
+              "why": "Exporting what you already make helps, but it isn't a new industry.",
+              "say": [
+                "exports",
+                "export",
+                "exporting",
+                "sell overseas"
+              ]
+            },
+            {
+              "id": "a28",
+              "tier": 2,
+              "why": "Water filters use chemistry, but it's a small market.",
+              "say": [
+                "water purifiers",
+                "water treatment",
+                "water purifier",
+                "ro"
+              ]
+            },
+            {
+              "id": "a29",
+              "tier": 3,
+              "why": "Airlines lose money most years, and you know nothing of planes.",
+              "say": [
+                "airlines",
+                "airline",
+                "aviation",
+                "planes",
+                "airport"
+              ]
+            },
+            {
+              "id": "a30",
+              "tier": 3,
+              "why": "Cars need huge factories and a skill you don't have.",
+              "say": [
+                "cars",
+                "car",
+                "automobiles",
+                "bikes",
+                "motorbikes",
+                "scooters",
+                "car company"
+              ]
+            },
+            {
+              "id": "a31",
+              "tier": 3,
+              "why": "Electric cars were early and costly in 2016.",
+              "say": [
+                "electric vehicles",
+                "ev",
+                "electric cars",
+                "batteries",
+                "lithium",
+                "ev batteries"
+              ]
+            },
+            {
+              "id": "a32",
+              "tier": 3,
+              "why": "Software needs coders, not chemical plants.",
+              "say": [
+                "software",
+                "information technology",
+                "tech",
+                "technology",
+                "apps",
+                "it services"
+              ]
+            },
+            {
+              "id": "a33",
+              "tier": 3,
+              "why": "Phone networks cost billions and are crowded.",
+              "say": [
+                "telecom",
+                "mobile network",
+                "phones",
+                "telephone",
+                "5g",
+                "internet provider"
+              ]
+            },
+            {
+              "id": "a34",
+              "tier": 3,
+              "why": "Banks need licences and trust built over decades.",
+              "say": [
+                "banking",
+                "bank",
+                "insurance",
+                "finance",
+                "loans",
+                "mutual funds",
+                "fintech"
+              ]
+            },
+            {
+              "id": "a35",
+              "tier": 3,
+              "why": "Films are a gamble, nothing like a factory.",
+              "say": [
+                "films",
+                "movies",
+                "bollywood",
+                "film production",
+                "entertainment",
+                "media",
+                "tv channel"
+              ]
+            },
+            {
+              "id": "a36",
+              "tier": 3,
+              "why": "A cricket team is a cost, not a business you know.",
+              "say": [
+                "cricket team",
+                "ipl team",
+                "sports team",
+                "sports",
+                "football club"
+              ]
+            },
+            {
+              "id": "a37",
+              "tier": 3,
+              "why": "Hotels are a service trade, far from chemistry.",
+              "say": [
+                "hotels",
+                "hotel",
+                "tourism",
+                "travel",
+                "restaurants",
+                "resorts"
+              ]
+            },
+            {
+              "id": "a38",
+              "tier": 3,
+              "why": "Chips cost billions and need skills India barely had in 2016.",
+              "say": [
+                "semiconductors",
+                "chips",
+                "microchips",
+                "electronics",
+                "chip factory"
+              ]
+            },
+            {
+              "id": "a39",
+              "tier": 3,
+              "why": "Defence needs government approval and years of trials.",
+              "say": [
+                "defence",
+                "defense",
+                "weapons",
+                "military"
+              ]
+            },
+            {
+              "id": "a40",
+              "tier": 3,
+              "why": "Shops are a different trade, with thin profits.",
+              "say": [
+                "retail",
+                "supermarkets",
+                "supermarket",
+                "shops",
+                "malls",
+                "stores",
+                "retail chain"
+              ]
+            },
+            {
+              "id": "a41",
+              "tier": 3,
+              "why": "Online shops were losing money in 2016.",
+              "say": [
+                "ecommerce",
+                "e commerce",
+                "online shopping",
+                "online store",
+                "online"
+              ]
+            },
+            {
+              "id": "a42",
+              "tier": 3,
+              "why": "Moving goods is a thin-profit service.",
+              "say": [
+                "logistics",
+                "shipping",
+                "transport",
+                "trucking",
+                "courier",
+                "delivery"
+              ]
+            },
+            {
+              "id": "a43",
+              "tier": 3,
+              "why": "Gold is a trade of trust, not chemistry.",
+              "say": [
+                "gold",
+                "jewellery",
+                "jewelry",
+                "diamonds",
+                "silver"
+              ]
+            },
+            {
+              "id": "a44",
+              "tier": 3,
+              "why": "Farming is slow and depends on the rain.",
+              "say": [
+                "agriculture",
+                "farming",
+                "farms",
+                "organic farming"
+              ]
+            },
+            {
+              "id": "a45",
+              "tier": 3,
+              "why": "Milk spoils fast and needs a whole new network.",
+              "say": [
+                "dairy",
+                "milk",
+                "ice cream",
+                "dairy products"
+              ]
+            },
+            {
+              "id": "a46",
+              "tier": 3,
+              "why": "Crypto is a gamble, not a business you can build plants for.",
+              "say": [
+                "crypto",
+                "bitcoin",
+                "cryptocurrency",
+                "blockchain",
+                "nft"
+              ]
+            },
+            {
+              "id": "a47",
+              "tier": 3,
+              "why": "Artificial intelligence was far from a chemical group's skills in 2016.",
+              "say": [
+                "ai",
+                "artificial intelligence",
+                "robots",
+                "robotics"
+              ]
+            },
+            {
+              "id": "a48",
+              "tier": 3,
+              "why": "Space is costly and very far from your skills.",
+              "say": [
+                "space",
+                "rockets",
+                "satellites"
+              ]
+            },
+            {
+              "id": "a49",
+              "tier": 3,
+              "why": "Toys need design and fashion, not chemistry.",
+              "say": [
+                "toys",
+                "games",
+                "video games",
+                "gaming"
+              ]
+            },
+            {
+              "id": "a50",
+              "tier": 3,
+              "why": "Furniture is heavy and crowded with small makers.",
+              "say": [
+                "furniture",
+                "wood",
+                "timber"
+              ]
+            },
+            {
+              "id": "a51",
+              "tier": 3,
+              "why": "Shoes and bags are fashion, not chemistry.",
+              "say": [
+                "shoes",
+                "footwear",
+                "bags",
+                "leather"
+              ]
+            },
+            {
+              "id": "a52",
+              "tier": 3,
+              "why": "Drinks need bottling and cold chains.",
+              "say": [
+                "soft drinks",
+                "beverages",
+                "drinks",
+                "bottled water",
+                "juice",
+                "cola"
+              ]
+            },
+            {
+              "id": "a53",
+              "tier": 3,
+              "why": "Tobacco harms people, and Stackly won't count it.",
+              "say": [
+                "tobacco",
+                "cigarettes",
+                "alcohol",
+                "liquor",
+                "beer"
+              ]
+            },
+            {
+              "id": "a54",
+              "tier": 3,
+              "why": "News and papers are hard to make money from.",
+              "say": [
+                "newspaper",
+                "news",
+                "magazine",
+                "publishing",
+                "books"
+              ]
+            },
+            {
+              "id": "a55",
+              "tier": 3,
+              "why": "Schools for coaching are crowded and very local.",
+              "say": [
+                "coaching",
+                "tuition",
+                "coaching classes",
+                "edtech"
+              ]
+            },
+            {
+              "id": "a56",
+              "tier": 3,
+              "why": "Shipping lines need huge ships and luck.",
+              "say": [
+                "shipbuilding",
+                "ships",
+                "ship",
+                "ports",
+                "port"
+              ]
+            },
+            {
+              "id": "a57",
+              "tier": 3,
+              "why": "Oil drilling needs licences and huge risks.",
+              "say": [
+                "oil",
+                "oil and gas",
+                "petrol",
+                "crude oil",
+                "refinery",
+                "gas"
+              ]
+            },
+            {
+              "id": "a58",
+              "tier": 3,
+              "why": "Mobile phones are made by giants abroad.",
+              "say": [
+                "smartphones",
+                "mobile phones",
+                "laptops",
+                "computers"
+              ]
+            },
+            {
+              "id": "a59",
+              "tier": 3,
+              "why": "Restaurants and cafes are a different skill.",
+              "say": [
+                "cafe",
+                "cafes",
+                "fast food",
+                "food delivery",
+                "cloud kitchen"
+              ]
+            },
+            {
+              "id": "a60",
+              "tier": 3,
+              "why": "Making films and music won't use your plants.",
+              "say": [
+                "music",
+                "music label",
+                "concerts",
+                "events"
+              ]
+            },
+            {
+              "id": "a61",
+              "tier": 3,
+              "why": "Gyms and fitness are a local service.",
+              "say": [
+                "gym",
+                "gyms",
+                "fitness",
+                "yoga"
+              ]
+            },
+            {
+              "id": "a62",
+              "tier": 3,
+              "why": "Charity is good, but it isn't an industry to grow into.",
+              "say": [
+                "charity",
+                "ngo",
+                "donations",
+                "foundation"
+              ]
+            }
+          ],
+          "real": {
+            "answer": "cement",
+            "text": "In 2016 it agreed to buy Lafarge's Indian cement business for about 1.4 billion dollars, one of India's biggest buyouts paid for mostly with loans.",
+            "source": "https://www.business-standard.com/article/companies/nirma-cements-1-4-bn-lafarge-india-buyout-116071100403_1.html",
+            "also": [
+              "https://qz.com/india/729444/why-an-iconic-indian-detergent-maker-has-made-a-billion-dollar-bet-on-cement"
+            ]
           }
         }
       ]

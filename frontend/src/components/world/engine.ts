@@ -48,7 +48,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { bodies, dusk, getDaylight, onDaylight, type Daylight } from "../../lib/daylight";
-import { OUTLINE, SOLID } from "./kit";
+import { OUTLINE, SOLID, piece } from "./kit";
 import { Garden } from "./garden";
 import { C, shop, stall, type Built, type StallVersion } from "./models";
 
@@ -159,6 +159,10 @@ export class WorldEngine {
   private offDay: () => void;
   private disposed = false;
   private closed = false; // the shutter is down (a turn scored 0)
+  // Phase 26: the sign wears a cloth during play; the name comes only with the finish.
+  private cloth: Group | null = null;
+  private plate: Mesh | null = null;
+  private revealed: string | null = null;
   private bandsHigh = 10;
 
   constructor(host: HTMLElement, opts: WorldOptions) {
@@ -356,8 +360,70 @@ export class WorldEngine {
 
   private make(stageN: number): Built {
     const b = stageN === 0 ? stall(this.version) : shop();
+    this.cover(b);
     this.dress(b);
     return b;
+  }
+
+  /** A canvas cloth tied over the sign, or the name once it is revealed. */
+  private cover(b: Built) {
+    this.cloth = null;
+    this.plate = null;
+    const s = b.sign;
+    if (!s) return;
+    if (this.revealed) {
+      this.plate = namePlate(this.revealed, s);
+      (this.plate.material as MeshBasicMaterial).opacity = 1;
+      b.group.add(this.plate);
+      return;
+    }
+    const x0 = s.x - s.w / 2 - 0.35;
+    const w = s.w + 0.7;
+    this.cloth = piece((k) => {
+      k.box(x0, s.y - 0.7, s.z + 0.05, w, s.h + 1.0, 0.2, CLOTH, { studs: false });
+      const folds = Math.max(3, Math.round(w / 1.6));
+      for (let i = 1; i < folds; i++) k.box(x0 + (i * w) / folds - 0.12, s.y - 0.7, s.z + 0.25, 0.24, s.h + 1.0, 0.12, CLOTH_FOLD, { studs: false, edge: false });
+      k.box(x0 - 0.1, s.y + s.h + 0.1, s.z, w + 0.2, 0.3, 0.5, ROPE, { studs: false });
+    });
+    b.group.add(this.cloth);
+  }
+
+  /**
+   * The reveal (phase 26): the lights go down, the cloth drops, and the real
+   * name lights up on the sign. About two seconds; a tap skips to the end.
+   */
+  async reveal(name: string): Promise<void> {
+    if (this.revealed === name) return;
+    this.revealed = name;
+    const s = this.built?.sign;
+    if (!this.built || !s) return;
+    await document.fonts?.load('800 40px "Baloo 2"').catch(() => undefined);
+    if (this.disposed || !this.built) return;
+    const cloth = this.cloth;
+    this.plate = namePlate(name, s);
+    this.built.group.add(this.plate);
+    const mat = this.plate.material as MeshBasicMaterial;
+    if (this.reduced) {
+      if (cloth) cloth.visible = false;
+      mat.opacity = 1;
+      this.kick();
+      return;
+    }
+    const lights = [this.hemi, this.key, this.rim];
+    const base = lights.map((l) => l.intensity);
+    const dim = (k: number) => lights.forEach((l, i) => (l.intensity = base[i] * (1 - 0.55 * k)));
+    await this.run(2100, (t) => {
+      dim(t < 0.25 ? ease(t / 0.25) : t < 0.75 ? 1 : 1 - ease((t - 0.75) / 0.25));
+      const drop = clamp01((t - 0.22) / 0.3);
+      if (cloth) {
+        cloth.position.y = -easeIn(drop) * (s.y + 0.5);
+        cloth.position.z = drop * 1.2;
+        cloth.visible = drop < 1;
+      }
+      mat.opacity = ease(clamp01((t - 0.45) / 0.25));
+      this.plate?.scale.setScalar(0.92 + 0.08 * ease(clamp01((t - 0.45) / 0.3)));
+    });
+    dim(0);
   }
 
   /** The building wears its own materials, so night light reaches it and not the garden. */
@@ -1000,9 +1066,21 @@ export class WorldEngine {
     p.y = 0.9 + Math.abs(Math.sin(p.x * 0.6 + p.z * 0.6)) * Math.min(1, this.ballV.length() / 10) * 0.6;
   }
 
+  /** The share picture never shows the name: the cloth goes back on for the photo. */
   snapshot(): string {
+    const plate = this.plate?.visible;
+    const cloth = this.cloth?.visible;
+    if (this.plate) this.plate.visible = false;
+    if (this.cloth) {
+      this.cloth.visible = true;
+      this.cloth.position.set(0, 0, 0);
+    }
     this.renderer.render(this.scene, this.camera);
-    return this.canvas.toDataURL("image/png");
+    const url = this.canvas.toDataURL("image/png");
+    if (this.plate) this.plate.visible = plate ?? true;
+    if (this.cloth) this.cloth.visible = cloth ?? false;
+    this.renderer.render(this.scene, this.camera);
+    return url;
   }
 
   dispose() {
@@ -1042,4 +1120,42 @@ function shutterSlats() {
   t.repeat.set(1, 6);
   t.colorSpace = SRGBColorSpace;
   return t;
+}
+
+const CLOTH = 0xe8dcc2;
+const CLOTH_FOLD = 0xcdbf9f;
+const ROPE = 0x8a6a3e;
+
+/** The company's name on the sign, drawn once the day is finished (Baloo 2, unlit so it glows at night). */
+function namePlate(name: string, s: { x: number; y: number; z: number; w: number; h: number }): Mesh {
+  const W = 1024;
+  const H = Math.round((W * s.h) / s.w);
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d");
+  if (g) {
+    g.fillStyle = "#ffffff";
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = "#2f6fd6";
+    g.fillRect(0, 0, W, H * 0.2);
+    let size = H * 0.62;
+    g.font = `800 ${size}px "Baloo 2", system-ui, sans-serif`;
+    while (g.measureText(name).width > W * 0.86 && size > 20) {
+      size -= 4;
+      g.font = `800 ${size}px "Baloo 2", system-ui, sans-serif`;
+    }
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.shadowColor = "rgba(255, 198, 41, 0.9)";
+    g.shadowBlur = size * 0.25;
+    g.fillStyle = "#10204a";
+    g.fillText(name, W / 2, H * 0.6);
+  }
+  const tex = new CanvasTexture(c);
+  tex.colorSpace = SRGBColorSpace;
+  const m = new Mesh(new PlaneGeometry(s.w, s.h), new MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false }));
+  m.position.set(s.x, s.y + s.h / 2, s.z + 0.1);
+  m.renderOrder = 2;
+  return m;
 }

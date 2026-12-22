@@ -9,7 +9,6 @@ import {
   fetchSkylineTurn,
   skylineAnswer,
   skylineFinish,
-  skylineName,
   skylineReady,
   skylineTry,
   type SkylineAnswerIn,
@@ -25,7 +24,7 @@ import {
 } from "../../lib/api";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import { ON_PREVIEW_HOST } from "../../lib/features";
-import { bonusAt, markPlayedHere, MAX_DAY, setForcedStills, shareText, stillUrl, useNoClock, forcedStills } from "../../lib/skyline";
+import { markPlayedHere, MAX_DAY, setForcedStills, shareText, stillUrl, useNoClock, forcedStills } from "../../lib/skyline";
 import { formatDay } from "../../lib/leagueFormat";
 import { setMotion, getMotion } from "../../lib/prefs";
 import { toast } from "../../lib/toast";
@@ -38,7 +37,6 @@ import ActionButton from "../ActionButton";
 import { announcePoints } from "../Header";
 import Stage, { type StageHandle } from "./Stage";
 import Pieces, { planSentence } from "./Pieces";
-import NameSheet from "./NameSheet";
 import ResultBar from "./ResultBar";
 import TypedAnswer from "./TypedAnswer";
 import Points, { type PointsHandle } from "./Points";
@@ -154,8 +152,6 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
   const answers = useRef<Answer[]>([]);
   const [left, setLeft] = useState<number | null>(null);
   const deadline = useRef<number | null>(null);
-  const [name, setName] = useState<{ guess: string; turn: number; right: boolean } | null>(null);
-  const [naming, setNaming] = useState(false);
   const [play, setPlay] = useState<SkylinePlay | null>(day.played);
   const [busy, setBusy] = useState(false);
   const [away, setAway] = useState(false);
@@ -443,8 +439,6 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
     try {
       const body: SkylineFinishIn = {
         answers: Array.from({ length: turns }, (_, i) => i + 1).map((n) => answers.current.find((a) => a.t === n) ?? { t: n, timed_out: true }),
-        name_guess: name?.guess ?? null,
-        name_turn: name?.turn ?? null,
       };
       const out = await skylineFinish(day.n, body);
       if (!user) markPlayedHere(day.n);
@@ -458,20 +452,6 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
       toast.error("Your day wasn't saved", "Your answers are still here. Try again.", () => void finish());
     } finally {
       setBusy(false);
-    }
-  }
-
-  async function guessName(g: string): Promise<boolean> {
-    const turn = step === "intro" ? 1 : t;
-    try {
-      const r = await skylineName(day.n, g);
-      setName({ guess: g, turn, right: r.right });
-      if (r.right) toast.success("Right", `${bonusAt(turn)} points are added at the end.`);
-      else toast.info("Not this one", "The story carries on.");
-      return r.right;
-    } catch {
-      toast.error("Your guess didn't go through", "It wasn't used up. Try again.");
-      throw new Error("failed");
     }
   }
 
@@ -505,19 +485,6 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
             <YearRoll year={step === "end" && play ? year : year} />
             <span className="sky-hud-stage">{STAGE_NAMES[Math.min(5, built)]}</span>
           </span>
-          {step !== "end" && (
-            <button
-              type="button"
-              className="sky-hud-name glass-layer is-clear"
-              onClick={(e) => {
-                e.stopPropagation();
-                setNaming(true);
-              }}
-              disabled={!!name || step === "finishing"}
-            >
-              {name ? (name.right ? "Named" : "Guess used") : "Name the company"}
-            </button>
-          )}
         </div>
         {typed && step !== "intro" && step !== "end" && <Points ref={points} total={results.reduce((a, r) => a + r.points, 0)} />}
         {slam && !prefersReducedMotion() && (
@@ -547,7 +514,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
             <h1 className="sky-title" id="sky-title">
               {day.scene}
             </h1>
-            <p className="sky-lede">Each turn asks you one thing. Type your idea and watch the place grow. Guess the company if you can.</p>
+            <p className="sky-lede">Each turn asks you one thing. Type your idea and watch the place grow. The sign stays covered until the end.</p>
             <button type="button" className="btn btn-primary btn-play" onClick={start} data-main-action>
               Play
             </button>
@@ -564,7 +531,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
             <ul className="sky-rules">
               <li>Five turns. Three times you make a move, twice you call a number.</li>
               <li>{noClock ? "You're playing without the clock." : "Each turn has 30 seconds once you tap Ready. Reading comes first, with no clock."}</li>
-              <li>Name the company whenever you like. One guess, worth more the earlier you're right.</li>
+              <li>The sign stays covered until the end, when you find out who it was.</li>
             </ul>
             <div className="sky-tiers" aria-label="How turns score">
               {[0, 1, 2, 3, 4].map((tier) => (
@@ -658,7 +625,6 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
         {step === "end" && play && <SkylineEnd day={day} play={play} user={user} onOpenAuth={onOpenAuth} stage={stage} mode={mode} />}
       </div>
 
-      {naming && <NameSheet turn={step === "intro" ? 1 : t} onGuess={guessName} onClose={() => setNaming(false)} />}
       {tools && <TestTools day={day} days={days} onReplay={onReplay} onJump={jumpTo} />}
     </div>
   );
@@ -667,20 +633,21 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
 // ---------- The ending ----------
 
 function SkylineEnd({ day, play, user, onOpenAuth, stage, mode }: { day: SkylineDay; play: SkylinePlay; user: UserPublic | null; onOpenAuth: () => void; stage: React.RefObject<StageHandle>; mode: "3d" | "stills" }) {
-  const rows = play.tiers.length + 1;
+  const rows = play.tiers.length;
   const [step, setStep] = useState(() => (prefersReducedMotion() || day.played ? rows + 1 : 0));
   const [stats, setStats] = useState<{ players: number; average: number } | null>(null);
   const [copied, setCopied] = useState(false);
   const [imaged, setImaged] = useState<string | null>(null);
   const number = day.number ?? day.n;
-  const text = shareText(number, play.tiers, play.total, play.named);
+  const text = shareText(number, play.tiers, play.total);
   const ref = useRef<HTMLElement>(null);
 
   // The finished building slides into your street (signed in: your earlier days).
   useEffect(() => {
     let cancelled = false;
     const others = (houses: SkylineHouse[]) => houses.filter((h) => h.n !== day.n).map((h) => stageAfter(h.trade, h.tiers, 5, 2020));
-    (user ? fetchSkylineStreet().catch(() => [] as SkylineHouse[]) : Promise.resolve([] as SkylineHouse[])).then((houses) => {
+    const revealed = stage.current?.reveal?.(play.company) ?? Promise.resolve();
+    Promise.all([revealed, user ? fetchSkylineStreet().catch(() => [] as SkylineHouse[]) : Promise.resolve([] as SkylineHouse[])]).then(([, houses]) => {
       if (!cancelled) void stage.current?.street(others(houses));
     });
     fetchSkylineStats(day.n).then((s) => !cancelled && setStats(s)).catch(() => {});
@@ -731,12 +698,13 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode }: { day: Skyline
           <li key={i} className={`sky-row ${step >= i + 1 ? "is-in" : ""}`}>
             <span className="sky-row-label">Turn {i + 1}</span>
             <TierMark tier={tier} name={day.tiers[tier] ?? "Shop shut"} />
+            {play.turn_sources?.[i]?.[0] && (
+              <a className="ripple-source sky-row-source" href={play.turn_sources[i][0]} target="_blank" rel="noopener noreferrer">
+                Source<span className="visually-hidden"> for turn {i + 1} (opens in a new tab)</span>
+              </a>
+            )}
           </li>
         ))}
-        <li className={`sky-row ${step >= rows ? "is-in" : ""}`}>
-          <span className="sky-row-label">Naming it</span>
-          <span className="sky-row-value">{play.named ? `+${play.name_bonus}` : "Not named"}</span>
-        </li>
       </ol>
       {play.saved && !play.archive && play.points_balance !== null && <p className="section-text">Saved, with your building. You have {play.points_balance} points.</p>}
       {play.saved && play.archive && <p className="section-text">Saved. Past days score no points.</p>}

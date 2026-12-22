@@ -111,6 +111,11 @@ later value (`tests/test_league_schema.py` replay test). `html[data-style]`
 is "sign" (default) or "cream" (`?style=` on previews only, theme-init.js).
 The data limiter (40 a minute per IP) counts Skyline's calls: clear
 `rate_limit_buckets` on the local database during long browser runs.
+**Phase 26 (night light, reveal, buildings, live sky; branch `skyline`, preview only):**
+"Name the company" is gone; Skyline scores out of 500. The company's name
+and the turns' source links (URLs often carry the name) reach the browser
+only with `/finish` (`turn_sources`); the sign wears a cloth until the
+reveal, and the share picture always shows the cloth.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

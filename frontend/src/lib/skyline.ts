@@ -5,17 +5,13 @@ import { useSyncExternalStore } from "react";
 // shut"), so the points, one icon and one light colour always show with them.
 export const TIER_POINTS = [100, 85, 50, 25, 0] as const;
 export const TIER_ICON = ["star", "sun", "half", "dot", "shut"] as const;
-export const NAME_BONUS = [100, 80, 60, 40, 20]; // naming before turn 2, then 3, 4, 5, during 5
-export const MAX_DAY = 600;
-
-export function bonusAt(turn: number): number {
-  return NAME_BONUS[Math.min(5, Math.max(1, turn)) - 1];
-}
+// Phase 26: five turns of 100; naming the company is gone (the sign is covered until the end).
+export const MAX_DAY = 500;
 
 // Share text: one square per turn (emojis only in share text, voice.md).
 const SQUARE = ["🟨", "🟧", "🟦", "🟪", "⬛"];
-export function shareText(number: number, tiers: number[], total: number, named: boolean): string {
-  return [`Stackly Skyline #${number}`, tiers.map((t) => SQUARE[t] ?? "⬛").join(""), `${total} / ${MAX_DAY}${named ? " · named it" : ""}`, "stackslymetrics.com"].join("\n");
+export function shareText(number: number, tiers: number[], total: number): string {
+  return [`Stackly Skyline #${number}`, tiers.map((t) => SQUARE[t] ?? "⬛").join(""), `${total} / ${MAX_DAY}`, "stackslymetrics.com"].join("\n");
 }
 
 // "Play without the clock" (Settings): same points, no 30 seconds.
@@ -88,30 +84,4 @@ export function markPlayedHere(n: number): void {
   } catch {
     /* private mode */
   }
-}
-
-// The names to pick from when naming the company: a wide list of household
-// names, so the list itself gives nothing away. Typed with autocomplete.
-export const COMPANY_NAMES = [
-  "Adidas", "Airbus", "Akzo Nobel", "Alphabet", "Amazon", "Amul", "Apple", "Asian Paints", "Atari", "Bajaj Auto",
-  "Bata", "Bayer", "Bikaji", "Bisleri", "Boeing", "Bosch", "Britannia", "Cadbury", "Canon", "Casio",
-  "Cipla", "Colgate-Palmolive", "Dabur", "Danone", "Dell", "Disney", "Dr. Reddy's", "Dyson", "Eicher Motors", "Electrolux",
-  "Emami", "Ferrari", "Ferrero", "Fevicol", "Ford", "Fujifilm", "Gillette", "Godrej", "Haldiram's", "Hamleys",
-  "Harley-Davidson", "Hasbro", "Havells", "Heinz", "Hero MotoCorp", "Hershey's", "Hindustan Unilever", "Hitachi", "Honda", "HP",
-  "Hyundai", "IBM", "IKEA", "Infosys", "Intel", "ITC", "Kellogg's", "Kikkoman", "Kraft", "L'Oreal",
-  "Lakme", "LEGO", "Lenovo", "LG", "Lindt", "Mahindra", "Marico", "Mars", "Mattel", "Maruti Suzuki",
-  "McDonald's", "Mercedes-Benz", "Michelin", "Microsoft", "Mitsubishi", "MRF", "Nestle", "Netflix", "Nike", "Nintendo",
-  "Nirma", "Nivea", "Nokia", "Nvidia", "Olympus", "Panasonic", "Parle", "PepsiCo", "Peugeot", "Philips",
-  "Pidilite", "Porsche", "Procter & Gamble", "Puma", "Raymond", "Reckitt", "Reliance", "Rolex", "Samsung", "Sega",
-  "Sharp", "Shell", "Siemens", "Sony", "Starbucks", "Subway", "Suzuki", "Swatch", "Tata Motors", "Tata Tea",
-  "Tesla", "Titan", "Toshiba", "Toyota", "Tupperware", "TVS Motor", "Unilever", "Volkswagen", "Volvo", "Whirlpool",
-  "Wipro", "Wrigley", "Xerox", "Yakult", "Yamaha", "Zara",
-];
-
-export function suggestions(q: string, limit = 8): string[] {
-  const s = q.trim().toLowerCase();
-  if (!s) return [];
-  const starts = COMPANY_NAMES.filter((n) => n.toLowerCase().startsWith(s));
-  const inside = COMPANY_NAMES.filter((n) => !n.toLowerCase().startsWith(s) && n.toLowerCase().includes(s));
-  return [...starts, ...inside].slice(0, limit);
 }

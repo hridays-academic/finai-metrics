@@ -2,6 +2,7 @@
 // on black, with the score and one square per turn. No names and nothing
 // about the player beyond what they chose to share. Drawn in code.
 import { shareCanvas } from "../../lib/shareCard";
+import { MAX_DAY } from "../../lib/skyline";
 
 const W = 1080;
 const H = 1920;
@@ -55,7 +56,7 @@ export async function shareSkyline(opts: { picture: string; number: number; tota
   g.fillText(String(opts.total), W / 2, 1640);
   g.fillStyle = "#cfc6ad";
   g.font = font(56);
-  g.fillText("of 600", W / 2, 1715);
+  g.fillText(`of ${MAX_DAY}`, W / 2, 1715);
   const size = 70;
   const gap = 26;
   const total = opts.tiers.length * size + (opts.tiers.length - 1) * gap;

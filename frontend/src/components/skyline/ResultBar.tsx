@@ -59,9 +59,13 @@ export default function ResultBar({ result: r, tierName, continueLabel, onContin
       </div>
       <div className="answer-bar-foot">
         <span className="sky-foot-notes">
-          <a className="ripple-source" href={r.real.source} target="_blank" rel="noopener noreferrer">
-            Source<span className="visually-hidden"> (opens in a new tab)</span>
-          </a>
+          {r.real.source ? (
+            <a className="ripple-source" href={r.real.source} target="_blank" rel="noopener noreferrer">
+              Source<span className="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          ) : (
+            <span className="sky-judgement">Sources come at the end, with the name.</span>
+          )}
           {(r.real.also ?? []).map((u, i) => (
             <a key={u} className="ripple-source" href={u} target="_blank" rel="noopener noreferrer">
               Source {i + 2}<span className="visually-hidden"> (opens in a new tab)</span>

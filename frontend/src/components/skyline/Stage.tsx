@@ -19,6 +19,8 @@ export interface StageHandle {
   radiance: (tier: number) => Promise<void>;
   setLamp: (level: number, warn: boolean) => void;
   street: (others: BuildOpts[]) => Promise<void>;
+  /** Phase 26: the cloth drops and the real name lights up on the sign (3D world only). */
+  reveal?: (name: string) => Promise<void>;
   skip: () => void;
   snapshot: () => string | null;
   /** Where the building is on screen (phase 25: points fly out of it). */
@@ -218,6 +220,9 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial,
       engine.current?.setLamp(level, warn);
     },
     async street() {},
+    async reveal(name) {
+      await engine.current?.reveal(name);
+    },
     skip() {
       engine.current?.skip();
     },

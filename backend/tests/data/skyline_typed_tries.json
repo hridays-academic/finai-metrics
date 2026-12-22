@@ -1,5 +1,5 @@
 {
-  "note": "Written on 22 Dec 2026 before the answer lists existed (phase 25, Part D). Each try is what a student might type; sensible=true means a fair answer we should accept. Never edit these to fit the list.",
+  "note": "Written on 22 Dec 2026 before the answer lists existed (phase 25, Part D). Each try is what a student might type; sensible=true means a fair answer we should accept. Never edit these to fit the list. Turns 3 to 5 were added on 22 Dec 2026 (phase 26), also before their lists.",
   "1:1": [
     ["market", true], ["local market", true], ["the market", true], ["markets", true], ["markit", true], ["vegetable market", true], ["sabzi mandi", true], ["mandi", true],
     ["kirana", true], ["kirana store", true], ["kirana shop", true], ["kiranna", true], ["grocery store", true], ["grocery", true], ["grocrey shop", true], ["general store", true],
@@ -28,5 +28,48 @@
     ["mascot", true], ["logo", true], ["nice packaging", true], ["packaging", true], ["bright packet", true],
     ["loudspeaker", true], ["van with speaker", true], ["cinema ad", true], ["sponsor cricket", true], ["sponsorship", true],
     ["qwerty", false], ["nirma", false], ["soap", false], ["money", false], ["sell", false], ["bicycle", false]
+  ],
+  "1:3": [
+    ["soap", true], ["bath soap", true], ["beauty soap", true], ["toilet soap", true], ["bathing soap", true], ["saop bar", true], ["carbolic soap", true], ["baby soap", true],
+    ["shampoo", true], ["shampo", true], ["toothpaste", true], ["toothpast", true], ["tooth powder", true], ["dishwash bar", true], ["dish wash", true], ["dishwashing liquid", true],
+    ["utensil cleaner", true], ["bartan bar", true], ["vessel cleaner", true], ["detergent bar", true], ["washing bar", true], ["detergent cake", true], ["liquid detergent", true], ["fabric softener", true],
+    ["bleach", true], ["neel", true], ["indigo", true], ["fabric whitener", true], ["floor cleaner", true], ["phenyl", true], ["phenol", true], ["toilet cleaner", true],
+    ["bathroom cleaner", true], ["hand wash", true], ["handwash", true], ["sanitiser", true], ["sanitizer", true], ["hair oil", true], ["coconut oil", true], ["talcum powder", true],
+    ["talc", true], ["face cream", true], ["cold cream", true], ["fairness cream", true], ["salt", true], ["iodised salt", true], ["tea", true], ["biscuits", true],
+    ["matchbox", true], ["matches", true], ["agarbatti", true], ["incense sticks", true], ["candles", true], ["cooking oil", true], ["spices", true], ["masala", true],
+    ["toothbrush", true], ["scrubber", true], ["scouring powder", true], ["cleaning powder", true], ["glass cleaner", true], ["mosquito coil", true], ["mosquito repellent", true], ["deodorant", true],
+    ["perfume", true], ["shaving cream", true], ["insect spray", true], ["cockroach spray", true], ["mop", true], ["broom", true], ["brooms", true], ["washing powder for machines", true],
+    ["premium detergent", true], ["better detergent", true], ["starch", true], ["cloth starch", true], ["buckets", true], ["sugar", true], ["rice", true], ["flour", true],
+    ["atta", true], ["noodles", true], ["snacks", true], ["chips", true], ["qwerty", false], ["nirma", false], ["asdfgh", false], ["money", false],
+    ["nothing", false], ["rocket ship", false], ["more of the same", false]
+  ],
+  "1:4": [
+    ["make own raw materials", true], ["own raw materials", true], ["raw materials", true], ["make our own chemicals", true], ["make the chemicals ourselves", true], ["backward integration", true], ["backwards integration", true], ["make own ingredients", true],
+    ["make the ingredients", true], ["own factory", true], ["bigger factory", true], ["huge factory", true], ["mass production", true], ["economies of scale", true], ["economy of scale", true], ["buy in bulk", true],
+    ["bulk buying", true], ["cheaper ingredients", true], ["cheap ingredients", true], ["cut costs", true], ["reduce costs", true], ["lower costs", true], ["cheaper packaging", true], ["simple packaging", true],
+    ["plastic packets", true], ["cut advertising", true], ["less advertising", true], ["fewer ads", true], ["cheap labour", true], ["automation", true], ["machines", true], ["automatic machines", true],
+    ["efficient factory", true], ["efficiency", true], ["reduce waste", true], ["recycling", true], ["own trucks", true], ["own transport", true], ["sell direct to shops", true], ["cut middlemen", true],
+    ["no middlemen", true], ["skip the middleman", true], ["fewer distributors", true], ["cash only", true], ["cash payment", true], ["own power plant", true], ["cheap electricity", true], ["solar power", true],
+    ["factory near raw materials", true], ["factory near the sea", true], ["near port", true], ["own salt pans", true], ["make soda ash", true], ["make our own soda ash", true], ["buy the supplier", true], ["buy a supplier", true],
+    ["take over supplier", true], ["merge with supplier", true], ["long contracts", true], ["long term contracts", true], ["negotiate with suppliers", true], ["bargain with suppliers", true], ["import cheaper", true], ["import chemicals", true],
+    ["lower profit", true], ["low margin", true], ["small profit", true], ["sell more", true], ["high volume", true], ["volume", true], ["smaller packs", true], ["sachets", true],
+    ["government subsidy", true], ["subsidy", true], ["tax break", true], ["cheaper land", true], ["factory in small town", true], ["rural factory", true], ["cheaper transport", true], ["railways", true],
+    ["rail transport", true], ["train workers", true], ["cheaper fuel", true], ["no fancy office", true], ["simple office", true], ["qwerty", false], ["nirma", false], ["cheat", false],
+    ["add sand", false], ["water it down", false], ["steal", false], ["tax evasion", false], ["lie", false]
+  ],
+  "1:5": [
+    ["cement", true], ["cemnt", true], ["glass", true], ["glas", true], ["glass factory", true], ["chemicals", true], ["chemical industry", true], ["salt", true],
+    ["packaged salt", true], ["edible salt", true], ["soda ash", true], ["caustic soda", true], ["fertilizers", true], ["fertiliser", true], ["fertilizer", true], ["pharmaceuticals", true],
+    ["pharma", true], ["medicines", true], ["paper", true], ["plastics", true], ["steel", true], ["textiles", true], ["clothes", true], ["education", true],
+    ["university", true], ["colleges", true], ["schools", true], ["hospitals", true], ["healthcare", true], ["real estate", true], ["construction", true], ["infrastructure", true],
+    ["roads", true], ["power", true], ["electricity", true], ["solar", true], ["solar energy", true], ["renewable energy", true], ["energy", true], ["cosmetics", true],
+    ["beauty products", true], ["food", true], ["packaged food", true], ["snacks", true], ["tea", true], ["cooking oil", true], ["banking", true], ["bank", true],
+    ["insurance", true], ["finance", true], ["software", true], ["it", true], ["telecom", true], ["airlines", true], ["airline", true], ["cars", true],
+    ["electric vehicles", true], ["ev", true], ["batteries", true], ["mining", true], ["minerals", true], ["bricks", true], ["paint", true], ["paints", true],
+    ["tiles", true], ["ceramics", true], ["exports", true], ["export", true], ["buy a foreign company", true], ["buy abroad", true], ["retail", true], ["supermarkets", true],
+    ["ecommerce", true], ["logistics", true], ["shipping", true], ["hotels", true], ["films", true], ["cricket team", true], ["defence", true], ["semiconductors", true],
+    ["chips", true], ["gold", true], ["jewellery", true], ["agriculture", true], ["farming", true], ["dairy", true], ["water purifiers", true], ["gypsum", true],
+    ["detergent chemicals", true], ["building materials", true], ["packaging", true], ["cement plant", true], ["glassware", true], ["qwerty", false], ["nirma", false], ["sleep", false],
+    ["nothing", false], ["asdf", false], ["washing powder", false], ["more powder", false]
   ]
 }

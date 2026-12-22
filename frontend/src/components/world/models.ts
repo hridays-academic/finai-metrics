@@ -39,6 +39,8 @@ export interface Built {
   door: Vector3; // where the path should arrive
   radius: number; // for framing
   height: number;
+  /** The sign board (phase 26: covered by a cloth until the end): centre x, bottom y, front z, size. */
+  sign?: { x: number; y: number; z: number; w: number; h: number };
   studs: number;
   awning?: Group;
   doorPivot?: Group;
@@ -199,6 +201,7 @@ export function stall(version: StallVersion = 1): Built {
   return {
     group, layers, taps, glass, lamps, door: new Vector3(0, 0, 2.6),
     radius: version === 3 ? 10 : 11, height: signY + 2.6, studs: built.studCount, awning,
+    sign: { x: x0 + 1.5 + (W - 3) / 2, y: signY, z: -0.58, w: W - 3, h: 2.6 },
   };
 }
 
@@ -337,5 +340,6 @@ export function shop(): Built {
   return {
     group, layers, taps, glass, lamps, door: new Vector3(0, 0, zf + 1.2),
     radius: 13, height: H + BRICK * 4, studs: built.studCount, awning, doorPivot, person,
+    sign: { x: 0, y: BRICK * 6.6, z: zf + 1.5, w: 10, h: 2.6 },
   };
 }

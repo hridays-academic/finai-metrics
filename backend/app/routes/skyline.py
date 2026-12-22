@@ -107,12 +107,6 @@ def try_typed(n: int, t: int, body: skyline.AnswerIn) -> skyline.TryOut:
         return skyline.try_typed(conn, n, t, body)
 
 
-@router.post("/api/skyline/days/{n}/name", response_model=skyline.NameOut, dependencies=[Depends(_on), Depends(_try_limit)])
-def name(n: int, body: skyline.NameIn) -> skyline.NameOut:
-    with get_conn() as conn:
-        return skyline.name(conn, n, body)
-
-
 @router.post("/api/skyline/days/{n}/finish", response_model=skyline.PlayOut, dependencies=[Depends(_on)])
 def finish(n: int, body: skyline.FinishIn, user: Optional[dict] = Depends(optional_user)) -> skyline.PlayOut:
     with get_conn() as conn:

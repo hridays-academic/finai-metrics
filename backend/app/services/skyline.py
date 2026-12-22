@@ -4,8 +4,9 @@ Skyline (phase 22; vault: Areas/Phase 22 prompt, Areas/Skyline days (for approva
 Live the real life of a mystery company, from its first stall to a family
 fortune, and work out who it is. Five turns a day: three "Make your move"
 turns (join one What piece and one How piece into a plan) and two "Call it"
-turns (a range). Each turn scores 100, 85, 50, 25 or 0 (fixed tiers);
-naming the company adds 100 before turn 2, then 80, 60, 40, 20. Max 600.
+turns (a range). Each turn scores 100, 85, 50, 25 or 0 (fixed tiers). Max
+500. Phase 26 removed naming the company: the name stays covered until the
+end, when it is revealed (it never reaches the browser before finish).
 
 - Content: backend/data/skyline_days.json (DRAFT, sourced). Days go live
   through the same approval queue and start date as Ripple (Admin >
@@ -53,9 +54,8 @@ from app.services.league_service import LeagueError
 DATA = Path(__file__).resolve().parent.parent.parent / "data"
 TIER_POINTS = (100, 85, 50, 25, 0)
 SHUT = "Shop shut"
-NAME_BONUS = {1: 100, 2: 80, 3: 60, 4: 40, 5: 20}
 TURNS = 5
-MAX_SCORE = TURNS * 100 + NAME_BONUS[1]  # 600
+MAX_SCORE = TURNS * 100  # 500
 INNER_MAX = 70
 WORKS = 50
 PARTLY = 30
@@ -95,10 +95,6 @@ def turn(d: dict, t: int) -> dict:
     if not 1 <= t <= len(d["turns"]):
         raise LeagueError(404, "no_such_turn", "That turn doesn't exist.")
     return d["turns"][t - 1]
-
-
-def _norm(s: str) -> str:
-    return " ".join("".join(ch for ch in s.lower() if ch.isalnum() or ch == " ").split())
 
 
 # ---------- Judging a plan (pure) ----------
@@ -393,7 +389,7 @@ class AnswerIn(BaseModel):
 class RealOut(BaseModel):
     plan: Optional[str] = None  # the real move as one of the plans (move turns)
     text: str
-    source: str
+    source: Optional[str] = None  # sent only with the finished day: links can name the company
     also: list[str] = []  # more sources
 
 
@@ -521,7 +517,21 @@ def _still_in_time(conn: psycopg.Connection, clock: Optional[str], n: int, t: in
     return datetime.now(timezone.utc) - row["started_at"] <= timedelta(seconds=CLOCK_SECONDS + CLOCK_ALLOWANCE)
 
 
+def _covered(r: TurnResult) -> TurnResult:
+    """During play the company is covered, and source links often carry its name: they come with the finish."""
+    if r.real is not None:
+        r.real = r.real.model_copy(update={"source": None, "also": []})
+    return r
+
+
 def try_typed(conn: psycopg.Connection, n: int, t: int, body: AnswerIn) -> TryOut:
+    out = _try_typed(conn, n, t, body)
+    if out.result is not None:
+        out.result = _covered(out.result)
+    return out
+
+
+def _try_typed(conn: psycopg.Connection, n: int, t: int, body: AnswerIn) -> TryOut:
     tr = turn(_check(conn, n), t)
     if tr["kind"] != "typed":
         raise LeagueError(422, "not_typed", "This turn isn't answered by typing.")
@@ -546,29 +556,7 @@ def try_typed(conn: psycopg.Connection, n: int, t: int, body: AnswerIn) -> TryOu
 def answer(conn: psycopg.Connection, n: int, t: int, body: AnswerIn) -> TurnResult:
     _check(conn, n)
     late = _clock_late(conn, body.clock, n, t)
-    return score_turn(conn, n, t, body, late)
-
-
-class NameIn(BaseModel):
-    guess: str = Field(min_length=1, max_length=80)
-
-
-class NameOut(BaseModel):
-    right: bool
-
-
-def name_right(d: dict, guess: str) -> bool:
-    g = _norm(guess)
-    if not g:
-        return False
-    if g == _norm(d["company"]) or g in {_norm(a) for a in d["aliases"]}:
-        return True
-    # Phase 25: the same spelling help as typed answers ("nirmaa").
-    return skyline_match.match([{"id": "c", "say": [d["company"], *d["aliases"]]}], guess).status == "accepted"
-
-
-def name(conn: psycopg.Connection, n: int, body: NameIn) -> NameOut:
-    return NameOut(right=name_right(_check(conn, n), body.guess))
+    return _covered(score_turn(conn, n, t, body, late))
 
 
 # ---------- A finished day ----------
@@ -580,8 +568,6 @@ class FinishAnswer(AnswerIn):
 
 class FinishIn(BaseModel):
     answers: list[FinishAnswer] = Field(min_length=1, max_length=TURNS)
-    name_guess: Optional[str] = Field(default=None, max_length=80)
-    name_turn: Optional[int] = Field(default=None, ge=1, le=TURNS)
 
 
 class PlayOut(BaseModel):
@@ -589,12 +575,11 @@ class PlayOut(BaseModel):
     trade: str
     tiers: list[int]
     points: list[int]
-    named: bool
-    name_bonus: int
     total: int
     company: str
     became: str
     sources: list[str]
+    turn_sources: list[list[str]] = []  # per turn, shown at the reveal
     league_text: Optional[str] = None
     league_href: Optional[str] = None
     saved: bool
@@ -615,14 +600,14 @@ def finish(conn: psycopg.Connection, n: int, user: Optional[dict], body: FinishI
     if sorted(by_t) != list(range(1, count + 1)):
         raise LeagueError(422, "all_turns", "Send one answer for each turn.")
     results = [score_turn(conn, n, t, by_t[t], late=by_t[t].timed_out) for t in range(1, count + 1)]
-    named = bool(body.name_guess) and body.name_turn is not None and name_right(d, body.name_guess)
-    bonus = NAME_BONUS[body.name_turn] if named else 0
-    total = min(MAX_SCORE, sum(r.points for r in results) + bonus)
+    total = min(MAX_SCORE, sum(r.points for r in results))
     reason = progress.not_saved_reason(user)
     end = d["ending"]
     out = PlayOut(n=n, trade=d["trade"], tiers=[r.tier for r in results], points=[r.points for r in results],
-                  named=named, name_bonus=bonus, total=total, company=d["company"], became=end["became"],
-                  sources=end["sources"], league_text=(end.get("league") or {}).get("text"),
+                  total=total, company=d["company"], became=end["became"],
+                  sources=end["sources"],
+                  turn_sources=[[r.real.source, *r.real.also] if r.real and r.real.source else [] for r in results],
+                  league_text=(end.get("league") or {}).get("text"),
                   league_href=(end.get("league") or {}).get("href"), saved=False, not_saved_reason=reason)
     live = queue.today_number(conn) == n
     old = not live and queue.is_archive(conn, n)

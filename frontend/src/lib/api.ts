@@ -908,8 +908,8 @@ export const adminSetRippleApproved = (n: number, approved: boolean) => leagueRe
 // ---------- Skyline (phase 22) ----------
 export type SkylineTrade = "shop" | "factory" | "tech";
 export interface SkylinePlay {
-  n: number; trade: SkylineTrade; tiers: number[]; points: number[]; named: boolean; name_bonus: number; total: number;
-  company: string; became: string; sources: string[]; league_text: string | null; league_href: string | null;
+  n: number; trade: SkylineTrade; tiers: number[]; points: number[]; total: number;
+  company: string; became: string; sources: string[]; turn_sources?: string[][]; league_text: string | null; league_href: string | null;
   saved: boolean; archive: boolean; not_saved_reason: string | null; points_balance: number | null;
 }
 export interface SkylineDay {
@@ -930,13 +930,12 @@ export interface SkylineReady {
 export interface SkylineAnswerIn { clock?: string | null; what?: string | null; how?: string | null; low?: number | null; high?: number | null; text?: string | null; pick?: string | null }
 export interface SkylineResult {
   t: number; kind: SkylineKind; tier: number; points: number; why: string; plan: string | null; rare: boolean | null;
-  versus: "beats" | "matches" | "level" | null; answer: string | null; real: { plan: string | null; text: string; source: string; also?: string[] };
+  versus: "beats" | "matches" | "level" | null; answer: string | null; real: { plan: string | null; text: string; source?: string | null; also?: string[] };
 }
 export interface SkylineToday { n: number | null; number?: number | null; preview_n?: number | null; preview_days?: number[]; archive?: RipplePastDay[]; test_tools?: boolean }
 export interface SkylineHouse { n: number; number: number | null; date: string; trade: SkylineTrade; tiers: number[]; total: number; company: string }
 export interface SkylineFinishIn {
   answers: (SkylineAnswerIn & { t: number; timed_out?: boolean })[];
-  name_guess?: string | null; name_turn?: number | null;
 }
 // Phase 22: whether any practice quarter is approved (the Practice tab shows only then).
 export const fetchPracticeOpen = () => leagueRequest<{ open: boolean }>("GET", "/practice/open");
@@ -951,7 +950,6 @@ export const skylineAnswer = (n: number, t: number, body: SkylineAnswerIn) =>
 export interface SkylineTry { status: "scored" | "unsure" | "unknown"; corrected: string | null; choices: { id: string; text: string }[]; result: SkylineResult | null }
 export const skylineTry = (n: number, t: number, body: SkylineAnswerIn) =>
   leagueRequest<SkylineTry>("POST", `/skyline/days/${n}/turns/${t}/try`, body);
-export const skylineName = (n: number, guess: string) => leagueRequest<{ right: boolean }>("POST", `/skyline/days/${n}/name`, { guess });
 export const skylineFinish = (n: number, body: SkylineFinishIn) => leagueRequest<SkylinePlay>("POST", `/skyline/days/${n}/finish`, body);
 export const fetchSkylineStats = (n: number) => leagueRequest<{ players: number; average: number } | null>("GET", `/skyline/days/${n}/stats`);
 export const fetchSkylineStreet = () => leagueRequest<SkylineHouse[]>("GET", "/skyline/street");

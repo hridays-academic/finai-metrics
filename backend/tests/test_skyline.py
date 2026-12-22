@@ -167,8 +167,8 @@ def test_nothing_gives_away_a_later_answer(d):
 
 def test_tiers_and_max():
     assert skyline.TIER_POINTS == (100, 85, 50, 25, 0)
-    assert skyline.MAX_SCORE == 600 == 5 * 100 + skyline.NAME_BONUS[1]
-    assert [skyline.NAME_BONUS[t] for t in range(1, 6)] == [100, 80, 60, 40, 20]
+    assert skyline.MAX_SCORE == 500 == 5 * 100  # phase 26: no naming bonus
+    assert not hasattr(skyline, "NAME_BONUS")
     assert skyline.tier_for_move(60, True) == 0 and skyline.tier_for_move(60, False) == 1
     assert skyline.tier_for_move(49, True) == 2  # rarity only counts when the plan works well
     assert skyline.tier_for_move(29, True) == 3
@@ -259,10 +259,8 @@ def test_pieces_are_short():
             assert len(p["text"].split()) <= 6, p["text"]
 
 
-def test_names():
-    d = skyline.day(1)
-    assert skyline.name_right(d, "NIRMA") and skyline.name_right(d, "  nirma ltd ")
-    assert not skyline.name_right(d, "Surf") and not skyline.name_right(d, "")
+def test_naming_is_gone(client, on):
+    assert client.post("/api/skyline/days/1/name", json={"guess": "nirma"}).status_code in (404, 405)
 
 
 # ---------- The API ----------
@@ -283,13 +281,12 @@ def test_preview_plays_without_saving(client, on, conn):
     assert ready["clock"] and len(ready["what"]) == 6 and ready["seconds"] == 30
     assert not any(p["id"] in ("w1", "h1") for p in ready["what"] + ready["how"])
     res = client.post("/api/skyline/days/1/turns/1/answer", json={"clock": ready["clock"], **plan(1, 1, "w1", "h2")}).json()
-    assert res["points"] == 85 and res["real"]["source"].startswith("https://")
-    assert client.post("/api/skyline/days/1/name", json={"guess": "nirma"}).json() == {"right": True}
-    out = client.post("/api/skyline/days/1/finish", json={"answers": _real_answers(skyline.day(1)), "name_guess": "Nirma", "name_turn": 1}).json()
+    assert res["points"] == 85 and res["real"]["text"] and res["real"]["source"] is None  # links come at the end
+    out = client.post("/api/skyline/days/1/finish", json={"answers": _real_answers(skyline.day(1))}).json()
     real_total = sum(skyline.score_turn(None, 1, a["t"], skyline.AnswerIn(**{k: v for k, v in a.items() if k != "t"})).points
                      for a in _real_answers(skyline.day(1)))
     assert real_total == 470  # turns 1 and 5: the real move is a common plan (85)
-    assert out["total"] == real_total + 100 and not out["saved"] and out["not_saved_reason"] == "preview" and out["company"] == "Nirma"
+    assert out["total"] == real_total and "name_bonus" not in out and not out["saved"] and out["not_saved_reason"] == "preview" and out["company"] == "Nirma"
 
 
 def test_clock_row_is_deleted_and_late_answers_score_zero(client, on, conn):
@@ -318,19 +315,19 @@ def test_live_day_saves_points_tiers_and_totals_only(client, on, admin_env, monk
     answers = _real_answers(skyline.day(1))
     answers[2] = {"t": 3, "timed_out": True}
     out = client.post("/api/skyline/days/1/finish", headers=h,
-                      json={"answers": answers, "name_guess": "nirma", "name_turn": 3}).json()
-    assert out["saved"] and out["name_bonus"] == 60 and out["points"][2] == 0
-    assert out["total"] == 85 + 100 + 0 + 100 + 85 + 60 == out["points_balance"]
+                      json={"answers": answers, "name_guess": "nirma", "name_turn": 3}).json()  # an old client's extra fields are ignored
+    assert out["saved"] and "named" not in out and out["points"][2] == 0
+    assert out["total"] == 85 + 100 + 0 + 100 + 85 == out["points_balance"]
     row = conn.execute("SELECT result FROM skyline_plays").fetchone()[0]
     assert "w1" not in str(row) and "h2" not in str(row) and sid(1, 1, "w1") not in str(row)  # never the pieces chosen
     counts = conn.execute("SELECT turn, plan, n FROM skyline_plan_counts ORDER BY turn").fetchall()
     assert [tuple(r) for r in counts] == [(1, "w1+h2", 1), (5, "w1+h1", 1)]
-    assert conn.execute("SELECT points FROM points_ledger WHERE source = 'skyline'").fetchone()[0] == 430
+    assert conn.execute("SELECT points FROM points_ledger WHERE source = 'skyline'").fetchone()[0] == 370
     again = client.post("/api/skyline/days/1/finish", headers=h, json={"answers": _real_answers(skyline.day(1))}).json()
     assert not again["saved"] and again["not_saved_reason"] == "already_played"
     street = client.get("/api/skyline/street", headers=h).json()
     assert len(street) == 1 and street[0]["trade"] == "factory" and street[0]["tiers"][2] == 4
-    assert client.get("/api/skyline/days/1", headers=h).json()["played"]["total"] == 430
+    assert client.get("/api/skyline/days/1", headers=h).json()["played"]["total"] == 370
     # Signed out: nothing saved.
     anon = client.post("/api/skyline/days/1/finish", json={"answers": _real_answers(skyline.day(1))}).json()
     assert not anon["saved"] and anon["not_saved_reason"] == "signed_out"

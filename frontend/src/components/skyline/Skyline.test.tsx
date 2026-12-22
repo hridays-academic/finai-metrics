@@ -1,28 +1,21 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { bonusAt, MAX_DAY, shareText, suggestions } from "../../lib/skyline";
+import { MAX_DAY, shareText } from "../../lib/skyline";
 import ResultBar from "./ResultBar";
 import type { SkylineResult } from "../../lib/api";
 
 describe("Skyline helpers (phase 22)", () => {
-  it("names earlier for more: 100, 80, 60, 40, 20", () => {
-    expect([1, 2, 3, 4, 5].map(bonusAt)).toEqual([100, 80, 60, 40, 20]);
-    expect(MAX_DAY).toBe(600);
+  it("scores five turns out of 500, with no naming bonus (phase 26)", () => {
+    expect(MAX_DAY).toBe(500);
   });
 
   it("shares squares and a total, no names", () => {
-    const text = shareText(3, [0, 1, 2, 3, 4], 260, true);
+    const text = shareText(3, [0, 1, 2, 3, 4], 260);
     expect(text).toContain("Stackly Skyline #3");
     expect(text).toContain("🟨🟧🟦🟪⬛");
-    expect(text).toContain("260 / 600 · named it");
-  });
-
-  it("suggests names that start with the typing first", () => {
-    const list = suggestions("ni");
-    expect(list.length).toBeGreaterThan(0);
-    expect(list[0].toLowerCase().startsWith("ni")).toBe(true);
-    expect(suggestions("")).toEqual([]);
+    expect(text).toContain("260 / 500");
+    expect(text).not.toContain("named");
   });
 });
 
