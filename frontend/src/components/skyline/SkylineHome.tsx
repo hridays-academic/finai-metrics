@@ -4,9 +4,9 @@ import { playedHere, stillUrl } from "../../lib/skyline";
 import { useNight } from "../../lib/daylight";
 import { formatDay } from "../../lib/leagueFormat";
 
-// Home's hero (phase 22, DRAFT wording): today's stall glowing on black, a
-// headline and one gold Play button. A still picture, not live 3D, so Home's
-// first paint never waits for Three.js.
+// Home's opening (phase 25, DRAFT wording): the world itself is the hero
+// (the stills behind the page, components/garden), with the name, one short
+// line and Play on a sign board. No Three.js on Home: first paint never waits.
 export default function SkylineHome() {
   const [day, setDay] = useState<SkylineDay | null>(null);
   useEffect(() => {
@@ -23,20 +23,16 @@ export default function SkylineHome() {
     };
   }, []);
   const played = !!day && (!!day.played || playedHere().includes(day.n));
-  const night = useNight();
   return (
-    <section className="sky-home" aria-labelledby="sky-home-title">
-      <img className="sky-home-still" src={stillUrl(day?.trade ?? "shop", 0, false, night)} alt="" width={640} height={640} fetchPriority="high" />
+    <section className="sky-home is-world" aria-labelledby="sky-home-title">
       <div className="sky-home-copy g-panel">
-        <p className="sky-kicker pixel-display">Skyline{day?.number ? ` #${day.number}` : ""}</p>
-        <h1 className="sky-home-title" id="sky-home-title">
-          Grow a mystery company from one stall to a fortune
+        <h1 className="sky-home-title pixel-display" id="sky-home-title">
+          Skyline{day?.number ? ` #${day.number}` : ""}
         </h1>
-        <p className="sky-home-lede">Five real turning points, about three minutes. Work out who it is on the way.</p>
+        <p className="sky-home-lede">Grow a real company from a roadside stall. There's a new one every day.</p>
         <a className="btn btn-primary btn-play" href="#/skyline" data-main-action>
           {played ? "See your day" : "Play"}
         </a>
-        <p className="sky-home-meta">A new company every day at midnight, India time. Free, no sign-in needed to play.</p>
       </div>
     </section>
   );

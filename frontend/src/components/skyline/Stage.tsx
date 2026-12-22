@@ -187,7 +187,7 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial,
           version: stallVersion(),
         });
         made.setBall(ballSkinColours().G);
-        made.show(current.current.stage);
+        made.show(stillsParam("bare") ? -1 : Number(stillsParam("stage") ?? current.current.stage));
         engine.current = made;
         setMode("3d");
         onMode?.("3d");
@@ -244,6 +244,12 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial,
 /** A still of the world for a building, by day or night (made by scripts/skyline/world-stills.mjs). */
 export function worldStill(stage: number, night: boolean): string {
   return `/skyline/world/${stage === 0 ? "stall" : "shop"}-${night ? "night" : "day"}.png`;
+}
+
+/** Settings for scripts/skyline/world-stills.mjs only: the garden alone, or a given building. */
+function stillsParam(key: string): string | null {
+  const m = new RegExp(`[?&]${key}=([0-9]+)`).exec(window.location.hash);
+  return m ? m[1] : null;
 }
 
 /** The test tools' stall version (phase 25 compares three); 1 is the default. */

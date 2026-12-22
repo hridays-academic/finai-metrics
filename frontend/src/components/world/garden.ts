@@ -196,7 +196,8 @@ export class Garden {
       }
     });
     const spr = (tex: CanvasTexture, size: number, additive = false) => {
-      const m = new SpriteMaterial({ map: tex, transparent: true, fog: false, depthWrite: false, blending: additive ? AdditiveBlending : undefined });
+      const m = new SpriteMaterial({ map: tex, transparent: true, fog: false, depthWrite: false });
+      if (additive) m.blending = AdditiveBlending;
       const sp = new Sprite(m);
       sp.scale.setScalar(size);
       sp.renderOrder = -8;

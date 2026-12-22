@@ -321,7 +321,11 @@
     height: calc(var(--topbar-height) + 240px);
   }
   .sky-game.is-typed.step-play .sky-stage {
-    height: clamp(96px, calc(100svh - var(--kb, 0px) - 330px), 40svh);
+    height: clamp(calc(var(--topbar-height) + 110px), calc(100svh - var(--kb, 0px) - 250px), 46svh);
+  }
+  .sky-game.is-typed.step-play .sky-hud .glass-layer {
+    padding: 4px 10px;
+    font-size: var(--text-sm);
   }
   .sky-game.is-typed.step-play .sky-turn-title {
     font-size: var(--text-md, 17px);
@@ -335,8 +339,10 @@
     top: calc(var(--topbar-height) + var(--space-2) + 44px);
     padding: 4px 10px;
   }
-  .sky-game.is-typed.step-play .sky-points {
+  .sky-game.is-typed .sky-points {
     top: auto;
+    left: auto;
+    right: var(--space-4);
     bottom: var(--space-2);
   }
 }
@@ -354,4 +360,209 @@
 :root[data-motion="reduced"] .sky-points-n,
 :root[data-motion="reduced"] .sky-digit {
   animation: none;
+}
+
+/* =====================================================================
+   Phase 25, Part F: our own look on Skyline and Home (data-scene="full").
+   - By day: clean white panels and colours from the game world (sky blue,
+     grass green, brick red, sun yellow for the main button), not cream
+     with gold.
+   - The game's panel is a sign board with a stud at each corner; lists use
+     plain lines; one button shape with a real pressed depth.
+   - Bricolage Grotesque (OFL) for headings and buttons; pixel lettering
+     stays for the logo and tier names.
+   - Hard shadows (no blur) on the HUD capsules; a thin flat scrollbar.
+   ===================================================================== */
+:root[data-look="black"] {
+  --sun: #ffc93c;
+  --sun-edge: #b88a12;
+  --on-sun: #1d1600;
+  --sky: #2f7fd8;
+  --grass: #3f9046;
+  --brick: #b4533c;
+  --stud: #2c3866;
+  --stud-lo: #1b2447;
+}
+:root[data-look="black"][data-mode="light"][data-scene="full"] {
+  --panel: #ffffff;
+  --page: #ffffff;
+  --card: #f2f7fd;
+  --raised: #e8f1fb;
+  --fill: #e8f1fb;
+  --text: #14213d;
+  --text-2: #45506a;
+  --panel-edge: rgba(20, 33, 61, 0.24);
+  --hairline: rgba(20, 33, 61, 0.14);
+  --hairline-strong: rgba(20, 33, 61, 0.28);
+  --control-border: rgba(20, 33, 61, 0.55);
+  --link: #14213d;
+  --glass: #ffffff;
+  --solid-glass: #ffffff;
+  --glass-solid: #ffffff;
+  --gl-fill: #ffffff;
+  --gl-solid: #ffffff;
+  --gl-clear-fill: #ffffff;
+  --gl-text: #14213d;
+  --gl-text-2: #3a4560;
+  --gold: #6e4b00;
+  --gold-ink: #6e4b00;
+  --stud: #e3ebf5;
+  --stud-lo: #b9c6d8;
+}
+[data-look="black"] .logo-svg {
+  --gold: var(--sun);
+}
+
+/* The sign board: square-ish corners, a hard edge, a stud in each corner. */
+[data-scene="full"] .sky-panel.g-panel,
+[data-scene="full"] .sky-home .g-panel {
+  border-radius: 8px;
+  border: 2px solid var(--panel-edge);
+  box-shadow: 0 5px 0 rgba(10, 18, 40, 0.28);
+  background:
+    radial-gradient(circle at 13px 13px, var(--stud) 0 4px, var(--stud-lo) 4px 5px, transparent 5.5px),
+    radial-gradient(circle at calc(100% - 13px) 13px, var(--stud) 0 4px, var(--stud-lo) 4px 5px, transparent 5.5px),
+    radial-gradient(circle at 13px calc(100% - 13px), var(--stud) 0 4px, var(--stud-lo) 4px 5px, transparent 5.5px),
+    radial-gradient(circle at calc(100% - 13px) calc(100% - 13px), var(--stud) 0 4px, var(--stud-lo) 4px 5px, transparent 5.5px),
+    var(--panel);
+}
+
+/* Headings and buttons in the site's own face. */
+[data-scene="full"] .sky-title,
+[data-scene="full"] .sky-turn-title,
+[data-scene="full"] .sky-question,
+[data-scene="full"] .sky-home h1,
+[data-scene="full"] .sky-home h2,
+[data-scene="full"] .btn,
+[data-scene="full"] .sky-points-n,
+[data-scene="full"] .sky-timer-n {
+  font-family: "Bricolage Grotesque", var(--font-sans, sans-serif);
+  letter-spacing: -0.01em;
+}
+
+/* One button shape, pressed in when tapped. */
+[data-scene="full"] .btn {
+  border-radius: 8px;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+[data-scene="full"] .btn-primary {
+  background: var(--sun);
+  color: var(--on-sun);
+  border: 2px solid var(--sun-edge);
+  box-shadow: 0 4px 0 var(--sun-edge);
+}
+[data-scene="full"] .btn-primary:hover:not(:disabled) {
+  background: #ffd45e;
+}
+[data-scene="full"] .btn-primary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--sun-edge);
+}
+[data-scene="full"] .btn-primary:disabled {
+  background: var(--disabled-bg);
+  color: var(--disabled-text);
+  border-color: transparent;
+  box-shadow: none;
+}
+[data-scene="full"] .sky-send {
+  height: 52px;
+  margin-bottom: 4px;
+}
+
+/* HUD capsules: hard shadows, no blur. */
+[data-scene="full"] .sky-hud .glass-layer,
+[data-scene="full"] .sky-points {
+  border-radius: 8px;
+  box-shadow: 0 3px 0 rgba(10, 18, 40, 0.28);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* The result: plain lines inside the board, not a card in a card. */
+[data-scene="full"] .sky-game.is-typed .sky-result {
+  background: transparent;
+  border: 0;
+  border-top: 2px solid var(--hairline-strong);
+  border-radius: 0;
+  box-shadow: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+[data-scene="full"] .sky-game.is-typed .sky-rare {
+  background: var(--sun);
+  color: var(--on-sun);
+  border-radius: 4px;
+}
+
+/* A thin, flat scrollbar. */
+[data-look="black"] .page-scrollbar-thumb {
+  width: 8px;
+  left: 6px;
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+  box-shadow: none;
+  border-radius: 4px;
+}
+
+/* Choice tiles and links show they can be tapped. */
+.sky-mean-pick:hover,
+.sky-mean-pick:focus-visible {
+  border-color: var(--sky);
+  background: color-mix(in srgb, var(--sky) 10%, var(--card));
+}
+
+/* The stills behind every page (components/garden). */
+.garden-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  image-rendering: pixelated;
+}
+.garden-strip .garden-still {
+  object-position: center 30%;
+}
+
+/* Home opens on the world (the stills behind the page): the stall shows on
+   the left (wide) or at the top (tall); the board sits clear of it. */
+.sky-home.is-world,
+[data-look="black"] .sky-home.is-world {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  min-height: calc(100svh - var(--topbar-height) - 24px);
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  padding: var(--space-6);
+}
+.sky-home.is-world .sky-home-copy {
+  position: static;
+  max-width: 420px;
+  padding: var(--space-6) var(--space-6) var(--space-7, 28px);
+}
+.sky-home.is-world .sky-home-title {
+  margin: 0 0 var(--space-3);
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1;
+}
+.sky-home.is-world .sky-home-lede {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-lg);
+}
+@media (max-width: 1023px) {
+  .sky-home.is-world {
+    align-items: start;
+    justify-items: stretch;
+    padding: 40svh var(--space-4) var(--space-4);
+    min-height: 0;
+  }
+  .sky-home.is-world .sky-home-copy {
+    max-width: none;
+  }
+}
+
+[data-scene="full"] .app-header .btn {
+  white-space: nowrap;
 }

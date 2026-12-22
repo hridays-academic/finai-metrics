@@ -347,6 +347,12 @@ export class WorldEngine {
   show(stageN: number) {
     this.stageN = stageN;
     this.stage.clear();
+    if (stageN < 0) {
+      // The garden alone (for the stills behind other pages).
+      this.built = null;
+      this.kick();
+      return;
+    }
     this.built = this.make(Math.min(1, stageN));
     this.stage.add(this.built.group);
     this.closed = false;

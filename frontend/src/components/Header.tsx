@@ -50,7 +50,7 @@ function DaylightButton({ mode, onToggle }: { mode: "light" | "dark"; onToggle: 
     >
       <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
         {night ? (
-          <path fill="currentColor" d="M6 2h4v1H7v1H6v1H5v6h1v1h1v1h3v1H6v-1H5v-1H4v-1H3V5h1V4h1V3h1zM10 13h2v-1h1v-1h1v1h-1v1h-1v1h-2z" />
+          <path fill="currentColor" d="M5 2h3v1h-3zM4 3h3v1h-3zM3 4h4v1h-4zM2 5h4v1h-4zM2 6h4v1h-4zM2 7h5v1h-5zM2 8h5v1h-5zM2 9h7v1h-7zM13 9h1v1h-1zM2 10h12v1h-12zM3 11h10v1h-10zM4 12h8v1h-8zM5 13h6v1h-6z" />
         ) : (
           <path fill="currentColor" d="M7 0h2v2H7zM7 14h2v2H7zM0 7h2v2H0zM14 7h2v2h-2zM2 2h2v2H2zM12 2h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2zM6 4h4v1h1v1h1v4h-1v1h-1v1H6v-1H5v-1H4V6h1V5h1z" />
         )}

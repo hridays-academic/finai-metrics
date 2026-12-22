@@ -454,7 +454,7 @@ export default function App() {
       >
         Skip to content
       </a>
-      {look === "black" && <Garden scene={gardenScene} />}
+      {look === "black" && <Garden scene={gardenScene} home={showHome && gardenScene === "full" && route?.name !== "skyline"} />}
       <div className="app-shell-content">
         <Header
           mode={theme}

@@ -1,5 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Logo A (Hriday, Stop 2, 25 Nov 2026): the ball off-centre in the gold range, on the slab at -6 degrees. -->
   <style>
     .s { fill: #2a303c; } .r { fill: #f2c14e; } .b { fill: #efede6; stroke: none; }
     @media (prefers-color-scheme: light) {
