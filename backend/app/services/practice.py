@@ -240,6 +240,10 @@ def _hard_ok(conn: psycopg.Connection, user_id: Optional[int]) -> bool:
     return progress.level_for(progress.total_xp(conn, user_id)) >= progress.HARD_LEVEL
 
 
+def has_cases(conn: psycopg.Connection) -> bool:
+    return bool(_practice_rows(conn))
+
+
 def list_cases(conn: psycopg.Connection, user_id: Optional[int], mystery: bool) -> list[PracticeCardOut]:
     mine = {m.code: m for m in my_practice(conn, user_id)} if user_id else {}
     hard_ok = _hard_ok(conn, user_id)

@@ -70,6 +70,7 @@ def test_every_user_linked_table_is_cleared_or_kept_on_purpose(conn, client, sco
         "guide_usage": "INSERT INTO guide_usage (user_id, day, questions, redirects) VALUES (%(u)s, current_date, 3, 1)",
         "season_map": "INSERT INTO season_map (user_id, term_start, steps) VALUES (%(u)s, current_date, 4)",
         "ripple_plays": "INSERT INTO ripple_plays (user_id, day_n, total, result) VALUES (%(u)s, 1, 300, '{}')",
+        "skyline_plays": "INSERT INTO skyline_plays (user_id, day_n, total, result) VALUES (%(u)s, 1, 300, '{}')",
         "points_ledger": "INSERT INTO points_ledger (user_id, source, ref, points) VALUES (%(u)s, 'ripple', '1', 300)",
         "user_cosmetics": "INSERT INTO user_cosmetics (user_id, slot, item) VALUES (%(u)s, 'ball', 'ball-marble')",
     }

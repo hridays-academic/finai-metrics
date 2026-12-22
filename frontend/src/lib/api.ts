@@ -934,6 +934,8 @@ export interface SkylineFinishIn {
   answers: (SkylineAnswerIn & { t: number; timed_out?: boolean })[];
   name_guess?: string | null; name_turn?: number | null;
 }
+// Phase 22: whether any practice quarter is approved (the Practice tab shows only then).
+export const fetchPracticeOpen = () => leagueRequest<{ open: boolean }>("GET", "/practice/open");
 export const fetchSkylineToday = () => leagueRequest<SkylineToday>("GET", "/skyline/today");
 export const fetchSkylineDay = (n: number) => leagueRequest<SkylineDay>("GET", `/skyline/days/${n}`);
 export const fetchSkylineTurn = (n: number, t: number) => leagueRequest<SkylineBrief>("GET", `/skyline/days/${n}/turns/${t}`);

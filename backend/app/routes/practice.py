@@ -22,6 +22,18 @@ def list_cases(mystery: bool = Query(True), user: Optional[dict] = Depends(optio
         return practice.list_cases(conn, user["id"] if user else None, mystery)
 
 
+class PracticeOpenOut(BaseModel):
+    open: bool
+
+
+# Phase 22 (Part D): the Practice tab shows only once practice quarters are
+# approved. A yes/no, so every page can ask without building the cards.
+@router.get("/open", response_model=PracticeOpenOut)
+def practice_open() -> PracticeOpenOut:
+    with get_conn() as conn:
+        return PracticeOpenOut(open=practice.has_cases(conn))
+
+
 class MysteryOut(BaseModel):
     available: bool
     min_companies: int

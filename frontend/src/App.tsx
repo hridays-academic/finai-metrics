@@ -26,7 +26,7 @@ import { markFreshNavigation, scrollPageToTop, useScrollMemory } from "./hooks/u
 import { DAILY_GAME, DAILY_GAME_PATH, GAMES_ENABLED, RIPPLE_ENABLED, SHOW_EXTRA_TOOLS, SKYLINE_ENABLED } from "./lib/features";
 import { showsHome, showsPractice, showsResearch } from "./lib/routeViews";
 import { usePageMotion } from "./hooks/usePageMotion";
-import { fetchCompany, fetchMe, fetchPracticeCases, fetchShop, markGuideSeen, recordVisit, ApiError, type GuidePage } from "./lib/api";
+import { fetchCompany, fetchMe, fetchPracticeOpen, fetchShop, markGuideSeen, recordVisit, ApiError, type GuidePage } from "./lib/api";
 import { wearAll } from "./lib/look";
 import { guideCard } from "./lib/guideCard";
 import { mysteryInEffectNow } from "./lib/practice";
@@ -280,9 +280,8 @@ export default function App() {
     }
   });
   useEffect(() => {
-    fetchPracticeCases(false)
-      .then((cases) => {
-        const open = cases.length > 0;
+    fetchPracticeOpen()
+      .then(({ open }) => {
         setPracticeOpen(open);
         try {
           localStorage.setItem("stackly-practice-open", open ? "1" : "0");

@@ -120,5 +120,6 @@ def test_launch_numbers_are_admin_only_and_hide_small_groups(client, conn, admin
 
 
 def test_launch_numbers_cover_only_counted_events():
-    assert launch_numbers.EVENTS == {"ripple_start", "ripple_finish", "share_ripple", "share_results"}
+    # Phase 22 added Skyline's three (counted with Ripple's as the daily game).
+    assert launch_numbers.EVENTS == {"ripple_start", "ripple_finish", "share_ripple", "share_results", "skyline_start", "skyline_finish", "share_skyline"}
     assert launch_numbers.MIN_GROUP == 10

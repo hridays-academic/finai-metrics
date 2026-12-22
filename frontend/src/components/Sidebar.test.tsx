@@ -53,19 +53,19 @@ describe("Admin button in the main navigation", () => {
     expect(container.textContent).not.toMatch(/admin/i);
     expect(screen.queryAllByRole("button")).toEqual([]);
     // 7 Dec: the games are hidden; the same menu for everyone.
-    expect(screen.getAllByRole("link").map((a) => a.textContent)).toEqual(["Home", "Practice", "Research", "Leaderboards"]);
+    expect(screen.getAllByRole("link").map((a) => a.textContent)).toEqual(["Home", "Practice", "Research", "Boards"]);
   });
 });
 
 describe("the menu with the games hidden (7 Dec, GAMES_ENABLED off)", () => {
-  it("is Home, Practice, Research, Leaderboards, each a link to its page", () => {
+  it("is Home, Practice, Research, Boards, each a link to its page", () => {
     render(<Sidebar view="home" onChange={vi.fn()} user={null} />);
     const links = screen.getAllByRole("link");
     expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
       ["Home", "#/"],
       ["Practice", "#/practice"],
       ["Research", "#/research"],
-      ["Leaderboards", "#/boards"],
+      ["Boards", "#/boards"],
     ]);
     expect(links[0].getAttribute("aria-current")).toBe("page");
     expect(document.querySelectorAll(".nav-tab.active")).toHaveLength(1);
@@ -75,14 +75,14 @@ describe("the menu with the games hidden (7 Dec, GAMES_ENABLED off)", () => {
 });
 
 describe("the menu with the games on (6 Dec: the games are the front door)", () => {
-  it("is Play, Daily, Practice, Leaderboards, Research, each a link to its page", () => {
+  it("is Play, Daily, Practice, Boards, Research, each a link to its page", () => {
     render(<Sidebar view="play" onChange={vi.fn()} user={null} games />);
     const links = screen.getAllByRole("link");
     expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
       ["Play", "#/play"],
       ["Daily", "#/daily"],
       ["Practice", "#/practice"],
-      ["Leaderboards", "#/boards"],
+      ["Boards", "#/boards"],
       ["Research", "#/research"],
     ]);
     expect(links[0].getAttribute("aria-current")).toBe("page");
@@ -134,10 +134,10 @@ describe("the tabs are real links (I1, T17, T22)", () => {
 });
 
 describe("Games-first menu (phase 19)", () => {
-  it("with Ripple on: Ripple, Practice, League, Research, Leaderboards", () => {
+  it("with Ripple on: Ripple, Practice, League, Research, Boards", () => {
     render(<Sidebar view="ripple" onChange={vi.fn()} user={null} games={false} ripple />);
     const names = screen.getAllByRole("link").map((a) => a.textContent?.trim());
-    expect(names).toEqual(expect.arrayContaining(["Ripple", "Practice", "League", "Research", "Leaderboards"]));
+    expect(names).toEqual(expect.arrayContaining(["Ripple", "Practice", "League", "Research", "Boards"]));
     expect(screen.getByRole("link", { name: "Ripple" }).getAttribute("href")).toBe("#/ripple");
     expect(screen.getByRole("link", { name: "League" }).getAttribute("href")).toBe("#/league");
   });
@@ -146,5 +146,21 @@ describe("Games-first menu (phase 19)", () => {
     render(<Sidebar view="home" onChange={vi.fn()} user={null} games={false} ripple={false} />);
     expect(screen.queryByRole("link", { name: "Ripple" })).toBeNull();
     expect(screen.getByRole("link", { name: "Home" })).toBeTruthy();
+  });
+});
+
+describe("Skyline menu (phase 22)", () => {
+  it("with Skyline on: Skyline first, Ripple gone, Boards", () => {
+    render(<Sidebar view="skyline" onChange={vi.fn()} user={null} games={false} ripple={false} skyline />);
+    const names = screen.getAllByRole("link").map((a) => a.textContent?.trim());
+    expect(names[0]).toBe("Skyline");
+    expect(names).toContain("Boards");
+    expect(names).not.toContain("Ripple");
+    expect(screen.getByRole("link", { name: "Skyline" }).getAttribute("href")).toBe("#/skyline");
+  });
+
+  it("hides Practice until practice quarters are approved", () => {
+    render(<Sidebar view="skyline" onChange={vi.fn()} user={null} games={false} ripple={false} skyline practice={false} />);
+    expect(screen.queryByRole("link", { name: "Practice" })).toBeNull();
   });
 });

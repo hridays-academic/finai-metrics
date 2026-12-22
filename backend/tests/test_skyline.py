@@ -271,3 +271,8 @@ def test_admin_queue(client, on, admin_env, monkeypatch, conn):  # noqa: F811
     dated = {d["n"]: d["date"] for d in state["days"]}
     assert dated[2] == TODAY.isoformat() and dated[3] == (TODAY + timedelta(days=1)).isoformat() and dated[1] is None
     assert client.post("/api/admin/skyline/swap", headers=admin, json={"a": 2, "b": 3}).status_code == 422  # day 2 is live
+
+
+def test_practice_open_is_a_cheap_yes_or_no(conn, client):
+    # Phase 22 (Part D): the Practice tab waits for approved practice quarters.
+    assert client.get("/api/practice/open").json() == {"open": False}
