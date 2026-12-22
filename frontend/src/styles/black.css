@@ -308,3 +308,8 @@
   padding-left: 0;
   padding-right: 0;
 }
+
+/* While a page's data loads, it holds a full screen (CLS 0, phase 22). */
+.page-hold {
+  min-height: 100svh;
+}

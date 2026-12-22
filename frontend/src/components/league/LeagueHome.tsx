@@ -314,6 +314,8 @@ export default function LeagueHome({ user, onOpenAuth, visible, mode = "league" 
   const [season, setSeason] = useState<Season | null>(null);
   const [recent, setRecent] = useState<RecentResult[]>([]);
   const [recentLoaded, setRecentLoaded] = useState(false);
+  const [pointsDone, setPointsDone] = useState(false);
+  const [streetDone, setStreetDone] = useState(false);
   const [recentMine, setRecentMine] = useState<Record<number, MetricResult[]>>({});
   const [showAllRecent, setShowAllRecent] = useState(false);
   const { pass } = useLeaguePass(user?.id ?? 0);
@@ -430,15 +432,19 @@ export default function LeagueHome({ user, onOpenAuth, visible, mode = "league" 
   // Phase 22: Home's Practice section only once practice quarters are
   // approved, so an empty section never takes space and then collapses.
   const practiceOpen = usePracticeOpen();
+  // Phase 22 (CLS 0): until the companies and recent results are both in, one
+  // screen-tall placeholder holds the page; then everything arrives at once.
+  const loading = !error && (upcoming === null || !recentLoaded);
+  // Home: what sits under your points and street waits for them too.
+  const below = !loading && (!user || (pointsDone && (!SKYLINE_ENABLED || streetDone)));
   if (mode === "home") {
     return (
       <div className="page home home-games">
         {SKYLINE_ENABLED ? <SkylineHome /> : <RippleCard hero />}
-        {user && <PointsStrip />}
-        {SKYLINE_ENABLED && user && <SkylineStreet title="Your street" />}
-        {practiceOpen && <PracticeWhileYouWait title="Practice" />}
-        <LeagueBeta open={open} loaded={upcoming !== null} seasonOpens={nextUp?.season_opens ?? null} />
-        {recent.length > 0 && (
+        {user && <PointsStrip onLoaded={() => setPointsDone(true)} />}
+        {SKYLINE_ENABLED && user && <SkylineStreet title="Your street" onLoaded={() => setStreetDone(true)} />}
+        {below && <LeagueBeta open={open} loaded={upcoming !== null} seasonOpens={nextUp?.season_opens ?? null} />}
+        {below && recent.length > 0 && (
           <section className="glass panel" aria-labelledby="recent-title">
             <h2 className="panel-title" id="recent-title">
               Just reported
@@ -446,7 +452,10 @@ export default function LeagueHome({ user, onOpenAuth, visible, mode = "league" 
             <RecentResults results={recent.slice(0, 5)} mine={recentMine} />
           </section>
         )}
-        <SiteFooter />
+        {/* Phase 22: the brief's order is the game, your street, then the
+            league; Practice (once open) comes after, so it never pushes them. */}
+        {below && practiceOpen && <PracticeWhileYouWait title="Practice" />}
+        {below && <SiteFooter />}
       </div>
     );
   }
@@ -507,12 +516,16 @@ export default function LeagueHome({ user, onOpenAuth, visible, mode = "league" 
       )}
       {GAMES_ENABLED && <GamesFirst user={user} next={open.find((e) => !e.submitted) ?? null} />}
       {/* Games hidden: Practice first only when nothing is open, as on 24 Nov. */}
-      {!GAMES_ENABLED && upcoming !== null && open.length === 0 && <PracticeWhileYouWait />}
+      {!loading && !GAMES_ENABLED && open.length === 0 && practiceOpen && <PracticeWhileYouWait />}
 
       {error && <ErrorState message={error} />}
-      {upcoming === null && !error && <SkeletonTiles label="Loading companies" />}
+      {loading && (
+        <div className="page-hold">
+          <SkeletonTiles label="Loading companies" />
+        </div>
+      )}
 
-      {cards.length > 0 && (
+      {!loading && cards.length > 0 && (
 
         <section className="section" aria-labelledby="open-title">
           <div className="section-head" data-scrub="title">
@@ -535,11 +548,11 @@ export default function LeagueHome({ user, onOpenAuth, visible, mode = "league" 
       )}
 
       {/* Games hidden: always shown, below the open companies (2026-11-18). */}
-      {!GAMES_ENABLED && cards.length > 0 && <PracticeWhileYouWait />}
+      {!loading && !GAMES_ENABLED && cards.length > 0 && <PracticeWhileYouWait />}
 
       {/* H1/W6/H13 (master plan): between seasons, what's next, never
           "No companies are open right now". Wording approved at Stop 2. */}
-      {upcoming !== null && open.length === 0 && (
+      {!loading && open.length === 0 && (
         <section className="section season-card" aria-labelledby="waiting-title">
           <h2 className="section-title" id="waiting-title">
             What's next
@@ -582,8 +595,7 @@ export default function LeagueHome({ user, onOpenAuth, visible, mode = "league" 
 
       {/* Phase 19: held until the companies above have loaded, so it never
           shows first and then gets pushed down (CLS). */}
-      {(!recentLoaded || upcoming === null) && <div className="glass panel skeleton-panel" aria-busy="true" aria-label="Loading recent results" />}
-      {upcoming !== null && recentLoaded && (recent.length > 0 || side) && (
+      {!loading && (recent.length > 0 || side) && (
         <div className={`home-columns ${side && recent.length > 0 ? "" : "single"}`}>
           {recent.length > 0 && (
             <section className="glass panel" aria-labelledby="recent-title" data-scrub="panel" data-i={0}>
@@ -628,7 +640,7 @@ export default function LeagueHome({ user, onOpenAuth, visible, mode = "league" 
         />
       )}
 
-      <SiteFooter />
+      {!loading && <SiteFooter />}
     </div>
   );
 }
@@ -764,13 +776,14 @@ function PracticeWhileYouWait({ title = "Practice while you wait" }: { title?: s
 
 // Phase 19 (DRAFT wording): a signed-in student's points and the shop, on
 // Home under the Ripple hero. Points are earned, never bought.
-function PointsStrip() {
+function PointsStrip({ onLoaded }: { onLoaded?: () => void }) {
   const [points, setPoints] = useState<number | null>(null);
   useEffect(() => {
     fetchMyPoints()
       .then((r) => setPoints(r.points))
-      .catch(() => setPoints(null));
-  }, []);
+      .catch(() => setPoints(null))
+      .finally(() => onLoaded?.());
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (points === null) return null;
   return (
     <div className="points-strip strip-panel">

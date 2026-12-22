@@ -42,13 +42,14 @@ export default function SkylineHome() {
 
 // Your street (Home and Me): every building you've finished, side by side.
 // Nothing fades or decays.
-export function SkylineStreet({ title }: { title: string }) {
+export function SkylineStreet({ title, onLoaded }: { title: string; onLoaded?: () => void }) {
   const [houses, setHouses] = useState<SkylineHouse[] | null>(null);
   useEffect(() => {
     fetchSkylineStreet()
       .then(setHouses)
-      .catch(() => setHouses([]));
-  }, []);
+      .catch(() => setHouses([]))
+      .finally(() => onLoaded?.());
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!houses || houses.length === 0) return null;
   return (
     <section className="section sky-street-section" aria-labelledby="sky-street-title">
