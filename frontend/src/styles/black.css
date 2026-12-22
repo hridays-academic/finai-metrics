@@ -283,3 +283,28 @@
 [data-look="black"] .home-games {
   gap: var(--space-10);
 }
+
+/* Shop cards: things you tap, so they stay cards, lit from above, not pixel boxes. */
+[data-look="black"] .shop-item {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--card-shadow);
+  padding: var(--space-4);
+}
+[data-look="black"] .shop-item.is-equipped {
+  outline: 0;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold), 0 16px 40px -20px rgba(242, 193, 78, 0.6);
+}
+
+/* Me: panels are open sections, split by space and a hairline. */
+[data-look="black"] .me-page > .glass.panel,
+[data-look="black"] .me-page .glass.panel {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  border-radius: 0;
+  padding-left: 0;
+  padding-right: 0;
+}

@@ -17,6 +17,7 @@
 // 3. /api/play/cards, /api/play/daily, /api/boards/week,
 //    /api/league/companies, /api/ripple/today and /api/shop must return 200.
 // Phase 19 added Ripple, the league page and the shop: 31 checks in all.
+// Phase 22: Skyline replaces Ripple when it's on, plus /api/practice/open: 32 checks.
 //
 // Playing a card needs POST /api/play/cards/{id}/reveal. It is blocked like
 // every other write and answered with a stub, so the card's screen is tested
@@ -60,7 +61,13 @@ try {
 }
 
 // 3. The four GET endpoints (run before the browser so a dead API fails fast).
-for (const path of ["/api/play/cards", "/api/play/daily", "/api/boards/week", "/api/league/companies", "/api/ripple/today", "/api/shop"]) {
+// Phase 22: the daily game is Skyline when it's on, else Ripple.
+let skylineOn = false;
+try {
+  skylineOn = (await fetch(base + "/api/skyline/today", { cache: "no-store" })).status === 200;
+} catch {}
+const GAME = skylineOn ? { name: "Skyline", path: "/api/skyline/today", hash: "#/skyline" } : { name: "Ripple", path: "/api/ripple/today", hash: "#/ripple" };
+for (const path of ["/api/play/cards", "/api/play/daily", "/api/boards/week", "/api/league/companies", GAME.path, "/api/shop", "/api/practice/open"]) {
   try {
     const r = await fetch(base + path, { cache: "no-store" });
     let size = "";
@@ -91,7 +98,7 @@ async function playOneCard(page) {
 async function playOrHome(page) {
   if (await page.locator(".quick-round").count()) return playOneCard(page);
   await page.waitForFunction(() => location.hash === "#/" || location.hash === "", null, { timeout: 10000 });
-  await page.locator(".home-hero, .ripple-card-home.is-hero").first().waitFor({ timeout: 10000 }); // phase 19: Ripple leads Home
+  await page.locator(".home-hero, .ripple-card-home.is-hero, .sky-home").first().waitFor({ timeout: 10000 }); // the daily game leads Home
   if (await page.locator(".quick-round").count()) throw new Error("#/play still shows a quick round");
 }
 async function openSignIn(page) {
@@ -105,11 +112,12 @@ const PAGES = [
   ["Research", "#/research"],
   ["Sign-in sheet", "#/", openSignIn],
   ["Me", "#/me"],
-  ["Leaderboards", "#/boards"],
+  ["Boards", "#/boards"],
   ["Classes", "#/classes"],
   ["For schools", "#/schools"],
-  // Phase 19 (games first): Ripple, the league page and the shop.
-  ["Ripple", "#/ripple"],
+  // Phase 19 (games first): the daily game, the league page and the shop.
+  // Phase 22: Skyline's intro must show its Play button (nothing is sent).
+  [GAME.name, GAME.hash, skylineOn ? (page) => page.getByRole("button", { name: "Play", exact: true }).waitFor({ timeout: 20000 }) : undefined],
   ["Forecast league", "#/league"],
   ["Shop", "#/shop"],
 ];

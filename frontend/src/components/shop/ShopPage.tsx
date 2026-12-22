@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError, fetchShop, shopBuy, shopEquip, type ShopItem, type ShopSlot, type ShopState } from "../../lib/api";
 import { wearAll } from "../../lib/look";
+import { SKYLINE_ENABLED } from "../../lib/features";
 import { announcePoints } from "../Header";
 import { n } from "../../lib/scoring";
 import { toast } from "../../lib/toast";
@@ -18,7 +19,7 @@ import { BALL, type BallSkin, drawSprite, PALETTE, splash, type SplashStyle } fr
 
 const SLOT_TITLE: Record<ShopSlot, string> = { ball: "Balls", slab: "Slabs", theme: "Themes", splash: "Ripple splashes" };
 const SLOT_LINE: Record<ShopSlot, string> = {
-  ball: "Your ball everywhere: in Ripple, on the slab and on Home.",
+  ball: SKYLINE_ENABLED ? "Your ball everywhere: in Skyline, on the slab and on Home." : "Your ball everywhere: in Ripple, on the slab and on Home.",
   slab: "The slab you drag your range on.",
   theme: "The whole site in another look.",
   splash: "What the map does when you find the event.",
@@ -127,7 +128,7 @@ export default function ShopPage({ user, onOpenAuth }: { user: UserPublic | null
             <p className="section-text">{SLOT_LINE[slot]}</p>
             <ul className="shop-grid">
               {shop.items
-                .filter((i) => i.slot === slot)
+                .filter((i) => i.slot === slot && (i.owned || !RETIRED.has(i.id)))
                 .map((i) => {
                   const short = shop.balance !== null && !i.owned && shop.balance < i.price;
                   return (
@@ -166,6 +167,10 @@ const SLAB_COLOURS: Record<string, [string, string]> = {
   "slab-wood": ["#b5835a", "#7a5230"],
   "slab-neon": ["#7fe0cf", "#2a1a4a"],
 };
+// Phase 22 (Part C): paper and arcade fought the black design (a navy bar,
+// red buttons), so they're off the shelf. Anyone who owns one keeps it.
+const RETIRED = new Set(["theme-paper", "theme-arcade"]);
+
 const THEME_COLOURS: Record<string, string[]> = {
   "theme-pixel": ["#000000", "#151517", "#f2c14e"],
   "theme-paper": ["#f4efe3", "#1c1a17", "#8a5a00"],

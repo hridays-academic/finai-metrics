@@ -666,7 +666,7 @@ function TestTools({ day, days, onReplay, onJump }: { day: SkylineDay; days: num
           <div className="sky-tools-row">
             <span>Jump to</span>
             {STAGE_NAMES.map((s, i) => (
-              <button key={s} type="button" className="chip" onClick={() => onJump(i, right)}>
+              <button key={s} type="button" className="chip" onClick={() => (setOpen(false), onJump(i, right))}>
                 {s}
               </button>
             ))}
