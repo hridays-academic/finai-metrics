@@ -1,6 +1,13 @@
 <!-- Phase 18, Part 2 (8 Dec 2026). Preview only: ?look=pixel|paper|arcade on a preview address. -->
 # Three looks (for Hriday to pick one)
 
+> **Phase 19 (22 Dec), Hriday's decision:** the pixel look is the site's look
+> for every build (VITE_LOOK unset = pixel; `VITE_LOOK=current` builds the old
+> look). Paper and arcade are themes students wear from the shop
+> (`lib/look.ts`); `?look=` still overrides on previews only. Phase 19's
+> styles (Home's Ripple hero, shop, results night, the game slab, slab
+> skins, light-mode gold) are in `frontend/src/styles/launch.css`.
+
 Each is a whole-site direction, built as `frontend/src/styles/looks.css`
 (scoped to `html[data-look=…]`) plus the ball art in `components/LookArt.tsx`.
 Production ignores `?look=`; the current look stays the default. Every

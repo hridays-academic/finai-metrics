@@ -15,6 +15,8 @@ sprite and illustration is drawn in code.
 | World map | `frontend/src/components/ripple/worldGrid.ts`, `backend/data/ripple_centroids.json` | Natural Earth 1:110m Admin 0 countries: **public domain**. Packaged as TopoJSON by world-atlas@2.0.2: ISC (© Michael Bostock) | Rasterised to a 320 x 140 pixel grid by `frontend/scripts/raster-world.mjs` (own TopoJSON decoder; re-running it on world-atlas@2.0.2 reproduces both files exactly, checked 16 Dec) |
 | Ripple sprites, palette, rings, splashes | `frontend/src/components/ripple/pixels.ts` | Original, drawn for Stackly as pixel data | 16 colours including Stackly gold |
 | The looks' ball art (pixel, ink, sticker) | `frontend/src/components/LookArt.tsx` | Original, drawn in code (canvas pixels and SVG) | Preview only |
+| Ball skins (marble, cricket, chrome, planet, the grey lazy ball), slab skins, splash styles | `frontend/src/components/ripple/pixels.ts`, `styles/launch.css` | Original colour sets and pixel data, drawn for Stackly (phase 19) | Shop cosmetics; the lazy ball can't be bought |
+| Share card images (Ripple, results night) | `frontend/src/lib/shareCard.ts` | Original, drawn in code at 1080 x 1920 | Score and squares only, no names |
 | Chiptune blips | `frontend/src/lib/chip.ts` | Generated in the browser (Web Audio square waves) | Off unless Settings > Sound is On |
 
 The font files were downloaded from Google Fonts (fonts.gstatic.com, the
