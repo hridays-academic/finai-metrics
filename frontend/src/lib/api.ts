@@ -914,19 +914,23 @@ export interface SkylinePlay {
 }
 export interface SkylineDay {
   n: number; number: number | null; date: string | null; approved: boolean; archive: boolean; preview: boolean;
-  trade: SkylineTrade; start_year: number; scene: string; tiers: string[]; turns: number; kinds: ("move" | "call")[];
+  trade: SkylineTrade; start_year: number; scene: string; tiers: string[]; turns: number; kinds: SkylineKind[];
   played: SkylinePlay | null;
 }
-export interface SkylineBrief { t: number; kind: "move" | "call"; year: number; title: string; situation: string | null; have: string | null; question: string | null }
+export type SkylineKind = "move" | "call" | "typed";
+export interface SkylineBrief {
+  t: number; kind: SkylineKind; year: number; title: string; situation: string | null; have: string | null; question: string | null;
+  story?: string | null; hint?: string | null; stage?: number | null;
+}
 export interface SkylinePiece { id: string; text: string }
 export interface SkylineReady {
   t: number; clock: string | null; seconds: number; what: SkylinePiece[]; how: SkylinePiece[];
   unit: string | null; prefix: string | null; suffix: string | null; min: number | null; max: number | null; step: number | null;
 }
-export interface SkylineAnswerIn { clock?: string | null; what?: string | null; how?: string | null; low?: number | null; high?: number | null }
+export interface SkylineAnswerIn { clock?: string | null; what?: string | null; how?: string | null; low?: number | null; high?: number | null; text?: string | null; pick?: string | null }
 export interface SkylineResult {
-  t: number; kind: "move" | "call"; tier: number; points: number; why: string; plan: string | null; rare: boolean | null;
-  versus: "beats" | "matches" | "level" | null; answer: string | null; real: { plan: string | null; text: string; source: string };
+  t: number; kind: SkylineKind; tier: number; points: number; why: string; plan: string | null; rare: boolean | null;
+  versus: "beats" | "matches" | "level" | null; answer: string | null; real: { plan: string | null; text: string; source: string; also?: string[] };
 }
 export interface SkylineToday { n: number | null; number?: number | null; preview_n?: number | null; preview_days?: number[]; archive?: RipplePastDay[]; test_tools?: boolean }
 export interface SkylineHouse { n: number; number: number | null; date: string; trade: SkylineTrade; tiers: number[]; total: number; company: string }
@@ -943,6 +947,10 @@ export const skylineReady = (n: number, t: number, clocked: boolean) =>
   leagueRequest<SkylineReady>("POST", `/skyline/days/${n}/turns/${t}/ready`, { clocked });
 export const skylineAnswer = (n: number, t: number, body: SkylineAnswerIn) =>
   leagueRequest<SkylineResult>("POST", `/skyline/days/${n}/turns/${t}/answer`, body);
+// Phase 25: one typed try. "scored" ends the turn; "unsure" offers up to two choices; "unknown" means try again.
+export interface SkylineTry { status: "scored" | "unsure" | "unknown"; corrected: string | null; choices: { id: string; text: string }[]; result: SkylineResult | null }
+export const skylineTry = (n: number, t: number, body: SkylineAnswerIn) =>
+  leagueRequest<SkylineTry>("POST", `/skyline/days/${n}/turns/${t}/try`, body);
 export const skylineName = (n: number, guess: string) => leagueRequest<{ right: boolean }>("POST", `/skyline/days/${n}/name`, { guess });
 export const skylineFinish = (n: number, body: SkylineFinishIn) => leagueRequest<SkylinePlay>("POST", `/skyline/days/${n}/finish`, body);
 export const fetchSkylineStats = (n: number) => leagueRequest<{ players: number; average: number } | null>("GET", `/skyline/days/${n}/stats`);

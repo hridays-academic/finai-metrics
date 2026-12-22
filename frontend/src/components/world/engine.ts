@@ -1,0 +1,949 @@
+// Skyline's one 3D world (phase 25, Parts A, C and E). The garden and the
+// building share one grid, one camera and one light. Loaded only with the
+// game (a dynamic import).
+//
+// - The canvas covers the page behind the panels; the camera frames the
+//   building inside the game's stage box (a view offset), so the building
+//   scrolls with the page while sky and ground stay one picture.
+// - Pixel look: drawn at about one pixel per 2.5 CSS pixels and scaled up
+//   with hard edges.
+// - Idle: clouds drift at about 15 frames a second; full speed only while
+//   something moves. Paused when the tab is hidden. Slow frames drop detail
+//   (bigger pixels, no shadows, no near studs) before the frame rate drops.
+// - Everything you can tap reacts with one small, physical animation. These
+//   are decoration only: no points, counts or prizes, and taps never take
+//   the keyboard focus (pointerdown is cancelled outside the panels).
+// - Reduced motion: no drift, no effects; taps only highlight.
+import {
+  AdditiveBlending,
+  BoxGeometry,
+  CanvasTexture,
+  Color,
+  DirectionalLight,
+  Fog,
+  Group,
+  HemisphereLight,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  NearestFilter,
+  Object3D,
+  PCFShadowMap,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Raycaster,
+  RingGeometry,
+  Scene,
+  SphereGeometry,
+  Sprite,
+  SpriteMaterial,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from "three";
+import { bodies, dusk, getDaylight, onDaylight, type Daylight } from "../../lib/daylight";
+import { OUTLINE } from "./kit";
+import { Garden } from "./garden";
+import { C, shop, stall, type Built, type StallVersion } from "./models";
+
+const SKY_DAY = [0x3d8de0, 0x78b8ef, 0xbde3f8];
+const SKY_NIGHT = [0x0b1534, 0x18245e, 0x333a7d];
+const SKY_DUSK = [0x4d4c95, 0xd9759a, 0xf7a862];
+const HILITE = new MeshBasicMaterial({ color: 0xfff3c0, side: OUTLINE.side });
+
+const ease = (t: number) => 1 - (1 - t) ** 3;
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+const bounce = (t: number) => Math.sin(Math.PI * clamp01(t)) * (1 - clamp01(t)) * 2.2;
+
+export interface WorldOptions {
+  reduced: boolean;
+  onSlow?: () => void;
+  /** The game's stage box: the building is framed inside it. */
+  frame: () => DOMRect | null;
+  version?: StallVersion;
+}
+
+interface Anim {
+  until: number;
+  step: (now: number) => boolean | void; // return true when done early
+  end: () => void;
+  done: () => void;
+}
+
+export function webglAvailable(): boolean {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+function softwareGl(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
+  try {
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "";
+    return /swiftshader|llvmpipe|software|basic render/i.test(name);
+  } catch {
+    return false;
+  }
+}
+
+function burstTexture(): CanvasTexture {
+  const s = 64;
+  const c = document.createElement("canvas");
+  c.width = c.height = s;
+  const g = c.getContext("2d")!;
+  for (const [r, a] of [[1, 0.18], [0.7, 0.3], [0.42, 0.55], [0.2, 0.9]] as [number, number][]) {
+    g.fillStyle = `rgba(255,226,140,${a})`;
+    for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) if (Math.hypot(x + 0.5 - s / 2, y + 0.5 - s / 2) <= r * (s / 2)) g.fillRect(x, y, 1, 1);
+  }
+  const t = new CanvasTexture(c);
+  t.magFilter = t.minFilter = NearestFilter;
+  return t;
+}
+
+export class WorldEngine {
+  canvas: HTMLCanvasElement;
+  private renderer: WebGLRenderer;
+  private scene = new Scene();
+  private camera = new PerspectiveCamera(36, 1, 0.5, 2000);
+  private garden: Garden;
+  private stage = new Group(); // the building, on the lawn at the origin
+  private built: Built | null = null;
+  private stageN = 0;
+  private version: StallVersion;
+  private key: DirectionalLight;
+  private hemi: HemisphereLight;
+  private rim: DirectionalLight;
+  private burst: Sprite;
+  private wave: Mesh;
+  private shutter: Mesh;
+  private ball: Mesh;
+  private ballV = new Vector2();
+  private dust: Sprite[] = [];
+  private anims: Anim[] = [];
+  private raf = 0;
+  private lastDraw = 0;
+  private lastTick = 0;
+  private yaw = 0;
+  private tilt = new Vector2(); // mouse parallax
+  private dist = 60;
+  private push = 1; // the camera's push-in for the best result
+  private timeScale = 1;
+  private px = 2.5;
+  private reduced: boolean;
+  private opts: WorldOptions;
+  private light = false;
+  private frames: number[] = [];
+  private slowSteps = 0;
+  private lampOn = new Map<Object3D, boolean>();
+  private windowsOn = new Map<Object3D, boolean>();
+  private night = 0;
+  private hovered: Object3D | null = null;
+  private ray = new Raycaster();
+  private drag: { x: number; y: number; yaw: number; moved: boolean } | null = null;
+  private offDay: () => void;
+  private disposed = false;
+  private closed = false; // the shutter is down (a turn scored 0)
+  private bandsHigh = 10;
+
+  constructor(host: HTMLElement, opts: WorldOptions) {
+    this.opts = opts;
+    this.reduced = opts.reduced;
+    this.version = opts.version ?? 1;
+    const phone = Math.min(window.innerWidth, window.innerHeight) < 600;
+    this.renderer = new WebGLRenderer({ antialias: false, alpha: false, powerPreference: "low-power", preserveDrawingBuffer: true });
+    this.renderer.setPixelRatio(1);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = PCFShadowMap;
+    this.canvas = this.renderer.domElement;
+    this.canvas.className = "world-canvas";
+    host.appendChild(this.canvas);
+    this.light = softwareGl(this.renderer.getContext());
+    if (this.light) this.lighten();
+
+    this.scene.fog = new Fog(0xbde3f8, 140, 520);
+    this.garden = new Garden({ phone });
+    this.scene.add(this.garden.root, this.stage);
+
+    this.hemi = new HemisphereLight(0xcfe6ff, 0x5a8a4a, 1.1);
+    this.key = new DirectionalLight(0xfff1d6, 2.2);
+    this.key.castShadow = !this.light;
+    this.key.shadow.mapSize.set(1024, 1024);
+    const sc = this.key.shadow.camera;
+    sc.left = -26;
+    sc.right = 26;
+    sc.top = 26;
+    sc.bottom = -26;
+    sc.near = 1;
+    sc.far = 200;
+    this.key.shadow.bias = -0.0008;
+    this.rim = new DirectionalLight(0xbfd8ff, 0.6);
+    this.scene.add(this.hemi, this.key, this.key.target, this.rim);
+
+    const bt = burstTexture();
+    this.burst = new Sprite(new SpriteMaterial({ map: bt, transparent: true, blending: AdditiveBlending, depthWrite: false, opacity: 0 }));
+    this.burst.visible = false;
+    this.wave = new Mesh(new RingGeometry(0.8, 1, 48).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: 0xffc83d, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }));
+    this.wave.position.y = 0.3;
+    this.wave.visible = false;
+    this.shutter = new Mesh(new BoxGeometry(1, 1, 0.3), new MeshStandardMaterial({ color: 0x8d93a3, flatShading: true }));
+    this.shutter.visible = false;
+    this.ball = new Mesh(new SphereGeometry(0.9, 14, 10), new MeshStandardMaterial({ color: 0xe9504a, flatShading: true, roughness: 0.5 }));
+    this.ball.position.set(9, 0.9, 10);
+    this.ball.castShadow = true;
+    this.scene.add(this.burst, this.wave, this.shutter, this.ball);
+    const dustTex = burstTexture();
+    for (let i = 0; i < 6; i++) {
+      const d = new Sprite(new SpriteMaterial({ map: dustTex, color: 0xb8ad98, transparent: true, depthWrite: false, opacity: 0 }));
+      d.visible = false;
+      this.dust.push(d);
+      this.scene.add(d);
+    }
+
+    this.offDay = onDaylight((d) => this.applyDaylight(d));
+    this.applyDaylight(getDaylight());
+    this.resize();
+    window.addEventListener("resize", this.onResize);
+    window.addEventListener("scroll", this.onScroll, { capture: true, passive: true });
+    document.addEventListener("pointerdown", this.onDown, { capture: true });
+    window.addEventListener("pointermove", this.onMove, { passive: true });
+    window.addEventListener("pointerup", this.onUp);
+    document.addEventListener("visibilitychange", this.onVisible);
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  // ---------- Size and framing ----------
+
+  private onResize = () => this.resize();
+  private onScroll = () => this.kick();
+
+  resize() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const portrait = h > w;
+    const want = Math.min(w, h) < 600 ? 2.5 : 2.5;
+    this.px = Math.max(this.px, want);
+    this.renderer.setSize(Math.ceil(w / this.px), Math.ceil(h / this.px), false);
+    this.camera.fov = portrait ? 48 : 36;
+    this.camera.aspect = w / h;
+    this.placeCamera();
+    this.applyDaylight(getDaylight());
+  }
+
+  private framing() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const r = this.opts.frame();
+    const box = r && r.width > 40 && r.height > 40 ? r : new DOMRect(0, h * 0.15, w, h * 0.5);
+    const cx = box.left + box.width / 2;
+    const cy = box.top + box.height * 0.64;
+    // The model's radius spans a little under half the box's smaller side.
+    const radius = this.built?.radius ?? 12;
+    const px = Math.max(60, 0.46 * Math.min(box.width, box.height));
+    const vf = (this.camera.fov * Math.PI) / 180;
+    this.dist = (radius * h) / (2 * px * Math.tan(vf / 2));
+    return { cx, cy, w, h };
+  }
+
+  private placeCamera() {
+    const { cx, cy, w, h } = this.framing();
+    const portrait = h > w;
+    const beta = ((portrait ? 8 : 9) * Math.PI) / 180 + this.tilt.y;
+    const az = this.baseAz() + this.yaw + this.tilt.x;
+    const d = this.dist * this.push;
+    const ty = (this.built?.height ?? 10) * 0.42;
+    this.camera.position.set(Math.sin(az) * Math.cos(beta) * d, ty + Math.sin(beta) * d, Math.cos(az) * Math.cos(beta) * d);
+    this.camera.lookAt(0, ty, 0);
+    this.camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h);
+    this.camera.updateProjectionMatrix();
+    // How many degrees of sky sit between the horizon and the top of the free sky.
+    const horizon = new Vector3(Math.sin(az) * -1000, this.camera.position.y, Math.cos(az) * -1000).project(this.camera);
+    const hy = ((1 - horizon.y) / 2) * h;
+    const topSafe = h * (portrait ? 0.24 : 0.27);
+    this.bandsHigh = Math.max(3, ((hy - topSafe) / h) * this.camera.fov);
+  }
+
+  private baseAz() {
+    return ((window.innerHeight > window.innerWidth ? 20 : 26) * Math.PI) / 180;
+  }
+
+  /** Where the building's top centre is on screen (for points flying out of it). */
+  screenPoint(): { x: number; y: number } {
+    const v = new Vector3(0, (this.built?.height ?? 10) * 0.7, 0).project(this.camera);
+    return { x: ((v.x + 1) / 2) * window.innerWidth, y: ((1 - v.y) / 2) * window.innerHeight };
+  }
+
+  // ---------- Daylight ----------
+
+  private applyDaylight(d: Daylight) {
+    const p = d.p;
+    this.night = p;
+    const du = dusk(p);
+    const mix = (i: number) => new Color(SKY_DAY[i]).lerp(new Color(SKY_NIGHT[i]), p).lerp(new Color(SKY_DUSK[i]), du * (0.35 + 0.3 * i));
+    const sky = { top: mix(0), mid: mix(1), hor: mix(2) };
+    this.garden.setDaylight(p, du, sky);
+    (this.scene.fog as Fog).color.copy(sky.hor);
+    // Sun and moon on their arcs: across the view, up to just under the top bar.
+    const b = bodies(d);
+    const hf = 2 * Math.atan(Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.aspect);
+    const place = (spr: Sprite, glow: Sprite, at: [number, number], extra?: Sprite) => {
+      // Across the view: screen right is a smaller angle from the camera's side.
+      const az = this.baseAz() - (at[0] - 0.5) * hf * 0.9;
+      const el = (((1 - at[1]) / 0.84) * this.bandsHigh * Math.PI) / 180;
+      const v = new Vector3(-Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(700);
+      spr.position.copy(v);
+      glow.position.copy(v);
+      if (extra) extra.position.copy(v);
+      const show = at[1] < 1.3;
+      spr.visible = glow.visible = show;
+      if (extra) extra.visible = show;
+      return v;
+    };
+    const sunV = place(this.garden.sun, this.garden.sunGlow, b.sun, this.garden.sunRays);
+    const moonV = place(this.garden.moon, this.garden.moonGlow, b.moon);
+    // One key light: the sun by day, the moon by night; long shadows at dusk.
+    const fromSun = p < 0.5;
+    const src = (fromSun ? sunV : moonV).clone().normalize();
+    src.y = Math.max(0.28, src.y + (fromSun ? 0.45 : 0.55) - du * 0.3);
+    src.normalize();
+    this.key.position.copy(src.multiplyScalar(80));
+    this.key.color.set(fromSun ? 0xfff1d6 : 0xc8d6ff).lerp(new Color(0xffa060), du * 0.7);
+    this.key.intensity = (fromSun ? 2.3 : 1.15) * (1 - du * 0.35);
+    this.hemi.color.set(0xcfe6ff).lerp(new Color(0x6f80c8), p);
+    this.hemi.groundColor.set(0x5a8a4a).lerp(new Color(0x1d3442), p);
+    this.hemi.intensity = 1.15 - p * 0.35;
+    this.rim.color.set(0xbfd8ff).lerp(new Color(0x8fb0ff), p);
+    this.rim.intensity = 0.5 + p * 0.5;
+    this.rim.position.set(-30, 25, -40);
+    this.paintGlass();
+    this.kick();
+  }
+
+  private paintGlass() {
+    const lit = clamp01((this.night - 0.55) / 0.45);
+    if (!this.built) return;
+    for (const g of this.built.glass) {
+      const on = this.windowsOn.get(g) ?? false;
+      const v = this.closed ? 0 : Math.max(lit, on ? 1 : 0);
+      const m = g.material as MeshStandardMaterial;
+      m.emissive.setRGB(0.95 * v, 0.72 * v, 0.32 * v);
+      m.color.set(v > 0.1 ? 0xffe2a0 : 0x9cc4dd);
+    }
+    for (const g of this.built.lamps) {
+      const on = this.lampOn.get(g);
+      const v = this.closed ? 0 : on === undefined ? lit : on ? 1 : 0;
+      (g.material as MeshStandardMaterial).emissive.setRGB(1.0 * v, 0.8 * v, 0.42 * v);
+    }
+  }
+
+  // ---------- The building ----------
+
+  private make(stageN: number): Built {
+    return stageN === 0 ? stall(this.version) : shop();
+  }
+
+  show(stageN: number) {
+    this.stageN = stageN;
+    this.stage.clear();
+    this.built = this.make(Math.min(1, stageN));
+    this.stage.add(this.built.group);
+    this.closed = false;
+    this.shutter.visible = false;
+    this.paintGlass();
+    this.kick();
+  }
+
+  setVersion(v: StallVersion) {
+    this.version = v;
+    this.show(this.stageN);
+  }
+
+  /** The stall packs away and the shop is built up, layer by layer. The camera keeps the building in view. */
+  async upgrade(stageN: number): Promise<void> {
+    if (this.reduced || !this.built) {
+      this.show(stageN);
+      return;
+    }
+    const old = this.built;
+    await this.run(650, (t) => {
+      old.group.children.forEach((c, i) => {
+        const k = clamp01(t * 1.6 - i * 0.04);
+        c.position.y = -easeIn(k) * 14;
+        c.scale.setScalar(Math.max(0.01, 1 - k * 0.6));
+      });
+    });
+    this.stageN = stageN;
+    this.stage.clear();
+    this.built = this.make(Math.min(1, stageN));
+    this.closed = false;
+    this.shutter.visible = false;
+    this.paintGlass();
+    const parts = this.built.group.children;
+    parts.forEach((c) => (c.visible = false));
+    this.stage.add(this.built.group);
+    await this.run(1300, (t) => {
+      parts.forEach((c, i) => {
+        const at = (i / parts.length) * 0.7;
+        const k = clamp01((t - at) / 0.3);
+        c.visible = k > 0;
+        c.position.y = (1 - ease(k)) * 9;
+        c.scale.setScalar(0.6 + 0.4 * ease(k));
+      });
+    });
+    parts.forEach((c) => {
+      c.visible = true;
+      c.position.y = 0;
+      c.scale.setScalar(1);
+    });
+    this.built.person && (this.built.person.visible = false);
+    this.spawnWave(30, 0xfff1c0, 900);
+  }
+
+  setBall(colour: string) {
+    (this.ball.material as MeshStandardMaterial).color.set(colour);
+    this.kick();
+  }
+
+  /** The lamp dims as the clock runs down: no longer the only clock (the number is). */
+  setLamp(level: number, warn: boolean) {
+    if (!this.built) return;
+    for (const g of this.built.lamps) {
+      const v = clamp01(level) * (warn ? 0.7 : 1);
+      (g.material as MeshStandardMaterial).emissive.setRGB(1.0 * v, (warn ? 0.45 : 0.8) * v, 0.42 * v);
+    }
+    this.kick();
+  }
+
+  // ---------- Results (Part E) ----------
+
+  /** The reaction matches the tier: bigger for better, a let-down for weak, quiet for none. */
+  radiance(tier: number): Promise<void> {
+    if (!this.built) return Promise.resolve();
+    if (this.reduced) {
+      if (tier === 4) this.closeUp();
+      return Promise.resolve();
+    }
+    const b = this.built;
+    const h = b.height;
+    if (tier === 0) {
+      this.timeScale = 0.2;
+      this.spawnBurst(h * 0.55, 34, 1300);
+      this.spawnWave(60, 0xffc83d, 1700);
+      this.partClouds(1800);
+      return this.run(2000, (t) => {
+        // Time slows, the camera pushes in and eases back out.
+        this.push = t < 0.25 ? 1 - 0.12 * ease(t / 0.25) : t < 0.5 ? 0.88 : 1 - 0.12 * (1 - ease((t - 0.5) / 0.5));
+        if (t > 0.3) this.timeScale = 1;
+        b.layers.forEach((l, i) => (l.position.y = bounce(t * 1.6 - i * 0.12) * 1.6));
+      }).then(() => {
+        this.push = 1;
+        this.timeScale = 1;
+      });
+    }
+    if (tier === 1) {
+      this.spawnBurst(h * 0.5, 22, 900);
+      this.spawnWave(34, 0xffd27a, 1200);
+      return this.run(1300, (t) => b.layers.forEach((l, i) => (l.position.y = bounce(t * 1.8 - i * 0.12) * 0.9)));
+    }
+    if (tier === 2) {
+      this.spawnBurst(h * 0.5, 12, 500);
+      return this.run(700, (t) => (b.group.position.y = bounce(t) * 0.5));
+    }
+    if (tier === 3) {
+      // A comic let-down: one brick plops, a puff of dust, the awning sags and springs back.
+      const brick = new Mesh(new BoxGeometry(2, 1.2, 1), new MeshStandardMaterial({ color: C.blue, flatShading: true }));
+      const land = 0.6;
+      brick.position.set(-2.5, h + 6, 4.5);
+      this.scene.add(brick);
+      return this.run(700, (t) => {
+        const k = clamp01(t / 0.45);
+        brick.position.y = land + (1 - k * k) * (h + 5);
+        if (t > 0.45) {
+          brick.position.y = land + bounce((t - 0.45) / 0.3) * 0.4;
+          this.puff(brick.position, (t - 0.45) / 0.55);
+        }
+        if (b.awning) b.awning.scale.y = 1 - 0.22 * bounce((t - 0.4) / 0.6);
+      }).then(() => {
+        this.scene.remove(brick);
+        this.dust.forEach((d) => (d.visible = false));
+        if (b.awning) b.awning.scale.y = 1;
+      });
+    }
+    // 0 points: the shutter rolls down and the lights go off, quietly.
+    return this.closeUp(true);
+  }
+
+  private closeUp(animate = false): Promise<void> {
+    if (!this.built) return Promise.resolve();
+    const w = this.built === null ? 10 : this.stageN === 0 ? 11 : 14.6;
+    const top = this.stageN === 0 ? 3.6 + 6.5 : 7.4;
+    const z = this.stageN === 0 ? 2.9 : 2.25;
+    this.shutter.scale.set(w, 1, 1);
+    this.shutter.position.set(0, top, z);
+    this.shutter.visible = true;
+    this.closed = true;
+    this.paintGlass();
+    if (!animate) {
+      this.shutter.scale.y = top;
+      this.shutter.position.y = top / 2;
+      this.kick();
+      return Promise.resolve();
+    }
+    return this.run(900, (t) => {
+      const k = ease(t);
+      this.shutter.scale.y = Math.max(0.01, top * k);
+      this.shutter.position.y = top - (top * k) / 2;
+    });
+  }
+
+  private spawnBurst(y: number, size: number, ms: number) {
+    this.burst.position.set(0, y, 2);
+    this.burst.visible = true;
+    const m = this.burst.material as SpriteMaterial;
+    void this.run(ms, (t) => {
+      this.burst.scale.setScalar(size * (0.3 + 0.7 * ease(t)));
+      m.opacity = (1 - t) * 0.9;
+    }).then(() => (this.burst.visible = false));
+  }
+
+  private spawnWave(radius: number, colour: number, ms: number) {
+    this.wave.visible = true;
+    const m = this.wave.material as MeshBasicMaterial;
+    m.color.set(colour);
+    void this.run(ms, (t) => {
+      const r = 3 + radius * ease(t);
+      this.wave.scale.set(r, 1, r);
+      m.opacity = 0.75 * (1 - t);
+    }).then(() => (this.wave.visible = false));
+  }
+
+  private partClouds(ms: number) {
+    const start = this.garden.clouds.map((c) => c.position.x);
+    void this.run(ms, (t) => {
+      this.garden.clouds.forEach((c, i) => {
+        const side = Math.sign(start[i] - this.camera.position.x * 0) || 1;
+        c.position.x = start[i] + side * 60 * Math.sin(Math.PI * t);
+      });
+    }).then(() => this.garden.clouds.forEach((c, i) => (c.position.x = start[i])));
+  }
+
+  private puff(at: Vector3, t: number) {
+    this.dust.forEach((d, i) => {
+      const a = (i / this.dust.length) * Math.PI * 2;
+      const k = clamp01(t);
+      d.visible = k < 1;
+      d.position.set(at.x + Math.cos(a) * 2.2 * k, 0.6 + k * 0.8, at.z + Math.sin(a) * 1.2 * k);
+      d.scale.setScalar(1 + 2.4 * k);
+      (d.material as SpriteMaterial).opacity = 0.7 * (1 - k);
+    });
+  }
+
+  // ---------- Taps (Part C) ----------
+
+  private worldTarget(e: PointerEvent): boolean {
+    const el = e.target as Element | null;
+    if (!el || !(el instanceof Element)) return false;
+    if (el.closest("button, a, input, textarea, select, label, [role=dialog], .g-panel, .app-header, .sky-hud, .tab-bar, .site-footer, .sky-clock, .sky-points, .toast-stack")) return false;
+    return true;
+  }
+
+  private pick(x: number, y: number): { obj: Object3D; kind: string; point: Vector3 } | null {
+    const v = new Vector2((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+    this.ray.setFromCamera(v, this.camera);
+    const targets: { obj: Object3D; kind: string }[] = [
+      ...(this.built?.taps ?? []),
+      ...this.garden.taps,
+      { obj: this.ball, kind: "ball" },
+    ];
+    let best: { obj: Object3D; kind: string; point: Vector3; d: number } | null = null;
+    for (const t of targets) {
+      if (!t.obj.visible) continue;
+      const hit = this.ray.intersectObject(t.obj, true)[0];
+      // The lawn is the floor: anything standing on it wins.
+      const d = hit ? hit.distance + (t.kind === "grass" ? 1e4 : 0) : Infinity;
+      if (hit && (!best || d < best.d)) best = { obj: t.obj, kind: t.kind, point: hit.point, d };
+    }
+    if (!best) {
+      // Stars and the sun are far: compare directions instead.
+      const dir = this.ray.ray.direction;
+      for (const s of [this.garden.sun, this.garden.moon]) {
+        if (s.visible && dir.angleTo(s.position.clone().sub(this.camera.position).normalize()) < 0.05) return { obj: s, kind: s === this.garden.sun ? "sun" : "moon", point: s.position.clone() };
+      }
+      if (this.night > 0.6 && this.garden.starDir.some((sd) => dir.angleTo(sd) < 0.04)) return { obj: this.garden.root, kind: "star", point: dir.clone().multiplyScalar(800) };
+    }
+    return best;
+  }
+
+  private onDown = (e: PointerEvent) => {
+    if (!this.worldTarget(e)) return;
+    // Taps on the world never move the keyboard focus away from the answer box.
+    e.preventDefault();
+    this.drag = { x: e.clientX, y: e.clientY, yaw: this.yaw, moved: false };
+  };
+
+  private onMove = (e: PointerEvent) => {
+    if (this.drag) {
+      const dx = e.clientX - this.drag.x;
+      if (Math.abs(dx) > 6) this.drag.moved = true;
+      if (this.drag.moved && !this.reduced) {
+        const max = (20 * Math.PI) / 180;
+        this.yaw = Math.max(-max, Math.min(max, this.drag.yaw - dx * 0.004));
+        this.kick();
+      }
+      return;
+    }
+    if (e.pointerType === "mouse") {
+      if (!this.reduced) {
+        this.tilt.set(((e.clientX / window.innerWidth) - 0.5) * 0.03, ((e.clientY / window.innerHeight) - 0.5) * -0.015);
+      }
+      const over = this.worldTarget(e) ? this.pick(e.clientX, e.clientY) : null;
+      this.hover(over && over.kind !== "grass" ? over.obj : null);
+      this.kick();
+    }
+  };
+
+  private onUp = (e: PointerEvent) => {
+    const d = this.drag;
+    this.drag = null;
+    if (!d) return;
+    if (d.moved) {
+      // Settle back.
+      const from = this.yaw;
+      void this.run(700, (t) => (this.yaw = from * (1 - ease(t))));
+      return;
+    }
+    const hit = this.pick(e.clientX, e.clientY);
+    if (hit) this.react(hit.obj, hit.kind, hit.point);
+  };
+
+  private hover(obj: Object3D | null) {
+    if (obj === this.hovered) return;
+    const set = (o: Object3D | null, on: boolean) => {
+      o?.traverse((m) => {
+        if (m instanceof Mesh && (m.material === OUTLINE || m.material === HILITE)) m.material = on ? HILITE : OUTLINE;
+      });
+      if (o instanceof Sprite) o.scale.multiplyScalar(on ? 1.08 : 1 / 1.08);
+    };
+    set(this.hovered, false);
+    set(obj, true);
+    this.hovered = obj;
+    this.canvas.style.cursor = obj ? "pointer" : "";
+    document.documentElement.style.cursor = obj ? "pointer" : "";
+  }
+
+  private react(obj: Object3D, kind: string, point: Vector3) {
+    if (this.reduced) {
+      this.hover(obj);
+      window.setTimeout(() => this.hover(null), 400);
+      if (kind === "lamp" || kind === "window") this.toggleLight(obj, kind);
+      return;
+    }
+    const o = obj;
+    const y0 = o.position.y;
+    switch (kind) {
+      case "tree": {
+        void this.run(900, (t) => (o.rotation.z = Math.sin(t * 22) * 0.06 * (1 - t)));
+        this.leaves(o.position, o.scale.x);
+        break;
+      }
+      case "bush":
+        {
+          const s0 = o.userData.s0 ?? (o.userData.s0 = o.scale.x);
+          void this.run(600, (t) => o.scale.set(s0 * (1 + Math.sin(t * 30) * 0.05 * (1 - t)), s0, s0 * (1 + Math.cos(t * 30) * 0.05 * (1 - t))));
+        }
+        break;
+      case "flowers":
+      case "packets":
+      case "plant":
+      case "crate":
+        void this.run(560, (t) => (o.position.y = y0 + bounce(t) * (kind === "flowers" ? 0.6 : 1.0))).then(() => (o.position.y = y0));
+        break;
+      case "cloud":
+        void this.run(800, (t) => o.scale.setScalar(1 + bounce(t) * 0.12));
+        o.userData.speed *= 1.6;
+        window.setTimeout(() => (o.userData.speed /= 1.6), 2500);
+        break;
+      case "sun": {
+        const m = this.garden.sunRays.material as SpriteMaterial;
+        void this.run(900, (t) => (m.rotation = ease(t) * Math.PI));
+        break;
+      }
+      case "moon":
+        void this.run(500, (t) => (this.garden.moon.scale.y = 50 * (1 - 0.85 * Math.sin(Math.PI * t))));
+        break;
+      case "star":
+        this.shootingStar(point);
+        break;
+      case "lamp":
+      case "window":
+        this.toggleLight(o, kind);
+        break;
+      case "door":
+        this.openDoor();
+        break;
+      case "awning":
+        void this.run(700, (t) => (o.scale.y = 1 + Math.sin(t * 26) * 0.08 * (1 - t)));
+        break;
+      case "bell": {
+        void this.run(600, (t) => (o.rotation.z = Math.sin(t * 40) * 0.02 * (1 - t)));
+        this.ringLines(point);
+        break;
+      }
+      case "ball": {
+        const away = new Vector2(this.ball.position.x - this.camera.position.x, this.ball.position.z - this.camera.position.z).normalize();
+        this.ballV.set(away.x * 16 + (Math.random() - 0.5) * 2, away.y * 16);
+        break;
+      }
+      case "grass":
+        this.press(point);
+        break;
+    }
+    this.kick();
+  }
+
+  private toggleLight(obj: Object3D, kind: string) {
+    if (!this.built && kind !== "lamp") return;
+    if (kind === "lamp") {
+      const glasses: Mesh[] = [];
+      obj.traverse((m) => m instanceof Mesh && (this.built?.lamps.includes(m) || this.garden.lampGlass.includes(m)) && glasses.push(m));
+      for (const g of glasses) {
+        const now = this.lampOn.get(g) ?? this.night > 0.6;
+        this.lampOn.set(g, !now);
+        const v = !now ? 1 : 0;
+        (g.material as MeshStandardMaterial).emissive.setRGB(1.0 * v, 0.8 * v, 0.42 * v);
+      }
+    } else {
+      this.windowsOn.set(obj, !(this.windowsOn.get(obj) ?? false));
+    }
+    this.paintGlass();
+  }
+
+  private openDoor() {
+    const b = this.built;
+    if (!b?.doorPivot) return;
+    const pivot = b.doorPivot;
+    const person = b.person;
+    if (person) person.visible = true;
+    const z0 = person?.position.z ?? 0;
+    void this.run(2200, (t) => {
+      const open = t < 0.25 ? ease(t / 0.25) : t > 0.75 ? 1 - ease((t - 0.75) / 0.25) : 1;
+      pivot.rotation.y = -1.6 * open;
+      if (person) {
+        const out = t < 0.3 ? 0 : t < 0.5 ? ease((t - 0.3) / 0.2) : t < 0.65 ? 1 : 1 - ease((t - 0.65) / 0.12);
+        person.position.z = z0 + out * 1.1;
+        person.rotation.y = Math.sin(t * 14) * 0.25 * out;
+      }
+    }).then(() => {
+      pivot.rotation.y = 0;
+      if (person) {
+        person.visible = false;
+        person.position.z = z0;
+      }
+    });
+  }
+
+  private leaves(at: Vector3, s: number) {
+    const bits: Mesh[] = [];
+    for (let i = 0; i < 4; i++) {
+      const m = new Mesh(new BoxGeometry(0.6, 0.15, 0.4), new MeshStandardMaterial({ color: i % 2 ? 0x5cb058 : 0x3f9046, flatShading: true }));
+      m.position.set(at.x + (i - 1.5) * 1.4 * s, 7 * s, at.z + 2.5 * s);
+      bits.push(m);
+      this.scene.add(m);
+    }
+    void this.run(1400, (t) => bits.forEach((m, i) => {
+      m.position.y = (7 - t * 7) * s + 0.1;
+      m.position.x += Math.sin(t * 9 + i) * 0.03;
+      m.rotation.z = t * 6 + i;
+    })).then(() => bits.forEach((m) => this.scene.remove(m)));
+  }
+
+  private shootingStar(at: Vector3) {
+    const s = new Sprite(new SpriteMaterial({ color: 0xffffff, transparent: true, blending: AdditiveBlending, depthWrite: false }));
+    s.scale.set(14, 2, 1);
+    s.position.copy(at);
+    this.scene.add(s);
+    const from = at.clone();
+    void this.run(900, (t) => {
+      s.position.set(from.x + t * 160, from.y - t * 70, from.z);
+      (s.material as SpriteMaterial).opacity = 1 - t;
+    }).then(() => this.scene.remove(s));
+  }
+
+  private ringLines(at: Vector3) {
+    const r = new Mesh(new RingGeometry(0.6, 0.75, 20), new MeshBasicMaterial({ color: 0xfff1c0, transparent: true, depthWrite: false }));
+    r.position.copy(at);
+    r.lookAt(this.camera.position);
+    this.scene.add(r);
+    void this.run(600, (t) => {
+      r.scale.setScalar(1 + t * 2.5);
+      (r.material as MeshBasicMaterial).opacity = 1 - t;
+    }).then(() => this.scene.remove(r));
+  }
+
+  private press(at: Vector3) {
+    const tx = Math.floor(at.x / 4) * 4;
+    const tz = Math.floor(at.z / 4) * 4;
+    const tile = new Mesh(new PlaneGeometry(4, 4).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: 0x103018, transparent: true, opacity: 0.25, depthWrite: false }));
+    tile.position.set(tx + 2, 0.06, tz + 2);
+    const ring = new Mesh(new RingGeometry(0.9, 1, 32).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: 0xe9ffd8, transparent: true, depthWrite: false }));
+    ring.position.set(tx + 2, 0.1, tz + 2);
+    this.scene.add(tile, ring);
+    void this.run(800, (t) => {
+      (tile.material as MeshBasicMaterial).opacity = 0.25 * (1 - t);
+      ring.scale.setScalar(2 + t * 9);
+      (ring.material as MeshBasicMaterial).opacity = 0.6 * (1 - t);
+    }).then(() => this.scene.remove(tile, ring));
+  }
+
+  // ---------- The loop ----------
+
+  private run(ms: number, step: (t: number) => void): Promise<void> {
+    if (this.reduced) {
+      step(1);
+      this.kick();
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      const start = performance.now();
+      this.anims.push({
+        until: start + ms,
+        step: (now) => step(clamp01((now - start) / ms)),
+        end: () => step(1),
+        done: resolve,
+      });
+      this.kick();
+    });
+  }
+
+  /** Jump every running effect to its end. */
+  skip() {
+    const all = this.anims;
+    this.anims = [];
+    for (const a of all) {
+      a.end();
+      a.done();
+    }
+    this.push = 1;
+    this.timeScale = 1;
+    this.kick();
+  }
+
+  private kick() {
+    this.lastDraw = 0;
+  }
+
+  private onVisible = () => {
+    if (document.hidden) cancelAnimationFrame(this.raf);
+    else {
+      this.lastTick = 0;
+      this.raf = requestAnimationFrame(this.frame);
+    }
+  };
+
+  private frame = (now: number) => {
+    if (this.disposed) return;
+    this.raf = requestAnimationFrame(this.frame);
+    const dt = this.lastTick ? Math.min(0.1, (now - this.lastTick) / 1000) : 0;
+    const busy = this.anims.length > 0 || !!this.drag || this.ballV.lengthSq() > 0.01 || getDaylight().moving;
+    const idleGap = 1000 / 15;
+    if (!busy && this.lastDraw && now - this.lastDraw < idleGap) return;
+    this.lastTick = now;
+    for (const a of [...this.anims]) {
+      a.step(now);
+      if (now >= a.until) {
+        a.end();
+        this.anims.splice(this.anims.indexOf(a), 1);
+        a.done();
+      }
+    }
+    this.garden.tick(now / 1000, dt * this.timeScale, this.reduced);
+    this.moveBall(dt);
+    this.placeCamera();
+    const t0 = performance.now();
+    this.renderer.render(this.scene, this.camera);
+    if (busy) this.watch(performance.now() - t0 + (this.lastDraw ? 0 : 0), now);
+    this.lastDraw = now;
+  };
+
+  private watch(_ms: number, now: number) {
+    this.frames.push(now);
+    if (this.frames.length < 40) return;
+    const gaps = this.frames.slice(1).map((t, i) => t - this.frames[i]).sort((a, b) => a - b);
+    this.frames = [];
+    const median = gaps[Math.floor(gaps.length / 2)];
+    if (median > 40) this.slower();
+  }
+
+  /** Lower the detail before the frame rate drops: no shadows, bigger pixels, no near studs, then the still. */
+  private slower() {
+    this.slowSteps++;
+    if (this.slowSteps === 1) this.lighten();
+    else if (this.slowSteps === 2) {
+      this.px = 3.5;
+      this.resize();
+    } else if (this.slowSteps >= 3) this.opts.onSlow?.();
+  }
+
+  private lighten() {
+    this.light = true;
+    this.renderer.shadowMap.enabled = false;
+    if (this.key) this.key.castShadow = false;
+    if (this.garden) this.garden.studs.visible = false;
+  }
+
+  private moveBall(dt: number) {
+    if (this.ballV.lengthSq() < 0.01) {
+      this.ballV.set(0, 0);
+      return;
+    }
+    const p = this.ball.position;
+    p.x += this.ballV.x * dt;
+    p.z += this.ballV.y * dt;
+    // Bounce off the building's footprint, the trees and the edges of the lawn near you.
+    const box = this.stageN === 0 ? { x: 7, z0: -2, z1: 3.5 } : { x: 7.5, z0: -6.5, z1: 2.5 };
+    if (Math.abs(p.x) < box.x + 0.9 && p.z > box.z0 - 0.9 && p.z < box.z1 + 0.9) {
+      if (Math.abs(p.x) > box.x - 0.5) this.ballV.x *= -0.8;
+      else this.ballV.y *= -0.8;
+      p.x += this.ballV.x * dt * 2;
+      p.z += this.ballV.y * dt * 2;
+    }
+    for (const t of this.garden.trees) {
+      const d = new Vector2(p.x - t.position.x, p.z - t.position.z);
+      if (d.length() < 1.8 * t.scale.x) {
+        d.normalize();
+        const dot = this.ballV.dot(d);
+        if (dot < 0) this.ballV.sub(d.multiplyScalar(2 * dot)).multiplyScalar(0.8);
+      }
+    }
+    if (Math.abs(p.x) > 30) this.ballV.x = -Math.abs(this.ballV.x) * Math.sign(p.x);
+    if (p.z > 34 || p.z < -14) this.ballV.y = -Math.abs(this.ballV.y) * Math.sign(p.z - 10);
+    this.ballV.multiplyScalar(Math.pow(0.35, dt));
+    this.ball.rotation.x += (this.ballV.y * dt) / 0.9;
+    this.ball.rotation.z -= (this.ballV.x * dt) / 0.9;
+    p.y = 0.9 + Math.abs(Math.sin(p.x * 0.6 + p.z * 0.6)) * Math.min(1, this.ballV.length() / 10) * 0.6;
+  }
+
+  snapshot(): string {
+    this.renderer.render(this.scene, this.camera);
+    return this.canvas.toDataURL("image/png");
+  }
+
+  dispose() {
+    this.disposed = true;
+    cancelAnimationFrame(this.raf);
+    this.offDay();
+    window.removeEventListener("resize", this.onResize);
+    window.removeEventListener("scroll", this.onScroll, { capture: true });
+    document.removeEventListener("pointerdown", this.onDown, { capture: true });
+    window.removeEventListener("pointermove", this.onMove);
+    window.removeEventListener("pointerup", this.onUp);
+    document.removeEventListener("visibilitychange", this.onVisible);
+    document.documentElement.style.cursor = "";
+    this.renderer.dispose();
+    this.canvas.remove();
+  }
+}
+
+const easeIn = (t: number) => t * t;

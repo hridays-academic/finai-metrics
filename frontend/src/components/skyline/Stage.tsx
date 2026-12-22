@@ -1,4 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import type { WorldEngine } from "../world/engine";
 import type { BuildOpts } from "./voxels";
 import type { SkylineEngine } from "./engine";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
@@ -19,6 +21,8 @@ export interface StageHandle {
   street: (others: BuildOpts[]) => Promise<void>;
   skip: () => void;
   snapshot: () => string | null;
+  /** Where the building is on screen (phase 25: points fly out of it). */
+  point?: () => { x: number; y: number } | null;
 }
 
 interface Props {
@@ -26,9 +30,15 @@ interface Props {
   label: string;
   children?: ReactNode; // glass controls over the scene
   onMode?: (mode: "3d" | "stills") => void;
+  /** Phase 25: typed days live in one 3D world (garden and building together). */
+  world?: boolean;
 }
 
-const Stage = forwardRef<StageHandle, Props>(function Stage({ initial, label, children, onMode }, ref) {
+const Stage = forwardRef<StageHandle, Props>(function Stage(props, ref) {
+  return props.world ? <WorldStage {...props} ref={ref} /> : <VoxelStage {...props} ref={ref} />;
+});
+
+const VoxelStage = forwardRef<StageHandle, Props>(function VoxelStage({ initial, label, children, onMode }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const engine = useRef<SkylineEngine | null>(null);
   const current = useRef<BuildOpts>(initial);
@@ -128,5 +138,118 @@ const Stage = forwardRef<StageHandle, Props>(function Stage({ initial, label, ch
     </div>
   );
 });
+
+// Phase 25: the world. The canvas sits behind the whole page (in the app
+// shell, under the content); the camera frames the building inside this
+// stage box. Before the 3D loads, and if it never does, a still picture of
+// the same scene stands in, and the game plays the same.
+const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial, label, children, onMode }, ref) {
+  const scene = useRef<HTMLDivElement>(null);
+  const engine = useRef<WorldEngine | null>(null);
+  const current = useRef<BuildOpts>(initial);
+  const [mode, setMode] = useState<"loading" | "3d" | "stills">(forcedStills() ? "stills" : "loading");
+  const [stageN, setStageN] = useState(initial.stage);
+  const [shell, setShell] = useState<HTMLElement | null>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const night = useNight();
+  const reduced = prefersReducedMotion();
+
+  useEffect(() => setShell(document.querySelector<HTMLElement>(".app-shell")), []);
+
+  useEffect(() => {
+    if (mode !== "3d") return;
+    const root = document.documentElement;
+    root.dataset.world = "on";
+    return () => {
+      delete root.dataset.world;
+    };
+  }, [mode]);
+
+  useEffect(() => {
+    if (mode === "stills") {
+      onMode?.("stills");
+      return;
+    }
+    if (!shell) return;
+    let cancelled = false;
+    let made: WorldEngine | null = null;
+    import("../world/engine")
+      .then(({ WorldEngine, webglAvailable }) => {
+        if (cancelled || !host.current) return;
+        if (!webglAvailable()) {
+          setMode("stills");
+          return;
+        }
+        made = new WorldEngine(host.current, {
+          reduced,
+          frame: () => scene.current?.getBoundingClientRect() ?? null,
+          onSlow: () => setMode("stills"),
+          version: stallVersion(),
+        });
+        made.setBall(ballSkinColours().G);
+        made.show(current.current.stage);
+        engine.current = made;
+        setMode("3d");
+        onMode?.("3d");
+      })
+      .catch(() => !cancelled && setMode("stills"));
+    return () => {
+      cancelled = true;
+      made?.dispose();
+      engine.current = null;
+    };
+  }, [mode === "stills", shell]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useImperativeHandle(ref, () => ({
+    show(o) {
+      current.current = o;
+      setStageN(o.stage);
+      engine.current?.show(o.stage);
+    },
+    async upgrade(o) {
+      current.current = o;
+      setStageN(o.stage);
+      await engine.current?.upgrade(o.stage);
+    },
+    async radiance(tier) {
+      await engine.current?.radiance(tier);
+    },
+    setLamp(level, warn) {
+      engine.current?.setLamp(level, warn);
+    },
+    async street() {},
+    skip() {
+      engine.current?.skip();
+    },
+    snapshot() {
+      return engine.current?.snapshot() ?? null;
+    },
+    point() {
+      return engine.current?.screenPoint() ?? null;
+    },
+  }));
+
+  const still = worldStill(Math.min(1, stageN), night);
+  return (
+    <div className={`sky-stage is-world is-${mode}`}>
+      <div className="sky-scene" role="img" aria-label={label} ref={scene}>
+        {mode !== "3d" && <img className="sky-still" src={still} alt="" draggable={false} />}
+      </div>
+      {children}
+      {shell && createPortal(<div ref={host} className="world-host" aria-hidden="true" />, shell)}
+    </div>
+  );
+});
+
+/** A still of the world for a building, by day or night (made by scripts/skyline/world-stills.mjs). */
+export function worldStill(stage: number, night: boolean): string {
+  return `/skyline/world/${stage === 0 ? "stall" : "shop"}-${night ? "night" : "day"}.png`;
+}
+
+/** The test tools' stall version (phase 25 compares three); 1 is the default. */
+function stallVersion(): 1 | 2 | 3 {
+  const m = /[?&]stall=([123])/.exec(window.location.hash);
+  return m ? (Number(m[1]) as 1 | 2 | 3) : 1;
+}
 
 export default Stage;

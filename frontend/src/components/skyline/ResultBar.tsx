@@ -20,6 +20,7 @@ export default function ResultBar({ result: r, tierName, continueLabel, onContin
     btn.current?.focus({ preventScroll: true });
   }, [r.t]);
   const move = r.kind === "move";
+  const typed = r.kind === "typed";
   return (
     <div className={`answer-bar sky-result glass-layer tier-${r.tier}`} role="region" aria-label="Your turn's result">
       <div className="answer-bar-head">
@@ -28,13 +29,19 @@ export default function ResultBar({ result: r, tierName, continueLabel, onContin
           <span className="visually-hidden">: {r.points} points.</span>
         </p>
         {move && r.rare && r.tier === 0 && <span className="sky-rare">Rare plan</span>}
+        {typed && r.rare && <span className="sky-rare">Rare</span>}
       </div>
       {move && r.plan && (
         <p className="sky-result-line">
           <span className="sky-result-label">Your plan</span> {r.plan}
         </p>
       )}
-      {!move && r.answer && (
+      {typed && r.plan && (
+        <p className="sky-result-line">
+          <span className="sky-result-label">Your answer</span> {r.plan}
+        </p>
+      )}
+      {!move && !typed && r.answer && (
         <p className="sky-result-line">
           <span className="sky-result-label">The answer</span> <span className="sky-figure">{r.answer}</span>
         </p>
@@ -46,13 +53,22 @@ export default function ResultBar({ result: r, tierName, continueLabel, onContin
         {move && r.versus === "matches" && <p className="sky-versus">Your plan matches what really happened.</p>}
         {move && r.versus === "level" && <p className="sky-versus">A different plan, which Stackly scores as well as the real one.</p>}
         {move && r.versus === "beats" && <p className="sky-versus">Stackly scores your plan above the real one.</p>}
+        {typed && r.versus === "matches" && <p className="sky-versus">That's what really happened.</p>}
+        {typed && r.versus === "level" && <p className="sky-versus">A different idea, scored as well as what really happened.</p>}
+        {typed && r.versus === "beats" && <p className="sky-versus">We score your idea above what really happened.</p>}
       </div>
       <div className="answer-bar-foot">
         <span className="sky-foot-notes">
           <a className="ripple-source" href={r.real.source} target="_blank" rel="noopener noreferrer">
             Source<span className="visually-hidden"> (opens in a new tab)</span>
           </a>
+          {(r.real.also ?? []).map((u, i) => (
+            <a key={u} className="ripple-source" href={u} target="_blank" rel="noopener noreferrer">
+              Source {i + 2}<span className="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          ))}
           {move && <span className="sky-judgement">Plan scores are Stackly's judgement, not facts.</span>}
+          {typed && <span className="sky-judgement">Scores are our judgement, not facts.</span>}
         </span>
         <button
           ref={btn}

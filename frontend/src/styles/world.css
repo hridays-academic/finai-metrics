@@ -1,0 +1,357 @@
+/* =====================================================================
+   Phase 25: one 3D world (components/world) and typed answers.
+   The world's canvas sits behind the whole page while Skyline plays a
+   typed day; the painted garden steps aside. The stage box is clear: the
+   camera frames the building inside it.
+   ===================================================================== */
+
+.world-host {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.world-canvas {
+  display: block;
+  width: 100vw;
+  height: 100lvh;
+  image-rendering: pixelated;
+}
+:root[data-world="on"] .garden {
+  display: none;
+}
+.sky-stage.is-world,
+[data-look="black"] .sky-stage.is-world {
+  background: transparent;
+  overflow: visible;
+  box-shadow: none;
+  border: 0;
+}
+.sky-stage.is-world.is-3d .sky-scene {
+  pointer-events: none;
+}
+
+/* ---------- The typed answer ---------- */
+.sky-question {
+  margin: var(--space-2) 0 var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+.sky-typed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  min-width: 0;
+}
+.sky-typed-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+.sky-answer {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  height: 56px;
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-size: max(18px, var(--text-md, 18px));
+  color: var(--text);
+  background: var(--card, #fff);
+  border: 2px solid var(--control-border, #6b7390);
+  border-radius: 10px;
+  outline: none;
+}
+.sky-answer:focus-visible,
+.sky-answer:focus {
+  border-color: var(--focus, #2f6fd6);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus, #2f6fd6) 30%, transparent);
+}
+.sky-answer.is-miss {
+  animation: sky-shake 320ms ease-in-out 1;
+}
+@keyframes sky-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+}
+.sky-send {
+  flex: 0 0 auto;
+  min-width: 88px;
+  height: 56px;
+}
+.sky-timer {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  min-width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  background: var(--card, #fff);
+  border: 2px solid var(--control-border, #6b7390);
+  color: var(--text);
+}
+.sky-timer-n {
+  font-size: 28px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.sky-timer.is-warn {
+  border-color: #c77700;
+  color: #a35f00;
+  background: #fff3dc;
+}
+.sky-timer.is-low {
+  border-color: #c0332b;
+  color: #b0261f;
+  background: #ffe6e3;
+  animation: sky-pulse 1s ease-in-out infinite;
+}
+:root[data-mode="dark"] .sky-timer.is-warn {
+  color: #ffc966;
+  background: #3a2c10;
+  border-color: #e0a030;
+}
+:root[data-mode="dark"] .sky-timer.is-low {
+  color: #ff9d94;
+  background: #3c1716;
+  border-color: #ef5a50;
+}
+@keyframes sky-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+.sky-timer-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+  overflow: hidden;
+}
+.sky-timer-bar i {
+  display: block;
+  height: 100%;
+  background: #3f9046;
+  transition: width 200ms linear;
+}
+.sky-timer-bar.is-warn i {
+  background: #d98a00;
+}
+.sky-timer-bar.is-low i {
+  background: #d33a30;
+}
+.sky-typed-note {
+  min-height: 26px;
+}
+.sky-typed-note p {
+  margin: 0;
+}
+.sky-miss {
+  font-weight: 600;
+  color: var(--text);
+}
+.sky-mean {
+  font-weight: 600;
+}
+.sky-mean-pick {
+  margin: 0 2px;
+  padding: 4px 10px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--card, #fff);
+  border: 2px solid var(--control-border, #6b7390);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.sky-intro.is-short .sky-lede {
+  margin-bottom: var(--space-5);
+}
+
+/* ---------- Points: the total on the HUD, and studs flying into it ---------- */
+.sky-points {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--topbar-height) + var(--space-3) + 48px);
+  left: var(--space-4);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border, rgba(0, 0, 0, 0.15));
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+  color: var(--text);
+  pointer-events: none;
+}
+.sky-points-n {
+  display: inline-flex;
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  animation: sky-bump 220ms ease-out 1;
+}
+.sky-digit {
+  display: inline-block;
+  animation: sky-roll 220ms ease-out 1;
+}
+@keyframes sky-roll {
+  from { transform: translateY(-40%); opacity: 0.2; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes sky-bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.sky-points-label {
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+.sky-fly {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-toast, 90);
+  pointer-events: none;
+}
+.sky-fly-stud {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff1b0 0 25%, #f2c14e 30% 70%, #b8860b 75%);
+  box-shadow: 0 0 0 1.5px #6b4a00;
+}
+.sky-fly-pop {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 28px;
+  font-weight: 900;
+  color: #ffd35a;
+  -webkit-text-stroke: 2px #3d2a00;
+  paint-order: stroke fill;
+  animation: sky-pop 700ms ease-out forwards;
+}
+@keyframes sky-pop {
+  0% { transform: translate(-50%, -20%) scale(0.5); opacity: 0; }
+  25% { transform: translate(-50%, -70%) scale(1.15); opacity: 1; }
+  70% { transform: translate(-50%, -90%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -110%) scale(0.9); opacity: 0; }
+}
+
+/* ---------- The tier name, sized to the result ---------- */
+.sky-slam {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 38%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-pixel, monospace);
+  font-weight: 900;
+  white-space: nowrap;
+  pointer-events: none;
+  color: #fff;
+  -webkit-text-stroke: 3px #1b1d2a;
+  paint-order: stroke fill;
+}
+.sky-slam.tier-0 {
+  font-size: clamp(40px, 7vw, 76px);
+  color: #ffd35a;
+  animation: slam-big 2000ms cubic-bezier(.2, 1.4, .4, 1) forwards;
+}
+.sky-slam.tier-1 {
+  font-size: clamp(32px, 5vw, 56px);
+  color: #ffe39a;
+  animation: slam-mid 1300ms ease-out forwards;
+}
+.sky-slam.tier-2 {
+  font-size: clamp(26px, 4vw, 40px);
+  animation: slam-small 700ms ease-out forwards;
+}
+.sky-slam.tier-3 {
+  font-size: clamp(24px, 3.6vw, 36px);
+  color: #d9d4c4;
+  animation: slam-sag 700ms ease-in forwards;
+}
+.sky-slam.tier-4 {
+  font-size: clamp(22px, 3.2vw, 32px);
+  color: #c9cede;
+  animation: slam-quiet 900ms ease forwards;
+}
+@keyframes slam-big {
+  0% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+  14% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  20% { transform: translate(-50%, -48%) scale(1.04); }
+  80% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -60%) scale(1); opacity: 0; }
+}
+@keyframes slam-mid {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+  25% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+  75% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -58%) scale(1); opacity: 0; }
+}
+@keyframes slam-small {
+  0% { transform: translate(-50%, -40%); opacity: 0; }
+  30% { transform: translate(-50%, -50%); opacity: 1; }
+  100% { transform: translate(-50%, -56%); opacity: 0; }
+}
+@keyframes slam-sag {
+  0% { transform: translate(-50%, -50%) rotate(0); opacity: 0; }
+  20% { opacity: 1; }
+  60% { transform: translate(-50%, -42%) rotate(4deg); opacity: 1; }
+  100% { transform: translate(-50%, -30%) rotate(6deg); opacity: 0; }
+}
+@keyframes slam-quiet {
+  0% { opacity: 0; }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* ---------- Phones: question, clock, box and a slice of the building fit above the keyboard ---------- */
+@media (max-width: 760px) {
+  .sky-game.is-typed.step-result .sky-stage {
+    height: calc(var(--topbar-height) + 240px);
+  }
+  .sky-game.is-typed.step-play .sky-stage {
+    height: clamp(96px, calc(100svh - var(--kb, 0px) - 330px), 40svh);
+  }
+  .sky-game.is-typed.step-play .sky-turn-title {
+    font-size: var(--text-md, 17px);
+    margin-bottom: var(--space-1);
+  }
+  .sky-game.is-typed.step-play .sky-question {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-md, 17px);
+  }
+  .sky-points {
+    top: calc(var(--topbar-height) + var(--space-2) + 44px);
+    padding: 4px 10px;
+  }
+  .sky-game.is-typed.step-play .sky-points {
+    top: auto;
+    bottom: var(--space-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-answer.is-miss,
+  .sky-timer.is-low,
+  .sky-points-n,
+  .sky-digit {
+    animation: none;
+  }
+}
+:root[data-motion="reduced"] .sky-answer.is-miss,
+:root[data-motion="reduced"] .sky-timer.is-low,
+:root[data-motion="reduced"] .sky-points-n,
+:root[data-motion="reduced"] .sky-digit {
+  animation: none;
+}
