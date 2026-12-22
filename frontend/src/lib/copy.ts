@@ -72,6 +72,11 @@ export const COPY = {
     v1: "Forecast real companies' results. Free, for students.",
     v2: "Forecast real companies' results. Free, for students.",
   },
+  // Phase 23 (DRAFT): the footer when Skyline is the daily game.
+  footerTaglineSkyline: {
+    v1: "Grow a real company from its first stall, one day at a time. Free, for students.",
+    v2: "Grow a real company from its first stall, one day at a time. Free, for students.",
+  },
   authBrandLine: {
     v1: "Sign in to save your forecasts, practice scores and level.",
     v2: "Sign in to keep your forecasts, practice scores and level.",

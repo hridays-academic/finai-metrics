@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent as RPointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import type { SkylinePiece } from "../../lib/api";
 
 // "Make your move" (phase 22): join one What piece and one How piece. Tap a
@@ -20,7 +20,24 @@ export function planSentence(what: SkylinePiece[], how: SkylinePiece[], p: { wha
   return `${w.text}, ${h.text}.`;
 }
 
+// Phase 23: on a phone the six Whats come first; picking one moves on to the
+// six Hows, with one tap back. Wider screens show both groups.
+const NARROW = "(max-width: 760px)";
+function useNarrow(): boolean {
+  const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.(NARROW).matches);
+  useEffect(() => {
+    const m = window.matchMedia?.(NARROW);
+    if (!m) return;
+    const on = () => setNarrow(m.matches);
+    m.addEventListener?.("change", on);
+    return () => m.removeEventListener?.("change", on);
+  }, []);
+  return narrow;
+}
+
 export default function Pieces({ what, how, pick, onPick, disabled }: Props) {
+  const narrow = useNarrow();
+  const [side, setSide] = useState<"what" | "how">(pick.what ? "how" : "what");
   const slot = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ id: string; kind: "what" | "how"; x: number; y: number; text: string } | null>(null);
   const start = useRef<{ x: number; y: number; moved: boolean } | null>(null);
@@ -30,7 +47,9 @@ export default function Pieces({ what, how, pick, onPick, disabled }: Props) {
 
   function choose(kind: "what" | "how", id: string) {
     if (disabled) return;
-    onPick({ ...pick, [kind]: pick[kind] === id ? null : id });
+    const off = pick[kind] === id;
+    onPick({ ...pick, [kind]: off ? null : id });
+    if (kind === "what" && !off) setSide("how");
   }
 
   function down(e: RPointerEvent<HTMLButtonElement>, kind: "what" | "how", p: SkylinePiece) {
@@ -89,14 +108,25 @@ export default function Pieces({ what, how, pick, onPick, disabled }: Props) {
   return (
     <div className="sky-move">
       <div ref={slot} className={`sky-plan ${w && h ? "is-joined" : ""} ${drag ? "is-target" : ""}`} aria-live="polite">
-        <span className={`sky-plan-half is-what ${w ? "is-set" : ""}`}>{w ? w.text : "What"}</span>
+        <span className={`sky-plan-half is-what ${w ? "is-set" : ""}`}>
+          <span className="sky-plan-tag">What</span>
+          {w ? w.text : "Not picked yet"}
+        </span>
         <span className="sky-plan-join" aria-hidden="true" />
-        <span className={`sky-plan-half is-how ${h ? "is-set" : ""}`}>{h ? h.text : "How"}</span>
+        <span className={`sky-plan-half is-how ${h ? "is-set" : ""}`}>
+          <span className="sky-plan-tag">How</span>
+          {h ? h.text : "Not picked yet"}
+        </span>
         {sentence && <span className="visually-hidden">Your plan: {sentence}</span>}
         {w && h && <span className="sky-spark" aria-hidden="true" />}
       </div>
-      {group("what", what, "What")}
-      {group("how", how, "How")}
+      {(!narrow || side === "what") && group("what", what, narrow ? "Pick a What (1 of 2)" : "What")}
+      {narrow && side === "how" && (
+        <button type="button" className="sky-back" onClick={() => setSide("what")} disabled={disabled}>
+          Back to the Whats
+        </button>
+      )}
+      {(!narrow || side === "how") && group("how", how, narrow ? "Pick a How (2 of 2)" : "How")}
       {drag && (
         <span className={`sky-piece is-${drag.kind} is-ghost`} style={{ left: drag.x, top: drag.y }} aria-hidden="true">
           {drag.text}

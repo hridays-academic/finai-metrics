@@ -12,7 +12,8 @@ import { useEffect, useRef, useState } from "react";
 
 function finePointer(): boolean {
   try {
-    return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    // Phase 23: narrow windows keep the browser's thin native bar, even with a mouse.
+    return window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 761px)").matches;
   } catch {
     return false;
   }

@@ -442,12 +442,6 @@
   touch-action: none;
   transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
 }
-.sky-piece.is-what {
-  box-shadow: inset 3px 0 0 rgba(255, 255, 255, 0.35);
-}
-.sky-piece.is-how {
-  box-shadow: inset 3px 0 0 rgba(242, 193, 78, 0.55);
-}
 .sky-piece.is-on {
   background: var(--raised);
   border-color: var(--gold);
@@ -810,4 +804,182 @@
 /* While today's day loads: the game's own shape, so nothing moves when it arrives. */
 .sky-loading-stage {
   background: #000;
+}
+
+/* =====================================================================
+   Phase 23: fixes. The pieces lose their coloured strips (What and How
+   are told apart by the group's label and the plan's small tags); a turn
+   fits one phone screen; the result sits in the right-hand column on a
+   computer.
+   ===================================================================== */
+.sky-plan-half {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+}
+.sky-plan-tag {
+  font-size: var(--text-legal);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.sky-back {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+/* Phones keep the browser's thin native scrollbar. */
+@media (max-width: 760px) {
+  .app-shell-content {
+    scrollbar-width: thin;
+  }
+}
+
+/* During a turn the tab bar steps aside (SkylinePage sets data-sky-turn). */
+@media (max-width: 640px) {
+  :root[data-sky-turn] .primary-nav {
+    display: none;
+  }
+  :root[data-sky-turn] .app-main {
+    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  }
+  :root[data-sky-turn] .answer-bar {
+    bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  :root[data-sky-turn] .sky-tools {
+    bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  }
+}
+
+/* One screen on a phone: a small live building with the clock, the plan,
+   the pieces, Lock in. The situation was read on the Ready screen. */
+@media (max-width: 760px) {
+  .sky-game.step-play,
+  .sky-game.step-result {
+    gap: var(--space-3);
+  }
+  .sky-game.step-play .sky-stage,
+  .sky-game.step-result .sky-stage {
+    height: calc(var(--topbar-height) + 150px);
+  }
+  .sky-game.step-play .sky-panel,
+  .sky-game.step-result .sky-panel {
+    gap: var(--space-3);
+    padding-bottom: var(--space-4);
+  }
+  .sky-game.step-play .sky-note,
+  .sky-game.step-play .sky-situation,
+  .sky-game.step-play .sky-have,
+  .sky-game.step-result .sky-note,
+  .sky-game.step-result .sky-situation,
+  .sky-game.step-result .sky-have {
+    display: none;
+  }
+  .sky-game.step-play .sky-kicker,
+  .sky-game.step-result .sky-kicker {
+    margin-bottom: 2px;
+    font-size: var(--text-sm);
+  }
+  .sky-game.step-play .sky-turn-title,
+  .sky-game.step-result .sky-turn-title {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-lg);
+    line-height: 1.25;
+  }
+  .sky-game.step-play .sky-move,
+  .sky-game.step-result .sky-move {
+    gap: var(--space-3);
+  }
+  .sky-game.step-play .sky-plan,
+  .sky-game.step-result .sky-plan {
+    min-height: 60px;
+    padding: 6px;
+  }
+  .sky-game.step-play .sky-plan-half,
+  .sky-game.step-result .sky-plan-half {
+    padding: 4px var(--space-2);
+  }
+  .sky-game.step-play .sky-piece,
+  .sky-game.step-result .sky-piece {
+    min-height: 52px;
+    padding: var(--space-2) var(--space-3);
+  }
+  .sky-game.step-play .sky-lock {
+    width: 100%;
+    margin-top: var(--space-3);
+  }
+}
+@media (max-width: 760px) and (max-height: 760px) {
+  .sky-game.step-play .sky-stage,
+  .sky-game.step-result .sky-stage {
+    height: calc(var(--topbar-height) + 116px);
+  }
+  .sky-game.step-play .sky-piece,
+  .sky-game.step-result .sky-piece {
+    min-height: 46px;
+  }
+  .sky-game.step-play .sky-plan {
+    min-height: 52px;
+  }
+}
+
+/* A computer: the result sits in the right-hand column, not over the pieces
+   and the building. */
+@media (min-width: 1024px) {
+  .sky-result.answer-bar {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    z-index: auto;
+    width: auto;
+    transform: none;
+    animation: sky-result-in 320ms ease both;
+  }
+}
+@keyframes sky-result-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-result.answer-bar {
+    animation: none;
+  }
+}
+
+/* A computer: three pieces to a row, so a whole turn fits beside the scene. */
+@media (min-width: 1024px) {
+  .sky-pieces ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sky-piece {
+    min-height: 64px;
+  }
+  .sky-game.step-play .sky-panel {
+    gap: var(--space-4);
+  }
+}
+
+/* Phase 23: Home at 1440, the headline and the stall each get their own
+   space (the copy could run to 720 px while the stall began at 42%). */
+@media (min-width: 1024px) {
+  .sky-home-copy {
+    max-width: 44%;
+    padding-right: var(--space-6);
+  }
+  .sky-home-still {
+    left: 46%;
+    width: 54%;
+  }
 }

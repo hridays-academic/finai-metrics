@@ -25,7 +25,7 @@ export default function SiteFooter() {
           <LogoMark tight size={24} />
           <span className="logo-wordmark">Stackly</span>
         </span>
-        <span className="site-footer-tagline">{copy("footerTagline")}</span>
+        <span className="site-footer-tagline">{copy(SKYLINE_ENABLED ? "footerTaglineSkyline" : "footerTagline")}</span>
         <a className="site-footer-contact" href="mailto:stackly.user.support@gmail.com">
           stackly.user.support@gmail.com
         </a>

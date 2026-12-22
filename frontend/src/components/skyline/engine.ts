@@ -196,13 +196,8 @@ export class SkylineEngine {
     this.mirrorRoot.scale.y = -1;
     this.mirrorRoot.position.y = -3;
     this.scene.add(this.root);
-    this.root.add(this.mirrorRoot);
-    // A black, slightly glossy floor at y = -1.5: the reflection shows faintly through it.
-    const floor = new Mesh(new PlaneGeometry(4000, 4000), new MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.8, depthWrite: false }));
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -1.52;
-    floor.renderOrder = 1;
-    this.scene.add(floor);
+    // Phase 23: the reflection is off (it doubled the work; software rendering
+    // at 1440 ran at 20 fps). The mirror layers stay unattached.
     this.root.add(this.neighbours);
 
     this.key = new DirectionalLight(0xffdcae, 3.4);
@@ -437,6 +432,8 @@ export class SkylineEngine {
     this.paintWindows();
     this.paintLamp();
     this.shutter.visible = false;
+    this.burst.material.opacity = 0;
+    this.halo.material.opacity = 0.09;
     this.dist = this.fitDistance(p.model);
     this.target.set(0, p.model.size[1] * 0.38, 0);
     this.neighbours.clear();
@@ -477,7 +474,8 @@ export class SkylineEngine {
       this.spawnSparks(26, dx, dy + 1, dz);
       return this.run(1100, (t) => {
         this.burst.scale.setScalar(4 + 26 * ease(clamp01(t / 0.55)));
-        this.burst.material.opacity = t < 0.55 ? 0.9 : 0.9 * (1 - (t - 0.55) / 0.45);
+        // Phase 23: some glow stays after a 100 until the next upgrade.
+        this.burst.material.opacity = t < 0.55 ? 0.9 : 0.9 - 0.62 * ((t - 0.55) / 0.45);
         const ray = (this.rays.children[0] as Mesh).material as MeshBasicMaterial;
         ray.opacity = 0.16 * Math.sin(Math.PI * t);
         this.rays.rotation.z = t * 0.35;
@@ -490,7 +488,7 @@ export class SkylineEngine {
       this.spawnSparks(8, dx, dy + 1, dz);
       return this.run(1000, (t) => {
         p.win.forEach((v, i) => (p.winLit[i] = Math.max(start[i], clamp01((t * (top + 4) - v.y) / 3))));
-        this.halo.material.opacity = 0.09 + 0.12 * Math.sin(Math.PI * t);
+        this.halo.material.opacity = 0.09 + (t < 0.5 ? 0.24 * t : 0.12 - 0.04 * (t - 0.5) / 0.5) ;
         this.paintWindows();
       });
     }

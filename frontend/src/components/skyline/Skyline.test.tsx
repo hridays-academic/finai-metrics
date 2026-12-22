@@ -44,3 +44,24 @@ describe("Skyline's answer bar", () => {
     expect(go).toHaveBeenCalled();
   });
 });
+
+describe("Pieces on a phone (phase 23)", () => {
+  it("shows the Whats first, then the Hows, with one tap back", async () => {
+    const { default: Pieces } = await import("./Pieces");
+    const { useState } = await import("react");
+    window.matchMedia = ((q: string) => ({ matches: q.includes("max-width: 760px"), addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+    const what = [{ id: "a1b2c3d4", text: "A much cheaper powder" }, { id: "e5f6a7b8", text: "Free samples" }];
+    const how = [{ id: "c9d0e1f2", text: "door to door" }];
+    function Host() {
+      const [pick, setPick] = useState<{ what: string | null; how: string | null }>({ what: null, how: null });
+      return <Pieces what={what} how={how} pick={pick} onPick={setPick} disabled={false} />;
+    }
+    render(<Host />);
+    expect(screen.queryByRole("button", { name: "door to door" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "A much cheaper powder" }));
+    expect(screen.getByRole("button", { name: "door to door" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Free samples" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Back to the Whats" }));
+    expect(screen.getByRole("button", { name: "Free samples" })).toBeTruthy();
+  });
+});

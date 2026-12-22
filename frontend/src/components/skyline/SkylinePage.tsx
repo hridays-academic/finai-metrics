@@ -235,6 +235,53 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
     return () => window.clearInterval(id);
   }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Phase 23: during a turn the phone's tab bar steps aside, so the whole
+  // turn fits one screen.
+  useEffect(() => {
+    const on = step === "play" || step === "result" || step === "moving";
+    const root = document.documentElement;
+    if (on) root.dataset.skyTurn = "on";
+    else delete root.dataset.skyTurn;
+    return () => {
+      delete root.dataset.skyTurn;
+    };
+  }, [step]);
+
+  // Phase 23: bring the turn into view. Ready screen (any size) and the
+  // computer's turn: the title sits under the top bar, unless everything
+  // already fits. A phone's turn: back to the top, where the whole turn fits
+  // one screen. The result on a computer: scrolled into view if it's hidden.
+  useEffect(() => {
+    if ((step !== "brief" && step !== "play" && step !== "result") || !brief) return;
+    const desk = !!window.matchMedia?.("(min-width: 1024px)").matches;
+    const box = document.querySelector<HTMLElement>(".app-shell-content");
+    const bar = document.querySelector<HTMLElement>(".app-header")?.getBoundingClientRect().bottom ?? 64;
+    const smooth = prefersReducedMotion() ? "auto" : "smooth";
+    const id = window.requestAnimationFrame(() => {
+      if (!box) return;
+      if (step === "play" && !desk) {
+        if (box.scrollTop > 0) box.scrollTo({ top: 0, behavior: "auto" });
+        return;
+      }
+      if (step === "result") {
+        if (!desk) return;
+        const el = document.querySelector<HTMLElement>(".sky-result");
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        if (r.bottom <= window.innerHeight - 8 && r.top >= bar) return;
+        box.scrollBy({ top: Math.min(r.top - bar - 16, r.bottom - window.innerHeight + 24), behavior: smooth });
+        return;
+      }
+      const title = document.getElementById("sky-turn-title");
+      const last = document.querySelector<HTMLElement>(step === "brief" ? ".sky-turn .btn-play" : ".sky-lock") ?? title;
+      if (!title || !last) return;
+      const top = title.getBoundingClientRect().top;
+      if (top >= bar + 8 && last.getBoundingClientRect().bottom <= window.innerHeight - 8) return;
+      box.scrollBy({ top: top - bar - 16, behavior: step === "play" ? "auto" : smooth });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [step, brief?.t]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Leaving the app pauses nothing; coming back shows a kind message.
   useEffect(() => {
     const on = () => {
