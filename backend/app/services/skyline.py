@@ -11,12 +11,13 @@ naming the company adds 100 before turn 2, then 80, 60, 40, 20. Max 600.
   through the same approval queue and start date as Ripple (Admin >
   Skyline); preview databases may open any day, saving nothing.
 - How a plan is judged (no AI, no free text): the turn lists what it needs
-  (weights) and its limits (penalties); each piece meets needs and runs into
-  limits; fixed rules add them up to an inner score from 0 to 70, with
-  hand-written corrections ("fixes"). Players see only the tier and one line
-  saying why. It is Stackly's judgement of a plan, not a fact.
+  and its limits; each piece meets needs and runs into limits. No gap works,
+  one gap is partly, two or more is weak (phase 23), with hand-written
+  corrections ("fixes"). Players see only the tier and one line saying why.
+  It is Stackly's judgement of a plan, not a fact.
+- Order: pieces are shuffled per day and turn, with opaque ids (shown).
 - Rare: under 10% of players chose the plan. Under 30 players for that turn
-  the share is a prepared estimate (each piece's "pop"); after that, real
+  the share is a prepared estimate (the turn's "common" plans); after that, real
   totals per plan (never who chose what). Rarity only counts when the plan
   works well (inner score 50+).
 - The 30 seconds (Hriday, 22 Dec: the one place the site uses a limit):
@@ -27,6 +28,7 @@ naming the company adds 100 before turn 2, then 80, 60, 40, 20. Max 600.
 - Saved for signed-in players who may save (progress.may_save) only: points
   and tier per turn, never the pieces chosen.
 """
+import hashlib
 import json
 import secrets
 from datetime import date, datetime, timedelta, timezone
@@ -102,42 +104,98 @@ def sentence(tr: dict, what: str, how: str) -> str:
     return f"{_piece(tr, what)['text']}, {_piece(tr, how)['text']}."
 
 
-def _join(words: list[str], word: str = "and") -> str:
-    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + f" {word} " + words[-1]
+def _cap(s: str) -> str:
+    return s[:1].upper() + s[1:]
 
 
-def inner_score(tr: dict, what: str, how: str) -> tuple[int, str]:
-    """The inner score (0 to 70, never shown) and the one line saying why."""
+# Plan grades (phase 23): judged by gaps, not by adding weights. A plan with
+# no gap works; one gap (a need it misses or a limit it runs into) is a
+# reasonable plan with one gap; two or more is weak. Fixes override by hand.
+GRADE_SCORE = {"works": 60, "partly": 40, "weak": 10}
+
+
+def _grade(tr: dict, what: str, how: str) -> tuple[str, list[str], list[str]]:
     w, h = _piece(tr, what), _piece(tr, how)
     if w not in tr["what"] or h not in tr["how"]:
         raise LeagueError(422, "bad_plan", "Join one What piece and one How piece.")
     gives = set(w["gives"]) | set(h["gives"])
     costs = set(w["costs"]) | set(h["costs"])
-    needs, limits = tr["needs"], tr["limits"]
-    score = sum(needs[t][0] for t in needs if t in gives) - sum(limits[t][0] for t in limits if t in costs)
+    order = list(dict.fromkeys(w["gives"] + h["gives"]))  # what this plan brings first
+    good = [tr["needs"][k]["yes"] for k in order if k in tr["needs"]]
+    gaps = [tr["needs"][k]["no"] for k in tr["needs"] if k not in gives] + \
+           [tr["limits"][k] for k in tr["limits"] if k in costs]
+    grade = "works" if not gaps else "partly" if len(gaps) == 1 else "weak"
+    return grade, good, gaps
+
+
+def _why(what: str, how: str, grade: str, good: list[str], gaps: list[str]) -> str:
+    """One line a person might say: what works, then the one thing missing."""
+    pick = (sum(map(ord, what + how))) % 3
+    if grade == "works":
+        if len(good) >= 2:
+            return [f"{_cap(good[0])}, and {good[1]}.", f"This works: {good[0]}, and {good[1]}.",
+                    f"{_cap(good[0])}, and {good[-1]}. Nothing big is missing."][pick]
+        return f"{_cap(good[0])}, and nothing gets in the way." if good else "Nothing gets in the way."
+    if grade == "partly":
+        if good:
+            return [f"{_cap(good[0])}, but {gaps[0]}.", f"{_cap(good[0])}. The catch is that {gaps[0]}.",
+                    f"Close. {_cap(good[0])}, though {gaps[0]}."][pick]
+        return f"Close, but {gaps[0]}."
+    if good:
+        return [f"{_cap(good[0])}, but {gaps[0]}, and {gaps[1]}.", f"{_cap(good[0])}. But {gaps[0]}, and {gaps[1]}.",
+                f"{_cap(good[0])}, but {gaps[0]}, and that isn't the only problem."][pick]
+    return [f"{_cap(gaps[0])}, and {gaps[1]}.", f"Not this time: {gaps[0]}, and {gaps[1]}.",
+            f"{_cap(gaps[0])}. On top of that, {gaps[1]}."][pick]
+
+
+def inner_score(tr: dict, what: str, how: str) -> tuple[int, str]:
+    """The inner score (never shown) and the one line saying why."""
+    grade, good, gaps = _grade(tr, what, how)
     fix = tr.get("fixes", {}).get(plan_key(what, how))
     if fix:
-        score += fix.get("add", 0)
-    score = max(0, min(INNER_MAX, score))
-    if fix and fix.get("why"):
-        return score, fix["why"]
-    met = [needs[t][1] for t in needs if t in gives]
-    missed = [needs[t][1] for t in needs if t not in gives and needs[t][0] >= 15]
-    hits = [limits[t][1] for t in limits if t in costs]
-    if met and missed:
-        line = f"It gives you {_join(met)}, but not {_join(missed, "or")}."
-    elif met:
-        line = f"It gives you {_join(met)}."
-    else:
-        line = f"It doesn't give you {_join(missed, 'or')}." if missed else "It doesn't change much."
-    if hits:
-        line += " " + " ".join(hits)
-    return score, line
+        return GRADE_SCORE[fix["grade"]], fix["why"]
+    return GRADE_SCORE[grade], _why(what, how, grade, good, gaps)
 
 
 def estimated_share(tr: dict, what: str, how: str) -> float:
-    total = sum(p["pop"] for p in tr["what"]) * sum(p["pop"] for p in tr["how"])
-    return _piece(tr, what)["pop"] * _piece(tr, how)["pop"] / total
+    """The prepared guess under 30 players: most players pick one of the
+    turn's common plans (80% between them); the rest spread thinly."""
+    common = tr["common"]
+    if plan_key(what, how) in common:
+        return 0.8 / len(common)
+    return 0.2 / (len(tr["what"]) * len(tr["how"]) - len(common))
+
+
+# ---------- The order players see (phase 23) ----------
+# Pieces were listed in file order, and the real move was usually first. The
+# server shuffles them: the same order for everyone on a day (friends can
+# compare), different on every turn, with ids that say nothing about the file.
+
+ORDER_SALT = "stackly-skyline-order-1"
+
+
+def _token(n: int, t: int, pid: str) -> str:
+    return hashlib.sha256(f"{ORDER_SALT}:{n}:{t}:{pid}".encode()).hexdigest()[:8]
+
+
+def shown(n: int, t: int, pieces: list[dict]) -> list[dict]:
+    """The pieces in the order players see them, with opaque ids."""
+    ordered = sorted(pieces, key=lambda p: hashlib.sha256(f"{ORDER_SALT}:order:{n}:{t}:{p['id']}".encode()).hexdigest())
+    return [{"id": _token(n, t, p["id"]), "text": p["text"]} for p in ordered]
+
+
+def inner_id(n: int, t: int, tr: dict, token: Optional[str]) -> Optional[str]:
+    """The file id for a shown id; unknown ids are refused."""
+    if not token:
+        return None
+    for p in tr["what"] + tr["how"]:
+        if _token(n, t, p["id"]) == token:
+            return p["id"]
+    raise LeagueError(422, "no_such_piece", "That piece isn't part of this turn.")
+
+
+def shown_id(n: int, t: int, pid: str) -> str:
+    return _token(n, t, pid)
 
 
 def tier_for_move(score: int, rare: bool) -> int:
@@ -278,8 +336,8 @@ def ready(conn: psycopg.Connection, n: int, t: int, clocked: bool) -> TurnReady:
         clock = secrets.token_urlsafe(12)
         conn.execute("INSERT INTO skyline_clocks (id, day_n, turn) VALUES (%s, %s, %s)", (clock, n, t))
     if tr["kind"] == "move":
-        return TurnReady(t=t, clock=clock, what=[PieceOut(id=p["id"], text=p["text"]) for p in tr["what"]],
-                         how=[PieceOut(id=p["id"], text=p["text"]) for p in tr["how"]])
+        return TurnReady(t=t, clock=clock, what=[PieceOut(**p) for p in shown(n, t, tr["what"])],
+                         how=[PieceOut(**p) for p in shown(n, t, tr["how"])])
     return TurnReady(t=t, clock=clock, unit=tr["unit"], prefix=tr.get("prefix"), suffix=tr.get("suffix"),
                      min=tr["min"], max=tr["max"], step=tr["step"])
 
@@ -299,8 +357,8 @@ def _clock_late(conn: psycopg.Connection, clock: Optional[str], n: int, t: int) 
 
 class AnswerIn(BaseModel):
     clock: Optional[str] = Field(default=None, max_length=40)
-    what: Optional[str] = Field(default=None, max_length=4)
-    how: Optional[str] = Field(default=None, max_length=4)
+    what: Optional[str] = Field(default=None, max_length=8)
+    how: Optional[str] = Field(default=None, max_length=8)
     low: Optional[float] = None
     high: Optional[float] = None
 
@@ -349,16 +407,17 @@ def score_turn(conn: Optional[psycopg.Connection], n: int, t: int, body: AnswerI
     if tr["kind"] == "move":
         real = tr["real"]
         real_out = RealOut(plan=sentence(tr, real["what"], real["how"]), text=real["text"], source=real["source"])
-        if late or not body.what or not body.how:
+        what, how = inner_id(n, t, tr, body.what), inner_id(n, t, tr, body.how)
+        if late or not what or not how:
             return TurnResult(t=t, kind="move", tier=4, points=0, why="No plan was joined in time. The story carries on.", real=real_out)
-        score, why = inner_score(tr, body.what, body.how)
-        rare = score >= WORKS and share_of(conn, n, t, tr, body.what, body.how) < RARE_SHARE
+        score, why = inner_score(tr, what, how)
+        rare = score >= WORKS and share_of(conn, n, t, tr, what, how) < RARE_SHARE
         tier = tier_for_move(score, rare)
         real_score, _ = inner_score(tr, real["what"], real["how"])
-        is_real = (body.what, body.how) == (real["what"], real["how"])
+        is_real = (what, how) == (real["what"], real["how"])
         versus = "matches" if is_real or score == real_score else "beats" if score > real_score else None
         return TurnResult(t=t, kind="move", tier=tier, points=TIER_POINTS[tier], why=why,
-                          plan=sentence(tr, body.what, body.how), rare=rare if score >= WORKS else None,
+                          plan=sentence(tr, what, how), rare=rare if score >= WORKS else None,
                           versus=versus, real=real_out)
     real_out = RealOut(text=tr["explain"], source=tr["source"])
     if late or body.low is None or body.high is None:
@@ -469,11 +528,12 @@ def finish(conn: psycopg.Connection, n: int, user: Optional[dict], body: FinishI
                         ON CONFLICT (user_id, source, ref) DO NOTHING""", (user["id"], str(n), total))
         for t in range(1, TURNS + 1):
             a = by_t[t]
-            if d["turns"][t - 1]["kind"] == "move" and a.what and a.how and not a.timed_out:
+            tr = d["turns"][t - 1]
+            if tr["kind"] == "move" and a.what and a.how and not a.timed_out:
                 # Totals per plan only: nothing here says who chose what.
                 conn.execute("""INSERT INTO skyline_plan_counts (day_n, turn, plan, n) VALUES (%s, %s, %s, 1)
                                 ON CONFLICT (day_n, turn, plan) DO UPDATE SET n = skyline_plan_counts.n + 1""",
-                             (n, t, plan_key(a.what, a.how)))
+                             (n, t, plan_key(inner_id(n, t, tr, a.what), inner_id(n, t, tr, a.how))))
         conn.execute("""INSERT INTO skyline_day_stats (day_n, players, score_sum) VALUES (%s, 1, %s)
                         ON CONFLICT (day_n) DO UPDATE SET players = skyline_day_stats.players + 1,
                             score_sum = skyline_day_stats.score_sum + EXCLUDED.score_sum""", (n, total))
