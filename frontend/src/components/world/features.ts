@@ -320,6 +320,7 @@ function roof(tier: number): Feature {
   band.scale.set(6.05, 2.25, 2.25);
   ship.add(hull, gondola, band);
   const beamMat = new MeshBasicMaterial({ color: 0xfff1c4, transparent: true, opacity: 0.16, blending: AdditiveBlending, depthWrite: false, side: DoubleSide });
+  beamMat.userData.nightOnly = 0.16; // searchlights show from dusk (engine.applyDaylight)
   const beams = [0, 1].map((i) => {
     const b = new Mesh(new ConeGeometry(2.4, 16, 10, 1, true), beamMat);
     b.geometry.translate(0, -8, 0);

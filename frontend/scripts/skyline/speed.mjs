@@ -1,5 +1,5 @@
 // Phase 25: rendered frames a second while dragging, during the 100 effect, and with a keyboard panel open.
-// node scripts/skyline/speed.mjs <base> [sizes]   GL=metal for the GPU; otherwise SwiftShader with the CPU slowed 2x (the weak stand-in).
+// node scripts/skyline/speed.mjs <base> [sizes]   BIG=1 for the Empire with a full pile (phase 26); GL=metal for the GPU; otherwise SwiftShader with the CPU slowed 2x (the weak stand-in).
 import { chromium } from "playwright";
 const [base, sizes = "390x844,1440x900"] = process.argv.slice(2);
 const metal = process.env.GL === "metal";
@@ -64,6 +64,15 @@ for (const sz of sizes.split(",")) {
   });
   await p.waitForTimeout(400);
   out.keyboard = await window_(p, () => drag(p, w), 1600);
+  if (process.env.BIG) {
+    // Phase 26: the largest building (Empire), every upgrade at 100 and a full pile, through the preview test tools.
+    await p.locator(".sky-tools-toggle").click();
+    await p.locator(".sky-tools-panel button", { hasText: "All 100" }).click();
+    await p.locator(".sky-tools-panel button", { hasText: /^Empire$/ }).first().click();
+    await p.locator(".sky-tools-toggle").click();
+    await p.waitForTimeout(2500);
+    out.bigIdle = await window_(p, async () => {}, 1500);
+  }
   out.best = await window_(p, async () => {
     await p.locator(".sky-answer").fill("dhoby", { timeout: 4000 });
     await p.locator(".sky-send").click();

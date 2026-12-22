@@ -5,6 +5,9 @@
 import {
   AdditiveBlending,
   BoxGeometry,
+  type BufferGeometry,
+  InstancedMesh,
+  Matrix4,
   ConeGeometry,
   DoubleSide,
   Group,
@@ -16,6 +19,7 @@ import {
   type Material,
   type Object3D,
 } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Kit, PLATE, piece, reseed } from "./kit";
 import { C, glassMat, lampGlassMat, shop, stall, streetLamp, type Built, type StallVersion } from "./models";
 
@@ -58,7 +62,84 @@ function windowRow(k: Kit, glass: Mesh[], x0: number, x1: number, z0: number, z1
 function finishBuilt(k: Kit, names: string[], extra: Partial<Built> & Pick<Built, "door" | "radius" | "height" | "sign">, taps: Built["taps"], glass: Mesh[], lamps: Mesh[]): Built {
   const built = k.finish();
   const layers = names.map((n) => built.layers.get(n)).filter((g): g is Group => !!g);
-  return { group: built.group, layers, taps, glass, lamps, studs: built.studCount, ...extra };
+  return { group: built.group, layers, taps, glass: mergePanes(glass), lamps, studs: built.studCount, ...extra };
+}
+
+/**
+ * A model that never moves becomes one mesh per material (studs stay
+ * instanced). Materials are kept, so night light, lit windows and the
+ * outline still reach it. Used for the empire's background towers.
+ */
+export function bake(root: Group) {
+  root.updateMatrixWorld(true);
+  const inv = root.matrixWorld.clone().invert();
+  const sets = new Map<string, { mat: Material; geos: BufferGeometry[]; from: Mesh[]; shadow: boolean }>();
+  root.traverse((o) => {
+    if (!(o instanceof Mesh) || o instanceof InstancedMesh || Array.isArray(o.material)) return;
+    const geo = o.geometry as BufferGeometry;
+    const key = `${(o.material as Material).uuid}|${geo.index ? 1 : 0}|${Object.keys(geo.attributes).sort().join(",")}`;
+    const set = sets.get(key) ?? { mat: o.material as Material, geos: [], from: [], shadow: o.castShadow };
+    set.geos.push(geo.clone().applyMatrix4(new Matrix4().multiplyMatrices(inv, o.matrixWorld)));
+    set.from.push(o);
+    sets.set(key, set);
+  });
+  for (const set of sets.values()) {
+    if (set.from.length < 2) {
+      for (const g of set.geos) g.dispose();
+      continue;
+    }
+    const merged = mergeGeometries(set.geos, false);
+    for (const g of set.geos) g.dispose();
+    if (!merged) continue;
+    const one = new Mesh(merged, set.mat);
+    one.castShadow = set.shadow;
+    one.receiveShadow = true;
+    for (const m of set.from) m.parent?.remove(m);
+    root.add(one);
+  }
+}
+
+/**
+ * Panes that share a material (one floor's windows) and a parent become one
+ * mesh: they always light together anyway, and the tall buildings drop from
+ * hundreds of draw calls to a few dozen (the weak-machine target).
+ */
+export function mergePanes(glass: Mesh[]): Mesh[] {
+  const groups = new Map<string, Mesh[]>();
+  for (const g of glass) {
+    if (!g.parent || Array.isArray(g.material)) continue;
+    const key = `${g.parent.uuid}:${(g.material as Material).uuid}`;
+    groups.set(key, [...(groups.get(key) ?? []), g]);
+  }
+  const out: Mesh[] = glass.filter((g) => !g.parent || Array.isArray(g.material));
+  for (const panes of groups.values()) {
+    if (panes.length === 1) {
+      out.push(panes[0]);
+      continue;
+    }
+    const parts = panes.map((g) => {
+      g.updateMatrix();
+      return g.geometry.clone().applyMatrix4(g.matrix);
+    });
+    const merged = mergeGeometries(parts, false);
+    if (!merged) {
+      out.push(...panes);
+      continue;
+    }
+    const first = panes[0];
+    const one = new Mesh(merged, first.material);
+    one.castShadow = first.castShadow;
+    one.receiveShadow = first.receiveShadow;
+    one.userData = { ...first.userData };
+    first.parent!.add(one);
+    for (const g of panes) {
+      g.parent!.remove(g);
+      g.geometry.dispose();
+    }
+    for (const c of parts) c.dispose();
+    out.push(one);
+  }
+  return out;
 }
 
 /** Our own blocky figure (not a toy brand's): legs, body, arms, head. */
@@ -540,6 +621,7 @@ function empire(): Built {
   const towers: Built[] = [];
   for (const [x, z, s] of [[-20, -24, 0.7], [0, -30, 0.85], [20, -24, 0.7]] as const) {
     const t = skyscraper(false);
+    bake(t.group);
     t.group.scale.setScalar(s);
     t.group.position.set(x, 0, z);
     m.group.add(t.group);
@@ -551,6 +633,7 @@ function empire(): Built {
   // Searchlights sweeping the sky.
   const beams: Mesh[] = [];
   const mat = new MeshBasicMaterial({ color: 0xfff1c4, transparent: true, opacity: 0.18, blending: AdditiveBlending, depthWrite: false, side: DoubleSide });
+  mat.userData.nightOnly = 0.18; // searchlights show from dusk (engine.applyDaylight)
   for (const x of [-12, 12]) {
     const beam = new Mesh(new ConeGeometry(3.2, 60, 12, 1, true), mat);
     beam.geometry.translate(0, 30, 0);

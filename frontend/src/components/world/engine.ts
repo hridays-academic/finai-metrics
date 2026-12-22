@@ -49,6 +49,7 @@ import {
   Vector2,
   Vector3,
   WebGLRenderer,
+  type Material,
 } from "three";
 import { bodies, dusk, getDaylight, onDaylight, type Daylight } from "../../lib/daylight";
 import { OUTLINE, SOLID, piece } from "./kit";
@@ -67,6 +68,12 @@ const HILITE = new MeshBasicMaterial({ color: 0xfff3c0, side: OUTLINE.side });
 
 const ease = (t: number) => 1 - (1 - t) ** 3;
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+function studsOff(root: Object3D) {
+  root.traverse((o) => {
+    if (o.userData.studs) o.visible = false;
+  });
+}
+
 /** A fixed number from 0 to 1 for each index (the order the windows light in). */
 const hash01 = (i: number) => {
   const x = Math.sin(i * 12.9898 + 4.1414) * 43758.5453;
@@ -194,7 +201,8 @@ export class WorldEngine {
   private crowdRoot = new Group();
   private crowdTick: ((t: number) => void) | null = null;
   private still = false;
-  private pan = 0; // the ending's camera glide along the street
+  private pan = 0;
+  private reach = 0; // how far the upgrades on the lawn stand from the middle // the ending's camera glide along the street
   private focus = new Vector3(); // the reveal leans towards the sign
   private focusK = 0;
   private pull = 1;
@@ -294,7 +302,8 @@ export class WorldEngine {
     const cx = box.left + box.width / 2;
     const cy = box.top + box.height * 0.64;
     // The model's radius spans a little under half the box's smaller side.
-    const radius = (this.built?.radius ?? 12) + (this.built ? this.coins.size * 0.55 : 0);
+    // The upgrades on the lawn (the grounds, the deliveries) are kept in view too.
+    const radius = Math.max((this.built?.radius ?? 12) + (this.built ? this.coins.size * 0.55 : 0), this.reach * 0.9);
     const px = Math.max(60, 0.46 * Math.min(box.width, box.height));
     const vf = (this.camera.fov * Math.PI) / 180;
     this.dist = (radius * h) / (2 * px * Math.tan(vf / 2));
@@ -390,7 +399,22 @@ export class WorldEngine {
     this.rim.position.set(-30, 25, -40);
     this.lightModel();
     this.paintGlass();
+    this.nightOnly();
     this.kick();
+  }
+
+  /** Searchlights and the like show only from dusk, fading in with the evening. */
+  private nightOnly(only?: Object3D) {
+    const k = clamp01((this.night - 0.25) / 0.35);
+    for (const root of only ? [only] : [this.built?.group, this.featureRoot]) {
+      root?.traverse((o) => {
+        const m = (o as Mesh).material as Material | undefined;
+        if (m && !Array.isArray(m) && typeof m.userData.nightOnly === "number") {
+          m.opacity = m.userData.nightOnly * k;
+          o.visible = k > 0.01;
+        }
+      });
+    }
   }
 
   private paintGlass() {
@@ -464,6 +488,11 @@ export class WorldEngine {
     });
     // The shed's crooked sign is straightened by any answer on the first question.
     if (b.crooked && this.features[0] !== null) b.crooked.rotation.z = 0;
+    this.reach = 0;
+    this.featureRoot.children.forEach((g) => {
+      if ((g.userData.q as number) === 4) return; // the roof is above the building
+      this.reach = Math.max(this.reach, Math.hypot(g.position.x, g.position.z) + 5);
+    });
   }
 
   private addFeature(q: number, tier: number): Group | null {
@@ -481,6 +510,8 @@ export class WorldEngine {
   }
 
   private dressGroup(g: Object3D) {
+    if (this.light) studsOff(g);
+    this.nightOnly(g);
     g.traverse((m) => {
       if (!(m instanceof Mesh)) return;
       if (m.material === SOLID) m.material = this.body;
@@ -520,6 +551,7 @@ export class WorldEngine {
     this.featureTicks = [];
     this.featureLamps = [];
     this.features = [null, null, null, null, null];
+    this.reach = 0;
     state.features.forEach((tier, i) => {
       if (tier === null || tier > 3) return;
       this.features[i] = tier;
@@ -730,7 +762,11 @@ export class WorldEngine {
    * with everything you earned. Then the reveal.
    */
   async ending(levels: number[]): Promise<void> {
-    if (!this.built || levels.length < 2) return;
+    if (!this.built || !levels.length) return;
+    // The last turn's growth comes here (the turns before it grew on "next").
+    const last = levels[levels.length - 1];
+    if (last > this.level) await this.grow(last);
+    if (levels.length < 2) return;
     this.streetRoot.clear();
     const earlier = levels.slice(0, -1);
     let x = -(this.built.radius + 4);
@@ -856,6 +892,8 @@ export class WorldEngine {
   /** The building wears its own materials, so night light reaches it and not the garden. */
   private dress(b: Built) {
     this.studMats = [];
+    if (this.light) studsOff(b.group);
+    this.nightOnly(b.group);
     b.group.traverse((m) => {
       if (!(m instanceof Mesh)) return;
       if (m.material === SOLID) m.material = this.body;
@@ -1551,6 +1589,8 @@ export class WorldEngine {
     this.renderer.shadowMap.enabled = false;
     if (this.key) this.key.castShadow = false;
     if (this.garden) this.garden.studs.visible = false;
+    // The models' own studs go too (the big buildings carry thousands).
+    if (this.scene) studsOff(this.scene);
   }
 
   private moveBall(dt: number) {

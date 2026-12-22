@@ -279,6 +279,7 @@ export class Kit {
           studs.setColorAt(i, col.set(studColour ? studColour(s.c) : s.c).offsetHSL(0, 0, 0.04));
         });
         studs.castShadow = true;
+        studs.userData.studs = true; // slow machines hide these (engine.lighten)
         g.add(studs);
         studCount += l.studs.length;
       }

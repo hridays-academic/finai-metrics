@@ -1,6 +1,6 @@
 // Phase 25: videos for the vault. node scripts/skyline/videos.mjs <base> <out> [results|day]
 // results: the five results on turn 1 at 1440 (100, 85, 50, 25, then the clock running out for 0).
-// day: the whole typed day at 390x844 with a keyboard-height panel open while typing.
+// day: the whole typed day (five turns and the ending) at 390x844 with a keyboard-height panel open while typing.
 import { chromium } from "playwright";
 import { mkdirSync, renameSync } from "node:fs";
 const [base, out, which = "results,day"] = process.argv.slice(2);
@@ -57,28 +57,27 @@ if (which.includes("results")) {
   }
 }
 if (which.includes("day")) {
+  // Phase 26: all five typed turns (a slip, a refused try, a 25-level answer), the building growing, then the street and the reveal.
   const s = await open(390, 844, "day-390", "dark");
   const p = s.p;
   await p.waitForTimeout(800);
   await ready(p);
-  await kb(p, true);
-  await type(p, "door to dor");
-  await p.waitForTimeout(500);
-  await kb(p, false);
-  await p.waitForTimeout(3500);
-  await p.locator(".answer-bar-continue").click();
-  await p.waitForTimeout(4500);
-  await p.locator(".sky-turn .btn-play").click();
-  await p.waitForTimeout(700);
-  await kb(p, true);
-  await type(p, "the moon");
-  await p.waitForTimeout(1500);
-  await type(p, "free smaples");
-  await p.waitForTimeout(500);
-  await kb(p, false);
-  await p.waitForTimeout(3500);
-  await p.locator(".answer-bar-continue").click();
-  await p.waitForTimeout(6000);
+  const turns = [["door to dor"], ["the moon", "free smaples"], ["bath soap"], ["cut costs"], ["glass"]];
+  for (const [i, tries] of turns.entries()) {
+    if (i > 0) {
+      await p.locator(".sky-turn .btn-play").click();
+      await p.waitForTimeout(700);
+    }
+    await kb(p, true);
+    for (const [j, text] of tries.entries()) {
+      await type(p, text);
+      await p.waitForTimeout(j < tries.length - 1 ? 1500 : 500);
+    }
+    await kb(p, false);
+    await p.waitForTimeout(4200);
+    await p.locator(".answer-bar-continue").click();
+    await p.waitForTimeout(i < 4 ? 4500 : 12500);
+  }
   await p.mouse.wheel(0, 600);
   await p.waitForTimeout(2000);
   await s.done();

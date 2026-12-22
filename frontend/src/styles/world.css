@@ -774,3 +774,19 @@
   font-variant-numeric: tabular-nums;
   color: var(--gl-text-2);
 }
+
+/* Phase 26: the end panel waits for the street and the reveal, then rises in. */
+.sky-end {
+  transition: opacity 500ms ease, transform 500ms ease;
+}
+.sky-end.is-waiting {
+  opacity: 0;
+  transform: translateY(24px);
+  pointer-events: none;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-end {
+    transition: none;
+  }
+}

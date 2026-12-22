@@ -708,6 +708,9 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode }: { day: Skyline
   const number = day.number ?? day.n;
   const text = shareText(number, play.tiers, play.total);
   const ref = useRef<HTMLElement>(null);
+  // Phase 26: the panel waits while the street glides and the sign is revealed,
+  // so the name isn't read before the cloth drops and phones see the show.
+  const [waiting, setWaiting] = useState(() => mode === "3d" && !day.played && !prefersReducedMotion() && !!play.levels?.length);
 
   // The finished building slides into your street (signed in: your earlier days).
   useEffect(() => {
@@ -720,22 +723,29 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode }: { day: Skyline
     }
     const street = !day.played && play.levels?.length ? stage.current?.ending?.(play.levels) ?? Promise.resolve() : Promise.resolve();
     const revealed = street.then(() => stage.current?.reveal?.(play.company));
+    const done = () => !cancelled && setWaiting(false);
+    void revealed.then(done, done);
+    const cap = window.setTimeout(done, 13000);
     Promise.all([revealed, user ? fetchSkylineStreet().catch(() => [] as SkylineHouse[]) : Promise.resolve([] as SkylineHouse[])]).then(([, houses]) => {
       if (!cancelled) void stage.current?.street(others(houses));
     });
     fetchSkylineStats(day.n).then((s) => !cancelled && setStats(s)).catch(() => {});
-    if (!day.played) ref.current?.scrollIntoView?.({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
     return () => {
       cancelled = true;
+      window.clearTimeout(cap);
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    if (!waiting && !day.played) ref.current?.scrollIntoView?.({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }, [waiting]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Wordle's pattern: the rows come in one at a time, then the share moment. A tap skips it.
   useEffect(() => {
-    if (step > rows) return;
+    if (step > rows || waiting) return;
     const id = window.setTimeout(() => setStep((x) => x + 1), step === 0 ? 900 : 380);
     return () => window.clearTimeout(id);
-  }, [step, rows]);
+  }, [step, rows, waiting]);
 
   async function sharePicture() {
     countEvent("share_skyline");
@@ -745,7 +755,7 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode }: { day: Skyline
   }
 
   return (
-    <section ref={ref} className="sky-end" aria-labelledby="sky-end-title" onClick={step <= rows ? () => setStep(rows + 1) : undefined}>
+    <section ref={ref} className={`sky-end ${waiting ? "is-waiting" : ""}`} aria-hidden={waiting || undefined} aria-labelledby="sky-end-title" onClick={step <= rows ? () => setStep(rows + 1) : undefined}>
       <p className="sky-kicker pixel-display">It was</p>
       <h2 className="sky-reveal" id="sky-end-title">
         {play.company}
