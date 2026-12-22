@@ -23,6 +23,10 @@ sprite and illustration is drawn in code.
 | Skyline voxel buildings (6 stages × 3 trades, plain/grand, gold details, props by decade) | `frontend/src/components/skyline/voxels.ts`, `engine.ts` | Original, built in code for Stackly (phase 22); no models or textures from anywhere else, no AI | The scene, the upgrade, the street |
 | Skyline stills (36 PNGs, 214 × 214) | `frontend/public/skyline/stills/` | Original: rendered by the game's own engine (`frontend/scripts/skyline/stills.html`, `make-stills.mjs`) | Home, the street, weak devices, the share fallback |
 | Skyline tier icons (8 × 8) and share picture | `frontend/src/components/skyline/TierMark.tsx`, `shareSkyline.ts` | Original, drawn in code | The share picture is your building, the score and squares; no names |
+| Baloo 2 (700, 800; latin) | `frontend/public/fonts/Baloo2-700.woff2`, `Baloo2-800.woff2` | SIL OFL 1.1 (`OFL-Baloo2.txt`), © 2019 The Baloo 2 Project Authors (Ek Type) | Phase 25 sign style: headings, buttons and the points total on Skyline and Home. From the @fontsource/baloo-2 5.3.1 npm package, 22 Dec 2026 |
+| Mukta (400, 600; latin) | `frontend/public/fonts/Mukta-400.woff2`, `Mukta-600.woff2` | SIL OFL 1.1 (`OFL-Mukta.txt`), © 2014 Girish Dalvi, Ek Type | Phase 25 sign style: reading text on Skyline and Home. From the @fontsource/mukta 5.3.1 npm package, 22 Dec 2026 |
+| Skyline world: the kit of studded parts, the stall (3 versions), the shop, garden, sky, sun, moon, clouds | `frontend/src/components/world/kit.ts`, `models.ts`, `garden.ts`, `engine.ts` | Original, built in code for Stackly (phase 25); no models, textures or AI | Typed days |
+| World stills (12 PNGs) | `frontend/public/skyline/world/` | Original: rendered by the world engine (`frontend/scripts/skyline/world-stills.mjs`) | Behind Home and every other page, and when 3D can't run |
 | Chiptune blips | `frontend/src/lib/chip.ts` | Generated in the browser (Web Audio square waves) | Off unless Settings > Sound is On |
 
 The font files were downloaded from Google Fonts (fonts.gstatic.com, the

@@ -26,10 +26,11 @@ export default function SkylineHome() {
   return (
     <section className="sky-home is-world" aria-labelledby="sky-home-title">
       <div className="sky-home-copy g-panel">
-        <h1 className="sky-home-title pixel-display" id="sky-home-title">
-          Skyline{day?.number ? ` #${day.number}` : ""}
+        <h1 className="sky-home-title" id="sky-home-title">
+          <span className="sky-sign-only">Grow a company from one stall</span>
+          <span className="sky-cream-only pixel-display">Skyline{day?.number ? ` #${day.number}` : ""}</span>
         </h1>
-        <p className="sky-home-lede">Grow a real company from a roadside stall. There's a new one every day.</p>
+        <p className="sky-home-lede sky-cream-only">Grow a real company from a roadside stall. There's a new one every day.</p>
         <a className="btn btn-primary btn-play" href="#/skyline" data-main-action>
           {played ? "See your day" : "Play"}
         </a>

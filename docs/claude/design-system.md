@@ -193,3 +193,27 @@ The look every page wears by default (`LOOK = "black"`, `features.ts`; CSS in
 - **Themes.** The free theme item `theme-pixel` (now named "Black theme")
   wears black. Paper and arcade are off the shop's shelf (they fought black);
   their CSS stays for anyone who owns one.
+
+## The sign style (phase 25, 22 Dec; vault "Phase 25 look (own identity)")
+
+On Skyline and Home (`data-scene="full"`), `html[data-style="sign"]` (the
+default) is a street of small shops built from studded bricks
+(`frontend/src/styles/world.css`):
+
+- Type: Baloo 2 800 for headings, buttons and the points total; Mukta for
+  reading text; pixel lettering only for the logo and tier names. Fallback
+  faces are sized from the real metrics, so the swap doesn't shift the page.
+  The clock and total use tabular figures.
+- Day: pure white panels, navy ink #10204A. Brick red #D13B2A is the one
+  main action (white text; hover darkens to #B3301F, 4.5:1). Sun yellow
+  #FFC629 is points and wins only. No gold on labels, links or borders.
+  Night: navy panels; brick buttons get a light rim (#F07A68) for 3:1.
+- The game panel is a sign board: a 12 px header strip (navy by day, since
+  the board often stands against the sky), a 3 px outline and a row of
+  studs on its top edge. Buttons are bricks: 8 px corners, a flat face and
+  a darker lower edge that sinks when pressed. No pills, blur or glow.
+- No small label above a heading: the turn count sits under the title.
+- `?style=cream` (previews only) keeps the phase 24 look for comparison.
+- Checked with `frontend/scripts/skyline/contrast.mjs` (text 4.5:1, large
+  text and control edges 3:1, no warm off-white backgrounds) by day and
+  night at 390 and 1440.

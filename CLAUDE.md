@@ -101,6 +101,16 @@ Skyline replaces Ripple as the daily game when `SKYLINE_ENABLED` /
 `VITE_SKYLINE_ENABLED` are on (Ripple's code and days are kept, off);
 schema v27 (additive Skyline tables); black is the default look
 (docs/claude/design-system.md); Three.js loads only on #/skyline.
+**Phase 25 (typed answers and one 3D world, branch `skyline`, preview only):**
+`SKYLINE_TYPED=true` swaps day 1's turns for typed questions
+(`backend/data/skyline_typed.json`, built by `scripts/skyline_typed_build.py`;
+the lists never reach the browser; matching in `services/skyline_match.py`,
+no AI). Schema v28 adds `skyline_misses` (dev/test only, no player data).
+Migrations replay every statement, so a replayed CHECK must allow every
+later value (`tests/test_league_schema.py` replay test). `html[data-style]`
+is "sign" (default) or "cream" (`?style=` on previews only, theme-init.js).
+The data limiter (40 a minute per IP) counts Skyline's calls: clear
+`rate_limit_buckets` on the local database during long browser runs.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel
