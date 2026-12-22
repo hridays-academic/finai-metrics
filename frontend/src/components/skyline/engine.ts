@@ -87,7 +87,7 @@ const hash3 = (x: number, y: number, z: number) => {
   const s = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453;
   return s - Math.floor(s);
 };
-const THIN = new Set([COLOURS.wheel, COLOURS.ink, COLOURS.dark, COLOURS.frame, COLOURS.frame2]);
+const THIN = new Set([COLOURS.wheel, COLOURS.ink, COLOURS.dark, COLOURS.frame, COLOURS.frame2, COLOURS.spoke]);
 const lerpHex = (a: number, b: number, t: number) => new Color(a).lerp(new Color(b), t);
 
 type Anim = { start: number; dur: number; step: (t: number) => void; done?: () => void };

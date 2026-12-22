@@ -40,12 +40,13 @@ const COL = {
   ink: 0x2b2f3a,
   frame: 0xc4423a,
   frame2: 0x2f6fb0,
+  spoke: 0xc4cad4,
   powder: 0x3f6fc2,
   choc: 0x5a3420,
   cloth: 0x2f3f7a,
   pot: 0xb5653d,
   dark: 0x2a2a2e,
-  wheel: 0x111113,
+  wheel: 0x2c2f36,
   wood: 0x6e4b2f,
   woodHi: 0x8a6240,
   unlit: 0x12161d,
@@ -231,8 +232,8 @@ function bicycle(b: Builder, x: number, z: number, frame: number, load: "crate" 
   // Wheels of radius 3, so they read as wheels from the game's camera.
   for (const cx of [x, x + 8]) {
     for (let a = 0; a < 28; a++) b.set(Math.round(cx + 3 * Math.cos((a / 28) * Math.PI * 2)), Math.round(3 + 3 * Math.sin((a / 28) * Math.PI * 2)), z, COL.wheel);
-    b.set(cx, 3, z, 0x9aa0aa);
-    b.set(cx + 1, 3, z, 0x9aa0aa);
+    // Light spokes and a hub, so the dark tyre reads as a wheel and not a block.
+    for (const [sx, sy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]]) b.set(cx + sx, 3 + sy, z, COL.spoke);
   }
   // The frame: chain stay, seat tube, top tube, down tube, head tube, fork.
   for (const [dx, dy] of [[1, 3], [2, 3], [3, 3], [3, 4], [3, 5], [3, 6], [4, 6], [5, 6], [6, 6], [4, 4], [5, 5], [6, 5], [7, 6], [7, 7], [7, 5], [8, 4]]) b.set(x + dx, dy, z, frame);
@@ -242,7 +243,7 @@ function bicycle(b: Builder, x: number, z: number, frame: number, load: "crate" 
   b.set(x + 3, 2, z + 1, COL.ink);
   b.set(x + 3, 2, z - 1, COL.ink); // pedals
   if (load === "crate") {
-    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) b.set(x + dx, 6, z + dz, COL.dark);
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) b.set(x + dx, 6, z + dz, COL.wood);
     b.box(x - 1, 7, z - 1, 3, 2, 3, COL.wood);
     // Packets of powder: white with a blue band.
     b.set(x - 1, 9, z, COL.paper);

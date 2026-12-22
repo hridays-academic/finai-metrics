@@ -355,7 +355,10 @@ export function drawFrame(g: CanvasRenderingContext2D, L: Layout, B: Baked, d: D
   // 3. The sun and the moon, behind the hills when they set.
   const { sun, moon } = bodies(d);
   const R = Math.max(4, Math.round(Math.min(W, H * 1.4) * 0.036));
-  const sx = sun[0] * W, sy = sun[1] * horizon;
+  // The arc runs from a sky top below the top bar (and the HUD on tall screens) to the horizon.
+  const skyTop = H * (H > W ? 0.185 : 0.1);
+  const arcY = (v: number) => skyTop + ((v - 0.16) / 0.84) * (horizon - skyTop);
+  const sx = sun[0] * W, sy = arcY(sun[1]);
   if (sun[1] < 1.3) {
     const breathe = Math.sin(t * 0.6) * (detail >= 2 ? 1 : 0);
     g.fillStyle = `rgba(255,214,120,${(0.1 + 0.08 * du).toFixed(3)})`;
@@ -367,7 +370,7 @@ export function drawFrame(g: CanvasRenderingContext2D, L: Layout, B: Baked, d: D
     g.fillStyle = css(mixHex(0xfff2b0, 0xffc58a, du));
     g.fillRect(Math.round(sx - R * 0.5), Math.round(sy - R * 0.55), Math.max(1, Math.round(R * 0.45)), Math.max(1, Math.round(R * 0.3)));
   }
-  const mx = moon[0] * W, my = moon[1] * horizon;
+  const mx = moon[0] * W, my = arcY(moon[1]);
   if (moon[1] < 1.3) {
     const glow = 0.1 + 0.05 * Math.sin(t * 0.5) * (detail >= 2 ? 1 : 0);
     g.fillStyle = `rgba(190,205,255,${glow.toFixed(3)})`;
