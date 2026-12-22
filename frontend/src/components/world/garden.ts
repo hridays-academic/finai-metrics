@@ -32,7 +32,7 @@ import {
   Vector3,
   type Object3D,
 } from "three";
-import { Kit, piece } from "./kit";
+import { Kit, piece, SOLID } from "./kit";
 import { streetLamp } from "./models";
 
 const TILE = 4; // studs per tile side
@@ -125,6 +125,7 @@ export class Garden {
   private stars: Points;
   private twinkle: Points;
   clouds: Group[] = [];
+  private cloudMat = SOLID.clone();
   private shadows: Mesh[] = [];
   private hills: { mesh: Mesh; day: number; night: number }[] = [];
   trees: Group[] = [];
@@ -356,6 +357,9 @@ export class Garden {
         k.box(-w / 2 + 3, 3, -4.5, w - 7, 4, 9, 0xf7f9fc, { studs: false });
         k.box(-w / 4, 7, -3.5, w / 2.4, 3.2, 7, 0xffffff, { studs: false });
       });
+      c.traverse((m) => {
+        if (m instanceof Mesh && m.material === SOLID) m.material = this.cloudMat;
+      });
       c.position.set(-240 + i * 75 + cr() * 30, 70 + cr() * 40, -160 - cr() * 160);
       c.userData.speed = 1.2 + cr() * 1.4;
       this.root.add(c);
@@ -392,7 +396,9 @@ export class Garden {
     const lawn = new Color(LAWN_DAY).lerp(new Color(LAWN_NIGHT), p);
     this.lawnMat.color.copy(lawn);
     this.studMat.color.copy(lawn).offsetHSL(0, 0, 0.03);
-    for (const h of this.hills) (h.mesh.material as MeshStandardMaterial).color.set(h.day).lerp(new Color(h.night), p);
+    // Hills and clouds sit a little darker and softer at night, behind the lit building.
+    for (const h of this.hills) (h.mesh.material as MeshStandardMaterial).color.set(h.day).lerp(new Color(h.night), p).multiplyScalar(1 - 0.18 * p);
+    this.cloudMat.color.setScalar(1 - 0.3 * p);
     (this.stars.material as PointsMaterial).opacity = Math.max(0, (p - 0.45) / 0.55);
     (this.twinkle.material as PointsMaterial).opacity = Math.max(0, (p - 0.45) / 0.55);
     const lit = Math.max(0, (p - 0.6) / 0.4);

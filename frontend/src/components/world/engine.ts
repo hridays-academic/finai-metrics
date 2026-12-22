@@ -23,6 +23,7 @@ import {
   Fog,
   Group,
   HemisphereLight,
+  InstancedMesh,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -33,6 +34,9 @@ import {
   PlaneGeometry,
   Raycaster,
   RepeatWrapping,
+  BackSide,
+  PointLight,
+  SpotLight,
   RingGeometry,
   Scene,
   SRGBColorSpace,
@@ -44,7 +48,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { bodies, dusk, getDaylight, onDaylight, type Daylight } from "../../lib/daylight";
-import { OUTLINE } from "./kit";
+import { OUTLINE, SOLID } from "./kit";
 import { Garden } from "./garden";
 import { C, shop, stall, type Built, type StallVersion } from "./models";
 
@@ -118,6 +122,13 @@ export class WorldEngine {
   private key: DirectionalLight;
   private hemi: HemisphereLight;
   private rim: DirectionalLight;
+  // Night light for the building only (phase 26): its own body and outline
+  // materials, a soft front fill and two warm lights from its lamps.
+  private body = SOLID.clone();
+  private edge = new MeshBasicMaterial({ color: 0x1b1d2a, side: BackSide });
+  private studMats: MeshStandardMaterial[] = [];
+  private fill = new SpotLight(0xc6d4ff, 0, 0, 0.55, 0.7, 0);
+  private warm = [new PointLight(0xffb45c, 0, 16, 1.2), new PointLight(0xffc070, 0, 12, 1.2)];
   private burst: Sprite;
   private wave: Mesh;
   private shutter: Mesh;
@@ -182,7 +193,7 @@ export class WorldEngine {
     sc.far = 200;
     this.key.shadow.bias = -0.0008;
     this.rim = new DirectionalLight(0xbfd8ff, 0.6);
-    this.scene.add(this.hemi, this.key, this.key.target, this.rim);
+    this.scene.add(this.hemi, this.key, this.key.target, this.rim, this.fill, this.fill.target, ...this.warm);
 
     const bt = burstTexture();
     this.burst = new Sprite(new SpriteMaterial({ map: bt, transparent: true, blending: AdditiveBlending, depthWrite: false, opacity: 0 }));
@@ -319,6 +330,7 @@ export class WorldEngine {
     this.rim.color.set(0xbfd8ff).lerp(new Color(0x8fb0ff), p);
     this.rim.intensity = 0.5 + p * 0.5;
     this.rim.position.set(-30, 25, -40);
+    this.lightModel();
     this.paintGlass();
     this.kick();
   }
@@ -343,7 +355,53 @@ export class WorldEngine {
   // ---------- The building ----------
 
   private make(stageN: number): Built {
-    return stageN === 0 ? stall(this.version) : shop();
+    const b = stageN === 0 ? stall(this.version) : shop();
+    this.dress(b);
+    return b;
+  }
+
+  /** The building wears its own materials, so night light reaches it and not the garden. */
+  private dress(b: Built) {
+    this.studMats = [];
+    b.group.traverse((m) => {
+      if (!(m instanceof Mesh)) return;
+      if (m.material === SOLID) m.material = this.body;
+      else if (m.material === OUTLINE) m.material = this.edge;
+      else if ((m as InstancedMesh).isInstancedMesh && m.material instanceof MeshStandardMaterial) this.studMats.push(m.material);
+    });
+    this.lightModel();
+  }
+
+  /**
+   * Night (and dawn and dusk): lift the building's darkest colours, give it a
+   * cool bright edge, light its front softly and let its lamps warm the walls
+   * and grass near them. The sky, garden and moon keep their mood.
+   */
+  private lightModel() {
+    const p = this.night;
+    const du = dusk(p);
+    const n = clamp01(Math.max((p - 0.25) / 0.75, du * 0.8));
+    const lift = new Color(0x56658f).multiplyScalar(0.15 * n);
+    this.body.emissive.copy(lift);
+    for (const m of this.studMats) m.emissive.copy(lift);
+    // 0x8fa8ec at 85%: about 3.7:1 against the night lawn (measured 40,61,79).
+    this.edge.color.set(0x1b1d2a).lerp(new Color(0x8fa8ec), 0.85 * n);
+    const h = this.built?.height ?? 10;
+    const az = this.baseAz();
+    this.fill.position.set(Math.sin(az) * 40, h * 1.1 + 10, Math.cos(az) * 40);
+    this.fill.target.position.set(0, h * 0.4, 0);
+    this.fill.intensity = 0.75 * n;
+    const lit = this.closed ? 0 : clamp01((p - 0.45) / 0.4);
+    const front = this.built?.door ?? new Vector3(0, 0, 3);
+    this.warm[0].position.set(front.x, 3, front.z + 2.5);
+    this.warm[0].intensity = 3.2 * lit;
+    const lamp = this.built?.lamps[0];
+    if (lamp) {
+      lamp.updateWorldMatrix(true, false);
+      lamp.getWorldPosition(this.warm[1].position);
+      this.warm[1].position.z += 1;
+      this.warm[1].intensity = 2.6 * lit;
+    } else this.warm[1].intensity = 0;
   }
 
   show(stageN: number) {
@@ -631,7 +689,11 @@ export class WorldEngine {
     if (obj === this.hovered) return;
     const set = (o: Object3D | null, on: boolean) => {
       o?.traverse((m) => {
-        if (m instanceof Mesh && (m.material === OUTLINE || m.material === HILITE)) m.material = on ? HILITE : OUTLINE;
+        if (!(m instanceof Mesh)) return;
+        if (on && (m.material === OUTLINE || m.material === this.edge)) {
+          m.userData.edgeMat = m.material;
+          m.material = HILITE;
+        } else if (!on && m.material === HILITE) m.material = m.userData.edgeMat ?? OUTLINE;
       });
       if (o instanceof Sprite) o.scale.multiplyScalar(on ? 1.08 : 1 / 1.08);
     };
