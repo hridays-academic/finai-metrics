@@ -292,7 +292,9 @@ export class SkylineEngine {
   }
 
   private run(dur: number, step: (t: number) => void): Promise<void> {
-    if (this.reduced) {
+    // Disposed (e.g. slow frames switched to stills mid-upgrade): finish at
+    // once, so whatever awaits the animation carries on.
+    if (this.reduced || this.disposed) {
       step(1);
       this.draw();
       return Promise.resolve();
@@ -750,6 +752,9 @@ export class SkylineEngine {
 
   dispose() {
     this.disposed = true;
+    const live = this.anims;
+    this.anims = [];
+    for (const a of live) a.done?.();
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     this.canvas.removeEventListener("pointerdown", this.onDown);

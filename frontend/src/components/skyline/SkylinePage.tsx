@@ -411,7 +411,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
         {(step === "brief" || step === "play" || step === "result" || step === "moving") && (
           <section className="sky-turn" aria-labelledby="sky-turn-title">
             <p className="sky-kicker pixel-display">
-              Turn {t} of 5 · {brief?.kind === "call" ? "Call it" : "Make your move"}
+              Turn {brief?.t ?? t} of 5 · {brief?.kind === "call" ? "Call it" : "Make your move"}
             </p>
             {!brief ? (
               <div className="sky-turn-skeleton" aria-busy="true" />

@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 const [base, out, w = "390", h = "844", video = "0", day = "1"] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
-const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args: process.env.GL === "metal" ? ["--use-gl=angle", "--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"] : ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const ctx = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: 2, ...(video === "1" ? { recordVideo: { dir: out, size: { width: +w, height: +h } } } : {}) });
 const p = await ctx.newPage();
 const logs = [];
