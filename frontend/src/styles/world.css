@@ -315,10 +315,20 @@
   100% { opacity: 0; }
 }
 
+/* G: the game fills the screen, so the footer never slides up while the place grows. */
+.sky-game.is-typed:not(.step-end) {
+  min-height: calc(100svh - var(--topbar-height));
+  align-content: start;
+}
+
 /* ---------- Phones: question, clock, box and a slice of the building fit above the keyboard ---------- */
 @media (max-width: 760px) {
-  .sky-game.is-typed.step-result .sky-stage {
-    height: calc(var(--topbar-height) + 240px);
+  /* One height from the result through the upgrade to the next brief: the building never jumps. */
+  .sky-game.is-typed.step-intro .sky-stage,
+  .sky-game.is-typed.step-result .sky-stage,
+  .sky-game.is-typed.step-moving .sky-stage,
+  .sky-game.is-typed.step-brief .sky-stage {
+    height: min(calc(var(--topbar-height) + 240px), 46svh);
   }
   .sky-game.is-typed.step-play .sky-stage {
     height: clamp(calc(var(--topbar-height) + 110px), calc(100svh - var(--kb, 0px) - 250px), 46svh);
@@ -565,4 +575,18 @@
 
 [data-scene="full"] .app-header .btn {
   white-space: nowrap;
+}
+
+/* The typed intro's scene is a sentence, not a name: sized so Play stays in view on a phone. */
+.sky-intro.is-short .sky-title {
+  font-size: clamp(20px, 2.4vw, 28px);
+  line-height: 1.25;
+}
+@media (max-width: 760px) {
+  .sky-intro.is-short .sky-title {
+    font-size: 18px;
+  }
+  .sky-intro.is-short .sky-lede {
+    margin-bottom: var(--space-3);
+  }
 }

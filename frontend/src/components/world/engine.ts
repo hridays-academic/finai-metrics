@@ -32,8 +32,10 @@ import {
   PerspectiveCamera,
   PlaneGeometry,
   Raycaster,
+  RepeatWrapping,
   RingGeometry,
   Scene,
+  SRGBColorSpace,
   SphereGeometry,
   Sprite,
   SpriteMaterial,
@@ -188,7 +190,7 @@ export class WorldEngine {
     this.wave = new Mesh(new RingGeometry(0.8, 1, 48).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: 0xffc83d, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }));
     this.wave.position.y = 0.3;
     this.wave.visible = false;
-    this.shutter = new Mesh(new BoxGeometry(1, 1, 0.3), new MeshStandardMaterial({ color: 0x8d93a3, flatShading: true }));
+    this.shutter = new Mesh(new BoxGeometry(1, 1, 0.3), new MeshStandardMaterial({ map: shutterSlats(), flatShading: true }));
     this.shutter.visible = false;
     this.ball = new Mesh(new SphereGeometry(0.9, 14, 10), new MeshStandardMaterial({ color: 0xe9504a, flatShading: true, roughness: 0.5 }));
     this.ball.position.set(9, 0.9, 10);
@@ -483,9 +485,10 @@ export class WorldEngine {
 
   private closeUp(animate = false): Promise<void> {
     if (!this.built) return Promise.resolve();
-    const w = this.built === null ? 10 : this.stageN === 0 ? 11 : 14.6;
+    // The stall's shutter hangs in front of the whole awning (it reaches z 3.2).
+    const w = this.built === null ? 10 : this.stageN === 0 ? 13.4 : 14.6;
     const top = this.stageN === 0 ? 3.6 + 6.5 : 7.4;
-    const z = this.stageN === 0 ? 2.9 : 2.25;
+    const z = this.stageN === 0 ? 3.6 : 2.25;
     this.shutter.scale.set(w, 1, 1);
     this.shutter.position.set(0, top, z);
     this.shutter.visible = true;
@@ -875,19 +878,23 @@ export class WorldEngine {
 
   private watch(_ms: number, now: number) {
     this.frames.push(now);
-    if (this.frames.length < 40) return;
+    if (this.frames.length < 20) return;
     const gaps = this.frames.slice(1).map((t, i) => t - this.frames[i]).sort((a, b) => a - b);
     this.frames = [];
     const median = gaps[Math.floor(gaps.length / 2)];
-    if (median > 40) this.slower();
+    // Below about 33 fps drop detail; only a really slow machine (under 20) gets the still.
+    if (median > (this.slowSteps >= 2 ? 50 : 30)) this.slower();
   }
 
   /** Lower the detail before the frame rate drops: no shadows, bigger pixels, no near studs, then the still. */
   private slower() {
     this.slowSteps++;
-    if (this.slowSteps === 1) this.lighten();
-    else if (this.slowSteps === 2) {
-      this.px = 3.5;
+    if (this.slowSteps === 1) {
+      this.lighten();
+      this.px = 3;
+      this.resize();
+    } else if (this.slowSteps === 2) {
+      this.px = 4;
       this.resize();
     } else if (this.slowSteps >= 3) this.opts.onSlow?.();
   }
@@ -953,3 +960,24 @@ export class WorldEngine {
 }
 
 const easeIn = (t: number) => t * t;
+
+/** A roller shutter's slats: pale grey bands with dark seams, sharp at any size. */
+function shutterSlats() {
+  const c = document.createElement("canvas");
+  c.width = 4;
+  c.height = 16;
+  const g = c.getContext("2d");
+  if (g) {
+    g.fillStyle = "#a4aab8";
+    g.fillRect(0, 0, 4, 16);
+    g.fillStyle = "#5d6373";
+    g.fillRect(0, 0, 4, 2);
+    g.fillRect(0, 8, 4, 2);
+  }
+  const t = new CanvasTexture(c);
+  t.magFilter = NearestFilter;
+  t.wrapT = RepeatWrapping;
+  t.repeat.set(1, 6);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}

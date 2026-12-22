@@ -299,8 +299,15 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
     if (!typed || !vv) return;
     const root = document.documentElement;
     const on = () => {
-      if (root.dataset.kbTest) return;
-      root.style.setProperty("--kb", `${Math.max(0, Math.round(window.innerHeight - vv.height))}px`);
+      if (!root.dataset.kbTest) root.style.setProperty("--kb", `${Math.max(0, Math.round(window.innerHeight - vv.height))}px`);
+      // The turn is laid out to fit above the keyboard, so undo the browser's
+      // scroll towards the box once the layout has settled.
+      window.setTimeout(() => {
+        const box = document.querySelector<HTMLElement>(".app-shell-content");
+        const phone = !window.matchMedia?.("(min-width: 1024px)").matches;
+        if (phone && box && box.scrollTop > 0 && document.querySelector(".sky-game.step-play")) box.scrollTo({ top: 0, behavior: "auto" });
+        if (vv.offsetTop > 0) window.scrollTo(0, 0);
+      }, 250);
     };
     on();
     vv.addEventListener("resize", on);
@@ -527,7 +534,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
       <p className="visually-hidden" aria-live="polite" ref={live} />
 
       <div className="sky-panel g-panel">
-        {day.preview && <p className="sky-note" role="note">{NOT_SAVED.preview}</p>}
+        {day.preview && (!typed || step === "intro" || step === "end") && <p className="sky-note" role="note">{NOT_SAVED.preview}</p>}
         {day.archive && !day.played && <p className="sky-note" role="note">A past day: it plays once, for no points.</p>}
         {away && step === "result" && (
           <p className="sky-note" role="status">
