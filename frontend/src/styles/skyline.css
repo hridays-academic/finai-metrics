@@ -983,3 +983,21 @@
     width: 54%;
   }
 }
+
+/* Phase 23: the HUD over the moving scene is near-solid, not blurred (a blur
+   redrawn every frame cost a third of the frame rate in software rendering). */
+.sky-stage .glass-layer {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: rgba(0, 0, 0, 0.72) !important;
+}
+/* The top bar and the page's scrollbar over the moving scene: solid, not
+   blurred (the blur alone held software rendering at 1440 under 30 fps). */
+:root:has(.sky-stage) .app-header::before,
+:root:has(.sky-stage) .page-scrollbar {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root:has(.sky-stage) .app-header::before {
+  background: var(--solid-glass) !important;
+}

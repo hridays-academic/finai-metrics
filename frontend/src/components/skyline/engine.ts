@@ -129,6 +129,17 @@ export interface EngineOptions {
   onSlow?: () => void;
 }
 
+// SwiftShader, llvmpipe and other software renderers: the weak-device case.
+function softwareGl(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
+  try {
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    return /swiftshader|llvmpipe|software|basic render/i.test(name);
+  } catch {
+    return false;
+  }
+}
+
 export class SkylineEngine {
   private renderer: WebGLRenderer;
   private scene = new Scene();
@@ -163,6 +174,9 @@ export class SkylineEngine {
   private frameTimes: number[] = [];
   private lastFrame = 0;
   private slowReported = false;
+  // Phase 23: a lighter mode (no shadows, fewer pixels) for software
+  // rendering and slow frames, tried before falling back to stills.
+  private light = false;
   private ro: ResizeObserver;
   private lampLevel = 1;
   private lampWarn = false;
@@ -175,9 +189,11 @@ export class SkylineEngine {
     this.onSlow = opts.onSlow;
     this.renderer = new WebGLRenderer({ antialias: false, powerPreference: "low-power", preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(1);
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.enabled = true; // switched off below in the light mode
     this.renderer.shadowMap.type = PCFSoftShadowMap;
     this.canvas = this.renderer.domElement;
+    this.light = softwareGl(this.renderer.getContext());
+    if (this.light) this.renderer.shadowMap.enabled = false;
     this.canvas.className = "skyline-canvas";
     host.appendChild(this.canvas);
     this.scene.background = new Color(0x000000);
@@ -201,7 +217,7 @@ export class SkylineEngine {
     this.root.add(this.neighbours);
 
     this.key = new DirectionalLight(0xffdcae, 3.4);
-    this.key.castShadow = true;
+    this.key.castShadow = !this.light;
     this.key.shadow.mapSize.set(512, 512);
     this.key.shadow.bias = -0.0008;
     this.key.shadow.radius = 3;
@@ -261,7 +277,9 @@ export class SkylineEngine {
       this.frameTimes.push(now - this.lastFrame);
       if (!this.slowReported && this.frameTimes.length >= 20) {
         const recent = this.frameTimes.slice(-20).sort((a, b) => a - b);
-        if (recent[10] > 48) {
+        if (recent[10] > 30 && !this.light) {
+          this.goLight();
+        } else if (recent[10] > 48) {
           this.slowReported = true;
           this.onSlow?.();
         }
@@ -284,6 +302,14 @@ export class SkylineEngine {
 
   private draw() {
     this.kick();
+  }
+
+  private goLight() {
+    this.light = true;
+    this.frameTimes = [];
+    this.key.castShadow = false;
+    this.renderer.shadowMap.enabled = false;
+    this.resize();
   }
 
   private run(dur: number, step: (t: number) => void): Promise<void> {
@@ -322,7 +348,7 @@ export class SkylineEngine {
     const w = Math.max(1, r.width);
     const h = Math.max(1, r.height);
     // About 200 rows of pixels whatever the screen, so the grid stays chunky.
-    const scale = Math.max(2, Math.round(h / 200));
+    const scale = Math.max(2, Math.round(h / (this.light ? 150 : 200)));
     this.renderer.setSize(Math.ceil(w / scale), Math.ceil(h / scale), false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();

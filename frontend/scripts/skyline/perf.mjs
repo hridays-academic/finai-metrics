@@ -9,12 +9,14 @@ const observe = () => {
   window.__cls = 0;
   new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true });
 };
-for (const [w, h] of [[390, 844], [1440, 900]]) {
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: w < 500 ? 3 : 2 });
+const SIZES = (process.env.SIZES ?? "390x844,1440x900").split(",").map((x) => x.split("x").map(Number));
+for (const [w, h] of SIZES) {
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: process.env.DSF ? +process.env.DSF : w < 500 ? 3 : 2 });
   const p = await ctx.newPage();
   const cdp = await ctx.newCDPSession(p);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: +cpu });
   await p.addInitScript(observe);
+  if (process.env.NOBLUR) await p.addInitScript(() => document.addEventListener("DOMContentLoaded", () => { const st = document.createElement("style"); st.textContent = "*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}"; document.head.append(st); }));
   await p.addInitScript(() => localStorage.setItem("stackly_guide_seen", "1"));
   for (const hash of ["#/", "#/skyline?day=1"]) {
     await p.goto(`${base}/${hash}`);
@@ -23,8 +25,8 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     console.log(`${w} ${hash} cls=${m.cls.toFixed(4)} fcp=${Math.round(m.fcp ?? -1)}ms`);
   }
   // Frames during one upgrade.
-  await p.getByRole("button", { name: "Play", exact: true }).click();
-  await p.getByRole("button", { name: "Ready" }).click();
+  await p.getByRole("button", { name: "Play", exact: true }).click({ timeout: 60000 });
+  await p.getByRole("button", { name: "Ready" }).click({ timeout: 60000 });
   await p.locator(".sky-piece.is-what").first().click();
   await p.locator(".sky-piece.is-how").first().click();
   await p.locator(".sky-lock").click();
