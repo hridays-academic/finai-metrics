@@ -208,8 +208,8 @@ vec3 env(vec3 d, float rough) {
     c = mix(c, tower, in_ * 0.75);
   }
   #endif
-  float s = max(dot(d, uKeyDir), 0.0);
-  c += uKeyCol * pow(s, mix(1400.0, 6.0, sqrt(rough))) * mix(9.0, 0.12, sqrt(rough));
+  float s = clamp(dot(d, uKeyDir), 0.0, 1.0);
+  c += uKeyCol * pow(s, mix(1400.0, 6.0, sqrt(rough))) * mix(pat(${PAT.paint}.0) ? 9.0 : 1.2, 0.12, sqrt(rough));
   return c;
 }
 void main() {
@@ -329,7 +329,7 @@ void main() {
   float den = nh * nh * (a2 - 1.0) + 1.0; float D = a2 / (3.14159 * den * den);
   float vis = 0.25 / max(mix(nv, 1.0, rough * 0.5) * mix(max(nl, 0.0), 1.0, rough * 0.5), 0.05);
   vec3 F = F0 + (1.0 - F0) * pow(1.0 - max(dot(V, H), 0.0), 5.0);
-  c += uKeyCol * sh * max(nl, 0.0) * min(D * vis, 24.0) * F * 0.8;
+  c += uKeyCol * sh * max(nl, 0.0) * min(D * vis, pat(${PAT.paint}.0) ? 10.0 : metal > 0.5 ? 24.0 : coat > 0.0 || rough < 0.14 ? 1.8 : 24.0) * F * 0.8;
   // The sky (and the town) in the surface.
   float fres = pow(1.0 - nv, 5.0);
   vec3 Fe = F0 + (max(vec3(1.0 - rough), F0) - F0) * fres;
@@ -341,7 +341,7 @@ void main() {
     float fc = 0.06 + 0.94 * fres; if (pat(${PAT.curtain}.0) || pat(${PAT.office}.0)) fc = 0.34 + 0.66 * fres;
     if (pat(${PAT.room}.0)) fc = 0.32 + 0.68 * fres;
     if (pat(${PAT.water}.0)) fc = 0.1 + 0.9 * pow(1.0 - nv, 3.0);
-    vec3 Rc = pat(${PAT.room}.0) || pat(${PAT.curtain}.0) || pat(${PAT.office}.0) ? vec3(R.x, abs(R.y) + 0.04, R.z) : R;
+    vec3 Rc = pat(${PAT.room}.0) || pat(${PAT.curtain}.0) || pat(${PAT.office}.0) ? normalize(vec3(R.x, abs(R.y) + 0.04, R.z)) : R;
     c = mix(c, env(Rc, 0.02) * mix(0.6, 1.0, sh), fc * coat);
   }
   // Lamps, windows and gold light near them.
@@ -383,7 +383,7 @@ void main() {
   vec3 N = normalize(vN); vec3 V = normalize(cameraPosition - vW); if (!gl_FrontFacing) N = -N;
   vec3 R = reflect(-V, N); float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
   vec3 c = mix(uGround, skyCol(R.y), smoothstep(-0.02, 0.02, R.y)) * mix(0.7, 1.0, uNight * 0.0 + 0.5);
-  c += uKeyCol * pow(max(dot(R, uKeyDir), 0.0), 900.0) * 9.0;
+  c += uKeyCol * pow(max(dot(R, uKeyDir), 0.0), 900.0) * 1.4;
   float a = mix(0.16, 0.92, fres) + 0.1;
   vec3 tintc = vC.rgb;
   c = mix(tintc * uAmb, c, 0.72);

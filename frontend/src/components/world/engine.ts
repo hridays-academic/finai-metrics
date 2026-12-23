@@ -563,13 +563,22 @@ export class WorldEngine {
         k.pole(b.door.x + s * w, 0, z, h, 0.09);
         for (let i = 0; i < 3; i++) k.m.use(i % 2 ? S.white : S.blue).push(b.door.x + s * w, h - 0.5 - i * 0.55, z, s > 0 ? Math.PI : 0).prism([[0.08, -0.5], [1.5 - i * 0.1, -0.25], [0.08, 0]], -0.03, 0.06).pop();
       }
+      // Down both sides of the path, never across the front: the sign stays clear.
       if (sub > 1) {
-        const n = 16;
-        const p = (i: number): P3 => [b.door.x - w + (2 * w * i) / n, h - 0.3 - Math.sin((i / n) * Math.PI) * 1.3, z];
-        for (let i = 0; i < n; i++) {
-          k.rod(p(i), p(i + 1), 0.03, S.dark, 4);
-          const q = p(i);
-          if (i) k.m.use({ c: [0xffc93c, 0x2468e0, 0xe8432e, 0xffffff][i % 4], r: 0.6 }).push(q[0], q[1], q[2]).prism([[-0.3, 0], [0.3, 0], [0, -0.7]], -0.02, 0.04).pop();
+        const n = 10;
+        const run = Math.min(9, 5 + b.radius * 0.12);
+        const low = h * 0.62;
+        for (const s of [-1, 1]) {
+          const p = (i: number): P3 => {
+            const t = i / n;
+            return [b.door.x + s * (w + t * 1.2), h - 0.3 + (low - h) * t - Math.sin(t * Math.PI) * 0.7, z + run * t];
+          };
+          k.pole(b.door.x + s * (w + 1.2), 0, z + run, low, 0.08);
+          for (let i = 0; i < n; i++) {
+            k.rod(p(i), p(i + 1), 0.03, S.dark, 4);
+            const q = p(i);
+            if (i) k.m.use({ c: [0xffc93c, 0x2468e0, 0xe8432e, 0xffffff][i % 4], r: 0.6 }).push(q[0], q[1], q[2], s * 0.9).prism([[-0.3, 0], [0.3, 0], [0, -0.7]], -0.02, 0.04).pop();
+          }
         }
       }
       if (sub > 2) for (const s of [-1, 1]) k.planter(b.door.x + s * w - (s > 0 ? -0.6 : 2.6), z - 0.5, 2.0, 1.0, S.blueDark);
@@ -582,7 +591,7 @@ export class WorldEngine {
     const b = this.built;
     if (!b) return;
     const f = b.foot;
-    const x = b.radius > 30 ? Math.min(f[2], 24) - 6 : Math.min(f[2] + 5.4, b.radius * 0.92 + 3.2);
+    const x = b.radius > 30 ? Math.min(f[2], 24) - 6 : Math.min(f[2] + 4.6, b.radius * 0.8 + 2);
     const z = b.radius > 30 ? f[3] + 9 : f[3] + 4.2;
     this.coins.root.position.set(x, 0, z);
     this.starRow.position.set(x, this.coins.height + 2.4, z);
@@ -601,6 +610,8 @@ export class WorldEngine {
     ];
     for (const { q, f: x } of this.made) {
       x.group.position.copy(at[q - 1]);
+      // On the shed a 25 is the repair itself, nothing more.
+      if (this.builtType === 0 && this.features[q - 1] === 3) x.group.visible = false;
       if (q === 4 && b.radius > 30) x.group.scale.setScalar(1.5);
       else x.group.scale.setScalar(1);
       x.group.updateMatrixWorld(true);
@@ -720,6 +731,7 @@ export class WorldEngine {
         if (tier === 0) this.stars++;
         this.place(to);
         this.drawStars();
+        if (tier === 0) await this.stillCity();
         return;
       }
       if (tier === 0) await this.hundred(q, to);
@@ -813,6 +825,16 @@ export class WorldEngine {
     };
   }
 
+  /** A sound that plays once, on its frame, and never when the result was skipped. */
+  private once<A extends unknown[]>(f: (...a: A) => void) {
+    let done = false;
+    return (...a: A) => {
+      if (done) return;
+      done = true;
+      if (!this.hurry) f(...a);
+    };
+  }
+
   private popIn(g: Object3D | null | undefined, k: number) {
     if (!g) return;
     g.visible = k > 0;
@@ -857,6 +879,7 @@ export class WorldEngine {
     const D = 5.2; // seconds from here to the end (0.75 are already gone)
     const day = getDaylight().p < 0.5;
     const pour = this.coins.pour(COINS_FOR_TIER[0], true);
+    const jingle = this.once((n: number, ms: number) => SKY_SOUND.coins(n, ms));
     let prev = 0;
     let boomed = 0;
     let cheered = false;
@@ -877,15 +900,17 @@ export class WorldEngine {
         this.wave.visible = slam < 1.1;
         this.wave.position.set(0, 0.35, mid.z);
         this.wave.scale.setScalar(3 + ease(slam / 1.1) * b.radius * 3.2);
-        (this.wave.material as MeshBasicMaterial).opacity = 0.7 * (1 - span(slam, 0, 1.1));
+        (this.wave.material as MeshBasicMaterial).opacity = 0.42 * (1 - span(slam, 0, 1.1));
       }
       // Up and out until the whole place shows, then back.
       const out = smooth(span(s, 1.55, 3.0)) * (1 - smooth(span(s, 4.2, 5.15)));
-      const wide = b.radius > 30 ? 1.55 : 2.4;
+      const wide = b.radius > 30 ? 1.55 : 2.1;
       this.view.pull = 1 + (wide - 1) * out;
-      this.view.rise = 9 * DEG * out;
+      // Low and wide: the city stands against the open sky, where the word is.
+      const tall = window.innerHeight > window.innerWidth;
+      this.view.rise = ((tall ? 5 : 5.5) - (b.pitch + (tall ? 1.5 : 0))) * DEG * out;
       this.view.turn = -0.34 * out;
-      this.view.lift = b.height * 0.16 * out;
+      this.view.lift = Math.tan((this.camera.fov * DEG) / 2) * this.dist * wide * (tall ? 0.18 : 0.32) * out;
       const deep = day ? smooth(span(s, 1.3, 2.0)) * (1 - smooth(span(s, 4.35, 5.15))) : 0;
       if (deep !== this.sky.deepen) {
         this.sky.deepen = deep;
@@ -907,7 +932,8 @@ export class WorldEngine {
         const side = i % 2 ? 1 : -1;
         const z = 0.8 + B / 26;
         g.scale.setScalar(z);
-        g.position.set(side * (B * 0.75 + (i >> 1) * B * 0.55 + 3) + Math.sin(s + i) * 0.6, -14 * z + (24 + B * 1.1 + ((i * 7) % 5) * B * 0.14) * ease(u * 1.15), -B * 0.5 - i * 4);
+        // They keep to the sides and under the word.
+        g.position.set(side * (B * 1.25 + (i >> 1) * B * 0.7 + 3) + Math.sin(s + i) * 0.6, -14 * z + (17 + B * 0.55 + ((i * 7) % 5) * B * 0.12) * ease(u * 1.15), -B * 0.5 - i * 4);
         g.rotation.y = i + s * 0.12;
       });
       this.show_.sparks.mesh.visible = s > 1.9 && s < 4.9;
@@ -915,7 +941,7 @@ export class WorldEngine {
         for (let j = 0; j < 5; j++) {
           const u = (s - 1.95 - j * 0.45) / 1.35;
           const seat = ((j * 2 + 1) % 5) - 2;
-          this.show_.sparks.burst(j, new Vector3(seat * B * 0.62, B * 1.25 + b.height * 0.55 + (j % 2) * B * 0.35, -B * 1.1), u, B * 0.62, [0xffd35a, 0xff6a5a, 0x6ac8ff, 0xd08aff, 0x8af0a0][j]);
+          this.show_.sparks.burst(j, new Vector3(seat * B * 0.8, B * 1.0 + b.height * 0.5 + (j % 2) * B * 0.4, -B * 1.1), u, B * 0.8, [0xffd35a, 0xff6a5a, 0x6ac8ff, 0xd08aff, 0x8af0a0][j]);
           if (u > 0 && j >= boomed) {
             boomed = j + 1;
             if (!this.hurry) SKY_SOUND.firework(j);
@@ -925,14 +951,42 @@ export class WorldEngine {
       }
       this.show_.coins(span(s, 1.7, 4.4), new Vector3(0, 0, b.foot[3] * 0.4), B * 1.5, B * 1.6 + b.height * 0.5);
       pour(span(s, 1.75, 3.6));
+      if (s > 1.75) jingle(34, 1800);
       this.placeCamera();
       const word = smooth(span(s, 2.0, 2.5)) * (1 - smooth(span(s, 4.15, 4.6)));
-      this.show_.sky(this.camera, word, window.innerHeight > window.innerWidth ? 0.94 : 0.62, window.innerHeight > window.innerWidth ? 0.62 : 0.6);
+      this.show_.sky(this.camera, word, window.innerHeight > window.innerWidth ? 0.96 : 0.78, window.innerHeight > window.innerWidth ? 0.56 : 0.7);
     });
     cm.opacity = 1;
     if (gm) gm.opacity = 0.35;
     this.stars++;
   }
+
+  /** Reduced motion: one still picture of the whole place in the evening, with the word. A tap ends it. */
+  private stillCity(): Promise<void> {
+    const b = this.built!;
+    const tall = window.innerHeight > window.innerWidth;
+    const wide = b.radius > 30 ? 1.55 : 2.1;
+    this.view.pull = wide;
+    this.view.rise = ((tall ? 5 : 5.5) - (b.pitch + (tall ? 1.5 : 0))) * DEG;
+    this.view.lift = Math.tan((this.camera.fov * DEG) / 2) * this.dist * wide * (tall ? 0.18 : 0.32);
+    this.sky.deepen = getDaylight().p < 0.5 ? 1 : 0;
+    this.people.joy = 1;
+    this.people.tick(0.2);
+    this.placeCamera();
+    this.applyDaylight(getDaylight());
+    this.show_.sky(this.camera, 1, tall ? 0.96 : 0.78, tall ? 0.56 : 0.7);
+    this.kick();
+    return new Promise((resolve) => {
+      const end = () => {
+        window.clearTimeout(id);
+        this.endStill = null;
+        resolve();
+      };
+      const id = window.setTimeout(end, 3000);
+      this.endStill = end;
+    });
+  }
+  private endStill: (() => void) | null = null;
 
   private async eightyFive(q: number, to: number) {
     const o = this.built!;
@@ -952,6 +1006,7 @@ export class WorldEngine {
     const crack = this.coins.crack(false, this.cracks++);
     const m = crack.mesh.material as MeshBasicMaterial;
     const pour = this.coins.pour(COINS_FOR_TIER[1], false);
+    const jingle = this.once((n: number, ms: number) => SKY_SOUND.coins(n, ms));
     let prev = 0;
     let rang = false;
     const D = 2.34;
@@ -980,6 +1035,7 @@ export class WorldEngine {
         g.position.set((i ? 1 : -1) * b.radius * 0.72, -12 * z + (22 + b.radius * 0.9 + b.height * 0.3) * u, -b.radius * 0.7 - 6);
       }
       pour(span(s, 0.7, 2.2));
+      if (s > 0.7) jingle(18, 1500);
       m.opacity = clamp01((s - 1.2) / 0.15);
     });
     m.opacity = 1;
@@ -1009,6 +1065,7 @@ export class WorldEngine {
     }
     if (!this.hurry) SKY_SOUND.pop();
     const pour = this.coins.pour(COINS_FOR_TIER[2], false);
+    const jingle = this.once((n: number, ms: number) => SKY_SOUND.coins(n, ms));
     await this.run((D - (same ? 0 : 0.11)) * 1000, (t) => {
       const s = t * D;
       drop?.(s);
@@ -1016,6 +1073,7 @@ export class WorldEngine {
       if (this.trim) this.popIn(this.trim, span(s, 0.6, 0.9));
       this.popIn(f?.group, span(s, same ? 0.1 : 0.55, same ? 0.6 : 0.95));
       pour(span(s, 0.35, 1.15));
+      if (s > 0.35) jingle(5, 700);
       this.shadowDirty = true;
     });
   }
@@ -1030,11 +1088,13 @@ export class WorldEngine {
     this.lights();
     if (!this.hurry) SKY_SOUND.small();
     const pour = this.coins.pour(COINS_FOR_TIER[3], false);
+    const jingle = this.once((n: number, ms: number) => SKY_SOUND.coins(n, ms));
     const fix = this.built?.repairs?.[q - 1]?.good;
     await this.run(800, (t) => {
-      this.popIn(f?.group, span(t, 0.05, 0.6));
+      if (this.builtType) this.popIn(f?.group, span(t, 0.05, 0.6));
       if (fix) this.popIn(fix, span(t, 0.05, 0.6));
       pour(span(t, 0.2, 0.9));
+      if (t > 0.7) jingle(1, 200);
       this.shadowDirty = true;
     });
   }
@@ -1130,7 +1190,7 @@ export class WorldEngine {
       const k = smooth(t / 0.9);
       this.view.pan = far * (1 - k);
       this.view.pull = 0.62 + 0.38 * smooth(span(t, 0.35, 0.95)) + 0.08 * Math.sin(t * Math.PI);
-      LIGHT.uLitAll.value = span(t, 0.82, 1);
+      LIGHT.uLitAll.value = span(t, 0.82, 1) * this.litMost();
     });
     this.view.pan = 0;
     this.view.pull = 1;
@@ -1145,8 +1205,13 @@ export class WorldEngine {
     this.inEffect--;
   }
 
+  /** Every window lights at the end; by day only a little, or the glass turns white. */
+  private litMost() {
+    return this.night > 0.3 ? 1 : 0.18;
+  }
+
   private lightUp(ms: number): Promise<void> {
-    return this.run(ms, (t) => (LIGHT.uLitAll.value = Math.max(LIGHT.uLitAll.value, t)));
+    return this.run(ms, (t) => (LIGHT.uLitAll.value = Math.max(LIGHT.uLitAll.value, t * this.litMost())));
   }
 
   /** A canvas cloth tied over the sign, or the name once it is revealed. */
@@ -1224,7 +1289,10 @@ export class WorldEngine {
     this.focus.set(s.x, s.y + s.h / 2, s.z);
     const y0 = cloth?.position.y ?? 0;
     const z0 = cloth?.position.z ?? 0;
-    const lean = Math.min(0.62, 1 - (s.w * 2.4) / Math.max(s.w * 2.6, b.radius * 2));
+    // Close enough that the sign fills a good part of the building's space.
+    const box = this.boxAt ?? { width: window.innerWidth };
+    const near = (s.w / 0.62 / (box.width / window.innerHeight)) / (2 * Math.tan((this.camera.fov * DEG) / 2));
+    const lean = Math.max(0, Math.min(0.9, 1 - near / this.dist));
     await this.run(2800, (t) => {
       const k = smooth(span(t, 0, 0.2)) * (1 - smooth(span(t, 0.78, 1)));
       this.focusK = k;
@@ -1525,6 +1593,7 @@ export class WorldEngine {
   /** Jump to the end of whatever is playing. */
   skip() {
     if (this.inEffect) this.hurry = true;
+    this.endStill?.();
     this.stop();
   }
 

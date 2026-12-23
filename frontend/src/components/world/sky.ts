@@ -31,6 +31,8 @@ const C = (h: number) => new Color(h);
 const DAY = [C(0x1f6fd8), C(0x5fb0f2), C(0xcdeafc)];
 const NIGHT = [C(0x060b24), C(0x14205a), C(0x33418f)];
 const DUSK = [C(0x3a2c86), C(0xd0528a), C(0xff8b3a)];
+// The 100's own evening: deep blue overhead, violet, a warm line at the horizon.
+const SHOW = [C(0x050828), C(0x1b1a63), C(0x74357a)];
 const DAWN = [C(0x6d86d2), C(0xf5b0c8), C(0xffe3b0)];
 
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -228,12 +230,12 @@ export class Sky {
    */
   set(d: Daylight, mats: Materials, az: number, up: number, hf: number, away = 60, exposure = 1) {
     let p = d.p;
-    if (this.deepen > 0) p = p + (Math.max(p, 0.56) - p) * this.deepen;
+    if (this.deepen > 0) p = p + (Math.max(p, 0.84) - p) * this.deepen;
     const du = dusk(p);
     const dawn = d.path === "toDay" && this.deepen === 0;
     const glow = dawn ? DAWN : DUSK;
     const w = dawn ? Math.min(1, Math.sqrt(du) * 1.2) : du;
-    const mix = (i: number, out: Color) => out.copy(DAY[i]).lerp(NIGHT[i], smooth(0, 1, p)).lerp(glow[i], w * (0.42 + 0.27 * i));
+    const mix = (i: number, out: Color) => out.copy(DAY[i]).lerp(NIGHT[i], smooth(0, 1, p)).lerp(glow[i], w * (0.42 + 0.27 * i) * (1 - this.deepen)).lerp(SHOW[i], this.deepen * (d.p > 0.8 ? 0.55 : 0.9));
     mix(0, LIGHT.uTop.value);
     mix(1, LIGHT.uMid.value);
     mix(2, LIGHT.uHor.value);
@@ -260,9 +262,11 @@ export class Sky {
     (this.sun.material as SpriteMaterial).color.set(0xffffff).lerp(C(dawn ? 0xffd9b8 : 0xff9d5c), du * 0.8);
     (this.sunGlow.material as SpriteMaterial).opacity = 0.75 * (1 - 0.3 * du);
     (this.sunRays.material as SpriteMaterial).opacity = 0.75 * (1 - smooth(0.05, 0.5, p));
+    this.moon.visible = this.moon.visible && this.deepen < 0.02;
+    this.moonGlow.visible = this.moon.visible;
     (this.moonGlow.material as SpriteMaterial).opacity = smooth(0.45, 0.9, p) * 0.9;
     this.domeMat.uniforms.uSunDir.value.copy(p < 0.62 ? sv : mv);
-    this.domeMat.uniforms.uSunGlow.value.set(dawn ? 0xffc8a0 : 0xff8a40).multiplyScalar(du * 1.5).add(C(0xfff0cc).multiplyScalar(0.28 * (1 - p)));
+    this.domeMat.uniforms.uSunGlow.value.set(dawn ? 0xffc8a0 : 0xff8a40).multiplyScalar(du * 1.5 * (1 - this.deepen * 0.8)).add(C(0xfff0cc).multiplyScalar(0.28 * (1 - p)));
     this.starMat.uniforms.uOn.value = smooth(0.5, 0.95, p);
 
     // The key light. Its side follows the sun (left at sunset, right at

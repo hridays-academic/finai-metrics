@@ -146,11 +146,8 @@ function shed(): Built {
   }
   k.box(x0, 0.5, z0, W, 4.4, 0.28, S.woodOld);
   for (const px of [x0 - 0.06, x1 - 0.34]) k.box(px, 0.3, z1 - 0.42, 0.4, 4.6, 0.46, S.woodDark);
-  // The window: a cracked pane, a cross of boards nailed over it.
+  // The window (its crack and the board nailed over it are a repair, below).
   k.window(2.0, 2.15, z1 - 0.02, 1.5, 1.5, S.woodOld, { bars: 0, rows: 0, head: false, at: 0.2 });
-  k.rod([2.2, 2.4, z1 + 0.05], [2.9, 3.1, z1 + 0.05], 0.018, S.white, 4);
-  k.rod([2.9, 3.1, z1 + 0.05], [3.25, 2.7, z1 + 0.05], 0.018, S.white, 4);
-  k.m.use(S.woodOld).push(2.75, 2.9, z1 + 0.22).tilt(0, 0.5).box(-1.15, -0.16, 0, 2.3, 0.32, 0.12, 0.03).pop();
   // A low door of four boards with a Z of battens, hanging a little open.
   k.box(-1.35, 0.5, z1 - 0.35, 0.2, 3.7, 0.42, S.woodDark);
   k.box(1.1, 0.5, z1 - 0.35, 0.2, 3.7, 0.42, S.woodDark);
@@ -165,7 +162,6 @@ function shed(): Built {
   sheet(x0 + 2.8, 3.4, 0.09, -0.02, { ...S.tin, c: 0x7d828a });
   sheet(x0 + 6.0, 3.6, 0.02, 0.022, S.tin);
   sheet(x0 + 4.1, 1.9, 0.24, -0.09, S.rust, 2.6);
-  k.m.use(S.rust).push(x0 + 0.6, ry + 0.75, z1 - 2.0).tilt(0.24, 0.05).box(0, 0, -1.6, 1.4, 0.07, 1.7, 0.01).pop();
   k.box(x0 + 7.0, ry + 1.2, z1 - 3.4, 0.9, 0.42, 0.7, S.brick); // a brick holding the tin down
   // Its bits and pieces.
   k.layer("c");
@@ -176,7 +172,6 @@ function shed(): Built {
   k.rod([x1 + 1.0, 1.25, z1 + 0.4], [x1 + 1.48, 0.75, z1 + 0.4], 0.03, S.iron, 5);
   k.rod([x0 + 0.4, 0, z1 + 1.0], [x0 + 0.1, 4.1, z1 + 0.16], 0.075, S.woodHi, 7); // a broom against the wall
   k.box(x0 + 0.02, 0, z1 + 0.72, 0.85, 0.5, 0.42, { c: 0xc9a24a, r: 0.95 });
-  for (const [wx, wz, q] of [[x0 - 0.4, z1 + 0.5, 1.1], [x0 + 2.0, z1 + 0.35, 0.8], [x1 - 0.8, z1 + 0.4, 1], [x1 + 0.4, z1 - 3, 1.3], [x0 - 0.5, z1 - 3.4, 1.4], [x1 + 2.6, z1 - 0.6, 0.9], [-2.4, z1 + 2.8, 0.7], [3.1, z1 + 3.0, 0.7]]) weeds(k, wx, wz, q);
   k.box(1.75, 4.0, z1, 0.12, 0.35, 0.3, S.iron); // the lamp's bracket
   k.rod([1.81, 4.2, z1 + 0.1], [1.81, 4.3, z1 + 0.75], 0.045, S.iron, 5);
   k.cyl(1.81, 3.92, z1 + 0.75, 0.36, 0.28, S.iron, { seg: 12, top: 0.08 });
@@ -208,6 +203,56 @@ function shed(): Built {
   board.position.set(sign.x, sign.y, sign.z);
   board.rotation.z = -0.12;
   out.group.add(pivot, board);
+  // Five small jobs, one for each question: a 25 mends one and changes nothing
+  // else. New wood is pale and new tin is bright, so each mend can be seen.
+  const fresh: Surf = { c: 0xe0ab66, r: 0.75, p: PAT.wood };
+  const nail = (p: Kit, x: number, y: number, z: number) => p.ball(x, y, z, 0.05, S.steel);
+  const bad = [
+    piece((p) => p.m.use(S.rust).push(x0 + 0.6, ry + 0.75, z1 - 2.0).tilt(0.24, 0.05).box(0, 0, -1.6, 1.4, 0.07, 1.7, 0.01).pop()),
+    undefined,
+    piece((p) => {
+      p.rod([2.2, 2.4, z1 + 0.05], [2.9, 3.1, z1 + 0.05], 0.018, S.white, 4);
+      p.rod([2.9, 3.1, z1 + 0.05], [3.25, 2.7, z1 + 0.05], 0.018, S.white, 4);
+      p.m.use(S.woodOld).push(2.75, 2.9, z1 + 0.22).tilt(0, 0.5).box(-1.15, -0.16, 0, 2.3, 0.32, 0.12, 0.03).pop();
+    }),
+    undefined,
+    piece((p) => {
+      for (const [wx, wz, q] of [[x0 - 0.4, z1 + 0.5, 1.1], [x0 + 2.0, z1 + 0.35, 0.8], [x1 - 0.8, z1 + 0.4, 1], [x1 + 0.4, z1 - 3, 1.3], [x0 - 0.5, z1 - 3.4, 1.4], [x1 + 2.6, z1 - 0.6, 0.9], [-2.4, z1 + 2.8, 0.7], [3.1, z1 + 3.0, 0.7]]) weeds(p, wx, wz, q);
+    }),
+  ];
+  const good = [
+    piece((p) => {
+      // A new sheet of tin over the rust.
+      p.m.use({ c: 0xd6dde4, r: 0.32, m: 0.7 }).push(x0 + 0.3, ry + 0.8, z1 - 0.9).tilt(0.21, 0.012).box(0, 0, -2.6, 2.2, 0.08, 2.7, 0.015);
+      for (const nx of [0.2, 1.1, 2.0]) for (const nz of [-2.4, -0.1]) p.m.use(S.brass).ball(nx, 0.1, nz, 0.07, 0.05, 0.07, 8, 6);
+      p.m.pop();
+    }),
+    piece((p) => {
+      // The missing plank, replaced.
+      p.box(x0 + 0.62, 0.55, z1 - 0.3, 0.82, 4.15, 0.3, fresh, { bev: 0.035 });
+      for (const y of [0.9, 2.6, 4.3]) for (const dx of [0.85, 1.22]) nail(p, x0 + dx, y, z1 + 0.02);
+    }),
+    piece((p) => {
+      // The window: a new pane in a painted frame, and a pot on the sill.
+      for (const [bx, by, bw, bh] of [[1.94, 2.08, 1.62, 0.14], [1.94, 3.56, 1.62, 0.14], [1.94, 2.08, 0.14, 1.62], [3.42, 2.08, 0.14, 1.62], [2.69, 2.1, 0.1, 1.56], [1.98, 2.84, 1.54, 0.1]]) p.box(bx, by, z1 + 0.02, bw, bh, 0.14, S.white, { bev: 0.02 });
+      p.cyl(2.35, 2.2, z1 + 0.32, 0.16, 0.28, { c: 0xb8532f, r: 0.8 }, { seg: 12, top: 0.2 });
+      p.m.use(S.leaf).ball(2.35, 2.66, z1 + 0.32, 0.24, 0.24, 0.24, 10, 8).use({ c: 0xe8432e, r: 0.7 }).ball(2.42, 2.86, z1 + 0.38, 0.12, 0.12, 0.12, 8, 6);
+    }),
+    piece((p) => {
+      // The door: one new board, two hinges and a handle.
+      p.box(0.56, 0.02, 0.0, 0.54, 3.4, 0.13, fresh, { bev: 0.03 });
+      for (const y of [0.6, 2.72]) p.box(-0.06, y, 0.2, 0.95, 0.14, 0.06, S.brass, { bev: 0.01 });
+      p.rod([1.94, 1.5, 0.3], [1.94, 2.05, 0.3], 0.05, S.brass, 8);
+    }),
+    piece((p) => {
+      // The yard: weeds gone, three stepping stones and a tub of flowers.
+      for (const [sx, sz, r] of [[0.1, z1 + 1.3, 0.62], [0.5, z1 + 2.7, 0.56], [0.1, z1 + 4.0, 0.6]]) p.m.use({ c: 0xc9cdd2, r: 0.9 }).cyl(sx, 0.02, sz, r, 0.1, 12);
+      p.planter(x1 - 1.9, z1 + 0.75, 1.7, 0.7, S.woodHi);
+    }),
+  ];
+  good.forEach((g, q) => (q === 3 ? pivot : out.group).add(g));
+  for (const g of bad) if (g) out.group.add(g);
+  out.repairs = good.map((g, q) => ({ good: g, bad: bad[q] }));
   out.crooked = board;
   out.doorPivot = pivot;
   return out;

@@ -72,7 +72,6 @@ export const SKY_SOUND = {
     const t = a.currentTime;
     tone(a, 620, t, 140, 0.1, "sine", 240);
     noise(a, t, 40, 0.05, "bandpass", 1200);
-    clinks(a, t + 0.15, 3);
   },
   /** 85: a warm chord. */
   chord() {
@@ -82,16 +81,12 @@ export const SKY_SOUND = {
     for (const [f, v] of [[261.6, 0.05], [329.6, 0.04], [392, 0.04], [523.3, 0.02]] as const) {
       tone(a, f, t, 1100, v, "triangle");
     }
-    clinks(a, t + 0.3, 6);
   },
-  /** 100: a deep boom, then coins. */
-  boom() {
+  /** Coins landing on the pile, for as long as they pour. */
+  coins(n: number, ms: number) {
     const a = audio();
     if (!a) return;
-    const t = a.currentTime + 0.9; // as the giant coin lands
-    tone(a, 90, t, 1200, 0.25, "sine", 38);
-    noise(a, t, 500, 0.12, "lowpass", 400);
-    clinks(a, t + 0.45, 14);
+    for (let i = 0; i < n; i++) tone(a, 2300 + ((i * 397) % 1500), a.currentTime + ((i + ((i * 7) % 5) * 0.12) * ms) / n / 1000, 110, 0.026, "triangle");
   },
   /** Something heavy lands; k is how heavy (0 to 1). On the same frame as the hit. */
   thud(k: number) {
@@ -100,7 +95,6 @@ export const SKY_SOUND = {
     const t = a.currentTime;
     tone(a, 78 + 60 * (1 - k), t, 220 + 700 * k, 0.09 + 0.2 * k, "sine", 34 + 20 * (1 - k));
     noise(a, t, 90 + 380 * k, 0.05 + 0.11 * k, "lowpass", 260 + 500 * (1 - k));
-    if (k >= 1) clinks(a, t + 0.35, 16);
   },
   /** One firework: a soft crack and a shimmer. */
   firework(i: number) {
@@ -157,8 +151,5 @@ export const SKY_SOUND = {
     const a = audio();
     if (!a) return;
     clinks(a, a.currentTime, 1);
-  },
-  forTier(tier: number) {
-    [this.boom, this.chord, this.pop, this.small, this.fly][tier]?.call(this);
   },
 };

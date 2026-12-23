@@ -1,9 +1,9 @@
 // Phase 27, Part F: the pieces of the big moments. Hot air balloons, coin
 // rain, fireworks, dust and the word across the sky. Made once, hidden until
 // a result needs them, always the same (nothing random).
-import { AdditiveBlending, CanvasTexture, DynamicDrawUsage, Euler, Group, InstancedMesh, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, SRGBColorSpace, Vector3, type PerspectiveCamera } from "three";
+import { CanvasTexture, DynamicDrawUsage, Euler, Group, InstancedBufferAttribute, InstancedMesh, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, ShaderMaterial, SRGBColorSpace, Vector3, type PerspectiveCamera } from "three";
 import { MATS, S, piece } from "./kit";
-import { Mesher } from "./mesher";
+import { LIGHT, SHARED_GLSL } from "./materials";
 import { coinShape } from "./coins";
 import { Sparks } from "./features";
 
@@ -73,6 +73,17 @@ function wordMesh(text: string): Mesh {
   return m;
 }
 
+/** Soft round smoke that always faces you; each one's strength is in its colour. */
+function dustMaterial(): ShaderMaterial {
+  return new ShaderMaterial({
+    uniforms: { ...LIGHT },
+    vertexShader: "varying vec2 vP; varying float vA; varying vec3 vL; uniform vec3 uKeyCol; uniform vec3 uMid; uniform float uAmb; void main(){ vP = position.xy; vA = instanceColor.r; vL = uKeyCol * 0.5 + uMid * uAmb * 0.7 + 0.12; vec4 c = viewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); float s = length(instanceMatrix[0].xyz); c.xy += position.xy * s; c.z += s * 0.6; gl_Position = projectionMatrix * c; }",
+    fragmentShader: `${SHARED_GLSL} varying vec2 vP; varying float vA; varying vec3 vL; void main(){ float d = length(vP); float a = smoothstep(1.0, 0.15, d) * vA; if (a < 0.004) discard; vec3 c = vec3(0.93, 0.87, 0.77) * vL * (0.86 + 0.22 * vP.y) * mix(0.6, 1.0, uDim); gl_FragColor = vec4(uPost > 0.5 ? c : toScreen(c), a); }`,
+    transparent: true,
+    depthWrite: false,
+  });
+}
+
 export class Show {
   readonly root = new Group();
   readonly balloons: Group[] = [];
@@ -101,8 +112,9 @@ export class Show {
     this.rain.instanceMatrix.setUsage(DynamicDrawUsage);
     this.rain.frustumCulled = false;
     this.rain.visible = false;
-    const ball = new Mesher().use({ c: 0xe8dcc6, r: 1 }).ball(0, 0, 0, 1, 1, 1, light ? 8 : 12, light ? 5 : 8).build();
-    this.dust = new InstancedMesh(ball, MATS.current!.town, 72);
+    this.dust = new InstancedMesh(new PlaneGeometry(2, 2), dustMaterial(), 96);
+    this.dust.instanceColor = new InstancedBufferAttribute(new Float32Array(96 * 3), 3);
+    this.dust.renderOrder = 4;
     this.dust.frustumCulled = false;
     this.dust.count = 0;
     this.sparks.mesh.visible = false;
@@ -111,15 +123,15 @@ export class Show {
 
   /** A low roll of dust pushed out from under something heavy. */
   kick(at: Vector3, rx: number, rz: number, now: number, k = 1) {
-    const n = Math.round(14 + 8 * k);
+    const n = Math.round(20 + 12 * k);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + k;
       const c = Math.cos(a);
       const s = Math.sin(a);
       // Mostly along the front and sides, where you can see it.
-      this.puffs.push({ p: new Vector3(at.x + c * rx, 0.4, at.z + s * rz), v: new Vector3(c * (5 + 4 * k), 1.6 + (i % 3) * 0.7, s * (5 + 4 * k)), born: now, life: 0.75 + (i % 4) * 0.12, s: (0.55 + (i % 3) * 0.3) * (0.7 + 0.5 * k) });
+      this.puffs.push({ p: new Vector3(at.x + c * rx, 0.4, at.z + s * rz), v: new Vector3(c * (5 + 4 * k), 1.6 + (i % 3) * 0.7, s * (5 + 4 * k)), born: now, life: 0.8 + (i % 4) * 0.12, s: (1.0 + (i % 3) * 0.5) * (0.7 + 0.6 * k) });
     }
-    if (this.puffs.length > 72) this.puffs.splice(0, this.puffs.length - 72);
+    if (this.puffs.length > 96) this.puffs.splice(0, this.puffs.length - 96);
   }
   /** Returns true while any dust is in the air. */
   tick(now: number): boolean {
@@ -129,11 +141,13 @@ export class Show {
       const t = now - p.born;
       const k = t / p.life;
       const out = 1 - Math.exp(-t * 3.2);
-      const s = p.s * (0.4 + 1.5 * Math.sqrt(k)) * (1 - k ** 3);
+      const s = p.s * (0.5 + 1.5 * Math.sqrt(k));
       this.m.compose(new Vector3(p.p.x + p.v.x * out * 0.6, p.p.y + p.v.y * out * 0.55, p.p.z + p.v.z * out * 0.6), this.q.identity(), new Vector3(s, s * 0.85, s));
       this.dust.setMatrixAt(i, this.m);
+      this.dust.instanceColor!.setX(i, 0.62 * Math.min(1, t * 14) * (1 - k) ** 1.4);
     });
     this.dust.instanceMatrix.needsUpdate = true;
+    this.dust.instanceColor!.needsUpdate = true;
     return this.puffs.length > 0;
   }
 
@@ -174,4 +188,3 @@ export class Show {
     this.sparks.mesh.visible = false;
   }
 }
-void AdditiveBlending;

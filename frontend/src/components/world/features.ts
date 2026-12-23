@@ -553,7 +553,7 @@ export class Sparks {
       const y = 1 - (2 * (i + 0.5)) / this.each;
       const q = Math.sqrt(1 - y * y);
       const e = 1 - (1 - k) ** 3;
-      const s = this.size * (k < 0.1 ? k / 0.1 : 1 - ((k - 0.1) / 0.9) ** 2);
+      const s = this.size * Math.max(1, r / 15) * (k < 0.1 ? k / 0.1 : 1 - ((k - 0.1) / 0.9) ** 2);
       this.m.makeScale(s, s, s);
       this.m.setPosition(at.x + Math.cos(i * golden) * q * r * e, at.y + y * r * e - k * k * r * 0.5, at.z + Math.sin(i * golden) * q * r * e);
       this.mesh.setMatrixAt(id, this.m);

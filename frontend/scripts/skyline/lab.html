@@ -12,7 +12,7 @@
       else localStorage.removeItem("stackly-graphics");
       const { WorldEngine } = await import("/src/components/world/engine.ts");
       const b = (q.get("box") ?? "0,0.1,1,0.86").split(",").map(Number);
-      const e = new WorldEngine(document.getElementById("host"), { reduced: false, frame: () => new DOMRect(b[0] * innerWidth, b[1] * innerHeight, b[2] * innerWidth, b[3] * innerHeight) });
+      const e = new WorldEngine(document.getElementById("host"), { reduced: q.has("still"), frame: () => new DOMRect(b[0] * innerWidth, b[1] * innerHeight, b[2] * innerWidth, b[3] * innerHeight) });
       if (q.get("q") === "medium") e.setQuality("medium");
       const nums = (k) => (q.get(k) ? q.get(k).split(",").map((v) => (v === "" ? null : Number(v))) : []);
       e.world({ level: Number(q.get("level") ?? 0), features: nums("feats"), tiers: nums("tiers") });
