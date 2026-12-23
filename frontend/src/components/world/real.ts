@@ -469,6 +469,7 @@ export async function loadBaked(base: string, darkMax: number, to: WebGLRenderer
     t.needsUpdate = true;
     t.flipY = false;
     t.anisotropy = 4;
+    t.userData.wide = whole.width;
     if (to) await pour(to, whole, t, rest);
     return t;
   };

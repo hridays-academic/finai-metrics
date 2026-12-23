@@ -324,6 +324,8 @@ export class Folk {
     o.gone = gone;
   }
 
+  /** Your plot and across the street (x0, z0, x1, z1). */
+  home = [0, 0, 0, 0];
   /** px: how many pixels tall something one unit high is, one unit away. */
   tick(t: number, dt: number, camera: Camera | null, all = false, px = 1600) {
     this.turnNo++;
@@ -350,7 +352,9 @@ export class Folk {
       const tall = (3 * o.h * px) / Math.max(away, 0.5);
       // Tiny figures are worked out every second picture; nobody can tell.
       if (all || tall > 34 || ((i + this.turnNo) & 1) === 0) this.pose(o, i, t, tall > 34 ? dt : dt * 2);
-      const q = tall > 330 ? 0 : tall > 74 ? 1 : 2;
+      // (On your plot and across the street the full figure, from much further off.)
+      const near = o.x > this.home[0] && o.x < this.home[2] && o.z > this.home[1] && o.z < this.home[3] ? 110 : 330;
+      const q = tall > near ? 0 : tall > 74 ? 1 : 2;
       const set = this.sets[q]?.[o.look] ?? this.sets[1]?.[o.look] ?? this.sets[2]?.[o.look] ?? this.sets[0]?.[o.look];
       if (!set) return;
       set.who.setXYZW(set.n++, i, o.seed, 0, 0);

@@ -88,6 +88,8 @@ export class Crowd {
   private nothing = Object.assign(new MeshBasicMaterial(), { shadowSide: FrontSide }); // (as everything else, so there is one shader for all their shadows)
   /** One unit of length looks taller than this many pixels: the close version. Less than the second: the far one. */
   px: [number, number] = [24, 6.5];
+  /** Your plot and across the street (x0, z0, x1, z1): the close version from much further off. */
+  home = [0, 0, 0, 0];
   /** Slow machines: never the close ones. */
   plain = false;
   drawn = [0, 0, 0];
@@ -237,7 +239,8 @@ export class Crowd {
       const one = px / Math.max(1, Math.hypot(eye.x - o.c.x, dy, eye.z - o.c.z) - o.k.half * o.tall);
       if (one * o.r < 1.2) return;
       // (A little slack, so nothing flickers between two sizes.)
-      const a = this.px[0] * (o.size === 0 ? 0.92 : 1.04);
+      const home = o.c.x > this.home[0] && o.c.x < this.home[2] && o.c.z > this.home[1] && o.c.z < this.home[3];
+      const a = this.px[0] * (o.size === 0 ? 0.92 : 1.04) * (home ? 0.4 : 1);
       const b = this.px[1] * (o.size === 2 ? 1.04 : 0.92);
       o.size = one > a && !this.plain ? 0 : one > b ? 1 : 2;
       this.drawn[o.size]++;

@@ -1,6 +1,6 @@
 // Phase 27: how much the 3D draws. Auto picks from this device's measured
-// speed (world/engine.ts); High and Low are the player's own choice. Kept on
-// this device only.
+// speed (world/pace.ts); High and Low are the player's own choice. High is
+// kept on this device; Low only for this visit.
 export type GraphicsPref = "auto" | "high" | "low";
 export type Quality = "high" | "medium" | "low";
 const KEY = "stackly-graphics";
@@ -8,16 +8,20 @@ const EVENT = "stackly-graphics";
 
 export function getGraphics(): GraphicsPref {
   try {
-    const v = localStorage.getItem(KEY);
-    return v === "high" || v === "low" ? v : "auto";
+    // Low is for this visit only: a slow evening must not make every later one plain.
+    if (localStorage.getItem(KEY) === "low") localStorage.removeItem(KEY);
+    if (sessionStorage.getItem(KEY) === "low") return "low";
+    return localStorage.getItem(KEY) === "high" ? "high" : "auto";
   } catch {
     return "auto";
   }
 }
 export function setGraphics(v: GraphicsPref) {
   try {
-    if (v === "auto") localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, v);
+    localStorage.removeItem(KEY);
+    sessionStorage.removeItem(KEY);
+    if (v === "low") sessionStorage.setItem(KEY, v);
+    else if (v === "high") localStorage.setItem(KEY, v);
   } catch {
     // storage blocked: applies for this visit only
   }

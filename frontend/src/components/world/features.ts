@@ -144,12 +144,6 @@ export class Upgrades {
       this.model = m;
     }));
   }
-  /** On Low, or back: the other file. */
-  again(lean: boolean) {
-    if (lean === this.lean) return;
-    this.lean = lean;
-    this.asked = this.model = null;
-  }
   /** One of each, to be drawn once before it is needed. */
   samples(): Object3D | null {
     return this.model?.root ?? null;

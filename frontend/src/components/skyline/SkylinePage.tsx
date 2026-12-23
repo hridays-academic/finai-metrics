@@ -247,6 +247,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
   const goTurn = useCallback(
     async (n: number, pre?: SkylineBrief, back?: LiveTurn) => {
       setT(n);
+      stage.current?.retry?.();
       setReady(null);
       setPick({ what: null, how: null });
       setRange(null);
@@ -1020,6 +1021,16 @@ function SkyClock() {
   );
 }
 
+/** What this device was given: a screenshot of this line says why a picture looks as it does. */
+function Report({ of }: { of: () => string }) {
+  const [line, setLine] = useState(of);
+  useEffect(() => {
+    const id = window.setInterval(() => setLine(of()), 1000);
+    return () => window.clearInterval(id);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return <p className="sky-tools-report">{line}</p>;
+}
+
 function TestTools({ day, days, onReplay, onJump, stage, onLevel, onPlay }: { day: SkylineDay; days: number[]; onReplay: () => void; onJump: (stage: number, right: boolean) => void; stage: React.RefObject<StageHandle> | null; onLevel?: (level: number) => void; onPlay?: (tier: number, play: (quiet: () => void) => Promise<void> | undefined) => void }) {
   const [open, setOpen] = useState(false);
   // Phase 26 (typed days): any building, any set of upgrades, any result on any question.
@@ -1044,6 +1055,7 @@ function TestTools({ day, days, onReplay, onJump, stage, onLevel, onPlay }: { da
       {open && (
         <div className="sky-tools-panel glass-layer" onClick={(e) => e.stopPropagation()}>
           <p className="sky-tools-title">Preview only. Nothing here is saved.</p>
+          {stage && <Report of={() => stage.current?.report?.() ?? ""} />}
           <div className="sky-tools-row">
             <span>Day</span>
             {days.map((n) => (

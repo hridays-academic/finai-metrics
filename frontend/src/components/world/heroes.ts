@@ -151,6 +151,11 @@ export class Heroes {
     const f = HEROES[type];
     return f ? f.name + (this.lean ? "-lean" : "") : "";
   }
+  private light = new Map<string, number>();
+  /** How many pixels wide the baked light of this building is (0: worked out as it is drawn). */
+  lightSize(type: number): number {
+    return this.light.get((HEROES[type] ?? HEROES[7])?.name ?? "") ?? 0;
+  }
   has(type: number): boolean {
     if (type === 8) return this.has(6) && this.has(7);
     return this.kept.has(this.key(type));
@@ -180,6 +185,7 @@ export class Heroes {
       this.kept.set("supercars", c);
     }
     const m = await loadModel(`${b}${key}.glb`, this.lux, baked, !!HEROES.find((f) => f?.name === name)?.wet);
+    if (baked) this.light.set(name, (baked.day.image as ImageBitmap | undefined)?.width || (baked.day.userData.wide as number) || 0);
     dye(m.root);
     m.root.traverse((o) => (o.userData.sharedGeo = true));
     await panes;

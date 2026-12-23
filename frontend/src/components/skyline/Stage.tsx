@@ -28,6 +28,10 @@ export interface StageHandle {
   result?: (q: number, tier: number, level: number, onQuiet?: () => void) => Promise<void>;
   skip: () => void;
   snapshot: () => string | null;
+  /** After the still picture took over for being too slow: try 3D again. */
+  retry?: () => void;
+  /** What this device was given, in one line (Test tools). */
+  report?: () => string;
 }
 
 export interface WorldState {
@@ -191,6 +195,12 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial,
     },
     skip() {
       engine()?.skip();
+    },
+    retry() {
+      back.current?.retry();
+    },
+    report() {
+      return engine()?.report() ?? `Still picture (${mode})`;
     },
     snapshot() {
       return engine()?.snapshot() ?? null;

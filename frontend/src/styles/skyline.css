@@ -648,6 +648,13 @@
   display: grid;
   gap: var(--space-3);
 }
+.sky-tools-report {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
 .sky-tools-title {
   margin: 0;
   font-size: var(--text-sm);

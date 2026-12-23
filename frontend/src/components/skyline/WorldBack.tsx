@@ -13,6 +13,8 @@ import type { WorldState } from "./Stage";
 // picture stays and everything else works the same.
 export interface WorldBackHandle {
   engine: () => WorldEngine | null;
+  /** It was too slow and the picture took over: try the live world again (the next question does). */
+  retry: () => void;
 }
 interface Props {
   state: WorldState;
@@ -60,7 +62,8 @@ const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state,
   const tall = useTall();
 
   useEffect(() => setShell(document.querySelector<HTMLElement>(".app-shell")), []);
-  useImperativeHandle(ref, () => ({ engine: () => engine.current }));
+  const slow = useRef(0); // how often it gave up for being too slow
+  useImperativeHandle(ref, () => ({ engine: () => engine.current, retry: () => slow.current > 0 && slow.current < 3 && !forcedStills() && setMode((m) => (m === "stills" ? "loading" : m)) }));
 
   useEffect(() => {
     if (mode === "stills") {
@@ -83,7 +86,10 @@ const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state,
           trade,
           quiet,
           level: latest.current.level,
-          onSlow: () => setMode("stills"),
+          onSlow: () => {
+            slow.current++;
+            setMode("stills");
+          },
         });
         // The picture stays until the town's models are here.
         await made.ready;

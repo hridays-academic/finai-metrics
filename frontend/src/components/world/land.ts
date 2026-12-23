@@ -88,6 +88,7 @@ class Pads {
 /** A town worked out ahead of time, ready to stand. */
 export interface Ready {
   type: number;
+  home: number[];
   plan: TownPlan;
   ground: BufferGeometry;
   banks: BufferGeometry;
@@ -168,6 +169,10 @@ export class Land {
     }
   }
 
+  /** How many things are drawn close, middle and far just now. */
+  drawn(): number[] {
+    return Object.values(this.crowds).reduce((a, c) => a.map((n, i) => n + c.drawn[i]), [0, 0, 0]);
+  }
   /** Slow machines never draw the close sizes. */
   set plain(on: boolean) {
     for (const c of Object.values(this.crowds)) c.plain = on;
@@ -198,7 +203,8 @@ export class Land {
       WIDE
     );
     yield;
-    return { type: o.type, plan, ground, banks, water, level, hill, shade };
+    const home = [x0 - 14, z0 - 12, x1 + 14, z1 + 34];
+    return { type: o.type, home, plan, ground, banks, water, level, hill, shade };
   }
   /** All at once: the first town, or one nobody saw coming. */
   build(o: TownSize): Ready {
@@ -217,6 +223,8 @@ export class Land {
   use(r: Ready) {
     if (this.now && this.now !== r) Land.drop(this.now);
     this.now = r;
+    for (const c of Object.values(this.crowds)) c.home = r.home;
+    this.folk.home = r.home;
     const { plan } = r;
     this.floor.geometry = r.ground;
     this.banks.geometry = r.banks;
