@@ -538,7 +538,8 @@ export class WorldEngine {
       this.scene.remove(this.town.root);
       scrap(this.town.root);
     }
-    this.town = Town.build(type, this.built.foot, this.built.door);
+    const { foot, door, radius, height } = this.built;
+    this.town = Town.build({ type, foot, door, radius, height, dist: Math.max(radius * 3.1, height * 2.5), lean: this.quality === "low" });
     this.quieten(this.town.root);
     this.scene.add(this.town.root);
     const f = this.built.foot;
@@ -592,7 +593,7 @@ export class WorldEngine {
     if (!b) return;
     const f = b.foot;
     const x = b.radius > 30 ? Math.min(f[2], 24) - 6 : Math.min(f[2] + 4.6, b.radius * 0.8 + 2);
-    const z = b.radius > 30 ? f[3] + 9 : f[3] + 4.2;
+    const z = b.radius > 30 ? f[3] + 6.5 : f[3] + 3.6;
     this.coins.root.position.set(x, 0, z);
     this.starRow.position.set(x, this.coins.height + 2.4, z);
   }
@@ -600,13 +601,14 @@ export class WorldEngine {
   private placeFeatures() {
     const b = this.built;
     if (!b) return;
+    if (this.town?.spare) this.town.spare.visible = this.features[2] == null;
     const f = b.foot;
     const at = [
       new Vector3(b.door.x, 0, b.door.z + 0.4),
       new Vector3(f[0] - 5.5, 0, Math.min((f[1] + f[3]) / 2, 0)),
       new Vector3(f[2] + 7.5, 0, Math.min(f[1] + 6, -2)),
       b.roof.clone(),
-      new Vector3(Math.max(f[0], -26) - 4, 0, f[3] + 7),
+      new Vector3(Math.max(f[0], -26) - 4, 0, f[3] + 4.6),
     ];
     for (const { q, f: x } of this.made) {
       x.group.position.copy(at[q - 1]);
@@ -645,7 +647,7 @@ export class WorldEngine {
     const list: Walker[] = [];
     const n = Math.min(26, 1 + this.level);
     // They keep to the pavement, far enough forward that nobody hides the front.
-    const z = Math.max(b.door.z, b.foot[3]) + 6.4;
+    const z = Math.max(b.door.z, b.foot[3]) + 3.6;
     const w = Math.max(9, Math.min(26, b.radius * 0.95));
     const loops: P3[][] = b.strolls ?? [
       [[-w, 0, z], [w, 0, z + 0.4], [w, 0, z + 2.0], [-w, 0, z + 1.6]],
@@ -1178,7 +1180,8 @@ export class WorldEngine {
       const s = s0 * (0.8 + 0.08 * (8 - t) * 0.4);
       const w = (c.foot[2] - c.foot[0]) * s;
       c.group.scale.setScalar(s);
-      c.group.position.set(x - w / 2 - ((c.foot[0] + c.foot[2]) / 2) * s, 0, 0);
+      // Their fronts line up along the road.
+      c.group.position.set(x - w / 2 - ((c.foot[0] + c.foot[2]) / 2) * s, 0, b.foot[3] - c.foot[3] * s);
       this.cloak(c);
       this.quieten(c.group);
       x -= w + 6 * s0;
@@ -1189,12 +1192,15 @@ export class WorldEngine {
     await this.run(4200, (t) => {
       const k = smooth(t / 0.9);
       this.view.pan = far * (1 - k);
-      this.view.pull = 0.62 + 0.38 * smooth(span(t, 0.35, 0.95)) + 0.08 * Math.sin(t * Math.PI);
+      const back = smooth(span(t, 0.3, 0.95));
+      this.view.pull = 0.5 + 0.5 * back + 0.08 * Math.sin(t * Math.PI);
+      // The first buildings are small: look down at them, then up at yours.
+      this.view.lift = -b.height * 0.3 * (1 - back);
       LIGHT.uLitAll.value = span(t, 0.82, 1) * this.litMost();
     });
     this.view.pan = 0;
     this.view.pull = 1;
-    this.streetRoot.traverse(() => undefined);
+    this.view.lift = 0;
     for (const c of this.streetRoot.children) scrap(c);
     this.streetRoot.clear();
     this.town?.side(true);
