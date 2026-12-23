@@ -54,7 +54,7 @@ export const VIEWS: View[] = [
 
 export const PLACE = { car: new Vector3(2, -0.22, 10.2), plane: new Vector3(24.5, 0.03, -0.6), fountain: new Vector3(-27, 0, 2), people: [-21.8, -20.4, -18.3, -16.9, -14.8, -13.4].map((x) => new Vector3(x, 0, 4.9)) };
 
-abstract class Side {
+export abstract class Side {
   readonly renderer: WebGLRenderer;
   readonly scene = new Scene();
   readonly camera = new PerspectiveCamera(30, 1, 0.12, 2400);

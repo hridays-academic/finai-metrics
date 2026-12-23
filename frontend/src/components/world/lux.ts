@@ -17,8 +17,10 @@ import {
   LinearFilter,
   LinearMipmapLinearFilter,
   Matrix4,
+  MeshBasicMaterial,
   MeshDepthMaterial,
   NearestFilter,
+  OrthographicCamera,
   PerspectiveCamera,
   RGBADepthPacking,
   Scene,
@@ -76,6 +78,8 @@ export const LUX = {
   uPool: { value: Array.from({ length: 3 }, () => new Vector4(0, 0, 0, 0)) }, // the middle, and half its width and depth (depth 0: a round one)
   uPoolY: { value: new Vector3(-99, -99, -99) }, // how high its water lies
   uMist: { value: new Vector4(0, 0, 0.12, 0.012) }, // how far it has drifted, how fast it thins with height and grows with distance
+  uBase: { value: null as Texture | null }, // shade on the ground round whatever stands on it (ground.ts)
+  uBaseAt: { value: new Vector4(0, 0, 0, 0) },
   uTime: LIGHT.uTime,
   uPost: LIGHT.uPost,
   uExp: LIGHT.uExp,
@@ -131,7 +135,7 @@ void main() {
   vAt = w.xyz; vCol = color; vSkin = _mat; vTile = (uv - 0.5) * 64.0;
   #ifdef TINTED
   // Painted parts (models/kit.py marks them) take this one's own colour.
-  vCol.rgb = _mat.y > 0.9995 ? iTint.rgb * vCol.rgb : vCol.rgb;
+  vCol.rgb = _mat.y > 0.9995 ? iTint.rgb * vCol.rgb : vCol.rgb; vSeed = iTint.a;
   #endif
   #ifdef BAKED
   vLight = uv1;
@@ -157,6 +161,9 @@ float dance(vec2 p) { vec2 a = textureLod(uNoise, p * 0.11 + uTime * 0.012, 1.0)
 #endif
 #ifdef BAKED
 varying vec2 vLight; uniform sampler2D uDay; uniform sampler2D uDark; uniform float uDarkMax;
+#endif
+#ifdef GROUND
+uniform sampler2D uBase; uniform vec4 uBaseAt;
 #endif
 #ifdef CUT
 uniform vec4 uCut; uniform vec4 uEdge;
@@ -236,6 +243,19 @@ vec3 room(vec2 at, vec3 eye, vec3 n, float seed, out float lit, out float cloth)
   vec3 cl = mix(vec3(0.86, 0.8, 0.68), h2 > 0.6 ? vec3(0.65, 0.24, 0.2) : vec3(0.3, 0.45, 0.62), step(0.45, h)) * fold; c = mix(c, cl, cloth);
   lit = max(step(0.42, hash(cell + seed * 37.0 + 9.1)), uLitAll); return c;
 }
+// Behind a shop's glass: shelves of goods at the back, a display along the front, warm light.
+vec3 shop(vec2 at, vec3 eye, vec3 n, float seed) {
+  vec2 cell = floor(at); vec2 f = fract(at); vec3 up = vec3(0.0, 1.0, 0.0); vec3 side = normalize(cross(up, n)); vec3 d = vec3(dot(eye, side), dot(eye, up), max(-dot(eye, n), 0.08));
+  vec2 q = f + d.xy / d.z * 0.55; float s = hash(cell + seed * 7.0); vec3 c = mix(vec3(0.7, 0.58, 0.42), vec3(0.62, 0.66, 0.66), step(0.5, s));
+  if (q.x < 0.0 || q.x > 1.0) c *= 0.7; else if (q.y > 0.0 && q.y < 0.9) { vec2 g = vec2(q.x * 7.0, q.y * 4.5); vec2 i = floor(g); vec2 r = fract(g); float h = hash(i + cell * 3.0 + seed * 11.0); if (r.y < 0.1) c = vec3(0.36, 0.23, 0.13); else if (r.x > 0.12 && r.x < 0.88 && r.y < 0.45 + 0.45 * h) c = 0.16 + 0.75 * (0.5 + 0.5 * cos(6.283 * (h * 1.7 + vec3(0.0, 0.33, 0.62)))); else c *= 0.6; }
+  if (q.y < 0.0) c = vec3(0.42, 0.3, 0.2);
+  vec2 q2 = f + d.xy / d.z * 0.14; if (q2.y < 0.24) { float i = floor(q2.x * 5.0); float h = hash(vec2(i, 3.0) + cell + seed * 5.0); float r = fract(q2.x * 5.0); c = q2.y < 0.1 ? vec3(0.5, 0.34, 0.2) : (r > 0.15 && r < 0.85 && q2.y < 0.14 + 0.1 * h ? 0.2 + 0.7 * (0.5 + 0.5 * cos(6.283 * (h * 2.3 + vec3(0.1, 0.4, 0.7)))) : c); }
+  return c;
+}
+// How much of a pixel lies inside a rectangle: painted edges stay clean at any distance.
+float within(vec2 f, vec2 a, vec2 b, vec2 w) { vec2 k = clamp((f - a) / w + 0.5, 0.0, 1.0) * clamp((b - f) / w + 0.5, 0.0, 1.0); return k.x * k.y; }
+// The same windows as models/arch.py's STYLES: side, bottom, top, and a dark frame or a white one.
+const vec4 STYLES[4] = vec4[4](vec4(0.27, 0.22, 0.82, 0.0), vec4(0.16, 0.26, 0.84, 1.0), vec4(0.24, 0.03, 0.80, 0.0), vec4(0.03, 0.32, 0.86, 1.0));
 #endif
 
 void main() {
@@ -252,18 +272,44 @@ void main() {
   if (rough > 0.9995) rough = 0.55;
   vec2 tx = vTile * 64.0; vec2 dx = dFdx(tx), dy = dFdy(tx);
   #ifdef ROOMS
+  vec2 vTile_ = vTile; float layer_ = layer;
+  vec4 pane = vec4(0.0); float paneK = 0.0;
   if (layer > 59.5) {
-    // The pane's own shine lies over it.
-    float lit, cloth; vec3 c = room(vTile, -V, N, vSeed, lit, cloth); vec3 R = reflect(-V, N); float nv = clamp(dot(N, V), 0.001, 1.0); vec2 g = gloss(nv, 0.05); float sl = max(dot(N, uSunDir), 0.0);
-    vec3 inside = c * vec3(1.0, 0.64, 0.32) * uLampOn * lit * (cloth > 0.5 ? 0.6 : 1.1) * 1.5;
-    vec3 o = c * skyLight(N) * uSkyK * 0.34 * ao + inside + mirror(R, 0.04) * (0.04 * g.x + g.y) * uSkyK * mix(0.4, 1.0, ao) * 1.35;
-    if (sl > 0.0) o += uSunCol * ggx(clamp(dot(N, normalize(uSunDir + V)), 0.0, 1.0), sl, nv, 0.12) * sl * 0.04 * shade(N, 1.0);
-    #ifdef USE_FOG
-    o = haze(o, -V, away);
-    #endif
-    gl_FragColor = vec4(done(o), 1.0 + uLampOn * lit * 0.35);
-    return;
+    vec2 f = fract(vTile); vec2 w = max(fwidth(vTile), vec2(1e-3)); float glassK = 1.0; vec2 at = vTile; vec3 bar = vec3(0.8); float barK = 0.0; float hid = 1.0; vec3 clear_ = vec3(1.0);
+    if (layer > 62.5) {
+      // Glass from floor to floor: a thin grid, a band at each storey, glass in the building's own colour.
+      float g = within(f, vec2(0.035, 0.0), vec2(0.965, 0.86), w); bar = mix(vec3(0.035, 0.042, 0.05), col, 0.3); barK = 1.0 - g; clear_ = mix(vec3(0.62), col * 1.1, 0.75); glassK = 1.0; layer = 0.0; rough = 0.3; metal = 0.0; glow = 0.0;
+    } else if (layer > 61.5) {
+      vec4 st = STYLES[int(glow * 8.0)]; vec2 lo = vec2(st.x, st.y), hi = vec2(1.0 - st.x, st.z); glassK = within(f, lo, hi, w); layer = floor(metal * 64.0); metal = 0.0; glow = 0.0; rough = 0.8;
+      vec2 t = vec2(0.035, 0.03); vec2 in_ = (f - lo) / (hi - lo); at = floor(vTile) + clamp(in_, 0.002, 0.998);
+      bar = st.w > 0.5 ? vec3(0.025, 0.03, 0.04) : vec3(0.82, 0.78, 0.7); float mid = st.w > 0.5 ? 1.0 - smoothstep(0.018, 0.018 + w.x, abs(f.x - 0.5)) : 1.0 - smoothstep(0.018, 0.018 + w.y, abs(f.y - (lo.y + hi.y) * 0.5));
+      barK = glassK * max(1.0 - within(f, lo + t, hi - t, w), mid);
+      // Set back in the wall: the top and one side of the opening are in shade.
+      hid = 0.55 + 0.45 * smoothstep(0.0, 0.22, hi.y - f.y);
+      // A sill below, and the shade under it.
+      float sill = within(f, vec2(lo.x - 0.05, lo.y - 0.05), vec2(hi.x + 0.05, lo.y), w); col = mix(col, vec3(0.72, 0.65, 0.53), sill); col *= 1.0 - 0.28 * within(f, vec2(lo.x - 0.03, lo.y - 0.12), vec2(hi.x + 0.03, lo.y - 0.05), w + 0.05);
+      // The wall's own picture runs over the wall as it stands.
+      vec3 side = normalize(vec3(vN.z, 0.0, -vN.x)); vTile_ = vec2(dot(vAt, side), vAt.y) * 0.5;
+    }
+    if (glassK > 0.001) {
+      float lit = 1.0, cloth = 0.0; vec3 c = layer_ == 61.0 ? shop(at, -V, N, vSeed) : room(at, -V, N, vSeed, lit, cloth); vec3 R = reflect(-V, N); float nv = clamp(dot(N, V), 0.001, 1.0); vec2 g = gloss(nv, 0.05); float sl = max(dot(N, uSunDir), 0.0);
+      // (High windows see the sky and the roofs opposite, not the lawn the reflection was taken from.)
+      R.y = abs(R.y) * 0.75 + 0.06; R = normalize(R);
+      if (layer_ == 63.0) { lit *= 0.8; cloth = 0.0; }
+      vec3 inside = c * vec3(1.0, 0.64, 0.32) * uLampOn * lit * (cloth > 0.5 ? 0.6 : 1.1) * (layer_ == 61.0 ? 2.4 : 1.5);
+      vec3 o = c * clear_ * skyLight(N) * uSkyK * (layer_ == 61.0 ? 1.0 : 0.62) * ao + inside + mirror(R, 0.04) * clear_ * (layer_ == 63.0 ? 0.3 + 0.7 * g.y + 0.2 * g.x : 0.1 + 0.04 * g.x + g.y) * uSkyK * mix(0.4, 1.0, ao) * 1.35;
+      if (sl > 0.0) o += uSunCol * ggx(clamp(dot(N, normalize(uSunDir + V)), 0.0, 1.0), sl, nv, 0.12) * sl * 0.04 * shade(N, 1.0);
+      if (barK > 0.0) o = mix(o, bar * (skyLight(N) * uSkyK * ao + uSunCol * 0.31831 * sl * (sl > 0.0 ? shade(N, sl) : 0.0)), barK);
+      pane = vec4(o * hid, 1.0 + uLampOn * lit * 0.35 * (1.0 - barK)); paneK = glassK;
+      if (paneK > 0.999) {
+        #ifdef USE_FOG
+        pane.rgb = haze(pane.rgb, -V, away);
+        #endif
+        gl_FragColor = vec4(done(pane.rgb), pane.a); return;
+      }
+    }
   }
+  tx = vTile_ * 64.0; dx = dFdx(tx); dy = dFdy(tx);
   #endif
   vec4 pic = pixelAt(tx, layer, dx, dy);
   #ifdef BONES
@@ -320,6 +366,9 @@ void main() {
   open = texture2D(uDay, vLight).rgb; open *= open; dark = texture2D(uDark, vLight).rgb; dark = dark * dark * uDarkMax;
   #else
   open = vec3(ao);
+  #ifdef GROUND
+  { vec2 g = (vAt.xz - uBaseAt.xy) * uBaseAt.z; vec2 e = abs(g - 0.5) * 2.0; if (uBaseAt.w > 0.5) open *= mix(texture2D(uBase, g).r, 0.94, smoothstep(0.9, 1.0, max(e.x, e.y))); }
+  #endif
   #endif
   #ifndef USE_AO
   open = vec3(0.72);
@@ -400,11 +449,15 @@ void main() {
   #ifdef CUT
   o += uEdge.rgb * uEdge.w * smoothstep(-0.5 * uCut.y, 0.0, over);
   #endif
+  float ask = glow * uLampOn;
+  #ifdef ROOMS
+  o = mix(o, pane.rgb, paneK); ask = mix(ask, pane.a - 1.0, paneK);
+  #endif
   #ifdef USE_FOG
   o = haze(o, -V, away);
   #endif
   // (More than 1 in the last number asks for a glow round it: lamps, windows, signs. Nothing else ever glows.)
-  gl_FragColor = vec4(done(o), alpha * uFade + (alpha >= 1.0 ? glow * uLampOn : 0.0));
+  gl_FragColor = vec4(done(o), alpha * uFade + (alpha >= 1.0 ? ask : 0.0));
 }`;
 
 export type Skin = "solid" | "coat" | "glass" | "leaf";
@@ -415,6 +468,7 @@ export interface Wear {
   bones?: { value: Texture | null };
   moves?: boolean;
   rooms?: boolean;
+  ground?: boolean;
   pool?: boolean; // something that may lie under water
   cut?: { uCut: { value: Vector4 }; uEdge: { value: Vector4 } };
 }
@@ -509,6 +563,7 @@ export class Lux {
   /** A picture of nothing, which still brings the shadows up to date. */
   private nowhere = new WebGLRenderTarget(1, 1);
   private away = new PerspectiveCamera(1, 1, 0.01, 0.02);
+  private lampOnly = new Scene();
   private cast(scene: Scene) {
     const r = this.renderer;
     r.shadowMap.needsUpdate = true;
@@ -516,10 +571,17 @@ export class Lux {
     this.away.layers.enable(1); // things drawn only as shadows
     this.away.position.set(0, -5000, 0);
     this.away.updateMatrixWorld();
-    const bg = scene.background;
+    // three draws shadows only on the way to a picture. So: a picture of an
+    // empty scene that has the light in it, with the shadows of the real one.
+    const sm = r.shadowMap as unknown as { render: (l: unknown, s: Object3D, c: unknown) => void };
+    const real = sm.render;
+    scene.updateMatrixWorld();
+    this.lampOnly.children = [this.key];
+    this.lampOnly.matrixWorldAutoUpdate = false;
+    sm.render = (l, _, c) => real.call(sm, l, scene, c);
     r.setRenderTarget(this.nowhere);
-    r.render(scene, this.away);
-    scene.background = bg;
+    r.render(this.lampOnly, this.away);
+    sm.render = real;
     r.setRenderTarget(was);
   }
 
@@ -573,6 +635,48 @@ export class Lux {
     r.setRenderTarget(now);
   }
 
+  private farMap: WebGLRenderTarget | null = null;
+  private farCam = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  private farScene = new Scene();
+  /**
+   * One more shadow picture for everything that stands still, as far as the
+   * eye can see: coarser, drawn only when the sun or moon has moved.
+   */
+  farShadows(what: Object3D[], dir: Vector3, at: Vector3, r: number, high: number) {
+    if (!this.shadowSize || this.level === "low") return;
+    const n = 2048;
+    if (!this.farMap) {
+      const d = new DepthTexture(n, n, UnsignedIntType);
+      d.compareFunction = LessEqualCompare;
+      d.minFilter = d.magFilter = LinearFilter;
+      this.farMap = new WebGLRenderTarget(n, n, { minFilter: NearestFilter, magFilter: NearestFilter });
+      this.farMap.depthTexture = d;
+      this.farScene.overrideMaterial = new MeshBasicMaterial({ colorWrite: false });
+      this.farCam.layers.enable(1);
+    }
+    const c = this.farCam;
+    c.left = c.bottom = -r;
+    c.right = c.top = r;
+    c.near = 0;
+    c.far = r * 2 + high * 2;
+    c.position.copy(at).addScaledVector(dir, c.far / 2);
+    c.up.set(0, 1, 0);
+    c.lookAt(at);
+    c.updateMatrixWorld();
+    c.updateProjectionMatrix();
+    const home = what.map((o) => o.parent);
+    for (const o of what) this.farScene.add(o);
+    const was = this.renderer.getRenderTarget();
+    this.renderer.setRenderTarget(this.farMap);
+    this.renderer.clear();
+    this.renderer.render(this.farScene, c);
+    this.renderer.setRenderTarget(was);
+    what.forEach((o, i) => home[i]?.add(o));
+    LUX.uFarShadow.value = this.farMap.depthTexture;
+    LUX.uFarM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
+    LUX.uFarAt.value.set(r * 2, c.far, n, 1);
+  }
+
   /** What shiny things see, and the light that comes from all round: the sky and the scene itself, from one place. */
   async reflect(scene: Scene, at: Vector3, hide: Object3D[] = []) {
     const was = hide.map((o) => o.visible);
@@ -618,6 +722,7 @@ export class Lux {
     if (w.moves || w.bones) d.MOVES = "";
     if (w.rooms) d.ROOMS = "";
     if (w.cut) d.CUT = "";
+    if (w.ground) d.GROUND = "";
     if (skin === "coat") d.COAT = "";
     if (skin === "glass") d.GLASSY = "";
     if (skin === "leaf") d.LEAFY = d.SWAY = "";
@@ -647,7 +752,7 @@ export class Lux {
     this.empty?.dispose();
     this.nowhere.dispose();
     this.fine?.dispose();
-    for (const t of [this.still, this.plain, this.none, this.key.shadow.map]) {
+    for (const t of [this.still, this.plain, this.none, this.farMap, this.key.shadow.map]) {
       t?.depthTexture?.dispose();
       t?.dispose();
     }

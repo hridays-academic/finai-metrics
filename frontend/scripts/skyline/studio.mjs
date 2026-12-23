@@ -19,6 +19,8 @@ for (const job of jobs) {
   await p.waitForFunction(() => window.studioReady, null, { timeout: 40000 }).catch(() => errs.push("not ready"));
   await p.addStyleTag({ content: ".studio-bar{display:none!important}" });
   await p.waitForTimeout(Number(process.env.WAIT ?? 900));
+  // (The sky's light is read back a moment after the first picture; ask for the finished one.)
+  for (let i = 0; i < 2; i++) { await p.evaluate(() => { window.studio.a.stale = 1; window.studio.kick(); }); await p.waitForTimeout(250); }
   await p.screenshot({ path: `${out}/${name}.png` });
   console.log(name, errs.length ? errs.slice(0, 2).join("\n") : "ok");
   errs.length = 0;

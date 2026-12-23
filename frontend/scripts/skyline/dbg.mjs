@@ -1,0 +1,11 @@
+import { chromium } from "playwright";
+const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args: ["--use-gl=angle", "--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"] });
+const p = await b.newPage({ viewport: { width: 1000, height: 700 } });
+p.on("pageerror", (e) => console.log("ERR", e.message, (e.stack ?? "").split("\n")[1]));
+p.on("console", (m) => !/500 \(|vite|DevTools/.test(m.text()) && console.log(m.type(), m.text().slice(0, 700)));
+await p.goto(`http://127.0.0.1:5173/#/studio?still&${process.argv[2]}`);
+await p.waitForFunction(() => window.studioReady, null, { timeout: 30000 });
+await p.waitForTimeout(1500);
+console.log(await p.evaluate(process.argv[3]));
+if (process.argv[4]) await p.screenshot({ path: process.argv[4] });
+await b.close();

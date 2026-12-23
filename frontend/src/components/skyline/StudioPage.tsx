@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import type { BlockSide } from "../world/block";
 import type { Eye, NewSide, OldSide } from "../world/studio";
 
 // #/studio, previews only (phase 30): the new models in their new light, next
 // to phase 28's, to turn round and zoom right in on. Not part of the site;
 // every line here is DRAFT.
 
-type Kit = typeof import("../world/studio");
+type Kit = typeof import("../world/studio") & typeof import("../world/block");
 type Look = "both" | "new" | "old";
 
 const DEG = Math.PI / 180;
@@ -19,9 +20,10 @@ export default function StudioPage() {
   const newC = useRef<HTMLCanvasElement>(null);
   const oldC = useRef<HTMLCanvasElement>(null);
   const [kit, setKit] = useState<Kit | null>(null);
-  const [view, setView] = useState(query("view") ?? "store");
+  const block = query("block") !== null;
+  const [view, setView] = useState(query("view") ?? (block ? "town" : "store"));
   const [hour, setHour] = useState(Number(query("hour") ?? 11));
-  const [look, setLook] = useState<Look>((query("look") as Look | null) ?? "both");
+  const [look, setLook] = useState<Look>((query("look") as Look | null) ?? (block ? "new" : "both"));
   const [play, setPlay] = useState(query("still") === null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
@@ -33,7 +35,7 @@ export default function StudioPage() {
 
   useEffect(() => {
     let off = false;
-    void import("../world/studio").then((k) => !off && setKit(k)).catch(() => setError(true));
+    void Promise.all([import("../world/studio"), import("../world/block")]).then(([a, b]) => !off && setKit({ ...a, ...b })).catch(() => setError(true));
     return () => {
       off = true;
     };
@@ -44,11 +46,12 @@ export default function StudioPage() {
     const el = host.current;
     // (?off=normal,rough leaves those techniques out, for before and after pictures.)
     for (const k of (query("off") ?? "").split(",")) if (k in kit.TECH) kit.TECH[k as keyof typeof kit.TECH] = false;
-    const a: NewSide = new kit.NewSide(newC.current);
+    const a: NewSide | BlockSide = block ? new kit.BlockSide(newC.current) : new kit.NewSide(newC.current);
+    const views = block ? kit.BLOCK_VIEWS : kit.VIEWS;
     let b: OldSide | null = null;
-    const v = kit.VIEWS.find((x) => x.id === live.current.view) ?? kit.VIEWS[1];
+    const v = views.find((x) => x.id === live.current.view) ?? views[block ? 0 : 1];
     const n = (k: string, d: number) => (query(k) === null ? d : Number(query(k)));
-    eye.current = { at: a.camera.position.clone().fromArray([n("x", v.at[0]), n("y", v.at[1]), n("z", v.at[2])]), az: n("az", v.az) * DEG, el: n("el", v.el) * DEG, dist: n("dist", v.dist), near: v.near, far: 90 };
+    eye.current = { at: a.camera.position.clone().fromArray([n("x", v.at[0]), n("y", v.at[1]), n("z", v.at[2])]), az: n("az", v.az) * DEG, el: n("el", v.el) * DEG, dist: n("dist", v.dist), near: v.near, far: block ? 900 : 90 };
     let raf = 0;
     let last = 0;
     let before = 0;
@@ -115,7 +118,7 @@ export default function StudioPage() {
       const h = kit.lightAt(s.hour);
       // The camera goes along with whatever it was asked to look at.
       a.tick(clock, s.play ? dt : 0);
-      const along = s.view === "car" ? (a.car ? a.car.root.position.x - 2 : 0) : s.view === "people" ? a.walked : 0;
+      const along = s.view === "car" ? (a instanceof kit.NewSide && a.car ? a.car.root.position.x - 2 : 0) : s.view === "people" ? a.walked : 0;
       if (s.view !== followed.view) {
         if (go.current) go.current.at.x += along;
         followed = { view: s.view, x: along };
@@ -138,7 +141,7 @@ export default function StudioPage() {
       }
       if (s.look !== "new") {
         b!.hour(h);
-        b!.match(a);
+        if (a instanceof kit.NewSide) b!.match(a);
         b!.tick(clock);
         b!.look(e);
         b!.draw();
@@ -159,7 +162,7 @@ export default function StudioPage() {
       a.dispose();
       b?.dispose();
     };
-  }, [kit]);
+  }, [kit, block]);
 
   // Turn with one finger or the mouse, zoom with two or the wheel.
   useEffect(() => {
@@ -233,7 +236,7 @@ export default function StudioPage() {
   }, [kit]);
 
   const see = (id: string) => {
-    const v = kit?.VIEWS.find((x) => x.id === id);
+    const v = (block ? kit?.BLOCK_VIEWS : kit?.VIEWS)?.find((x) => x.id === id);
     const e = eye.current;
     if (!v || !e) return;
     setView(id);
@@ -267,7 +270,7 @@ export default function StudioPage() {
       </div>
       <div className="studio-bar">
         <div className="studio-row" role="group" aria-label="What to look at">
-          {(kit?.VIEWS ?? []).map((v) => (
+          {((block ? kit?.BLOCK_VIEWS : kit?.VIEWS) ?? []).map((v) => (
             <button key={v.id} type="button" className={btn(view === v.id)} aria-pressed={view === v.id} onClick={() => see(v.id)}>
               {v.name}
             </button>
@@ -290,7 +293,7 @@ export default function StudioPage() {
           <button type="button" className={btn(play)} aria-pressed={play} onClick={() => setPlay(!play)}>
             {play ? "Moving" : "Still"}
           </button>
-          {(["both", "new", "old"] as const).map((l) => (
+          {!block && (["both", "new", "old"] as const).map((l) => (
             <button key={l} type="button" className={btn(look === l)} aria-pressed={look === l} onClick={() => setLook(l)}>
               {l === "both" ? "Side by side" : l === "new" ? "New only" : "Phase 28 only"}
             </button>

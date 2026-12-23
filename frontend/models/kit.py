@@ -48,7 +48,9 @@ class Tone:
 
     @property
     def mat(s):
-        return np.array([(LAYERS.index(s.layer) + 0.5) / 64, s.r, s.m, s.g])
+        # (Four more are not pictures at all: the shader works them out. See lux.ts, ROOMS.)
+        i = LAYERS.index(s.layer) if s.layer in LAYERS else {"room": 60, "shop": 61, "facade": 62, "curtain": 63}[s.layer]
+        return np.array([(i + 0.5) / 64, s.r, s.m, s.g])
 
 
 # ---------- Paths with rounded corners ----------
@@ -965,6 +967,19 @@ def shade_corners(obs, samples=96, cast=None):
     v = np.empty(len(P) * 4, np.float32)
     one.data.color_attributes["shade"].data.foreach_get("color", v)
     v = v.reshape(-1, 4)[:, :3].mean(1)
+    # A corner buried inside something else sees nothing at all, and would drag a dark patch across
+    # the wall it belongs to: it takes the shade of its neighbours instead.
+    E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
+    E = np.concatenate([E, E[:, ::-1]])
+    for _ in range(3):
+        lost = v < 0.07
+        ok = lost[E[:, 0]] & ~lost[E[:, 1]]
+        if not ok.any():
+            break
+        s_, n_ = np.zeros(len(v)), np.zeros(len(v))
+        np.add.at(s_, E[ok, 0], v[E[ok, 1]])
+        np.add.at(n_, E[ok, 0], 1)
+        v = np.where(n_ > 0, s_ / np.maximum(n_, 1), v)
     bpy.data.objects.remove(one)
     base = 0
     for ob, c in zip(obs, Cs):
