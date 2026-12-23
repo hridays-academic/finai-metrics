@@ -1,24 +1,41 @@
 // Phase 30: the flight. How long each result takes you away, when its name
 // shows, and how long the building takes to go up when you are back (seconds).
-// The camera and plane (components/world/flight.ts) and the word on the page
-// (skyline/RiseWord) share these, so they stay together.
+// The camera and plane (components/world/flight.ts), the word on the page
+// (skyline/RiseWord) and the sounds share these, so they stay together.
+// Phase 32: slow and steady. A better answer goes further and lasts longer; it
+// doesn't go faster.
 // By tier: Skyline 100, Soaring 85, Airborne 50, Lift-off 25, Grounded 0.
 export interface FlightTimes {
-  away: number; // from the answer to being back
+  out: number;
+  top: number; // floating at the highest point
+  back: number;
+  home: number; // the building comes apart and goes up again, then the coins
   word: number; // when the name appears
   stay: number; // how long it stays
   fill: number; // the 100 only: gold fills the word, in silence
-  home: number; // the building comes apart and goes up again
 }
 export const FLIGHT: FlightTimes[] = [
-  { away: 4.0, word: 1.92, stay: 1.25, fill: 0.5, home: 1.5 },
-  { away: 2.8, word: 0.95, stay: 1.2, fill: 0, home: 1.5 },
-  { away: 2.0, word: 0.55, stay: 1.0, fill: 0, home: 1.5 },
-  { away: 1.6, word: 0.4, stay: 0.95, fill: 0, home: 1.5 },
-  { away: 1.2, word: 0.3, stay: 0.9, fill: 0, home: 0 },
+  { out: 3.8, top: 2, back: 2, home: 3, word: 3.7, stay: 1.7, fill: 0.7 },
+  { out: 2.8, top: 1.2, back: 1.6, home: 2.4, word: 2.6, stay: 1.8, fill: 0 },
+  { out: 2, top: 0.6, back: 1.2, home: 2, word: 1.7, stay: 1.6, fill: 0 },
+  { out: 1.2, top: 0.5, back: 0.8, home: 1.5, word: 0.9, stay: 1.4, fill: 0 },
+  { out: 1.4, top: 0, back: 0.6, home: 0, word: 0.45, stay: 1.35, fill: 0 },
 ];
-export const flightLength = (tier: number) => {
+
+/** Test tools only: 0.75, 1 or 1.25 times the speed, for this visit. */
+let pace = 1;
+export const getFlightSpeed = () => pace;
+export const setFlightSpeed = (k: number) => {
+  pace = k;
+};
+/** A result's times at the speed chosen, with `away` as the whole time from home to home. */
+export function flightTimes(tier: number): FlightTimes & { away: number } {
   const f = FLIGHT[tier] ?? FLIGHT[4];
+  const t = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v / pace])) as unknown as FlightTimes;
+  return { ...t, away: t.out + t.top + t.back };
+}
+export const flightLength = (tier: number) => {
+  const f = flightTimes(tier);
   return f.away + f.home;
 };
 

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { FLIGHT, getSeat } from "../../lib/rise";
+import { flightTimes, getSeat } from "../../lib/rise";
 import { TIER_NAMES } from "../../lib/skyline";
 
 // Phase 30: the score's name, in its colour, over the flight. It is text on
@@ -7,7 +7,7 @@ import { TIER_NAMES } from "../../lib/skyline";
 // (`now`), so it keeps time with the plane. A 100 fills with gold, from the
 // bottom to the top. Reduced motion: no flight, just the name in its colour.
 export default function RiseWord({ tier, still, now }: { tier: number; still: boolean; now: boolean }) {
-  const t = FLIGHT[tier] ?? FLIGHT[4];
+  const t = flightTimes(tier);
   if (tier < 4 && !now && !still) return null;
   const word = tier === 0 ? "SKYLINE" : TIER_NAMES[tier];
   const style = { "--from": `${tier < 4 ? 0 : t.word}s`, "--fill": `${t.fill}s`, "--stay": `${t.stay}s`, "--n": word.length } as CSSProperties;

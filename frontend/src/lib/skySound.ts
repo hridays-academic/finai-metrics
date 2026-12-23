@@ -1,6 +1,6 @@
 import { ON_PREVIEW_HOST } from "./features";
 import { getSound } from "./prefs";
-import { FLIGHT } from "./rise";
+import { flightTimes } from "./rise";
 
 // Phase 30: Skyline's sounds. Finished sounds by sound designers and field
 // recordists, all CC0 (docs/claude/assets.md), only shortened, turned down and
@@ -121,8 +121,8 @@ export async function playSound(set: SoundSet, name: SoundName, { over = false, 
 /** The wind and the propeller while you are away, following how far the plane is. */
 async function flyBeds(set: SoundSet, tier: number): Promise<void> {
   const a = audio();
-  const F = FLIGHT[tier];
-  if (!a || !F) return;
+  const F = flightTimes(tier);
+  if (!a) return;
   const asked = a.currentTime;
   const mine = turn;
   let two: AudioBuffer[];
@@ -191,7 +191,7 @@ export const SKY_SOUND = {
   /** The answer wasn't taken. */
   no: () => play("no"),
   /** With the name on the page. A 100 waits for the gold to fill it. */
-  result: (tier: number) => RESULT[tier] && play(RESULT[tier], { after: FLIGHT[tier].fill }),
+  result: (tier: number) => RESULT[tier] && play(RESULT[tier], { after: flightTimes(tier).fill }),
   /** Without the flight (reduced motion, or no 3D): just the sound. */
   still: (tier: number) => play(RESULT[tier] ?? "0"),
   /** The propeller and the wind, for as long as you are away. */

@@ -20,6 +20,8 @@ import { FIT, Mesher } from "./mesher";
 /** Coins added per result (tier 0 = 100 points .. tier 4 = 0). Five 100s make the biggest pile. */
 export const COINS_FOR_TIER = [160, 90, 12, 1, 0] as const;
 const MAX = COINS_FOR_TIER[0] * 5;
+/** At most this many are seen falling, so you can follow each one. */
+const FALLING = 20;
 const R0 = 6.2; // the full pile's radius
 const H = 8.4; // the full pile's height
 const COIN_R = 0.72;
@@ -175,36 +177,44 @@ export class CoinPile {
   }
 
   /**
-   * New coins fall one after another and land with weight: they speed up all
-   * the way down, bounce once, and lie still. Returns how many have landed.
+   * New coins fall one by one: each speeds up all the way down, bounces once
+   * and lies still. A big win still falls as single coins you can follow, and
+   * the heap grows a little with each. Returns how many have landed.
    */
   pour(add: number): (t: number) => number {
     const from = this.shown;
     const to = Math.min(this.slots.length, from + (this.thin ? Math.ceil(add / 2) : add));
     const n = to - from;
-    const long = 0.26; // each one's fall, as a part of the whole
+    const seen = Math.min(n, FALLING);
+    const long = 0.4; // each one's fall, as a part of the whole
+    const slotOf = (k: number) => from + Math.round(((k + 1) / seen) * n) - 1;
+    const starts = (k: number) => (seen > 1 ? (k / (seen - 1)) * (1 - long) : 0);
     return (t: number) => {
       if (n <= 0) return 0;
       if (t >= 1) {
         this.set(to);
-        return n;
+        return seen;
       }
-      const down = Math.min(n, Math.floor(((t - long) / (1 - long)) * n) + 1);
-      const lie = Math.max(0, down);
+      let down = 0;
+      while (down < seen && t - starts(down) >= long * 0.8) down++;
+      const lie = down ? slotOf(down - 1) + 1 - from : 0;
+      // The last few still have their little bounce to do.
       this.lay(from + lie);
       let i = this.ids.length;
-      for (let k = lie; k < n && i < MAX; k++) {
-        const u = (t - (k / n) * (1 - long)) / long;
+      for (let k = Math.max(0, down - 4); k < seen && i < MAX; k++) {
+        const u = (t - starts(k)) / long;
         if (u <= 0) break;
-        const s = this.slots[from + k];
-        const fall = u < 0.8 ? 1 - (u / 0.8) ** 2 : 0.05 * Math.sin(((u - 0.8) / 0.2) * Math.PI);
+        const s = this.slots[slotOf(k)];
+        const fall = u < 0.8 ? 1 - (u / 0.8) ** 2 : 0.05 * Math.sin(((Math.min(1, u) - 0.8) / 0.2) * Math.PI);
+        const at = u < 0.8 ? i++ : this.ids.indexOf(slotOf(k));
+        if (at < 0) continue;
         this.v.set(s.pos.x * (1 + 0.25 * fall), s.pos.y + fall * 15, s.pos.z * (1 + 0.25 * fall));
-        this.place(i++, this.v, s.tilt, fall * 5 * (k % 2 ? 1 : -1), s.tilt.x + fall * 7);
+        this.place(at, this.v, s.tilt, fall * 5 * (k % 2 ? 1 : -1), s.tilt.x + fall * 7);
       }
       this.shown = from + lie;
       this.mesh.count = i;
       this.mesh.instanceMatrix.needsUpdate = true;
-      return lie;
+      return down;
     };
   }
 

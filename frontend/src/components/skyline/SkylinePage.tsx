@@ -1,4 +1,4 @@
-import { getSeat, setSeat } from "../../lib/rise";
+import { getFlightSpeed, getSeat, setFlightSpeed, setSeat } from "../../lib/rise";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ApiError,
@@ -1045,6 +1045,7 @@ function TestTools({ day, days, onReplay, onJump, stage, onLevel, onPlay }: { da
   };
   const [right, setRight] = useState(true);
   const [seat, setSeatShown] = useState(getSeat);
+  const [speed, setSpeedShown] = useState(getFlightSpeed);
   const [reduced, setReduced] = useState(getMotion() === "reduced");
   const [stills, setStills] = useState(forcedStills());
   return (
@@ -1093,6 +1094,14 @@ function TestTools({ day, days, onReplay, onJump, stage, onLevel, onPlay }: { da
                 {([[0, "All 100"], [1, "All 85"], [2, "All 50"], [3, "All 25"], [null, "None"]] as const).map(([up, label]) => (
                   <button key={label} type="button" className={`chip ${ups === up ? "active" : ""}`} onClick={() => scene(level, up)}>
                     {label}
+                  </button>
+                ))}
+              </div>
+              <div className="sky-tools-row">
+                <span>Flight speed</span>
+                {[0.75, 1, 1.25].map((k) => (
+                  <button key={k} type="button" className={`chip ${speed === k ? "active" : ""}`} aria-pressed={speed === k} onClick={() => (setFlightSpeed(k), setSpeedShown(k))}>
+                    {k}x
                   </button>
                 ))}
               </div>

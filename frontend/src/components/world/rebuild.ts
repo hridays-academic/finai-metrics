@@ -1,6 +1,6 @@
 // Phase 30: the building coming apart and going up again, when you are home.
-// Scaffolding snaps up, the old one goes from the roof down, brick by brick,
-// and the new one comes up from the ground with its roof last. The bricks you
+// Scaffolding goes up, the old one goes from the roof down, brick by brick,
+// and the new one comes up from the ground a floor at a time, its roof last. The bricks you
 // see fly are the ones that land.
 import { Color, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, Object3D, Quaternion, ShaderMaterial, Vector3, Vector4 } from "three";
 import type { Built } from "./buildings";
@@ -9,8 +9,6 @@ import { FIT, Mesher, PAT } from "./mesher";
 
 const span = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 const smooth = (t: number) => t * t * (3 - 2 * t);
-/** Quickly up, a touch too far, and back: things that snap into place. */
-const snap = (t: number) => (t >= 1 ? 1 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2);
 const hash = (n: number) => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
@@ -304,20 +302,37 @@ export class Rebuild {
     this.bricks.instanceColor!.needsUpdate = true;
     this.bricks.count = BRICKS;
     this.root.visible = true;
+    this.floors = Math.max(2, Math.min(6, Math.round(h / 6)));
     this.at(0);
+  }
+
+  /** How many floors go up, one at a time, before the roof. */
+  floors = 3;
+  /** How far up the walls are at a moment: a floor, a breath, the next floor, and the roof last. */
+  private raised(u: number) {
+    const n = this.floors + 1;
+    const i = Math.min(n - 1, Math.floor(u * n));
+    return (i + smooth(span(u * n - i, 0, 0.86))) / n;
+  }
+  /** When a height is reached: the other way round, for the bricks that land there. */
+  private reached(row: number) {
+    const n = this.floors + 1;
+    const i = Math.min(n - 1, Math.floor(row * n));
+    const f = row * n - i;
+    return (i + 0.86 * (0.5 - Math.sin(Math.asin(1 - 2 * f) / 3))) / n;
   }
 
   /** The moment (0 to 1 over the whole of coming home). Returns how far up the new one is, 0 to 1. */
   at(t: number): number {
     const h = this.news!.height;
     const tall = this.olds?.height ?? h;
-    const A = 0.06;
-    const B = 0.36; // down between these
-    const C = 0.34;
-    const D = 0.8; // up between these
+    const A = 0.03;
+    const B = 0.32; // down between these
+    const C = 0.3;
+    const D = 0.76; // up between these
     const down = smooth(span(t, A, B));
     const up = span(t, C, D);
-    const raised = up < 1 ? 1 - (1 - up) ** 1.35 : 1;
+    const raised = up < 1 ? this.raised(up) : 1;
     if (this.olds) {
       this.olds.cut.value.x = tall + 3 - (tall + 6) * down;
       this.olds.group.visible = down < 1;
@@ -332,7 +347,7 @@ export class Rebuild {
     const gone = span(t, D + 0.02, 0.97);
     for (const [mesh, list] of [[this.poles, this.poleAt], [this.boards, this.boardAt]] as const) {
       list.forEach((p, i) => {
-        const k = snap(span(t, (p.y / h) * 0.13, (p.y / h) * 0.13 + 0.07)) * (1 - smooth(span(gone, (1 - p.y / h) * 0.6, (1 - p.y / h) * 0.6 + 0.4)));
+        const k = smooth(span(t, 0.02 + (p.y / h) * 0.17, 0.02 + (p.y / h) * 0.17 + 0.09)) * (1 - smooth(span(gone, (1 - p.y / h) * 0.6, (1 - p.y / h) * 0.6 + 0.4)));
         this.m.copy(p.m);
         if (k < 0.999) this.m.scale(this.s.setScalar(Math.max(0.0001, k)));
         mesh.setMatrixAt(i, this.m);
@@ -345,7 +360,7 @@ export class Rebuild {
       // When its row went, and when its row comes.
       const tOut = A + (B - A) * (1 - Math.min(1, b.yOut / tall)) * 0.9;
       const row = this.olds ? b.yIn / h : (b.yIn - this.low) / Math.max(0.1, h - this.low);
-      const tIn = C + (D - C) * (1 - (1 - row) ** (1 / 1.35));
+      const tIn = C + (D - C) * this.reached(Math.min(1, Math.max(0, row)));
       const fly = 0.17;
       let k = 0;
       if (t > tOut && t < tIn - fly) {
