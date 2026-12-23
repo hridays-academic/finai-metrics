@@ -105,7 +105,9 @@ export class Water {
     const t = r.getRenderTarget();
     r.setRenderTarget(this.map);
     r.clear();
+    LUX.uPlain.value = 1;
     r.render(scene, c);
+    LUX.uPlain.value = 0;
     r.setRenderTarget(t);
     this.mesh.visible = true;
     hide.forEach((o, i) => (o.visible = was[i]));

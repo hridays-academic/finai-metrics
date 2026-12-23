@@ -80,6 +80,7 @@ export const LUX = {
   uMist: { value: new Vector4(0, 0, 0.12, 0.012) }, // how far it has drifted, how fast it thins with height and grows with distance
   uBase: { value: null as Texture | null }, // shade on the ground round whatever stands on it (ground.ts)
   uBaseAt: { value: new Vector4(0, 0, 0, 0) },
+  uPlain: { value: 0 }, // 1 while the river's picture is drawn: small and broken up by waves, so it can do without the fine work
   uTime: LIGHT.uTime,
   uPost: LIGHT.uPost,
   uExp: LIGHT.uExp,
@@ -157,7 +158,7 @@ uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uSH[9]; uniform float u
 uniform sampler2DShadow uShadow; uniform highp sampler2D uShadowD; uniform mat4 uShadowM; uniform vec4 uShadowAt;
 uniform sampler2DShadow uFarShadow; uniform mat4 uFarM; uniform vec4 uFarAt;
 uniform float uLampOn; uniform vec3 uBounce; uniform vec4 uLampPos[${LAMPS}]; uniform vec3 uLampCol[${LAMPS}]; uniform vec3 uShadeTint;
-uniform float uWet; uniform vec3 uRim; uniform vec3 uHaze; uniform vec3 uHazeSun; uniform vec4 uHazeAt; uniform float uFade; uniform float uLitAll;
+uniform float uWet; uniform vec3 uRim; uniform vec3 uHaze; uniform vec3 uHazeSun; uniform vec4 uHazeAt; uniform float uFade; uniform float uLitAll; uniform float uPlain;
 #ifdef USE_CAUSTIC
 uniform vec4 uPool[3]; uniform vec3 uPoolY; uniform float uTime;
 // Sunlight bent by the waves above: thin bright lines that wander and meet.
@@ -182,7 +183,7 @@ vec4 pixelAt(vec2 at, float layer, vec2 dx, vec2 dy) {
 float grain(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 
-float shade(vec3 n, float nl) {
+float shade(vec3 n, float nl, float away) {
   #ifdef USE_SHADOW
   vec3 at = vAt + n * uShadowAt.w * (1.6 - nl);
   vec4 c = uShadowM * vec4(at, 1.0); vec3 q = c.xyz; q.z -= 0.012 / uShadowAt.y;
@@ -195,11 +196,13 @@ float shade(vec3 n, float nl) {
   if (out1 >= 1.0 || q.z > 1.0) return far;
   float px = 1.0 / uShadowAt.z; float perPx = uShadowAt.x * px;
   #if SHADOW_TAPS > 4
+  // Far off an edge is thinner than a pixel anyway: four looks are enough.
+  if (away > 95.0 || uPlain > 0.5) { float s = 0.0; for (int i = 0; i < 4; i++) s += texture(uShadow, vec3(q.xy + (vec2(i & 1, i >> 1) * 2.4 - 1.2) * px, q.z)); return mix(s * 0.25, far, out1); }
   // How far above is what casts this shadow? Near: a crisp edge. Far: a wide one.
   float sum = 0.0, k = 0.0;
-  for (int i = 0; i < 8; i++) { float a = float(i) * 2.39996; float r = sqrt((float(i) + 0.5) / 8.0) * 0.34 / perPx; float d = texture2D(uShadowD, q.xy + vec2(cos(a), sin(a)) * r * px).x; if (d < q.z - 0.0007) { sum += q.z - d; k += 1.0; } }
+  for (int i = 0; i < 6; i++) { float a = float(i) * 2.39996; float r = sqrt((float(i) + 0.5) / 6.0) * 0.34 / perPx; float d = texture2D(uShadowD, q.xy + vec2(cos(a), sin(a)) * r * px).x; if (d < q.z - 0.0007) { sum += q.z - d; k += 1.0; } }
   if (k < 0.5) return mix(1.0, far, out1);
-  if (k > 7.5) return mix(0.0, far, out1);
+  if (k > 5.5) return mix(0.0, far, out1);
   float r = max(clamp(sum / k * uShadowAt.y * 0.045, 0.018, 0.42) / perPx, 1.5);
   // Each pixel turns the pattern a little, so a wide edge fades without steps.
   float turn = 6.2832 * grain(gl_FragCoord.xy); float s = 0.0;
@@ -304,8 +307,8 @@ void main() {
       if (layer_ == 63.0) { lit *= 0.8; cloth = 0.0; }
       vec3 inside = c * vec3(1.0, 0.64, 0.32) * uLampOn * lit * (cloth > 0.5 ? 0.6 : 1.1) * (layer_ == 61.0 ? 2.4 : 1.5);
       vec3 o = c * clear_ * skyLight(N) * uSkyK * (layer_ == 61.0 ? 1.0 : 0.62) * ao + inside + mirror(R, 0.04) * clear_ * (layer_ == 63.0 ? 0.3 + 0.7 * g.y + 0.2 * g.x : 0.1 + 0.04 * g.x + g.y) * uSkyK * mix(0.4, 1.0, ao) * 1.35;
-      if (sl > 0.0) o += uSunCol * ggx(clamp(dot(N, normalize(uSunDir + V)), 0.0, 1.0), sl, nv, 0.12) * sl * 0.04 * shade(N, 1.0);
-      if (barK > 0.0) o = mix(o, bar * (skyLight(N) * uSkyK * ao + uSunCol * 0.31831 * sl * (sl > 0.0 ? shade(N, sl) : 0.0)), barK);
+      if (sl > 0.0) o += uSunCol * ggx(clamp(dot(N, normalize(uSunDir + V)), 0.0, 1.0), sl, nv, 0.12) * sl * 0.04 * shade(N, 1.0, away);
+      if (barK > 0.0) o = mix(o, bar * (skyLight(N) * uSkyK * ao + uSunCol * 0.31831 * sl * (sl > 0.0 ? shade(N, sl, away) : 0.0)), barK);
       pane = vec4(o * hid, 1.0 + uLampOn * lit * 0.35 * (1.0 - barK)); paneK = glassK;
       if (paneK > 0.999) {
         #ifdef USE_FOG
@@ -325,10 +328,11 @@ void main() {
   col *= pic.rgb * 2.0;
   float near = 1.0 - smoothstep(0.35, 1.6, max(length(dx), length(dy)));
   #if defined(USE_NORMAL) || defined(USE_ROUGH)
-  vec4 fine = textureGrad(uFine, vec3(tx / 64.0, layer), dx / 64.0, dy / 64.0);
+  vec4 fine = vec4(0.5, 0.5, 0.5, 1.0); 
+  fine = uPlain < 0.5 ? textureGrad(uFine, vec3(tx / 64.0, layer), dx / 64.0, dy / 64.0) : fine;
   #endif
   #ifdef USE_NORMAL
-  {
+  if (uPlain < 0.5) {
     // Which way the picture runs over the surface, from how it changes on screen.
     vec3 px = dFdx(vAt), py = dFdy(vAt); vec3 t = px * dy.y - py * dx.y; vec3 b = py * dx.x - px * dy.x; float inv = inversesqrt(max(max(dot(t, t), dot(b, b)), 1e-20));
     float det = dx.x * dy.y - dx.y * dy.x; vec2 s = (fine.rg - 0.5) * BUMP * sign(det); N = normalize(N + (t * s.x + b * s.y) * inv);
@@ -339,7 +343,7 @@ void main() {
   rough = clamp(rough + (fine.b - 0.5) * 0.9 * shiny * step(0.05, rough) * mix(0.5, 1.0, rough), 0.03, 1.0);
   #endif
   #ifdef USE_NOISE
-  if (glow < 0.02 && metal < 0.6) {
+  if (glow < 0.02 && metal < 0.6 && uPlain < 0.5) {
     // Things out of doors are never all one colour: patches, weather below ledges, dust near the ground.
     vec3 a = abs(vN); vec2 q = a.y > 0.6 ? vAt.xz : a.x > a.z ? vAt.zy : vAt.xy;
     #ifdef MOVES
@@ -384,10 +388,18 @@ void main() {
   float openY = clamp(dot(open, vec3(0.333)), 0.0, 1.0);
   float nv = clamp(dot(N, V), 0.001, 1.0); vec3 L = uSunDir; float nl = clamp(dot(N, L), 0.0, 1.0); float flat_ = dot(normalize(vN), L);
   float lit = 1.0;
-  #if defined(LEAFY) || defined(USE_SSS)
-  lit = shade(normalize(vN), max(flat_, 0.0));
+  #ifdef USE_SSS
+  // How much light this stuff lets through: leaves, petals, cloth, and a little through skin.
+  float th = uThru[int(layer)];
+  #ifdef BONES
+  th = layer == 33.0 && vCol.r > vCol.b * 1.25 ? 0.22 : th * 0.2;
+  #endif
+  #ifdef LEAFY
+  th = max(th, 0.8);
+  #endif
+  if (nl > 0.0 || th > 0.0) lit = shade(normalize(vN), max(flat_, 0.0), away);
   #else
-  if (nl > 0.0) lit = shade(normalize(vN), max(flat_, 0.0));
+  if (nl > 0.0) lit = shade(normalize(vN), max(flat_, 0.0), away);
   #endif
   vec3 base = col * (1.0 - metal); vec3 f0 = mix(vec3(0.04), col, metal);
   vec3 H = normalize(L + V); float nh = clamp(dot(N, H), 0.0, 1.0); vec3 F = f0 + (1.0 - f0) * pow(1.0 - clamp(dot(V, H), 0.0, 1.0), 5.0);
@@ -412,23 +424,22 @@ void main() {
   #endif
   // The light of lamps at night.
   o += base * dark * max(uLampOn, 0.3); // (indoors the lamps are on by day too; outdoors the sun hides it)
-  if (uLampOn > 0.001) for (int i = 0; i < ${LAMPS}; i++) {
-    vec3 to = uLampPos[i].xyz - vAt; float d2 = dot(to, to); float rr = uLampPos[i].w; float fall = clamp(1.0 - d2 * d2 / (rr * rr * rr * rr), 0.0, 1.0); fall = fall * fall / (d2 + 0.6);
-    if (fall > 0.0) { vec3 l = normalize(to); float k = clamp(dot(N, l), 0.0, 1.0); vec3 c = uLampCol[i] * fall * uLampOn;
+  bool shines = rough < 0.85 && uPlain < 0.5;
+  #ifdef BAKED
+  bool any_ = uLampOn > 0.001 && shines; // (their light on the walls is baked)
+  #else
+  bool any_ = uLampOn > 0.001;
+  #endif
+  if (any_) for (int i = 0; i < ${LAMPS}; i++) {
+    vec3 to = uLampPos[i].xyz - vAt; float d2 = dot(to, to); float rr = uLampPos[i].w; if (d2 >= rr * rr) continue; float fall = clamp(1.0 - d2 * d2 / (rr * rr * rr * rr), 0.0, 1.0); fall = fall * fall / (d2 + 0.6);
+    { vec3 l = normalize(to); float k = clamp(dot(N, l), 0.0, 1.0); vec3 c = uLampCol[i] * fall * uLampOn;
       #ifndef BAKED
       o += c * mix(k, 0.5 + 0.5 * dot(N, l), 0.25) * base * openY * 0.31831 * LAMP_K;
       #endif
-      o += c * k * ggx(clamp(dot(N, normalize(l + V)), 0.0, 1.0), max(k, 0.001), nv, max(rough, 0.12)) * F; }
+      if (shines && k > 0.0) o += c * k * ggx(clamp(dot(N, normalize(l + V)), 0.0, 1.0), max(k, 0.001), nv, max(rough, 0.12)) * F; }
   }
   #ifdef USE_SSS
   // Light that comes through from the other side: leaves, petals, cloth, and a little through skin.
-  float th = uThru[int(layer)];
-  #ifdef BONES
-  th = layer == 33.0 && vCol.r > vCol.b * 1.25 ? 0.22 : th * 0.2;
-  #endif
-  #ifdef LEAFY
-  th = max(th, 0.8);
-  #endif
   if (th > 0.0) {
     float in2 = lit;
     #ifdef LEAFY
@@ -751,7 +762,7 @@ export class Lux {
   }
 
   private defines(skin: Skin, baked: boolean, w: Wear): Record<string, string> {
-    const d: Record<string, unknown> = { RIM_K: skin === "coat" || skin === "leaf" ? "1.0" : w.bones ? "1.0" : "0.25", LAMP_K: "3.14159", BUMP: w.bones ? "1.0" : "2.6", SHADOW_TAPS: this.level === "high" ? 16 : 4 };
+    const d: Record<string, unknown> = { RIM_K: skin === "coat" || skin === "leaf" ? "1.0" : w.bones ? "1.0" : "0.25", LAMP_K: "3.14159", BUMP: w.bones ? "1.0" : "2.6", SHADOW_TAPS: this.level === "high" ? 10 : 4 };
     const high = this.level === "high";
     if (baked) d.BAKED = "";
     if (w.bones) d.BONES = "";

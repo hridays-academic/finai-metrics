@@ -1,9 +1,28 @@
 // Phase 30: the little plane. Its propeller spins up and winds down like a
 // real one, its tail and wing flaps answer the way it turns, and the wheels
 // give a little on their springs.
-import { Color, DoubleSide, Group, Mesh, RingGeometry, ShaderMaterial, type Object3D } from "three";
+import { BufferAttribute, Color, DoubleSide, Group, Matrix4, Mesh, RingGeometry, ShaderMaterial, Vector3, type BufferGeometry, type Object3D } from "three";
 import { contactShade } from "./drive";
 import type { Model } from "./real";
+
+function into(g: BufferGeometry, m: Matrix4): BufferGeometry {
+  const out = g.clone();
+  const v = new Vector3();
+  for (const k of ["position", "normal"] as const) {
+    const a = g.getAttribute(k);
+    const to = new Float32Array(a.count * 3);
+    for (let i = 0; i < a.count; i++) {
+      v.fromBufferAttribute(a, i);
+      if (k === "position") v.applyMatrix4(m);
+      else v.transformDirection(m);
+      v.toArray(to, i * 3);
+    }
+    out.setAttribute(k, new BufferAttribute(to, 3));
+  }
+  out.computeBoundingSphere();
+  out.computeBoundingBox();
+  return out;
+}
 
 export class Plane {
   readonly root = new Group();
@@ -42,6 +61,35 @@ export class Plane {
       p.parent!.add(this.blur);
     }
     this.blur.visible = false;
+  }
+
+  private swap: { mesh: Mesh; near: BufferGeometry; far: BufferGeometry }[] = [];
+  private isFar = false;
+
+  /** The plainer plane (models/far.mjs), for when it stands small beside the building. */
+  plainer(m: Model) {
+    const list = (o: Object3D) => {
+      const out: Mesh[] = [];
+      o.updateMatrixWorld(true);
+      o.traverse((c) => c instanceof Mesh && c !== this.blur && out.push(c));
+      return out;
+    };
+    const near = list(this.body);
+    const far = list(m.root);
+    if (near.length !== far.length) return;
+    const back = this.body.matrixWorld.clone().invert();
+    near.forEach((mesh, i) => {
+      // Each file keeps its numbers in its own units: the far shape is put into the near one's.
+      const to = back.clone().multiply(mesh.matrixWorld).invert().multiply(far[i].matrixWorld);
+      this.swap.push({ mesh, near: mesh.geometry as BufferGeometry, far: into(far[i].geometry as BufferGeometry, to) });
+    });
+  }
+
+  /** near: the full model. Otherwise the plainer one. */
+  look(near: boolean) {
+    if (near !== this.isFar) return;
+    this.isFar = !near;
+    for (const s of this.swap) s.mesh.geometry = near ? s.near : s.far;
   }
 
   part(n: string) {

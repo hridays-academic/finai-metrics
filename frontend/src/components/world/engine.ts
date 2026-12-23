@@ -32,14 +32,14 @@ import { lightAt, type HourLight } from "./hours";
 import { Heroes } from "./heroes";
 import { Land, fetchLand, type Ready } from "./land";
 import { wearHour, worldHour } from "./light";
-import { LAMPS, LUX, Lux } from "./lux";
+import { LAMPS, LUX, Lux, type Skin } from "./lux";
 import { Cones } from "./mist";
 import { FLIGHT, getSeat } from "../../lib/rise";
 import { Birds } from "./birds";
 import { Flight, type Site } from "./flight";
 import { earth } from "./globe";
 import { Plane } from "./plane";
-import { REAL, loadModel } from "./real";
+import { REAL, loadModel, type Baked } from "./real";
 import { Rebuild, wallsOf } from "./rebuild";
 
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -1097,9 +1097,12 @@ export class WorldEngine {
   private readonly planeSize = 0.8;
 
   private async board() {
-    const m = await loadModel("/models/plane.glb", { material: (skin, baked) => this.lux.material(skin, baked, { moves: true }) });
+    const paint = { material: (skin: Skin, baked: Baked | null) => this.lux.material(skin, baked, { moves: true }) };
+    const m = await loadModel("/models/plane.glb", paint);
+    const far = await loadModel("/models/plane-far.glb", paint).catch(() => null);
     if (this.disposed) return;
     this.plane = new Plane(m);
+    if (far) this.plane.plainer(far);
     this.plane.root.scale.setScalar(this.planeSize);
     this.parkPlane();
     this.birds = new Birds();
@@ -1875,6 +1878,8 @@ export class WorldEngine {
       land.folk.tick(this.clock, this.step, camera, false, px);
       this.step = 0;
     }
+    // Parked, it is a small thing on the grass; in the air it is the middle of the picture.
+    this.plane?.look(this.inEffect > 0 || px / Math.max(1, camera.position.distanceTo(this.plane.root.position)) > 52);
     this.castShadows();
     const alone = [this.glows.points, this.pools.mesh, this.cones.mesh];
     if (this.stale > 0 && land.root.visible) {
@@ -1882,7 +1887,7 @@ export class WorldEngine {
       const b = this.built!;
       void this.lux.reflect(this.scene, new Vector3(b.door.x, 6, b.door.z + 20), alone);
     }
-    if (land.root.visible) land.mirror(this.renderer, this.scene, camera, this.renderer.domElement.width, h, this.quality === "high" && this.nearWater() ? 0.5 : 0, alone);
+    if (land.root.visible) land.mirror(this.renderer, this.scene, camera, this.renderer.domElement.width, h, this.quality === "high" && this.nearWater() ? 0.42 : 0, this.plane && !this.inEffect ? [...alone, this.plane.root] : alone);
     this.paint();
   }
   /** The river is mirrored only while it is close and in the picture. */
@@ -1939,6 +1944,7 @@ export class WorldEngine {
     const o = this.hot;
     this.hot = null;
     if (!o.parent) return;
+    if (o === this.plane?.root) this.plane.look(true); // (the full one is what flies)
     const layer = 5;
     const was = o.visible;
     const hidden: Object3D[] = [];
