@@ -112,8 +112,13 @@ export const SKY_SOUND = {
   no: () => play("no"),
   /** By tier: the same note, an octave higher each time. A 0 is silent. */
   result: (tier: number) => RESULT[tier] && play(RESULT[tier]),
-  /** A 100, above the clouds: one soft bell as the yellow fills. */
-  bell: () => play("bell"),
+  /** The propeller and the wind, for as long as you are away. */
+  fly: (_tier: number, _seconds: number) => undefined,
+  /** The propeller coughs once and stops. */
+  cough: () => undefined,
+  brick: () => undefined,
+  /** Coins landing. */
+  land: () => undefined,
   /** The pile settling, or one coin tapped. */
   coin: () => play("coin"),
 };

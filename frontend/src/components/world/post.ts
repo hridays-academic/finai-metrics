@@ -42,7 +42,7 @@ export class Post {
   private outMat: ShaderMaterial;
 
   /** Medium: smooth edges and true colours, without the shade and glow passes. */
-  constructor(w: number, h: number, samples: number, private fx = true) {
+  constructor(w: number, h: number, samples: number, private fx = true, private corners = true) {
     this.main = new WebGLRenderTarget(w, h, { type: HalfFloatType, format: RGBAFormat, samples, minFilter: LinearFilter, magFilter: LinearFilter });
     this.main.depthTexture = new DepthTexture(w, h, UnsignedIntType);
     this.main.depthTexture.minFilter = this.main.depthTexture.magFilter = NearestFilter;
@@ -98,13 +98,14 @@ export class Post {
         // Lights don't darken in corners.
         c *= mix(mix(1.0, a, uAo), 1.0, smoothstep(0.9, 1.6, m));
         c += texture2D(tGlow, vUv).rgb * uGlow;
-        gl_FragColor = vec4(toScreen(c), 1.0); }`,
+        // (A trace of noise, finer than one step of colour, so no gradient shows bands.)
+        gl_FragColor = vec4(toScreen(c) + (hash2(gl_FragCoord.xy) + hash2(gl_FragCoord.xy + 17.3) - 1.0) / 255.0, 1.0); }`,
       { ...LIGHT, t: { value: null }, tAo: { value: null }, tGlow: { value: null }, uGlow: { value: 0.16 }, uAo: { value: 1 } }
     );
     this.quad = new Mesh(new PlaneGeometry(2, 2), this.aoMat);
     this.quad.frustumCulled = false;
     this.scene.add(this.quad);
-    this.outMat.uniforms.uAo.value = fx ? 1 : 0;
+    this.outMat.uniforms.uAo.value = fx && corners ? 1 : 0;
     this.outMat.uniforms.uGlow.value = fx ? 0.16 : 0;
     this.size(w, h);
   }
@@ -149,15 +150,17 @@ export class Post {
     (a.uOff.value as Vector2).set(off.x * th * camera.aspect, off.y * th);
     (a.uNF.value as Vector2).set(camera.near, camera.far);
     (a.uPx.value as Vector2).set(1 / w, 1 / h);
-    this.pass(r, this.aoMat, this.ao);
-    const b = this.blurMat.uniforms;
-    (b.uNF.value as Vector2).set(camera.near, camera.far);
-    b.t.value = this.ao.texture;
-    (b.uDir.value as Vector2).set(2 / w, 0);
-    this.pass(r, this.blurMat, this.aoB);
-    b.t.value = this.aoB.texture;
-    (b.uDir.value as Vector2).set(0, 2 / h);
-    this.pass(r, this.blurMat, this.ao);
+    if (this.corners) {
+      this.pass(r, this.aoMat, this.ao);
+      const b = this.blurMat.uniforms;
+      (b.uNF.value as Vector2).set(camera.near, camera.far);
+      b.t.value = this.ao.texture;
+      (b.uDir.value as Vector2).set(2 / w, 0);
+      this.pass(r, this.blurMat, this.aoB);
+      b.t.value = this.aoB.texture;
+      (b.uDir.value as Vector2).set(0, 2 / h);
+      this.pass(r, this.blurMat, this.ao);
+    }
     this.brightMat.uniforms.t.value = this.main.texture;
     (this.brightMat.uniforms.uPx.value as Vector2).set(1 / w, 1 / h);
     this.pass(r, this.brightMat, this.mips[0]);

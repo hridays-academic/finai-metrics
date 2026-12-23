@@ -13,7 +13,7 @@ describe("Skyline helpers (phase 22)", () => {
   it("shares squares and a total, no names", () => {
     const text = shareText(3, [0, 1, 2, 3, 4], 260);
     expect(text).toContain("Stackly Skyline #3");
-    expect(text).toContain("🟨🟧🟦🟪⬛");
+    expect(text).toContain("🟨🟪🟦🟧⬛");
     expect(text).toContain("260 / 500");
     expect(text).not.toContain("named");
   });
@@ -27,8 +27,8 @@ const result: SkylineResult = {
 describe("Skyline's answer bar", () => {
   it("shows the tier with its points, the plan, what really happened and the judgement note", () => {
     const go = vi.fn();
-    render(<ResultBar result={result} tierName="Spotless" continueLabel="Grow the business" onContinue={go} />);
-    expect(screen.getByText("Spotless")).toBeTruthy();
+    render(<ResultBar result={result} continueLabel="Grow the business" onContinue={go} />);
+    expect(screen.getByText("Skyline")).toBeTruthy();
     expect(screen.getByText("Rare plan")).toBeTruthy();
     expect(screen.getByText("He cycled door to door.")).toBeTruthy();
     expect(screen.getByText("What actually happened")).toBeTruthy();

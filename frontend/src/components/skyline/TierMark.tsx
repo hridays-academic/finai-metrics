@@ -1,8 +1,7 @@
-import { TIER_POINTS } from "../../lib/skyline";
+import { TIER_NAMES, TIER_POINTS } from "../../lib/skyline";
 
 // A tier's fixed mark: four steps of a small skyline, filled as far as the
-// answer climbed. Names change with the company, so the mark and the points
-// always show with the name.
+// answer climbed, in its colour, always with its name and points.
 const HEIGHTS = [6, 11, 16, 21];
 
 export function TierIcon({ tier, size = 20 }: { tier: number; size?: number }) {
@@ -15,11 +14,11 @@ export function TierIcon({ tier, size = 20 }: { tier: number; size?: number }) {
   );
 }
 
-export default function TierMark({ tier, name, compact = false }: { tier: number; name: string; compact?: boolean }) {
+export default function TierMark({ tier, compact = false }: { tier: number; compact?: boolean }) {
   return (
     <span className={`tier-mark tier-${tier} ${compact ? "is-compact" : ""}`}>
       <TierIcon tier={tier} />
-      <span className="tier-name">{name}</span>
+      <span className="tier-name">{TIER_NAMES[tier]}</span>
       <span className="tier-points">{TIER_POINTS[tier]}</span>
     </span>
   );

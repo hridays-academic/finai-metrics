@@ -57,7 +57,8 @@ from app.services.league_service import LeagueError
 
 DATA = Path(__file__).resolve().parent.parent.parent / "data"
 TIER_POINTS = (100, 85, 50, 25, 0)
-SHUT = "Shop shut"
+# Each score's name, the same for every company, every day (phase 30; lib/skyline.ts mirrors this).
+TIER_NAMES = ("Skyline", "Soaring", "Airborne", "Lift-off", "Grounded")
 TURNS = 5
 MAX_SCORE = TURNS * 100  # 500
 INNER_MAX = 70
@@ -74,7 +75,6 @@ LEVEL_MAX = 25
 # (lowest level, name), in order (phase 27; lib/skyline.ts mirrors this). DRAFT names.
 BUILDINGS = ((0, "Shed"), (1, "Market stall"), (3, "Corner shop"), (5, "Store"), (8, "Factory"),
              (11, "Office tower"), (14, "Mansion"), (18, "Skyscraper"), (22, "The skyline"))
-TOP_NAME = "Skyline"  # a 100's name on typed days, whatever the company (Hriday, phase 27)
 
 
 def level_move(tier: int) -> int:
@@ -341,7 +341,6 @@ class DayOut(BaseModel):
     trade: Literal["shop", "factory", "tech"]
     start_year: int
     scene: str
-    tiers: list[str]  # the day's four names, best first; the zero tier is always "Shop shut"
     turns: int
     kinds: list[Kind]
     played: Optional["PlayOut"] = None
@@ -359,7 +358,7 @@ def day_out(conn: psycopg.Connection, n: int, user: Optional[dict]) -> DayOut:
             mine = PlayOut(**(json.loads(row["result"]) if isinstance(row["result"], str) else row["result"]))
     return DayOut(n=n, number=queue.number_of(conn, n), date=when.isoformat() if when else None,
                   approved=n in queue.approved(conn), archive=old, preview=not (live or old),
-                  trade=d["trade"], start_year=d["start_year"], scene=d["scene"], tiers=([TOP_NAME] + d["tiers"][1:] if any(x["kind"] == "typed" for x in d["turns"]) else d["tiers"]) + [SHUT],
+                  trade=d["trade"], start_year=d["start_year"], scene=d["scene"],
                   turns=len(d["turns"]), kinds=[x["kind"] for x in d["turns"]], played=mine)
 
 
@@ -443,7 +442,7 @@ class RealOut(BaseModel):
 class TurnResult(BaseModel):
     t: int
     kind: Kind
-    tier: int  # 0 best .. 4 "Shop shut"
+    tier: int  # 0 best .. 4 "Grounded"
     points: int
     why: str
     plan: Optional[str] = None  # your plan, as one sentence

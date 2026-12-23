@@ -914,7 +914,7 @@ export interface SkylinePlay {
 }
 export interface SkylineDay {
   n: number; number: number | null; date: string | null; approved: boolean; archive: boolean; preview: boolean;
-  trade: SkylineTrade; start_year: number; scene: string; tiers: string[]; turns: number; kinds: SkylineKind[];
+  trade: SkylineTrade; start_year: number; scene: string; turns: number; kinds: SkylineKind[];
   played: SkylinePlay | null;
 }
 export type SkylineKind = "move" | "call" | "typed";

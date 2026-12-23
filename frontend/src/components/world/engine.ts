@@ -12,13 +12,13 @@
 //   are decoration only: no points, counts or prizes, and taps never take
 //   the keyboard focus (pointerdown is cancelled outside the panels).
 // - Reduced motion: no drift, no effects; a result shows its end at once.
-import { AdditiveBlending, BasicShadowMap, Box3, CanvasTexture, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Raycaster, RingGeometry, Scene, SRGBColorSpace, Sprite, SpriteMaterial, Vector2, Vector3, WebGLRenderer, type InstancedMesh, type Material, type Object3D } from "three";
+import { AdditiveBlending, BasicShadowMap, Box3, CanvasTexture, Color, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Quaternion, Raycaster, RingGeometry, Scene, SRGBColorSpace, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Vector2, Vector3, WebGLRenderer, type InstancedMesh, type Material, type Object3D } from "three";
 import { getDaylight, onDaylight, type Daylight } from "../../lib/daylight";
 import { getGraphics, onGraphics, tellQuality, type Quality } from "../../lib/graphics";
 import { SKY_SOUND } from "../../lib/skySound";
-import { LEVEL_MAX, LEVEL_MOVE } from "../../lib/skyline";
+import { LEVEL_MAX, LEVEL_MOVE, TIER_COLOURS } from "../../lib/skyline";
 import { Kit, MATS, S, piece, scrap, type Tap } from "./kit";
-import { LIGHT, Materials, WARM_LIGHTS } from "./materials";
+import { LIGHT, Materials, SPACE_DIP, WARM_LIGHTS, skyMaterial } from "./materials";
 import { FIT, Mesher, PAT, loose } from "./mesher";
 import { Post } from "./post";
 import { Glows, Pools, Sky } from "./sky";
@@ -26,8 +26,12 @@ import { COINS_FOR_TIER, CoinPile } from "./coins";
 import { BUILDING_LOW, buildingFor, makeBuilding, type Built } from "./buildings";
 import { makeFeature, type Feature } from "./features";
 import { People, type P3, type Walker } from "./props";
-import { pane } from "./street";
-import { RISE } from "../../lib/rise";
+import { FLIGHT, getSeat } from "../../lib/rise";
+import { Flight, type Site } from "./flight";
+import { earth } from "./globe";
+import { Plane } from "./plane";
+import { REAL, RealLight, loadModel, loadSheet } from "./real";
+import { Rebuild } from "./rebuild";
 import { Town } from "./town";
 
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -92,8 +96,9 @@ function guess(gl: WebGLRenderingContext | WebGL2RenderingContext): Quality {
 /** Each building's radius, height and the camera's angle (degrees), so Low knows its distance before building. */
 const SIZES: readonly (readonly [number, number, number])[] = [[11, 7.8, 8], [12, 11, 8], [14, 15.4, 7.5], [17, 21.1, 7], [21, 22.6, 9], [22, 54.4, 5.5], [38, 32, 12], [36, 97, 5], [44, 97, 8]];
 
-/** How many poses a second everything that moves by itself takes. At rest, that is also how often the world is drawn. */
-const POSES = 12;
+/** The Earth's size, as seen from above the clouds. */
+const GLOBE = 2200;
+const UP = new Vector3(0, 1, 0);
 
 export class WorldEngine {
   canvas: HTMLCanvasElement;
@@ -138,7 +143,6 @@ export class WorldEngine {
   private raf = 0;
   private lastDraw = 0;
   private lastTick = 0;
-  private pose = -1;
   private clock = 0; // the world's own time: it can stop
   private timeScale = 1;
   private shadowDirty = true;
@@ -152,7 +156,7 @@ export class WorldEngine {
   private yaw = 0;
   private tilt = new Vector2();
   private dist = 60;
-  private view = { pull: 1, rise: 0, turn: 0, pan: 0, lift: 0, up: 0, look: 0 };
+  private view = { pull: 1, rise: 0, turn: 0, pan: 0, lift: 0 };
   private skyUp = 14;
   private hf = 1;
 
@@ -160,6 +164,7 @@ export class WorldEngine {
   private drag: { x: number; y: number; yaw: number; moved: boolean } | null = null;
   private frames: number[] = [];
   private slowRuns = 0;
+  private tired = 0; // slow stretches in a row
   private wantLower = false;
   private wantHigher = false;
   private good = 0;
@@ -219,6 +224,14 @@ export class WorldEngine {
     this.veil.className = "world-veil";
     host.appendChild(this.veil);
 
+    this.rebuild = new Rebuild(this.mats);
+    this.scene.add(this.rebuild.root);
+    if (!opts.quiet) {
+      this.globe = earth(GLOBE);
+      this.globe.visible = false;
+      this.scene.add(this.globe);
+    }
+
     this.applyQuality();
     this.offs.push(onDaylight((d) => this.applyDaylight(d)));
     this.offs.push(
@@ -244,6 +257,7 @@ export class WorldEngine {
     this.offs.push(() => document.removeEventListener("visibilitychange", this.onVisible));
     this.world({ level: 0, features: [], tiers: [] });
     this.raf = requestAnimationFrame(this.frame);
+    if (!opts.quiet) void this.board().catch(() => undefined); // (no plane: the camera still flies)
   }
 
   // ---------- Quality ----------
@@ -363,10 +377,15 @@ export class WorldEngine {
     // The first seconds include loading; judge after that.
     if (now - this.builtAt < 2500) return;
     const slow = gaps[Math.floor(gaps.length * 0.6)];
+    // One slow moment changes nothing: only several seconds of it, without a break, do.
     if (slow > (this.quality === "low" ? 42 : 20)) {
-      this.wantLower = true;
       this.good = 0;
-    } else if (slow < 17.5 && this.cut < 1 && this.quality === "high" && ++this.good >= 12) {
+      if (++this.tired >= 6) {
+        this.tired = 0;
+        this.wantLower = true;
+      }
+    } else this.tired = 0;
+    if (slow < 17.5 && this.cut < 1 && this.quality === "high" && ++this.good >= 12) {
       // Quick again for a good while: one step sharper.
       this.good = 0;
       this.wantHigher = true;
@@ -465,7 +484,6 @@ export class WorldEngine {
   }
 
   private placeCamera() {
-    if (this.held) return;
     const { cx, cy, w, h } = this.framing();
     const portrait = h > w;
     const b = this.built;
@@ -476,12 +494,11 @@ export class WorldEngine {
     const high = b?.height ?? 10;
     const tx = v.pan;
     const ty = high * 0.46 - (b?.radius ?? 10) * 0.05 + v.lift;
-    this.camera.position.set(tx + Math.sin(az) * Math.cos(beta) * d, Math.max(1.5, ty + Math.sin(beta) * d) + v.up, Math.cos(az) * Math.cos(beta) * d);
-    this.camera.lookAt(tx, ty + v.up + v.look, 0);
+    this.camera.position.set(tx + Math.sin(az) * Math.cos(beta) * d, Math.max(1.5, ty + Math.sin(beta) * d), Math.cos(az) * Math.cos(beta) * d);
+    this.camera.lookAt(tx, ty, 0);
     this.camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h);
     this.camera.updateMatrixWorld();
     this.camera.updateProjectionMatrix();
-    if (this.view.up) return; // the sky stays where it was during a rise
     // How many degrees of open sky sit above the horizon.
     const horizon = new Vector3(Math.sin(az) * -1500, this.camera.position.y, Math.cos(az) * -1500).project(this.camera);
     const hy = ((1 - horizon.y) / 2) * h;
@@ -503,6 +520,8 @@ export class WorldEngine {
     this.sky.set(d, this.mats, this.baseAz(), this.skyUp, this.hf, this.dist);
     this.sky.fit(this.camera.fov, this.density, this.vh > this.vw);
     this.night = LIGHT.uNight.value;
+    this.sky.key.color.copy(LIGHT.uKeyCol.value);
+    this.sky.key.intensity = Math.PI;
     this.aimShadow();
     this.nightOnly();
     this.kick();
@@ -583,7 +602,8 @@ export class WorldEngine {
     this.aimLow(type);
     // The same building again only needs its trimmings; a new one was usually made ready beforehand.
     if (!old || type !== this.builtType || this.fresh) {
-      if (old) {
+      if (old && this.keep) this.leaving = old;
+      else if (old) {
         this.stage.remove(old.group);
         scrap(old.group);
       }
@@ -601,6 +621,7 @@ export class WorldEngine {
     this.setTown(type);
     this.stock.delete(type);
     this.placePile();
+    this.parkPlane();
     this.refit();
     this.placeFeatures();
     this.mend();
@@ -624,7 +645,7 @@ export class WorldEngine {
     const want = new Set(LEVEL_MOVE.filter((m) => m > 0).map((m) => buildingFor(Math.min(LEVEL_MAX, level + m))));
     want.delete(this.builtType);
     for (const [type, s] of this.stock) if (!want.has(type)) this.unstock(type, s);
-    this.job = this.ahead([...want], buildingFor(Math.min(LEVEL_MAX, level + LEVEL_MOVE[0])));
+    this.job = this.ahead([...want]);
   }
   private unstock(type: number, s: { b: Built; town?: Town }) {
     for (const g of [s.b.group, s.town?.root]) {
@@ -633,8 +654,7 @@ export class WorldEngine {
     }
     this.stock.delete(type);
   }
-  private *ahead(types: number[], best: number): Generator<void, void> {
-    yield* this.raise(best);
+  private *ahead(types: number[]): Generator<void, void> {
     for (const type of types) {
       if (this.stock.get(type)?.town) continue;
       this.aimLow(type);
@@ -886,10 +906,10 @@ export class WorldEngine {
   // ---------- The five results (Part F) ----------
 
   /**
-   * What an answer earned, straight after it (phase 28): one motion, the
-   * rise. The better the answer, the higher the camera goes, straight up
-   * beside the building. The times are in lib/rise.ts, which the word on the
-   * page shares. The building grows here, not on Next. A tap skips it.
+   * What an answer earned, straight after it (phase 30): the flight. The
+   * better the answer, the further the plane goes, and the camera with it;
+   * then home, where the building comes apart and goes up again. The times are
+   * in lib/rise.ts, which the word on the page shares. A tap skips it.
    */
   async result(q: number, tier: number, level?: number, onQuiet?: () => void): Promise<void> {
     if (!this.built) return;
@@ -903,8 +923,7 @@ export class WorldEngine {
         this.drawStars();
         return;
       }
-      if (tier === 0) await this.above(q, to, onQuiet);
-      else await this.rise(q, tier, to);
+      await this.fly(q, tier, to, onQuiet);
     } finally {
       this.settle();
       this.inEffect--;
@@ -913,15 +932,27 @@ export class WorldEngine {
 
   private settle() {
     this.hurry = false;
-    this.view = { pull: 1, rise: 0, turn: 0, pan: 0, lift: 0, up: 0, look: 0 };
-    this.held = false;
+    this.view = { pull: 1, rise: 0, turn: 0, pan: 0, lift: 0 };
+    this.rebuild.end();
+    if (this.leaving) {
+      this.stage.remove(this.leaving.group);
+      scrap(this.leaving.group);
+      this.leaving = null;
+    }
+    this.sky.space(0);
+    for (const c of this.sky.clouds) c.visible = true;
+    this.stage.visible = this.featureRoot.visible = true;
+    if (this.town) this.town.root.visible = true;
+    if (this.globe) this.globe.visible = false;
+    if (this.plane) this.plane.throttle = 0;
+    this.planeMove = { ...this.planeMove, bank: 0, climb: 0 };
+    this.roofReady(true);
+    this.parkPlane();
     this.timeScale = 1;
     LIGHT.uDim.value = 1;
     LIGHT.uRing.value.set(0, 0, 0, 0);
     this.deck.visible = false;
     this.veil.style.opacity = "0";
-    if (this.shaft) this.shaft.visible = false;
-    this.stage.scale.set(1, 1, 1);
     if (this.trim) this.trim.visible = true;
     this.shadowDirty = true;
     this.placePile();
@@ -959,186 +990,233 @@ export class WorldEngine {
     g.scale.setScalar(Math.max(0.001, s) * (g.userData.full ?? 1));
   }
 
-  /** The pile's one quiet sound as the camera lands, after the result's own note. */
-  private coinsLand(tier: number, wait: number) {
-    if (this.settled) return;
-    this.settled = true;
-    if (!this.hurry && COINS_FOR_TIER[tier]) window.setTimeout(() => SKY_SOUND.coin(), wait * 1000);
-  }
-  private settled = true;
+  // ---------- The plane ----------
 
-  /**
-   * 25, 50 and 85: up beside the building and back. A hop, the roof, or high
-   * over the rooftops until the horizon opens. The building grows as you go.
-   */
-  private async rise(q: number, tier: number, to: number) {
-    const T = RISE[tier];
-    const h0 = this.built!.height;
-    const changed = buildingFor(to) !== this.builtType;
-    const f = this.swap(q, tier, to);
-    if (f) f.group.userData.full = f.group.scale.x;
-    this.popIn(f?.group, 0);
+  private plane: Plane | null = null;
+  private guest: RealLight | null = null;
+  private skyScene: Scene | null = null;
+  private envFor = -1;
+  private readonly planeSize = 0.8;
+
+  /** The plane is one of phase 30's models: it brings its own way of being lit, and shares this world's sun and sky. */
+  private async board() {
+    this.guest = new RealLight(this.renderer, this.sky.key, 0);
+    this.skyScene = new Scene();
+    const ground = new Mesh(new PlaneGeometry(4000, 4000).rotateX(-Math.PI / 2).translate(0, -3, 0), new ShaderMaterial({ uniforms: { ...LIGHT }, vertexShader: "void main(){ gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }", fragmentShader: "uniform vec3 uGround; uniform float uAmb; uniform vec3 uKeyCol; void main(){ gl_FragColor = vec4(uGround * (uAmb + uKeyCol * 0.5), 1.0); }" }));
+    this.skyScene.add(new Mesh(new SphereGeometry(900, 32, 16), skyMaterial()), ground);
+    const [m] = await Promise.all([loadModel("/models/plane.glb", this.guest), loadSheet("/models/sheet.png")]);
+    if (this.disposed) return;
+    m.root.traverse((o) => {
+      o.receiveShadow = true;
+      if (o instanceof Mesh) o.castShadow = o.castShadow && this.quality !== "low";
+    });
+    this.plane = new Plane(m);
+    this.plane.root.scale.setScalar(this.planeSize);
+    this.parkPlane();
+    this.scene.add(this.plane.root);
+    this.lightPlane();
+    this.cold = [...(this.cold ?? this.effects()), this.plane.root];
+    this.shadowDirty = true;
+    this.kick();
+  }
+
+  /** What the plane's paint and glass reflect: this hour's sky. */
+  private lightPlane() {
+    const p = Math.round(LIGHT.uNight.value * 12);
+    if (!this.guest || !this.skyScene || p === this.envFor || this.inEffect) return;
+    this.envFor = p;
+    const post = LIGHT.uPost.value;
+    LIGHT.uPost.value = 1;
+    this.guest.reflect(this.skyScene, new Vector3(0, 3, 0));
+    LIGHT.uPost.value = post;
+    this.scene.environment = this.skyScene.environment;
+    this.scene.environmentIntensity = 0.9;
+    REAL.uLampOn.value = smooth(span(LIGHT.uNight.value, 0.2, 0.6));
+    REAL.uHazeAt.value.set(400, 2400, 0.6);
+  }
+
+  private site(): Site {
     const b = this.built!;
-    const from = changed ? Math.min(1, h0 / b.height) : 1;
-    const far = this.dist / 60;
-    const top = tier === 3 ? 1.5 * far : tier === 2 ? b.height * 0.55 + 4 * far : Math.max(44 * far, b.height * 0.9 + 26 * far);
-    const grow = this.coins.grow(COINS_FOR_TIER[tier]);
-    this.settled = false;
-    const all = T.still + T.up + T.hold + T.down;
-    const level = this.dist * Math.tan((b.pitch - (this.vh > this.vw ? 5 : 1)) * DEG);
-    if (!this.hurry) SKY_SOUND.result(tier);
-    await this.run(all * 1000, (t) => {
-      const s = t * all - T.still;
-      // Up with a pull, down softly.
-      const k = s < T.up ? smooth(span(s, 0, T.up)) : 1 - smooth(span(s, T.up + T.hold, T.up + T.hold + T.down));
-      this.view.up = top * k;
-      this.view.look = tier === 1 ? level * k : 0;
-      if (changed) this.stage.scale.set(1, from + (1 - from) * ease(span(s, 0, T.up * 0.9)), 1);
-      const land = span(s, T.up + T.hold + T.down * 0.35, T.up + T.hold + T.down * 0.95);
-      this.popIn(f?.group, land);
-      grow(land);
-      if (land >= 1) this.coinsLand(tier, Math.max(0, 0.72 - t * all));
-      this.shadowDirty = true;
-    });
+    const f = b.foot;
+    const az = this.baseAz();
+    const big = b.radius > 30;
+    // On the grass to the left of the building, in front of its line.
+    const at = new Vector3(Math.max(f[0], -30) - (big ? 6 : 6.5), 0.02, f[3] + (big ? 8 : 3.4));
+    at.applyAxisAngle(new Vector3(0, 1, 0), -az);
+    return { radius: b.radius, height: b.height, az, park: at, clouds: Math.max(74, b.height * 0.9 + 48) };
   }
 
+  private parkPlane() {
+    if (!this.plane || !this.built) return;
+    new Flight(2, 1, this.site()).plane(0, this.plane.root.position, this.plane.root.quaternion);
+    this.plane.pad.visible = true;
+    this.shadowDirty = true;
+  }
+
+  /** The Earth from above, for a 100: made once, during the intro. */
+  private globe: Mesh<SphereGeometry, ShaderMaterial> | null = null;
+
   /**
-   * A 100: a held breath, then up past floor after floor and through the
-   * clouds into quiet sky. Nothing moves there while the word fills (it is
-   * text on the page). The new building is put up below, out of sight, and
-   * the camera drops back onto it.
+   * The flight and the way home, on one clock. The camera's two places, with
+   * the plane and at home, are mixed by how much it has joined, so it is a
+   * single move from start to end.
    */
-  private async above(q: number, to: number, onQuiet?: () => void) {
-    const T = RISE[0];
+  private async fly(q: number, tier: number, to: number, onQuiet?: () => void) {
+    const F = FLIGHT[tier];
+    const changed = buildingFor(to) !== this.builtType || this.fresh;
+    const start = this.site();
+    // Clouds stand above whichever building is taller, so the way home clears them too.
+    const flight = new Flight(tier, q, start);
+    const seat = getSeat();
     const cam = this.camera;
-    this.timeScale = 0;
-    // The still moment is also when the floors are made, so nothing stutters later.
-    this.placeCamera();
-    const shaft = this.floors(buildingFor(to));
-    const roof = this.built!.height * 0.9;
-    shaft.position.set(0, roof, -1.5);
-    shaft.scale.set(1, 0.001, 1);
-    shaft.visible = true;
-    const high = Math.max(120, roof + 105);
-    this.deck.position.set(0, high, 0);
-    this.deck.rotation.y = this.baseAz() + this.yaw;
-    await this.run(T.still * 1000, () => undefined);
-    if (!this.hurry) SKY_SOUND.result(0);
-    this.deck.visible = true;
-    const level = this.dist * Math.tan((this.built!.pitch + (this.vh > this.vw ? 11 : 6)) * DEG);
-    const veil = () => {
-      const near = 1 - Math.abs(cam.position.y - high - 4) / 26;
-      this.veil.style.opacity = String(Math.round(smooth(near * 1.6) * 50) / 50);
-      this.sea.visible = cam.position.y > high + 4;
-    };
-    const U = high + 26;
-    await this.run(T.up * 1000, (t) => {
-      // Slow, then pulling hard, then easing into the open.
-      const k = t < 0.8 ? 0.74 * (t / 0.8) ** 2.7 : 0.74 + 0.26 * (1 - (1 - (t - 0.8) / 0.2) ** 2);
-      this.view.up = U * k;
-      this.view.look = level * smooth(span(t, 0.62, 1));
-      this.view.pull = 1 - 0.36 * smooth(span(t, 0, 0.45)) + 0.36 * smooth(span(t, 0.8, 1));
-      shaft.scale.y = Math.max(0.001, ease(span(t, 0, 0.36)));
-      this.shadowDirty = true;
-      this.placeCamera();
-      veil();
-    });
-    // Quiet. The view is held exactly still while everything below changes.
-    this.held = true;
-    if (!this.hurry) {
-      onQuiet?.(); // the word on the page starts from here
-      SKY_SOUND.bell();
+    const at = new Vector3();
+    const turn = new Quaternion();
+    const pAt = new Vector3();
+    const pTurn = new Quaternion();
+    const chase = new Matrix4();
+    const chaseTurn = new Quaternion();
+    const C = start.clouds;
+    const above = tier <= 1;
+    const all = F.away + F.home;
+    const swapAt = tier === 0 ? 0.56 : tier === 1 ? 0.57 : 0.5;
+    this.deck.position.set(0, C, 0);
+    this.deck.rotation.y = start.az;
+    this.deck.visible = above;
+    this.sea.visible = false;
+    if (this.globe) {
+      this.globe.visible = false;
     }
-    const at = cam.position.clone();
-    const facing = cam.quaternion.clone();
-    shaft.visible = false;
-    let f: Feature | null = null;
-    let done = false;
-    await this.run((T.fill + T.hold) * 1000, (t) => {
-      if (done || (t < 0.02 && !this.hurry)) return;
-      done = true;
-      f = this.swap(q, 0, to);
-    });
-    void f;
-    this.held = false;
-    this.view.pull = 1;
-    const grow = this.coins.grow(COINS_FOR_TIER[0]);
-    this.settled = false;
-    const above = this.view.up;
-    const looking = this.view.look;
-    await this.run(T.down * 1000, (t) => {
-      const e = 1 - (1 - t) ** 3;
-      this.view.up = above * (1 - e);
-      this.view.look = looking * (1 - smooth(span(e, 0, 0.7)));
+    let swapped = false;
+    let quiet = false;
+    let building = false;
+    let feature: Feature | null = null;
+    let landed = 0;
+    let bricks = 0;
+    let was = 0;
+    const pour = { step: null as ((t: number) => number) | null };
+    if (this.plane) this.plane.throttle = 1;
+    if (!this.hurry) SKY_SOUND.fly(tier, F.away);
+
+    await this.run(all * 1000, (tt) => {
+      const s = tt * all;
+      const t = s / F.away;
+      if (!swapped && (t >= swapAt || tt >= 1)) {
+        swapped = true;
+        this.keep = changed;
+        feature = this.swap(q, tier, to);
+        this.keep = false;
+        if (feature) feature.group.userData.full = feature.group.scale.x;
+        this.popIn(feature?.group, 0);
+        this.rebuild.begin(this.leaving, this.built!, this.builtType, new Color(TIER_COLOURS[tier]).getHex(), tier);
+        pour.step = this.coins.pour(COINS_FOR_TIER[tier]);
+      }
+      if (!quiet && s >= F.word) {
+        quiet = true;
+        if (!this.hurry) {
+          onQuiet?.(); // the word on the page starts from here
+          SKY_SOUND.result(tier);
+        }
+      }
+
+      // The plane, a little past "back": it is still rolling to its place.
+      if (this.plane) {
+        const m = flight.plane(Math.min(t, 1.25), pAt, pTurn);
+        this.plane.root.position.copy(pAt);
+        this.plane.root.quaternion.copy(pTurn);
+        this.plane.throttle = t < 1.02 ? 1 : 0;
+        this.plane.pad.visible = pAt.y < 0.5;
+        const go = pAt.y < 0.6 ? m.speed * flight.curve.getLength() * Math.max(0, (t - was) * 1) : 0;
+        this.planeMove = { bank: m.bank, climb: m.climb, roll: this.planeMove.roll + go / this.planeSize };
+      }
+      was = t;
+
+      // The camera.
+      const w = flight.joined(t);
       this.placeCamera();
-      // From exactly where the picture was held into the new building's own view.
-      const back = 1 - smooth(span(e, 0, 0.6));
-      if (back > 0) {
-        const down = at.clone().setY(at.y - above * e);
-        cam.position.lerp(down, back);
-        cam.quaternion.slerp(facing, back * (1 - e));
+      if (w > 0) {
+        flight.camera(t, seat, this.planeSize, at, turn);
+        if (tier === 0) {
+          // At the very top it looks a little down, to where the Earth curves away.
+          const k = smooth(span(t, 0.36, 0.5)) * (1 - smooth(span(t, 0.66, 0.78)));
+          turn.multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.13 * k));
+        }
+        cam.position.lerp(at, w);
+        cam.position.y = Math.max(1.4, cam.position.y);
+        // While it is catching up it looks at the plane, so the plane never leaves the picture.
+        if (t < 0.5 && w < 1) {
+          chase.lookAt(cam.position, pAt, UP);
+          chaseTurn.setFromRotationMatrix(chase);
+          cam.quaternion.slerp(chaseTurn, smooth(Math.min(1, w * 5))).slerp(turn, smooth(span(w, 0.35, 1)));
+        } else cam.quaternion.slerp(turn, w);
         cam.updateMatrixWorld();
       }
       this.steered = true;
-      veil();
-      this.timeScale = smooth(t);
-      grow(span(e, 0.75, 1));
-      if (e > 0.98) this.coinsLand(0, 0);
+
+      // Clouds: white for a moment going through them, the whole sky changed above.
+      const y = cam.position.y;
+      // Coming down from a 100 there is far more cloud to fall through.
+      const thick = tier === 0 && t > 0.5 ? 62 : 20;
+      let veil = above ? smooth((1 - (y > C + 3 ? (y - C - 3) / thick : (C + 3 - y) / 20)) * 1.5) : 0;
+      if (tier === 2 && changed) veil = smooth((1 - Math.abs(t - swapAt) / 0.085) * 1.7);
+      this.veil.style.opacity = String(Math.round(veil * 50) / 50);
+      if (above) {
+        const over = y > C + 3;
+        this.sea.visible = over && tier === 1;
+        if (this.globe) {
+          this.globe.visible = over && tier === 0;
+          // It keeps its distance: from up here the Earth is always far below.
+          this.globe.position.set(cam.position.x, y - GLOBE / Math.sqrt(1 - SPACE_DIP * SPACE_DIP), cam.position.z);
+        }
+        for (const c of this.sky.clouds) c.visible = !over;
+        this.sky.space(tier === 0 ? smooth(span(y, C + 14, C + 82)) : 0);
+        this.stage.visible = !over;
+        if (this.town) this.town.root.visible = !over;
+        this.featureRoot.visible = !over;
+      }
+
+      // Home: apart, together, coins, and last of all the question's upgrade.
+      if (swapped && t > 0.9) {
+        const h = span(s, F.away - 0.12, all - 0.06);
+        const up = this.rebuild.at(h);
+        const n = Math.floor(up * 6);
+        if (n > bricks && h > 0.3) {
+          bricks = n;
+          if (!this.hurry) SKY_SOUND.brick();
+        }
+        building = true;
+        const got = pour.step!(span(h, 0.42, 0.98));
+        if (got > landed) {
+          landed = got;
+          if (!this.hurry) SKY_SOUND.land();
+        }
+        this.popIn(feature?.group, span(h, 0.84, 1));
+        this.roofReady(h > 0.78);
+      } else if (swapped && !building) this.rebuild.at(0);
       this.shadowDirty = true;
     });
   }
-  private held = false; // the camera stays where it is
-  private steered = false; // this picture's camera was set by the drop
-
-  /** Floors in the new building's own walls, stacked up to the clouds: made ahead of time, or now if need be. */
-  private floors(type: number): Group {
-    for (const _ of this.raise(type)) void _;
-    return this.shaft!;
+  private planeMove = { bank: 0, climb: 0, roll: 0 };
+  private rebuild!: Rebuild;
+  private keep = false; // the old building stays until it has come apart
+  private leaving: Built | null = null;
+  /** What stands on the roof waits until there is a roof. */
+  private roofReady(on: boolean) {
+    for (const m of this.made) if (m.q === 4) m.f.group.visible = on;
   }
-  private *raise(type: number): Generator<void, void> {
-    const kind = type >= 7 || type === 5 ? 2 : type === 2 || type === 4 ? 1 : 0;
-    if (this.shaft && this.shaftKind === kind) return;
-    const wall = kind === 1 ? S.brick : kind === 2 ? S.blueDark : S.stoneHi;
-    const k = loose(() => new Kit(7));
-    const W = 11;
-    const D = 8;
-    for (let i = 0; i < 26; i++) {
-      loose(() => {
-        const y = i * 4.4;
-        k.box(-W / 2, y, -D, W, 4.4, D, wall, { bev: 0 });
-        k.box(-W / 2 - 0.35, y + 4.05, -D - 0.35, W + 0.7, 0.35, D + 0.7, S.white, { bev: 0, studs: i % 3 === 0 });
-        for (let j = 0; j < 4; j++) pane(k, -W / 2 + 0.75 + j * 2.6, y + 1.05, 0, 1.7, 2.3);
-        k.push(W / 2, 0, 0, Math.PI / 2);
-        for (let j = 0; j < 3; j++) pane(k, 0.6 + j * 2.5, y + 1.05, 0, 1.6, 2.3);
-        k.pop();
-      });
-      yield;
-    }
-    const g = loose(() => k.finish().group);
-    if (this.shaft) {
-      this.scene.remove(this.shaft);
-      scrap(this.shaft);
-    }
-    g.visible = false;
-    this.scene.add(g);
-    this.shaft = g;
-    this.shaftKind = kind;
-    this.cold = [...(this.cold ?? this.effects()), g];
-  }
-  private shaft: Group | null = null;
-  private shaftKind = -1;
+  private steered = false; // this picture's camera was set by the flight
 
   /**
    * A 0 changes nothing, and that is the joke: the world goes still, the
    * camera doesn't move, a fly lands on the sign, rubs its legs and leaves.
    * No coins, nothing built, nothing taken away.
    */
+  private cough = 0;
   private async nothing(): Promise<void> {
     const b = this.built;
     if (!b || this.reduced) return;
     const s = b.sign;
     const z = Math.max(1, b.radius / 13);
-    
+    this.cough = this.plane?.part("prop")?.rotation.x ?? 0;
     const fly = piece((k) => {
       k.m.use({ c: 0x16171d, r: 0.3 }).ball(0, 0, 0, 0.42, 0.26, 0.26, 12, 8).ball(0.42, 0.04, 0, 0.18, 0.18, 0.2, 10, 7);
       k.m.use({ c: 0xb3202a, r: 0.2 }).ball(0.52, 0.1, 0.13, 0.09, 0.11, 0.09, 8, 6).ball(0.52, 0.1, -0.13, 0.09, 0.11, 0.09, 8, 6);
@@ -1156,7 +1234,15 @@ export class WorldEngine {
     const from = new Vector3(land.x - 24 * z, land.y + 6 * z, land.z + 10 * z);
     const to = new Vector3(land.x + 24 * z, land.y + 9 * z, land.z + 4 * z);
     this.timeScale = 0;
-    await this.run(RISE[4].still * 1000, (t) => {
+    if (!this.hurry) SKY_SOUND.cough();
+    await this.run(FLIGHT[4].away * 1000, (t) => {
+      // The propeller coughs once, turns over, and stops.
+      if (this.plane) {
+        const u = span(t, 0.03, 0.42);
+        const prop = this.plane.part("prop");
+        if (prop) prop.rotation.x = this.cough + (1 - (1 - u) ** 3) * 7.4 - 0.35 * Math.sin(span(t, 0.42, 0.6) * Math.PI);
+        this.plane.body.position.y = 0.03 * Math.sin(u * 40) * (1 - u);
+      }
       const flap = Math.sin(t * 260) * 0.8;
       if (t < 0.4) {
         const k = t / 0.4;
@@ -1615,13 +1701,8 @@ export class WorldEngine {
     if (this.disposed || this.asleep) return;
     this.raf = requestAnimationFrame(this.frame);
     const busy = this.anims.length > 0 || !!this.drag || this.ballV.lengthSq() > 0.01 || getDaylight().moving || this.boxMoving || (!this.reduced && this.tilt.distanceToSquared(this.tiltTo) > 1e-7);
-    // At rest the world still moves, at a gentler rate.
-    const gap = this.reduced ? 250 : 1000 / POSES - 5;
-    if (!busy && this.lastDraw && now - this.lastDraw < gap) {
-      this.frames = [];
-      if (this.job && !this.inEffect && now - this.builtAt > 900) this.work();
-      return;
-    }
+    // Reduced motion: a picture now and then is enough.
+    if (this.reduced && !busy && this.lastDraw && now - this.lastDraw < 250) return;
     const dt = this.lastTick ? Math.min(0.1, (now - this.lastTick) / 1000) : 0;
     this.lastTick = now;
     this.boxDt = dt;
@@ -1639,28 +1720,25 @@ export class WorldEngine {
     }
     if (!this.reduced) {
       this.clock += dt * this.timeScale;
-      // The world moves in poses, like a hand-made film; the camera moves every picture.
-      const pose = Math.floor(this.clock * POSES);
-      const t = pose / POSES;
-      const next = pose !== this.pose;
-      const step = next ? (pose - this.pose) / POSES : 0;
-      this.pose = pose;
-      if (next) this.mats.tick(t);
-      if (next) {
-        this.built?.tick?.(t);
-        for (const { f } of this.made) f.tick?.(t);
-        this.town?.tick(t);
-        this.people.tick(t);
-      }
+      const t = this.clock;
+      this.mats.tick(t);
+      this.built?.tick?.(t);
+      for (const { f } of this.made) f.tick?.(t);
+      this.town?.tick(t);
+      this.people.tick(t);
+      if (this.plane?.tick(t, dt * this.timeScale, this.planeMove.bank, this.planeMove.climb, this.planeMove.roll)) this.shadowDirty = true;
       this.tilt.lerp(this.tiltTo, 1 - Math.exp(-dt * 5));
-      this.sky.tick(this.camera, step, false);
+      this.sky.tick(this.camera, dt * this.timeScale, false);
     } else this.sky.tick(this.camera, 0, true);
     this.moveBall(dt);
     if (this.steered) this.steered = false;
     else this.placeCamera();
     if (this.cold?.length !== 0 && !this.reduced && !this.opts.quiet && !busy && !this.inEffect && !(this.shadowDirty && this.renderer.shadowMap.enabled) && now - this.builtAt > 1200) this.warm();
     this.draw();
-    if (busy) this.watch(now);
+    this.watch(now);
+    // Between answers: the next buildings, a few milliseconds a picture.
+    if (this.job && !busy && !this.inEffect && now - this.builtAt > 300) this.work();
+    if (!busy && !this.inEffect) this.lightPlane();
     this.lastDraw = now;
     // Sharpness changes only while the camera rests, never inside an effect.
     if (!busy && !this.inEffect) {
@@ -1695,7 +1773,7 @@ export class WorldEngine {
    */
   private cold: Object3D[] | null = null;
   private effects() {
-    return [...this.deck.children, ...(this.shaft ? [this.shaft] : [])];
+    return [...this.deck.children, ...(this.globe ? [this.globe] : []), this.rebuild.root];
   }
   private warm() {
     this.cold ??= this.effects();
@@ -1792,6 +1870,8 @@ export class WorldEngine {
     document.documentElement.style.cursor = "";
     tellQuality(null);
     this.post?.dispose();
+    this.rebuild.dispose();
+    this.guest?.dispose();
     this.sky.dispose();
     this.glows.dispose();
     this.pools.dispose();

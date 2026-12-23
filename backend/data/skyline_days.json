@@ -23,12 +23,6 @@
       "trade": "factory",
       "start_year": 1969,
       "scene": "1969, western India. A chemist mixes washing powder in his backyard after work and sells it from his bicycle.",
-      "tiers": [
-        "Spotless",
-        "Fresh",
-        "Rinsed",
-        "Stained"
-      ],
       "turns": [
         {
           "kind": "move",
@@ -588,12 +582,6 @@
       "trade": "shop",
       "start_year": 1946,
       "scene": "1946, a small hill town in northern Italy. A pastry maker opens a sweet kitchen just after the war.",
-      "tiers": [
-        "Golden",
-        "Risen",
-        "Doughy",
-        "Burnt"
-      ],
       "turns": [
         {
           "kind": "move",
@@ -1148,12 +1136,6 @@
       "trade": "tech",
       "start_year": 1889,
       "scene": "1889, an old city in Japan. A craftsman paints playing cards by hand in a small workshop.",
-      "tiers": [
-        "Crisp",
-        "Sharp",
-        "Smudged",
-        "Torn"
-      ],
       "turns": [
         {
           "kind": "move",

@@ -1,8 +1,12 @@
 // Skyline (phase 22): small helpers shared by the game, Home and Me.
 import { useSyncExternalStore } from "react";
 
-// The fixed tiers. Names change daily (the day's own four, then "Shop
-// shut"), so the points, one icon and one light colour always show with them.
+// Phase 30: each score's name and colour, the same for every company, every
+// day. The name always shows with the colour. (The colours are --t-* in
+// styles/step.css, one set for white and one for navy.)
+export const TIER_NAMES = ["Skyline", "Soaring", "Airborne", "Lift-off", "Grounded"] as const;
+/** For pictures and light: gold, violet, sky blue, coral, grey. */
+export const TIER_COLOURS = ["#ffd23f", "#b79bff", "#6fc3ff", "#ff8f7a", "#a9b3cc"] as const;
 export const TIER_POINTS = [100, 85, 50, 25, 0] as const;
 export const TIER_ICON = ["star", "sun", "half", "dot", "shut"] as const;
 // Phase 27: the hidden level (0 to 25) picks one of nine buildings. Mirrors
@@ -36,7 +40,7 @@ export function levelsFor(tiers: number[]): number[] {
 export const MAX_DAY = 500;
 
 // Share text: one square per turn (emojis only in share text, voice.md).
-const SQUARE = ["🟨", "🟧", "🟦", "🟪", "⬛"];
+const SQUARE = ["🟨", "🟪", "🟦", "🟧", "⬛"];
 export function shareText(number: number, tiers: number[], total: number): string {
   return [`Stackly Skyline #${number}`, tiers.map((t) => SQUARE[t] ?? "⬛").join(""), `${total} / ${MAX_DAY}`, "stackslymetrics.com"].join("\n");
 }

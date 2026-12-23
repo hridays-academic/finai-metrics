@@ -172,6 +172,40 @@ export class CoinPile {
     this.mesh.computeBoundingSphere();
   }
 
+  /**
+   * New coins fall one after another and land with weight: they speed up all
+   * the way down, bounce once, and lie still. Returns how many have landed.
+   */
+  pour(add: number): (t: number) => number {
+    const from = this.shown;
+    const to = Math.min(this.slots.length, from + (this.thin ? Math.ceil(add / 2) : add));
+    const n = to - from;
+    const long = 0.26; // each one's fall, as a part of the whole
+    return (t: number) => {
+      if (n <= 0) return 0;
+      if (t >= 1) {
+        this.set(to);
+        return n;
+      }
+      const down = Math.min(n, Math.floor(((t - long) / (1 - long)) * n) + 1);
+      const lie = Math.max(0, down);
+      this.lay(from + lie);
+      let i = this.ids.length;
+      for (let k = lie; k < n && i < MAX; k++) {
+        const u = (t - (k / n) * (1 - long)) / long;
+        if (u <= 0) break;
+        const s = this.slots[from + k];
+        const fall = u < 0.8 ? 1 - (u / 0.8) ** 2 : 0.05 * Math.sin(((u - 0.8) / 0.2) * Math.PI);
+        this.v.set(s.pos.x * (1 + 0.25 * fall), s.pos.y + fall * 15, s.pos.z * (1 + 0.25 * fall));
+        this.place(i++, this.v, s.tilt, fall * 5 * (k % 2 ? 1 : -1), s.tilt.x + fall * 7);
+      }
+      this.shown = from + lie;
+      this.mesh.count = i;
+      this.mesh.instanceMatrix.needsUpdate = true;
+      return lie;
+    };
+  }
+
   /** New coins come up quietly in their places, from the bottom of the pile to the top (t from 0 to 1). */
   grow(add: number): (t: number) => void {
     const from = this.shown;

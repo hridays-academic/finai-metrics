@@ -1,0 +1,299 @@
+// Phase 30: the building coming apart and going up again, when you are home.
+// Scaffolding snaps up, the old one goes from the roof down, brick by brick,
+// and the new one comes up from the ground with its roof last. The bricks you
+// see fly are the ones that land.
+import { BoxGeometry, BufferAttribute, Color, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, Object3D, Quaternion, ShaderMaterial, Vector3, Vector4 } from "three";
+import type { Built } from "./buildings";
+import type { Materials } from "./materials";
+
+const span = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+const smooth = (t: number) => t * t * (3 - 2 * t);
+/** Quickly up, a touch too far, and back: things that snap into place. */
+const snap = (t: number) => (t >= 1 ? 1 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2);
+const hash = (n: number) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+const BRICKS = 220;
+const POLES = 300;
+
+/** A plain box that the world's own material can draw, coloured one by one. */
+function box(r: number): BoxGeometry {
+  const g = new BoxGeometry(1, 1, 1);
+  const n = g.getAttribute("position").count;
+  const fill = (...v: number[]) => new BufferAttribute(new Float32Array(Array.from({ length: n * 4 }, (_, i) => v[i % 4])), 4);
+  g.setAttribute("tint", fill(1, 1, 1, 1));
+  g.setAttribute("surf", fill(r, 0, 0, 0.5));
+  g.setAttribute("glow", fill(0, 0, 0, 0));
+  return g;
+}
+
+const COLOURS: number[][] = [
+  [0x9a6a3c, 0x7c5230, 0xb9854f],
+  [0x9a6a3c, 0x2468e0, 0xf6efdd],
+  [0xb5533a, 0xf6efdd, 0x8a3b2a],
+  [0xf3ead6, 0xe6d9bd, 0x2468e0],
+  [0xb5533a, 0x8a3b2a, 0xd9cdb9],
+  [0x6f9fd6, 0xd8e4f0, 0x40608c],
+  [0xf6efdd, 0xe9d9b0, 0xc9a86a],
+  [0x3d6fb8, 0xd8e4f0, 0x1c3f86],
+  [0x3d6fb8, 0xf6efdd, 0xffd23f],
+];
+
+/** Where a building's walls really are, and the colours they are made of, read from the building itself. */
+interface Walls {
+  x0: number;
+  x1: number;
+  z1: number;
+  top: number;
+  tones: Color[];
+}
+export function wallsOf(b: Built): Walls {
+  const kept = b.group.userData.walls as Walls | undefined;
+  if (kept) return kept;
+  const xs: number[] = [];
+  const zs: number[] = [];
+  const ys: number[] = [];
+  const tones: Color[] = [];
+  const v = new Vector3();
+  const f = b.foot;
+  b.group.updateMatrixWorld(true);
+  const home = b.group.matrixWorld.clone().invert();
+  b.group.traverse((o) => {
+    if (!(o instanceof Mesh) || o instanceof InstancedMesh || !o.geometry.getAttribute("surf")) return;
+    const p = o.geometry.getAttribute("position");
+    const c = o.geometry.getAttribute("tint");
+    const m = home.clone().multiply(o.matrixWorld);
+    const by = Math.max(1, Math.floor(p.count / 1500));
+    for (let i = 0; i < p.count; i += by) {
+      v.fromBufferAttribute(p, i).applyMatrix4(m);
+      if (v.y < Math.min(4, b.height * 0.3) || v.x < f[0] || v.x > f[2]) continue;
+      xs.push(v.x);
+      ys.push(v.y);
+      zs.push(v.z);
+      if (tones.length < 400) tones.push(new Color(c.getX(i), c.getY(i), c.getZ(i)));
+    }
+  });
+  const at = (a: number[], k: number) => a.sort((p, q) => p - q)[Math.min(a.length - 1, Math.floor(a.length * k))] ?? 0;
+  const w = xs.length > 40 ? { x0: at(xs, 0.02), x1: at(xs, 0.98), z1: at(zs, 0.97), top: at(ys, 0.985), tones } : { x0: f[0], x1: f[2], z1: f[3], top: b.height, tones };
+  b.group.userData.walls = w;
+  return w;
+}
+
+interface Part {
+  cut: { value: Vector4 };
+  group: Object3D;
+  height: number;
+  was: Map<Mesh, ShaderMaterial>;
+}
+
+export class Rebuild {
+  readonly root = new Group();
+  private bricks: InstancedMesh;
+  private poles: InstancedMesh;
+  private wash = { value: new Vector4(0, 0, 0, -99) };
+  private none = { value: new Vector4(0, 0, 0, -99) };
+  private olds: Part | null = null;
+  private news: Part | null = null;
+  private low = 0; // how far the old one comes down
+  private poleAt: { y: number; m: Matrix4 }[] = [];
+  private brickAt: { from: Vector3; up: Vector3; yOut: number; yIn: number; spin: number }[] = [];
+  private size = 1;
+  private made: ShaderMaterial[] = [];
+  private m = new Matrix4();
+  private q = new Quaternion();
+  private v = new Vector3();
+  private s = new Vector3();
+  private axis = new Vector3(0.4, 0.8, 0.45).normalize();
+
+  constructor(private mats: Materials) {
+    this.bricks = new InstancedMesh(box(0.55), mats.hero, BRICKS);
+    this.poles = new InstancedMesh(box(0.7), mats.hero, POLES);
+    const c = new Color(1, 1, 1);
+    for (const [m, n] of [[this.bricks, BRICKS], [this.poles, POLES]] as const) {
+      for (let i = 0; i < n; i++) m.setColorAt(i, c);
+      m.instanceMatrix.setUsage(DynamicDrawUsage);
+      m.frustumCulled = false;
+      m.castShadow = true;
+      m.receiveShadow = true;
+      m.count = 0;
+      this.root.add(m);
+    }
+    this.root.visible = false;
+  }
+
+  private part(group: Object3D, height: number, wash: { value: Vector4 }): Part {
+    const p: Part = { cut: { value: new Vector4(1e5, 1.6, this.size, height) }, group, height, was: new Map() };
+    const made = new Map<ShaderMaterial, ShaderMaterial>();
+    group.traverse((o) => {
+      if (!(o instanceof Mesh) || !(o.material instanceof ShaderMaterial) || !o.geometry.getAttribute("surf")) return;
+      const m = o.material;
+      if (!made.has(m)) {
+        const c = this.mats.cutting(m, p.cut, wash);
+        made.set(m, c);
+        this.made.push(c);
+      }
+      p.was.set(o, m);
+      o.material = made.get(m)!;
+    });
+    return p;
+  }
+  private restore(p: Part | null) {
+    p?.was.forEach((m, o) => (o.material = m));
+  }
+
+  /** Ready to start: the old building stands, the new one is there but unseen. */
+  begin(old: Built | null, now: Built, type: number, colour: number, tier: number) {
+    this.end();
+    const f = now.foot;
+    const h = now.height;
+    const w = wallsOf(now);
+    const was = old && old !== now ? wallsOf(old) : w;
+    this.size = Math.max(0.8, Math.min(2.6, h / 17));
+    (this.wash.value as Vector4).set(...(new Color(colour).toArray() as [number, number, number]), -99);
+    if (old && old !== now) {
+      this.olds = this.part(old.group, old.height, this.none);
+      this.low = -2;
+    } else this.low = h * (tier === 3 ? 0.72 : tier === 2 ? 0.55 : 0.3);
+    this.news = this.part(now.group, h, this.wash);
+    this.news.cut.value.x = this.olds ? -9 : h + 4;
+
+    // Scaffolding: posts and planks just clear of the walls, on the front and both sides.
+    const pad = 0.9 + this.size * 0.3;
+    const x0 = Math.max(Math.min(w.x0, was.x0), -26) - pad;
+    const x1 = Math.min(Math.max(w.x1, was.x1), 26) + pad;
+    const z1 = Math.max(w.z1, was.z1) + pad;
+    const z0 = Math.max(f[1], z1 - 26) - pad * 0.2;
+    const step = Math.max(2.6, (x1 - x0) / 9);
+    const tip = Math.min(h, w.top + 1);
+    const floor = Math.max(2.8, tip / 9);
+    const floors = Math.min(9, Math.ceil(tip / floor));
+    this.poleAt = [];
+    const t = 0.09 * this.size + 0.06;
+    const put = (x: number, y: number, z: number, w: number, g: number, d: number, at = y) => this.poleAt.length < POLES && this.poleAt.push({ y: at, m: new Matrix4().compose(new Vector3(x, y + g / 2, z), new Quaternion(), new Vector3(w, g, d)) });
+    const nx = Math.max(2, Math.round((x1 - x0) / step));
+    const nz = Math.max(1, Math.round((z1 - z0) / (step * 1.4)));
+    for (let i = 0; i < floors; i++) {
+      const y = i * floor;
+      for (let a = 0; a <= nx; a++) put(x0 + ((x1 - x0) * a) / nx, y, z1, t, floor, t);
+      for (let a = 0; a < nz; a++) for (const x of [x0, x1]) put(x, y, z0 + ((z1 - z0) * a) / nz, t, floor, t);
+      put((x0 + x1) / 2, y + floor - 0.1, z1 - 0.1, x1 - x0, 0.1, 0.62 + t, y + floor * 0.6);
+      for (const x of [x0 + 0.1, x1 - 0.1]) put(x, y + floor - 0.1, (z0 + z1) / 2, 0.62 + t, 0.1, z1 - z0, y + floor * 0.6);
+    }
+    this.poles.count = this.poleAt.length;
+    const wood = [0xd9a35e, 0xc98f4a, 0xe2b578].map((c) => new Color(c));
+    const steel = new Color(0xb9c0cc);
+    this.poleAt.forEach((p, i) => {
+      const e = p.m.elements;
+      this.poles.setColorAt(i, e[5] < 0.2 ? wood[i % 3] : steel);
+    });
+    this.poles.instanceColor!.needsUpdate = true;
+
+    // The bricks: each leaves the old wall as it goes, lies on the grass, and lands on the new one.
+    const spare = (COLOURS[type] ?? COLOURS[3]).map((c) => new Color(c));
+    const tones = was.tones.length > 30 && w.tones.length > 30 ? null : spare;
+    this.brickAt = [];
+    const wide = x1 - x0;
+    const deep = z1 - z0;
+    const tall = old?.height ?? h;
+    for (let i = 0; i < BRICKS; i++) {
+      const a = hash(i) * (wide + deep * 2);
+      const wall = a < wide ? new Vector3(x0 + a, 0, z1 - pad) : a < wide + deep ? new Vector3(x0 + pad, 0, z0 + (a - wide)) : new Vector3(x1 - pad, 0, z0 + (a - wide - deep));
+      const out = 3 + hash(i + 500) * (6 + this.size * 4);
+      const from = a < wide ? new Vector3(wall.x + (hash(i + 90) - 0.5) * 8, 0, z1 + out) : new Vector3(a < wide + deep ? x0 - out : x1 + out, 0, wall.z + (hash(i + 90) - 0.5) * 6);
+      const k = i / BRICKS;
+      this.brickAt.push({ from: from.setY(this.size * 0.3 + (i % 3) * this.size * 0.5), up: wall, yOut: this.olds ? tall * (1 - hash(i + 40)) : this.low + (h - this.low) * hash(i + 40), yIn: Math.max(0.3, this.olds ? h * k : this.low + (h - this.low) * k), spin: 3 + hash(i + 7) * 7 });
+      // Half are the old one's colours, half the new one's.
+      const of = i % 2 ? was.tones : w.tones;
+      this.bricks.setColorAt(i, tones ? tones[i % 5 === 0 ? 1 : i % 7 === 0 ? 2 : 0] : of[Math.floor(hash(i + 12) * of.length)]);
+    }
+    this.bricks.instanceColor!.needsUpdate = true;
+    this.bricks.count = BRICKS;
+    this.root.visible = true;
+    this.at(0);
+  }
+
+  /** The moment (0 to 1 over the whole of coming home). Returns how far up the new one is, 0 to 1. */
+  at(t: number): number {
+    const h = this.news!.height;
+    const tall = this.olds?.height ?? h;
+    const A = 0.06;
+    const B = 0.36; // down between these
+    const C = 0.34;
+    const D = 0.8; // up between these
+    const down = smooth(span(t, A, B));
+    const up = span(t, C, D);
+    const raised = up < 1 ? 1 - (1 - up) ** 1.35 : 1;
+    if (this.olds) {
+      this.olds.cut.value.x = tall + 3 - (tall + 6) * down;
+      this.olds.group.visible = down < 1;
+      this.news!.cut.value.x = -2 + (h + 6) * raised;
+    } else this.news!.cut.value.x = t < C ? h + 3 - (h + 3 - this.low) * down : this.low + (h + 5 - this.low) * raised;
+    const edge = this.news!.cut.value.x;
+    const wash = span(t, D - 0.02, 1);
+    this.wash.value.w = wash > 0 && wash < 1 ? -h * 0.1 + h * 1.35 * wash : -999;
+
+    // Scaffolding, floor by floor; it comes down once the roof is on.
+    const gone = span(t, D + 0.02, 0.97);
+    this.poleAt.forEach((p, i) => {
+      const k = snap(span(t, (p.y / h) * 0.13, (p.y / h) * 0.13 + 0.07)) * (1 - smooth(span(gone, (1 - p.y / h) * 0.6, (1 - p.y / h) * 0.6 + 0.4)));
+      this.m.copy(p.m);
+      if (k < 0.999) {
+        const e = this.m.elements;
+        const s = Math.max(0.0001, k);
+        for (const j of [0, 5, 10]) e[j] *= j === 5 || e[5] < 0.2 ? s : Math.min(1, s * 3);
+      }
+      this.poles.setMatrixAt(i, this.m);
+    });
+    this.poles.instanceMatrix.needsUpdate = true;
+
+    const S = this.size;
+    this.brickAt.forEach((b, i) => {
+      // When its row went, and when its row comes.
+      const tOut = A + (B - A) * (1 - Math.min(1, b.yOut / tall)) * 0.9;
+      const row = this.olds ? b.yIn / h : (b.yIn - this.low) / Math.max(0.1, h - this.low);
+      const tIn = C + (D - C) * (1 - (1 - row) ** (1 / 1.35));
+      const fly = 0.17;
+      let k = 0;
+      if (t > tOut && t < tIn - fly) {
+        const u = span(t, tOut, tOut + 0.17);
+        this.v.copy(b.up).setY(b.yOut).lerp(b.from, u);
+        this.v.y = b.yOut + (b.from.y - b.yOut) * u * u + Math.sin(u * Math.PI) * 1.2 * S;
+        this.q.setFromAxisAngle(this.axis, (1 - u) * b.spin);
+        k = 1;
+      } else if (t >= tIn - fly && t < tIn) {
+        const u = (t - tIn + fly) / fly;
+        const e = u * u * (3 - 2 * u);
+        const lift = Math.max(b.yIn - b.from.y, 0) * 0.25 + 2 * S;
+        this.v.copy(b.from).lerp(b.up, e);
+        this.v.y = b.from.y + (b.yIn - b.from.y) * Math.sin((e * Math.PI) / 2) + Math.sin(e * Math.PI) * lift;
+        this.q.setFromAxisAngle(this.axis, (1 - e) * b.spin * 0.7);
+        k = 1;
+      }
+      this.s.set(S * 1.05, S * 0.6, S * 0.7).multiplyScalar(k || 0.0001);
+      this.m.compose(this.v, this.q, this.s);
+      this.bricks.setMatrixAt(i, this.m);
+    });
+    this.bricks.instanceMatrix.needsUpdate = true;
+    return Math.min(1, Math.max(0, edge / h));
+  }
+
+  end() {
+    this.restore(this.olds);
+    this.restore(this.news);
+    this.olds = this.news = null;
+    this.root.visible = false;
+    this.bricks.count = this.poles.count = 0;
+    for (const m of this.made) m.dispose();
+    this.made = [];
+  }
+
+  dispose() {
+    this.end();
+    for (const m of [this.bricks, this.poles]) {
+      m.geometry.dispose();
+      m.dispose();
+    }
+  }
+}

@@ -61,7 +61,7 @@ describe("Typed answers (phase 25)", () => {
       t: 1, kind: "typed", tier: 0, points: 100, why: "They wash clothes all day.", plan: "dhobi", rare: true, answer: null,
       real: { plan: null, text: "He cycled door to door.", source: "https://example.org/a", also: ["https://example.org/b"] },
     };
-    render(<ResultBar result={r} tierName="Spotless" continueLabel="Grow the business" onContinue={vi.fn()} />);
+    render(<ResultBar result={r} continueLabel="Grow the business" onContinue={vi.fn()} />);
     expect(screen.getByText("dhobi")).toBeTruthy();
     expect(screen.getByText("Rare")).toBeTruthy();
     expect(screen.getByText("What actually happened")).toBeTruthy();

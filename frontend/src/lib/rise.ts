@@ -1,21 +1,31 @@
-// Phase 28: how high each result goes, and for how long (seconds). The camera
-// (components/world/engine.ts) and the word on the page (skyline/RiseWord)
-// share these, so they stay together. By tier: 100, 85, 50, 25, 0.
-export interface RiseTimes {
-  still: number; // a held breath first
-  up: number;
-  fill: number; // the 100 only: yellow fills the word
-  hold: number;
-  down: number;
+// Phase 30: the flight. How long each result takes you away, when its name
+// shows, and how long the building takes to go up when you are back (seconds).
+// The camera and plane (components/world/flight.ts) and the word on the page
+// (skyline/RiseWord) share these, so they stay together.
+// By tier: Skyline 100, Soaring 85, Airborne 50, Lift-off 25, Grounded 0.
+export interface FlightTimes {
+  away: number; // from the answer to being back
+  word: number; // when the name appears
+  stay: number; // how long it stays
+  fill: number; // the 100 only: gold fills the word, in silence
+  home: number; // the building comes apart and goes up again
 }
-export const RISE: RiseTimes[] = [
-  { still: 0.25, up: 0.95, fill: 0.42, hold: 0.5, down: 0.48 },
-  { still: 0, up: 0.68, fill: 0, hold: 0.27, down: 0.65 },
-  { still: 0, up: 0.42, fill: 0, hold: 0.13, down: 0.45 },
-  { still: 0, up: 0.22, fill: 0, hold: 0, down: 0.38 },
-  { still: 1.2, up: 0, fill: 0, hold: 0, down: 0 },
+export const FLIGHT: FlightTimes[] = [
+  { away: 4.0, word: 1.92, stay: 1.25, fill: 0.5, home: 1.5 },
+  { away: 2.8, word: 0.95, stay: 1.2, fill: 0, home: 1.5 },
+  { away: 2.0, word: 0.55, stay: 1.0, fill: 0, home: 1.5 },
+  { away: 1.6, word: 0.4, stay: 0.95, fill: 0, home: 1.5 },
+  { away: 1.2, word: 0.3, stay: 0.9, fill: 0, home: 0 },
 ];
-export const riseLength = (tier: number) => {
-  const r = RISE[tier] ?? RISE[4];
-  return r.still + r.up + r.fill + r.hold + r.down;
+export const flightLength = (tier: number) => {
+  const f = FLIGHT[tier] ?? FLIGHT[4];
+  return f.away + f.home;
+};
+
+/** Behind the plane, or as if you were in it (Test tools, 85 and 100 only). */
+export type Seat = "behind" | "inside";
+let seat: Seat = "behind";
+export const getSeat = () => seat;
+export const setSeat = (s: Seat) => {
+  seat = s;
 };

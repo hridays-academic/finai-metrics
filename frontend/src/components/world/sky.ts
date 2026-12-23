@@ -59,7 +59,7 @@ const SUN = `${BODY_GLSL}
     float ball = 1.0 - smoothstep(1.0 - fw, 1.0 + fw, r);
     vec2 q = cell(vP); float d = min(length(q), 0.999); float z = sqrt(1.0 - d * d);
     // Boiling a little, a few times a second.
-    float t = floor(uTime * 3.0) / 3.0;
+    float t = uTime;
     float g = n2(q * 4.0 + vec2(t * 0.25, -t * 0.18)) * 0.6 + n2(q * 9.0 - t * 0.2) * 0.4;
     float k = z * 0.92 + g * 0.36 + 0.02;
     vec3 c = k > 0.92 ? vec3(1.0, 0.98, 0.8) : k > 0.76 ? vec3(1.0, 0.9, 0.46) : k > 0.58 ? vec3(1.0, 0.76, 0.2) : k > 0.4 ? vec3(1.0, 0.58, 0.1) : vec3(0.96, 0.4, 0.07);
@@ -67,7 +67,7 @@ const SUN = `${BODY_GLSL}
     // Warm glow in layers, then slow rays.
     float e = max(r - 1.0, 0.0);
     float glow = 0.55 * exp(-e * 3.2) + 0.2 * exp(-e * 1.1) + 0.2 * (1.0 - smoothstep(0.2, 0.24, e)) + 0.1 * (1.0 - smoothstep(0.62, 0.68, e));
-    float an = atan(vP.y, vP.x) + floor(uTime * 12.0) / 12.0 * 0.05;
+    float an = atan(vP.y, vP.x) + uTime * 0.05;
     float w = fract(an / 6.28318 * 12.0); float long_ = mod(floor(an / 6.28318 * 12.0), 2.0) < 0.5 ? 2.5 : 1.7;
     float ray = smoothstep(0.5, 0.36, abs(w - 0.5) * (1.0 + e * 0.9)) * smoothstep(0.12, 0.3, e) * smoothstep(long_, 0.5, e);
     glow = (glow + ray * 0.2) * smoothstep(3.6, 2.2, r);
@@ -324,6 +324,15 @@ export class Sky {
     mats.rimHero.value = 0.62 * smooth(0.25, 0.85, p);
     mats.rimTown.value = 0.24 * smooth(0.25, 0.85, p);
   }
+
+  /** Up where the air runs out (0 to 1): black overhead, and stars at any hour. */
+  space(k: number) {
+    if (k === LIGHT.uSpace.value) return;
+    if (!LIGHT.uSpace.value) this.starsWere = this.starMat.uniforms.uOn.value as number;
+    LIGHT.uSpace.value = k;
+    this.starMat.uniforms.uOn.value = this.starsWere + (1 - this.starsWere) * k;
+  }
+  private starsWere = 0;
 
   /** Follow the camera, and let clouds drift. */
   tick(camera: Camera, dt: number, still: boolean) {

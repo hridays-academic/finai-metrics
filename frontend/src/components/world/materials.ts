@@ -30,6 +30,7 @@ export const WARM_LIGHTS = 6;
 
 /** The light, shared by every material: change a value here and everything follows. */
 export const LIGHT = {
+  uSpace: { value: 0 }, // 1 above the air, in a 100
   uKeyDir: { value: new Vector3(0.4, 0.8, 0.4) },
   uKeyCol: { value: new Color(1, 1, 1) },
   uTop: { value: new Color() },
@@ -102,6 +103,9 @@ attribute vec2 limb; // which part (0 body, 1 2 legs, 3 4 arms, 5 head) and whic
 attribute vec4 mood; // phase, walk, cheer, jump
 attribute vec3 cShirt; attribute vec3 cSkin; attribute vec3 cLegs;
 #endif
+#ifdef CUT
+varying vec3 vCut;
+#endif
 mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
 mat3 rotZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0); }
 void main() {
@@ -133,6 +137,9 @@ void main() {
     float w = exp(-pow((l - uRing.z) / 7.0, 2.0)) * uRing.w;
     worldPosition.xz += normalize(d + 0.001) * w * max(worldPosition.y, 0.0) * 0.22;
   }
+  #ifdef CUT
+  vCut = worldPosition.xyz;
+  #endif
   vec3 wn = normalize(mat3(modelMatrix) * n);
   #ifndef LOW
   vec3 transformedNormal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);
@@ -175,6 +182,25 @@ void main() {
 }
 `;
 
+// Phase 30: a building going up or coming apart, brick by brick, and the
+// score's colour running once along its edges.
+const CUT_GLSL = /* glsl */ `
+#ifdef CUT
+varying vec3 vCut; uniform vec4 uCut; uniform vec4 uWash;
+float cutHash(vec3 b) { return fract(sin(dot(b, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+void cut() {
+  vec3 size = vec3(uCut.z, uCut.z * 0.6, uCut.z);
+  float row = floor(vCut.y / size.y); vec3 b = vec3(floor((vCut.xz + mod(row, 2.0) * size.xz * 0.5) / size.xz), row);
+  if ((row + cutHash(b) * uCut.y) * size.y > uCut.x) discard;
+}
+vec3 wash(vec3 n) {
+  float band = exp(-pow((vCut.y - uWash.w) / (uCut.w * 0.11 + 0.8), 2.0));
+  float edge = smoothstep(0.03, 0.3, length(fwidth(n)));
+  return uWash.rgb * band * (0.16 + edge * 1.5);
+}
+#endif
+`;
+
 const WINDOWS_GLSL = /* glsl */ `
 float inBox(vec2 f, vec2 lo, vec2 hi, vec2 fw) {
   vec2 a = smoothstep(lo - fw, lo + fw, f); vec2 b = 1.0 - smoothstep(hi - fw, hi + fw, f);
@@ -197,6 +223,7 @@ vec3 warmth(float h) { return h > 0.93 ? vec3(0.5, 0.72, 1.0) : mix(vec3(1.0, 0.
 
 const FRAG_HEAD = /* glsl */ `
 ${SKY_GLSL}
+${CUT_GLSL}
 uniform float uFogNear; uniform float uFogFar; uniform float uFogMax; uniform float uLitAll; uniform vec3 uRimCol; uniform float uRimK;
 varying vec3 vW; varying vec3 vN; varying vec4 vC; varying vec3 vS; varying vec4 vG; varying float vP; varying vec3 vO; varying vec3 vON;
 float lineAA(float d, float w, float fw) { return 1.0 - smoothstep(w, w + max(fw, 0.0001) * 1.2, abs(d)); }
@@ -268,6 +295,9 @@ vec3 env(vec3 d, float rough) {
   return c;
 }
 void main() {
+  #ifdef CUT
+  cut();
+  #endif
   vec3 N = normalize(vN); vec3 V = normalize(cameraPosition - vW);
   if (!gl_FrontFacing) N = -N;
   vec3 alb = vC.rgb; float rough = vS.x; float metal = vS.y; vec3 glo = vec3(0.0); float ao = vC.a; float coat = 0.0; vec3 room = vec3(1.0);
@@ -292,7 +322,7 @@ void main() {
   } else if (layer > -0.5 && metal < 0.7) {
     vec2 at = aN.y > 0.6 ? vO.xz : vec2(u, v / max(sqrt(1.0 - min(aN.y * aN.y, 0.75)), 0.5));
     if (kind == ${PAT.grass} || kind == ${PAT.asphalt} || kind == ${PAT.gravel} || kind == ${PAT.paving}) at = vW.xz;
-    if (kind == ${PAT.water}) { at = vW.xz * 0.5 + vec2(floor(uTime * 6.0) / 32.0, 0.0); }
+    if (kind == ${PAT.water}) { at = vW.xz * 0.5 + vec2(uTime * 0.1875, 0.0); }
     vec3 q = pix(at, layer) * 2.0;
     // Small smooth things carry less of it.
     if (kind == ${PAT.plain}) q = mix(vec3(1.0), q, aN.y > 0.6 ? 0.5 : 0.85);
@@ -399,16 +429,23 @@ void main() {
   c = mix(c, c * 0.35, on * step(0.004, dot(vG.rgb, vec3(1.0))) * step(0.004, vG.a));
   // A lit room shows itself: its walls, shelves and curtains in lamplight.
   c += vG.rgb * on * (pat(${PAT.room}.0) || pat(${PAT.goods}.0) ? room * 2.6 + 0.25 : vec3(1.7)) + glo;
+  #ifdef CUT
+  c += wash(vN);
+  #endif
   gl_FragColor = vec4(finish(c), 1.0);
 }
 `;
 
 const FRAG_LOW = /* glsl */ `
 ${SKY_GLSL}
+${CUT_GLSL}
 uniform float uLitAll;
 varying vec3 vLit; varying vec4 vWin;
 ${WINDOWS_GLSL}
 void main() {
+  #ifdef CUT
+  cut();
+  #endif
   if (vWin.z < 0.5) { gl_FragColor = vec4(vLit, 1.0); return; }
   bool ho = vWin.z > 1.5 && vWin.z < 2.5; bool cu = vWin.z > 2.5;
   float lit; vec2 id;
@@ -423,6 +460,9 @@ const FRAG_GLASS = /* glsl */ `
 #include <common>
 ${FRAG_HEAD}
 void main() {
+  #ifdef CUT
+  cut();
+  #endif
   vec3 N = normalize(vN); vec3 V = normalize(cameraPosition - vW); if (!gl_FrontFacing) N = -N;
   vec3 R = reflect(-V, N); float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
   vec3 c = mix(uGround, skyCol(R.y), smoothstep(-0.02, 0.02, R.y)) * mix(0.7, 1.0, uNight * 0.0 + 0.5);
@@ -521,6 +561,28 @@ export class Materials {
     this.all.push(m);
   }
 
+  /**
+   * The same material with a cutting height of its own: everything else (the
+   * light, the hour) is shared, so it always matches the uncut one.
+   */
+  cutting(m: ShaderMaterial, cut: IUniform<Vector4>, wash: IUniform<Vector4>): ShaderMaterial {
+    const c = new ShaderMaterial({
+      uniforms: { ...m.uniforms, uCut: cut, uWash: wash },
+      vertexShader: m.vertexShader,
+      fragmentShader: m.fragmentShader,
+      defines: { ...m.defines, CUT: "" },
+      lights: m.lights,
+      side: m.side,
+      transparent: m.transparent,
+      depthWrite: m.depthWrite,
+      polygonOffset: m.polygonOffset,
+      polygonOffsetFactor: m.polygonOffsetFactor,
+      polygonOffsetUnits: m.polygonOffsetUnits,
+    });
+    c.shadowSide = m.shadowSide;
+    return c;
+  }
+
   tick(t: number) {
     LIGHT.uTime.value = t;
     uTimeV.value = t;
@@ -532,14 +594,24 @@ export class Materials {
 }
 
 /** The sky itself: a smooth dome with the sun's glow, finely dithered so it never bands. */
+/** How far below level the Earth's edge lies in a 100 (the sine of it). */
+export const SPACE_DIP = 0.36;
+
 export function skyMaterial(): ShaderMaterial {
   return new ShaderMaterial({
     uniforms: { ...LIGHT },
     vertexShader: "varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.99999; }",
     fragmentShader: `${SKY_GLSL}
-      varying vec3 vD; void main(){ vec3 d = normalize(vD); vec3 c = skyCol(max(d.y, 0.0));
+      #define SPACE_DIP ${SPACE_DIP}
+      varying vec3 vD; uniform float uSpace; void main(){ vec3 d = normalize(vD); vec3 c = skyCol(max(d.y, 0.0));
+        if (uSpace > 0.0) {
+          // Beyond the air: black, and a thin bright line where the Earth ends.
+          float e = max(d.y + SPACE_DIP, 0.0); float day = 1.0 - uNight;
+          vec3 k = vec3(0.0015, 0.003, 0.013) + vec3(0.02, 0.11, 0.42) * exp(-e * 13.0) * mix(0.35, 1.0, day) + vec3(0.3, 0.62, 1.0) * exp(-e * 46.0) * mix(0.3, 1.0, day);
+          c = mix(c, k, uSpace);
+        }
         float s = max(dot(d, uSunDir), 0.0);
-        c += uSunGlow * (pow(s, 6.0) * 0.22 + pow(s, 42.0) * 0.4);
+        c += uSunGlow * (pow(s, 6.0) * 0.22 + pow(s, 42.0) * 0.4) * (1.0 - uSpace * 0.86);
         c *= mix(1.0, uDim, 0.85);
         c += (hash2(gl_FragCoord.xy) - 0.5) / 255.0 * 1.5;
         gl_FragColor = vec4(uPost > 0.5 ? c : toScreen(c), 1.0); }`,

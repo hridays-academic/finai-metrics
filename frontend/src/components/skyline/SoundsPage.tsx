@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { DEFAULT_SET, playSound, readySounds, SOUND_SETS, soundSet, wearSet, type SoundName, type SoundSet } from "../../lib/skySound";
-import { RISE } from "../../lib/rise";
+import { FLIGHT } from "../../lib/rise";
 
 // #/sounds, previews only (phase 28): three choices for each of Skyline's
 // eight sounds, and a whole turn played with each set, so Hriday can pick by
@@ -9,7 +9,7 @@ import { RISE } from "../../lib/rise";
 const wait = (ms: number) => new Promise((ok) => window.setTimeout(ok, ms));
 
 /** When the bell and the coins come after a result starts, in ms: the rise's own times. */
-const HUNDRED = { bell: RISE[0].up * 1000, coin: (RISE[0].up + RISE[0].fill + RISE[0].hold + RISE[0].down * 0.9) * 1000 };
+const HUNDRED = { bell: FLIGHT[0].word * 1000, coin: (FLIGHT[0].away + FLIGHT[0].home * 0.6) * 1000 };
 
 const ROWS: { label: string; name: SoundName; note: string }[] = [
   { label: "Key tap", name: "tap", note: "Each letter you type." },
@@ -61,8 +61,8 @@ export default function SoundsPage() {
       await at(HUNDRED.bell, "bell");
       await at(HUNDRED.coin - HUNDRED.bell, "coin");
     } else {
-      const r = RISE[result === "85" ? 1 : result === "50" ? 2 : 3];
-      await at(Math.max(700, (r.up + r.hold + r.down * 0.9) * 1000), "coin");
+      const r = FLIGHT[result === "85" ? 1 : result === "50" ? 2 : 3];
+      await at(Math.max(700, (r.away + r.home * 0.6) * 1000), "coin");
     }
     await wait(500);
     if (run.current === mine) setNow(null);

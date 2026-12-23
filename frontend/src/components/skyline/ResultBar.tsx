@@ -9,13 +9,12 @@ import TierMark from "./TierMark";
 // fact, and the bar says so. DRAFT wording.
 interface Props {
   result: SkylineResult;
-  tierName: string;
   continueLabel: string;
   onContinue: () => void;
   busy?: boolean;
 }
 
-export default function ResultBar({ result: r, tierName, continueLabel, onContinue, busy = false }: Props) {
+export default function ResultBar({ result: r, continueLabel, onContinue, busy = false }: Props) {
   const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     btn.current?.focus({ preventScroll: true });
@@ -26,7 +25,7 @@ export default function ResultBar({ result: r, tierName, continueLabel, onContin
     <div className={`answer-bar sky-result glass-layer tier-${r.tier}`} role="region" aria-label="Your turn's result">
       <div className="answer-bar-head">
         <p className="answer-bar-title" aria-live="polite">
-          <TierMark tier={r.tier} name={tierName} />
+          <TierMark tier={r.tier} />
           <span className="visually-hidden">: {r.points} points.</span>
         </p>
         {move && r.rare && r.tier === 0 && <span className="sky-rare">Rare plan</span>}

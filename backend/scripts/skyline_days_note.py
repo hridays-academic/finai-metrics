@@ -20,7 +20,7 @@ for d in sk.days():
     w("")
     w(f"**Opening scene:** {d['scene']}")
     w("")
-    w(f"**Tier names:** {' / '.join(d['tiers'])} / Shop shut (100 / 85 / 50 / 25 / 0)")
+    w(f"**Tier names:** {' / '.join(sk.TIER_NAMES)} (100 / 85 / 50 / 25 / 0)")
     w("")
     w(f"**Secret words** (the leak test fails if any appears before the ending): {', '.join(d['secret'])}")
     w("")

@@ -563,7 +563,6 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
   }
 
   const result = results.find((r) => r.t === t) ?? null;
-  const tierName = (tier: number) => day.tiers[tier] ?? "Shop shut";
   const sentence = ready && brief?.kind === "move" ? planSentence(ready.what, ready.how, pick) : null;
   const placeName = typed ? BUILDING_NAMES[buildingFor(step === "end" && play?.levels?.length ? play.levels[play.levels.length - 1] : grown)] : STAGE_NAMES[Math.min(5, built)];
   const sceneLabel = `${placeName} in ${year}.`;
@@ -590,7 +589,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
           </span>
         )}
       </Stage>
-      {effect && typed && <RiseWord key={effect.key} tier={effect.tier} quiet={!!effect.quiet} name={tierName(effect.tier)} still={prefersReducedMotion() || mode === "stills"} />}
+      {effect && typed && <RiseWord key={effect.key} tier={effect.tier} now={!!effect.quiet} still={prefersReducedMotion() || mode === "stills"} />}
       <p className="visually-hidden" aria-live="polite" ref={live} />
 
       <div className="sky-panel g-panel">
@@ -628,7 +627,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
             </ul>
             <div className="sky-tiers" aria-label="How turns score">
               {[0, 1, 2, 3, 4].map((tier) => (
-                <TierMark key={tier} tier={tier} name={tierName(tier)} compact />
+                <TierMark key={tier} tier={tier} compact />
               ))}
             </div>
             <button type="button" className="btn btn-primary btn-play" onClick={start} data-main-action>
@@ -712,7 +711,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
         )}
 
         {step === "result" && result && (
-          <ResultBar result={result} tierName={tierName(result.tier)} continueLabel={t < turns ? (typed ? "Next" : "Grow the business") : typed ? "Finish" : "See who it was"} onContinue={next} busy={busy} />
+          <ResultBar result={result} continueLabel={t < turns ? (typed ? "Next" : "Grow the business") : typed ? "Finish" : "See who it was"} onContinue={next} busy={busy} />
         )}
         {step === "finishing" && <div className="sky-turn-skeleton" aria-busy="true" aria-label="Saving your day" />}
 
@@ -893,7 +892,7 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
         {play.tiers.map((tier, i) => (
           <li key={i} className={`sky-row ${step >= i + 1 ? "is-in" : ""}`}>
             <span className="sky-row-label">Turn {i + 1}</span>
-            <TierMark tier={tier} name={day.tiers[tier] ?? "Shop shut"} />
+            <TierMark tier={tier} />
             {play.turn_sources?.[i]?.[0] && (
               <a className="ripple-source sky-row-source" href={play.turn_sources[i][0]} target="_blank" rel="noopener noreferrer">
                 Source<span className="visually-hidden"> for turn {i + 1} (opens in a new tab)</span>

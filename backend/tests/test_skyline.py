@@ -60,7 +60,7 @@ def test_three_days_complete_and_sourced():
     assert {d["trade"] for d in ds} == {"shop", "factory", "tech"}
     for d in ds:
         assert [t["kind"] for t in d["turns"]] == ["move", "call", "move", "call", "move"]
-        assert len(d["tiers"]) == 4 and all(1 <= len(x.split()) <= 2 for x in d["tiers"])
+        assert "tiers" not in d  # a score's name never depends on the company (phase 30)
         sources = [t["real"]["source"] if t["kind"] == "move" else t["source"] for t in d["turns"]] + d["ending"]["sources"]
         assert all(s.startswith("https://") for s in sources)
         years = [t["year"] for t in d["turns"]]
@@ -118,9 +118,9 @@ def test_call_tiers(d, t, tr):
 
 def _shown_before(d: dict, k: int) -> str:
     """Everything a player can see before turn k is answered: the scene, the
-    tier names, every earlier turn (brief, pieces, every possible why line,
+    every earlier turn (brief, pieces, every possible why line,
     the real move or figure) and turn k's own brief."""
-    parts = [d["scene"], *d["tiers"]]
+    parts = [d["scene"]]
     for t, tr in enumerate(d["turns"][:k], 1):
         parts += [tr["title"], tr.get("situation", ""), tr.get("have", ""), tr.get("question", "")]
         if t == k:
@@ -272,7 +272,7 @@ def test_preview_plays_without_saving(client, on, conn):
     t = client.get("/api/skyline/today").json()
     assert t["n"] is None and t["preview_n"] == 1 and t["preview_days"] == [1, 2, 3] and t["test_tools"]
     day = client.get("/api/skyline/days/1").json()
-    assert day["preview"] and day["tiers"][-1] == "Shop shut" and day["kinds"] == ["move", "call", "move", "call", "move"]
+    assert day["preview"] and "tiers" not in day and day["kinds"] == ["move", "call", "move", "call", "move"]
     assert "Nirma" not in str(day)
     brief = client.get("/api/skyline/days/1/turns/1").json()
     assert brief["situation"] and "what" not in brief

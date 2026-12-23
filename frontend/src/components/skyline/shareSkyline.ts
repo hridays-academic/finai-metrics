@@ -2,11 +2,10 @@
 // with the score and one square per turn on a stepped panel. No names and
 // nothing about the player beyond what they chose to share. Drawn in code.
 import { shareCanvas } from "../../lib/shareCard";
-import { MAX_DAY } from "../../lib/skyline";
+import { MAX_DAY, TIER_COLOURS } from "../../lib/skyline";
 
 const W = 1080;
 const H = 1920;
-const TIER_COLOURS = ["#f2c14e", "#ffa94d", "#8fb8ff", "#b9a6e0", "#7b7f88"];
 
 function load(src: string): Promise<HTMLImageElement | null> {
   return new Promise((ok) => {

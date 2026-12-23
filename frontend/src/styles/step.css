@@ -175,10 +175,12 @@
   --gl-edge: var(--line);
   --gl-edge-top: var(--line);
   --gl-blur: none;
+  /* Each score's colour (phase 30): gold, violet, sky blue, coral, grey. */
   --t-100: #ffd23f;
-  --t-85: #6fc3ff;
-  --t-50: #ffffff;
-  --t-25: #98a3c4;
+  --t-85: #b79bff;
+  --t-50: #6fc3ff;
+  --t-25: #ff8f7a;
+  --t-0: #a9b3cc;
 }
 :root[data-style="step"][data-look="black"][data-mode="light"] {
   --focus: #1668d6;
@@ -221,12 +223,28 @@
   --gl-fill: #ffffff;
   --gl-solid: #ffffff;
   --gl-clear-fill: #ffffff;
-  --t-100: #e0a400;
-  --t-85: #1f86dd;
-  --t-50: #16213e;
-  --t-25: #6d7894;
+  --t-100: #8a6100;
+  --t-85: #6a3fd0;
+  --t-50: #1167b1;
+  --t-25: #c23b22;
+  --t-0: #5a6580;
 }
 :root[data-style="step"][data-look="black"] {
+  & .tier-0 {
+    --tier: var(--t-100);
+  }
+  & .tier-1 {
+    --tier: var(--t-85);
+  }
+  & .tier-2 {
+    --tier: var(--t-50);
+  }
+  & .tier-3 {
+    --tier: var(--t-25);
+  }
+  & .tier-4 {
+    --tier: var(--t-0);
+  }
   & body {
     font-family: var(--font-sans);
     font-size: 17px;
@@ -724,21 +742,9 @@
     width: 26px;
     height: 26px;
   }
-  & .tier-mark .tier-name {
-    color: inherit;
-  }
-  & .tier-0 .tier-icon {
-    color: var(--t-100);
-  }
-  & .tier-1 .tier-icon {
-    color: var(--t-85);
-  }
-  & .tier-2 .tier-icon {
-    color: var(--t-50);
-  }
-  & .tier-3 .tier-icon,
-  & .tier-4 .tier-icon {
-    color: var(--t-25);
+  /* A score's name, points and mark all wear its colour. */
+  & .tier-mark :is(.tier-name, .tier-points, .tier-icon) {
+    color: var(--tier);
   }
   & .sky-rare {
     border-radius: 0;
@@ -843,7 +849,7 @@
 
 }
 
-/* The word a result stands for. White for 50, light blue for 85, grey below; a 100 fills with yellow. */
+/* The score's name, in its colour (always the light set: its outline is ink); a 100 fills with gold. */
 .sky-rise {
   --ink: #16213e;
   position: fixed;
@@ -867,10 +873,16 @@
   filter: drop-shadow(3px 0 0 var(--ink)) drop-shadow(-3px 0 0 var(--ink)) drop-shadow(0 3px 0 var(--ink)) drop-shadow(0 -3px 0 var(--ink)) drop-shadow(0 6px 0 var(--ink));
 }
 .sky-rise.tier-1 .sky-rise-word {
-  color: #7cc9ff;
+  color: #b79bff;
 }
-.sky-rise:is(.tier-3, .tier-4) .sky-rise-word {
-  color: #a9b2c6;
+.sky-rise.tier-2 .sky-rise-word {
+  color: #6fc3ff;
+}
+.sky-rise.tier-3 .sky-rise-word {
+  color: #ff8f7a;
+}
+.sky-rise.tier-4 .sky-rise-word {
+  color: #a9b3cc;
 }
 .sky-rise.tier-0 .sky-rise-word {
   font-size: min(230px, calc(182vw / var(--n)));
@@ -1239,4 +1251,25 @@
 }
 :root[data-style="step"][data-mode="light"] .skip-link {
   color: #ffffff;
+}
+
+/* ---------- #/studio (previews only): the new models up close ---------- */
+.studio { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--page, #0b1220); }
+.studio-stage { position: relative; flex: 1; min-height: 0; display: flex; gap: 2px; touch-action: none; cursor: grab; }
+.studio-stage:active { cursor: grabbing; }
+.studio-half { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
+.studio-half[hidden] { display: none; }
+.studio-half canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.studio-tag { position: absolute; left: 12px; top: 12px; padding: 4px 10px; background: rgb(8 14 30 / 78%); color: #fff; font-weight: 600; font-size: 14px; pointer-events: none; }
+.studio-none { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); padding: 8px 14px; background: rgb(8 14 30 / 78%); color: #fff; font-size: 14px; pointer-events: none; }
+.studio-wait { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); margin: 0; padding: 8px 14px; background: rgb(8 14 30 / 78%); color: #fff; }
+.studio-bar { padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); display: grid; gap: 8px; max-height: 44vh; overflow: auto; }
+.studio-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.studio-hour { display: flex; align-items: center; gap: 10px; font-size: 14px; min-width: 220px; flex: 1; }
+.studio-hour input { flex: 1; }
+.studio-hour span { font-variant-numeric: tabular-nums; min-width: 84px; }
+.studio-help { margin: 0; font-size: 13px; opacity: 0.8; }
+@media (max-aspect-ratio: 1/1) {
+  .studio-stage { flex-direction: column; }
+  .studio-row .btn { padding-inline: 10px; }
 }
