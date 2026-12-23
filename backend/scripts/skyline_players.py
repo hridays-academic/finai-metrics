@@ -1,7 +1,8 @@
 """How the matcher treats 750 typed answers from different kinds of players (phase 28).
 The answers in tests/skyline_players/ were written before the dictionary was; those in second/ to fifth/ after it, unseen, to
-check it wasn't only tuned to the first set.
-Run from backend/: python scripts/skyline_players.py [question] [--all]
+check it wasn't only tuned to the first set. day2/ and day3/ (phase 30) hold 150 a question for the later days, written
+before their lists.
+Run from backend/: python scripts/skyline_players.py [question] [--day2] [--all] [--grades]
 """
 import sys
 from collections import Counter
@@ -41,13 +42,14 @@ def check(q: int, outcome, folder: str = "") -> tuple[Counter, list[tuple[str, s
 if __name__ == "__main__":
     from app.services import skyline
 
-    turns = skyline.typed_turns(1)
+    n_day = next((int(a[5:]) for a in sys.argv if a.startswith("--day")), 1)
+    turns = skyline.typed_turns(n_day)
 
     def outcome(q, text):
         m, _ = skyline.read_typed(turns[q - 1], text)
         return "graded" if m.status == "accepted" else m.status
 
-    folder = next((f for f in ("second", "third", "fourth", "fifth") if f"--{f}" in sys.argv), "")
+    folder = next((f for f in ("second", "third", "fourth", "fifth") if f"--{f}" in sys.argv), "" if n_day == 1 else f"day{n_day}" + ("-second" if "--unseen" in sys.argv else ""))
     for q in [int(a) for a in sys.argv[1:] if a.isdigit()] or range(1, 6):
         n, wrong = check(q, outcome, folder)
         print(f"Q{q}: {n['sensible taken']} of {n['sensible']} sensible taken; nonsense graded {n['wrong nonsense']} of {n['nonsense']}, off-topic graded {n['wrong offtopic']} of {n['offtopic']}")

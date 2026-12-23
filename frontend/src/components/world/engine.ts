@@ -18,6 +18,7 @@ import { getGraphics, onGraphics, tellQuality, type Quality } from "../../lib/gr
 import { SKY_SOUND } from "../../lib/skySound";
 import { LEVEL_MAX, LEVEL_MOVE, TIER_COLOURS } from "../../lib/skyline";
 import { Kit, MATS, S, piece, scrap, type Tap } from "./kit";
+import { setTrade } from "./trade";
 import { LIGHT, Materials, SPACE_DIP, WARM_LIGHTS, skyMaterial } from "./materials";
 import { FIT, Mesher, PAT, loose } from "./mesher";
 import { Post } from "./post";
@@ -50,6 +51,8 @@ export interface WorldOptions {
   onSlow?: () => void;
   /** The page's stage box: the building is framed inside it. */
   frame: () => DOMRect | null;
+  /** What the day's company makes ("factory", "shop" or "tech"): its colours, goods and signs. */
+  trade?: string;
   /** Home: just the world, nothing to tap. */
   quiet?: boolean;
 }
@@ -174,6 +177,7 @@ export class WorldEngine {
 
   constructor(host: HTMLElement, opts: WorldOptions) {
     this.opts = opts;
+    setTrade(opts.trade);
     this.reduced = opts.reduced;
     this.renderer = new WebGLRenderer({ antialias: false, alpha: false, powerPreference: "high-performance", stencil: false });
     this.renderer.debug.checkShaderErrors = import.meta.env.DEV; // (asking makes the page wait for each one)
@@ -766,7 +770,7 @@ export class WorldEngine {
           for (let i = 0; i < n; i++) {
             k.rod(p(i), p(i + 1), 0.03, S.dark, 4);
             const q = p(i);
-            if (i) k.m.use({ c: [0xffc93c, 0x2468e0, 0xe8432e, 0xffffff][i % 4], r: 0.6 }).push(q[0], q[1], q[2], s * 0.9).prism([[-0.3, 0], [0.3, 0], [0, -0.7]], -0.02, 0.04).pop();
+            if (i) k.m.use({ c: [0xffc93c, S.blue.c, 0xe8432e, 0xffffff][i % 4], r: 0.6 }).push(q[0], q[1], q[2], s * 0.9).prism([[-0.3, 0], [0.3, 0], [0, -0.7]], -0.02, 0.04).pop();
           }
         }
       }

@@ -22,6 +22,9 @@ const mats = () => {
   return MATS.current;
 };
 
+/** What the day's company makes; world/trade.ts sets it, with the two colours below. */
+export const MAKES: { now: "packets" | "sweets" | "toys" } = { now: "packets" };
+
 // ---------- Surfaces ----------
 
 export const S = {

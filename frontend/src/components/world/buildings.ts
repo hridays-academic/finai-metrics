@@ -5,7 +5,7 @@
 import { Box3, Group, Vector3, type Object3D } from "three";
 import { BRICK, Kit, S, lampGlass, litPane, piece, surf, type Tap, type Tone } from "./kit";
 import { PAT, type Surf } from "./mesher";
-import { People, Puffs, barrel, bench, bicycle, bush, carInto, CAR_COLOURS, crate, flag, fountain, heap, packet, sack, tree, van, weeds, type P3 } from "./props";
+import { People, Puffs, barrel, bench, bicycle, bush, carInto, CAR_COLOURS, crate, emblem, flag, fountain, heap, packet, sack, tree, van, weeds, type P3 } from "./props";
 
 export { BUILDING_LOW, BUILDING_NAMES, buildingFor } from "../../lib/skyline";
 
@@ -76,6 +76,8 @@ function signBoard(k: Kit, s: Built["sign"], lamps = 2) {
   const x = s.x - s.w / 2;
   k.box(x - 0.18, s.y - 0.18, s.z - 0.34, s.w + 0.36, s.h + 0.36, 0.26, S.blueDark, { bev: 0.08 });
   k.box(x, s.y, s.z - 0.12, s.w, s.h, 0.12, S.white, { bev: 0.03 });
+  const e = Math.min(1.1, s.h * 0.62);
+  emblem(k, x + e * 0.35, s.y + s.h + 0.16, s.z - 0.2, e);
   for (let i = 0; i < lamps; i++) {
     const lx = x + (s.w * (i + 0.5)) / lamps;
     k.rod([lx, s.y + s.h + 0.1, s.z - 0.2], [lx, s.y + s.h + 0.62, s.z + 0.35], 0.05, S.iron, 6);
@@ -593,7 +595,7 @@ function store(): Built {
   for (const s of [-1, 1]) {
     const bx = s * 3.18;
     k.box(bx - 0.5, g0 + 5.0 + fh * 2 - 0.75, z1 + 0.1, 1.0, 0.1, 0.5, S.brass, { bev: 0 });
-    k.box(bx - 0.42, g0 + 5.0 + fh + 0.7, z1 + 0.42, 0.84, 3.05, 0.06, { c: 0x2468e0, r: 0.8, p: PAT.none }, { bev: 0 });
+    k.box(bx - 0.42, g0 + 5.0 + fh + 0.7, z1 + 0.42, 0.84, 3.05, 0.06, { c: S.blue.c, r: 0.8, p: PAT.none }, { bev: 0 });
     k.box(bx - 0.42, g0 + 5.0 + fh + 1.1, z1 + 0.44, 0.84, 0.22, 0.07, { c: 0xffffff, r: 0.8, p: PAT.none }, { bev: 0 });
     k.box(bx - 0.2, g0 + 5.0 + fh + 2.2, z1 + 0.44, 0.4, 0.4, 0.07, { c: 0xffffff, r: 0.8, p: PAT.none }, { bev: 0 });
   }
@@ -649,7 +651,7 @@ function store(): Built {
   k.tap("plant", [-4.9, 0, z1 + 1.4, -3.1, 3.5, z1 + 3.2]);
   k.tap("plant", [3.1, 0, z1 + 1.4, 4.9, 3.5, z1 + 3.2]);
   const out = done(k, names, { door: new Vector3(0, 0, z1 + 2.8), foot: [x0 - 3, z0 - 0.8, x1 + 3, z1 + 4], radius: 17, height: ty + 6.6, pitch: 7, roof: new Vector3(3.4, ty + 0.65, z0 + 4), sign });
-  const f = flag(5.4, 2.8, 0x2468e0, 0xffffff);
+  const f = flag(5.4, 2.8, S.blue.c, 0xffffff);
   f.group.position.set(-3.2, ty + 0.65, z0 + 5.2);
   out.group.add(f.group);
   out.tick = f.tick;

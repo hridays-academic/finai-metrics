@@ -238,10 +238,10 @@ def from_wordnet(wn: WordNet, taken: set[str]) -> list[dict]:
     return out
 
 
-def hints() -> dict[str, list]:
-    """rule -> [[word lists...], target] with the classes written out."""
+def hints(extra: str = "") -> dict[str, list]:
+    """rule -> [[word lists...], target] with the classes written out. extra: a typed day's own hints, which may use them."""
     classes, out, rule = {}, {}, ""
-    for line in (SRC / "hints.txt").read_text(encoding="utf-8").splitlines():
+    for line in [*(SRC / "hints.txt").read_text(encoding="utf-8").splitlines(), *extra.splitlines()]:
         if not line or line.startswith("#"):
             continue
         if line.startswith("*") and " = " in line:

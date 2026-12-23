@@ -314,8 +314,51 @@ def use(g: dict, item: list, year: int) -> Optional[tuple[int, str]]:
     return (2 if made == "mix" and rivals != "few" else 3), why
 
 
+# ---------- "What could you mix in?" and "What could you sell it as?" (days with their own file, phase 30) ----------
+
+def mix(g: dict, item: list, year: int) -> Optional[tuple[int, str]]:
+    """Something to stretch a sweet with. The good ones are written by hand, so what is left here is a stretch itself."""
+    if g["k"] not in ("animal", "product"):
+        return None
+    w, way = Words(item[-1]), item[0]
+    if g["k"] == "animal":
+        return 3, _say("{X} belong on the farm, not in a sweet.", w)
+    made = g["f"][1]
+    if made == "magic":
+        return 3, _say("Everyone would buy a sweet with {it}, but nobody knows how to make {it}.", w)
+    if made == "food":
+        return 3, _say(_pick(way, "You could mix {it} in, but {x} and chocolate would taste odd together.", "{X} could fill the mix, but a little cocoa would get lost in {it}."), w)
+    if made in ("drink", "plant"):
+        return 3, _say("{X} with a little cocoa would taste odd, and it wouldn't keep for weeks.", w)
+    if made in ("mix", "soap", "chem", "medicine"):
+        return 3, _say("Nobody should eat {x}, so it can't go in a sweet.", w)
+    return None
+
+
+def reach(g: dict, item: list, year: int) -> Optional[tuple[int, str]]:
+    """What a stretching arm could be sold as, for whom, or where."""
+    way = item[0]
+    if g["k"] in ("animal", "product"):
+        w = Words(item[-1])
+        if g["k"] == "animal":
+            return 3, _say("It could reach {x}, but few homes would buy an arm for that.", w)
+        if g["f"][1] in ("food", "drink", "plant", "service", "jewel", "fuel"):
+            return None
+        return 3, _say(_pick(way, "People may want {x}, but this arm can't do that job.", "It would be a poor choice for {x}, because all it does is stretch and grab."), w)
+    if g["k"] == "people" and "hard" not in g["f"]:
+        return 2, "They might find it handy, but that's far fewer buyers than all the homes with children."
+    if g["k"] == "place" and g["f"][0] != "nobody" and not g["y"] and "closed" not in g["f"]:
+        return 2, "It could be handy there, but each one needs only one or two."
+    return None
+
+
+def plan(g: dict, item: list, year: int) -> Optional[tuple[int, str]]:
+    """A question about what to do: its own list and hints answer it, and the dictionary has nothing to add."""
+    return None
+
+
 Rule = Callable[[dict, list, int], Optional[tuple[int, str]]]
-RULES: dict[str, Rule] = {"sell": sell, "win": win, "monthly": monthly, "save": save, "use": use}
+RULES: dict[str, Rule] = {"sell": sell, "win": win, "monthly": monthly, "save": save, "use": use, "mix": mix, "reach": reach, "plan": plan}
 # A few words change what is being asked of an idea.
 TWISTS: dict[str, tuple[frozenset[str], Rule]] = {
     "win": (frozenset("free gift gifts give giving with inside".split()), gift),

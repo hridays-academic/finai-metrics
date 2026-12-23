@@ -1,0 +1,464 @@
+# Skyline day 2, Ferrero, as five typed questions (phase 30). DRAFT wording.
+# How to write one of these: docs/claude/skyline-day-recipe.md. Build: python scripts/skyline_typed_build.py
+# An answer: checks | why, in one sentence | way of saying it = another way = another way
+#   G reaches the goal, C this company can do it, K it keeps working, + few people would think of it (our estimate)
+#   GCK+ is 100, GCK 85, any two 50, one or none 25. "?" means too vague to act on, which is also 25.
+
+scene: 1946, a small hill town in northern Italy. A pastry maker opens a sweet kitchen just after the war.
+background: Pietro Ferrero started it in 1946, in a sweet kitchen in Alba, a small town in the hills of northern Italy.
+background: It makes Nutella, Kinder and Ferrero Rocher, and the family still owns it.
+
+[1] 1946 mix | Sweet, without much cocoa
+story: You make sweets in a small hill town, with farms all around. Everyone wants chocolate, but after the war cocoa is rare and costs a lot.
+question: What could you mix with a little cocoa to make it go further?
+hint: Type an ingredient
+checks: A little cocoa still tastes rich. | It's cheap and easy to find near a hill town in 1946. | It keeps for weeks without a fridge, so shops can sell it.
+real: hazelnuts | He mixed local hazelnuts and sugar with a little cocoa, and shaped the paste into a loaf that people sliced and ate on bread. | https://www.encyclopedia.com/books/politics-and-business-magazines/ferrero-spa | https://en.wikipedia.org/wiki/Pietro_Ferrero
+broad: You could try it, but it wouldn't make a little cocoa taste like more.
+answers:
+GCK+ | Nuts give the rich taste, sugar makes it sweet, and it can be cut and sold by the slice. | nut paste = hazelnut paste = paste of hazelnuts = ground nuts and sugar = nuts and sugar = hazelnuts and sugar = nut spread = nuts paste = sugar and nuts = paste of nuts
+GCK+ | They're sweet and creamy when cooked, and they fall from the trees on the hills. | chestnuts = chestnut = chestnut flour = chestnut paste = sweet chestnuts
+GCK+ | Roasted grain tastes a little like cocoa, and it costs very little. | roasted barley = barley = malt = roasted barley powder = malted barley = barley powder = roasted wheat = roasted grain = roasted flour = roasted wheat flour = toasted flour
+GCK+ | It tastes a bit like cocoa, it's already sweet, and it grows in the south of the country. | carob = carob powder = carob beans = carob flour
+GCK+ | Thin crisp layers make a little chocolate feel like a lot, and they stay crunchy in a packet. | wafers = wafer = crispy layers = wafer layers = thin biscuit layers = wafer pieces = ice cream cones = cone pieces
+GCK+ | Dried figs are sweet and sticky, and farms nearby can dry plenty of them. | figs = dried figs = fig paste = anjeer
+GCK | They grow on the hills around you, taste rich, and keep for months. | hazelnuts = hazelnut = local hazelnuts = local nuts = ground hazelnuts = filberts = cob nuts = nuts from the hills
+GCK | Nuts are rich and filling, so a little cocoa tastes like more. | nuts = nut = ground nuts = chopped nuts = crushed nuts = nut powder = grinded nuts = mixed nuts = roasted nuts = kernels = local nut from hills = dry fruit nuts = nutz
+GCK | They grind into a smooth, rich paste, and they keep well. | almonds = almond = badam = almond paste = marzipan = kaju badam = roasted almonds = almond powder = almond flour
+GCK | They grow near hill farms, and they taste good with cocoa. | walnuts = walnut = akhrot = walnut pieces = chopped walnuts
+GCK | It melts into a chewy, sweet filling, so each piece needs very little cocoa. | caramel = toffee = burnt sugar = nougat = crushed caramel = fudge = caramel pieces = butterscotch = brittle
+GCK | It makes a small amount of chocolate crunchy and filling. | biscuit crumbs = biscuits = biscuit = cookies = crushed biscuits = cookie = cookie crumbs = biscuit powder = broken biscuits = cake crumbs = rusk = rusks = biscuit pieces
+GCK | It's light and crisp, so a thin coat of chocolate covers a lot of it. | puffed rice = crispy rice = rice crispies = puffed grain = popped rice = murmura = puffed wheat = popcorn = cereal = corn flakes = cornflakes
+GCK | Bees on the farms make it, it never goes off, and it sweetens without sugar. | honey = local honey = bee honey = honey of bees = honey from bees = shahad = hunny
+GCK | Oats are cheap and filling, and they stay good in a dry packet. | oats = oat = rolled oats = oatmeal = oats and honey = muesli = granola = oates
+GCK | They're sweet already, and dried fruit keeps all winter. | dried fruit = dried fruits = raisins = raisin = sultanas = currants = dates = dry fruits = dry fruit = prunes = dried apricots = dried grapes = kishmish = apricots = fruits which are dry = dried plums = cranberries = khajoor
+GCK | It gives crunch for almost nothing, and nobody throws old bread away after a war. | toasted breadcrumbs = breadcrumbs = bread crumbs = crumbs = dry bread = toast crumbs = old bread
+GCK | It gives a creamy taste and, dried, it keeps for a long time. | milk powder = powdered milk = dried milk = dry milk = powder milk = condensed milk = vanilla and milk powder = sweet milk
+GC | Peanuts grind into a rich paste, but few are grown near a hill town in Italy. | peanuts = peanut = peanut butter = groundnut = moongfali = mungfali
+GK | Cashews taste lovely with cocoa, but they'd have to come from far away. | cashews = cashew = cashew nuts = kaju = pistachios = pistachio = pista = macadamia = brazil nuts = pecans = exotic nuts
+CK | It makes cocoa sweeter, but on its own it can't make a little taste rich. | sugar = more sugar = cane sugar = brown sugar = icing sugar = powdered sugar = some sugar = cheeni = sugar powder
+CK | It's sweet and cheap, but it can't give the rich taste people miss. | sugar syrup = syrup = sugar beet syrup = molasses = treacle = beet sugar = jaggery = gur = gud = sugar beet = golden syrup = corn syrup = maple syrup = grape syrup = glucose
+GC | It makes cocoa creamy, but fresh milk goes sour in a few days. | milk = fresh milk = cow milk = cows milk = goat milk = milk and sugar = doodh = buffalo milk = add milk = lots of milk
+GC | It makes a rich filling, but it goes off quickly without a fridge. | cream = whipped cream = fresh cream = cream from local cows = cream cheese = malai = custard = mascarpone
+GC | It makes cocoa rich and smooth, but in warm weather it turns bad. | butter = ghee = margarine = lard = fat = animal fat
+CK | It makes cocoa go further, but too much of it tastes like dough. | flour = wheat flour = wheat = corn flour = maize flour = cornflour = rice flour = atta = maida = flour and sugar = flour of wheat = starch = cornstarch = corn starch = semolina = suji = rava = corn
+CK | It fills people up cheaply, but few would call it a chocolate treat. | bread = slices of bread = bread pieces = roti = pieces of bread = bun = buns
+CK | It's cheap and filling, but plain rice doesn't taste of chocolate. | rice = boiled rice = cooked rice = grains = grain = millet = ragi = quinoa
+GC | They're sweet and creamy, but they came from far away and went brown in days. | bananas = banana = mashed banana = kela
+CK | Coconut is sweet and keeps when dried, but it had to come by ship. | coconut = coconut flakes = dried coconut = nariyal = desiccated coconut = coconut milk = coconut powder
+GC | Sweet fruit goes well with chocolate, but fresh fruit rots within days. | fruit = fresh fruit = fruits = berries = strawberries = cherries = apples = grapes = pears = local fruit = oranges = peaches = apple = strawberry = cherry = raspberries = plums = mango = fruit pieces
+GCK | It keeps for months in a jar, and a little cocoa on top is enough. | jam = fruit jam = jelly = marmalade = fruit paste = plum jam = fruit syrup = apple paste = quince paste
+GCK | The peel is usually thrown away, and in sugar it keeps for months. | orange peel = candied peel = candied orange = lemon peel = candied fruit = orange peel in sugar = peel = fruit peel = lemon = orange zest
+CK | It smells lovely, but it can't stretch a little cocoa very far. | vanilla = vanilla essence = cinnamon = spices = mint = nutmeg = ginger = flavouring = essence = peppermint = cardamom = chocolate flavour = chocolate essence = flavour = elaichi = aniseed
+GC | They go well together, but coffee was rare and costly too. | coffee = coffee powder = coffee beans = instant coffee = espresso = ground coffee
+GCK+ | Its roasted root tastes dark and bitter like cocoa, and it grows nearby. | chicory = chicory root = roasted chicory = coffee substitute = roasted roots = dandelion root = roasted acorns = acorns
+C | Water is free, but it would leave the chocolate thin and dull. | water = ice = hot water = more water = pani = snow
+GC | They make it light and airy, but fresh egg doesn't keep for long. | egg whites = eggs = egg = whipped egg = meringue = egg whites with sugar = foam = mousse
+GCK+ | Tiny bubbles make the same chocolate feel bigger, and air costs nothing. | air = air bubbles = bubbles = whip air into it = whipping it = more air = puff it with air
+GC | It's smooth and cheap, but a bean paste may taste strange to people who want chocolate. | chickpeas = beans = lentils = chickpea paste = mashed chickpeas = soya = soy flour = chickpeas with sugar = besan = gram flour = soybeans = dal = peas
+CK | It's cheap and fills a lot, but people would notice the potato. | potatoes = potato = mashed potato = potato starch = sweet potato = sweet potatoes = pumpkin = carrots = carrot = beetroot = vegetables = turnips = cooked potatoes
+GCK | They're cheap, a little nutty, and keep for months in a sack. | sunflower seeds = seeds = pumpkin seeds = sesame seeds = sesame = til = melon seeds = poppy seeds = flax seeds = seed paste = chia seeds = halva
+CK | It makes cocoa smooth and cheap, but too much oil tastes greasy. | oil = vegetable oil = olive oil = cocoa butter = sunflower oil = palm oil = coconut oil = hazelnut oil
+C | It's far too salty and strong to sit next to cocoa. | cheese = salt = garlic = onion = onions = ketchup = pepper = mustard = pickle = chilli = vinegar = mayonnaise = chili = fish = meat = bacon = tomato
+C | It's a good meal, but nobody wants it in a sweet. | pasta = spaghetti = pizza = noodles = macaroni = soup = burger = sausages
+C | That only helps if you have more cocoa, and nobody does. | more chocolate = more cocoa = chocolate = cocoa = cocoa powder = extra cocoa = chocolate chips = dark chocolate = chocolate powder = white chocolate = milk chocolate
+CK | It fills a gap, but it doesn't taste rich next to cocoa. | marshmallow = marshmallows = gelatine = gelatin = gum = chewing gum = candy = sweets = sprinkles = hard candy = boiled sweets
+- | It's the right colour, but nobody would take a second bite. | mud = dirt = soil = sand = clay = earth = brown paint = paint = mud because it is brown = dirt from the garden = brown colour = dust = colour
+- | It would stretch the cocoa, but it isn't food. | sawdust = wood = wood powder = paper = cardboard = chalk = plastic = wool = leaves = grass = tree bark = cotton = hay = straw
+- | Bakers did cheat like that long ago, and people got ill. | brick dust = brick powder = ash = ashes = coal = charcoal = stones
+- | It would make chocolate cost even more. | gold dust = gold = diamonds = silver = saffron = truffles = caviar
+- | That would clean your teeth and end your business. | soap = washing powder = toothpaste = shampoo = detergent
+- | A clever idea, but nobody has found any growing yet. | magic beans = magic = magic powder = fairy dust = pixie dust = magic dust
+- | It smells of the farm, and it should stay there. | cow poo = poo = cow dung = manure = dung = fertiliser
+- | Children would talk about it, but they wouldn't buy it twice. | bugs = ants = insects = worms = beetles = crickets = spiders = flies = dinosaur eggs
+- | A sad idea, and too salty for a sweet. | tears = tears of a hungry child = tears of a child = sweat = sea water
+- | They'd ruin the taste, and your brother would want them back. | socks = my brothers socks = shoes = clothes = old socks = hair
+? | It would sell well, but what would you put in the mix? | happiness = love = kindness = joy = hope = friendship = smiles
+? | That's the right idea, but which thing from the farms would you choose? | something local = local food = farm food = something sweet = anything cheap = things from the farm = local ingredients = something cheap = farm products = something from the farms = sweetener = sweetners = filler = cheap ingredients = something brown
+C | It would make people merry, but children couldn't eat it. | wine = rum = brandy = alcohol = liqueur = beer = grappa = whisky
+CK | Tea is cheap, but its taste gets lost under cocoa. | tea = tea leaves = chai = green tea = herbs
+GC | It's thick and tangy, but it needs a fridge that few shops have. | yoghurt = yogurt = curd = dahi = ice cream = paneer = khoya = mawa = ricotta
+GCK | Two sorts of roasted nuts and grain keep well and cost little. | nuts and biscuits = nuts and raisins = nuts and honey = honey and nuts = nuts and milk = nuts and wafers = nuts and dried fruit = trail mix
+hints:
+nut nuts hazelnut hazelnuts almond almonds, sugar honey paste ground crushed butter spread => nut paste
+nut nuts, * => nuts
+milk, powder powdered dried dry condensed => milk powder
+bread breadcrumb biscuit biscuits cookie, old leftover crumbs crumb stale broken toasted toast => biscuit crumbs
+dried dry, fruit fruits grapes berries => dried fruit
+local farm farms nearby hill hills, * => ?something local
+
+[2] 1951 plan | A few coins
+story: You now make a soft spread of nuts and cocoa. Children love it, but a whole pack costs more than they have.
+question: How could a shop still sell it to them?
+hint: Type an idea
+checks: A child with a few coins can have some. | A small shop can do it easily. | Children come back for more, and the shop still earns.
+real: spread on bread | Children brought a slice of bread to the shop, and the shopkeeper covered it with the spread. People called it "the smearing". | https://www.encyclopedia.com/books/politics-and-business-magazines/ferrero-spa
+broad: That might please them, but would a child with only a few coins get to eat some?
+topic: jar pack bread coin coins spoon slice child children kid kids shop shopkeeper parents spread price pay money school taste lick lollipop
+answers:
+GCK+ | The child brings the bread, so the shop sells only a thin layer for a coin. | spread on their own bread = bring their own bread = children bring bread = bring your own bread = smear it on their bread = smearing on bread = smearing = they bring bread = children bring bread and shop put it = let them bring bread
+GCK+ | It's warm, it's cheap, and two shops sell more at once. | sell it with the baker = work with the bakery = team up with the baker = baker next door = with the bakery = bakery = sell with bread together = bakers = fill buns at the bakery
+GCK+ | It fits a small coin, and there's nothing to wash or carry home. | on a stick = lollipop = chocolate lollipop = on a stick like a lollipop = a stick to dip = dipping stick = breadstick = bread sticks = dip sticks = breadstick dipped in it = dip a biscuit
+GCK+ | They pay the shop back with something it can use again. | return the jar = bring back the empty jar = return empty jars = give money back for the jar = deposit on the jar = collect empty jars = bring your own cup = own container = return the empty jar
+GCK+ | A small treat each time adds up, and they keep coming to the same shop. | stamp card = collect stamps = loyalty card = collect stamps and get a jar free = collect coupons = points card = tokens = coupon = coupons = stamps = voucher = vouchers
+GCK | One slice costs the shop very little, and a child can pay for it with a coin. | spread on bread = on bread = slice of bread = on a slice of bread = bread with spread = sell slices of bread = put it on bread = bread and spread = by the slice = a slice = single slices = bread slice = one slice
+GCK | A sandwich after school costs little and needs no pack. | sandwich = sandwiches = sell sandwiches = one sandwich = filled roll = bread roll = inside a bread roll = small bread roll = rolls = sandwich shop = wraps
+GCK | A spoonful costs a coin, and one jar serves a whole class. | by the spoon = spoonful = by the spoonful = one spoon = a spoon = sell a spoonful = spoon = one coin a spoon = spoonfuls = spoon for one coin = sell by spoon = give them a spoon = scoops = by the scoop = let them lick the spoon
+GCK | A tiny pack fits a few coins, and shops can keep a box of them by the till. | small packs = small jars = tiny jars = mini jars = smaller packs = small packets = smaller jars = small size = mini packs = tiny packs = small pots = mini version = small tubs = snack size = little jars = little packs = small portions = small bottle = small box = smaller = small = mini = tiny = small cups = small tin = small tubs for kids = one rupee packet = small tub = less
+GCK | A flat little packet costs almost nothing to make, and a child can open it. | sachets = sachet = small sachets = pouches = single serving = one serving packs = single portions = small tube = portion packs = single use packs = foil packs
+GCK | The shop opens one pack and sells it a little at a time. | sell it loose = open a jar and sell bits = loose = sell from an open jar = open one jar = sell portions = portions = sell a little = sell a small amount = little by little = small pieces = divide the jar = split it = split the jar = cut it into pieces = cut into squares = cut the loaf = quantity less = give little = a small amount = half jars = half = less in the pack = less quantity = squares
+GCK | A biscuit holds just enough, and it's gone before it can spill. | on a biscuit = biscuits = on biscuits = on crackers = crackers = biscuit with spread = between two biscuits = cookies = on a cookie = ice cream cones = cones = wafer = wafers = on a waffle = in a pastry
+GCK | A paper cup costs almost nothing, and they can eat it on the way home. | paper cup = small cup = in a cup = cup with a stick = cups = little cup = in a small cup = cup = with a small spoon = paper cone
+GCK | Four children with a coin each can buy what one can't. | share a jar = share = sharing = share with friends = friends share = four children share one jar = buy it together = put coins together = group of friends = split the cost = share between friends = pool their money = five friends buy one together = club together = kids share
+GC | It works today, but the shop has to remember who still owes. | pay later = pay a bit each week = pay in parts = credit = on credit = udhaar = udhar = instalments = installments = pay slowly = pay in small amounts = let them pay later = save up with the shop = pay weekly = layaway = tab = monthly payments = pocket money savings = save money
+GC | It gets them in, but the shop loses a little on each one. | lower the price = cheaper = make it cheaper = discount = discounts = half price = low price = reduce the price = childrens price = children's price = kids price = special price = price cut = sale = less money = less price = offers = cheap = reduce cost = lower cost = decrease the price
+GC | They'd love it and tell their parents, but free tastes don't pay the shop. | free samples = samples = free taste = give a taste = tasting = free = give it free = taste = try it free = let them taste it = free spoonful = small taste = give samples = let them lick the jar = sample = free tasting
+GK | Parents have the money, but you'd still need something small for the days they say no. | sell to parents = ask parents to buy = parents = tell their parents = parents buy it = mothers = sell to mothers = get their parents to pay = make parents pay = ask their mum = parents pay = ask their parents = grandparents = make parents want it
+GC | Hungry children pass the gate each day, but the school may not allow it. | sell at school = school = school canteen = outside school = after school = sell in the school = near the school = at the school gate = tuck shop = school lunch = canteen = in schools = sell to schools = lunch
+CK | It's fair, but a small shop needs only so much help. | work for it = let them help in the shop = kids work in the shop = help the shopkeeper = do small jobs = earn it = wash the dishes = make them wash dishes = clean the shop = do chores = hire the children = jobs for kids = help carry = make them work = sweep the shop
+CK | It would be friendly, but the shop can't pay its bills with that. | swap = trade = trade toys = swap toys = trade marbles = barter = trade it for marbles = exchange = swap for eggs = swap toys for it = trade something = sell it for hugs = pay with a joke = hugs = pay with a smile = pay with drawings
+GC | A birthday treat is nice, but it comes only once a year. | birthday treat = on birthdays = birthday = birthday gift = gift = as a gift = present = festival gift = holiday treat = party = parties
+CK | It might win a few packs, but most children would go home with nothing. | competition = contest = lucky draw = prize = win a jar = raffle = prizes = game = lottery = quiz = win it = games = lucky dip
+CK | A cheaper recipe helps the price, but children might miss the taste they love. | cheaper recipe = less cocoa = use less nuts = less nuts = cheaper ingredients = more sugar = change the recipe = a cheaper version = low quality version = smaller nuts
+GK | It would sell for a few coins, but that needs a new machine in every shop. | vending machine = a tap in the shop = a spread tap = chocolate fountain = dispenser = a machine = pump = a spread tap in the wall = fountain = coin machine = slot machine
+CK | It shows children the spread, but it doesn't make it cost any less. | adverts = advertise = advert = posters = poster = tv ad = ads = advertising = tell everyone = nice packaging = better packaging = colourful packet = cartoon on the pack = toy inside = put a toy in it = sign = window display = jingle = new flavour = stickers = decorate the shop
+C | Nice for a day, but the shop would soon have nothing left to sell. | give it away = give it to them = for free = give it for free = donate = donate it = charity = gift it all
+- | That gets them the spread and a lot of trouble. | steal = steal it = steal from parents = rob a bank = steal money = steal from their parents = theft = cheat = fake money
+- | It would be sticky, loud and gone in a minute. | make it rain spread = squirt it in their mouth = throw it = spray it = swimming pool of spread = food fight = bath in it
+- | A smell is free, but nobody gets full from it. | sell the smell = smell it = let them smell it = sniff
+- | Nobody buys a pack they can't find. | make the jar invisible = invisible jar = invisible = hide it = hide the jar
+- | A sister costs far more than a jar. | pay with their little sister = sell their sister = sell their brother = sell my brother = trade my sister
+- | Dogs would agree, but chocolate makes them ill. | sell it to dogs = dogs = give it to dogs = cats = pets = to pets = animals
+- | They'd eat it, but they aren't the ones with a few coins. | teachers = give it to teachers first = sell to teachers = sell to adults = adults = rich kids = rich children = sell to rich people = tourists
+- | Not in 1951. Shops then sold to the person standing in front of them. | online = website = app = instagram = internet = youtube = amazon = delivery app = on the internet = social media = online order = pay by phone = upi
+? | That's the right direction, but what would the child be handed for a few coins? | make it affordable = affordable = help them = make it possible = be kind = be nice to them = something small = make it easy = give them a chance = ask nicely = kids menu = make a kids version = for kids = make small for children = something cheap
+GCK | One small treat a day keeps them coming, and the shop still earns on each. | daily treat = one bite = bite size = bites = bite = small treat = small treats = sweets with it inside = small chocolates = candy = chocolate bars = put it in small sweets = little balls = truffles = balls = make small sweets = filled chocolates
+GC | It sells the last bits, but there won't always be some. | sell leftovers = leftovers = what is left in the jar = broken packs = last bits = old jars = damaged jars = scrape the jar
+GCK | A drink needs just a spoonful, and a glass of milk is cheap. | mix it with milk = in milk = chocolate milk = hot chocolate = drink = milkshake = as a drink = milk drink = put it in milk
+GC | Clever for a class, but it needs a grown-up to bring in the money. | class jar = one jar per class = school club = kids club = club = a jar for the class = teacher buys one = members club
+GK | It would be a cheap snack, but it takes a kitchen that most small shops don't have. | cook with it = cake = cakes = sell cake = bake cakes = cupcakes = brownies = ice cream = cooked snacks
+GCK+ | The child brings an old cup, so the shop sells only the spread. | bring their own cup = bring a cup = own cup = bring a spoon = bring their own spoon = bring a small bowl = fill their own pot = refill = refills = refill the jar
+GCK | A cone holds a spoonful, and the child eats the cone as well. | in a cone = cone = ice cream cone = wafer cone = small cone = in a wafer = wafer cup = edible cup
+GCK | Fruit is cheap in season, and a little spread makes it a treat. | on fruit = dip fruit in it = apple slices = banana with spread = on a banana = apple with spread = fruit = strawberries
+GCK | A thin hot pancake costs little, and the smell brings more children in. | pancake = pancakes = on a pancake = crepe = crepes = waffle = waffles
+GCK | A scoop by weight lets each child pay for as much as they can. | sell by weight = by weight = weigh it = weigh out a little = by the gram = 50 grams = scoop = a scoop = ladle
+GCK | A wrapped slice needs no plate, and it can go in a pocket. | wrap it in paper = in paper = paper wrap = in a leaf = wrapped slice = in foil = small foil pack
+GCK+ | It looks like toothpaste, and a child squeezes out a little at a time. | tube = in a tube = tubes = squeeze tube = toothpaste tube = squeeze it out = squeezy pack
+GCK | One small square is a treat for one coin, and it isn't sticky. | make it solid = small blocks = one square = small piece = pieces = cut it in pieces = cut into small pieces = cubes = bar = small bars = slices
+GCK | Half a pack costs half as much, and many families would choose it as well. | half jar = half pack = half size = half a jar = medium pack = quarter pack = quarter jar
+GCK+ | Children save a coin at a time, and the shop knows they'll come back. | save up = saving box = savings box = let them save = save a little each week = piggy bank = pay before a little each week = savings card = put money aside
+GC | Two for the price of one is a bargain, but the pair still costs too much for some. | two for one = buy one get one free = buy one get one = offer = special offer = combo = deal
+GC | One cheap day a week fills the shop, but the other six days are the same as before. | cheap day = children's day = one cheap day = special day for children = happy hour = saturday sale = discount day = student day = student discount
+GC | A stall sells quickly in the sunshine, but not when it rains. | stall = cart = street cart = food stall = van = sell from a van = at the park = in the park = market stall = at the fair = at the playground = playground
+CK | A prettier pack still costs the same. | nicer jar = pretty jar = colourful jar = toy in the jar = free toy = put a toy in = sticker inside = cartoon on the jar = glass they can keep
+GC | A bigger pack is cheaper for each spoonful, but it costs even more to buy. | bigger jar = big jar = family pack = family jar = bulk = large jar = big tin
+CK | Older children could earn a little, but the shop needs selling, not more sellers. | let children sell it = kids sell it to friends = paper round = sell lemonade = sell their old toys = get a job
+C | It would be a long wait with no treat, and the shop earns nothing. | wait until they grow up = wait = save until they are older = no spread = say no = tell them to wait
+CK | Good marks deserve a treat, but it's hard for a shop to check them. | reward for good marks = good marks = for good children = reward for homework = if they do homework = for helping at home = for good behaviour
+GCK | Hot toast smells good, and one slice is enough. | toast = on toast = hot toast = toasted bread = toast stand = grilled bread = roti = on roti = chapati = rolled in roti = roti roll
+GCK | A small pastry with a filling costs a few coins, and any baker can make it. | croissant = pastry = small pastry = doughnut = donut = doughnuts = filled biscuit = bun = buns = cream bun = in a bun = small bun
+C | A machine that lends money would cost more than the shop. | bank for kids = loan = loans = give them a loan = borrow money = borrow = lend them money
+hints:
+bring brings bringing own their, bread slice toast roti => spread on their own bread
+bread slice sandwich toast bun, * => spread on bread
+small smaller tiny mini little half less short single, jar jars pack packs packet packets size bottle tub tubs tin box quantity version portion amount => small packs
+spoon spoonful scoop, * => by the spoon
+share sharing together friends join pool, * => share a jar
+pay, later week weekly slowly bit month small after next => pay later
+biscuit biscuits cracker crackers cone cones waffle, * => on a biscuit
+cup cups, paper small little stick own => paper cup
+free, taste sample samples spoon lick try bite => free samples
+taste, first ask => free samples
+low lower reduce less cut cheap cheaper decrease, price cost money rate => lower the price
+work job jobs help clean wash sweep earn, * => work for it
+swap trade exchange, * => swap
+school schools class, * => sell at school
+parent parents mother mothers mum dad father, buy pay ask tell money => sell to parents
+piece pieces cut divide split portion portions, sell small jar loaf pack => sell it loose
+empty return bring back, jar jars bottle container cup => return the jar
+stamp stamps card coupon collect, * => stamp card
+stick lollipop, * => on a stick
+squeeze tube sachet pouch, * => sachets
+
+[3] 1968 plan | Chocolate for children
+story: Your sweets sell all over the country. Parents like giving chocolate to children, but they worry about too much of it at once.
+question: How could you make a chocolate that parents are happy to give?
+hint: Type an idea
+checks: Parents worry less about it. | A sweet factory can make it. | Children still love it, so families buy it again.
+real: small bars | It made a chocolate with more milk, split into small bars that were each wrapped on their own, so parents could give one at a time. | https://www.kinder.com/uk/en/our-care/thoughtful-treating | https://en.wikipedia.org/wiki/Kinder_Chocolate
+broad: It's an idea for a chocolate, but would it stop parents worrying about too much?
+topic: chocolate chocolates bar bars sugar milk parents mother mothers child children kid kids healthy wrapper pack cocoa sweet teeth piece pieces eat
+answers:
+GCK+ | One piece at a time is easy to give, and the rest stays fresh in its wrapper. | individually wrapped = wrap each piece = wrapped one by one = wrap each small piece = separate wrappers = single pieces in wrappers = one piece in one wrapper = each bar wrapped = wrapped on its own = wrapped small bars = small wrapped bars = wrap each one = wrap them separately = one in each wrapper = wrapped = wrappers
+GCK+ | It looks big, but there's much less chocolate in it. | hollow chocolate = hollow = hollow egg = chocolate egg = hollow shapes = air bubbles in it = bubbles = airy chocolate = aerated = chocolate with air = thin shell = empty inside = hollow inside = a thin chocolate shell
+GCK+ | Parents can see what's enough, so they don't have to guess. | portion marks on the pack = say how much is enough = print how much is right for a child = portion size = portion guide = one a day on the pack = recommended amount = write how much to eat = serving size = tell them how much is enough = daily amount = one bar for one day = write limit on packet = age guide
+GCK+ | A small toy is half the fun, so the child is happy with less chocolate. | toy inside = with a toy = put a toy inside = small toy inside = surprise toy = toy = free toy = surprise inside = toy in chocolate = small toy = with a sticker = stickers inside = sticker = collectable card = surprise
+GCK+ | A box with one piece for each day shows when to stop. | one piece for each day = calendar box = a box for the week = seven day pack = one piece a day = daily box = weekly pack = countdown calendar = one for each day = one each day = daily pack = seven pieces
+GCK | A small bar is a treat, and it's over before parents need to say stop. | small bars = mini bars = tiny bars = small bar = small chocolate = smaller bars = mini bar = little bars = make it small = small size = smaller = small = mini = tiny = small chocolates = bite size = small portions = one bite = small pieces = small sweets = thin = thinner bar = short bar = portions = smaller pieces = mini chocolates = less in each bar = less quantity = half size
+GCK | Parents trust milk, and it makes the chocolate mild enough for children. | more milk = add more milk = more milk less cocoa = milk = milky chocolate = put milk in it = lots of milk = milk and less cocoa = extra milk = creamy milk = milky = with milk = real milk = glass of milk = cow milk = use real milk = say it has milk = show that milk is there = full of milk = calcium = with calcium = add calcium = calcium for bones
+GCK | It snaps into squares, so a parent can hand out one or two. | squares that break off = break into squares = squares = pieces to break = breaks into pieces = easy to break = snap into pieces = bar that breaks into small squares = easy to share = share with family = sharing bar = parent can share it out = share = divided into pieces = cut in pieces = share pack
+GCK | Less sugar worries parents less, and milk keeps it sweet enough. | less sugar = low sugar = reduce the sugar = cut the sugar = not too sweet = less sweet = lower sugar = half the sugar = reduce sugar = not much sugar = decrease sugar = little sugar = less sweetness = less sugary
+GCK | Nuts and fruit fill a child up, so a little chocolate is enough. | with nuts = nuts = add nuts = with fruit = fruit = add fruit = nuts and fruit = dried fruit inside = with raisins = fruit and nut = add badam = almonds = hazelnuts = fruit inside = put fruit in = fruity = with banana = dry fruit in it = with dry fruits = real fruit = berries = nutz
+GCK | A biscuit with a thin coat uses far less chocolate and still feels like a treat. | chocolate biscuit = biscuit inside = chocolate coated biscuit = wafer = wafer bar = with biscuit = a little chocolate around a biscuit = biscuit with chocolate = cereal bar = wafer inside = granola bar = muesli bar = wheat = with bread = put ragi = wholegrain
+GCK | Parents can stop halfway, and the rest is safe for tomorrow. | pack that closes again = resealable pack = close it again = box with a lid = zip pack = resealable = a pack parents can close = tin box = zip lock = box you can close = reclosable = save some for later pack = keep some for later
+GCK | Parents trust what they can read, and a short, honest list costs nothing. | show the ingredients = list the ingredients = write what is in it = ingredients on pack = clear label = label = tell the parents what is inside = honest label = be honest = tell parents what is in it = explain what is in it = calories on the pack = nutrition label = write the sugar on the pack = transparent = write a letter to parents = write that it is healthy = information on the pack
+GCK | Plain, simple food worries parents less, and it still tastes good. | natural = pure = no colours = no chemicals = without chemicals = natural ingredients = pure and natural = no artificial = no preservatives = simple ingredients = no strange chemicals = homemade = like homemade = fresh = good ingredients = high quality = quality ingredients = better ingredients = good quality = no additives = fresh ingredients
+GC | Doctors would calm parents, but it only works if the chocolate itself is better. | doctor says it is fine = doctors recommend = doctor = dentist approved = doctor approved = ask doctors = doctor say it is good = recommended by doctors = dentist = dentists = approved by doctors = nurse = expert = health experts = health certificate = safety tested
+GC | Parents like the idea, but in 1968 sugar-free chocolate tasted strange. | sugar free = no sugar = without sugar = sugarless = zero sugar = sweetener = artificial sweetener = stevia = sugar substitute
+GCK | It's sweet without as much sugar, and parents know it from home. | honey = honey instead of sugar = use honey = with honey = jaggery = gur = sweetened with honey = sweeten with fruit = dates instead of sugar = natural sugar
+GC | It sounds good to parents, but a sweet is a strange place for medicine. | vitamins = with vitamins = add vitamins = put in vitamins = protein = with protein = iron = add iron = minerals = vitamin chocolate = vitamin inside = nutrients = add nutrients = chocolate with vitamin inside = energy = supplements
+CK | Less cocoa helps, but too little and it stops being chocolate. | less chocolate = less cocoa = use less chocolate = less coco = weak chocolate = lower cocoa = little chocolate = white chocolate = light chocolate = mild chocolate = mild = no cocoa
+CK | Everyone sells that already, so what makes yours easier to give? | milk chocolate = normal chocolate = plain chocolate = chocolate milk = hot chocolate = chocolate cake = cake
+C | It has less sugar, but most small children find it too bitter. | dark chocolate = more cocoa = bitter chocolate = black chocolate = bitter = 70 percent cocoa
+GK | A lunch box is a good place for it, but it still has to be small. | lunch box chocolate = for the lunch box = lunch box = tiffin = snack = school snack = for school = after school snack = lunch box bar = little packet for tiffin = after homework = treat after homework = reward = after dinner = for travel = breakfast = a small treat for after homework = as a reward = dessert
+GC | Mothers know what they want, but asking them is only the first step. | test it with mothers = ask mothers = ask parents = ask the parents = let parents try it = parents taste it first = survey = ask mothers what they want = free samples for parents = samples = let mothers taste = show to mothers = talk to parents
+CK | Parents would see it, but they'd still worry about too much at once. | advert = advertise = tv ad = adverts = tell parents it is good = nice packaging = colourful pack = pretty box = posters = commercial = advertising = bright wrapper = ads = nice wrapper = show happy families = better packaging = cartoons = cute shapes = new packaging
+CK | Shapes are fun, but a big fish is still a lot of chocolate. | animal shapes = fun shapes = shapes = letters = alphabet chocolate = number shapes = shaped like animals = star shape = funny shape = learning chocolate = abc chocolate = shape
+CK | A lower price is kind, but it could mean even more chocolate. | cheaper = low price = make it cheap = cheap = discount = lower price = buy one get one = less expensive = affordable = price
+C | It keeps teeth safer, but nobody had worked out how to make it. | chocolate that cleans teeth = chocolate toothpaste = good for teeth = good for the teeth = safe for teeth = no harm to teeth = does not hurt teeth = tooth friendly = protects teeth = doesnt harm teeth = not bad for teeth = teeth friendly = with fluoride
+C | Parents might smile, but the children would hand it back. | vegetable chocolate = broccoli chocolate = vegetables = tastes like spinach = spinach chocolate = carrot chocolate = broccoli = spinach = with vegetables = tastes like vegetables = hide vegetables = turns into a carrot = put vegetables inside = beetroot = pumpkin = carrot
+- | Parents would cheer, but then nobody would eat it. | make it taste bad = bad taste = make it bitter = make it disgusting = taste bad = yucky
+- | A quiet house would sell well, but no factory can make that. | makes them sleep = chocolate that makes them sleep = does homework = chocolate that does homework = makes you smart = tidies the room = makes kids behave = makes them quiet = chocolate that makes you clever = makes them good = makes kids smart = makes you strong = makes you grow
+- | Parents would find out, and then they'd never trust you again. | tell them it is medicine = lie = lie to parents = say it is medicine = pretend it is healthy = trick them = say it is a vegetable = trick parents = hide the sugar = bribe the parents = bribe
+CK | It stops them eating it all, but it stops them buying more too. | a lock on the box = chocolate with a lock = put it in a safe = lock = hide it = hide from children = locked box = timer box = child lock = hard to open = keep it high up = hide it from kids
+C | A talking wrapper would be fun, but in 1968 it would cost more than the bar. | a robot that says stop = talking wrapper = a bar that shouts enough = talking chocolate = alarm = robot = beeps = homework wrapper = a machine
+GC | Parents deserve a treat as well, but it doesn't solve their worry. | chocolate for parents too = give parents chocolate = one for parents = parents get one too = give parents chocolate too = parents eat it too = gift for parents = for the whole family = family pack = a big box
+? | That's what parents want, but how would you do it? | healthy = make it healthy = healthier = healthy chocolate = good for health = make it good for health = make it safe = safe = good for kids = good for you = healthy bar = not harmful = no harm = a better chocolate = kids chocolate = children's chocolate = special chocolate = diet chocolate = safe for kids = less unhealthy = low fat = low calorie = less calories = less fat = make it better = light = chocolate for children = healthy snack = not unhealthy
+? | Parents would like the sound of it, but which part would you change? | new recipe = change the recipe = better recipe = different recipe = new flavour = new flavours = better taste = tasty = yummy = orange = soft = soft chocolate = easy to chew
+CK | It's gentle on the tummy, but most children can already eat normal chocolate. | no nuts = nut free = allergy free = lactose free = no milk = dairy free = vegan = gluten free = no allergy
+CK | It keeps hands clean, but parents worry more about how much is eaten. | does not melt = no mess = not messy = clean hands = doesnt melt = coated so it does not melt = does not make hands dirty = easy to clean = not sticky
+GK | A rule at home helps, but it isn't something your factory can make. | only on sundays = once a week = parents decide = one time only = limit = give limit = a rule = only one a day = weekend treat = only sometimes = tell kids to stop = eat less = dont eat too much = parents control = not every day
+GCK+ | A thin bar feels big in the hand, but there's little in it. | thin chocolate = thin bars = thin bar = flat chocolate = thin slices = thin sticks = chocolate sticks = sticks = finger size = fingers = chocolate fingers
+GCK+ | A child eats a chocolate on a stick slowly, so one lasts a long time. | chocolate on a stick = chocolate lollipop = lollipop = on a stick = lolly = lollipops = eat slowly = lasts long = takes long to eat
+GCK | Little drops can be counted out, so five is a treat and not a fight. | chocolate drops = drops = buttons = chocolate buttons = small balls = little balls = tiny pieces = chocolate coins = coins = beads
+GCK+ | The milk goes in the middle, so the outside is thin and the inside is mild. | milk inside = milk in the middle = milk filling = milky middle = milk centre = milk outside = white filling = milk cream inside = filled with milk
+GCK | Puffed rice is mostly air, so each bite has less chocolate and more crunch. | puffed rice = rice inside = with rice = crispy rice = rice crisps = with cereal = cereal = cornflakes = with oats = oats = with puffed rice = murmura = grains = mix it with cereal = mix with cereal
+GCK | Two halves mean one for now and one for later, or one for a friend. | two in a pack = two pieces = two halves = half now half later = twin pack = pack to share = share with a friend = sharing pack = to share = one for a friend
+GCK | A number for each age gives parents an easy answer. | age on the pack = made for age = for ages = size for each age = different sizes for ages = one for small kids one for big kids = different size for age = baby size
+GCK+ | A story to read takes longer than the chocolate, so nobody asks for more. | story inside = puzzle inside = a puzzle on the wrapper = game on the wrapper = small book inside = riddle inside = picture card inside = card inside = comic inside = learning card = fun facts = sticker inside
+GCK | It's soft and mild, and a thin layer on bread is a small amount. | chocolate spread = spread = on bread = spread on bread = spread for bread
+GCK | Yoghurt fruit is a treat parents already say yes to, and the coat is thin. | chocolate covered fruit = chocolate raisins = chocolate covered raisins = raisins = banana inside = chocolate covered nuts = almond inside = chocolate almonds = coconut inside = coconut = dates = apple
+GC | A tick from teachers counts, but schools rarely want sweets in class. | teachers recommend = schools approve = approved by school = teacher = recommended by teachers = certificate = safety certificate = tested = approved by scientists = government approved
+GCK | A clear pack hides nothing, so parents see how small each piece is. | clear wrapper = see through pack = transparent pack = clear pack = window in the pack = show how small it is
+GCK | A parent who tries one first knows what they're saying yes to. | free taste for parents = let parents taste it = samples for parents = sample = parents try first = free sample = free samples
+CK | Bigger bars make the worry worse, not better. | big bar = bigger bar = big chocolate = family bar = giant bar = huge chocolate = more chocolate = big pack
+CK | Fruit taste is nice, but the sugar is still the same. | strawberry flavour = orange flavour = fruit flavour = vanilla = caramel = mint = banana flavour = mango = strawberry = different flavours = flavours
+CK | A famous face sells it, but parents worry about the sugar and not the picture. | cartoon on the pack = cartoon = funny wrapper = famous person = superhero = superheroes = characters = princess = put cartoon on wrapper = colourful wrapper
+GC | Brushing after a sweet is wise, but a brush in each pack costs more than the chocolate. | free toothbrush = toothbrush = toothbrush inside = with a toothbrush = toothpaste with it = tell them to brush = brush teeth after = brush = remind to brush
+GK | It gets rid of the energy, but parents asked about the chocolate. | exercise after eating = exercise = eat and run = run after = play outside = sport with it = burn it off = jump
+GCK | Fewer pieces in a pack means a natural place to stop. | fewer in a pack = less in the pack = small box = small pack = small packs = small packet = only three in a pack = two or three pieces = few pieces = mini pack = small amount = small quantity
+C | In 1968 few parents knew the word, and it doesn't make the bar any smaller. | organic = organic chocolate = fair trade = eco friendly = recycled wrapper = bio
+C | A fizzy or frozen sweet is a different thing, and it still has plenty of sugar. | ice cream = chocolate ice cream = chocolate drink = frozen chocolate = gum = chewing gum = jelly = candy
+- | A chocolate that follows orders is still being invented. | magic chocolate = magic = never ending chocolate = chocolate that disappears = invisible chocolate = flying chocolate = robot chocolate
+hints:
+wrap wrapped wrapper wrapping, each single separate separately one individually piece own => individually wrapped
+small smaller tiny mini little thin short, bar bars piece pieces chocolate chocolates size portion pack packet sweet treat quantity amount => small bars
+less reduce low lower cut decrease half little not, sugar sweet sugary => less sugar
+no without zero free, sugar => sugar free
+more extra lots much add put full glass with, milk calcium => more milk
+less reduce little, cocoa chocolate => less chocolate
+toy toys sticker surprise gift, * => toy inside
+day daily week, one each piece pack box => one piece for each day
+write print show tell say, amount limit much enough => portion marks on the pack
+write print show tell say explain list, ingredient ingredients inside pack label parents letter => show the ingredients
+nut nuts fruit fruits raisin badam almond, * => with nuts
+doctor doctors dentist, * => doctor says it is fine
+vitamin vitamins protein iron mineral, * => vitamins
+no without less, chemical chemicals colour colours artificial preservatives => natural
+break breaks snap share divide, piece pieces square squares family child bar => squares that break off
+close reseal closed lid shut, * => pack that closes again
+biscuit wafer cereal oats rice, * => chocolate biscuit
+taste test try sample, mother mothers parent parents => test it with mothers
+healthy healthier health good, * => ?healthy
+vegetable vegetables spinach broccoli carrot, * => vegetable chocolate
+lock hide safe, * => a lock on the box
+teeth tooth, * => good for teeth
+smart sleep homework clever tidy behave quiet, * => makes them sleep
+
+[4] 1982 plan | A present
+story: Fine boxed chocolates make a lovely present, but they cost too much for most people. Your factory can make millions of chocolates at a low price.
+question: How could you make yours feel like a special present?
+hint: Type an idea
+checks: It feels special to give and to get. | A factory can do it at a low price. | People choose it again for the next birthday or festival.
+real: gold foil | It wrapped round chocolates in gold-coloured foil, each in its own paper cup, so a fine-looking chocolate was something everyone could give. | https://www.ferrerorocher.com/uk/en/about-ferrero-rocher/the-history-of-ferrero-rocher | https://en.wikipedia.org/wiki/Ferrero_Rocher
+broad: It could be nice, but would it feel more special to the person who opens it?
+topic: box boxes chocolate chocolates wrap wrapper wrapped ribbon gift present gold paper packet pack festival birthday special name card
+answers:
+GCK+ | Every piece sits in its own little cup, like a jewel in a case. | its own paper cup = paper cup = little paper cup = paper cups = its own place in the box = tray with a place for each one = separate places = give every chocolate its own little paper cup = little cups = lined up in a tray
+GCK+ | People keep the box, so your present stays in the house for years. | a box you can keep = tin box = reusable box = tin box that you can reuse = box to keep things in = tin = keep the box = box like jewellery = box for keep things after = metal box = wooden box = box shaped like a book = box people want to keep = put it in glass box = small basket with chocolates = small basket
+GCK+ | A whole nut hidden in the middle makes people stop and notice. | whole nut in the middle = whole hazelnut inside = nut in the middle = big hazelnut inside = whole nut inside = hazelnut in the middle = hidden nut
+GCK+ | It's round and covered in bits of nut, so it doesn't look like any other sweet. | make it round = round chocolates = ball = balls = round like a jewel = make it round and golden = ball shape = sphere = round = chocolate balls = covered in nuts = nutty outside
+GCK+ | A pile of shining chocolates makes a whole table look like a party. | pyramid of chocolates = pyramid = tower = tall pyramid = stack them = tall pyramid of them in shop windows = display tower = pyramid shape box = mountain of chocolates = tower of chocolates
+GCK+ | The giver's own words make a cheap box feel personal. | space for a message = a card inside = small card inside = card = greeting card = with greeting card = message card = write a message = message on the box = a message = write a message on the box = to and from label = space for the giver's name = name tag = thank you note = note inside = love letter = letter = write i love you = chocolate that says i love you = a poem = message = messages
+GCK | Gold paper costs a factory very little, and it looks like treasure. | gold foil = gold wrapper = gold paper = wrap in gold = golden paper = gold = golden wrapper = gold wrapping = gold colour = shiny gold = wrap each one in gold paper = one one wrapped in gold = use golden colour = golden = gold packet = golden packing
+GCK | Shiny paper catches the light, and a machine can fold it in a second. | shiny wrapper = foil = silver foil = silver paper = shiny paper = shiny = shiny foil = shining cover = use shiny wrapping = sparkly paper = glittery = silver = coloured foil = make it shine = make it glow = sparkle = sparkling = shimmer
+GCK | A ribbon costs almost nothing, and pulling it open is half the fun. | ribbon = a ribbon = tie a ribbon = with ribbon on top = bow = put a bow on it = ribbon round the pack = red ribbon = bow on top = with a bow
+GCK | A lovely box makes the present before anyone tastes it. | beautiful box = nice box = gift box = pretty box = fancy box = luxury box = elegant box = special box = clear box = put them in a box = box = big box = royal box = box with a window = clear box with a ribbon = boxes = make the box very beautiful = premium box = box that opens like a drawer = decorate the box = decorated box = giftbox = presentation box
+GCK | People need a present every year, and your box says which day it's for. | a box for each festival = festival box = christmas box = christmas pack = diwali pack = valentines day box = birthday box = wedding box = eid box = christmas = valentines day = valentine = festival pack = wedding gift box = for festival make special = easter = diwali = special festival edition = holiday edition = seasonal box = birthday = new year = festival = festivals = wedding = weddings = sell before christmas = mothers day = anniversary = birthday pack
+GCK | A heart says who it's for without any words. | heart shaped box = heart shape = heart = hearts = in the shape of heart = heart shaped = heart box = shaped like a heart = heart shaped chocolate = red heart
+GCK | Neat wrapping makes even a small thing feel like a present. | gift wrap = gift wrapping = wrap it nicely = wrapping paper = nice wrapping = beautiful wrapping = wrap it = wrapping = pretty wrapper = wrapped = nice wrapper = fancy wrapping = free gift wrapping = shops gift wrap it for free = wrapper = pretty paper = wrap it beautifully = colourful wrapping = paper with flowers
+GCK | Crunchy and soft in one bite feels like something a chef made. | different layers = layers = crunchy and soft layers = soft inside = crunchy outside = cream filling = filling = special filling = have different layers inside = layers inside = crispy outside = with a filling
+GCK | A mix gives everyone a favourite, so the box is passed round. | mixed box = different flavours = mix of flavours = assorted = assortment = selection box = variety box = different kinds = many flavours = mix a few different flavours in one box = variety = different shapes in one box = many types
+GCK | A name on the box shows someone thought about them. | print their name = write their name on it = name on the box = person's name = personal = personalised = write name of person on it = customise = customised box = personalise it = initials = names on chocolates
+GC | It would look like it came from a small shop, but nobody can make millions by hand. | handmade look = looks handmade = handmade = made by hand = hand painted = hand decorated = make every piece look handmade = decorate each one = decorate it = draw on them = by hand = icing on top = flowers on top = sugar flowers
+GC | A seal looks royal, but on its own it's a very small touch. | gold seal = a seal = wax seal = stamp on it = sticker = gold sticker = crown on it = crown = put a crown on every chocolate = a badge = logo = sticker on each one = medal = put a gold seal on it = signature
+CK | People may believe it, but the chocolate still has to look the part. | a fancy name = elegant name = foreign name = french name = special name = italian name = royal name = give it an elegant foreign name = good name = new name = a story = tell a story about it = history = secret recipe = say the recipe is secret = slogan
+CK | Adverts can make it seem grand, but the box has to feel grand as well. | show it at a fancy party = party advert = advert = tv ad = adverts = advertise = fancy advert = actor in ad = commercial = posters = marketing = ad with rich people = a film star eats it = advertising = ads = say it is luxury = show rich people eating it = say the queen eats it = show it in a film = butler
+GC | A fine shop makes it look grand, but few people shop there. | sell it in fine shops = fancy shops = expensive shops = jewellery shops = hotel = luxury shops = in posh shops = sell in jewellery shop = department stores = airports = sell it in fine shops as well = flower shops = own shop = special shop = shop window = boutique
+GC | Flowers and chocolate go together, but fresh flowers don't last on a shelf. | with a flower = flower = flowers = rose = give rose with chocolate = put flower with it = with a rose = with flowers = rose petals = put flowers on the box
+GK | Real treasure feels special, but it costs far more than your chocolates. | put a diamond inside = diamond = gold ring inside = jewels = real gold = edible gold = jewellery inside = ring = necklace = put jewellery in it = diamonds = wrap it in money
+CK | Fine for children, but grown-ups want something that looks grand. | toy inside = small toy = with a toy = teddy bear = with a teddy = soft toy = free toy = give it with a puppy = free gift = game = puzzle
+GC | A few lucky people would love it, but most boxes would have nothing. | golden ticket = golden ticket inside = lucky ticket = prize inside = win a prize = lottery ticket = competition = lucky draw
+CK | It would taste richer, but people see the present before they taste it. | better chocolate = better taste = good quality = high quality = more nuts = add nuts = tastier = best ingredients = quality = better quality = delicious = dark chocolate = more cocoa = expensive ingredients = extra chocolate = tasty = make it taste good = fruit inside = better recipe = nuts
+CK | A special shape makes people smile, though it may look more like a toy. | special shape = shapes = star shape = flower shape = animal shape = different shapes = shaped like a flower = shaped like jewels = letters = unique shape = cute shape = shape = diamond shape = tiny castle = chocolate castle = chocolate shaped like my face = statue = shaped like a rose = big chocolate = giant chocolate
+C | It would feel less special if it looked like every other bar. | small bars = chocolate bar = plain box = plastic bag = cheap packaging = simple wrapper = normal wrapper = plastic = paper bag
+CK | More for the same money is kind, but it doesn't feel special. | bigger pack = more chocolates = extra chocolates = more in the box = big pack = family pack = give extra = buy one get one free = more pieces
+CK | A low price helps people buy it, but a present shouldn't look cheap. | low price = cheaper = discount = cheap = half price = offer = sale = less price = make it cheap = affordable
+CK | A high price may look fine, but then most people can't give it. | make it expensive = high price = expensive = higher price = charge more = raise the price = look expensive = make it look costly = look like expensive = make it look expensive
+GC | People like something few others have, but your factory makes millions. | limited edition = only a few = rare = numbered boxes = only once a year = collectors edition = limited = special edition = exclusive = unique = one of a kind
+C | A butler at the door would be grand, but you can't hire one for every box. | deliver it by a butler = deliver it = delivery = home delivery = arrive on a horse = on a horse = send it by post = surprise delivery = delivered with music = red carpet = put it on a red carpet = wear a tuxedo when selling = wear a suit = deliver to their door
+C | It would be a surprise, but nobody wants chocolate all over the ceiling. | confetti = box explodes = explode with confetti = fireworks = make the box explode with confetti = pop = party popper = explosion = sparklers
+C | In 1982 a singing box would cost more than the chocolates in it. | a box that sings = music box = singing box = plays music = box with music = song = music = lights = lights in the box = light up box = talking box = box with lights
+- | A kiss should come from the giver, not from the factory. | sell it with a kiss = kiss = hug = with a hug = kisses
+- | A ghost would be hard to hire and harder to pay. | let a ghost deliver it = ghost = magic = magic box = lock it in a glass case = invisible box
+- | Not in 1982. Nobody could order like that yet. | online = website = app = instagram = social media = internet = qr code = video message = influencer = youtube
+? | That's the goal, but what would people see when they open it? | packaging = better packaging = good packaging = attractive packet = attractive packaging = nice packaging = make it special = make it fancy = make it look good = packing should be royal = give good packing = nice packing = make it pretty = beautiful = elegant = fancy = luxury = premium = classy = look nice = presentation = beautiful packing = decorate nicely = special packaging = royal = design = beautiful design = new design = colourful = make it beautiful = grand = rich look = special
+? | A sweet thought, but what would you change about the chocolate? | with love = love = make it romantic = show you care = make people happy = kindness = romantic = make them smile = happiness = make it a gift = present = gift = as a gift = surprise
+GCK | A sleeve or a clear lid shows what's inside and costs very little. | clear lid = window in the box = see through box = transparent box = see through lid = plastic box = clear plastic box = transparent
+GCK+ | You lift the lid slowly, and it feels like opening a treasure chest. | box like a treasure chest = treasure chest = treasure box = like a jewel box = jewel box = jewellery box = box like a jewel case = opens like a book = box that opens like a book = drawer box = box with a drawer = secret drawer
+GCK+ | It says "I chose this for you" before the box is even open. | choose your own = pick and mix = choose your own chocolates = let them choose = make your own box = fill your own box = design your own box = choose the colours
+GCK | One lovely chocolate in its own small box is a present that anyone can afford. | one in a box = single chocolate in a box = one chocolate in a small box = tiny box = small box = small gift box = box of three = few in a box = mini gift box
+GCK | Velvet or silky cloth feels grand to touch, and a little goes a long way. | velvet = velvet box = velvet bag = silk = silk ribbon = cloth bag = fabric bag = satin = cloth wrap = velvet inside = soft cloth inside = cushion inside
+GCK | Neat rows with space between them look like a jeweller's window. | neat rows = arrange them nicely = arrange nicely = arranged = rows = nicely arranged = pattern in the box = arrange in a pattern = arrange like a flower = in the shape of a flower = bouquet = chocolate bouquet = bouquet of chocolates
+GCK | A thin line of white or gold on top makes a plain sweet look like a tiny cake. | decorate the top = decorate = decoration = decorations = icing = drizzle = pattern on top = decorate the chocolates = gold dust on top = sprinkles = nuts on top = design on the chocolate = pattern on the chocolate
+GCK+ | Something liquid or soft in the middle is a surprise that people talk about. | liquid centre = liquid inside = surprise inside = surprise centre = surprise in the middle = cherry inside = melting middle = melts inside = caramel inside = soft centre = secret centre = hidden filling = cherry in the middle
+GCK | A deep colour with gold letters looks like something from a palace. | dark colours = gold letters = black and gold = red and gold = red box = black box = gold box = golden box = royal colours = purple box = silver box = nice colours = elegant design = rich colours = gold and brown
+GCK | A small booklet tells people what each one is, as fine shops do. | menu inside = guide to the chocolates = booklet = story of the chocolate = story card = tell the story = card that explains = list of flavours = story on the box = leaflet = its history
+GCK | A bag with handles is a present that's ready to hand over. | gift bag = nice bag = bag with handles = fancy bag = carry bag = ready to give = paper bag with ribbon = basket = gift basket = hamper = gift hamper = in a basket
+GCK | A picture of a city or a painting makes a box that people want to show. | painting on the box = art on the box = picture on the box = famous painting = artist design = designed by an artist = artist = beautiful picture = photo on the box = their photo on the box = photo = nice design = pretty design = picture of flowers
+GC | Smell comes first when the lid opens, but it fades on the shop's shelf. | nice smell = smells good = perfume = perfumed box = scented box = scent = smell of roses
+GC | A glass jar shines, but it's heavy and it breaks on the way to the shop. | glass jar = in a glass = glass box = crystal bowl = glass bowl = crystal = china cup = in a mug = mug = nice jar = jar = vase = in a cup
+GCK | A label that says "for" and "from" makes it a present at once. | gift tag = tag = label = to and from = tag with name = for and from = gift label = nice label
+CK | A famous person gets it noticed, but the box in your hand is still the same. | famous person = celebrity = film star = actor = famous actor = celebrity advert = singer = king eats it = queen eats it = say the king eats it
+GK | A cook for every box would be lovely, but not for millions of them. | chef makes it = famous chef = made by a chef = chef = signed by the chef = chef signature
+CK | Everyone likes a biscuit, but nobody ties a bow on one. | add biscuits = biscuit = cookies = wafer = crispy = crunchy = cake = with cake = candy = lollipop
+C | People would laugh, and then look for the real present. | empty box = joke inside = prank = box in a box = many boxes inside = box inside a box = hide it = bury it = treasure hunt
+CK | A bill inside spoils the present, however kind the shop is. | money inside = put money inside = coin inside = gift card = voucher = coupon = discount coupon inside = free ticket = gold coin
+GC | A small candle or star makes it a party, but it's one more thing to buy and pack. | candle = candles = with a candle = balloon = balloons = with balloons = star on top = glitter = sparkles = sparkly = sparkling box = bells = small bell
+hints:
+gold golden, * => gold foil
+ribbon bow, * => ribbon
+name initials, write print person their put => print their name
+message card note letter write poem, * => space for a message
+shiny shining silver foil glitter sparkle shine, * => shiny wrapper
+heart love, shape shaped box => heart shaped box
+christmas diwali festival birthday wedding valentine valentines easter eid, * => a box for each festival
+wrap wrapped wrapping, * => gift wrap
+box tin jar basket chest, keep reuse reusable treasure jewellery => a box you can keep
+box, beautiful nice pretty fancy lovely special luxury royal clear big elegant decorate => beautiful box
+cup cups paper, own each little => its own paper cup
+nut hazelnut, middle inside centre whole => whole nut in the middle
+round ball balls, * => make it round
+layer layers crunchy filling soft, * => different layers
+flavour flavours different mix, box many => mixed box
+pyramid tower stack, * => pyramid of chocolates
+flower flowers rose, * => with a flower
+famous star celebrity actor queen king film party, * => show it at a fancy party
+price expensive costly, high make look => make it expensive
+packaging packing pack packet, * => ?packaging
+expensive fine posh fancy, shop shops store => sell it in fine shops
+
+[5] 2014 plan | The nut problem
+story: Your sweets use about a quarter of the world's hazelnuts. Most grow in one country, and this spring a frost there killed the flowers.
+question: How could you make sure you never run out of nuts?
+hint: Type an idea
+checks: There are enough nuts even after a bad spring. | A very big sweet maker can do it. | It works year after year.
+real: buy the supplier | In 2014 it bought the Oltan Group, the biggest hazelnut seller in Turkey. The company handled almost a third of the country's hazelnut exports. | https://www.invest.gov.tr/en/news/news-from-turkey/pages/170714-ferrero-acquires-turkish-hazelnut-producer-oltan.aspx | https://www.pbs.org/newshour/economy/soaring-hazelnut-prices-drive-sweets-lovers-nuts
+broad: It might help a little, but would there be enough nuts after the next frost?
+topic: nut nuts hazelnut hazelnuts tree trees farm farms farmer farmers frost cold country countries grow plant store harvest warehouse
+answers:
+GCK+ | When it's spring in one half of the world, it's autumn in the other, so one frost can't hit both. | grow on both sides of the world = plant in the south and the north = farms in chile = plant trees in chile = opposite seasons = southern hemisphere = both hemispheres = own farms in the south and the north of the world = farms in australia = grow in south africa = seasons are opposite = argentina
+GCK+ | A tree that opens its flowers later misses the frost. | trees that survive frost = frost proof trees = stronger trees = find a kind of tree that survives frost = make tree strong by science = pay for research into stronger trees = better trees = frost resistant trees = new kind of tree = hardy trees = late flowering trees = breed stronger trees = genetic engineering = plant scientists = improve the seeds = better seeds = clone the nuts
+GCK+ | Fans, heaters and covers keep the flowers alive on the few cold nights that matter. | protect trees from frost = heaters in the orchards = cover the trees = heaters = heaters and fans = protect tree from cold = cover with plastic = cover them when it gets cold = help farmers protect their trees = frost protection = blankets for trees = a giant blanket = give the trees a jacket = keep the trees warm = warm the trees = fire near the trees = plastic sheets = cover trees = a blanket = knit scarves for the trees = hot tea for the trees = spray water on the trees = smoke
+GCK+ | With a warning the day before, farmers can save most of the flowers. | frost warnings = warn the farmers = weather warnings = weather forecast = watch the weather = have a map of the weather and warn the farmers = weather station = weather stations = weather app for farmers = predict the weather = predict frost = sensors
+GCK+ | Free young trees today mean more nuts for you in a few years. | give farmers free trees = give farmers free young trees = free saplings = free seeds for farmers = give them saplings = give plants to farmers = give trees = give seeds to farmers = saplings
+GCK+ | The good years fill the store, so the bad years don't empty your factory. | nut bank for bad years = buy extra in good years = save in good year = keep extra for bad time = emergency store = store for bad years = build a nut bank for bad years = reserve = reserves = emergency stock = keep a reserve = back up = backup = backup stock = keep extra
+GCK | If one country has a bad spring, the others can still sell to you. | buy from many countries = buy from other countries = other countries = different countries = buy nuts from several different countries = import = import from other countries = many countries = not depend on one country = from other country also = take nuts from many country = other places = different places = from more places = buy from everywhere = another country = import nuts = imports = buy nuts from india = different regions = new country = more countries = buy abroad = global supply
+GCK | Your own farms in several places can't sell their nuts to anyone else. | own farms = grow our own = plant our own trees = own hazelnut farms = grow them ourselves = grow our own nuts = have our own farm = do farming ourselves = make own garden of nut = to do own cultivation = plant our own hazelnut farms = our own trees = our own farms = own orchards = orchard = orchards = buy a farm = buy farms = buy land = buy the farm = buy the full farm = become a farmer = farms = farm = plantation = own plantation = start farming = buy trees
+GCK | The seller's nuts come to you first, even in a bad year. | buy the supplier = buy the nut company = buy a nut company = buy the company = buy the biggest supplier = buy a company that trades hazelnuts = own the supplier = buy the seller = purchase the company of nuts = take over the supplier = buy the trader = merge with the supplier = own the nut company = buy the factory of nuts
+GCK | They keep for many months in a cold, dry store, so one bad spring can't stop you. | store them = store nuts = stock up = storage = warehouse = warehouses = cold storage = keep a stock = store enough nuts for two years = keep a big cold warehouse full of nuts = keep in godown = store in cold place = freeze = fridge = keep some for later = save some = stockpile = store more = keep them safe = saving = big store = silo = silos = fill a warehouse = keep nuts = save nuts = save them = store = keep them cold = preserve them
+GCK | Farmers who know you'll buy will plant more and sell to you first. | long contracts with farmers = contracts = contract = contracts with farmers = sign long contracts = agreement with farmers = agreement with farmer for ten year = promise to buy every year = long deals = make a deal with farmers = deals with farmers = deals = sign a contract = agreements = fixed price contract = promise farmers a price = partnership with farmers = make friend with farmers = be friends with farmers
+GCK | A farmer with more nuts from each tree has some left even in a bad year. | teach farmers = train farmers = help farmers = teach farmers how to get more nuts = give training to farmer = training = support farmers = help the farmers = improve the farms = better farming = teach them better farming = farming school = new farming methods = more nuts from each tree = modern farming = give farmers tools = give tools to farmers = machines for farmers = health of trees = tree doctors
+GCK | More trees in more places mean one frost can't take them all. | plant more trees = plant trees = plant more = more trees = plant in different places = spread the farms = spread out = plant tree = plant thousands of trees = grow more = grow more trees = more farms = grow them = grow = spread the farms across different regions = plant new trees = plant hazelnut trees = grow nuts = grow hazelnuts = plant seeds = plant them in many places = grow more nuts = plant hazelnuts
+GCK | Money before the harvest helps farmers plant more, and they sell to you first. | lend money to farmers = give money to farmers = invest in farmers = loans for farmers = pay farmers early = pay before the harvest = lend money to farmers so they stay with us = give money to farmers before = advance payment = pay in advance = fund farmers = give loans = invest in farms = invest = sponsor farmers = pay early
+GCK | Farmers sell to the buyer who pays best, and they'll plant more trees. | pay farmers more = good price for farmers = give good price to farmer = higher price = pay more = better price = pay a fair price = pay farmers more so they grow more hazelnuts = reward farmers = bonus for farmers = pay extra = offer more money = good price
+GCK | No single farm can let you down when thousands sell to you. | many small farmers = more farmers = work with many farmers = work with many small farmers in many places = different farmers = several suppliers = find more farmers = many farms = buy from many farmers = suppliers = new farmers
+GC | It gets you this year's nuts, but next year the same trouble comes back. | buy early = buy the nuts before the harvest = buy before others = buy in advance = order early = buy them before the harvest = book early = book in advance = order in advance = pre order = buy first = buy now = buy quickly = buy more = buy more nuts = buy lots = buy in bulk = bulk = buy a lot = buy everything = order more = buy all of them = purchase more
+GC | It keeps the cold out, but hazelnut trees are big, and you'd need thousands of them inside. | greenhouse = greenhouses = grow them in greenhouses = green house = indoor farms = polyhouse = glass house = lab = hydroponics
+CK | Other nuts are easier to find, but people buy your sweets for the hazelnut taste. | use other nuts = almonds = different nuts = use almonds = peanuts = other nut like badam = cashews = kaju instead = walnuts = use almonds in some of the sweets = almonds instead = replace the nuts = mix with other nuts = badam = cashew = use peanuts = another nut = pistachios = substitute = alternative nuts = mix of nuts
+CK | It saves nuts, but people would notice the change. | use fewer nuts = use less = use less nuts = less nuts = fewer nuts = put fewer nuts in each jar = smaller packs = half the nuts = less hazelnut = reduce nuts = ration them = save on nuts = less nuts in each = small nuts = nut essence
+GCK | Sweets without nuts keep the factory busy while the trees recover. | make sweets without nuts = other sweets = make other products = sweets that do not need nuts = nut free sweets = make more sweets that do not need nuts = different products = new products = make something else = chocolate without nuts = other chocolates = new sweets = more kinds of sweets = milk chocolate = other flavours = without nuts = no nuts
+CK | It pays you for the lost nuts, but money can't fill a jar. | insurance = insure the harvest = insure = crop insurance = insure the farms = insure the nuts = insurance for farmers
+GK | Warm places miss the frost, but hazelnut trees need some cold winter to give nuts. | grow in a warm place = warm country = move the trees somewhere warm = grow in warm place = hot country = plant tree in india = plant in hot country = in the desert = warm places = warmer country = hot place = move the country somewhere warm = plant them where it is warm = grow where it is warm = tropical country = move to a warm place = where there is no frost = no frost country
+GC | You'd win some nuts for now, but rivals would start doing the same. | pay more than rivals = outbid rivals = buy before rivals = take nuts from rivals = beat the rivals = buy rival companies = buy a rival
+C | Squirrels are good at finding nuts, and even better at keeping them. | train squirrels = squirrels = ask the squirrels = hire squirrels = steal from squirrels = hire a million squirrels = follow the squirrels = squirrel army = squirrel = squirrel farm
+C | Nothing grows on the Moon, and frost there is much worse. | grow them on the moon = moon = on the moon = in space = mars = space farm = on mars
+- | You'd get a shop full of police instead of nuts. | steal them = steal nuts = steal = rob = take them from others
+- | The weather doesn't listen, even to a very big company. | tell the frost to go away = fight the winter = stop the winter = control the weather = put the sun closer = change the weather = stop the frost = stop winter = make it summer = another sun = move the sun = wait
+- | They'd look right, but nobody could eat them. | make nuts from plastic = plastic nuts = print nuts with a printer = 3d print nuts = nuts from plastic = 3d printer = make fake nuts = wooden nuts = belly button fluff
+- | It would be warm, but nuts and fire don't mix well. | a nut dragon to keep them warm = dragon = dragons = burn something = fire
+- | Your friends would eat the nuts first. | live in a nut tree = eat less = tell people to eat less = guard the nuts = guards = lock them up = security = dont eat them = eat less nuts
+? | Good thinking, but what exactly would you do before the next frost? | plan ahead = be ready = be careful = be prepared = make a plan = find more nuts = get more nuts = find nuts = look for more = solve it = have a backup plan = plan b = plan = think ahead = prepare = find another way = more nuts = always have enough = supply chain = manage supply = search for nuts = technology = use technology = ai
+CK | A higher price means fewer jars are bought, but the nuts are still missing. | raise the price = increase the price = make it expensive = charge more = sell less = sell fewer = higher price for sweets = stop selling
+CK | It's kind, but the farmers' trees still flower in the same cold spring. | donate to farmers = be nice to farmers = thank the farmers = give gifts to farmers = gifts for farmers = help poor farmers
+GC | A new kind of helper, but governments move slowly and can't stop a frost. | ask the government = government help = government = laws = ask the government to help farmers = trade deal = trade agreement = ask other countries for help
+GC | Bringing them in quickly helps, but only if somebody has nuts to send. | faster transport = own ships = own trucks = ships = trucks = better transport = fly them in = planes = transport
+GCK+ | Trees higher up the hill or further north flower on different days, so one cold night can't take them all. | plant at different heights = plant on hills and valleys = different hills = north and south = plant on different hills = trees that flower at different times = flower at different times = different kinds of trees = many kinds of hazelnut = different varieties = mix of trees
+GCK+ | Scientists can find out which trees do best, and every farm can use the answer. | research = do research = research centre = scientists = ask scientists = hire scientists = nut research = laboratory = study the trees = experiment = science = test farm = university
+GCK+ | A thin coat of ice sounds strange, but it keeps a flower from getting any colder. | spray water = water spray = sprinklers = spray the trees with water = ice on the flowers = sprinkle water = watering before frost
+GCK | Moving the air stops the cold from settling on the flowers. | fans in the orchard = big fans = fans = wind machines = helicopters = fly helicopters over the trees = blow warm air = warm air = air heater
+GCK | A machine can crack and save nuts that hands would drop or break. | waste less = waste no nuts = stop waste = less waste = dont waste nuts = use broken nuts = use every nut = use all of the nut = better machines = machines to pick nuts = picking machines = nut picking machine = pick faster
+GCK | Good soil and water give each tree more nuts, even after a poor spring. | better soil = fertiliser = water the trees = irrigation = more water = take care of the trees = look after the trees = care for trees = compost = prune the trees = healthy trees = good soil = protect from insects = bees = more bees = keep bees
+GCK | A second factory near other farms can use nuts from nearby. | factory in another country = factories in other countries = factory near the farms = open a factory in another country = build factories near farms = new factory
+GCK | With more than one seller, you can ask the next when the first has none. | many suppliers = more suppliers = different suppliers = find new suppliers = new suppliers = more sellers = new sellers = other suppliers = two suppliers = backup supplier = spare supplier = plan b supplier
+GCK | A farm you share with its owner gives you a say, and it costs less than buying it. | partner with farmers = partnership = work together with farmers = team up with farmers = join with farmers = farmers become partners = share the farms = cooperative = farmers group = own part of the farms = shares in the farms
+GCK | A new crop in a new country takes years, but then it helps you for decades. | grow in australia = grow in chile = chile = australia = america = usa = italy = grow in italy = georgia = spain = india = grow in india = south america = africa = china = france = grow in another country = grow in america = turkey and italy
+GC | A cousin of the hazelnut could help, but it would take years to taste right. | invent a new nut = new kind of nut = make a new nut = mix nut trees = cross breed = grow a new nut = lab grown nuts = grow nuts in a lab = grow in a lab = clone = cloning = genetic = gmo = genetically modified
+CK | It tastes a little like the nut, but people can tell when the real thing is gone. | nut flavour = hazelnut flavour = flavouring = hazelnut essence = fake nuts = artificial flavour = artificial nuts = nut oil = hazelnut oil = seeds = sunflower seeds = pumpkin seeds
+GC | Buying from your rivals fills a gap, but they need their nuts too. | buy from rivals = borrow nuts = borrow from other companies = swap with other companies = share with rivals = ask other companies = buy from other companies = trade with rivals = buy from shops
+GC | It keeps nuts at home, but the country they grow in would never agree. | stop others buying nuts = ban selling to others = only sell to us = make farmers sell only to us = exclusive deal = buy all the nuts = buy every nut = buy all nuts in the world = buy them all = monopoly
+CK | A shorter season saves nuts, but your shelves would be empty for months. | sell only in winter = make less = make fewer sweets = stop making it for a while = sell only at christmas = pause = close the factory = limit sales = one per person = one jar each = limit how many people buy
+GCK | Families with a few trees each add up to a lot of nuts. | ask people to grow trees = people grow trees at home = grow in gardens = trees in every garden = everyone plants a tree = give trees to families = children plant trees = schools plant trees = plant a tree for every jar = grow at home = plant in the garden
+GC | Pots can be carried in from the cold, but a nut tree soon grows too big. | trees in pots = grow in pots = small trees = move the trees inside = bring them inside = grow indoors = grow inside = indoor farm = vertical farm = in a big dome = dome
+C | A wall stops people, not cold air. | build a wall = wall = big roof = roof over the farm = tent over the trees = giant umbrella = umbrella = blanket = blankets = put sweaters on trees = scarf for trees = jackets for trees = put a blanket on the trees
+GC | Less smoke is good for everyone, but it won't stop next spring's frost. | stop climate change = climate change = fight climate change = less pollution = solar power = protect nature = help the planet = save the planet
+GC | The price stays the same for you, but only if the seller has nuts to give. | fix the price = agree a price = price agreement = fixed price = lock the price = deal = make a deal = deal with farmers = agreement = sign a deal
+GK | A frozen nut keeps well, but a frozen flower never becomes one. | freeze them = freeze the nuts = freezer = frozen nuts = dry them = dry the nuts = roast and store = can them = tins of nuts = vacuum pack = nut powder = keep as paste = nut paste
+C | A lucky charm is cheap, but the frost doesn't believe in it. | pray = pray for good weather = prayer = hope = luck = lucky charm = do puja = wish = magic = magic tree = wizard = spell
+- | Asking politely won't grow a tree. | cry = beg for nuts = ask nicely for nuts = say sorry = close the company = sell the company = do nothing = quit
+GC | Counting your nuts tells you when to worry, but it doesn't grow more. | count the nuts = check the stock = keep track = computer that predicts = predict the harvest = use a computer = satellites = watch from space = drones = check the farms = visit the farms = data = plan the harvest
+GCK | A jar needs less when the nuts are ground very finely, and it still tastes full. | grind them finer = finer nuts = grind finer = stronger taste from less = better roasting = roast them better = better recipe = new recipe = improve the recipe
+hints:
+own our ourselves grow, farm farms farming tree trees land orchard cultivation garden => own farms
+other different many several another more new, country countries place places region regions => buy from many countries
+depend one country, not risk => buy from many countries
+store keep save stock warehouse storage godown freeze fridge, * => store them
+extra good, year years time => nut bank for bad years
+buy own purchase take merge, company supplier seller trader business firm => buy the supplier
+contract contracts agreement deal promise sign, * => long contracts with farmers
+pay price money give, more good better higher fair farmer farmers => pay farmers more
+lend loan loans invest advance, * => lend money to farmers
+teach train training help support, farmer farmers => teach farmers
+cover blanket heater heaters fan fans warm protect jacket plastic heat, * => protect trees from frost
+weather warn warning forecast predict, * => frost warnings
+strong stronger survive research science proof resistant frost, tree trees seed seeds => trees that survive frost
+plant, * => plant more trees
+almond almonds cashew cashews peanut peanuts badam kaju other different another, nut nuts instead use => use other nuts
+less fewer reduce half, nut nuts => use fewer nuts
+farmers suppliers supplier sellers, many more new different => many small farmers
+buy order, early before advance first now => buy early
+buy, more lots all bulk many => buy early
+squirrel squirrels, * => train squirrels
+without no, nut nuts => make sweets without nuts
+insure insurance insured, * => insurance
+greenhouse indoor inside, * => greenhouse

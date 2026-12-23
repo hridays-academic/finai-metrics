@@ -155,7 +155,7 @@ function left(tier: number): Feature {
     k.pad(-2.6, -7, 2.6, 7, { spread: 1.2 });
     const g = k.finish().group;
     for (const [i, z] of [-3.5, 3.5].entries()) {
-      const t = lorry(i ? 0xd8352a : 0x2468e0);
+      const t = lorry(i ? 0xd8352a : S.blue.c);
       t.position.set(8.0, 0, z);
       g.add(t);
     }
@@ -208,7 +208,7 @@ function left(tier: number): Feature {
   );
   for (let i = 1; i <= 3; i++) {
     const w = piece((e) => {
-      const c = [0x2468e0, 0x3a8a5a, 0xe0a52e][i - 1];
+      const c = [S.blue.c, 0x3a8a5a, 0xe0a52e][i - 1];
       e.box(-1.15, 0.85, -2.1, 2.3, 0.3, 4.2, S.black);
       e.box(-1.2, 1.15, -2.05, 2.4, 1.5, 4.1, { c, r: 0.45, p: PAT.corrugated }, { bev: 0.05 });
       for (let q = 0; q < 3; q++) i === 2 ? e.ball(0, 2.6, -1.3 + q * 1.3, 0.78, { c: 0xe9dcc0, r: 0.9 }, 0.8) : crate(e, -0.95, 2.6, -1.9 + q * 1.3, 1.9, 0.8, 1.15);
@@ -374,7 +374,7 @@ function beams(at: [number, number, number][], len: number, r: number, down: boo
 
 function roof(tier: number): Feature {
   if (tier === 3) {
-    const f = flag(2.4, 1.3, 0x2468e0, 0xffffff);
+    const f = flag(2.4, 1.3, S.blue.c, 0xffffff);
     return { group: f.group, tick: f.tick };
   }
   const k = new Kit(330 + tier);
@@ -426,7 +426,7 @@ function roof(tier: number): Feature {
         }));
       }
       q.m.use({ c: 0xfbfaf5, r: 0.28 }).loft(rings, 0.3, true);
-      for (const [u0, u1, c] of [[5, 6, 0x2468e0], [7, 7.6, 0xffc64a]] as const) {
+      for (const [u0, u1, c] of [[5, 6, S.blue.c], [7, 7.6, 0xffc64a]] as const) {
         const ring = (u: number) => {
           const t = u / 14;
           const r = 2.4 * Math.sqrt(1 - (2 * t - 1) ** 2 * 0.999) * (1 - 0.12 * t) + 0.04;

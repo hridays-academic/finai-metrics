@@ -296,7 +296,7 @@ def _head(typed: str, rule: str) -> Optional[str]:
     return " ".join(raw[:at]) if at else None
 
 
-def grade(hand: list[dict], more, twist, typed: str, common: frozenset, rest: frozenset, blocked: dict, rule: str = "", hints: tuple = (), kinds: frozenset = frozenset()) -> Match:
+def grade(hand: list[dict], more, twist, typed: str, common: frozenset, rest: frozenset, blocked: dict, rule: str = "", hints: tuple = (), kinds: frozenset = frozenset(), topic: frozenset = frozenset()) -> Match:
     """hand: this question's own answers. more: the dictionary's. twist: (words, answers) that change what is asked of an idea."""
     raw = _letters(typed).split()
     if not raw or " ".join(raw).replace("don t", "dont").replace("i m ", "im ") in SHRUG or set(raw) <= NONSENSE - {"test", "testing"}:
@@ -374,7 +374,8 @@ def grade(hand: list[dict], more, twist, typed: str, common: frozenset, rest: fr
         return Match("accepted", answer=best.answer, said=best.text)
     known = [x for x in raw if x not in FILLER]
     # 7. The right kind of thing with no line of its own, or a whole plan nobody foresaw: broad, so it scores low.
-    if any(x in kinds or _fold(x) in kinds for x in known) or (rule in ("win", "save") and len(raw) >= 3 and DOING & set(raw) and all(is_real(x, common, rest) or _fold(x) in vocab for x in known)):
+    plans = len(raw) >= 3 and (rule in ("win", "save", "plan") and DOING & set(raw) or len(known) >= 2 and topic & {*raw, *(_fold(x) for x in raw)})
+    if any(x in kinds or _fold(x) in kinds for x in known) or (plans and all(is_real(x, common, rest) or _fold(x) in vocab for x in known)):
         return Match("accepted", answer=f"s-{rule}", said=typed.strip().lower())
     if not known or sum(is_real(x, common, rest) or _fold(x) in vocab for x in known) * 2 > len(known):
         return Match("real")

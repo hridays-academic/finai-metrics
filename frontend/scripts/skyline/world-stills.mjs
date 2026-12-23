@@ -1,23 +1,24 @@
 // Phase 27: pictures of the 3D world, made from the world itself (the lab
 // page; no image generation): what shows before the live 3D has loaded, and
 // for anyone without it. Local dev server only.
-//   node scripts/skyline/world-stills.mjs [base] [types, e.g. 0,8]
-// Writes public/skyline/world/b{0..8}-{day,night}-{wide,tall}.webp
+//   node scripts/skyline/world-stills.mjs [base] [types, e.g. 0,8 or all] [trade: factory, shop or tech]
+// Writes public/skyline/world/[shop-|tech-]b{0..8}-{day,night}-{wide,tall}.webp
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-const [base = "http://127.0.0.1:5173", only] = process.argv.slice(2);
+const [base = "http://127.0.0.1:5173", only = "all", trade = "factory"] = process.argv.slice(2);
+const pre = trade === "factory" ? "" : `${trade}-`;
 const out = fileURLToPath(new URL("../../public/skyline/world/", import.meta.url));
 mkdirSync(out, { recursive: true });
 const LOW = [0, 1, 3, 5, 8, 11, 14, 18, 25];
-const types = only ? only.split(",").map(Number) : LOW.map((_, i) => i);
+const types = only !== "all" ? only.split(",").map(Number) : LOW.map((_, i) => i);
 const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args: ["--use-gl=angle", "--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"] });
 const tool = await b.newPage();
 for (const t of types)
   for (const mode of ["light", "dark"])
     for (const [size, width, height, dpr, box] of [["wide", 1440, 900, 1.25, "0.1,0.1,0.8,0.84"], ["tall", 390, 844, 2, "0,0.09,1,0.46"]]) {
       const p = await b.newPage({ viewport: { width, height }, deviceScaleFactor: dpr });
-      await p.goto(`${base}/scripts/skyline/lab.html?level=${LOW[t]}&mode=${mode}&q=high&box=${box}${t === 8 ? "&feats=1,0,1,1,2" : ""}`);
+      await p.goto(`${base}/scripts/skyline/lab.html?level=${LOW[t]}&mode=${mode}&trade=${trade}&q=high&box=${box}${t === 8 ? "&feats=1,0,1,1,2" : ""}`);
       await p.waitForFunction(() => window.ready, null, { timeout: 60000 });
       await p.waitForTimeout(900);
       const png = (await p.screenshot()).toString("base64");
@@ -29,9 +30,9 @@ for (const t of types)
         c.width = i.width;
         c.height = i.height;
         c.getContext("2d").drawImage(i, 0, 0);
-        return c.toDataURL("image/webp", 0.8).split(",")[1];
+        return c.toDataURL("image/webp", 0.76).split(",")[1];
       }, png);
-      writeFileSync(`${out}/b${t}-${mode === "dark" ? "night" : "day"}-${size}.webp`, Buffer.from(webp, "base64"));
+      writeFileSync(`${out}/${pre}b${t}-${mode === "dark" ? "night" : "day"}-${size}.webp`, Buffer.from(webp, "base64"));
       await p.close();
     }
 await b.close();

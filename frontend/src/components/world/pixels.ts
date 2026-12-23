@@ -297,9 +297,16 @@ function shadeOf(c: number, k: number): number {
   return (r << 16) | (g << 8) | b;
 }
 
+/** The shelves and one poster follow the day's trade (world/trade.ts). */
+export function drawShelves(makes: "packets" | "sweets" | "toys"): void {
+  goods = makes;
+}
+let goods: "packets" | "sweets" | "toys" = "packets";
+
 // Shelves: three boards with packets, tins, jars and boxes.
 for (let i = 0; i < 3; i++)
   draw[PIX.goods + i] = (put) => {
+    if (goods !== "packets") return goods === "sweets" ? sweetShelf(put, i) : toyShelf(put, i);
     const back = [0x6e4c32, 0x54708c, 0x7a4038][i];
     rect(put, 0, 0, N, N, back);
     const colours = [0xe8432e, 0x2f6fe0, 0xf4b83a, 0x3f9a5a, 0xf4f1e6, 0x9a5cc0, 0xf08a3c, 0x2ea8a0];
@@ -333,6 +340,70 @@ for (let i = 0; i < 3; i++)
     }
   };
 
+/** A round thing on a shelf, lit from the top left. */
+const round = (put: Put, cx: number, cy: number, r: number, c: number) => {
+  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + 1) put(cx + x, cy + y, hex(shadeOf(c, x - y < -r * 0.6 ? 1.3 : x - y > r * 0.8 ? 0.72 : 1)));
+};
+const boards = (put: Put, back: number, each: (y: number, s: number) => void) => {
+  rect(put, 0, 0, N, N, back);
+  for (let s = 0; s < 3; s++) {
+    rect(put, 0, s * 21, N, 2 + s * 21, 0xd9a866);
+    rect(put, 0, s * 21, N, 1 + s * 21, 0x9a6c3e);
+    each(2 + s * 21, s);
+  }
+};
+
+// Sweets: jars with chocolates in them, boxes with ribbons, and small heaps.
+const sweetShelf = (put: Put, i: number) =>
+  boards(put, [0x5a3a2c, 0x2c5a50, 0x7c4a50][i], (y, s) => {
+    for (let x = 2, n = 0; x < N - 9; n++) {
+      const q = h(n + s * 9, i, 70);
+      const c = [0x2fa58a, 0xe8a0ae, 0xf4d08a, 0xc9583f, 0x8a5fae][Math.floor(h(n, s, i + 71) * 4.99)];
+      if (q > 0.6) {
+        rect(put, x, y, x + 9, y + 12, 0xd6e8ea); // a glass jar
+        for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) round(put, x + 2 + a * 2 + (b % 2), y + 2 + b * 3, 1, [0x6a3d22, c, 0x8a5230][(a + b) % 3]);
+        rect(put, x + 1, y + 12, x + 8, y + 15, c);
+        x += 11;
+      } else if (q > 0.25) {
+        rect(put, x, y, x + 11, y + 8, 0x6a3d22); // a box with a ribbon
+        rect(put, x, y + 6, x + 11, y + 10, 0xf6ead0);
+        rect(put, x + 5, y, x + 7, y + 10, c);
+        rect(put, x + 3, y + 10, x + 9, y + 12, c);
+        x += 13;
+      } else {
+        for (const [a, b] of [[1, 1], [4, 1], [7, 1], [2, 4], [6, 4], [4, 7]]) round(put, x + a, y + b, 1, a % 2 ? 0x7c4a2a : 0xa06a3c); // a heap
+        x += 11;
+      }
+    }
+  });
+
+// Toys: balls, dice, packs of cards and boxes with a picture.
+const toyShelf = (put: Put, i: number) =>
+  boards(put, [0x7a4a30, 0x35506e, 0x6e3a34][i], (y, s) => {
+    for (let x = 2, n = 0; x < N - 9; n++) {
+      const q = h(n + s * 9, i, 80);
+      const c = [0xee7d22, 0x2f9a8a, 0xf4c23a, 0xd8e4ee, 0x8a5cc4][Math.floor(h(n, s, i + 81) * 4.99)];
+      if (q > 0.72) {
+        round(put, x + 5, y + 5, 5, c); // a ball with a band
+        rect(put, x + 1, y + 4, x + 10, y + 6, 0xfdf6e0);
+        x += 12;
+      } else if (q > 0.46) {
+        rect(put, x, y, x + 8, y + 8, 0xfdf6e0); // a dice
+        for (const [a, b] of [[1, 1], [5, 5], [3, 3]]) rect(put, x + a, y + b, x + a + 2, y + b + 2, 0x8c3b22);
+        x += 10;
+      } else if (q > 0.22) {
+        rect(put, x, y, x + 7, y + 12, 0xfdf6e0); // a pack of cards
+        for (let k = -2; k <= 2; k++) rect(put, x + 3 - (2 - Math.abs(k)), y + 6 + k, x + 4 + (2 - Math.abs(k)), y + 7 + k, 0xee7d22);
+        x += 9;
+      } else {
+        rect(put, x, y, x + 12, y + 14, c); // a box with a picture
+        rect(put, x + 2, y + 3, x + 10, y + 10, 0xfdf6e0);
+        round(put, x + 6, y + 6, 2, shadeOf(c, 0.7));
+        x += 14;
+      }
+    }
+  });
+
 // Posters: pictures, never names.
 const poster = (put: Put, paper: number, ink: number) => {
   rect(put, 0, 0, N, N, ink);
@@ -346,6 +417,25 @@ draw[PIX.poster] = (put) => {
   rect(put, 12, 11, 52, 13, 0xfbe6a8);
 };
 draw[PIX.poster + 1] = (put) => {
+  if (goods === "sweets") {
+    // A sweet in its wrapper.
+    poster(put, 0xf8e6cc, 0x1f6a5c);
+    for (const q of [-1, 1]) for (let x = 0; x < 11; x++) for (let y = -2 - x; y <= 2 + x; y++) put(32 + q * (12 + x), 32 + y, hex(x % 4 === 3 ? 0xd87a90 : 0xf2a6b4));
+    round(put, 32, 32, 13, 0x2fa58a);
+    for (let y = -11; y <= 11; y++) for (const o of [-7, 0, 7]) if (Math.hypot(o + y * 0.3, y) < 12) rect(put, 31 + o + Math.round(y * 0.3), 32 + y, 34 + o + Math.round(y * 0.3), 33 + y, 0xf8f2e2);
+    return;
+  }
+  if (goods === "toys") {
+    // A playing card and two dice.
+    poster(put, 0xfdeec4, 0x8c3b22);
+    rect(put, 18, 14, 40, 50, 0xffffff);
+    for (let k = -9; k <= 9; k++) rect(put, 29 - Math.round((9 - Math.abs(k)) * 0.75), 32 + k, 30 + Math.round((9 - Math.abs(k)) * 0.75), 33 + k, 0xee7d22);
+    for (const [x, y, c] of [[36, 9, 0x2f9a8a], [46, 19, 0xf4b83a]]) {
+      rect(put, x, y, x + 12, y + 12, c);
+      for (const [a, b] of [[2, 2], [8, 8], [5, 5]]) rect(put, x + a, y + b, x + a + 2, y + b + 2, 0xffffff);
+    }
+    return;
+  }
   poster(put, 0xdff0f6, 0xc23a2c);
   rect(put, 20, 14, 44, 46, 0xffffff);
   rect(put, 20, 14, 22, 46, 0xc8d4e0);

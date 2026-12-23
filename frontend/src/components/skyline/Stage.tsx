@@ -153,7 +153,7 @@ const VoxelStage = forwardRef<StageHandle, Props>(function VoxelStage({ initial,
 // The world (phase 25; phase 27: components/skyline/WorldBack). The canvas
 // sits behind the whole page; the camera frames the building inside this
 // stage box, or the whole window while the panels step aside for a 100.
-const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ label, children, onMode }, ref) {
+const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial, label, children, onMode }, ref) {
   const scene = useRef<HTMLDivElement>(null);
   const back = useRef<WorldBackHandle>(null);
   const where = useRef<"whole" | "beside">("beside");
@@ -204,6 +204,7 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ label, c
       <WorldBack
         ref={back}
         state={state}
+        trade={initial.trade}
         aside="left"
         frame={() => {
           const W = window.innerWidth;

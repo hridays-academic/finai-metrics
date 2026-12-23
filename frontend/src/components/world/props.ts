@@ -2,7 +2,7 @@
 // bicycle, trees, smoke, flags, fountains. Our own shapes throughout.
 import { Color, Euler, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, Vector3, DynamicDrawUsage, type BufferGeometry } from "three";
 import { BufferAttribute } from "three";
-import { Kit, MATS, S, piece, type Tone } from "./kit";
+import { Kit, MAKES, MATS, S, piece, type Tone } from "./kit";
 import { FIT, Mesher, PAT, loose, type Surf } from "./mesher";
 
 export type P3 = [number, number, number];
@@ -290,7 +290,7 @@ const taillight = { c: 0xd8251c, r: 0.2, g: 0xff3018, at: 0.2 };
 export const paint = (c: number) => ({ c, r: 0.3, p: PAT.paint });
 
 /** A delivery van: a rounded cab with a real windscreen, side door, mirrors, lights, bumpers. */
-export function van(colour = 0x2468e0, band = 0xffffff): Group {
+export function van(colour = S.blue.c, band = 0xffffff): Group {
   return piece((k) => {
     const c = paint(colour);
     const side: [number, number][] = [[-3, 0.62], [3.05, 0.62], [3.1, 1.5], [2.95, 1.95], [2.15, 2.2], [1.3, 3.5], [1.05, 3.62], [-2.85, 3.62], [-3, 3.45]];
@@ -322,7 +322,7 @@ export function van(colour = 0x2468e0, band = 0xffffff): Group {
 }
 
 /** A lorry: a cab, a white box with the company's band, six wheels. */
-export function lorry(cab = 0x2468e0, box = 0xf7f7f4): Group {
+export function lorry(cab = S.blue.c, box = 0xf7f7f4): Group {
   return piece((k) => {
     k.m.use(paint(cab)).prism([[2.6, 0.7], [4.9, 0.7], [4.95, 2.2], [4.6, 4.0], [4.3, 4.2], [2.6, 4.2]], -1.3, 2.6);
     k.m.use(glassDark).quad([4.94, 2.4, 1.1], [4.94, 2.4, -1.1], [4.66, 3.8, -1.1], [4.66, 3.8, 1.1]);
@@ -440,12 +440,64 @@ export function crate(k: Kit, x: number, y: number, z: number, w: number, h: num
   }
   for (const cx of [x + 0.02, x + w - 0.16]) for (const cz of [z + 0.02, z + d - 0.16]) k.box(cx, y, cz, 0.14, h, 0.14, S.wood);
 }
-/** A box of washing powder: white with the company's blue wave and a sun. */
+/** One of the company's goods. Washing powder: a white box with a blue wave and a sun. */
 export function packet(k: Kit, x: number, y: number, z: number, w = 1.15, h = 1.35, d = 0.7) {
+  if (MAKES.now === "sweets") return sweets(k, x, y, z, w, h, d);
+  if (MAKES.now === "toys") return toyBox(k, x, y, z, w, h, d);
   k.box(x, y, z, w, h, d, S.packet, { bev: 0.04 });
   k.box(x - 0.012, y + h * 0.08, z - 0.012, w + 0.024, h * 0.32, d + 0.024, S.blue, { bev: 0.03 });
   k.box(x + w * 0.18, y + h * 0.52, z + d, w * 0.64, h * 0.1, 0.02, S.blueDark, { bev: 0 });
   k.m.use({ c: 0xffc93c, r: 0.4 }).push(x + w * 0.5, y + h * 0.78, z + d).tilt(Math.PI / 2).cyl(0, 0, 0, w * 0.15, 0.025, 12).pop();
+}
+
+/** Sweets: a jar of chocolates with a cloth lid, or a box tied with a ribbon. */
+function sweets(k: Kit, x: number, y: number, z: number, w: number, h: number, d: number) {
+  const cx = x + w / 2;
+  const cz = z + d / 2;
+  if (d > 0.5 && Math.round(Math.abs(x * 7 + y * 3)) % 2) {
+    const r = Math.min(w, d) / 2;
+    k.cyl(cx, y, cz, r * 0.94, h * 0.72, { c: 0x6a3d22, r: 0.16 }, { seg: 16 });
+    k.box(cx - r * 0.5, y + h * 0.2, cz + r * 0.62, r, h * 0.3, r * 0.36, S.cream, { bev: 0.02 });
+    k.cyl(cx, y + h * 0.72, cz, r, h * 0.16, S.blue, { seg: 16 });
+    k.cyl(cx, y + h * 0.88, cz, r * 0.8, h * 0.05, S.white, { seg: 16, top: r * 0.7 });
+    return;
+  }
+  k.box(x, y, z, w, h * 0.7, d, { c: 0x7a4a2c, r: 0.42 }, { bev: 0.04 });
+  k.box(x - 0.03, y + h * 0.7, z - 0.03, w + 0.06, h * 0.24, d + 0.06, S.cream, { bev: 0.04 });
+  k.box(cx - w * 0.08, y, z - 0.045, w * 0.16, h * 0.955, d + 0.09, S.blue, { bev: 0.02 });
+  for (const s of [-1, 1]) k.m.use(S.blue).ball(cx + s * w * 0.15, y + h * 1.0, cz, w * 0.15, h * 0.075, w * 0.1, 10, 7);
+}
+
+/** Toys: a bright box with a card's diamond on it, or one with a ball in its window. */
+function toyBox(k: Kit, x: number, y: number, z: number, w: number, h: number, d: number) {
+  const odd = Math.round(Math.abs(x * 7 + y * 3)) % 2;
+  k.box(x, y, z, w, h, d, odd ? S.blue : S.cream, { bev: 0.04 });
+  k.box(x - 0.012, y + h * 0.8, z - 0.012, w + 0.024, h * 0.13, d + 0.024, odd ? S.cream : S.blueDark, { bev: 0.02 });
+  const face = z + d;
+  if (odd) {
+    k.box(x + w * 0.16, y + h * 0.14, face - 0.01, w * 0.68, h * 0.56, 0.03, { c: 0xfbe6b4, r: 0.4 }, { bev: 0 });
+    k.m.use({ c: 0x2f9a8a, r: 0.3 }).push(x + w / 2, y + h * 0.42, face + 0.02).tilt(Math.PI / 2).cyl(0, 0, 0, w * 0.22, 0.05, 14).pop();
+  } else {
+    k.m.use(S.blueDark).push(x + w / 2, y + h * 0.42, face).prism([[0, -h * 0.27], [w * 0.25, 0], [0, h * 0.27], [-w * 0.25, 0]], 0, 0.03).pop();
+  }
+}
+
+/** What the company makes, big enough to read from the street: it stands on a corner of the sign (day 1 has none). */
+export function emblem(k: Kit, x: number, y: number, z: number, s = 1) {
+  if (MAKES.now === "sweets") {
+    // A sweet in its twisted wrapper.
+    k.m.use(S.blue).ball(x, y + 0.42 * s, z, 0.5 * s, 0.42 * s, 0.42 * s, 14, 10);
+    for (const q of [-1, 1]) k.m.use(S.cream).push(x + q * 0.44 * s, y + 0.42 * s, z).prism([[0, -0.08 * s], [q * 0.42 * s, -0.36 * s], [q * 0.42 * s, 0.36 * s], [0, 0.08 * s]].map((p) => p as [number, number]), -0.06, 0.12).pop();
+    k.m.use(S.cream).push(x, y + 0.42 * s, z).box(-0.09 * s, -0.43 * s, -0.43 * s, 0.18 * s, 0.86 * s, 0.86 * s, 0.05).pop();
+  } else if (MAKES.now === "toys") {
+    // A dice, turned a little.
+    k.m.use(S.cream).push(x, y, z, 0.5);
+    k.m.box(-0.42 * s, 0, -0.42 * s, 0.84 * s, 0.84 * s, 0.84 * s, 0.1);
+    k.m.use(S.blueDark);
+    for (const [u, v] of [[-0.2, 0.22], [0, 0.42], [0.2, 0.62]]) k.m.ball(u * s, v * s, 0.42 * s, 0.085 * s, 0.085 * s, 0.03, 8, 6);
+    for (const [u, v] of [[-0.2, 0.22], [0.2, 0.62]]) k.m.ball(-0.42 * s, v * s, u * s, 0.03, 0.085 * s, 0.085 * s, 8, 6);
+    k.m.ball(0, 0.84 * s, 0, 0.1 * s, 0.03, 0.1 * s, 8, 6).pop();
+  }
 }
 
 /** Loose fruit in a crate: a heap of balls. */

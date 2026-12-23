@@ -48,7 +48,7 @@ for (const mode of modes.split(",")) {
   await p.keyboard.press("Enter"); await p.waitForSelector(".sky-result", { state: "attached" }); await p.waitForTimeout(6000);
   say("FIRST ANSWER", await cut(a), `${mode} first`);
   await p.waitForTimeout(500);
-  const tool = (text) => p.evaluate((text) => { [...document.querySelectorAll(".sky-tools-panel .chip")].find((b) => b.textContent === text)?.click(); }, text);
+  const tool = (text) => p.evaluate((text) => { [...document.querySelectorAll(".sky-tools-panel .chip")].filter((b) => b.textContent.trim() === text).at(/^\d$/.test(text) ? -1 : 0)?.click(); }, text);
   const open = () => p.evaluate(() => { if (!document.querySelector(".sky-tools-panel")) document.querySelector(".sky-tools-toggle").click(); });
   const low = ["Shed", "Village store", "General store", "Warehouse"];
   for (let r = 0; r < Number(rounds); r++)

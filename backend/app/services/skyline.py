@@ -32,7 +32,7 @@ end, when it is revealed (it never reaches the browser before finish).
   0 to 20 that only goes up. 100 adds 4, 85 adds 3, 50 adds 2, 25 adds 1 and
   a 0 changes nothing; the move depends on that answer alone. The level picks
   one of nine buildings (BUILDINGS); players see its name, never the number.
-- Phase 25, typed answers (SKYLINE_TYPED; day 1 so far, from
+- Phase 25, typed answers (SKYLINE_TYPED; days 1 to 3 so far, from
   data/skyline_typed.json): one question, one typed answer, matched against a
   server-side list (services/skyline_match.py, no AI). Each accepted answer
   has a tier and a reason. A miss costs nothing and the player tries again
@@ -100,12 +100,18 @@ queue = Queue(table="skyline_approvals", start_key="skyline_start")
 
 # ---------- Content ----------
 
+def _as_typed(d: dict, t: dict) -> dict:
+    """The same company with typed turns; a day with its own file also brings its first scene and the card's two lines."""
+    ending = d["ending"] | ({"background": t["background"]} if "background" in t else {})
+    return d | {"turns": t["turns"], "start_year": t["turns"][0]["year"], "scene": t.get("scene", d["scene"]), "ending": ending}
+
+
 @lru_cache(maxsize=2)
 def _days(typed: bool) -> list[dict]:
     out = json.loads((DATA / "skyline_days.json").read_text(encoding="utf-8"))["days"]
     if typed:
         swap = {d["n"]: d for d in json.loads((DATA / "skyline_typed.json").read_text(encoding="utf-8"))["days"]}
-        out = [d | {"turns": swap[d["n"]]["turns"]} if d["n"] in swap else d for d in out]
+        out = [_as_typed(d, swap[d["n"]]) if d["n"] in swap else d for d in out]
     return out
 
 
@@ -519,8 +525,19 @@ def read_typed(tr: dict, text: str) -> tuple[skyline_match.Match, dict[str, dict
     rule, year = tr["rule"], tr["year"]
     more, twist = skyline_rules.ideas(rule, year), skyline_rules.twisted(rule, year)
     common, rest = skyline_rules.real_words()
-    m = skyline_match.grade(tr["answers"], more, (skyline_rules.TWISTS[rule][0], twist) if twist else None, text, common, rest, skyline_rules.blocked(), rule, skyline_rules.hints(rule), skyline_rules.kinds(rule))
-    return m, _answers_of(rule, year) | {a["id"]: a for a in tr["answers"]}
+    m = skyline_match.grade(tr["answers"], more, (skyline_rules.TWISTS[rule][0], twist) if twist else None, text, common, rest, skyline_rules.blocked(), rule, _hints_of(tr), skyline_rules.kinds(rule), frozenset(tr.get("topic", ())))
+    return m, _answers_of(rule, year) | {a["id"]: a for a in _own_answers(tr)}
+
+
+def _hints_of(tr: dict) -> tuple:
+    """A day with its own file brings its own hints; day 1's come with its rules."""
+    return tuple((tuple(frozenset(p) for p in parts), target) for parts, target in tr["hints"]) if "hints" in tr else skyline_rules.hints(tr["rule"])
+
+
+def _own_answers(tr: dict) -> list[dict]:
+    """The question's list, with what it says to the right kind of idea that nobody wrote a line for."""
+    broad = [{"id": f"s-{tr['rule']}", "tier": 3, "why": tr["broad"], "say": ["another idea"], "vague": True}] if "broad" in tr else []
+    return [*tr["answers"], *broad]
 
 
 @lru_cache(maxsize=16)
@@ -531,7 +548,7 @@ def _answers_of(rule: str, year: int) -> dict[str, dict]:
 def _typed_answer(n: int, t: int, tr: dict, body: AnswerIn) -> tuple[Optional[dict], Optional[str]]:
     """The accepted answer for what was sent (a picked choice wins), and the player's way of saying it."""
     if body.pick:
-        found = next((a for a in [*tr["answers"], *_answers_of(tr["rule"], tr["year"]).values()] if _token(n, t, a["id"]) == body.pick), None)
+        found = next((a for a in [*_own_answers(tr), *_answers_of(tr["rule"], tr["year"]).values()] if _token(n, t, a["id"]) == body.pick), None)
         if found is None:
             raise LeagueError(422, "no_such_choice", "That choice isn't part of this turn.")
         return found, None
