@@ -11,6 +11,9 @@ async function mockApi(page: Page) {
     if (path === "/api/auth/me") return route.fulfill({ status: 401, json: { detail: "no" } });
     if (path === "/api/practice/cases") return route.fulfill({ contentType: "application/json", body: fixture("practice") });
     if (path === "/api/league/config") return route.fulfill({ contentType: "application/json", body: fixture("config") });
+    // Without these two Home stops, and its picture was an empty page from phase 25 to phase 30.
+    if (path === "/api/league/next") return route.fulfill({ json: { season_opens: null, results: [{ company: "Deccan Cement", results_date: "2027-01-25" }] } });
+    if (path === "/api/practice/open") return route.fulfill({ json: { open: true } });
     return route.fulfill({ json: [] });
   });
   await page.addInitScript(() => {
@@ -43,6 +46,7 @@ for (const [w, h] of [
       await page.goto(`/${hash}`, { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(800);
+      await expect(page.locator(".app-header")).toBeVisible(); // a crashed page is not a picture to compare with
       await expect(page).toHaveScreenshot(`${name}-${w}.png`);
     });
   }

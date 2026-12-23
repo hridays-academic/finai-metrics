@@ -218,7 +218,7 @@ default) is a street of small shops built from studded bricks
   text and control edges 3:1, no warm off-white backgrounds) by day and
   night at 390 and 1440.
 
-## The step style (phase 28, 23 Dec; previews only, waiting for approval)
+## The step style (phase 28, 23 Dec; previews only; Hriday likes it, so don't restyle it)
 
 `html[data-style="step"]` covers every page (`frontend/src/styles/step.css`;
 corner shapes in `step-shapes.css`, made by `frontend/scripts/step-shapes.mjs`):
@@ -231,3 +231,18 @@ corner shapes in `step-shapes.css`, made by `frontend/scripts/step-shapes.mjs`):
 - `frontend/scripts/skyline/contrast.mjs [base]` checks every page and a whole
   day for errors, overflow, contrast and tight panels. Run it after style work.
 
+### Phase 30 (23 Dec; previews only)
+
+- A result plays as a flight: 25 drives away, 50 flies low, 85 to the clouds,
+  100 to space with SKYLINE between the plane and the Earth; a 0 is the engine
+  coughing. Tap skips. Reduced motion shows the word only.
+- One slow moment never lowers the picture's quality; every program, wall and
+  shadow a flight needs is made during the intro. Check with
+  `frontend/scripts/skyline/flights-fps.mjs` (visible window, fresh profile).
+- The end panel has two tabs, "Your day" and "Best answers", and fits every
+  screen from 360 x 640 (`scripts/skyline/end-panel.mjs`).
+- The company's colours, goods and signs follow the day's trade
+  (`world/trade.ts`): blue washing powder, mint sweets, orange toys. Pictures
+  for each: `scripts/skyline/world-stills.mjs <base> all shop`.
+- The first picture is asked for in `public/theme-init.js`, before the app
+  loads. Rename the files there too if they ever move.

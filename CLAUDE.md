@@ -132,6 +132,15 @@ editing an idea or a list, rebuild both JSON files. The end is
 `engine.reveal` then `CompanyCard.tsx`. The step style is in
 docs/claude/design-system.md; only the slice (shed, stall, store, village) has
 the new finish until Hriday approves the look.
+**Phase 30 (real models, the flight, days 2 and 3; branch `skyline`, preview only):**
+`#/studio` (previews only) shows a few Blender models beside phase 28's; the rest of the town is
+rebuilt only after Hriday says yes. A result is a flight (`world/flight.ts`, `drive.ts`, `rebuild.ts`);
+sounds are finished CC0 recordings (`lib/skySound.ts`, `#/sounds`). `finish` also returns `best`, the
+typed answers best first, only for a finished day and never stored. Days after day 1 are one text file
+each (`backend/scripts/skyline_days/`, how to: docs/claude/skyline-day-recipe.md), built into
+`skyline_typed.json` with their own hints, scene and company-card lines; `tests/test_skyline_days.py`
+checks every file. `world/trade.ts` sets the company's colours, goods and signs from `day.trade`
+before anything is built; change them there, never in a building.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel
