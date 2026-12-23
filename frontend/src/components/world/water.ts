@@ -39,7 +39,7 @@ export class Water {
   private cam = new PerspectiveCamera();
 
   /** level: how high the surface lies. calm: how far the waves tilt it. */
-  constructor(g: BufferGeometry, readonly level: number, body: [number, number, number] = [0.05, 0.3, 0.36], calm = 0.09) {
+  constructor(g: BufferGeometry, public level: number, body: [number, number, number] = [0.05, 0.3, 0.36], calm = 0.09) {
     this.uniforms = {
       ...LUX,
       uMirror: { value: null },
@@ -52,6 +52,14 @@ export class Water {
     const m = new ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false });
     this.mesh = new Mesh(g, m);
     this.mesh.renderOrder = 2;
+  }
+
+  /** Another town's river: the same water in a new bed, so nothing has to be made ready again. */
+  show(g: BufferGeometry, level: number, body: [number, number, number], calm: number) {
+    this.mesh.geometry = g;
+    this.level = level;
+    (this.uniforms.uBody.value as Vector3).set(...body);
+    this.uniforms.uCalm.value = calm;
   }
 
   private box = new Vector4();

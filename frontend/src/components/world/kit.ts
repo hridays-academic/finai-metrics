@@ -7,7 +7,7 @@
 // A Kit writes into sections (floors, wings) so a building can arrive in
 // pieces. Each section is one mesh, however many bricks it has.
 import { Box3, Group, InstancedMesh, Matrix4, Mesh, Vector3, Color, type BufferGeometry, type Object3D } from "three";
-import { Mesher, PAT, type Surf, FIT, loose } from "./mesher";
+import { Mesher, PAT, WEAR, type Surf, FIT, loose } from "./mesher";
 import type { Materials } from "./materials";
 
 export const BRICK = 1.2;
@@ -192,6 +192,7 @@ export class Kit {
 
   studsOn(x: number, y: number, z: number, w: number, d: number, tone: Tone): this {
     // A stud too small to see is left out.
+    if (WEAR.lux) return this; // (the studio's look has none)
     if (FIT.on && (FIT.coarse || this.m.px(x + w / 2, y, z + d / 2) * STUD_R < 1.4)) return this;
     const c = surf(tone).c;
     const nx = Math.floor(w + 0.001);
@@ -574,7 +575,7 @@ export class Kit {
         g.add(st);
       }
       if (!l.pad.empty) {
-        const p = new Mesh(l.pad.build(), M.pad);
+        const p = new Mesh(l.pad.build(true), M.pad);
         p.renderOrder = 1;
         g.add(p);
       }

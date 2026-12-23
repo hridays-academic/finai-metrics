@@ -8,7 +8,7 @@
 //
 // Everybody's bones are rows of one small picture that the graphics card
 // reads, so a crowd is a handful of draw calls.
-import { BufferAttribute, BufferGeometry, CustomBlending, DataTexture, DynamicDrawUsage, FloatType, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshBasicMaterial, NearestFilter, PlaneGeometry, RGBAFormat, ShaderMaterial, SrcColorFactor, Vector3, ZeroFactor, type Camera } from "three";
+import { BufferAttribute, BufferGeometry, CustomBlending, DataTexture, DynamicDrawUsage, FloatType, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshBasicMaterial, NearestFilter, type MeshDepthMaterial, PlaneGeometry, RGBAFormat, ShaderMaterial, SrcColorFactor, Vector3, ZeroFactor, type Camera } from "three";
 import { boneDepth, type Lux } from "./lux";
 import type { Model } from "./real";
 
@@ -176,7 +176,7 @@ export class Folk {
   private sets: { mesh: Mesh; geo: InstancedBufferGeometry; who: InstancedBufferAttribute; n: number }[][] = []; // [size][look]
   /** The usual size again, drawn for shadows only, for people whose close version is on screen. */
   private under: { mesh: Mesh; geo: InstancedBufferGeometry; who: InstancedBufferAttribute; n: number }[] = [];
-  private shadeAt: InstancedBufferAttribute;
+  private shadeAt!: InstancedBufferAttribute;
   private list: One[] = [];
   private rest: Record<Bone, Vector3>;
   private R = Object.fromEntries(B.map((b) => [b, r3()])) as Record<Bone, R3>;
@@ -200,9 +200,24 @@ export class Folk {
     const depth = casts ? boneDepth(this.bones) : null;
     // The bones' order in the models may differ from ours: the picture keeps the models' order.
     this.order = info.bones.map(([n]) => B.indexOf(n as Bone));
+    this.mat = mat;
+    this.depth = depth;
     sizes.forEach((m, q) => {
       this.sets[q] = [];
-      if (!m) return;
+      if (m) this.give(q, m);
+    });
+    // The soft dark patch under each of them.
+    this.shade = this.patch();
+    this.root.add(this.shade);
+  }
+  private mat: ShaderMaterial;
+  private depth: MeshDepthMaterial | null;
+
+  /** A size that has just arrived. What is new to draw is returned. */
+  give(q: number, m: Model): Mesh[] {
+      const { info, max, mat, depth } = this;
+      const casts = !!depth;
+      const out: Mesh[] = [];
       info.looks.forEach(([name], i) => {
         const src = m.root.getObjectByName(`${name}-body-mesh`) as Mesh | undefined;
         if (!src) return;
@@ -234,6 +249,7 @@ export class Folk {
         mesh.visible = false;
         if (depth) mesh.customDepthMaterial = depth;
         this.root.add(mesh);
+        out.push(mesh);
         this.sets[q][i] = { mesh, geo: g, who, n: 0 };
         if (q === 1 && casts) {
           const g2 = new InstancedBufferGeometry();
@@ -252,8 +268,11 @@ export class Folk {
           this.under[i] = { mesh: m2, geo: g2, who: who2, n: 0 };
         }
       });
-    });
-    // The soft dark patch under each of them.
+      return out;
+  }
+
+  private patch(): Mesh {
+    const max = this.max;
     const quad = new PlaneGeometry(2.4, 2.1).rotateX(-Math.PI / 2);
     const sg = new InstancedBufferGeometry();
     sg.index = quad.index;
@@ -262,7 +281,7 @@ export class Folk {
     this.shadeAt.setUsage(DynamicDrawUsage);
     sg.setAttribute("iAt", this.shadeAt);
     sg.instanceCount = 0;
-    this.shade = new Mesh(
+    const shade = new Mesh(
       sg,
       new ShaderMaterial({
         vertexShader: "attribute vec4 iAt; varying vec2 vP; varying float vK; void main(){ vP = position.xz; vK = iAt.w; gl_Position = projectionMatrix * viewMatrix * vec4(position.x * iAt.y + iAt.x, 0.075, position.z * iAt.y + iAt.z, 1.0); }",
@@ -277,9 +296,9 @@ export class Folk {
         polygonOffsetUnits: -4,
       })
     );
-    this.shade.frustumCulled = false;
-    this.shade.renderOrder = 1;
-    this.root.add(this.shade);
+    shade.frustumCulled = false;
+    shade.renderOrder = 1;
+    return shade;
   }
   private order: number[];
 

@@ -520,10 +520,10 @@ const defs = (d: Detail): Record<string, string> => (d === "low" ? { LOW: "" } :
 export class Materials {
   readonly rimHero = { value: 0 };
   readonly rimTown = { value: 0 };
-  readonly hero: ShaderMaterial;
-  readonly town: ShaderMaterial;
+  hero: ShaderMaterial;
+  town: ShaderMaterial;
   readonly people: ShaderMaterial;
-  readonly glass: ShaderMaterial;
+  glass: ShaderMaterial;
   readonly pad: ShaderMaterial;
   private all: ShaderMaterial[];
 
@@ -557,6 +557,15 @@ export class Materials {
     this.all = [this.hero, this.town, this.people];
   }
 
+  /** Phase 31: everything made by the kit is drawn by the studio's light from here on (lux.ts). */
+  wear(lux: { material(skin: "solid" | "glass", baked: null, w: object): ShaderMaterial; cutting(m: ShaderMaterial, cut: IUniform<Vector4>, wash: IUniform<Vector4>): ShaderMaterial }) {
+    this.lux = lux;
+    for (const m of [this.hero, this.glass]) m.dispose();
+    this.hero = this.town = lux.material("solid", null, { rooms: true, both: true });
+    this.glass = lux.material("glass", null, { both: true });
+  }
+  private lux: Parameters<Materials["wear"]>[0] | null = null;
+
   /** Change how much detail is drawn; the shapes stay the same. */
   setDetail(d: Detail) {
     if (d === this.detail) return;
@@ -579,6 +588,7 @@ export class Materials {
    * light, the hour) is shared, so it always matches the uncut one.
    */
   cutting(m: ShaderMaterial, cut: IUniform<Vector4>, wash: IUniform<Vector4>): ShaderMaterial {
+    if (this.lux) return this.lux.cutting(m, cut, wash);
     const c = new ShaderMaterial({
       uniforms: { ...m.uniforms, uCut: cut, uWash: wash },
       vertexShader: m.vertexShader,

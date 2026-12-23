@@ -33,7 +33,17 @@ export const PAT = {
   goods: 19, // a pane filled with shelves of goods
   poster: 20, // a pane filled with a poster
   none: 21, // no picture at all (cloth, glass jars, things that glow)
+  cloth: 22, // canvas and flags: light comes through them
 } as const;
+
+/** Phase 31: write shapes for the new light (lux.ts) instead of the old one. */
+export const WEAR = { lux: false };
+// Which of the new pictures (models/sheet.py) each pattern wears.
+const PICTURE: Partial<Record<number, number>> = {
+  [PAT.plain]: 33, [PAT.none]: 33, [PAT.brick]: 1, [PAT.marble]: 33, [PAT.wood]: 4, [PAT.grass]: 9, [PAT.asphalt]: 6, [PAT.water]: 33, [PAT.tiles]: 5, [PAT.leaf]: 27, [PAT.paving]: 7,
+  [PAT.field]: 26, [PAT.gravel]: 23, [PAT.corrugated]: 15, [PAT.panels]: 2, [PAT.paint]: 33, [PAT.poster]: 24, [PAT.cloth]: 10, [PAT.room]: 60, [PAT.goods]: 61, [PAT.curtain]: 63, [PAT.office]: 62, [PAT.homes]: 62,
+};
+const LINEAR = Uint16Array.from({ length: 256 }, (_, i) => Math.round(65535 * (i / 255 <= 0.04045 ? i / 255 / 12.92 : ((i / 255 + 0.055) / 1.055) ** 2.4)));
 
 export interface Surf {
   c: number; // sRGB hex
@@ -144,6 +154,9 @@ export function loose<T>(make: () => T): T {
 const hair = () => (FIT.coarse ? 0.5 : 0.35); // thinner than this many pixels: not there
 const speck = () => (FIT.coarse ? 1.2 : 0.9); // smaller than this all round: not there
 
+/** A window that is lit, or not, whatever the hour's chances say (lux.ts reads these). */
+const ON = 204;
+const OFF = 115;
 const byte = (v: number) => (v <= 0 ? 0 : v >= 1 ? 255 : Math.round(v * 255));
 
 export class Mesher {
@@ -762,19 +775,91 @@ export class Mesher {
 
   /** Change the glow of a run of corners (a tapped window). */
   static glowRange(g: BufferGeometry, from: number, to: number, at: number) {
+    const mat = g.getAttribute("_mat") as BufferAttribute | undefined;
+    if (mat) {
+      for (let i = from; i < to; i++) (mat.array as Uint8Array)[i * 4 + 3] = at ? ON : OFF;
+      mat.needsUpdate = true;
+      return;
+    }
     const a = g.getAttribute("glow") as BufferAttribute;
     for (let i = from; i < to; i++) (a.array as Uint8Array)[i * 4 + 3] = byte(at);
     a.needsUpdate = true;
   }
 
-  build(): BufferGeometry {
+  /** The same shape for lux.ts: a picture laid on along the axes, a colour with its shade, and what it is made of. */
+  private luxed(g: BufferGeometry) {
+    const n = this.nv;
+    const uv = new Float32Array(n * 2);
+    const col = new Uint16Array(n * 4);
+    const mat = new Uint8Array(n * 4);
+    let panes = 0;
+    for (let i = 0; i < n; i++) {
+      const q = i * 4;
+      const pat = this.srf[q + 2];
+      const x = this.pos[i * 3];
+      const y = this.pos[i * 3 + 1];
+      const z = this.pos[i * 3 + 2];
+      const ax = Math.abs(this.nor[q]);
+      const ay = Math.abs(this.nor[q + 1]);
+      const az = Math.abs(this.nor[q + 2]);
+      let u = (ay > ax && ay > az ? x : ax > az ? z : x) / 2;
+      let v = (ay > ax && ay > az ? -z : y) / 2;
+      let ao = this.col[q + 3];
+      let glow = 0;
+      let k = LINEAR;
+      let [r, gr, b] = [this.col[q], this.col[q + 1], this.col[q + 2]];
+      let metal = this.srf[q + 1];
+      // (A faint one was only ever there to lift a colour: the new light doesn't need it.)
+      const strong = Math.max(this.glw[q], this.glw[q + 1], this.glw[q + 2]);
+      const lamp = strong > 100 ? strong : 0;
+      if (pat === PAT.room || pat === PAT.goods) {
+        const c = panes++ >> 2;
+        u = ((c * 7) % 23) - 11 + (this.srf[q + 3] ? 0.998 : 0.002);
+        v = ((c * 5) % 19) - 9 + (ao ? 0.998 : 0.002);
+        ao = 255;
+        glow = pat === PAT.room && lamp ? (this.glw[q + 3] < 250 ? ON : OFF) : 0;
+      } else if (pat === PAT.curtain || pat === PAT.office || pat === PAT.homes) {
+        u *= 2 / 2.4;
+        v *= 2 / 3.4;
+        if (pat !== PAT.curtain) {
+          metal = (8.5 / 64) * 255;
+          glow = (1.5 / 8) * 255;
+        }
+      } else if (lamp) {
+        glow = lamp;
+        [r, gr, b] = [this.glw[q], this.glw[q + 1], this.glw[q + 2]].map((c) => Math.round((c / lamp) * 255));
+        k = LINEAR;
+      }
+      uv[i * 2] = u / 64 + 0.5;
+      uv[i * 2 + 1] = v / 64 + 0.5;
+      col[q] = k[r];
+      col[q + 1] = k[gr];
+      col[q + 2] = k[b];
+      col[q + 3] = ao * 257;
+      mat[q] = Math.round((((PICTURE[pat] ?? 33) + 0.5) / 64) * 255);
+      mat[q + 1] = Math.min(254, this.sr0(q));
+      mat[q + 2] = metal;
+      mat[q + 3] = glow;
+    }
+    g.setAttribute("uv", new BufferAttribute(uv, 2));
+    g.setAttribute("color", new BufferAttribute(col, 4, true));
+    g.setAttribute("_mat", new BufferAttribute(mat, 4, true));
+  }
+  private sr0(q: number) {
+    return this.srf[q];
+  }
+
+  /** `old`: for the few things still drawn the old way (soft shade on the ground, the clouds). */
+  build(old = !WEAR.lux): BufferGeometry {
     const g = new BufferGeometry();
     const n = this.nv;
     g.setAttribute("position", new BufferAttribute(this.pos.slice(0, n * 3), 3));
     g.setAttribute("normal", new BufferAttribute(this.nor.slice(0, n * 4), 4, true));
-    g.setAttribute("tint", new BufferAttribute(this.col.slice(0, n * 4), 4, true));
-    g.setAttribute("surf", new BufferAttribute(this.srf.slice(0, n * 4), 4, true));
-    g.setAttribute("glow", new BufferAttribute(this.glw.slice(0, n * 4), 4, true));
+    if (old) {
+      g.setAttribute("tint", new BufferAttribute(this.col.slice(0, n * 4), 4, true));
+      g.setAttribute("surf", new BufferAttribute(this.srf.slice(0, n * 4), 4, true));
+      g.setAttribute("glow", new BufferAttribute(this.glw.slice(0, n * 4), 4, true));
+    } else this.luxed(g);
     g.setIndex(new BufferAttribute(n < 65536 ? Uint16Array.from(this.idx.subarray(0, this.ni)) : this.idx.slice(0, this.ni), 1));
     const lo = [Infinity, Infinity, Infinity];
     const hi = [-Infinity, -Infinity, -Infinity];

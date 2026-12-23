@@ -5,7 +5,7 @@ import { AdditiveBlending, ConeGeometry, DoubleSide, InstancedMesh, Matrix4, Sha
 export class Cones {
   readonly mesh: InstancedMesh;
   private k = { value: 0 };
-  constructor(at: Vector3[]) {
+  constructor(at: Vector3[], max = at.length) {
     const H = 6.6;
     const g = new ConeGeometry(3.3, H, 28, 1, true).translate(0, -H / 2, 0);
     const m = new ShaderMaterial({
@@ -19,11 +19,15 @@ export class Cones {
       blending: AdditiveBlending,
       premultipliedAlpha: true,
     });
-    this.mesh = new InstancedMesh(g, m, Math.max(1, at.length));
-    this.mesh.count = at.length;
-    at.forEach((p, i) => this.mesh.setMatrixAt(i, new Matrix4().makeTranslation(p.x, p.y + 0.1, p.z)));
+    this.mesh = new InstancedMesh(g, m, Math.max(1, max));
+    this.put(at);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 4;
+  }
+  put(at: Vector3[]) {
+    const n = (this.mesh.count = Math.min(at.length, this.mesh.instanceMatrix.count));
+    for (let i = 0; i < n; i++) this.mesh.setMatrixAt(i, new Matrix4().makeTranslation(at[i].x, at[i].y + 0.1, at[i].z));
+    this.mesh.instanceMatrix.needsUpdate = true;
   }
   set(k: number) {
     this.k.value = k;

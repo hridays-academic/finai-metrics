@@ -15,6 +15,7 @@
       const e = new WorldEngine(document.getElementById("host"), { reduced: q.has("still"), trade: q.get("trade") ?? undefined, frame: () => new DOMRect(b[0] * innerWidth, b[1] * innerHeight, b[2] * innerWidth, b[3] * innerHeight) });
       if (q.get("q") === "medium") e.setQuality("medium");
       const nums = (k) => (q.get(k) ? q.get(k).split(",").map((v) => (v === "" ? null : Number(v))) : []);
+      await e.ready;
       e.world({ level: Number(q.get("level") ?? 0), features: nums("feats"), tiers: nums("tiers") });
       window.world = e;
       window.ready = true;

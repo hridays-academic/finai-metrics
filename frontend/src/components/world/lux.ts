@@ -132,7 +132,11 @@ void main() {
   w.xz += hi * 0.05 * vec2(sin(uTime * 1.3 + w.x * 0.7 + w.y * 0.9), cos(uTime * 1.1 + w.z * 0.8 + w.y * 0.6));
   if (uRing.w != 0.0 && length(w.xz - uRing.xy) < 5.0) w.x += uRing.w * hi * 0.5;
   #endif
-  vAt = w.xyz; vCol = color; vSkin = _mat; vTile = (uv - 0.5) * 64.0;
+  vAt = w.xyz; vCol = color;
+  #ifdef USE_INSTANCING_COLOR
+  vCol.rgb *= instanceColor;
+  #endif
+  vSkin = _mat; vTile = (uv - 0.5) * 64.0;
   #ifdef TINTED
   // Painted parts (models/kit.py marks them) take this one's own colour.
   vCol.rgb = _mat.y > 0.9995 ? iTint.rgb * vCol.rgb : vCol.rgb; vSeed = iTint.a;
@@ -166,7 +170,7 @@ varying vec2 vLight; uniform sampler2D uDay; uniform sampler2D uDark; uniform fl
 uniform sampler2D uBase; uniform vec4 uBaseAt;
 #endif
 #ifdef CUT
-uniform vec4 uCut; uniform vec4 uEdge;
+uniform vec4 uCut; uniform vec4 uWash;
 #endif
 
 // One pixel picture. Each pixel keeps a hard edge exactly one screen pixel soft: nothing swims, nothing blurs.
@@ -267,8 +271,8 @@ void main() {
   #endif
   vec3 V = normalize(cameraPosition - vAt); float away = length(cameraPosition - vAt);
   #ifdef CUT
-  // The rebuild: this far up and no further, with a bright edge where it is being laid.
-  float jag = floor(hash(floor(vAt.xz * 1.6)) * 3.0) * uCut.y * 0.33; float over = (vAt.y + jag - uCut.x) * uCut.z; if (over > 0.0) discard;
+  // The rebuild (rebuild.ts): brick by brick, this far up and no further.
+  { vec3 size = vec3(uCut.z, uCut.z * 0.6, uCut.z); float row = floor(vAt.y / size.y); vec3 b = vec3(floor((vAt.xz + mod(row, 2.0) * size.xz * 0.5) / size.xz), row); if ((row + fract(sin(dot(b, vec3(12.9898, 78.233, 37.719))) * 43758.5453) * uCut.y) * size.y > uCut.x) discard; }
   #endif
   float layer = floor(vSkin.x * 64.0); float rough = vSkin.y; float metal = vSkin.z; float glow = vSkin.w; float ao = vCol.a; vec3 col = vCol.rgb;
   if (rough > 0.9995) rough = 0.55;
@@ -294,7 +298,7 @@ void main() {
       vec3 side = normalize(vec3(vN.z, 0.0, -vN.x)); vTile_ = vec2(dot(vAt, side), vAt.y) * 0.5;
     }
     if (glassK > 0.001) {
-      float lit = 1.0, cloth = 0.0; vec3 c = layer_ == 61.0 ? shop(at, -V, N, vSeed) : room(at, -V, N, vSeed, lit, cloth); vec3 R = reflect(-V, N); float nv = clamp(dot(N, V), 0.001, 1.0); vec2 g = gloss(nv, 0.05); float sl = max(dot(N, uSunDir), 0.0);
+      float lit = 1.0, cloth = 0.0; vec3 c = layer_ == 61.0 ? shop(at, -V, N, vSeed) : room(at, -V, N, vSeed, lit, cloth); if (layer_ == 60.0 && vSkin.w > 0.3) lit = vSkin.w > 0.6 ? 1.0 : uLitAll; vec3 R = reflect(-V, N); float nv = clamp(dot(N, V), 0.001, 1.0); vec2 g = gloss(nv, 0.05); float sl = max(dot(N, uSunDir), 0.0);
       // (High windows see the sky and the roofs opposite, not the lawn the reflection was taken from.)
       R.y = abs(R.y) * 0.75 + 0.06; R = normalize(R);
       if (layer_ == 63.0) { lit *= 0.8; cloth = 0.0; }
@@ -449,7 +453,8 @@ void main() {
     float strong = max(spec.r, max(spec.g, spec.b)); alpha = clamp(max(ga * 0.8, strong * 0.55), 0.1, 0.96); o = (spec + col * 0.02) / alpha; }
   #endif
   #ifdef CUT
-  o += uEdge.rgb * uEdge.w * smoothstep(-0.5 * uCut.y, 0.0, over);
+  // The result's colour runs once up the new walls.
+  o += uWash.rgb * exp(-pow((vAt.y - uWash.w) / (uCut.w * 0.11 + 0.8), 2.0)) * (0.16 + smoothstep(0.03, 0.3, length(fwidth(vN))) * 1.5);
   #endif
   float ask = glow * uLampOn;
   #ifdef ROOMS
@@ -472,12 +477,12 @@ export interface Wear {
   rooms?: boolean;
   ground?: boolean;
   pool?: boolean; // something that may lie under water
-  cut?: { uCut: { value: Vector4 }; uEdge: { value: Vector4 } };
+  both?: boolean; // seen from either side
 }
 export type Level = "high" | "medium" | "low";
 
 export class Lux {
-  readonly shadowSize: number;
+  shadowSize = 0;
   private cube: WebGLCubeRenderTarget;
   private probe: CubeCamera;
   private mats: ShaderMaterial[] = [];
@@ -486,12 +491,11 @@ export class Lux {
   /** Something that stands still changed, or the light did. */
   stillOld = true;
   casters: Object3D[] = [];
-  readonly litAll = { value: 0 };
-  readonly level: Level;
+  readonly litAll = LIGHT.uLitAll;
+  level: Level;
 
   constructor(private renderer: WebGLRenderer, readonly key: DirectionalLight, size = 4096, level: Level = "high") {
     this.level = level;
-    this.shadowSize = size;
     this.cube = new WebGLCubeRenderTarget(128, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter });
     this.probe = new CubeCamera(0.3, 2400, this.cube);
     LUX.uEnv.value = this.cube.texture;
@@ -504,6 +508,24 @@ export class Lux {
     this.none = none;
     LUX.uFarShadow.value = none.depthTexture;
     LUX.uFarAt.value.w = 0;
+    this.sized(size);
+  }
+
+  /** How fine the shadows are (0: none). */
+  sized(size: number) {
+    if (size === this.shadowSize) return;
+    this.key.shadow.map?.depthTexture?.dispose();
+    this.key.shadow.map?.dispose();
+    this.key.shadow.map = null;
+    for (const t of [this.still, this.plain]) {
+      t?.depthTexture?.dispose();
+      t?.dispose();
+    }
+    this.still = this.plain = null;
+    this.stillOld = true;
+    this.shadowSize = size;
+    const key = this.key;
+    key.castShadow = size > 0;
     if (!size) return;
     const map = new WebGLRenderTarget(size, size, { minFilter: NearestFilter, magFilter: NearestFilter });
     const depth = new DepthTexture(size, size, UnsignedIntType);
@@ -524,6 +546,19 @@ export class Lux {
   }
   private plain: WebGLRenderTarget | null = null;
   private none: WebGLRenderTarget;
+
+  /** What the computer can manage (lib/graphics.ts): the dear techniques come and go with it. */
+  setLevel(level: Level, size: number) {
+    this.sized(size);
+    if (level === this.level) return;
+    this.level = level;
+    for (const m of this.mats) {
+      const w = m.userData.wear as [Skin, boolean, Wear, boolean];
+      m.defines = this.defines(w[0], w[1], w[2]);
+      if (w[3]) m.defines.CUT = "";
+      m.needsUpdate = true;
+    }
+  }
 
   /** Once the pixel pictures are here: the finer ones, painted by the graphics card. */
   detail() {
@@ -715,7 +750,7 @@ export class Lux {
     return this.empty.texture;
   }
 
-  material(skin: Skin, baked: Baked | null = null, w: Wear = {}): ShaderMaterial {
+  private defines(skin: Skin, baked: boolean, w: Wear): Record<string, string> {
     const d: Record<string, unknown> = { RIM_K: skin === "coat" || skin === "leaf" ? "1.0" : w.bones ? "1.0" : "0.25", LAMP_K: "3.14159", BUMP: w.bones ? "1.0" : "2.6", SHADOW_TAPS: this.level === "high" ? 16 : 4 };
     const high = this.level === "high";
     if (baked) d.BAKED = "";
@@ -723,7 +758,6 @@ export class Lux {
     if (w.tint) d.TINTED = "";
     if (w.moves || w.bones) d.MOVES = "";
     if (w.rooms) d.ROOMS = "";
-    if (w.cut) d.CUT = "";
     if (w.ground) d.GROUND = "";
     if (skin === "coat") d.COAT = "";
     if (skin === "glass") d.GLASSY = "";
@@ -738,14 +772,30 @@ export class Lux {
     if (TECH.rim && this.level !== "low" && skin !== "glass") d.USE_RIM = "";
     if (TECH.fog) d.USE_FOG = "";
     if (TECH.caustic && w.pool && this.level !== "low") d.USE_CAUSTIC = "";
-    const uniforms: Record<string, IUniform> = { ...LUX, uFade: { value: 1 }, uLitAll: this.litAll, ...(w.cut ?? {}) };
+    return d as Record<string, string>;
+  }
+
+  material(skin: Skin, baked: Baked | null = null, w: Wear = {}): ShaderMaterial {
+    const uniforms: Record<string, IUniform> = { ...LUX, uFade: { value: 1 }, uLitAll: this.litAll };
     if (w.bones) uniforms.uBones = w.bones;
     if (baked) Object.assign(uniforms, { uDay: { value: baked.day }, uDark: { value: baked.dark }, uDarkMax: { value: baked.darkMax } });
-    const m = new ShaderMaterial({ defines: d as Record<string, string>, uniforms, vertexShader: VERT, fragmentShader: FRAG, side: skin === "leaf" ? DoubleSide : FrontSide, transparent: skin === "glass", depthWrite: skin !== "glass" });
+    const m = new ShaderMaterial({ defines: this.defines(skin, !!baked, w), uniforms, vertexShader: VERT, fragmentShader: FRAG, side: skin === "leaf" || w.both ? DoubleSide : FrontSide, transparent: skin === "glass", depthWrite: skin !== "glass" });
     m.name = `lux-${skin}`;
-    m.shadowSide = skin === "leaf" ? DoubleSide : FrontSide;
+    m.shadowSide = skin === "leaf" || w.both ? DoubleSide : FrontSide;
+    m.userData.wear = [skin, !!baked, w, false];
     this.mats.push(m);
     return m;
+  }
+
+  /** The same material, ending at a height: everything else is shared, so it always matches the uncut one. */
+  cutting(m: ShaderMaterial, cut: IUniform<Vector4>, wash: IUniform<Vector4>): ShaderMaterial {
+    const c = new ShaderMaterial({ defines: { ...m.defines, CUT: "" }, uniforms: { ...m.uniforms, uCut: cut, uWash: wash }, vertexShader: VERT, fragmentShader: FRAG, side: DoubleSide, transparent: m.transparent, depthWrite: m.depthWrite });
+    c.name = m.name;
+    c.shadowSide = DoubleSide;
+    const w = m.userData.wear as [Skin, boolean, Wear, boolean];
+    c.userData.wear = [w[0], w[1], w[2], true];
+    this.mats.push(c);
+    return c;
   }
 
   dispose() {

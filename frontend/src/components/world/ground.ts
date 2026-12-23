@@ -3,7 +3,7 @@
 // where walls, trees and cars meet it.
 import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, Mesh, RedFormat } from "three";
 import { LUX, type Lux } from "./lux";
-import type { Patch, Tone } from "./plan";
+import { hillAt, riverMid, type Patch, type Tone, type TownPlan } from "./plan";
 import type { Piece } from "./city";
 
 // Which picture each wears (models/sheet.py), its colour, how rough.
@@ -26,7 +26,7 @@ const LAY: Record<Tone, [number, number, number]> = {
 };
 const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 
-export function layGround(patches: Patch[], lux: Lux): Mesh {
+export function layGround(patches: Patch[], lux: Lux, mat0 = lux.material("solid", null, { ground: true })): Mesh {
   const P: number[] = [];
   const N: number[] = [];
   const U: number[] = [];
@@ -66,14 +66,115 @@ export function layGround(patches: Patch[], lux: Lux): Mesh {
   g.setAttribute("color", new BufferAttribute(new Float32Array(C), 4));
   g.setAttribute("_mat", new BufferAttribute(new Float32Array(M), 4));
   g.setIndex(I);
-  const m = new Mesh(g, lux.material("solid", null, { ground: true }));
+  const m = new Mesh(g, mat0);
   m.frustumCulled = false;
   return m;
+}
+
+/** A sheet of quads with a picture on it, for land that isn't flat. */
+class Sheet {
+  private P: number[] = [];
+  private N: number[] = [];
+  private U: number[] = [];
+  private C: number[] = [];
+  private M: number[] = [];
+  private I: number[] = [];
+  quad(a: number[], b: number[], c: number[], d: number[], tone: Tone, colour?: number, flat = true, ns?: number[][]) {
+    const [layer, col0, rough] = LAY[tone];
+    const h = colour ?? col0;
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const l = Math.hypot(...n) || 1;
+    const at = this.P.length / 3;
+    [a, b, c, d].forEach((p, i) => {
+      this.P.push(...p);
+      this.N.push(...(ns ? ns[i] : n.map((q) => q / l)));
+      this.U.push(p[0] / 128 + 0.5, (flat ? -p[2] : p[1] - p[2]) / 128 + 0.5);
+      this.C.push(lin(((h >> 16) & 255) / 255), lin(((h >> 8) & 255) / 255), lin((h & 255) / 255), 1);
+      this.M.push((layer + 0.5) / 64, rough, 0, 0);
+    });
+    this.I.push(at, at + 1, at + 2, at, at + 2, at + 3);
+  }
+  build(): BufferGeometry {
+    const g = new BufferGeometry();
+    for (const [k, a, n] of [["position", this.P, 3], ["normal", this.N, 3], ["uv", this.U, 2], ["color", this.C, 4], ["_mat", this.M, 4]] as const) g.setAttribute(k, new BufferAttribute(new Float32Array(a), n));
+    g.setIndex(this.I);
+    return g;
+  }
+}
+
+/** The river's bed and banks, with a walk along it; and the sheet of water in it. */
+export function layRiver(w: TownPlan["water"], city: boolean): { banks: BufferGeometry; water: BufferGeometry; level: number } {
+  const s = new Sheet();
+  const n = Math.round((w.b - w.a) / 5);
+  const level = city ? -0.55 : -0.2;
+  // Across it, from the far side to yours: how far from the water's edge, how high, and what it is.
+  const far: [number, number, Tone, number?][] = city
+    ? [[-99, 0, "grass"], [-5, 0.03, "paving"], [-1.1, 0.03, "stone"], [-1.1, 0.6, "stone"], [-0.5, 0.6, "stone"], [-0.5, 0.05, "stone"], [0, 0.05, "stone", 0xc9bda6], [0, -1.5, "stone", 0x8f8672], [2.4, -1.9, "sand", 0x8c8468]]
+    : [[-99, 0, "grass"], [-3, 0.03, "gravel"], [-1.3, 0.03, "meadow"], [-0.5, 0.02, "sand", 0xcdb98c], [0.1, -0.14, "sand", 0xb9a57a], [1.3, -0.62, "sand", 0x9a8a62], [2.3, -0.85, "sand", 0x7d7450]];
+  const near = far.map(([o, y, t, c]) => [-o, y, t, c] as [number, number, Tone, number?]).reverse();
+  const row = (x: number) => {
+    const m = riverMid(w, x);
+    const e = m - w.w / 2;
+    const f = m + w.w / 2;
+    return [...far.map(([o, y]) => [x, y, o < -90 ? w.z - w.bend - (city ? 6 : 4) : e + o]), ...near.map(([o, y]) => [x, y, o > 90 ? w.z + w.w + w.bend + 4 : f + o])];
+  };
+  const tones = [...far.map(([, , t, c]) => [t, c] as const), ...near.slice(1).map(([, , t, c]) => [t, c] as const)];
+  for (let i = 0; i < n; i++) {
+    const xa = w.a + ((w.b - w.a) * i) / n;
+    const xb = w.a + ((w.b - w.a) * (i + 1)) / n;
+    const A = row(xa);
+    const B = row(xb);
+    for (let j = 0; j < A.length - 1; j++) s.quad(A[j + 1], B[j + 1], B[j], A[j], tones[j][0], tones[j][1], Math.abs(A[j + 1][2] - A[j][2]) > Math.abs(A[j + 1][1] - A[j][1]));
+  }
+  const pos: number[] = [];
+  const ix: number[] = [];
+  for (let i = 0; i <= n; i++) {
+    const x = w.a + ((w.b - w.a) * i) / n;
+    const m = riverMid(w, x);
+    pos.push(x, 0, m - w.w / 2 - 0.4, x, 0, m + w.w / 2 + 0.4);
+    if (i) ix.push(i * 2 - 2, i * 2 - 1, i * 2 + 1, i * 2 - 2, i * 2 + 1, i * 2);
+  }
+  const water = new BufferGeometry();
+  water.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
+  water.setIndex(ix);
+  return { banks: s.build(), water, level };
+}
+
+/** The windmill's round hill. */
+export function layHill(x: number, z: number): BufferGeometry {
+  const s = new Sheet();
+  const R = 10;
+  const A = 36;
+  const at = (i: number, j: number) => {
+    const r = i / R;
+    const a = (j / A) * Math.PI * 2;
+    return [x + Math.cos(a) * r * 34, hillAt(r) - (i === R ? 0.05 : 0), z + Math.sin(a) * r * 28];
+  };
+  const up = (i: number, j: number) => {
+    const r = i / R;
+    const a = (j / A) * Math.PI * 2;
+    const slope = (7.5 * 0.5 * Math.PI * Math.sin(Math.PI * r)) / 31;
+    const l = Math.hypot(1, slope);
+    return [(Math.cos(a) * slope) / l, 1 / l, (Math.sin(a) * slope) / l];
+  };
+  for (let i = 0; i < R; i++) for (let j = 0; j < A; j++) s.quad(at(i + 1, j), at(i, j), at(i, j + 1), at(i + 1, j + 1), "meadow", undefined, true, [up(i + 1, j), up(i, j), up(i, j + 1), up(i + 1, j + 1)]);
+  return s.build();
 }
 
 const SIDE = 1024;
 /** Soft shade on the ground round whatever stands on it: worked out once, from above. */
 export function groundShade(pieces: { p: Piece; w: number; d: number; k: number }[], x: number, z: number, wide: number): DataTexture {
+  const t = shadeOf(pieces, x, z, wide);
+  useShade(t, x, z, wide);
+  return t;
+}
+export function useShade(t: DataTexture, x: number, z: number, wide: number) {
+  LUX.uBase.value = t;
+  LUX.uBaseAt.value.set(x - wide / 2, z - wide / 2, 1 / wide, 1);
+}
+export function shadeOf(pieces: { p: Piece; w: number; d: number; k: number }[], x: number, z: number, wide: number): DataTexture {
   const n = SIDE;
   const px = n / wide;
   const a = new Float32Array(n * n);
@@ -109,7 +210,5 @@ export function groundShade(pieces: { p: Piece; w: number; d: number; k: number 
   const t = new DataTexture(out, n, n, RedFormat);
   t.minFilter = t.magFilter = LinearFilter;
   t.needsUpdate = true;
-  LUX.uBase.value = t;
-  LUX.uBaseAt.value.set(x - wide / 2, z - wide / 2, 1 / wide, 1);
   return t;
 }

@@ -23,9 +23,8 @@ function box(r: number): BoxGeometry {
   const g = new BoxGeometry(1, 1, 1);
   const n = g.getAttribute("position").count;
   const fill = (...v: number[]) => new BufferAttribute(new Float32Array(Array.from({ length: n * 4 }, (_, i) => v[i % 4])), 4);
-  g.setAttribute("tint", fill(1, 1, 1, 1));
-  g.setAttribute("surf", fill(r, 0, 0, 0.5));
-  g.setAttribute("glow", fill(0, 0, 0, 0));
+  g.setAttribute("color", fill(1, 1, 1, 1));
+  g.setAttribute("_mat", fill(33.5 / 64, r, 0, 0));
   return g;
 }
 
@@ -61,9 +60,9 @@ export function wallsOf(b: Built): Walls {
   b.group.updateMatrixWorld(true);
   const home = b.group.matrixWorld.clone().invert();
   b.group.traverse((o) => {
-    if (!(o instanceof Mesh) || o instanceof InstancedMesh || !o.geometry.getAttribute("surf")) return;
+    if (!(o instanceof Mesh) || o instanceof InstancedMesh || !o.geometry.getAttribute("_mat")) return;
     const p = o.geometry.getAttribute("position");
-    const c = o.geometry.getAttribute("tint");
+    const c = o.geometry.getAttribute("color");
     const m = home.clone().multiply(o.matrixWorld);
     const by = Math.max(1, Math.floor(p.count / 1500));
     for (let i = 0; i < p.count; i += by) {
@@ -72,7 +71,7 @@ export function wallsOf(b: Built): Walls {
       xs.push(v.x);
       ys.push(v.y);
       zs.push(v.z);
-      if (tones.length < 400) tones.push(new Color(c.getX(i), c.getY(i), c.getZ(i)));
+      if (tones.length < 400 && c.getW(i) > 0.35) tones.push(new Color(c.getX(i), c.getY(i), c.getZ(i)));
     }
   });
   const at = (a: number[], k: number) => a.sort((p, q) => p - q)[Math.min(a.length - 1, Math.floor(a.length * k))] ?? 0;
@@ -126,7 +125,7 @@ export class Rebuild {
     const p: Part = { cut: wash === this.none ? this.oldCut : this.newCut, group, height, was: new Map() };
     p.cut.value.set(1e5, 1.6, this.size, height);
     group.traverse((o) => {
-      if (!(o instanceof Mesh) || !(o.material instanceof ShaderMaterial) || !o.geometry.getAttribute("surf")) return;
+      if (!(o instanceof Mesh) || !(o.material instanceof ShaderMaterial) || !o.geometry.getAttribute("_mat")) return;
       p.was.set(o, o.material);
       o.material = this.cutOf(o.material)[wash === this.none ? 0 : 1];
     });
@@ -151,7 +150,7 @@ export class Rebuild {
     wallsOf(b);
     const out: Mesh[] = [];
     b.group.traverse((o) => {
-      if (!(o instanceof Mesh) || !(o.material instanceof ShaderMaterial) || !o.geometry.getAttribute("surf")) return;
+      if (!(o instanceof Mesh) || !(o.material instanceof ShaderMaterial) || !o.geometry.getAttribute("_mat")) return;
       const many = o instanceof InstancedMesh;
       const key = `${o.material.uuid} ${many} ${many && !!o.instanceColor} ${o.receiveShadow}`;
       if (this.ready.has(key)) return;

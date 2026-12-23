@@ -52,6 +52,22 @@ export interface TownPlan {
   plot: [number, number, number, number];
   wide: number;
   rails: { z: number; h: number } | null;
+  /** Tables under parasols, until an upgrade needs the space. */
+  spare: Piece[];
+  /** Trees near enough to tap. */
+  trees: { x: number; z: number; s: number }[];
+  mill: { x: number; z: number } | null;
+  boats: { x: number; z: number; ry: number; tint: number }[];
+  /** What drives past, lane by lane. */
+  drive: { kind: string; lane: number; at: number; tint: number }[];
+  /** People who stay where they are: on benches, at stalls. */
+  still: { at: [number, number, number]; face: number; sit?: number; wave?: boolean }[];
+}
+
+/** The middle of the river at x: it bends, and runs straight where the bridge is. */
+export function riverMid(w: TownPlan["water"], x: number) {
+  const k = Math.min(1, Math.max(0, (Math.abs(x - w.path) - 6) / 16));
+  return w.z + w.w / 2 + Math.sin(x * 0.035 + 1) * w.bend * (k * k * (3 - 2 * k));
 }
 
 export const ROAD = 7;
@@ -68,7 +84,11 @@ export const PLASTER = [0xf2dcb4, 0xe8a87c, 0x9cc4c0, 0xf0c25a, 0xe89a8c, 0xc9d3
 export const PALE = [0xe9dcc2, 0xf0e8d8, 0xd9c7a6, 0xdfe0da, 0xe6cdb0];
 export const GLASSES = [0x86b4c8, 0x9cc0b4, 0xb8c4d4, 0x7fa3c4, 0xc4b79a, 0x8fb8b0];
 export const PAINTS = [0xe2492f, 0xf0a52e, 0x2f7fd0, 0xf6f1e6, 0x2f9a78, 0x3a4450, 0x8fb8d8, 0xb03a5a];
+const PARKED = ["hatch", "saloon", "jeep", "hatch", "van", "saloon", "hatch"];
 const TREES = ["round", "birch", "pine", "blossom", "round"];
+
+/** The windmill's hill, from 0 in its middle to 1 at its foot. */
+export const hillAt = (r: number) => (r >= 1 ? 0 : 7.5 * (0.5 + 0.5 * Math.cos(Math.PI * r)));
 
 export const chance = (i: number, j: number, n = 0) => {
   const v = Math.sin(i * 127.1 + j * 311.7 + n * 74.7) * 43758.5453;
@@ -98,10 +118,13 @@ class Plan {
     const m0 = F + (R > 30 ? 15 : 10.5);
     const m1 = m0 + ROAD;
     const wide = Math.min(560, Math.max(190, dist * 1.7));
-    this.out = { build: [], green: [], things: [], parked: [], ground: [], lamps: [], lanes: [], walks: [], water: { a: -wide, b: wide, z: m1 + (city ? 15 : 10), w: city ? 34 : type >= 3 ? 12 : 8, bend: city ? 2 : 3.2, path: door.x }, road: [m0, m1], plot: [px0, pz0, px1, m0 - 2.6], wide, rails: null };
+    this.out = { build: [], green: [], things: [], parked: [], ground: [], lamps: [], lanes: [], walks: [], water: { a: -wide, b: wide, z: m1 + (city ? 15 : 10), w: city ? 34 : type >= 3 ? 12 : 8, bend: city ? 1.6 : 1.8, path: door.x }, road: [m0, m1], plot: [px0, pz0, px1, m0 - 2.6], wide, rails: null, spare: [], trees: [], mill: null, boats: [], drive: [], still: [] };
     const colX = (i: number) => (i > 0 ? px1 + LANE + 2 + (i - 1) * (BLOCK_W + ROAD) : px0 - LANE - 2 - BLOCK_W + (i + 1) * (BLOCK_W + ROAD));
     const rowZ = (j: number) => pz0 - LANE - 2 - (j - 1) * (BLOCK_D + LANE);
-    this.patch(-1100, -1100, 1100, 620, 0, "grass");
+    // (The river's own banks are laid by ground.ts: there the grass stops.)
+    const { z: wz, w: ww, bend } = this.out.water;
+    this.patch(-1100, -1100, 1100, wz - bend - (city ? 6 : 4), 0, "grass");
+    this.patch(-1100, wz + ww + bend + 4, 1100, 620, 0, "grass");
     this.mainRoad(-wide, wide, m0, m1, px0, px1);
     const nx = Math.ceil((wide * (type < 5 ? 0.92 : 1)) / (BLOCK_W + ROAD));
     const nz = Math.min(o.lean ? 9 : 13, Math.ceil((dist * 0.9 + 170) / (BLOCK_D + LANE)));
@@ -131,9 +154,15 @@ class Plan {
     }
     this.crossStreets(nx, colX, rowZ, m0, px0, px1);
     this.bank(m1);
-    if (type >= 4) this.out.rails = { z: rowZ(3) - BLOCK_D - 2.5, h: type >= 6 ? 6.5 : 3.6 };
+    this.plot(px0, px1, pz0, m0 - 2.6);
+    this.nearBank();
+    if (type >= 4) this.rails(rowZ(3) - BLOCK_D - 2.5, type >= 6 ? 6.5 : 3.6, wide);
+    else this.hill(az);
     for (const dir of [1, -1] as const) this.out.lanes.push({ z: m0 + (dir > 0 ? 1.85 : ROAD - 1.85), dir, from: -wide * 0.9, to: wide * 0.9 });
     this.passersBy(px0, px1, m0);
+    this.traffic();
+    const near = (this.o.radius + 34) ** 2;
+    this.out.trees = this.out.green.filter((g) => g.kind !== "bush" && g.kind !== "hedge" && g.x * g.x + g.z * g.z < near).map((g) => ({ x: g.x, z: g.z, s: g.s ?? 1 }));
   }
 
   private inView(x: number, z: number, az: number, dist: number) {
@@ -188,7 +217,12 @@ class Plan {
     const mid = (z0 + z1) / 2;
     for (let x = a; x < b; x += 5) if (Math.abs(x + 1.2 - door.x) > 4) this.patch(x, mid - 0.09, x + 2.4, mid + 0.09, 0.07, "line");
     for (let i = 0; i < 6; i++) this.patch(door.x - 2.4, z0 + 0.55 + i * 1.04, door.x + 2.4, z0 + 1.1 + i * 1.04, 0.07, "line");
-    if (type < 2) return;
+    if (type < 2) {
+      // A village has telephone wires instead of street lamps.
+      for (let x = px1 + 5; x < 150; x += 14) this.put(this.out.things, "pole", x, z0 - 1.7);
+      for (let x = px0 - 19; x > -150; x -= 14) this.put(this.out.things, "pole", x, z0 - 1.7);
+      return;
+    }
     const step = type >= 3 ? 19 : 21;
     for (let x = px1 + LANE + 3.4; x < Math.min(b, 230); x += step) this.lamp(x, z0 - 1.6, x < px1 + 90);
     for (let x = px0 - LANE - 3.4; x > Math.max(a, -230); x -= step) this.lamp(x, z0 - 1.6, x > px0 - 90);
@@ -223,7 +257,7 @@ class Plan {
       this.patch(a, z - 0.6, b, z + 0.6, 0.05, "paving");
       if (j < 5) for (let x = a; x < b; x += 6) this.patch(x, z + 3.1, x + 2.4, z + 3.24, 0.06, "line");
     }
-    if (type >= 3 && j < 8) for (let x = a + 8, i = 0; x < b; x += 11 + chance(i, 3) * 16, i++) this.put(this.out.parked, "hatch", x, z + 1.7, { ry: i % 3 ? 0 : Math.PI, tint: PAINTS[(i * 5 + j) % PAINTS.length], y: 0.04 });
+    if (type >= 3 && j < 8) for (let x = a + 8, i = 0; x < b; x += 11 + chance(i, 3) * 16, i++) this.put(this.out.parked, PARKED[(i * 7 + j * 3) % PARKED.length], x, z + 1.7, { ry: i % 3 ? 0 : Math.PI, tint: PAINTS[(i * 5 + j) % PAINTS.length], y: 0.04 });
   }
 
   // ---------- The river's banks ----------
@@ -231,18 +265,179 @@ class Plan {
   private bank(m1: number) {
     const { type, door } = this.o;
     const { a, b, z, w } = this.out.water;
-    this.patch(a, z - 3.4, b, z - 1.4, 0.05, type >= 5 ? "paving" : "gravel");
     for (let x = Math.max(a, -170), i = 0; x < Math.min(b, 170); x += 15, i++) {
       if (Math.abs(x + 4 - door.x) < 7) continue;
       this.hedge(x, m1 + 4, x + 7.5, m1 + 4, 0.7);
-      if (i % 2) this.put(this.out.things, "bench", x + 11, m1 + 4.8, { ry: Math.PI });
-      else for (let q = 0; q < 3; q++) this.put(this.out.green, "bush", x + 9.6 + q * 1.5, m1 + 4.2, { s: 0.6, ry: q * 2 });
+      if (i % 2) {
+        this.put(this.out.things, "bench", x + 11, m1 + 4.8, { ry: Math.PI });
+        if (i % 4 === 1 && Math.abs(x) < 70) this.out.still.push({ at: [x + 10.6 + (i % 3) * 0.4, 0, m1 + 4.75], face: Math.PI, sit: 0.8 });
+      } else for (let q = 0; q < 3; q++) this.put(this.out.green, "bush", x + 9.6 + q * 1.5, m1 + 4.2, { s: 0.6, ry: q * 2 });
     }
     const L = Math.hypot(...this.cam);
     for (let x = Math.max(a, -200), i = 0; x < Math.min(b, 200); x += type >= 5 ? 13 : 17, i++) {
       const q = z + w + 5 + chance(i, 1) * 5;
       if (L > 120 && Math.hypot(x - this.cam[0], q - this.cam[1]) > L * 0.7) this.tree(x, q, 0.8 + chance(i, 4) * 0.4, i);
     }
+  }
+
+  /** Round your own building: paths, beds, a kitchen garden, tables, and a hedge round the edge. */
+  private plot(px0: number, px1: number, pz0: number, front: number) {
+    const { foot, door, type, radius } = this.o;
+    const [x0, z0, x1, z1] = foot;
+    const grand = type === 6 || type === 8;
+    const pathW = type === 0 ? 1.4 : type < 4 ? 1.9 : 3;
+    const T = this.out.things;
+    const bush = (x: number, z: number, s: number) => this.put(this.out.green, "bush", x, z, { s, ry: x });
+    if (type >= 4 && !grand) {
+      this.patch(px0, pz0, px1, front, 0.022, "paving");
+      const lawn = (a: number, b: number, c: number, d: number) => {
+        if (b - a < 3 || d - c < 2) return;
+        this.patch(a, c, b, d, 0.04, "lawn");
+        this.hedge(a, d + 0.2, b, d + 0.2, 0.7);
+      };
+      lawn(x1 + 2, px1 - 1.5, z1 + 0.5, front - 1.6);
+      lawn(px0 + 1.5, door.x - 12, z1 + 5, front - 1.6);
+    } else if (!grand) {
+      this.patch(px0, pz0, px1, front, 0.012, "lawn");
+      this.patch(px0 + 0.8, z0 - 3, x0 - 0.8, z1 + 0.5, 0.022, "gravel");
+      this.patch(x0 - 0.7, z0 - 0.7, x1 + 0.7, z1 + 0.7, 0.024, type < 1 ? "gravel" : "stone");
+      if (type < 2) {
+        this.patch(x1 + 1.2, z0 + 0.5, px1 - 1.2, z1 + 0.2, 0.022, "soil");
+        const rows = Math.floor((px1 - x1 - 3.4) / 1.7);
+        for (let i = 0; i < rows; i++) for (let z = z0 + 2.7; z < z1 - 1.4; z += 4.3) this.put(T, "veg", x1 + 2.4 + i * 1.7, z);
+      } else this.patch(x1 + 1, z0 + 0.5, px1 - 1.2, z1 - 0.2, 0.022, "paving");
+    }
+    if (!grand) {
+      this.patch(door.x - pathW, door.z - 0.4, door.x + pathW, front + 0.1, 0.05, type >= 4 ? "stone" : "gravel");
+      for (const s of [-1, 1]) {
+        const a = s < 0 ? Math.max(px0 + 2, door.x - pathW - 9) : door.x + pathW + 1.2;
+        const n = Math.floor(Math.min(8, s < 0 ? door.x - pathW - 1.2 - a : px1 - a - 2) / 2);
+        for (let i = 0; i < n; i++) this.put(T, "bed", a + 1 + i * 2, front - 1);
+      }
+    }
+    if (type < 4) {
+      this.put(T, "pump", px1 - 5, z1 + 2.8);
+      for (let i = 0; i < 4; i++) this.patch(x1 + 2.9 + i * 1.9, z1 + 1.7 + (i % 2) * 0.5, x1 + 4 + i * 1.9, z1 + 2.7 + (i % 2) * 0.5, 0.05, "stone");
+      bush(px1 - 2.2, front - 3, 0.9);
+      bush(x1 + 2.6, front - 3.2, 0.7);
+      bush(px0 + 2.4, front - 3.4, 0.9);
+      bush(px0 + 5.2, z1 + 1.6, 0.7);
+    }
+    if (!grand && type >= 2) {
+      const cx = x1 + 7.5;
+      const cz = Math.min(z0 + 6, -2);
+      for (const [dx, dz, c] of [[-2.6, -1.6, 0xd8432f], [2.4, 0.6, 0xf0a52e], [-1.6, 3.4, 0x2f9a78]]) this.put(this.out.spare, "table", cx + dx, cz + dz, { tint: c, ry: dx });
+    }
+    if (!grand) {
+      this.hedge(px0 + 0.4, pz0, px0 + 0.4, z1 - 2, 1);
+      this.hedge(px1 - 0.4, pz0, px1 - 0.4, z1 - 2, 1);
+      if (type < 2) for (let x = px0 + 3; x < px1 - 1; x += 4) this.put(T, "fence", x, pz0 + 0.6);
+      else this.hedge(px0 + 1, pz0 + 0.4, px1 - 1, pz0 + 0.4, 1);
+    } else this.estate(px0, px1, pz0, front);
+    const n = grand ? 7 : 5;
+    for (let i = 0; i < n; i++) this.tree(px0 + 2.5 + ((i + 0.5) * (px1 - px0 - 5)) / n + (chance(i, type) - 0.5) * 3, pz0 + 3 + chance(i, 7) * 1.4, (0.85 + chance(i, 2) * 0.35) * (radius > 30 ? 1.3 : 1), i * 2 + type);
+    this.tree(px0 + 3, z0 + 0.5, grand ? 1.3 : 0.95, type + 1);
+    this.tree(px1 - 2.6, z0 - 1.5, grand ? 1.3 : 0.95, type);
+  }
+
+  private estate(px0: number, px1: number, pz0: number, front: number) {
+    const [, , , z1] = this.o.foot;
+    this.patch(px0, pz0, px1, front, 0.015, "lawn");
+    this.patch(px0 + 1.4, z1 + 0.6, px1 - 1.4, front, 0.035, "paving");
+    for (const x of [px0 + 0.7, px1 - 0.7]) this.hedge(x, pz0, x, front - 1, 1.4);
+    if (this.o.type === 8) {
+      this.patch(-24, pz0 + 6, 24, -22, 0.03, "square");
+      this.court(32, -40, false);
+      for (let i = 0; i < 7; i++) for (const s of [-1, 1]) this.tree(s * (s > 0 ? 44 : 34 + (i % 2) * 8), pz0 + 12 + i * 8, 1 + (i % 3) * 0.15, i + 1);
+    }
+    for (const a of [px0 + 3, px1 - 11]) {
+      const z0 = a > 0 ? 9 : pz0 + 8;
+      this.patch(a + 2.4, z0, a + 5.6, front - 1.5, 0.03, "gravel");
+      for (let z = z0 + 5, i = 0; z < z1 - 5; z += 5.6, i++) for (const q of [a + 0.6, a + 7.4]) this.put(this.out.things, i % 2 ? "topiary" : "bed", q, z, { s: i % 2 ? 1.25 : 1, ry: i % 2 ? 0 : Math.PI / 2 });
+    }
+  }
+  /** A tennis court: long across, or long away from you. */
+  private court(x: number, z: number, across: boolean) {
+    const at = (a: number, b: number, c: number, d: number, y: number, tone: Tone) => (across ? this.patch(x + a, z + b, x + c, z + d, y, tone) : this.patch(x + b, z + a, x + d, z + c, y, tone));
+    at(-13, -7, 13, 7, 0.05, "court");
+    for (const q of [-5.4, 5.2]) at(-11, q, 11, q + 0.2, 0.07, "line");
+    for (const q of [-11, -5.5, 5.3, 10.8]) at(q, -5.4, q + 0.2, 5.4, 0.07, "line");
+    at(-5.5, -0.1, 5.5, 0.1, 0.07, "line");
+    this.put(this.out.things, "net", x, z, { ry: across ? Math.PI / 2 : 0 });
+  }
+
+  /** The bank closest to you: low crops and flowers, or a riverside garden. Nothing tall, so it never blocks the view. */
+  private nearBank() {
+    const { type, lean } = this.o;
+    const { z: wz, w: ww, bend, path } = this.out.water;
+    const z = wz + ww + bend + 2.4;
+    const crops = [0x9cc254, 0xd9bf62, 0x6fae4c, 0xe6d27a, 0x8fbe62];
+    const city = type >= 5;
+    const w = city ? 26 : 15;
+    const d = city ? 20 : 12;
+    const T = this.out.things;
+    if (!city) this.patch(path - 1.6, wz + ww, path + 1.6, wz + ww + 60, 0.045, "gravel");
+    for (let j = 0; j < (lean ? 3 : 5); j++)
+      for (let i = -6; i <= 5; i++) {
+        const x = path + 2.4 + i * w + (i < 0 ? -2.8 : 0);
+        const q = z + j * (d + 2.2);
+        const v = Math.floor(chance(i, j, 21) * 5);
+        if (Math.abs(x + w / 2 - path) / (30 + j * 14 + (city ? 90 : 0)) > 1.6) continue;
+        if (!city) {
+          const r = x + w - 1.4;
+          if (v === 4) this.patch(x, q + 1, r, q + d, 0.03, "meadow");
+          else this.patch(x, q + 1, r, q + d, 0.03, "field", crops[v]);
+          this.hedge(x, q + d + 0.6, r, q + d + 0.6, 0.7);
+          if (v === 4 || j === 0) for (let a = 0; a < 5; a++) this.put(T, "bed", x + 1.4 + a * 2.6, q + 1.8 + (v === 4 ? (a % 3) * 2.6 : 0));
+          if (v === 1) for (let h = 0; h < 3; h++) this.put(T, "hay", x + 3 + h * 4, q + 5 + (h % 2) * 2.6, { ry: 0.4 + h });
+          if (v === 2) for (let h = 0; h < 5; h++) for (const b of [3.6, 8.2]) this.put(T, "veg", x + 1.8 + h * 2.6, q + b);
+        } else {
+          this.patch(x - 1.4, q - 1.2, x + w - 1.4, q + d + 1, 0.02, "paving");
+          this.patch(x, q + 0.6, x + w - 2.8, q + d - 1, 0.04, "lawn");
+          const cx = x + w / 2 - 1.4;
+          const cz = q + d / 2;
+          if (v === 0) this.court(cx, cz, true);
+          else {
+            for (let a = 0; a < 8; a++) this.put(T, "bed", cx + Math.cos(a * 0.785) * 3.4, cz + Math.sin(a * 0.785) * 3.4, { ry: -a * 0.785 + Math.PI / 2, s: 1.15 });
+            for (const s of [-1, 1]) for (const b of [cz - 5.5, cz + 5.5]) this.hedge(cx + s * 8.6 - 1.8, b, cx + s * 8.6 + 1.8, b, 0.8);
+            this.put(T, "bench", cx, cz - 6.6);
+          }
+        }
+      }
+    if (!city) this.put(T, type >= 3 ? "bridgeM" : "bridgeS", path, wz + ww / 2);
+    else for (let i = 0; i < 4; i++) this.out.boats.push({ x: path - 64 + i * 41, z: wz + ww * (0.35 + (i % 2) * 0.3), ry: i % 2 ? 0.12 : Math.PI - 0.1, tint: PAINTS[i * 2] });
+  }
+
+  private rails(z: number, h: number, wide: number) {
+    this.out.rails = { z, h };
+    const most = Math.min(wide, 400);
+    for (let x = -most; x < most; x += 9) this.put(this.out.things, "arch", x, z, { y: h });
+    this.put(this.out.things, "station", 58, z + 2.6, { y: h - 1.1 });
+  }
+  /** The windmill on its hill, to the left of your building as you look at it. */
+  private hill(az: number) {
+    const a = az + (this.o.radius > 20 ? 0.3 : 0.24);
+    const d = 74 + this.o.dist * 0.55;
+    const [x, z] = [-Math.sin(a) * d, -Math.cos(a) * d];
+    this.out.mill = { x, z };
+    for (const list of [this.out.build, this.out.green, this.out.things]) for (let i = list.length - 1; i >= 0; i--) if (Math.hypot(list[i].x - x, (list[i].z - z) * 1.2) < 35) list.splice(i, 1);
+    for (let i = 0; i < 9; i++) {
+      const u = i * 0.7 + 0.3;
+      this.put(this.out.green, TREES[i % 5], x + Math.cos(u) * 24, z + Math.sin(u) * 19, { s: 0.7 + chance(i, 5) * 0.4, y: this.rise(Math.cos(u) * 24, Math.sin(u) * 19) });
+    }
+    this.put(this.out.things, "mill", x, z, { y: this.rise(0, 0) - 0.5, ry: 0.35 });
+  }
+  /** How high the windmill's hill is, this far from its middle. */
+  private rise(x: number, z: number) {
+    return hillAt(Math.hypot(x / 34, z / 28));
+  }
+
+  private traffic() {
+    const { type, lean } = this.o;
+    const n = Math.min(lean ? 6 : 14, 3 + type * 2);
+    const kinds = type < 3 ? ["hatch", "auto", "saloon", "van", "jeep", "auto", "hatch", "lorry", "saloon"] : ["hatch", "bus", "auto", "saloon", "van", "jeep", "lorry", "auto", "hatch", "saloon", "bus", "jeep", "auto", "van"];
+    const per = Math.ceil(n / 2);
+    for (let i = 0; i < n; i++) this.out.drive.push({ kind: kinds[i % kinds.length], lane: i % 2, at: ((i >> 1) + 0.25 + (i % 2) * 0.4 + (chance(i, type) - 0.5) * 0.4) / per, tint: PAINTS[(i * 3 + 1) % 8] });
   }
 
   // ---------- Blocks ----------
@@ -329,6 +524,7 @@ class Plan {
     this.put(this.out.build, "clock", w * 0.52, -d * 0.5);
     let v = 0;
     for (const z of [-5, -d + 9.5]) for (let q = 0; q < 6; q++) if (q !== 3 || z < -8) this.put(this.out.things, "stall", 3 + q * 5.6, z, { tint: PAINTS[(v++ * 3) % 8] });
+    for (let q = 0; q < 7; q++) this.out.still.push({ at: [this.at[0] + 4 + q * 4.4, 0, this.at[1] - 1.9 - (q % 2) * 0.9], face: Math.PI + (q % 3 - 1) * 0.6, wave: q === 3 });
     this.put(this.out.build, "hall", w * 0.5, -d + 4);
     for (const x of [w * 0.22, w * 0.82]) this.tree(x, -d * 0.52, 0.7, 0);
   }
@@ -338,7 +534,10 @@ class Plan {
     this.patch(0, -d * 0.52, w, -d * 0.52 + 2, 0.05, "gravel");
     this.patch(w * 0.5 - 1, -d, w * 0.5 + 1, 0, 0.052, "gravel");
     this.put(this.out.things, "bandstand", w * 0.5, -d * 0.52 + 1);
-    for (const [x, z, ry] of [[w * 0.24, -d * 0.52 - 1, 0], [w * 0.76, -d * 0.52 - 1, 0], [w * 0.27, -d * 0.52 + 3.2, Math.PI]]) this.put(this.out.things, "bench", x, z, { ry });
+    for (const [x, z, ry] of [[w * 0.24, -d * 0.52 - 1, 0], [w * 0.76, -d * 0.52 - 1, 0], [w * 0.27, -d * 0.52 + 3.2, Math.PI]]) {
+      this.put(this.out.things, "bench", x, z, { ry });
+      this.out.still.push({ at: [this.at[0] + x - 0.5, 0, this.at[1] + z + (ry ? 0.05 : -0.05)], face: ry, sit: 0.8 });
+    }
     for (const [x, z] of [[w * 0.2, -d * 0.24], [w * 0.8, -d * 0.24], [w * 0.8, -d * 0.8]]) for (let q = 0; q < 5; q++) this.put(this.out.green, "bush", x + Math.cos(q * 1.26) * 1.5, z + Math.sin(q * 1.26) * 1.5, { s: 0.75, ry: q });
     this.put(this.out.things, "swings", w * 0.16, -d * 0.78);
     for (let i = 0; i < 7; i++) this.tree(2.5 + (i * (w - 5)) / 6, -d + 2.4, 0.85 + chance(i, 9) * 0.3, i);

@@ -1,0 +1,369 @@
+// Phase 31: everything around your building, in the game. plan.ts says where
+// things stand; here the models are fetched, copied into place, and kept
+// moving: cars and their wheels, boats, the train, the windmill's sails.
+//
+// The usual and far sizes come first (a town can stand after about 3 MB); the
+// close ones follow quietly while you think.
+import { CustomBlending, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, PlaneGeometry, ShaderMaterial, SrcColorFactor, Vector3, ZeroFactor, type BufferGeometry, type Camera, type DataTexture, type Object3D, type PerspectiveCamera, type Scene, type WebGLRenderer } from "three";
+import { Crowd, type Piece } from "./city";
+import { Folk, type FolkInfo, type Goer } from "./folk";
+import { layGround, layHill, layRiver, shadeOf, useShade } from "./ground";
+import { Kit, scrap } from "./kit";
+import { LUX, type Lux } from "./lux";
+import { loose } from "./mesher";
+import { townPlan, type TownPlan, type TownSize } from "./plan";
+import { loadModel, loadSheet, type Model } from "./real";
+import { farLand } from "./sky";
+import { Water } from "./water";
+
+type Trio = [Model | null, Model, Model];
+type Size = [number, number, number];
+interface Info {
+  town: Record<string, Size>;
+  things: Record<string, Size>;
+  traffic: Record<string, { r: number; at: [number, number][] }>;
+  folk: FolkInfo;
+}
+export interface Parcels {
+  town: Trio;
+  green: Trio;
+  things: Trio;
+  traffic: Trio;
+  folk: Trio;
+  info: Info;
+}
+
+const FILES = ["town", "green", "things", "traffic", "folk"] as const;
+
+/** What a town needs to stand at all: the usual and the far sizes. */
+export async function fetchLand(lux: Lux, base = "/models/"): Promise<Parcels> {
+  const json = (n: string) => fetch(`${base}${n}.json`).then((r) => r.json());
+  const pair = (n: string) => Promise.all([1, 2].map((q) => loadModel(`${base}${n}${q}.glb`, lux)));
+  const [, ...rest] = await Promise.all([loadSheet(`${base}sheet.png`), ...FILES.map(pair), json("town"), json("things"), json("traffic"), json("folk")]);
+  lux.detail();
+  const sets = rest.slice(0, 5) as Model[][];
+  const [town, things, traffic, folk] = rest.slice(5) as [Info["town"], Info["things"], Info["traffic"], FolkInfo];
+  return { ...(Object.fromEntries(FILES.map((n, i) => [n, [null, sets[i][0], sets[i][1]]])) as unknown as Record<(typeof FILES)[number], Trio>), info: { town, things, traffic, folk } };
+}
+
+/** Soft dark patches under what moves. */
+class Pads {
+  readonly mesh: InstancedMesh;
+  private at: InstancedBufferAttribute;
+  constructor(readonly max: number) {
+    const g = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    this.at = new InstancedBufferAttribute(new Float32Array(max * 4), 4).setUsage(DynamicDrawUsage) as InstancedBufferAttribute;
+    g.setAttribute("iAt", this.at);
+    this.mesh = new InstancedMesh(
+      g,
+      new ShaderMaterial({
+        vertexShader: "attribute vec4 iAt; varying vec2 vP; varying vec2 vS; void main(){ vS = iAt.zw; vP = position.xz * (iAt.zw + 1.7); vec4 w = instanceMatrix * vec4(vP.x, 0.0, vP.y, 1.0); gl_Position = projectionMatrix * viewMatrix * w; }",
+        fragmentShader: "varying vec2 vP; varying vec2 vS; void main(){ vec2 q = abs(vP) - vS * 0.5 + 0.55; float d = length(max(q, 0.0)); float a = 1.0 - smoothstep(0.0, 1.35, d); gl_FragColor = vec4(vec3(1.0 - 0.62 * a * a), 1.0); }",
+        transparent: true,
+        depthWrite: false,
+        blending: CustomBlending,
+        blendSrc: ZeroFactor,
+        blendDst: SrcColorFactor,
+        polygonOffset: true,
+        polygonOffsetFactor: -4,
+        polygonOffsetUnits: -4,
+      }),
+      max
+    );
+    this.mesh.count = 0;
+    this.mesh.frustumCulled = false;
+    this.mesh.renderOrder = 1;
+  }
+  size(i: number, w: number, d: number) {
+    this.at.setXYZW(i, 0, 0, w, d);
+    this.at.needsUpdate = true;
+    this.mesh.count = Math.max(this.mesh.count, i + 1);
+  }
+  put(i: number, m: Matrix4) {
+    this.mesh.setMatrixAt(i, m);
+    this.mesh.instanceMatrix.needsUpdate = true;
+  }
+}
+
+/** A town worked out ahead of time, ready to stand. */
+export interface Ready {
+  type: number;
+  plan: TownPlan;
+  ground: BufferGeometry;
+  banks: BufferGeometry;
+  water: BufferGeometry;
+  level: number;
+  hill: BufferGeometry | null;
+  shade: DataTexture;
+}
+const WIDE = 360;
+const HUB_MAX = 60 * 4;
+const UP = new Vector3(0, 1, 0);
+
+export class Land {
+  readonly root = new Group();
+  /** The same things for the sun and moon only, on layer 1. */
+  readonly shade = new Group();
+  readonly folk: Folk;
+  readonly crowds: Record<"town" | "green" | "things" | "cars" | "wheels" | "moving", Crowd>;
+  now: Ready | null = null;
+  lamps: Vector3[] = [];
+  readonly water = new Water(new PlaneGeometry(0.001, 0.001), 0);
+  /** The tables on your plot: gone once an upgrade stands there. */
+  tables = true;
+  private pads = new Pads(40);
+  private floor: Mesh;
+  private banks: Mesh;
+  private hill: Mesh;
+  private hills: Group;
+  private cars: Piece[] = [];
+  private go: { i: number; lane: number; at: number; kind: string }[] = [];
+  private at: { sails: number; boats: number[]; train: number[] } = { sails: -1, boats: [], train: [] };
+  private info: Info;
+
+  constructor(private lux: Lux, p: Parcels, o: { people: number }) {
+    this.info = p.info;
+    const kinds = Object.keys(p.info.traffic);
+    const small = Object.keys(p.info.things);
+    this.crowds = {
+      town: new Crowd({ sizes: p.town, rooms: true }, Object.keys(p.info.town), lux, 700),
+      green: new Crowd({ sizes: p.green }, ["round", "birch", "pine", "blossom", "bush", "hedge"], lux, 1700),
+      things: new Crowd({ sizes: p.things, rooms: true }, small.filter((n) => !MOVE.includes(n)), lux, 420),
+      cars: new Crowd({ sizes: p.traffic, moves: true }, kinds, lux, 60, "live"),
+      wheels: new Crowd({ sizes: p.traffic, moves: true }, kinds.filter((k) => p.info.traffic[k].at.length).map((k) => `${k}-wheel`), lux, HUB_MAX, "none"),
+      moving: new Crowd({ sizes: p.things, moves: true }, MOVE, lux, 16, "live"),
+    };
+    this.crowds.green.px = [46, 14];
+    this.crowds.things.px = [36, 11];
+    this.crowds.cars.px = [34, 8];
+    this.crowds.wheels.px = [40, 12];
+    this.crowds.moving.px = [26, 8];
+    this.folk = new Folk(p.folk, p.info.folk, lux, o.people);
+    const land = lux.material("solid", null, { ground: true });
+    const wet = lux.material("solid", null, { ground: true, pool: true });
+    const none = new PlaneGeometry(0.001, 0.001);
+    this.floor = new Mesh(none, land);
+    this.banks = new Mesh(none, wet);
+    this.hill = new Mesh(none, land);
+    for (const m of [this.floor, this.banks, this.hill]) m.frustumCulled = false;
+    this.hills = loose(() => {
+      const k = new Kit(5);
+      farLand(k);
+      return k.finish({ town: true, shadow: false }).group;
+    });
+    this.water.mesh.frustumCulled = false;
+    this.root.add(this.water.mesh, this.floor, this.banks, this.hill, this.hills, this.pads.mesh, this.folk.root, ...Object.values(this.crowds).map((c) => c.root));
+    this.shade.add(...(["town", "green", "things"] as const).map((n) => this.crowds[n].shade));
+  }
+
+  /** The close sizes, one parcel at a time, nearest things first. `calm` waits for a quiet moment, and says no once the world is gone. */
+  async closer(calm: () => Promise<boolean>, base = "/models/") {
+    const order = [["green", ["green"]], ["things", ["things", "moving"]], ["town", ["town"]], ["traffic", ["cars", "wheels"]], ["folk", []]] as const;
+    for (const [n, to] of order) {
+      const m = await loadModel(`${base}${n}0.glb`, this.lux).catch(() => null);
+      if (!m || !(await calm())) return;
+      if (n === "folk") this.folk.give(0, m);
+      for (const c of to) for (const _ of this.crowds[c].give(0, m)) if (!(await calm())) return;
+    }
+  }
+
+  /** Slow machines never draw the close sizes. */
+  set plain(on: boolean) {
+    for (const c of Object.values(this.crowds)) c.plain = on;
+  }
+
+  /** Works a town out in small steps, so nothing waits for it. */
+  *make(o: TownSize): Generator<void, Ready> {
+    const plan = townPlan(o);
+    yield;
+    const ground = layGround(plan.ground, this.lux, this.floor.material as ShaderMaterial).geometry;
+    yield;
+    const { banks, water, level } = layRiver(plan.water, o.type >= 5);
+    const hill = plan.mill ? layHill(plan.mill.x, plan.mill.z) : null;
+    yield;
+    const size = (b: Piece): Size => this.info.town[b.kind] ?? this.info.things[b.kind] ?? [2, 2, 2];
+    const [x0, z0, x1, z1] = o.foot;
+    const own: Piece = { kind: "", x: (x0 + x1) / 2, z: (z0 + z1) / 2 };
+    const shade = shadeOf(
+      [
+        ...plan.build.map((b) => ({ p: b, w: size(b)[0] * (b.s ?? 1), d: size(b)[1] * (b.s ?? 1), k: 1 })),
+        ...plan.green.map((b) => (b.kind === "hedge" ? { p: b, w: 4 * (b.s ?? 1), d: 0.9, k: 0.9 } : { p: b, w: 2.2, d: 2.2, k: 0.45 })),
+        ...plan.parked.map((b) => ({ p: b, w: 5.6, d: 2.3, k: 0.95 })),
+        ...plan.things.filter((b) => !/fence|pole|net|arch/.test(b.kind)).map((b) => ({ p: b, w: size(b)[0] * 0.8, d: size(b)[1] * 0.8, k: 0.6 })),
+        { p: own, w: x1 - x0 - 1, d: z1 - z0 - 1, k: 0.75 },
+      ],
+      0,
+      -60,
+      WIDE
+    );
+    yield;
+    return { type: o.type, plan, ground, banks, water, level, hill, shade };
+  }
+  /** All at once: the first town, or one nobody saw coming. */
+  build(o: TownSize): Ready {
+    const g = this.make(o);
+    for (;;) {
+      const r = g.next();
+      if (r.done) return r.value;
+    }
+  }
+  static drop(r: Ready) {
+    for (const g of [r.ground, r.banks, r.water, r.hill]) g?.dispose();
+    r.shade.dispose();
+  }
+
+  /** This town stands from now on. */
+  use(r: Ready) {
+    if (this.now && this.now !== r) Land.drop(this.now);
+    this.now = r;
+    const { plan } = r;
+    this.floor.geometry = r.ground;
+    this.banks.geometry = r.banks;
+    this.hill.visible = !!r.hill;
+    if (r.hill) this.hill.geometry = r.hill;
+    useShade(r.shade, 0, -60, WIDE);
+    const city = r.type >= 5;
+    this.water.show(r.water, r.level, city ? [0.05, 0.24, 0.32] : [0.08, 0.34, 0.36], city ? 0.075 : 0.05);
+    this.water.mesh.position.y = r.level;
+    const w = plan.water;
+    LUX.uPool.value[1].set(0, w.z + w.w / 2, w.b, w.w / 2 + w.bend + 1);
+    LUX.uPoolY.value.y = r.level;
+    this.crowds.town.set(plan.build);
+    this.crowds.green.set(plan.green);
+    this.dress();
+    // Cars: parked, then driving, each with its own four wheels.
+    const drive = plan.drive.map((d) => ({ kind: d.kind, x: 0, z: 0, tint: d.tint }));
+    const parked = plan.parked.slice(0, 60 - drive.length);
+    this.cars = [...parked, ...drive];
+    this.crowds.cars.set(this.cars);
+    this.crowds.wheels.set(this.cars.flatMap((c) => [0, 1, 2, 3].map((q) => ({ kind: `${this.info.traffic[c.kind].at[q] ? c.kind : "hatch"}-wheel`, x: 0, y: -60, z: 0 }))));
+    parked.forEach((c, i) => this.roll(i, c.x, c.y ?? 0, c.z, c.ry ?? 0, 0, 0));
+    this.go = plan.drive.map((d, i) => ({ i: parked.length + i, lane: d.lane, at: d.at, kind: d.kind }));
+    this.pads.mesh.count = 0;
+    this.go.forEach((_, i) => {
+      const L = LONG[this.go[i].kind] ?? 6;
+      this.pads.size(i, L, 2.4);
+    });
+    // Everything else that moves.
+    const list: Piece[] = [];
+    this.at = { sails: -1, boats: [], train: [] };
+    if (plan.mill) {
+      this.at.sails = list.length;
+      list.push({ kind: "sails", x: plan.mill.x, z: plan.mill.z });
+    }
+    for (const b of plan.boats) {
+      this.at.boats.push(list.length);
+      list.push({ kind: "boat", ...b, y: r.level });
+    }
+    if (plan.rails)
+      for (let i = 0; i < 6; i++) {
+        this.at.train.push(list.length);
+        list.push({ kind: i ? "coach" : "engine", x: 0, z: plan.rails.z, y: plan.rails.h });
+      }
+    this.crowds.moving.set(list);
+    this.lamps = plan.lamps.map((l) => new Vector3(l.x, l.y, l.z));
+    this.tick(this.t);
+  }
+
+  private dress() {
+    if (!this.now) return;
+    const { things, spare } = this.now.plan;
+    this.crowds.things.set(this.tables ? [...things, ...spare] : things);
+  }
+  setTables(on: boolean) {
+    if (on === this.tables) return false;
+    this.tables = on;
+    this.dress();
+    return true;
+  }
+
+  /** Where people who belong to the town are. */
+  goers(): Goer[] {
+    const p = this.now?.plan;
+    if (!p) return [];
+    return [...p.walks, ...p.still];
+  }
+
+  private m = new Matrix4();
+  private r = new Matrix4();
+  private roll(i: number, x: number, y: number, z: number, ry: number, gone: number, steer: number) {
+    this.crowds.cars.move(i, x, y, z, ry);
+    const h = this.info.traffic[this.cars[i].kind];
+    const c = Math.cos(ry);
+    const s = Math.sin(ry);
+    h.at.forEach(([hx, hz], q) => {
+      const m = this.m.makeRotationY(ry + (hx > 0 ? steer : 0) + (hz < 0 ? Math.PI : 0)).multiply(this.r.makeRotationZ((hz < 0 ? 1 : -1) * (gone / h.r)));
+      m.setPosition(x + hx * c + hz * s, y + h.r, z - hx * s + hz * c);
+      this.crowds.wheels.put(i * 4 + q, m);
+    });
+  }
+
+  private t = 0;
+  tick(t: number) {
+    this.t = t;
+    const p = this.now?.plan;
+    if (!p) return;
+    this.go.forEach((g, i) => {
+      const L = p.lanes[g.lane];
+      const long = L.to - L.from;
+      const gone = t * 5 + g.at * long;
+      const k = ((gone % long) + long) % long;
+      const x = L.dir > 0 ? L.from + k : L.to - k;
+      // A slight drift in the lane, and the front wheels with it.
+      const w = t * 0.35 + i * 2.1;
+      const off = Math.sin(w) * 0.12;
+      const turn = (Math.cos(w) * 0.12 * 0.35) / 5;
+      const ry = (L.dir > 0 ? 0 : Math.PI) - turn;
+      this.roll(g.i, x, 0.05, L.z + off, ry, gone, -Math.sin(w) * 0.06);
+      this.pads.put(i, this.m.makeRotationY(ry).setPosition(x, 0.08, L.z + off));
+    });
+    const mv = this.crowds.moving;
+    if (this.at.sails >= 0 && p.mill) {
+      const ry = 0.35;
+      this.m.makeRotationY(ry).multiply(this.r.makeRotationZ(-t * 0.35));
+      this.m.setPosition(p.mill.x + Math.sin(ry) * 4.3, 7 + 12.4, p.mill.z + Math.cos(ry) * 4.3);
+      mv.put(this.at.sails, this.m);
+    }
+    this.at.boats.forEach((q, i) => {
+      const b = p.boats[i];
+      const x = b.x + Math.sin(t * 0.05 + i * 2) * 9;
+      this.m.makeRotationAxis(UP, b.ry + Math.sin(t * 0.21 + i) * 0.05).multiply(this.r.makeRotationX(Math.sin(t * 0.9 + i * 1.7) * 0.03));
+      this.m.setPosition(x, this.now!.level + 0.06 * Math.sin(t * 1.1 + i), b.z);
+      mv.put(q, this.m);
+    });
+    if (p.rails) {
+      const from = -p.wide - 90;
+      const long = p.wide * 2 + 260;
+      const x = from + ((t * 13 + long * 0.42) % long);
+      this.at.train.forEach((q, i) => mv.move(q, x - i * 13.1, p.rails!.h + 0.05, p.rails!.z, 0));
+    }
+  }
+
+  /** Before each picture: which copies are in sight, and how large they look. px: pixels for one unit, one unit away. */
+  see(camera: Camera, px: number) {
+    for (const c of Object.values(this.crowds)) c.see(camera, px);
+  }
+
+  /** What moves, for the shadow picture. */
+  get movers(): Object3D[] {
+    return [this.crowds.cars.root, this.crowds.moving.root, this.folk.root];
+  }
+
+  /** The river mirrors the town when you are near enough to see it. */
+  mirror(r: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, w: number, h: number, scale: number, hide: Object3D[]) {
+    this.water.reflect(r, scene, camera, w, h, scale, hide);
+  }
+
+  dispose() {
+    for (const c of Object.values(this.crowds)) c.dispose();
+    this.folk.dispose();
+    if (this.now) Land.drop(this.now);
+    this.water.dispose();
+    this.pads.mesh.geometry.dispose();
+    (this.pads.mesh.material as ShaderMaterial).dispose();
+    this.pads.mesh.dispose();
+    scrap(this.hills);
+  }
+}
+const MOVE = ["sails", "boat", "engine", "coach"];
+const LONG: Record<string, number> = { hatch: 6, saloon: 7, jeep: 6.2, van: 7, lorry: 7.8, bus: 11.4, auto: 3.2, tram: 18 };

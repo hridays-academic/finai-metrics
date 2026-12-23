@@ -71,7 +71,7 @@ const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state,
     let cancelled = false;
     let made: WorldEngine | null = null;
     import("../world/engine")
-      .then(({ WorldEngine, webglAvailable }) => {
+      .then(async ({ WorldEngine, webglAvailable }) => {
         if (cancelled || !host.current) return;
         if (!webglAvailable()) {
           setMode("stills");
@@ -84,6 +84,9 @@ const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state,
           quiet,
           onSlow: () => setMode("stills"),
         });
+        // The picture stays until the town's models are here.
+        await made.ready;
+        if (cancelled) return;
         made.world(latest.current);
         engine.current = made;
         setMode("3d");

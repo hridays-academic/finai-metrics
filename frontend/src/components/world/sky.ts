@@ -406,15 +406,14 @@ export class Glows {
   }
 }
 
-/** Pools of warm light on the ground under street lamps, in square steps like everything painted here. One draw. */
+/** Pools of warm light on the ground under street lamps. One draw. */
 export class Pools {
   readonly mesh: Mesh<BufferGeometry, ShaderMaterial>;
   constructor() {
     const mat = new ShaderMaterial({
       uniforms: { ...LIGHT },
       vertexShader: "attribute vec2 at; varying vec2 vP; varying vec2 vC; uniform float uNight; void main(){ vP = position.xz; vC = at; gl_Position = uNight < 0.12 ? vec4(2.0) : projectionMatrix * viewMatrix * vec4(position, 1.0); gl_Position.z -= 0.0004 * gl_Position.w; }",
-      fragmentShader: `${SHARED_GLSL} varying vec2 vP; varying vec2 vC; void main(){ vec2 q = (floor(vP * 5.0) + 0.5) / 5.0; float d = length(q - vC) / 5.6 + (hash2(q * 5.0) - 0.5) * 0.07;
-        float a = d < 0.2 ? 1.0 : d < 0.4 ? 0.7 : d < 0.62 ? 0.42 : d < 0.82 ? 0.2 : d < 0.98 ? 0.07 : 0.0; gl_FragColor = vec4(vec3(1.0, 0.62, 0.26) * a * 0.2 * smoothstep(0.12, 0.5, uNight) * uDim, 1.0); }`,
+      fragmentShader: `${SHARED_GLSL} varying vec2 vP; varying vec2 vC; void main(){ float d = clamp(length(vP - vC) / 5.6, 0.0, 1.0); float a = (1.0 - d * d) * (1.0 - d * d) * (0.35 + 0.65 / (1.0 + d * d * 6.0)); gl_FragColor = vec4(vec3(1.0, 0.62, 0.26) * a * 0.2 * smoothstep(0.12, 0.5, uNight) * uDim, 1.0); }`,
       transparent: true,
       depthWrite: false,
       ...ADD,

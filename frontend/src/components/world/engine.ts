@@ -12,29 +12,34 @@
 //   are decoration only: no points, counts or prizes, and taps never take
 //   the keyboard focus (pointerdown is cancelled outside the panels).
 // - Reduced motion: no drift, no effects; a result shows its end at once.
-import { AdditiveBlending, BasicShadowMap, Box3, CanvasTexture, Color, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Quaternion, Raycaster, RingGeometry, Scene, SRGBColorSpace, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Vector2, Vector3, WebGLRenderer, type InstancedMesh, type Material, type Object3D } from "three";
+import { AdditiveBlending, BasicShadowMap, Box3, CanvasTexture, Color, Frustum, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Raycaster, RingGeometry, Scene, SRGBColorSpace, ShaderMaterial, type SphereGeometry, Sprite, SpriteMaterial, Vector2, Vector3, WebGLRenderer, type InstancedMesh, type Material, type Object3D } from "three";
 import { getDaylight, onDaylight, type Daylight } from "../../lib/daylight";
 import { getGraphics, onGraphics, tellQuality, type Quality } from "../../lib/graphics";
 import { SKY_SOUND } from "../../lib/skySound";
 import { LEVEL_MAX, LEVEL_MOVE, TIER_COLOURS } from "../../lib/skyline";
 import { Kit, MATS, S, piece, scrap, type Tap } from "./kit";
 import { setTrade } from "./trade";
-import { LIGHT, Materials, SPACE_DIP, WARM_LIGHTS, skyMaterial } from "./materials";
-import { FIT, Mesher, PAT, loose } from "./mesher";
+import { LIGHT, Materials, SPACE_DIP } from "./materials";
+import { FIT, Mesher, PAT, WEAR, loose } from "./mesher";
 import { Post } from "./post";
 import { Glows, Pools, Sky } from "./sky";
 import { COINS_FOR_TIER, CoinPile } from "./coins";
 import { BUILDING_LOW, buildingFor, makeBuilding, type Built } from "./buildings";
 import { makeFeature, type Feature } from "./features";
-import { People, Puffs, type P3, type Walker } from "./props";
+import { Puffs, type P3 } from "./props";
+import type { Goer } from "./folk";
+import { lightAt, type HourLight } from "./hours";
+import { Land, fetchLand, type Ready } from "./land";
+import { wearHour, worldHour } from "./light";
+import { LAMPS, LUX, Lux } from "./lux";
+import { Cones } from "./mist";
 import { FLIGHT, getSeat } from "../../lib/rise";
 import { Birds } from "./birds";
 import { Flight, type Site } from "./flight";
 import { earth } from "./globe";
 import { Plane } from "./plane";
-import { REAL, RealLight, loadModel, loadSheet } from "./real";
+import { REAL, loadModel } from "./real";
 import { Rebuild, wallsOf } from "./rebuild";
-import { Town } from "./town";
 
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 const ease = (t: number) => 1 - (1 - clamp01(t)) ** 3;
@@ -113,20 +118,23 @@ export class WorldEngine {
   private sky: Sky;
   private glows = new Glows();
   private readonly pools = new Pools();
+  private readonly cones = new Cones([], 60);
+  private lux: Lux;
+  private land!: Land;
+  /** The world can be shown from here on: its town has arrived. */
+  readonly ready: Promise<void>;
   private post: Post | null = null;
   private quality: Quality = "high";
   private auto = true;
   private density = 1; // canvas pixels per CSS pixel
   private cut = 1; // how much of the density is left after slow frames
 
-  private town: Town | null = null;
   private townType = -1;
   private stage = new Group();
   private built: Built | null = null;
   private trim: Group | null = null;
   private featureRoot = new Group();
   private made: { q: number; f: Feature; tier: number; dist: number }[] = [];
-  private people: People;
   private coins: CoinPile;
   private deck = new Group(); // the top of the clouds, for a 100
   private sea!: Object3D;
@@ -193,23 +201,15 @@ export class WorldEngine {
     const low = this.quality === "low";
     this.lowMade = low;
     this.renderer.shadowMap.enabled = !low;
-    this.renderer.shadowMap.type = this.quality === "high" ? PCFSoftShadowMap : BasicShadowMap;
+    this.renderer.shadowMap.type = BasicShadowMap; // (the reading of it is our own, lux.ts)
     this.renderer.shadowMap.autoUpdate = false;
 
+    // The sky and its clouds keep their own way of being drawn; everything else wears the studio's.
+    WEAR.lux = false;
     this.mats = new Materials(this.detail());
     MATS.current = this.mats;
     FIT.on = false; // clouds are few and their round edges are what makes them clouds
     this.sky = new Sky(this.mats);
-    this.aimLow(0);
-    this.people = new People(low ? 90 : 190);
-    this.coins = new CoinPile(low);
-    this.scene.add(this.sky.root, this.stage, this.coins.root, this.starRow, this.featureRoot, this.people.mesh, this.people.shade, this.deck, this.glows.points, this.pools.mesh);
-
-    this.ball = new Mesh(new Mesher().use({ c: 0xe9504a, r: 0.35 }).ball(0, 0, 0, 0.62, 0.62, 0.62, 22, 14).build(), this.mats.hero);
-    this.ball.visible = !opts.quiet;
-    this.ball.castShadow = true;
-    this.scene.add(this.ball);
-
     // The clouds a 100 goes through: some close beside the way up, a field of them to the horizon, and white beneath.
     const kinds = this.sky.clouds;
     const at: [number, number, number, number][] = [[-19, -8, 6, 0.5], [21, -2, -4, 0.55], [-7, 5, -34, 0.7], [30, -6, -44, 0.9], [-44, -4, -52, 1], [8, -5, -86, 1.2], [-74, -6, -110, 1.5], [70, -4, -118, 1.5], [-22, -8, -160, 1.8], [128, -8, -190, 2.1], [-150, -8, -200, 2.2], [44, -10, -250, 2.4], [-70, -12, -300, 2.6]];
@@ -226,6 +226,20 @@ export class WorldEngine {
     this.sea.visible = false;
     this.deck.add(this.sea);
     this.deck.visible = false;
+    this.sea.traverse((o) => o instanceof Mesh && (o.material = this.sky.cloudMaterial));
+    WEAR.lux = true;
+    this.lux = new Lux(this.renderer, this.sky.key, this.shadowPx(), this.quality);
+    this.mats.wear(this.lux);
+
+    this.aimLow(0);
+    this.coins = new CoinPile(low);
+    this.scene.add(this.sky.root, this.stage, this.coins.root, this.starRow, this.featureRoot, this.deck, this.glows.points, this.pools.mesh, this.cones.mesh);
+
+    this.ball = new Mesh(new Mesher().use({ c: 0xe9504a, r: 0.35 }).ball(0, 0, 0, 0.62, 0.62, 0.62, 22, 14).build(), this.mats.hero);
+    this.ball.visible = !opts.quiet;
+    this.ball.castShadow = true;
+    this.scene.add(this.ball);
+
     this.veil = document.createElement("div");
     this.veil.className = "world-veil";
     host.appendChild(this.veil);
@@ -261,10 +275,27 @@ export class WorldEngine {
     }
     document.addEventListener("visibilitychange", this.onVisible);
     this.offs.push(() => document.removeEventListener("visibilitychange", this.onVisible));
+    this.ready = this.settleIn();
+  }
+
+  /** The town's models arrive, then the world stands. The close-up ones follow while nothing is moving. */
+  private async settleIn() {
+    const parcels = await fetchLand(this.lux);
+    if (this.disposed) return;
+    this.land = new Land(this.lux, parcels, { people: 190 });
+    this.land.plain = this.quality === "low";
+    this.scene.add(this.land.root, this.land.shade);
     this.world({ level: 0, features: [], tiers: [] });
     this.raf = requestAnimationFrame(this.frame);
-    if (!opts.quiet) void this.board().catch(() => undefined); // (no plane: the camera still flies)
+    if (!this.opts.quiet) void this.board().catch(() => undefined); // (no plane: the camera still flies)
+    if (this.quality !== "low") window.setTimeout(() => void this.land.closer(this.calm), 300);
   }
+  /** A quiet picture, for work that would be felt in a busy one. */
+  private calm = async (): Promise<boolean> => {
+    do await new Promise((r) => window.setTimeout(r, 60));
+    while (!this.disposed && (this.inEffect > 0 || this.anims.length > 0 || document.hidden));
+    return !this.disposed;
+  };
 
   // ---------- Quality ----------
 
@@ -287,10 +318,7 @@ export class WorldEngine {
   private remake() {
     this.lowMade = this.quality === "low";
     this.aimLow(this.builtType);
-    this.scene.remove(this.people.mesh, this.people.shade);
-    this.people.dispose();
-    this.people = new People(this.lowMade ? 90 : 190);
-    this.scene.add(this.people.mesh, this.people.shade);
+    this.land.plain = this.lowMade;
     this.coins.reshape(this.lowMade);
     this.townType = -1;
     this.fresh = true;
@@ -324,16 +352,8 @@ export class WorldEngine {
     const q = this.quality;
     this.mats.setDetail(this.detail());
     this.renderer.shadowMap.enabled = q !== "low";
-    this.renderer.shadowMap.type = q === "high" ? PCFSoftShadowMap : BasicShadowMap;
-    const k = this.sky.key;
-    k.castShadow = q !== "low";
-    const size = q === "high" ? 2048 : 1024;
-    if (k.shadow.mapSize.x !== size) {
-      k.shadow.map?.dispose();
-      k.shadow.map = null;
-      k.shadow.mapSize.set(size, size);
-    }
-    k.shadow.radius = q === "high" ? 2.2 : 1;
+    this.lux.setLevel(q, this.shadowPx());
+    this.lit = "";
     this.scene.traverse((o) => {
       if (o.userData.studs) o.visible = q !== "low";
     });
@@ -344,6 +364,10 @@ export class WorldEngine {
     tellQuality(q);
     this.resize();
     if (this.built) this.lights();
+  }
+
+  private shadowPx() {
+    return this.quality === "high" ? 2048 : this.quality === "medium" ? 1024 : 0;
   }
 
   /** A little slower than it should be: fewer pixels first, then a simpler picture. Never during an effect. */
@@ -420,7 +444,7 @@ export class WorldEngine {
     this.renderer.setSize(pw, ph, false);
     if (this.quality !== "low") {
       if (this.post) this.post.size(pw, ph);
-      else this.post = new Post(pw, ph, 4, this.quality === "high");
+      else this.post = new Post(pw, ph, 4, true, this.quality === "high", true);
     }
     this.camera.fov = h > w ? 40 : 32;
     this.camera.aspect = w / h;
@@ -536,32 +560,69 @@ export class WorldEngine {
     this.sky.set(d, this.mats, this.baseAz(), this.skyUp, this.hf, this.dist);
     this.sky.fit(this.camera.fov, this.density, this.vh > this.vw);
     this.night = LIGHT.uNight.value;
-    this.sky.key.color.copy(LIGHT.uKeyCol.value);
-    this.sky.key.intensity = Math.PI;
-    this.aimShadow();
+    const h = (this.hour = lightAt(worldHour(d)));
+    wearHour(h, this.sky, this.post);
+    if (this.quality !== "high") this.post?.beam.setRGB(0, 0, 0);
+    this.cones.set(this.quality === "high" ? h.lamps * h.beamsLamp : 0);
     this.nightOnly();
     this.kick();
   }
+  private hour: HourLight = lightAt(12);
+  private lit = "";
+  private turning = 0; // pictures since the light last moved the shadows
+  private stale = 0; // how many more times shiny things must look around them
+  private farOld = true;
+  private wasEffect = false;
+  private stillness = -1;
 
-  private aimShadow() {
-    const key = this.sky.key;
-    const r = Math.max(20, (this.built?.radius ?? 12) * 1.55);
-    const c = key.shadow.camera;
-    if (c.right !== r) {
-      c.left = -r;
-      c.right = r;
-      c.top = r;
-      c.bottom = -r;
-      c.near = 1;
-      c.far = r * 6;
-      c.updateProjectionMatrix();
+  /** The sun or moon where it stands now. While the hours run by, the shadows follow every few pictures. */
+  private aimSun() {
+    const b = this.built!;
+    const r = Math.max(20, b.radius * 1.5, b.height * 0.55 + b.radius * 0.4);
+    const key = this.hour.key;
+    const now = `${key.x.toFixed(4)} ${key.y.toFixed(4)} ${key.z.toFixed(4)} ${r} ${b.height}`;
+    const running = getDaylight().moving;
+    this.turning++;
+    if (now !== this.lit && (!running || this.turning >= 3)) {
+      this.lit = now;
+      this.turning = 0;
+      this.lux.aim(key, new Vector3(0, Math.min(b.height * 0.3, 26), ((b.foot[1] + b.foot[3]) / 2) * 0.5), r, b.height * 0.6 + 14);
+      this.lux.stillOld = this.farOld = true;
+      if (!running || ++this.stillness % 4 === 0) this.stale = Math.max(this.stale, 1);
     }
-    key.shadow.bias = -0.0006;
-    key.shadow.normalBias = r * 0.0022;
-    const at = new Vector3(0, 0, (this.built ? (this.built.foot[1] + this.built.foot[3]) / 2 : 0) * 0.5);
-    key.target.position.copy(at);
-    key.position.copy(this.sky.keyDir).multiplyScalar(r * 3).add(at);
-    this.shadowDirty = true;
+  }
+
+  /** Everything that throws a shadow, before the picture is drawn. What stands still is kept from last time. */
+  private castShadows() {
+    const { lux, land } = this;
+    this.aimSun();
+    if (!this.renderer.shadowMap.enabled || !land.root.visible) return;
+    const busy = this.inEffect > 0;
+    if (busy !== this.wasEffect || (this.shadowDirty && !busy)) {
+      this.wasEffect = busy;
+      lux.stillOld = true;
+    }
+    this.shadowDirty = false;
+    const movers: Object3D[] = [...land.movers, this.ball];
+    if (this.plane) movers.push(this.plane.root);
+    if (busy) movers.push(this.stage, this.featureRoot, this.coins.root, this.rebuild.root);
+    if (this.farOld) {
+      this.farOld = false;
+      lux.farShadows(busy ? [land.shade] : [land.shade, this.stage], this.hour.key, new Vector3(0, 0, -70), 330, 110);
+    }
+    if (lux.stillOld) {
+      lux.casters = [];
+      this.scene.traverseVisible((o) => {
+        if (o.castShadow && o !== lux.key) lux.casters.push(o);
+      });
+      const moving = new Set<Object3D>();
+      for (const m of movers) m.traverse((o) => moving.add(o));
+      lux.casters = lux.casters.filter((o) => !moving.has(o));
+    }
+    if (++this.shadowTick >= (this.quality === "high" ? 1 : 2) || lux.stillOld) {
+      this.shadowTick = 0;
+      lux.shadows(this.scene, movers, true);
+    }
   }
 
   /** Searchlights show only from dusk, fading in with the evening. */
@@ -582,31 +643,32 @@ export class WorldEngine {
     if (!b) return;
     const own = b.lamps.map((l) => l.clone().applyMatrix4(b.group.matrixWorld));
     for (const { f } of this.made) for (const l of f.lamps ?? []) own.push(l.clone().applyMatrix4(f.group.matrixWorld));
-    const all = [...own, ...(this.town?.lamps ?? [])];
-    const size = b.radius > 24 ? 4.6 : 3.6;
-    this.glows.set(all.map((p) => ({ p, size })));
-    this.pools.set(this.town?.lamps ?? []);
+    const street = this.land.lamps.slice().sort((p, q) => p.distanceTo(b.door) - q.distanceTo(b.door));
+    const size = b.radius > 24 ? 4 : 3.2;
+    this.glows.set([...own, ...street].map((p) => ({ p, size })));
     const near = own.slice().sort((p, q) => p.distanceTo(b.door) - q.distanceTo(b.door));
     this.warmFull = [];
-    const put = (i: number, p: Vector3, reach: number, power: number, c = 0xffb45c) => {
-      LIGHT.uWarmPos.value[i].set(p.x, p.y, p.z, reach);
-      this.warmFull[i] = { c, power };
+    const put = (p: Vector3, reach: number, power: number, c = 0xffb062) => {
+      const i = this.warmFull.length;
+      REAL.uLampPos.value[i].set(p.x, p.y, p.z, reach);
+      this.warmFull.push(new Color(c).multiplyScalar(power * 16 * (reach / 20) ** 2));
     };
     const s = Math.max(1, b.radius / 14);
-    put(0, new Vector3(b.door.x, 3.4 * s, b.door.z + 2.4 * s), 14 * s, 0.75);
-    for (let i = 1; i < WARM_LIGHTS - 1; i++) {
-      const p = near[i - 1];
-      if (p) put(i, p.clone().add(new Vector3(0, 0, 0.6)), 11 * Math.sqrt(s), 0.95);
-      else put(i, new Vector3(0, -100, 0), 1, 0);
-    }
+    put(new Vector3(b.door.x, 3.4 * s, b.door.z + 2.4 * s), 14 * s, 0.75);
     const pile = this.coins.root.position;
-    put(WARM_LIGHTS - 1, new Vector3(pile.x, this.coins.height + 2.5, pile.z + 3), 9 + this.coins.size, this.coins.count ? 0.4 : 0, 0xffc860);
+    if (this.coins.count) put(new Vector3(pile.x, this.coins.height + 2.5, pile.z + 3), 9 + this.coins.size, 0.8, 0xffc860);
+    for (const p of near.slice(0, 2)) put(p.clone().add(new Vector3(0, 0, 0.6)), 11 * Math.sqrt(s), 0.95);
+    const real = LAMPS - this.warmFull.length;
+    for (const p of street.slice(0, real)) put(p, 18, 1);
+    while (this.warmFull.length < LAMPS) put(new Vector3(0, -100, 0), 1, 0);
+    // The rest only paint a pool on the ground.
+    this.pools.set(street.slice(real));
+    this.cones.put(street.filter((p) => p.y > 2.5 && p.y < 12));
     this.warmNow();
   }
-  private warmFull: { c: number; power: number }[] = [];
+  private warmFull: Color[] = [];
   private warmNow(k = 1) {
-    const on = clamp01((this.night - 0.12) / 0.3) * k;
-    this.warmFull.forEach((w, i) => LIGHT.uWarmCol.value[i].set(w.c).multiplyScalar(w.power * on * 1.5));
+    this.warmFull.forEach((c, i) => REAL.uLampCol.value[i].copy(c).multiplyScalar(k));
   }
 
   // ---------- Building the scene ----------
@@ -654,7 +716,7 @@ export class WorldEngine {
   // ---------- The next building, ahead of time ----------
 
   /** Buildings the next answer could lead to, made in small slices while nothing moves. */
-  private stock = new Map<number, { b: Built; town?: Town }>();
+  private stock = new Map<number, { b: Built; town?: Ready }>();
   private job: Generator<void, void> | null = null;
   private foresee(level: number) {
     if (this.opts.quiet || this.reduced) return;
@@ -663,23 +725,22 @@ export class WorldEngine {
     for (const [type, s] of this.stock) if (!want.has(type)) this.unstock(type, s);
     this.job = this.ahead([...want]);
   }
-  private unstock(type: number, s: { b: Built; town?: Town }) {
-    for (const g of [s.b.group, s.town?.root]) {
-      g?.removeFromParent();
-      if (g) scrap(g);
-    }
+  private unstock(type: number, s: { b: Built; town?: Ready }) {
+    s.b.group.removeFromParent();
+    scrap(s.b.group);
+    if (s.town) Land.drop(s.town);
     this.stock.delete(type);
   }
   private *ahead(types: number[]): Generator<void, void> {
     for (const type of types) {
       if (this.stock.get(type)?.town) continue;
       this.aimLow(type);
-      const s: { b: Built; town?: Town } = this.stock.get(type) ?? { b: makeBuilding(type) };
+      const s: { b: Built; town?: Ready } = this.stock.get(type) ?? { b: makeBuilding(type) };
       this.stock.set(type, s);
       yield;
       this.cold = [...(this.cold ?? this.effects()), ...this.rebuild.prepare(s.b)];
       yield;
-      const g = Town.plan(this.townSize(type, s.b));
+      const g = this.land.make(this.townSize(type, s.b));
       for (;;) {
         this.aimLow(type);
         const r = g.next();
@@ -689,14 +750,11 @@ export class WorldEngine {
         }
         yield;
       }
-      this.quieten(s.town.root);
-      // To the graphics card as well, one at a time.
-      for (const o of [s.b.group, s.town.root]) {
-        o.visible = false;
-        this.scene.add(o);
-        yield;
-        this.cold = [...(this.cold ?? this.effects()), o];
-      }
+      // To the graphics card as well.
+      s.b.group.visible = false;
+      this.scene.add(s.b.group);
+      yield;
+      this.cold = [...(this.cold ?? this.effects()), s.b.group];
       yield;
     }
   }
@@ -725,15 +783,10 @@ export class WorldEngine {
   private setTown(type: number) {
     if (this.townType === type || !this.built) return;
     this.townType = type;
-    if (this.town) {
-      this.scene.remove(this.town.root);
-      scrap(this.town.root);
-      this.town = null;
-    }
-    this.town = this.stock.get(type)?.town ?? Town.build(this.townSize(type, this.built));
-    this.town.root.visible = true;
-    this.quieten(this.town.root);
-    this.scene.add(this.town.root);
+    this.land.use(this.stock.get(type)?.town ?? this.land.build(this.townSize(type, this.built)));
+    this.land.root.visible = true;
+    this.lux.stillOld = this.farOld = true;
+    this.stale = 2;
     const f = this.built.foot;
     this.ball.position.set(Math.max(f[0], -20) + 1.5, 0.62, f[3] + 1.6);
     this.ballV.set(0, 0);
@@ -794,7 +847,7 @@ export class WorldEngine {
   private placeFeatures() {
     const b = this.built;
     if (!b) return;
-    if (this.town?.spare) this.town.spare.visible = this.features[2] == null;
+    if (this.land.setTables(this.features[2] == null)) this.lux.stillOld = this.farOld = true;
     const f = b.foot;
     const at = [
       new Vector3(b.door.x, 0, b.door.z + 0.4),
@@ -850,9 +903,9 @@ export class WorldEngine {
   private gather() {
     const b = this.built;
     if (!b) return;
-    const list: Walker[] = [];
+    const list: Goer[] = [];
     const n = Math.min(26, 1 + this.level);
-    // They keep to the pavement by the road, off the flower beds and the coins (town.ts sets where it runs).
+    // They keep to the pavement by the road, off the flower beds and the coins (plan.ts sets where it runs).
     const z = Math.max(b.door.z, b.foot[3]) + (b.radius > 30 ? 15 : 10.5) - 2.2;
     const w = Math.max(9, Math.min(26, b.radius * 0.95));
     const loops: P3[][] = b.strolls ?? [
@@ -872,8 +925,8 @@ export class WorldEngine {
       };
       for (const p of f.people ?? []) list.push({ ...p, at: p.at && move(p.at), path: p.path?.map(move) });
     }
-    list.push(...(this.town?.walkers ?? []));
-    this.people.set(list);
+    list.push(...this.land.goers());
+    this.land.folk.set(list);
   }
 
   /** Straight to a scene (a refresh, the test tools, Home, or the end). */
@@ -960,7 +1013,9 @@ export class WorldEngine {
     this.sky.space(0);
     for (const c of this.sky.clouds) c.visible = true;
     this.stage.visible = this.featureRoot.visible = true;
-    if (this.town) this.town.root.visible = true;
+    this.land.root.visible = true;
+    this.farOld = true;
+    this.stale = Math.max(this.stale, 1);
     if (this.globe) this.globe.visible = false;
     if (this.plane) this.plane.throttle = 0;
     this.planeMove = { ...this.planeMove, bank: 0, climb: 0 };
@@ -1013,23 +1068,11 @@ export class WorldEngine {
   private plane: Plane | null = null;
   private birds: Birds | null = null;
   private cough: Puffs | null = null;
-  private guest: RealLight | null = null;
-  private skyScene: Scene | null = null;
-  private envFor = -1;
   private readonly planeSize = 0.8;
 
-  /** The plane is one of phase 30's models: it brings its own way of being lit, and shares this world's sun and sky. */
   private async board() {
-    this.guest = new RealLight(this.renderer, this.sky.key, 0);
-    this.skyScene = new Scene();
-    const ground = new Mesh(new PlaneGeometry(4000, 4000).rotateX(-Math.PI / 2).translate(0, -3, 0), new ShaderMaterial({ uniforms: { ...LIGHT }, vertexShader: "void main(){ gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }", fragmentShader: "uniform vec3 uGround; uniform float uAmb; uniform vec3 uKeyCol; void main(){ gl_FragColor = vec4(uGround * (uAmb + uKeyCol * 0.5), 1.0); }" }));
-    this.skyScene.add(new Mesh(new SphereGeometry(900, 32, 16), skyMaterial()), ground);
-    const [m] = await Promise.all([loadModel("/models/plane.glb", this.guest), loadSheet("/models/sheet.png")]);
+    const m = await loadModel("/models/plane.glb", { material: (skin, baked) => this.lux.material(skin, baked, { moves: true }) });
     if (this.disposed) return;
-    m.root.traverse((o) => {
-      o.receiveShadow = true;
-      if (o instanceof Mesh) o.castShadow = o.castShadow && this.quality !== "low";
-    });
     this.plane = new Plane(m);
     this.plane.root.scale.setScalar(this.planeSize);
     this.parkPlane();
@@ -1037,25 +1080,9 @@ export class WorldEngine {
     this.cough = new Puffs(4, [[0, 0, 0]], 2.2, 0.42, -0.9, 0x8a8f99, 1);
     this.cough.mesh.visible = false;
     this.scene.add(this.plane.root, this.birds.root, this.cough.mesh);
-    this.lightPlane();
     this.cold = [...(this.cold ?? this.effects()), this.birds.root, this.cough.mesh, this.plane.root];
     this.shadowDirty = true;
     this.kick();
-  }
-
-  /** What the plane's paint and glass reflect: this hour's sky. */
-  private lightPlane() {
-    const p = Math.round(LIGHT.uNight.value * 12);
-    if (!this.guest || !this.skyScene || p === this.envFor || this.inEffect) return;
-    this.envFor = p;
-    const post = LIGHT.uPost.value;
-    LIGHT.uPost.value = 1;
-    this.guest.reflect(this.skyScene, new Vector3(0, 3, 0));
-    LIGHT.uPost.value = post;
-    this.scene.environment = this.skyScene.environment;
-    this.scene.environmentIntensity = 0.9 + 1.9 * LIGHT.uNight.value;
-    REAL.uLampOn.value = smooth(span(LIGHT.uNight.value, 0.2, 0.6));
-    REAL.uHazeAt.value.set(400, 2400, 0.6);
   }
 
   private site(): Site {
@@ -1210,7 +1237,7 @@ export class WorldEngine {
         for (const c of this.sky.clouds) c.visible = !over;
         this.sky.space(tier === 0 ? smooth(span(y, C + 14, C + 82)) : 0);
         this.stage.visible = !over;
-        if (this.town) this.town.root.visible = !over;
+        this.land.root.visible = !over;
         this.featureRoot.visible = !over;
       }
 
@@ -1336,7 +1363,7 @@ export class WorldEngine {
       const nx = Math.max(12, Math.round(w * 5));
       const ny = 7;
       const m = k.m;
-      m.use({ c: 0xf0e6d2, r: 0.92, p: PAT.none });
+      m.use({ c: 0xf0e6d2, r: 0.92, p: PAT.cloth });
       const pt = (i: number, j: number): P3 => {
         const u = i / nx;
         const v = j / ny;
@@ -1445,7 +1472,7 @@ export class WorldEngine {
           const a = Math.PI / 2 + (j / 10) * Math.PI * 2;
           pts.push([Math.cos(a) * r, Math.sin(a) * r]);
         }
-        k.m.use({ ...S.gold, g: 0x4a3000, at: 0 }).prism(pts, -0.12, 0.24);
+        k.m.use({ ...S.gold, g: 0x9a7020, at: 0 }).prism(pts, -0.12, 0.24);
       });
       g.position.set((i - (this.stars - 1) / 2) * 1.5, 0, 0);
       this.starRow.add(g);
@@ -1455,6 +1482,10 @@ export class WorldEngine {
   }
 
   // ---------- Taps ----------
+
+  private get trees() {
+    return this.land.now?.plan.trees ?? [];
+  }
 
   private worldTarget(e: PointerEvent): boolean {
     const el = e.target as Element | null;
@@ -1481,9 +1512,8 @@ export class WorldEngine {
       for (const t of list) take(t.kind, ray.intersectBox(box.copy(t.box).applyMatrix4(m), hit), { tap: t });
     };
     if (this.built) tapsOf(this.built.taps, this.built.group.matrixWorld);
-    if (this.town) {
-      tapsOf(this.town.taps, this.town.root.matrixWorld);
-      this.town.trees.forEach((t, i) => take("tree", ray.intersectBox(box.set(new Vector3(t.x - 2.2 * t.s, 1.5 * t.s, t.z - 2.2 * t.s), new Vector3(t.x + 2.2 * t.s, 8 * t.s, t.z + 2.2 * t.s)), hit), { i }));
+    {
+      this.trees.forEach((t, i) => take("tree", ray.intersectBox(box.set(new Vector3(t.x - 2.2 * t.s, 1.5 * t.s, t.z - 2.2 * t.s), new Vector3(t.x + 2.2 * t.s, 8 * t.s, t.z + 2.2 * t.s)), hit), { i }));
     }
     if (this.plane && !this.inEffect) take("plane", ray.intersectBox(box.setFromObject(this.plane.body), hit));
     if (this.ball.visible) take("ball", ray.intersectBox(box.setFromCenterAndSize(this.ball.position, new Vector3(1.8, 1.8, 1.8)), hit));
@@ -1574,7 +1604,7 @@ export class WorldEngine {
         SKY_SOUND.coin();
         break;
       case "tree": {
-        const t = this.town!.trees[hit.i!];
+        const t = this.trees[hit.i!];
         void this.run(900, (k) => LIGHT.uRing.value.set(t.x, t.z, 0, Math.sin(k * 26) * 0.9 * (1 - k)));
         this.leaves(t.x, t.z, t.s);
         break;
@@ -1761,6 +1791,7 @@ export class WorldEngine {
     const dt = this.lastTick ? Math.min(0.1, (now - this.lastTick) / 1000) : 0;
     this.lastTick = now;
     this.boxDt = dt;
+    this.step = this.reduced ? 0 : dt * this.timeScale;
     for (const a of [...this.anims]) {
       if (a.start < 0) a.start = now;
       const t = clamp01((now - a.start) / a.ms);
@@ -1779,8 +1810,9 @@ export class WorldEngine {
       this.mats.tick(t);
       this.built?.tick?.(t);
       for (const { f } of this.made) f.tick?.(t);
-      this.town?.tick(t);
-      this.people.tick(t);
+      LUX.uTime.value = t;
+      LUX.uMist.value.x = t * 0.004;
+      this.land.tick(t);
       if (this.plane?.tick(t, dt * this.timeScale, this.planeMove.bank, this.planeMove.climb, this.planeMove.roll)) this.shadowDirty = true;
       this.tilt.lerp(this.tiltTo, 1 - Math.exp(-dt * 5));
       this.sky.tick(this.camera, dt * this.timeScale, false);
@@ -1788,12 +1820,11 @@ export class WorldEngine {
     this.moveBall(dt);
     if (this.steered) this.steered = false;
     else this.placeCamera();
-    if ((this.hot || this.cold?.length !== 0) && !this.reduced && !this.opts.quiet && !busy && !this.inEffect && !(this.shadowDirty && this.renderer.shadowMap.enabled) && now - this.builtAt > 1200) this.warm();
+    if ((this.hot || this.cold?.length !== 0) && !this.reduced && !this.opts.quiet && !busy && !this.inEffect && now - this.builtAt > 1200) this.warm();
     this.draw();
     this.watch(now);
     // Between answers: the next buildings, a few milliseconds a picture.
     if (this.job && !busy && !this.inEffect && now - this.builtAt > 300) this.work();
-    if (!busy && !this.inEffect) this.lightPlane();
     this.lastDraw = now;
     this.canvas.dataset.drawn ??= String(Math.round(performance.now()));
     // Sharpness changes only while the camera rests, never inside an effect.
@@ -1808,16 +1839,42 @@ export class WorldEngine {
     if (this.lowMade !== (this.quality === "low") && !this.inEffect && !this.anims.length) this.remake();
   };
 
+  private step = 0; // seconds since the last picture, for people's feet
   private draw() {
-    if (this.renderer.shadowMap.enabled) {
-      // The sun's shadows are redrawn only when something with a shadow moved.
-      const every = this.quality === "high" ? 1 : 2;
-      if (this.shadowDirty && ++this.shadowTick >= every) {
-        this.renderer.shadowMap.needsUpdate = true;
-        this.shadowDirty = false;
-        this.shadowTick = 0;
-      }
+    const h = this.renderer.domElement.height;
+    const px = h / (2 * Math.tan((this.camera.fov * DEG) / 2));
+    const { land, camera } = this;
+    if (land.root.visible) {
+      land.see(camera, px);
+      land.folk.tick(this.clock, this.step, camera, false, px);
+      this.step = 0;
     }
+    this.castShadows();
+    const alone = [this.glows.points, this.pools.mesh, this.cones.mesh];
+    if (this.stale > 0 && land.root.visible) {
+      this.stale--;
+      const b = this.built!;
+      void this.lux.reflect(this.scene, new Vector3(b.door.x, 6, b.door.z + 20), alone);
+    }
+    if (land.root.visible) land.mirror(this.renderer, this.scene, camera, this.renderer.domElement.width, h, this.quality === "high" && this.nearWater() ? 0.5 : 0, alone);
+    this.paint();
+  }
+  /** The river is mirrored only while it is close and in the picture. */
+  private nearWater() {
+    const now = this.land.now;
+    if (!now) return false;
+    const w = now.plan.water;
+    const y = now.level;
+    const p = this.camera.position;
+    const away = Math.max(0, p.z - (w.z + w.w), w.z - p.z);
+    if (away > 75 || p.y > 45) return false;
+    this.eye.setFromProjectionMatrix(this.eyeM.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse));
+    return this.eye.intersectsBox(this.bank.set(new Vector3(-90, y - 1, w.z), new Vector3(90, y, w.z + w.w)));
+  }
+  private eye = new Frustum();
+  private eyeM = new Matrix4();
+  private bank = new Box3();
+  private paint() {
     if (this.post) this.post.render(this.renderer, this.scene, this.camera, this.offset);
     else this.renderer.render(this.scene, this.camera);
   }
@@ -1875,14 +1932,7 @@ export class WorldEngine {
     this.camera.layers.set(layer);
     const count = (o as InstancedMesh).isInstancedMesh ? (o as InstancedMesh).count : -1;
     if (count === 0) (o as InstancedMesh).count = 1;
-    let casts = false;
-    o.traverse((c) => (casts ||= c.castShadow));
-    if (casts && this.renderer.shadowMap.enabled) {
-      // (Its shadow has programs of its own; the real shadows are drawn again after.)
-      this.renderer.shadowMap.needsUpdate = true;
-      this.shadowDirty = true;
-    }
-    this.draw(); // drawn over by the real picture straight after
+    this.paint(); // drawn over by the real picture straight after
     if (count === 0) (o as InstancedMesh).count = 0;
     this.camera.layers.set(0);
     for (const c of culled) c.frustumCulled = true;
@@ -1947,7 +1997,6 @@ export class WorldEngine {
   stats() {
     this.renderer.info.autoReset = false;
     this.renderer.info.reset();
-    this.shadowDirty = true;
     this.draw();
     const { calls, triangles } = this.renderer.info.render;
     this.renderer.info.autoReset = true;
@@ -1962,7 +2011,10 @@ export class WorldEngine {
     tellQuality(null);
     this.post?.dispose();
     this.rebuild.dispose();
-    this.guest?.dispose();
+    this.land?.dispose();
+    this.lux.dispose();
+    this.cones.dispose();
+    WEAR.lux = false;
     this.sky.dispose();
     this.glows.dispose();
     this.pools.dispose();

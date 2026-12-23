@@ -23,6 +23,7 @@ interface Part {
 }
 interface Kind {
   parts: Part[][]; // by size
+  own: boolean[]; // or stood in for by another
   r: number; // a ball round it, and its middle
   mid: number;
   half: number; // how far it reaches sideways
@@ -87,48 +88,76 @@ export class Crowd {
   private nothing = new MeshBasicMaterial();
   /** One unit of length looks taller than this many pixels: the close version. Less than the second: the far one. */
   px: [number, number] = [24, 6.5];
+  /** Slow machines: never the close ones. */
+  plain = false;
   drawn = [0, 0, 0];
 
-  constructor(parcel: Parcel, names: string[], private lux: Lux, readonly max: number, private casts: "still" | "live" | "none" = "still") {
-    const wear = { tint: true, rooms: parcel.rooms, moves: parcel.moves };
-    const mats = new Map<Skin, ReturnType<Lux["material"]>>();
-    const mat = (s: Skin) => mats.get(s) ?? mats.set(s, this.lux.material(s, null, wear)).get(s)!;
-    for (const name of names) {
-      const parts = parcel.sizes.map((m) => (m ? partsOf(m, name) : []));
-      // Whatever hasn't arrived is stood in for by the nearest size that has.
-      for (const q of [0, 1, 2]) if (!parts[q]?.length) parts[q] = [1, 0, 2].map((i) => parts[i]).find((p) => p?.length) ?? [];
-      if (!parts[1].length) continue;
+  constructor(private parcel: Parcel, private names: string[], private lux: Lux, readonly max: number, private casts: "still" | "live" | "none" = "still") {
+    parcel.sizes = [...parcel.sizes];
+    this.fill();
+  }
+
+  private mats = new Map<Skin, ReturnType<Lux["material"]>>();
+  private mat(s: Skin) {
+    const m = this.mats.get(s) ?? this.lux.material(s, null, { tint: true, rooms: this.parcel.rooms, moves: this.parcel.moves });
+    this.mats.set(s, m);
+    return m;
+  }
+
+  /** A size that has just arrived (the close ones come last), one kind at a time so no picture waits for it. */
+  *give(q: number, m: Model): Generator<void> {
+    this.parcel.sizes[q] = m;
+    for (const name of this.names) {
+      const k = this.kinds.get(name);
+      const parts = partsOf(m, name);
+      if (!k || !parts.length) continue;
+      k.parts[q] = parts;
+      k.sets[q] = parts.map((p) => this.setOf(p));
+      k.own[q] = true;
+      this.old = true;
+      yield;
+    }
+  }
+
+  private setOf(p: Part): Set_ {
+    const g = p.geo.clone();
+    const tint = new InstancedBufferAttribute(new Float32Array(this.max * 4), 4).setUsage(DynamicDrawUsage) as InstancedBufferAttribute;
+    g.setAttribute("iTint", tint);
+    const mesh = new InstancedMesh(g, this.mat(p.skin), this.max);
+    mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+    mesh.count = 0;
+    mesh.visible = false;
+    mesh.frustumCulled = false;
+    mesh.castShadow = this.casts === "live" && p.skin !== "glass";
+    if (p.skin === "glass") mesh.renderOrder = 3;
+    this.root.add(mesh);
+    return { mesh, tint, ids: new Int32Array(this.max).fill(-1), n: 0, was: -1 };
+  }
+
+  private fill() {
+    for (const name of this.names) {
+      const parts = this.parcel.sizes.map((m) => (m ? partsOf(m, name) : []));
+      const own = parts.map((p) => p.length > 0);
+      if (!own.some(Boolean)) continue;
+      const base = parts[1].length ? parts[1] : parts.find((p) => p.length)!;
       let r = 0.1;
       let top = 0;
       let half = 0.1;
-      for (const p of parts[1]) {
+      for (const p of base) {
         p.geo.computeBoundingBox();
         top = Math.max(top, p.geo.boundingBox!.max.y);
       }
-      for (const p of parts[1]) {
+      for (const p of base) {
         const at = p.geo.getAttribute("position");
         for (let i = 0; i < at.count; i++) {
           r = Math.max(r, Math.hypot(at.getX(i), at.getY(i) - top / 2, at.getZ(i)));
           half = Math.max(half, Math.hypot(at.getX(i), at.getZ(i)));
         }
       }
-      const sets = parts.map((ps) =>
-        ps.map((p) => {
-          const g = p.geo.clone();
-          const tint = new InstancedBufferAttribute(new Float32Array(max * 4), 4).setUsage(DynamicDrawUsage) as InstancedBufferAttribute;
-          g.setAttribute("iTint", tint);
-          const mesh = new InstancedMesh(g, mat(p.skin), max);
-          mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-          mesh.count = 0;
-          mesh.visible = false;
-          mesh.frustumCulled = false;
-          mesh.castShadow = false;
-          if (p.skin === "glass") mesh.renderOrder = 3;
-          this.root.add(mesh);
-          return { mesh, tint, ids: new Int32Array(max).fill(-1), n: 0, was: -1 };
-        })
-      );
-      this.kinds.set(name, { parts, r, mid: top / 2, half, sets });
+      const made = parts.map((ps) => ps.map((p) => this.setOf(p)));
+      // Whatever hasn't arrived is stood in for by the nearest size that has.
+      const stand = [0, 1, 2].map((q) => (made[q]?.length ? q : [1, 0, 2].find((i) => made[i]?.length)!));
+      this.kinds.set(name, { parts: stand.map((q) => parts[q]), own, r, mid: top / 2, half, sets: stand.map((q) => made[q]) });
     }
   }
 
@@ -145,6 +174,9 @@ export class Crowd {
     });
     this.old = true;
     if (this.casts === "still") this.cast();
+  }
+  has(kind: string) {
+    return this.kinds.has(kind);
   }
   get count() {
     return this.list.length;
@@ -179,7 +211,7 @@ export class Crowd {
     this.last.copy(this.m4);
     this.lastPx = px;
     this.frustum.setFromProjectionMatrix(this.m4);
-    for (const k of this.kinds.values()) for (const s of k.sets) for (const x of s) x.n = 0;
+    for (const k of this.kinds.values()) for (const s of k.sets) for (const x of s) x.n = 0; // (sizes may share one)
     this.drawn = [0, 0, 0];
     const eye = camera.position;
     this.list.forEach((o, i) => {
@@ -192,7 +224,7 @@ export class Crowd {
       // (A little slack, so nothing flickers between two sizes.)
       const a = this.px[0] * (o.size === 0 ? 0.92 : 1.04);
       const b = this.px[1] * (o.size === 2 ? 1.04 : 0.92);
-      o.size = one > a ? 0 : one > b ? 1 : 2;
+      o.size = one > a && !this.plain ? 0 : one > b ? 1 : 2;
       this.drawn[o.size]++;
       for (const x of o.k.sets[o.size]) this.add(x, o, i);
     });
@@ -239,11 +271,11 @@ export class Crowd {
 
   dispose() {
     for (const k of this.kinds.values()) {
-      for (const s of k.sets) for (const x of s) {
+      for (const s of new Set(k.sets)) for (const x of s) {
         x.mesh.geometry.dispose();
         x.mesh.dispose();
       }
-      for (const ps of k.parts) for (const p of ps) p.geo.dispose();
+      for (const ps of new Set(k.parts)) for (const p of ps) p.geo.dispose();
     }
     for (const o of this.shade.children as InstancedMesh[]) o.dispose();
     this.nothing.dispose();
