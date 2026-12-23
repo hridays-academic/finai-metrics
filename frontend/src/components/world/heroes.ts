@@ -120,6 +120,9 @@ export class Heroes {
         packet(k, p.at.x, p.at.y, p.at.z, Number(p.extra.w), Number(p.extra.h), Number(p.extra.d));
       }
     }
+    // (Only a few lamps are live at once: the ones that light the sign come first.)
+    const middle = new Vector3(sign.x, sign.y + sign.h, sign.z);
+    lamps.sort((a, b) => a.distanceTo(middle) - b.distanceTo(middle));
     if (!f.still) {
       const e = Math.min(1.1, sign.h * 0.62);
       emblem(k, sign.x - sign.w / 2 + e * 0.35, sign.y + sign.h + 0.16, sign.z - 0.2, e);
