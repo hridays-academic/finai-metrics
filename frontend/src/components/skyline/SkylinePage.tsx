@@ -25,7 +25,7 @@ import {
 } from "../../lib/api";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import { ON_PREVIEW_HOST } from "../../lib/features";
-import { BUILDING_LOW, BUILDING_NAMES, buildingFor, LEVEL_MAX, markPlayedHere, MAX_DAY, setForcedStills, shareText, stillUrl, useNoClock, forcedStills } from "../../lib/skyline";
+import { BUILDING_LOW, BUILDING_NAMES, buildingFor, clockLeft, LEVEL_MAX, markPlayedHere, MAX_DAY, setForcedStills, shareText, stillUrl, useNoClock, forcedStills } from "../../lib/skyline";
 import { formatDay } from "../../lib/leagueFormat";
 import { getMotion, getSound, setMotion, setSound } from "../../lib/prefs";
 import { toast } from "../../lib/toast";
@@ -306,7 +306,8 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
   useEffect(() => {
     if (step !== "play" || deadline.current === null) return;
     const id = window.setInterval(() => {
-      const ms = (deadline.current ?? 0) - Date.now();
+      const ms = clockLeft(deadline.current, locking.current);
+      if (ms === null) return;
       const s = Math.max(0, Math.ceil(ms / 1000));
       setLeft((old) => {
         if (old !== s) {

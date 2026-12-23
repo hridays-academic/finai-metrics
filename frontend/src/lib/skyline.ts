@@ -116,3 +116,7 @@ export function markPlayedHere(n: number): void {
     /* private mode */
   }
 }
+
+/** Milliseconds left in a turn, or null when the clock must not be read: an answer is being checked, or was just scored
+ *  (a slow device can tick once more before the clock stops, and that tick once turned a 100 into "no answer in time"). */
+export const clockLeft = (deadline: number | null, checking: boolean, now = Date.now()): number | null => (deadline === null || checking ? null : deadline - now);

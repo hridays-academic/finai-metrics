@@ -146,6 +146,10 @@ upgrade, tree, car and person in the game is a Blender model made by code in `fr
 (`models/make.sh`), drawn by one shader (`world/lux.ts`). The rules, files and speed checks are in
 docs/claude/design-system.md ("Phase 31"). `buildings.ts` and what it uses is only the fallback for a
 model that fails to load. The people are the blocky ones (`folk.ts`); the default sounds are "real".
+**Phase 32 (slow flights, clean phone, quality; branch `skyline`, preview only):** flight times are in `lib/rise.ts`
+only; a better answer goes further, never faster (`flight.test.ts`). Quality is decided in `world/pace.ts` and nowhere
+else: strong devices stay on High. On phones the card is fixed at the bottom and the building is framed above it
+(docs/claude/design-system.md, "Phase 32").
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

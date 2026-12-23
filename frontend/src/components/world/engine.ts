@@ -1050,7 +1050,8 @@ export class WorldEngine {
     }
     this.sky.space(0);
     for (const c of this.sky.clouds) c.visible = true;
-    this.stage.visible = this.featureRoot.visible = true;
+    this.stage.visible = this.featureRoot.visible = this.coins.root.visible = this.starRow.visible = this.glows.points.visible = this.pools.mesh.visible = this.cones.mesh.visible = true;
+    this.ball.visible = !this.opts.quiet;
     this.land.root.visible = true;
     this.farOld = true;
     this.stale = Math.max(this.stale, 1);
@@ -1236,6 +1237,7 @@ export class WorldEngine {
       // The plane, a little past "back": it is still rolling to its place.
       if (this.plane) {
         const m = flight.plane(Math.min(t, ROLL), pAt, pTurn);
+        this.plane.root.visible = true; // (the change below may have put it away)
         this.plane.root.position.copy(pAt);
         this.plane.root.quaternion.copy(pTurn);
         this.plane.throttle = t < 1.02 ? 1 : 0;
@@ -1303,7 +1305,7 @@ export class WorldEngine {
         this.sky.space(tier === 0 && over ? smooth(span(s, F.out - 0.9, F.out + 0.7)) * (1 - smooth(span(s, F.out + F.top - 0.7, F.away - 0.9))) : 0);
         this.stage.visible = !over;
         this.land.root.visible = !over;
-        this.featureRoot.visible = !over;
+        for (const o of [this.featureRoot, this.coins.root, this.starRow, this.ball, this.glows.points, this.pools.mesh, this.cones.mesh]) o.visible = !over;
       }
 
       // Home: apart, together, coins, and last of all the question's upgrade.

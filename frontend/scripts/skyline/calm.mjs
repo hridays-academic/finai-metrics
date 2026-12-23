@@ -1,6 +1,6 @@
 // Phase 32: how calm a flight is. Plays each result in the lab at even steps and measures the camera and the plane:
 // top speeds, the quickest turn (degrees a second) and the biggest jolt. With a folder, saves a strip of pictures too.
-//   node scripts/skyline/calm.mjs "level=3" [tiers=0,1,2,3] [out folder] [WxH] [from level] [every ms]
+//   node scripts/skyline/calm.mjs "level=3" [tiers=0,1,2,3] [out folder] [WxH] [from level] [every ms]   (HZ=120 or HZ=8: another screen, or a slow device)
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 const [q = "level=3", tiers = "0,1,2,3", out = "", size = "960x600", to = "", every = "600"] = process.argv.slice(2);
@@ -13,7 +13,7 @@ for (const tier of tiers.split(",").map(Number)) {
   await p.goto(`${process.env.BASE ?? "http://127.0.0.1:5173"}/scripts/skyline/lab.html?${q}`);
   await p.waitForFunction(() => window.ready, null, { timeout: 40000 });
   await p.waitForTimeout(2500);
-  const r = await p.evaluate(async ([tier, to, every, pics]) => {
+  const r = await p.evaluate(async ([tier, to, every, pics, hz]) => {
     const e = window.world, rows = [], shots = [];
     cancelAnimationFrame(e.raf);
     const raf = window.requestAnimationFrame;
@@ -21,11 +21,11 @@ for (const tier of tiers.split(",").map(Number)) {
     let now = performance.now(), over = false, t = 0;
     e.lastTick = now;
     e.result(1 + tier, tier, to === "" ? undefined : Number(to)).then(() => (over = true));
-    const step = 1000 / 60;
+    const step = 1000 / hz;
     let next = 0;
     while (!over && t < 20000) {
       now += step; t += step;
-      e.usual = 17;
+      e.usual = Math.max(8, Math.min(140, 1000 / hz));
       e.frame(now);
       const c = e.camera, pl = e.plane?.root;
       rows.push([c.position.toArray(), c.quaternion.toArray(), pl?.position.toArray() ?? [0, 0, 0], pl?.quaternion.toArray() ?? [0, 0, 0, 1]]);
@@ -34,7 +34,7 @@ for (const tier of tiers.split(",").map(Number)) {
     }
     window.requestAnimationFrame = raf;
     return { rows, shots, ms: t, jump: e.swapped };
-  }, [tier, to, Number(every), !!out]);
+  }, [tier, to, Number(every), !!out, Number(process.env.HZ ?? 60)]);
   const ang = (a, b) => { const d = Math.abs(a.reduce((s, x, i) => s + x * b[i], 0)); return (2 * Math.acos(Math.min(1, d)) * 180) / Math.PI * 60; };
   const len = (a, b) => Math.hypot(...a.map((x, i) => x - b[i])) * 60;
   const line = (k, j) => {

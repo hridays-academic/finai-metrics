@@ -1,0 +1,21 @@
+# Name something that sells far more in summer.
+# right: careful
+ice cream | sun cream | swimming costumes | cold drinks | sunglasses | fans | air conditioners | mangoes | watermelon | ice lollies | bottled water | paddling pools | beach towels | flip flops | barbecue charcoal | garden furniture | insect repellent | lemonade | sun hats | tents | shorts | coconut water | electric coolers | camping equipment | iced coffee
+# right: lazy
+icecream | water | ac | fan | hats | lolly | juice | cola | pool | towels | ice | sandals | mango | sunscreen | bbq
+# right: young, funny
+water guns | water balloons | those little umbrellas for drinks | inflatable flamingos | an inflatable unicorn for the pool | slushies | a lilo | buckets and spades for the beach | popsicles | sprinkler for the garden | frozen yoghurt | milkshakes | beach balls | aftersun for my dad who burns every year | freckle cream maybe no sun lotion | super soaker | snow cones
+# right: india
+kulfi | nimbu pani | lassi | aam panna | buttermilk | chaas | gola | rooh afza | sugarcane juice | cooler | matka | cotton kurtas | glucose powder | falooda | jaljeera | tender coconut | mosquito nets | thanda | nariyal pani | aam
+# right: spelling
+sun creem | ice creem | sunglases | swiming costume | flipflops | watter melon | lemonaid | air condishner | sandels | musquito spray | icecreem | sun screan
+# right: non-native, long
+things for to swim | the creams who protect from sun | cold drinks from the fridge because it is hot | clothes for the beach | tickets for water park | holidays at the sea | portable fan for the hand | cotton shirts thin ones | the glasses for sun | t shirts | hotel rooms by the beach | lawn mowers
+# wrong
+winter coats | scarves | hot chocolate | heaters | umbrellas for the rain | snow boots | christmas trees | blankets | gloves | woolly hats | bread | toilet paper | salt | toothpaste | school uniforms | soup | rice | skis | sweaters | firewood | cough syrup | milk | mufflers | room heater | diwali lights | christmas cards | sledges
+# wrong: nonsense
+asdf | purple | the number seven | homework | my cat | love | jumping | qwerty | nothing | dinosaurs | gravity | monday | blorp | winter | the prime minister
+# right: more
+hand fans | ice cubes | frozen peas for burns no ice packs | sundresses | watermelon juice | iced tea | snorkels
+# wrong: more
+raincoats in december | notebooks

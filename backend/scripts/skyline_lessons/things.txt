@@ -1,0 +1,150 @@
+# Everyday things with simple facts, shared by every question (phase 33). One line: the thing = other ways to say it | facts
+#
+# season:  summer, winter, rains, festival, steady (sells about the same all year)
+# grows:   tropical (needs heat all year), cool (grows well in cold countries), anywhere
+# drink:   drink (you can drink it), hot, cold
+# often:   daily, weekly, yearly, years (bought once in many years)
+# need:    need (hard to do without), want
+# price:   firm (people keep buying when it costs more), bends (people buy less)
+# with:    bicycle, tea, phone, pizza ... (bought together with that thing)
+# pays:    taxes (usually paid for by everyone's taxes), user (whoever uses it pays)
+# job:     raw (gets things from nature), makes (turns materials into something), serves (does something for people)
+# owned:   owned (a business can own it and sell it), notowned (a business uses it but can't sell it)
+#
+# --- food and drink
+ice cream = icecream = ice creams = kulfi = softy | summer want weekly bends food
+ice lolly = popsicle = ice pop = ice lollies = popsicles = gola = ice gola | summer want weekly bends food
+ice = ice cubes = bags of ice | summer want food
+cold drinks = cold drink = soft drinks = soft drink = fizzy drinks = soda = pop = cola = coke = pepsi = sprite | summer want daily bends drink cold
+lemonade = nimbu pani = lime soda = shikanji = lemon juice = lemon water | summer want drink cold
+iced tea = ice tea | summer want drink cold
+iced coffee = cold coffee = frappe | summer want drink cold
+milkshake = milk shake = smoothie = milkshakes = smoothies | summer want drink cold
+water = bottled water = mineral water = cold water = plain water = tap water | summer need daily firm drink cold
+coconut water = nariyal pani = tender coconut | summer want drink cold tropical
+buttermilk = chaas = lassi | summer want drink cold
+juice = fruit juice = orange juice = mango juice = apple juice = sugarcane juice = juices | summer want drink cold
+sports drink = energy drink = gatorade = red bull = electrolyte drink = glucose drink | summer want drink cold
+rooh afza = squash = cordial = sherbet = sharbat = syrup | summer want drink cold
+aam panna = jaljeera = sattu drink | summer want drink cold
+slush = slushie = slushy = frozen drink | summer want drink cold
+beer | summer want drink cold
+wine | steady want drink cold cool
+coffee = hot coffee = black coffee = filter coffee = espresso = latte = cappuccino = instant coffee | steady want daily firm drink hot tropical
+tea = chai = tea leaves = black tea = masala chai | steady want daily firm drink hot tropical
+green tea | steady want daily drink hot tropical
+herbal tea = peppermint tea = mint tea = chamomile tea = camomile tea = tulsi tea = ginger tea = lemon tea = hibiscus tea = rooibos | steady want drink hot
+hot chocolate = cocoa drink = drinking chocolate | winter want drink hot
+malt drink = horlicks = bournvita = boost = ovaltine = milo = malted milk | winter want drink hot
+milk = cow milk = warm milk = hot milk = glass of milk | steady need daily firm drink cool
+turmeric milk = haldi doodh = golden milk = badam milk = almond milk | winter want drink hot
+kahwa = kadha | winter want drink hot
+hot water = warm water | winter drink hot
+soup = tomato soup = hot soup | winter want drink hot food
+broth = stock = bone broth = miso = miso soup | winter want drink hot food
+chicory = chicory drink = barley tea = barley water | steady want drink hot
+matcha = matcha latte | steady want drink hot
+yerba mate = mate | steady want drink hot
+kombucha = kefir = oat milk = soy milk = soya milk | steady want drink cold
+mango = mangoes = mangos | summer want tropical food
+watermelon = water melon = watermelons = tarbuj | summer want food
+melon = muskmelon = melons = kharbuja = cantaloupe | summer want food
+cucumber = cucumbers = kheera | summer food
+berries = strawberries = strawberry = cherries = cherry = raspberries = blueberries | summer want food cool
+salad = salads = lettuce | summer food cool
+curd = yoghurt = yogurt = dahi = raita | summer daily food cool
+bananas = banana = plantain = plantains | steady tropical food weekly
+pineapple = pineapples | steady tropical food
+coconut = coconuts | steady tropical food
+papaya = papayas | steady tropical food
+lychee = lychees = litchi = litchis | summer tropical food
+passion fruit = guava = guavas = dragon fruit = jackfruit = star fruit = mangosteen = durian = rambutan | steady tropical food
+avocado = avocados | steady tropical food
+oranges = orange = lemons = lemon = limes = lime = citrus = citrus fruit = clementines = grapefruit | winter tropical food
+dates = date fruit = figs | festival tropical food
+pomegranate = pomegranates | steady tropical food
+olives = olive oil = olive | steady tropical food
+grapes = grape | steady tropical food
+cocoa = cocoa beans = cacao = cocoa bean = cacao beans | steady tropical food
+coffee beans | steady tropical food
+sugarcane = sugar cane = cane sugar | steady tropical food
+sugar | steady need daily firm food tropical
+rice = basmati rice = basmati | steady need daily firm food tropical
+spices = spice = masala = masalas | steady firm food tropical
+vanilla = vanilla beans = vanilla pods | steady food tropical
+cinnamon | steady food tropical
+black pepper = pepper = peppercorns | steady food tropical
+cardamom = elaichi = cloves = nutmeg = saffron = turmeric = haldi = cumin = ginger = chillies = chilli = star anise | steady food tropical
+palm oil | steady food tropical
+cashews = cashew = cashew nuts = cashewnuts = brazil nuts = macadamia nuts = macadamias = peanuts = groundnuts = pistachios = almonds | festival food tropical
+sesame = sesame seeds = tapioca = cassava = yams = yam = sweet potatoes = okra = tamarind = curry leaves = soybeans = soya beans | steady food tropical
+rubber = natural rubber = latex | steady tropical
+cotton = raw cotton | steady tropical
+jute = sisal = coir = coconut fibre = hemp rope | steady tropical
+silk | steady tropical
+bamboo = rattan = cane | steady tropical
+teak = mahogany = tropical wood = hardwood = ebony = rosewood = sandalwood | steady tropical
+orchids = orchid = tropical flowers = tropical plants | steady tropical
+roses = flowers = fresh flowers = cut flowers | festival want tropical
+jasmine = shea butter = aloe vera = henna = incense = frankincense = gum arabic = coconut oil | steady tropical
+tobacco = cigarettes | steady firm tropical
+potatoes = potato | steady need weekly food cool
+wheat = flour = maida = atta | steady need weekly food cool
+barley = oats = rye = maize = corn | steady food cool
+apples = apple = pears = pear = plums | steady food cool weekly
+carrots = carrot = cabbage = cabbages = onions = onion = peas = beetroot = turnips = cauliflower = spinach | steady food cool weekly
+cheese = butter = paneer | steady food cool weekly
+eggs = egg = chicken = meat = beef = pork = lamb = mutton = fish = salmon = bacon = ham | steady food cool weekly
+bread = loaf of bread = toast = roti | steady need daily firm food
+salt | steady need firm food
+biscuits = cookies = crisps = chips = chocolate = chocolates = sweets = candy = cake = cakes | festival want weekly bends food
+maple syrup = honey | steady food cool
+porridge = noodles = maggi = pasta = pizza = burger = burgers | steady want food
+# --- hot weather, cold weather, rain, festivals
+fans = fan = ceiling fan = table fan = electric fan = hand fan | summer need years
+air conditioners = air conditioner = ac = acs = aircon = air con = air conditioning = a c | summer want years
+air cooler = cooler = desert cooler = coolers | summer want years
+fridge = fridges = refrigerator = refrigerators = freezer | summer need years
+ice box = cool box = cooler box = ice pack = ice packs = ice trays = ice tray | summer want years
+sun cream = suncream = sunscreen = sun lotion = sunblock = suntan lotion | summer yearly
+after sun = aloe gel = after sun cream | summer yearly
+sunglasses = sun glasses = shades = goggles | summer want yearly
+sun hat = sunhat = sun hats = caps = cap = straw hat = hats = hat | summer want yearly
+swimsuit = swimsuits = swimming costume = swimwear = bikini = trunks = swim trunks = swimming trunks = bathing suit = swimming costumes = bikinis = swim shorts | summer want yearly
+swimming goggles = armbands = rubber ring = swimming cap = snorkel = float = floaties = pool float = inflatable = lilo | summer want yearly
+swimming pool tickets = swimming lessons = pool tickets = swimming pool = paddling pool = inflatable pool = swimming = paddling pools = water park tickets = water park | summer want
+beach ball = beach towel = beach towels = bucket and spade = beach umbrella = parasol = deck chair = deckchair = beach toys = beach mat = beach chair | summer want yearly
+water guns = water gun = water pistol = water balloons = super soaker = water pistols | summer want yearly
+surfboard = paddle board = kayak = boat trips = boat rides | summer want
+flip flops = flipflops = sandals = chappals = sliders | summer yearly
+shorts = short trousers = shorts and t shirts | summer yearly
+t shirts = t shirt = tshirt = tshirts = tee shirt = vests = cotton shirts = cotton clothes = light clothes = summer clothes = tank tops | summer yearly
+summer dress = summer dresses = sundress = linen clothes = linen = linen shirts | summer want yearly
+mosquito repellent = mosquito spray = mosquito net = insect repellent = bug spray = mosquito coil = odomos = insect spray = fly swatter = mosquito nets = mosquito coils = fly spray | summer yearly
+deodorant = body spray = antiperspirant = prickly heat powder = talcum powder = talc | summer weekly
+barbecue = bbq = barbecues = charcoal = barbecue charcoal = grill = sausages = burger buns | summer want
+picnic = picnic basket = picnic blanket = picnic rug = picnic mat = picnic things | summer want yearly
+tent = tents = camping gear = sleeping bag = camping equipment = camping stove | summer want years
+lawnmower = lawn mower = garden hose = hosepipe = sprinkler = garden furniture = hose = garden chairs = seeds = plants = compost | summer years
+clay pot = matka = earthen pot = water bottle = water bottles = flask = hip flask | summer yearly
+holiday = holidays = plane tickets = beach holiday = flights = train tickets = hotel rooms = suitcases = suitcase = beach holidays = travel = luggage | summer want yearly
+theme park tickets = festival tickets = music festival tickets = concert tickets = summer camps = summer camp | summer want yearly
+hay fever tablets = antihistamines = allergy medicine = hay fever medicine | summer need
+cricket bat = cricket bats = tennis racket = tennis balls = football = badminton racket = frisbee = kites = kite = skateboard = roller skates = cricket ball | summer want yearly
+bicycle = bicycles = bike = bikes | summer want years
+curtains = blackout blinds = blinds = window film = reed mats | summer years
+coat = coats = jacket = jackets = winter jacket = winter coat = sweater = sweaters = jumper = jumpers = woollens = hoodie = cardigan = shawl = winter clothes = warm clothes | winter yearly
+gloves = scarf = scarves = woolly hat = mittens = thermals = woollen socks = warm socks = boots = winter boots = beanie = ear muffs | winter yearly
+heater = heaters = room heater = geyser = hot water bottle = heating oil = firewood = coal = electric blanket = radiator | winter need
+blanket = blankets = quilt = duvet = razai = quilts | winter years
+snow shovel = skis = sledge = sled = ice skates = snow boots = ski jacket | winter want
+cough syrup = cold medicine = tissues = lozenges = cough sweets | winter need
+christmas tree = christmas trees = christmas lights = christmas presents = advent calendar | festival want
+umbrella = umbrellas = raincoat = raincoats = wellies = gumboots = rain boots = waterproofs | rains yearly
+fireworks = diyas = crackers = firecrackers = lamps = rakhi = easter eggs = valentine cards = lanterns = colours for holi = sweets for diwali | festival want
+school bag = school bags = pencils = pens = notebooks = books = uniforms = school uniform = stationery = paper = exercise books | steady need yearly
+soap = shampoo = toothpaste = toilet paper = toilet roll = washing powder = detergent = toothbrush = nappies = tissue paper | steady need weekly firm
+medicine = medicines = insulin = plasters = paracetamol = pills | steady need firm
+petrol = diesel = fuel = gas = electricity = batteries | steady need firm
+phone = phones = laptop = laptops = computer = tv = televisions = car = cars = headphones = watch = jewellery = gold = furniture = sofa = bed = shoes = socks = underwear = jeans = trousers | steady years
+light bulbs = light bulb = candles = plates = cutlery = saucepans = cooking oil = pet food = dog food = newspapers = newspaper = magazines | steady

@@ -49,7 +49,7 @@ for (const mode of modes.split(",")) {
   await p.type(".sky-answer", "dhobi", { delay: 110 });
   say("before answering", await cut(a));
   a = await now();
-  await p.keyboard.press("Enter"); await p.waitForSelector(".sky-result", { state: "attached" }); await p.waitForTimeout(6000);
+  await p.keyboard.press("Enter"); await p.waitForSelector(".sky-result", { state: "attached" }); await p.waitForTimeout(11600);
   say("FIRST ANSWER", await cut(a), `${mode} first`);
   await p.waitForTimeout(500);
   const tool = (text) => p.evaluate((text) => { [...document.querySelectorAll(".sky-tools-panel .chip")].filter((b) => b.textContent.trim() === text).at(/^\d$/.test(text) ? -1 : 0)?.click(); }, text);
@@ -64,7 +64,7 @@ for (const mode of modes.split(",")) {
       await p.waitForTimeout(1600);
       a = await now();
       await open(); await tool(t);
-      await p.waitForTimeout({ 100: 5700, 85: 4500, 50: 3700, 25: 3300, 0: 1500 }[t]);
+      await p.waitForTimeout({ 100: 11600, 85: 8900, 50: 6600, 25: 4800, 0: 1900 }[t]);
       say(`${t} #${r + 1}`, await cut(a), `${mode} ${t}`);
     }
   await c.close();

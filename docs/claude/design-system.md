@@ -272,3 +272,24 @@ smoothed over four pictures. The engine asks for a new picture only when the las
 models are `*-lean.glb` (`models/far.mjs`, `HOLD=1` keeps stripes). A define the short program doesn't read must not be in
 `LEAN_DEFINES`: each new label is one more program to build. Check with `WEAK=1 node scripts/skyline/frames.mjs`.
 The roughness map is off (`TECH.rough`): no visible difference in seven scenes.
+
+## Phase 32: slow flights, a clean phone, one quality for strong devices (24 Dec 2026)
+
+- **Flights** (`lib/rise.ts`, `world/flight.ts`): out, top, back and rebuild in seconds: 100 is 3.8 + 2 + 2 + 3, 85 is
+  2.8 + 1.2 + 1.6 + 2.4, 50 is 2 + 0.6 + 1.2 + 2, 25 is 1.2 + 0.5 + 0.8 + 1.5, 0 is 2. Slow and steady: a better answer goes
+  further, never faster. An 85 and a 100 fly almost straight ahead; above the clouds, where nothing shows where you are, the
+  plane is moved behind you, so the way home needs no turning round. A 50 and a 25 are watched from home. Where the camera
+  looks is mixed, not how it is turned, so the horizon stays level. `flight.test.ts` holds the calm (no sudden speeding up,
+  no quick turn), and `scripts/skyline/calm.mjs` measures it in the lab and saves strips of pictures.
+- **Real time:** `engine.frame` moves things by the time since the last picture, but never by more than 1.3 times what a
+  picture usually takes there (34 to 100 ms). One slow picture never makes the flight jump; a slow device sees all of it.
+- **Rebuild:** old bricks lift away, scaffolding, then floors one at a time (`Rebuild.raised`), the roof last, then at most 20
+  coins you can follow, each bringing its share of the heap.
+- **Quality** (`world/pace.ts`): strong devices (Apple chips, recent phones, real desktop cards) start on High and stay
+  there. Only the sharpness steps down, one small step after a long slow spell, and climbs back. A saved Low lasts one
+  visit. Everything in the plot and across the street uses its near model at every level. The first line in Test tools
+  says what a device was given.
+- **Phones (760 px and under):** the top bar is the logo and one menu (`PhoneMenu.tsx`); Practice is in the menu; four tabs at
+  most. The card is fixed at the bottom (above the keyboard while you type) and `Stage.aboveTheCard` frames the building in
+  the space that is left, so nothing floats over it. In a turn and a result there is no bar and no tabs; in the air only the
+  world and the name. Text is 16 px or more, except the preview line, which is said once a visit.

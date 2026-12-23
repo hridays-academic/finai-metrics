@@ -1,13 +1,20 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { MAX_DAY, shareText } from "../../lib/skyline";
+import { MAX_DAY, clockLeft, shareText } from "../../lib/skyline";
 import ResultBar from "./ResultBar";
 import type { SkylineResult } from "../../lib/api";
 
 describe("Skyline helpers (phase 22)", () => {
   it("scores five turns out of 500, with no naming bonus (phase 26)", () => {
     expect(MAX_DAY).toBe(500);
+  });
+
+  it("never reads the clock once an answer is scored or while it is being checked (phase 32)", () => {
+    expect(clockLeft(null, false, 5000)).toBeNull();
+    expect(clockLeft(1000, true, 5000)).toBeNull();
+    expect(clockLeft(9000, false, 5000)).toBe(4000);
+    expect(clockLeft(5000, false, 5000)).toBe(0);
   });
 
   it("shares squares and a total, no names", () => {

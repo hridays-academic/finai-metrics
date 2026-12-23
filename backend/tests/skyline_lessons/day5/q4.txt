@@ -1,0 +1,21 @@
+# Name something a factory does that harms its neighbours, but costs the factory nothing.
+# right: careful
+air pollution | noise at night | dumping waste in the river | bad smells | smoke from chimneys | heavy lorries on the roads | dust | water pollution | light pollution | traffic jams | chemical leaks | acid rain | carbon emissions | killing fish in the river | vibrations | using up the groundwater | litter | blocking the view | toxic fumes | contaminating the soil | warming the river with hot water | cutting down trees | noise from machines | ruining the landscape | lorries damaging the road | parking on local streets
+# right: lazy
+pollution | noise | smoke | smell | dirty water | traffic | waste | dust | rubbish | fumes | co2 | gas | chemicals | lights | litter
+# right: young, funny
+making the whole town stink | turning the river green | waking up babies | making everyone cough | black snow of soot | loud beeping lorries at 5am | poisoning the ducks | scaring the birds | making my washing dirty | glowing sky so no stars | a horrible siren | smelly farts of a factory | ugly chimneys | foam in the river | making the fish float
+# right: india
+smoke in the village | dirty water in the canal | throwing garbage in the nala | horn of trucks | borewells going dry | ash on the crops | loudspeaker noise | dye in the river | smog | bad smell in the area | dust on houses | trucks breaking the road | burning plastic | burning waste | crops dying
+# right: spelling
+polution | noize | smel | air pollushun | waist in the river | trafic | smoak | chemicels in water | dumping rubish | toxik gas | vibrashuns | polluted watter
+# right: non-native, long
+to throw the dirty water in the river | the noise in the night so nobody sleeps | bad air for breathing | many camions in the small street | smoke that goes in the houses | children get asthma from the air | the houses near lose value | oil spills | killing the plants near it | taking water of the farmers | greenhouse gases | making the air hot | shaking the houses | throwing plastic in the sea | global warming | sewage in the lake | radiation leak | bright lights all night | noise of the machines | people get sick | killing animals
+# wrong
+paying workers | buying machines | the electricity bill | giving people jobs | making shoes | paying rent | rising sales | selling things cheaply | buying raw materials | training staff | paying taxes | building a playground | free tours | higher wages | insurance | repairing its roof | advertising | sponsoring the football team | planting trees | profits | hiring local people | new packaging | cleaning the river | giving money to the school
+# wrong: nonsense
+asdf | seven | blue | my dog | the moon | homework | qwerty | nothing | monday | dragons | hmm | gravity | bananas | zzz | love
+# right: more
+ugly buildings | leaking oil into the ground | trucks waiting outside with the engine on | stealing the sunlight with tall walls
+# wrong: more
+opening a shop | fixing its machines | selling more | happy workers

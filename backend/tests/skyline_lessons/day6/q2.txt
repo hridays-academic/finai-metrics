@@ -1,0 +1,17 @@
+# Name something a pizza shop has to buy more of when it sells more pizzas.
+# right: careful
+flour | cheese | tomato sauce | pizza boxes | yeast | pepperoni | mushrooms | olive oil | mozzarella | peppers | onions | napkins | ham | olives | basil | dough | salt | delivery fuel | tomatoes | chicken | sweetcorn | gas for the oven | packaging | sausage | garlic | chilli flakes | sauce pots | pineapple | bacon | anchovies | spinach | bags for delivery
+# right: lazy
+cheese | flour | boxes | toppings | tomatoes | sauce | dough | meat | ingredients | veg | oil | ham | salami | herbs | food
+# right: young, funny
+pineapple even though its gross | those tiny plastic tables in the box | extra extra cheese | ketchup | dips | garlic dip | pepperonis | stretchy cheese | little sachets of chilli | hot sauce | cola to go with them | vegan cheese | tuna | pickles | paper plates
+# right: india
+paneer | capsicum | maida | oregano sachets | jalapenos | petrol for delivery bikes | corn | chilli flakes packets | tomato puree | tandoori chicken | tissue paper | amul cheese | gas cylinders | onion | tomato ketchup
+# right: spelling
+chese | tomatos | flower | mozarella | peperoni | mushrums | boxs | yeest | olivs | tomatoe sorce | chiken | pinapple
+# right: non-native, long
+the paper box for take away | the white powder for make the dough | the thing you put on top | meat for the pizza | vegetables | the carton boxes | cheese of buffalo | wood for the fire oven | electricity for the ovens | stickers to close the box | minced beef | rocket | feta | artichokes | eggs | sugar | water | parmesan | bbq sauce | prawns | aubergine | paper bags | fresh basil | cooking gas | semolina | salami
+# wrong
+rent | insurance | the oven | a sign | chairs | the shop | a website | the cash register | loan repayments | the manager's salary | a television | paint for the walls | a licence | tables | the menu board | a new door | rolling pin | burglar alarm | music system | wifi | council tax | pizza cutter | shoes | books | air conditioner
+# wrong: nonsense
+asdf | seven | blue | my dog | the moon | homework | qwerty | nothing | monday | dragons | hmm | gravity | love | zzz

@@ -1,0 +1,21 @@
+# Name something a government pays for with people's taxes.
+# right: careful
+schools | hospitals | roads | police | the army | street lights | public parks | fire brigade | courts | prisons | pensions | public libraries | bridges | rubbish collection | teachers' salaries | flood defences | public transport | the navy | museums | sewers | unemployment benefits | scientific research | embassies | vaccinations | elections | national parks | the air force | judges | weather forecasting
+# right: lazy
+school | road | police | army | hospital | parks | bins | teachers | lights | buses | doctors | trains | nurses | benefits | library
+# right: young, funny
+speed bumps | potholes well fixing them | tanks | submarines | playgrounds | statues | the kings castle | traffic lights | the president's house | politicians wages | spies | fireworks on national day | space rockets | zebra crossings | bus stops | road signs | lollipop ladies | free school lunches
+# right: india
+midday meals | railways | ration shops | metro | government schools | isro | highways | mgnrega | primary health centres | anganwadi | flyovers | borewells in villages | aadhaar | subsidies for farmers | sarkari school | border security force
+# right: spelling
+hospitels | skools | polise | libarys | rodes | goverment schools | millitary | firemen | hospittals | street lites | parcs | bridjes
+# right: non-native, long
+the lamps on the street | the soldiers for protect the country | the school where children go free | water pipes for the city | to clean the streets | the ones who put out fire | help for poor people | houses for people who have no money | repairing the roads after winter | the salary of the ministers | medicine for old people | public toilets | dams | airports | cycle paths | coast guard
+# wrong
+my new phone | cinema tickets | mcdonalds | ice cream | video games | your holiday | netflix | birthday presents | designer clothes | sweets | supermarkets | private jets for rich people | restaurants | shoes | makeup | pizza | football stickers | toys | jewellery | concert tickets | trainers | nightclubs | amazon | apple | coca cola | hotels
+# wrong: nonsense
+asdf | seven | my dog | love | blue | jumping | the moon | hmm | qwerty | nothing | bananas | dragons | tuesday | sleep
+# right: more
+ambulances | tax office workers | passports office
+# wrong: more
+lipstick | burgers | trips to disneyland | a new playstation

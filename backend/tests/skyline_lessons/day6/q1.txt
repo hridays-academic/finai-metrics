@@ -1,0 +1,17 @@
+# Name something people could drink instead of tea.
+# right: careful
+coffee | hot chocolate | water | orange juice | milk | lemonade | cola | green juice | apple juice | smoothie | iced coffee | hot water with lemon | coconut water | sparkling water | milkshake | energy drink | squash | cappuccino | malted milk | soup in a cup | ginger ale | espresso | mango juice | almond milk | soya milk | warm milk with honey | tomato juice | latte | decaf coffee | hot blackcurrant
+# right: lazy
+coffee | water | juice | milk | coke | cocoa | soda | lemonade | pepsi | fanta | sprite | beer | wine | smoothie | milkshake
+# right: young, funny
+hot chocolate with marshmallows | slushie | bubble gum milkshake | ribena | capri sun | babyccino | pickle juice | red bull | banana milk | monster energy | chocolate milk | melted ice cream | unicorn frappuccino | tap water because its free | gatorade
+# right: india
+lassi | nimbu pani | haldi doodh | badam milk | buttermilk | filter coffee | rooh afza | horlicks | bournvita | sugarcane juice | jaljeera | aam panna | thandai | nariyal pani | boost | chaas | sharbat | kahwa
+# right: spelling
+cofee | koffee | hot choclate | orenge juice | lemonaid | mlik | cappucino | smoothy | wotter | expresso | cocnut water | milk shake
+# right: non-native, long
+the black drink of the morning coffee | juice of the orange | hot milk | water with lemon | hot water | the drink with bubbles | kvass | kefir | fruit juice | mineral water | vegetable juice | hot cider | horchata | mate | iced water | oat milk | grape juice | pineapple juice | cranberry juice | root beer | turmeric latte | drinking yoghurt | fizzy drinks | protein shake | chicory coffee
+# wrong
+tea bags | biscuits | a teapot | sugar | petrol | shampoo | bread | black tea | paint | mud | cup | a kettle | sandwich | cake | samosa | washing up liquid | rice | a spoon | sea water | bleach | ice cream cone | crisps | pizza | apples | ink | perfume | sand
+# wrong: nonsense
+asdf | seven | blue | my dog | the moon | homework | qwerty | nothing | monday | dragons | hmm | gravity | love
