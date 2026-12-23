@@ -4,6 +4,7 @@ import type { SkylineEngine } from "./engine";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import { forcedStills, stillUrl } from "../../lib/skyline";
 import { useNight } from "../../lib/daylight";
+import { SKY_SOUND } from "../../lib/skySound";
 import { ballSkinColours } from "../ripple/pixels";
 import WorldBack, { type WorldBackHandle } from "./WorldBack";
 
@@ -175,6 +176,7 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ label, c
       // Without the 3D (or without motion) the word still gets its moment.
       if (!e || prefersReducedMotion()) {
         void e?.result(q, tier, level);
+        SKY_SOUND.still(tier);
         await new Promise((ok) => window.setTimeout(ok, 1500));
       } else await e.result(q, tier, level, onQuiet);
     },

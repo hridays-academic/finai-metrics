@@ -1,161 +1,103 @@
-"""Phase 28: cut Skyline's eight sounds, three choices of each, from recordings.
+"""Phase 30: Skyline's sounds, three sets, from finished CC0 sounds.
 
-Source: the Versilian Community Sample Library (github.com/sgossner/VCSL), CC0.
-Every sound is a real recording, only trimmed, tuned, layered and faded here.
-Run: python sounds.py <folder for the downloads> <public/sounds>
-Writes <set>/<name>.mp3 and prints each one's length and loudness.
+Nothing is tuned, layered or made here. Each file is a stretch of a finished
+sound, turned down, with a short fade at both ends. Sources and licences:
+docs/claude/assets.md.
+Run: python sounds.py <folder with the packs and recordings> <public/sounds>
+The folder holds interface/, ui/, casino/, impact/, rpg/ (Kenney's packs) and
+fs/<id>.mp3 (Freesound's public previews).
 """
-import json, subprocess, sys, urllib.parse
+import subprocess
+import sys
+import wave
 from pathlib import Path
+
 import numpy as np
 
 RATE = 44100
-RAW, OUT = Path(sys.argv[1]), Path(sys.argv[2])
-BASE = "https://raw.githubusercontent.com/sgossner/VCSL/master/"
-I = "Idiophones/Struck Idiophones/"
-M = I + "Marimba/Marimba_hit_Outrigger_%s_%s_01.wav"
+SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
+
+# name: how loud (A-weighted dB in its loudest 50 ms), fade out in ms
+LEVEL = {"tap": (-37, 8), "send": (-28, 20), "no": (-29, 30), "0": (-28, 160), "25": (-27, 30), "50": (-26, 40), "85": (-25, 50),
+         "100": (-24, 120), "brick": (-32, 15), "land": (-31, 25), "coin": (-29, 120), "engine": (-32, 350), "prop": (-37, 60), "wind": (-37, 60)}
+
+K, U, C, I, R = "interface/%s.ogg", "ui/%s.ogg", "casino/%s.ogg", "impact/%s.ogg", "rpg/%s.ogg"
+F = "fs/%s.mp3"
+# name: (file, start s, length s). None: from the first sound to the last.
+SETS = {
+    "clicks": {
+        "tap": (U % "click1", None, None), "send": (K % "drop_003", None, None), "no": (K % "error_008", None, None),
+        "0": (F % "437744", 37.02, 0.75), "25": (K % "switch_006", None, None), "50": (K % "switch_007", None, None),
+        "85": (K % "switch_002", None, None), "100": (K % "glass_001", None, None),
+        "brick1": (U % "switch21", None, None), "brick2": (U % "switch22", None, None), "brick3": (U % "switch23", None, None),
+        "land1": (C % "chip-lay-1", None, None), "land2": (C % "chips-collide-1", None, None), "land3": (C % "chips-stack-1", None, None),
+        "coin": (C % "chips-stack-3", None, None),
+        "engine": (F % "834221", 30.0, 1.1), "prop": (F % "834221", 24.0, 4.6), "wind": (F % "697217", 3.0, 4.6),
+    },
+    "desk": {
+        "tap": (C % "card-slide-2", None, None), "send": (C % "card-slide-5", None, None), "no": (R % "bookClose", None, None),
+        "0": (F % "437761", 181.3, 1.0), "25": (C % "card-place-1", None, None), "50": (R % "bookPlace2", None, None),
+        "85": (C % "dice-throw-3", None, None), "100": (C % "card-fan-1", None, None),
+        "brick1": (I % "impactWood_light_000", None, None), "brick2": (I % "impactWood_light_002", None, None), "brick3": (I % "impactGeneric_light_000", None, None),
+        "land1": (R % "handleCoins2", None, None), "land2": (R % "metalLatch", None, None), "land3": (C % "chip-lay-3", None, None),
+        "coin": (R % "handleCoins", None, None),
+        "engine": (F % "437831", 36.0, 1.1), "prop": (F % "437831", 17.0, 4.6), "wind": (F % "402794", 13.5, 4.6),
+    },
+    "real": {
+        "tap": (F % "402758", 1.485, 0.035), "send": (F % "203939", 0.525, 0.16), "no": (F % "233666", 0.305, 0.3),
+        "0": (F % "479525", 64.3, 0.95), "25": (F % "402758", 0.865, 0.07), "50": (F % "402758", 1.785, 0.11),
+        "85": (F % "594302", 2.505, 0.2), "100": (F % "360763", 0.04, 0.7),
+        "brick1": (F % "402758", 1.055, 0.05), "brick2": (F % "402758", 3.72, 0.045), "brick3": (F % "402758", 5.21, 0.045),
+        "land1": (F % "458399", 2.58, 0.1), "land2": (F % "458399", 5.075, 0.1), "land3": (F % "458399", 14.41, 0.11),
+        "coin": (F % "510735", 0.56, 0.55),
+        "engine": (F % "403316", 2.0, 1.1), "prop": (F % "403316", 11.5, 4.6), "wind": (F % "402794", 18.5, 4.6),
+    },
+}
 
 
-def get(url):
-    return subprocess.run(["curl", "-sfL", "--retry", "2", url], capture_output=True, check=True).stdout
+def load(name):
+    raw = subprocess.run(["ffmpeg", "-v", "quiet", "-i", str(SRC / name), "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], capture_output=True).stdout
+    return np.frombuffer(raw, np.float32).astype(np.float64)
 
 
-def paths():
-    tree = json.loads(get("https://api.github.com/repos/sgossner/VCSL/git/trees/master?recursive=1"))
-    return {x["path"].split("/")[-1]: x["path"] for x in sorted(tree["tree"], key=lambda x: "Legacy" not in x["path"]) if x["path"].endswith(".wav")}
+def heard(a):
+    """The loudest 50 ms, weighted the way ears hear quiet sounds (A)."""
+    a = np.pad(a, (0, max(0, 2205 - len(a))))
+    f = np.fft.rfftfreq(len(a), 1 / RATE)
+    f2 = f**2
+    w = 12194**2 * f2**2 / ((f2 + 20.6**2) * np.sqrt((f2 + 107.7**2) * (f2 + 737.9**2)) * (f2 + 12194**2) + 1e-9) * 1.2589
+    b = np.fft.irfft(np.fft.rfft(a) * w, len(a)) ** 2
+    c = np.concatenate([[0], np.cumsum(b)])
+    return 10 * np.log10((c[2205:] - c[:-2205]).max() / 2205 + 1e-12)
 
 
-ALL = None
+def cut(src, start, length):
+    a = load(src)
+    if start is None:
+        e = np.convolve(np.abs(a), np.ones(88) / 88, "same")
+        on = np.where(e > e.max() * 0.03)[0]
+        return a[max(0, on[0] - 44) : on[-1] + 220]
+    return a[int(start * RATE) : int((start + length) * RATE)]
 
 
-def load(name, rate=RATE):
-    f = RAW / name
-    # Read at a shifted rate, then back to 44.1 kHz: the note moves, nothing else is added.
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-af", f"aresample={RATE},asetrate={rate},aresample={RATE},highpass=f=120", "-ac", "1", "-f", "f32le", "-"], capture_output=True, check=True).stdout
-    a = np.frombuffer(raw, np.float32).astype(np.float64)
-    on = np.argmax(np.abs(a) > 0.04 * np.abs(a).max())
-    a = a[max(0, on - 44):]
-    return a / np.abs(a).max()
-
-
-def pitch(a):
-    x = a[500 : 500 + RATE // 2]
-    s = np.abs(np.fft.rfft(x * np.hanning(len(x)), 1 << 18))
-    f = np.fft.rfftfreq(1 << 18, 1 / RATE)
-    s[f < 130] = 0
-    return f[s.argmax()]
-
-
-def rec(name, hz=None):
-    """One recording, mono, from its first sound, tuned to `hz` by its measured note."""
-    global ALL
-    f = RAW / name
-    if not f.exists():
-        ALL = ALL or paths()
-        f.write_bytes(get(BASE + urllib.parse.quote(ALL[name])))
-    a = load(name)
-    return a if hz is None else load(name, int(RATE * hz / pitch(a)))
-
-
-def cut(a, secs, tail=0.6):
-    """Keep `secs`, the last part (`tail` of it) fading away."""
-    n = int(secs * RATE)
-    a = np.pad(a, (0, max(0, n - len(a))))[:n].copy()
-    t = int(n * tail)
-    a[-t:] *= np.cos(np.linspace(0, np.pi / 2, t)) ** 2
-    a[:44] *= np.linspace(0, 1, 44)
-    return a
-
-
-def mix(*parts):
-    """parts: (start in seconds, sound, volume)"""
-    n = max(int(s * RATE) + len(a) for s, a, _ in parts)
-    out = np.zeros(n)
-    for s, a, v in parts:
-        i = int(s * RATE)
-        out[i : i + len(a)] += a * v
-    return out
-
-
-def loud(a):
-    """The loudest 200 ms, weighted the way ears hear it (BS.1770's K curve), in dB."""
-    spec = np.fft.rfft(np.pad(a, (0, RATE)))
-    f = np.fft.rfftfreq(len(a) + RATE, 1 / RATE)
-    shelf = 1 + 0.585 * f**4 / (f**4 + 1500.0**4)
-    high = f**2 / (f**2 + 38.0**2)
-    w = np.fft.irfft(spec * shelf * high)[: len(a)]
-    n = min(len(w), int(0.2 * RATE))
-    p = np.convolve(w**2, np.ones(n) / int(0.2 * RATE), "valid").max()
-    return 10 * np.log10(p + 1e-12)
-
-
-def save(folder, name, a, target):
-    a = a * 10 ** ((target - loud(a)) / 20)
-    peak = np.abs(a).max()
-    if peak > 0.89:
-        a = np.tanh(a / peak * 1.2) / np.tanh(1.2) * 0.89 if peak > 1.2 else a / peak * 0.89
-    d = OUT / folder
-    d.mkdir(parents=True, exist_ok=True)
-    f = d / f"{name}.mp3"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-b:a", "96k", "-map_metadata", "-1", str(f)], input=a.astype(np.float32).tobytes(), check=True)
-    print(f"{folder}/{name:7s} {len(a) / RATE:5.2f} s  {loud(a):6.1f} dB  peak {np.abs(a).max():.2f}  {f.stat().st_size / 1000:.0f} KB")
-
-
-RESULT, SMALL, TAP = -19.0, -23.0, -29.0  # even among the results; quieter for what is heard often
-
-
-def climb(low, mid, top, high):
-    """The results: the same note, an octave higher each time. The 100 goes on up and stops short."""
-    return {
-        "25": mix((0, cut(low, 0.75), 1)),
-        "50": mix((0, cut(low, 0.5), 0.75), (0.2, cut(mid, 0.85), 1)),
-        "85": mix((0, cut(low, 0.45), 0.6), (0.2, cut(mid, 0.5), 0.8), (0.42, cut(top, 1.05), 1)),
-        "100": mix((0, cut(low, 0.4), 0.5), (0.3, cut(mid, 0.35), 0.65), (0.52, cut(top, 0.3), 0.8), (0.68, cut(high, 0.24, 0.8), 0.85)),
-    }
-
-
-C4, C5, C6, C7 = 261.6, 523.3, 1046.5, 2093.0
-
-
-def build():
-    m = lambda n, v, hz: rec(M.split("/")[-1] % (n, v), hz)
-    k = lambda n, hz: rec(f"MBira3_pluck_Main_{n}_50_100_rr2.wav", hz)
-    v = lambda n, hz: rec(f"Vibes_soft_{n}_Main.wav", hz)
-    g = lambda n, hz: rec(f"glock_soft_{n}.wav", hz)
-    block = lambda n, hz=None: rec(f"wood_click_{n}.wav", hz)
-    drum = lambda hz: rec("LogDrumHi_MedM_v1_rr1_Sum.wav", hz)
-
-    # 1. Wooden bars: a marimba, a wood block and a hand chime.
-    wood = climb(m("B2", "med", C4), m("C4", "med", C5), m("B4", "med", C6), m("C6", "med", C7))
-    wood |= {
-        "tap": cut(block("pp_rr1"), 0.07),
-        "send": mix((0, cut(block("mp"), 0.12), 0.7), (0.07, cut(m("G4", "soft", 784), 0.35), 0.8)),
-        "no": mix((0, cut(m("F3", "soft", 349), 0.16, 0.8), 0.9), (0.13, cut(m("F3", "soft", 294), 0.3, 0.8), 1)),
-        "coin": mix((0, cut(g("C6_01", C7), 0.14), 0.7), (0.09, cut(g("C6_01", 2637), 0.2), 0.6), (0.2, cut(block("pp_rr2"), 0.08), 0.3)),
-        "bell": cut(rec("sus_C5_r01_main.wav", C6), 1.5, 0.85),
-    }
-    # 2. A thumb piano: kalimba, a log drum and a glockenspiel.
-    thumb = climb(k("C#3_k16", C4), k("C#3_k16", C5), k("C#4_k5", C6), k("C#5_k24", C7))
-    thumb |= {
-        "tap": cut(drum(330), 0.07),
-        "send": mix((0, cut(drum(262), 0.16), 0.8), (0.08, cut(k("G3_k6", 784), 0.3), 0.7)),
-        "no": mix((0, cut(drum(220), 0.15), 1), (0.13, cut(drum(185), 0.26), 1)),
-        "coin": mix((0, cut(k("C#5_k24", C7), 0.14), 0.7), (0.09, cut(k("C#5_k24", 2637), 0.22), 0.6)),
-        "bell": mix((0, cut(g("C5_02", C6), 1.5, 0.85), 1), (0, cut(k("C#3_k16", C5), 0.9), 0.3)),
-    }
-    # 3. Soft bells: a vibraphone, a low wood block and a hand chime.
-    soft = climb(v("C3_v1_rr2", C4), v("B3_v1_rr1", C5), v("C5_v1_rr1", C6), g("C6_01", C7))
-    soft |= {
-        "tap": cut(block("pp_rr3", 740), 0.07),
-        "send": mix((0, cut(block("pp_rr1", 700), 0.12), 0.6), (0.06, cut(v("C5_v1_rr1", 784), 0.36), 0.8)),
-        "no": mix((0, cut(v("C3_v1_rr2", 262), 0.15, 0.8), 1), (0.13, cut(v("C3_v1_rr2", 220), 0.28, 0.8), 1)),
-        "coin": mix((0, cut(g("C5_02", 1568), 0.14), 0.6), (0.09, cut(g("C5_02", C7), 0.22), 0.5)),
-        "bell": mix((0, cut(v("C5_v1_rr1", C6), 1.5, 0.85), 1), (0, cut(rec("sus_C5_r01_main.wav", C6), 1.5, 0.85), 0.5)),
-    }
-    for folder, s in (("wood", wood), ("thumb", thumb), ("soft", soft)):
-        for name, a in s.items():
-            save(folder, name, a, RESULT if name in ("25", "50", "85", "100", "bell") else TAP if name == "tap" else SMALL)
-
-
-RAW.mkdir(parents=True, exist_ok=True)
-build()
+for kit, names in SETS.items():
+    (OUT / kit).mkdir(parents=True, exist_ok=True)
+    for name, (src, start, length) in names.items():
+        level, out_ms = LEVEL[name if name in LEVEL else name[:-1]]
+        a = cut(src, start, length)
+        a = a * 10 ** ((level - heard(a)) / 20)
+        peak = np.abs(a).max()
+        if peak > 0.5:  # never a loud click, however short
+            a *= 0.5 / peak
+        i, o = min(len(a) // 4, int(0.002 * RATE)), min(len(a) // 2, int(out_ms / 1000 * RATE))
+        a[:i] *= np.linspace(0, 1, i)
+        a[-o:] *= np.cos(np.linspace(0, np.pi / 2, o)) ** 2
+        pcm = (a * 32767).round().astype("<i2").tobytes()
+        path = OUT / kit / name
+        if length and length > 4:
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-ar", "24000", "-b:a", "48k", f"{path}.mp3"], input=pcm, check=True)
+        else:  # no gap at the start, so it lands on its frame
+            with wave.open(f"{path}.wav", "wb") as f:
+                f.setparams((1, 2, RATE, 0, "NONE", ""))
+                f.writeframes(pcm)
+        print(f"{kit:7}{name:8}{len(a) / RATE * 1000:6.0f} ms  heard {heard(a):6.1f}  peak {20 * np.log10(np.abs(a).max()):6.1f}  {src}")

@@ -884,6 +884,10 @@
 .sky-rise.tier-4 .sky-rise-word {
   color: #a9b3cc;
 }
+/* Between the plane and the edge of the Earth. */
+.sky-rise.tier-0:not(.is-still, .is-inside) {
+  padding-top: 50svh;
+}
 .sky-rise.tier-0 .sky-rise-word {
   font-size: min(230px, calc(182vw / var(--n)));
 }
@@ -925,6 +929,9 @@
   /* On the ground it stands in front of the lawn, not over the building. */
   .sky-rise:is(.tier-4, .is-still) {
     padding-top: 54svh;
+  }
+  .sky-rise.tier-0:not(.is-still, .is-inside) {
+    padding-top: 58svh;
   }
 }
 /* White for a moment as the camera goes through the clouds (engine.ts sets how much). */
@@ -1211,16 +1218,27 @@
   }
 }
 
-/* ---------- #/sounds (previews only): pick the sounds ---------- */
-.sounds-grid { display: grid; gap: 2px; margin: 20px 0; }
-.sounds-row { display: grid; grid-template-columns: minmax(150px, 1.6fr) repeat(3, minmax(88px, 1fr)); gap: 12px; align-items: center; padding: 10px 0; border-bottom: 2px solid var(--step-line, currentColor); }
-.sounds-row small { display: block; opacity: 0.75; }
-.sounds-row [role="cell"] .btn { width: 100%; }
-.sounds-row.is-head { font-weight: 600; }
-@media (max-width: 599px) {
-  .sounds-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .sounds-row > :first-child { grid-column: 1 / -1; }
-  .sounds-row.is-head > :first-child { display: none; }
+/* ---------- #/sounds (previews only): pick the sounds, over the real flight ---------- */
+.sounds-page { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 24px; min-height: calc(100svh - var(--topbar-height)); padding: 16px 24px; }
+.sounds-stage { position: sticky; top: calc(var(--topbar-height) + 16px); height: calc(100svh - var(--topbar-height) - 48px); }
+.sounds-panel { position: relative; z-index: 5; align-self: start; padding: 20px 22px; }
+/* The page steps aside for the flight, as the game's panel does. */
+.sounds-panel { transition: opacity 0.2s; }
+.sounds-page.is-away .sounds-panel { opacity: 0; pointer-events: none; }
+.sounds-panel p { margin: 6px 0 12px; }
+.sounds-set { padding: 14px 0; border-top: 2px solid var(--step-line, currentColor); }
+.sounds-set-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.sounds-set-head h2 { margin: 0; font-size: 24px; line-height: 1.1; }
+.sounds-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.sounds-row .btn { min-height: 44px; padding-inline: 4px; }
+.sounds-row .btn.is-playing { outline: 3px solid var(--gold, #ffd23f); outline-offset: 1px; }
+.sounds-small { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 6px; }
+.sounds-small button { min-height: 40px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sounds-credit { font-size: 14px; opacity: 0.8; }
+@media (max-width: 900px) {
+  .sounds-page { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+  .sounds-stage { position: static; height: 46svh; }
+  .sounds-panel { height: calc(54svh - var(--topbar-height)); overflow-y: auto; }
 }
 
 /* Every panel with an edge keeps its text off it (older looks had no edges, so no side padding). */

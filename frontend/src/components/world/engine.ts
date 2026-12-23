@@ -1117,7 +1117,7 @@ export class WorldEngine {
     let was = 0;
     const pour = { step: null as ((t: number) => number) | null };
     if (this.plane) this.plane.throttle = 1;
-    if (!this.hurry) SKY_SOUND.fly(tier, F.away);
+    if (!this.hurry) SKY_SOUND.fly(tier);
 
     await this.run(all * 1000, (tt) => {
       const s = tt * all;
@@ -1716,7 +1716,10 @@ export class WorldEngine {
 
   /** Jump to the end of whatever is playing. */
   skip() {
-    if (this.inEffect) this.hurry = true;
+    if (this.inEffect) {
+      this.hurry = true;
+      SKY_SOUND.hush();
+    }
     this.stop();
   }
 

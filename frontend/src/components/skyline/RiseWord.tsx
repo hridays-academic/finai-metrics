@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { FLIGHT } from "../../lib/rise";
+import { FLIGHT, getSeat } from "../../lib/rise";
 import { TIER_NAMES } from "../../lib/skyline";
 
 // Phase 30: the score's name, in its colour, over the flight. It is text on
@@ -12,7 +12,7 @@ export default function RiseWord({ tier, still, now }: { tier: number; still: bo
   const word = tier === 0 ? "SKYLINE" : TIER_NAMES[tier];
   const style = { "--from": `${tier < 4 ? 0 : t.word}s`, "--fill": `${t.fill}s`, "--stay": `${t.stay}s`, "--n": word.length } as CSSProperties;
   return (
-    <p className={`sky-rise tier-${tier} ${still ? "is-still" : ""}`} style={style} aria-hidden="true">
+    <p className={`sky-rise tier-${tier} ${still ? "is-still" : ""} ${getSeat() === "inside" ? "is-inside" : ""}`} style={style} aria-hidden="true">
       <span className="sky-rise-word" data-word={word}>
         {word}
       </span>
