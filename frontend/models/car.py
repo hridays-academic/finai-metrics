@@ -85,36 +85,153 @@ def groove(d, w=0.017):
     return np.abs(d) - w
 
 
-def shell(x, y, z):
+def skin(x, y, z):
+    """The outside of the body with its wheel lips and lamp pods, before anything is cut out."""
     az = np.abs(z)
-    o = outer(x, y, z)
-    d = o
+    d = outer(x, y, z)
     # Flared lips over the wheels.
     rr = np.minimum(np.hypot(x - AX[0], y - WR), np.hypot(x - AX[1], y - WR))
     lip = np.sqrt((rr - 0.83) ** 2 + ((az - wide(x) + 0.03) * 0.8) ** 2) - 0.065
     d = smin(d, np.where(y > 0.42, lip, 1.0), 0.06)
-    d = smax(d, -np.maximum(arches(x, y, 0.79), 0.72 - az), 0.03)
     # The headlamps sit in round pods with a hole for the bowl.
     px, py = x - 2.98, y - 1.1
     rad = np.hypot(py - px * 0.1, az - 0.84)
-    d = smin(d, smax(rad - 0.292, np.maximum(px, 2.2 - x), 0.03), 0.09)
+    return smin(d, smax(rad - 0.292, np.maximum(px, 2.2 - x), 0.03), 0.09)
+
+
+def shell(x, y, z):
+    az = np.abs(z)
+    o = outer(x, y, z)
+    d = smax(skin(x, y, z), -np.maximum(arches(x, y, 0.79), 0.72 - az), 0.03)
+    rad = np.hypot(y - 1.1 - (x - 2.98) * 0.1, az - 0.84)
     d = smax(d, -np.maximum(rad - 0.262, 2.76 - x), 0.012)
     # Hollow: the cabin and everything under its floor stays closed.
     inner = np.maximum(np.maximum(o + 0.09, 0.62 - y), np.maximum(x - 1.42, -2.72 - x))
     inner = np.maximum(inner, -(np.maximum(arches(x, y, 0.88), 0.6 - az)))
     d = np.maximum(d, -inner)
     d = smax(d, -panes(x, y, z), 0.022)
-    # Gaps round the doors, the bonnet, the tailgate and the filler cap.
-    near = np.abs(o) - 0.05
-    cut = np.maximum(groove(d_poly(x, y, DOOR)), 0.6 - az)
-    cut = np.minimum(cut, np.maximum(groove(d_poly(x, y, DOOR2)), 0.6 - az))
-    bon = np.maximum(np.maximum(az - (wide(x) - 0.30), 1.2 - x), x - 2.72)
-    cut = np.minimum(cut, np.maximum(groove(bon), 1.2 - y))
-    tail = np.maximum(np.maximum(az - 0.98, 0.86 - y), y - 2.5)
-    cut = np.minimum(cut, np.maximum(groove(tail), x + 2.05))
-    cap = np.hypot(x + 2.02, y - 1.36) - 0.13
-    cut = np.minimum(cut, np.maximum(groove(cap, 0.01), np.maximum(0.6 - z, 0)))
-    return smax(d, -np.maximum(cut, near), 0.012)
+    return d
+
+
+# ---------- Clean lines on the body: gaps, rubbers, the gutter ----------
+
+def onto(P, axis, sign, far=1.7):
+    """Points set down on the body along one axis (0 x, 1 y, 2 z), coming from outside."""
+    P = np.array(P, float)
+    lo, hi = np.zeros(len(P)), np.full(len(P), far * 2.2)
+    def d(t):
+        Q = P.copy()
+        Q[:, axis] = sign * t
+        return skin(*Q.T)
+    if axis == 1:
+        lo[:] = 1.0
+    if axis == 0:
+        lo[:] = 0.0
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        inside = d(mid) < 0
+        lo, hi = np.where(inside, mid, lo), np.where(inside, hi, mid)
+    P[:, axis] = sign * (lo + hi) / 2
+    return P
+
+
+def dense(pts, step=0.04, closed=True):
+    p = np.asarray(pts, float)
+    if closed:
+        p = np.vstack([p, p[:1]])
+    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+    t = np.linspace(0, L[-1], max(4, int(L[-1] / step)) + 1)[: -1 if closed else None]
+    return np.stack([np.interp(t, L, p[:, k]) for k in range(p.shape[1])], 1)
+
+
+def out_of(P):
+    e = 0.004
+    g = np.stack([skin(*(P + d).T) - skin(*(P - d).T) for d in np.eye(3) * e], -1)
+    return g / np.linalg.norm(g, axis=1, keepdims=True)
+
+
+def seam(m, P, tone, w=0.016, lip=0.014, closed=True, lift=0.006):
+    """A gap between two panels: a dark line with a rounded lip of paint on either side."""
+    n = out_of(P)
+    t = np.roll(P, -1, 0) - np.roll(P, 1, 0) if closed else np.gradient(P, axis=0)
+    t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+    b = np.cross(t, n)
+    if closed:
+        P, n, b = (np.vstack([a, a[:1]]) for a in (P, n, b))
+    k = len(P)
+    def strip(rows, tone):
+        A, N = [], []
+        for off, up, tilt in rows:
+            A.append(P + b * off + n * up)
+            q = n + b * tilt
+            N.append(q / np.linalg.norm(q, axis=1, keepdims=True))
+        r = len(rows)
+        i = np.arange(k * r).reshape(r, k)
+        f = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4)
+        F = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]])
+        A, N = np.concatenate(A), np.concatenate(N)
+        from kit import _drop, _face_out
+        m.add(A, N, np.zeros((len(A), 2)), _face_out(A, N, _drop(A, F)), tone)
+    e = w + lip
+    strip([(-e, lift * 0.4, 0.0), (-w - lip * 0.4, lift, 0.25), (-w, lift * 0.7, 1.4)], tone)
+    strip([(-w, lift * 0.7, 0), (w, lift * 0.7, 0)], Tone(0x17090a, "clean", 0.9))
+    strip([(w, lift * 0.7, -1.4), (w + lip * 0.4, lift, -0.25), (e, lift * 0.4, 0.0)], tone)
+
+
+def lines(m, coat):
+    side = lambda poly, s: onto(np.column_stack([dense(poly), np.zeros(len(dense(poly)))]), 2, s)
+    arch = lambda P: P[np.minimum(np.hypot(P[:, 0] - AX[0], P[:, 1] - WR), np.hypot(P[:, 0] - AX[1], P[:, 1] - WR)) > 0.9]
+    for s in (-1, 1):
+        seam(m, side(DOOR, s), coat)
+        # The back door meets the front one: only the rest of its edge is drawn.
+        q = side(DOOR2, s)
+        q = q[(q[:, 0] < -0.77)]
+        i = int(np.argmax(np.linalg.norm(q - np.roll(q, 1, 0), axis=1)))
+        q = np.roll(q, -i, 0)
+        far = np.hypot(q[:, 0] - AX[0], q[:, 1] - WR) > 0.9
+        run = [k for k in np.split(np.arange(len(q)), np.where(np.diff(far.astype(int)))[0] + 1) if far[k[0]] and len(k) > 3]
+        for k in run:
+            seam(m, q[k], coat, closed=False)
+    a = np.linspace(0, TAU, 30, endpoint=False)
+    seam(m, onto(np.column_stack([-2.7 + 0.12 * np.cos(a), 1.4 + 0.12 * np.sin(a), 0 * a]), 2, 1), coat, w=0.009)
+    # The bonnet, seen from above: from the windscreen round the front and back again.
+    front = 2.62
+    z = lambda x: wide(np.asarray(x, float)) - 0.33
+    xs = np.linspace(1.34, front - 0.22, 30)
+    corner = [(front - 0.22 + 0.22 * math.sin(t), z(front - 0.22) - 0.22 + 0.22 * math.cos(t)) for t in np.linspace(0.15, math.pi / 2, 7)]
+    half = [(x, float(z(x))) for x in xs] + corner
+    plan = np.array(half + [(x, -q) for x, q in half[::-1]])
+    plan = dense(plan, closed=False)
+    seam(m, onto(np.column_stack([plan[:, 0], 0 * plan[:, 0], plan[:, 1]]), 1, 1, 1.4), coat, closed=False)
+    # The tailgate, seen from behind.
+    q, _ = rounded(rect(-0.94, 0.98, 0.94, 2.47), [0.14, 0.14, 0.26, 0.26], 6)
+    q = dense(q)
+    seam(m, onto(np.column_stack([0 * q[:, 0], q[:, 1], q[:, 0]]), 0, -1), coat)
+    # Rubber round every window.
+    sec = np.stack([np.cos(np.arange(10) / 10 * TAU), np.sin(np.arange(10) / 10 * TAU)], -1)
+    def rubber(P, r=0.034):
+        n = out_of(P)
+        m.sweep(P - n * 0.004, sec * r, TRIM, sn=sec, closed=True)
+    for s in (-1, 1):
+        rubber(side(SIDE_F, s))
+        rubber(side(SIDE_R, s))
+    for (y0, y1), sg in (((1.74, 2.5), 1), ((1.82, 2.42), -1)):
+        w = lambda y: 1.02 - 0.24 * np.clip((y - 1.7) / 0.9, 0, 1)
+        q, _ = rounded([(-w(y0), y0), (w(y0), y0), (w(y1), y1), (-w(y1), y1)], 0.14, 6)
+        q = dense(q)
+        P = np.column_stack([0 * q[:, 0], q[:, 1], q[:, 0]])
+        # (The slope is gentle here, so it is found going up and down as well as along.)
+        rubber(onto(P, 0, sg))
+    # A bright gutter where the roof's own colour begins.
+    a = np.linspace(0, TAU, 150, endpoint=False)
+    c = np.array([-0.95, 0.0])
+    lo, hi = np.zeros(150), np.full(150, 3.0)
+    for _ in range(40):
+        r = (lo + hi) / 2
+        inside = outer(c[0] + r * np.cos(a), np.full(150, 2.54), r * np.sin(a)) < 0
+        lo, hi = np.where(inside, r, lo), np.where(inside, hi, r)
+    r = (lo + hi) / 2
+    m.sweep(np.column_stack([c[0] + r * np.cos(a), np.full(150, 2.54), r * np.sin(a)]), sec * 0.026, CHROME, sn=sec, closed=True)
 
 
 def wheel(m, s):
@@ -172,16 +289,17 @@ def build(m: Model, paint=0xe2492f, roof_c=0xfaf3e2):
     # The roof is a piece of its own, so its colour ends in a clean line under a bright gutter.
     fine = 0.0145
     line = 2.54
-    m.carve(lambda x, y, z: np.maximum(shell(x, y, z), y - line), (L0 - 0.1, 0.3, -1.6), (L1 + 0.12, 2.62, 1.6), fine, coat, tris=56000, C=tint)
+    m.carve(lambda x, y, z: np.maximum(shell(x, y, z), y - line), (L0 - 0.1, 0.3, -1.6), (L1 + 0.12, 2.62, 1.6), fine, coat, tris=40000, C=tint, even=0.24)
     cap = Tone(roof_c, "clean", 0.38, 0.0, skin="coat")
     def lid(P, N):
         c = np.tile(cream, (len(P), 1))
         c[outer(*P.T) < -0.045] = (0.55, 0.5, 0.42)
         return c
-    m.carve(lambda x, y, z: np.maximum(shell(x, y, z), line - y), (-2.6, 2.4, -1.3), (1.2, 2.95, 1.3), fine * 1.2, cap, tris=5000, C=lid)
+    m.carve(lambda x, y, z: np.maximum(shell(x, y, z), line - y), (-2.6, 2.4, -1.3), (1.2, 2.95, 1.3), fine * 1.2, cap, tris=5000, C=lid, even=0.24)
+    with m.into("over"):
+        lines(m, coat)
     # The windows themselves, set a little way in, and their black rubber edges.
     m.carve(lambda x, y, z: np.maximum(np.maximum(np.abs(outer(x, y, z) + 0.05) - 0.022, panes(x, y, z, 0.02)), 1.6 - y), (L0, 1.6, -1.5), (1.6, 2.75, 1.5), 0.02, GLASS, tris=6000)
-    m.carve(lambda x, y, z: smax(np.abs(outer(x, y, z) + 0.018) - 0.022, np.abs(panes(x, y, z)) - 0.026, 0.012), (L0, 1.62, -1.5), (1.6, 2.7, 1.5), 0.0145, TRIM, tris=15000)
     # The floor, tunnel and underside.
     m.box(-2.9, 0.4, -1.0, 5.75, 0.16, 2.0, TRIM, b=0.05)
     m.box(-2.45, 0.55, -1.12, 3.8, 0.1, 2.24, CARPET, b=0.03)

@@ -43,6 +43,7 @@ import {
   WebGLRenderTarget,
   type DirectionalLight,
   type IUniform,
+  type Material,
   type Object3D,
   type WebGLProgramParametersWithUniforms,
   type WebGLRenderer,
@@ -446,10 +447,10 @@ export interface Model {
   gltf: GLTF;
 }
 
-export async function loadModel(url: string, light: RealLight, baked: Baked | null = null): Promise<Model> {
+export async function loadModel(url: string, light: { material(skin: Skin, baked: Baked | null): Material }, baked: Baked | null = null): Promise<Model> {
   loader ??= new GLTFLoader().setMeshoptDecoder(Unpacker as never);
   const gltf = await loader.loadAsync(url);
-  const made = new Map<string, MeshStandardMaterial>();
+  const made = new Map<string, Material>();
   const root = gltf.scene;
   root.updateMatrixWorld(true);
   const marks: Model["marks"] = new Map();

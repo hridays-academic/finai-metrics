@@ -1,0 +1,668 @@
+// Phase 31: one way of drawing for everything made in Blender, in the studio
+// and in the game. A single short program does the whole job in one go:
+// sun or moon with soft shadows, light from the sky, the scene's reflection,
+// lamps at night, haze. What doesn't change with the hour is baked into the
+// models (models/kit.py), so it costs nothing here.
+//
+// Each technique has its own switch (TECH), so the studio can show it with and
+// without, and the quality levels can leave the dear ones out.
+import {
+  Color,
+  CubeCamera,
+  DepthTexture,
+  DoubleSide,
+  FrontSide,
+  HalfFloatType,
+  LessEqualCompare,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  Matrix4,
+  MeshDepthMaterial,
+  NearestFilter,
+  PerspectiveCamera,
+  RGBADepthPacking,
+  Scene,
+  ShaderMaterial,
+  Texture,
+  UnsignedIntType,
+  Vector3,
+  Vector4,
+  WebGLCubeRenderTarget,
+  WebGLRenderTarget,
+  type DirectionalLight,
+  type IUniform,
+  type Object3D,
+  type WebGLRenderer,
+} from "three";
+import { LightProbeGenerator } from "three/examples/jsm/lights/LightProbeGenerator.js";
+import { LIGHT, SCREEN_GLSL } from "./materials";
+import { REAL, type Baked } from "./real";
+import { noiseSquare, paintDetail, thru } from "./surface";
+
+export const LAMPS = 6;
+
+/** What can be switched off, one by one. */
+export const TECH = { noise: true, normal: true, rough: true, ao: true, shadow: true, sss: true, rim: true, fog: true, mirror: true, caustic: true, beams: true, bloom: true, aces: true };
+export type Tech = keyof typeof TECH;
+
+/** Shared by every material: change a value and everything follows. */
+export const LUX = {
+  uSheet: REAL.uSheet,
+  uFine: { value: null as Texture | null },
+  uNoise: { value: null as Texture | null },
+  uThru: { value: thru() },
+  uSunDir: { value: new Vector3(0.4, 0.8, 0.4) },
+  uSunCol: { value: new Color(1, 1, 1) },
+  uSH: { value: Array.from({ length: 9 }, () => new Vector3()) },
+  uSkyK: { value: 1 },
+  uEnv: { value: null as Texture | null },
+  uShadow: { value: null as Texture | null }, // read with the card's own smooth comparison
+  uShadowD: { value: null as Texture | null }, // the same picture, read as plain depth
+  uShadowM: { value: new Matrix4() },
+  uShadowAt: { value: new Vector4(40, 100, 4096, 0) }, // width and depth in the world, pixels, bias
+  uFarShadow: { value: null as Texture | null },
+  uFarM: { value: new Matrix4() },
+  uFarAt: { value: new Vector4(400, 400, 2048, 0) }, // w: 1 when there is one
+  uLampOn: REAL.uLampOn,
+  uBounce: REAL.uBounce,
+  uLampPos: REAL.uLampPos,
+  uLampCol: REAL.uLampCol,
+  uShadeTint: REAL.uShadeTint,
+  uWet: { value: 0 },
+  uRim: { value: new Color(0, 0, 0) },
+  uHaze: REAL.uHaze,
+  uHazeSun: { value: new Color(0, 0, 0) }, // the haze's colour towards the sun
+  uHazeAt: { value: new Vector4(70, 460, 0.6, 0) }, // from, to, most, and how much lies low
+  uPool: { value: Array.from({ length: 3 }, () => new Vector4(0, 0, 0, 0)) }, // the middle, and half its width and depth (depth 0: a round one)
+  uPoolY: { value: new Vector3(-99, -99, -99) }, // how high its water lies
+  uMist: { value: new Vector4(0, 0, 0.12, 0.012) }, // how far it has drifted, how fast it thins with height and grows with distance
+  uTime: LIGHT.uTime,
+  uPost: LIGHT.uPost,
+  uExp: LIGHT.uExp,
+  uRing: LIGHT.uRing,
+} satisfies Record<string, IUniform>;
+
+/** Moves a corner by its one or two bones. The bones of everyone are rows of one small picture (folk.ts). */
+export const BONES_GLSL = /* glsl */ `
+attribute vec4 _bone; attribute vec4 iWho; uniform highp sampler2D uBones;
+mat4 boneAt(float b, float row) { int x = int(b) * 3; int y = int(row); vec4 a = texelFetch(uBones, ivec2(x, y), 0), c = texelFetch(uBones, ivec2(x + 1, y), 0), d = texelFetch(uBones, ivec2(x + 2, y), 0);
+  return mat4(a.x, c.x, d.x, 0.0, a.y, c.y, d.y, 0.0, a.z, c.z, d.z, 0.0, a.w, c.w, d.w, 1.0); }
+mat4 boneMix() { mat4 a = boneAt(floor(_bone.x * 32.0), iWho.x); return _bone.z > 0.002 ? a * (1.0 - _bone.z) + boneAt(floor(_bone.y * 32.0), iWho.x) * _bone.z : a; }
+`;
+
+const VERT = /* glsl */ `
+attribute vec4 _mat; attribute vec4 color;
+varying vec3 vAt; varying vec3 vN; varying vec4 vCol; varying vec4 vSkin; varying vec2 vTile; varying float vSeed;
+#ifdef BAKED
+attribute vec2 uv1; varying vec2 vLight;
+#endif
+#ifdef BONES
+${BONES_GLSL}
+#endif
+#ifdef TINTED
+attribute vec4 iTint;
+#endif
+#ifdef SWAY
+uniform float uTime; uniform vec4 uRing;
+#endif
+uniform float uNear;
+void main() {
+  vec3 p = position; vec3 n = normal; mat4 m = modelMatrix;
+  #ifdef USE_INSTANCING
+  m = m * instanceMatrix; vSeed = fract(instanceMatrix[3].x * 0.137 + instanceMatrix[3].z * 0.311);
+  #else
+  vSeed = 0.0;
+  #endif
+  #ifdef BONES
+  m = m * boneMix(); vSeed = iWho.y;
+  #endif
+  vec4 w = m * vec4(p, 1.0); mat3 r = mat3(m);
+  #ifdef BONES
+  vN = normalize(r * n);
+  #else
+  vN = normalize(transpose(inverse(r)) * n);
+  #endif
+  #ifdef SWAY
+  // Leaves stir a little, each at its own time; a tap shakes one tree.
+  float hi = clamp((w.y - 1.0) * 0.12, 0.0, 1.0);
+  w.xz += hi * 0.05 * vec2(sin(uTime * 1.3 + w.x * 0.7 + w.y * 0.9), cos(uTime * 1.1 + w.z * 0.8 + w.y * 0.6));
+  if (uRing.w != 0.0 && length(w.xz - uRing.xy) < 5.0) w.x += uRing.w * hi * 0.5;
+  #endif
+  vAt = w.xyz; vCol = color; vSkin = _mat; vTile = (uv - 0.5) * 64.0;
+  #ifdef TINTED
+  // Painted parts (models/kit.py marks them) take this one's own colour.
+  vCol.rgb = _mat.y > 0.9995 ? iTint.rgb * vCol.rgb : vCol.rgb;
+  #endif
+  #ifdef BAKED
+  vLight = uv1;
+  #endif
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+
+const FRAG = /* glsl */ `
+precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow;
+${SCREEN_GLSL}
+uniform float uPost; uniform float uExp; uniform vec4 uMist;
+varying vec3 vAt; varying vec3 vN; varying vec4 vCol; varying vec4 vSkin; varying vec2 vTile; varying float vSeed;
+uniform sampler2DArray uSheet; uniform sampler2DArray uFine; uniform sampler2D uNoise; uniform float uThru[64];
+uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uSH[9]; uniform float uSkyK; uniform samplerCube uEnv;
+uniform sampler2DShadow uShadow; uniform highp sampler2D uShadowD; uniform mat4 uShadowM; uniform vec4 uShadowAt;
+uniform sampler2DShadow uFarShadow; uniform mat4 uFarM; uniform vec4 uFarAt;
+uniform float uLampOn; uniform vec3 uBounce; uniform vec4 uLampPos[${LAMPS}]; uniform vec3 uLampCol[${LAMPS}]; uniform vec3 uShadeTint;
+uniform float uWet; uniform vec3 uRim; uniform vec3 uHaze; uniform vec3 uHazeSun; uniform vec4 uHazeAt; uniform float uFade; uniform float uLitAll;
+#ifdef USE_CAUSTIC
+uniform vec4 uPool[3]; uniform vec3 uPoolY; uniform float uTime;
+// Sunlight bent by the waves above: thin bright lines that wander and meet.
+float dance(vec2 p) { vec2 a = textureLod(uNoise, p * 0.11 + uTime * 0.012, 1.0).rg; vec2 b = textureLod(uNoise, p * 0.13 - uTime * 0.015 + 0.4, 1.0).ba; vec2 q = p + (a + b - 1.0) * 1.5; float c = 1.0 - abs(textureLod(uNoise, q * 0.085, 1.0).r * 2.0 - 1.0); float d = 1.0 - abs(textureLod(uNoise, q * 0.075 + 0.37, 1.0).g * 2.0 - 1.0); return pow(clamp(min(c, 1.0) * 0.55 + d * 0.5, 0.0, 1.2), 9.0) * 1.9; }
+#endif
+#ifdef BAKED
+varying vec2 vLight; uniform sampler2D uDay; uniform sampler2D uDark; uniform float uDarkMax;
+#endif
+#ifdef CUT
+uniform vec4 uCut; uniform vec4 uEdge;
+#endif
+
+// One pixel picture. Each pixel keeps a hard edge exactly one screen pixel soft: nothing swims, nothing blurs.
+vec4 pixelAt(vec2 at, float layer, vec2 dx, vec2 dy) {
+  vec2 w = max(abs(dx) + abs(dy), 1e-4); vec2 p = at - 0.5; vec2 i = floor(p); vec2 f = p - i;
+  vec2 g = clamp((f - 0.5) / w + 0.5, 0.0, 1.0);
+  return textureGrad(uSheet, vec3((i + g + 0.5) / 64.0, layer), dx / 64.0, dy / 64.0);
+}
+float grain(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+
+float shade(vec3 n, float nl) {
+  #ifdef USE_SHADOW
+  vec3 at = vAt + n * uShadowAt.w * (1.6 - nl);
+  vec4 c = uShadowM * vec4(at, 1.0); vec3 q = c.xyz; q.z -= 0.012 / uShadowAt.y;
+  vec2 e = abs(q.xy - 0.5) * 2.0; float out1 = smoothstep(0.86, 0.98, max(e.x, e.y));
+  float far = 1.0;
+  if (uFarAt.w > 0.5 && out1 > 0.0) {
+    vec3 f = (uFarM * vec4(vAt + n * uFarAt.x / uFarAt.z * 1.5, 1.0)).xyz; f.z -= 0.6 / uFarAt.y; vec2 ef = abs(f.xy - 0.5) * 2.0;
+    if (max(ef.x, ef.y) < 1.0) { float t = 1.0 / uFarAt.z; far = (texture(uFarShadow, f) + texture(uFarShadow, f + vec3(t, 0.0, 0.0)) + texture(uFarShadow, f + vec3(0.0, t, 0.0)) + texture(uFarShadow, f + vec3(t, t, 0.0))) * 0.25; far = mix(far, 1.0, smoothstep(0.8, 1.0, max(ef.x, ef.y))); }
+  }
+  if (out1 >= 1.0 || q.z > 1.0) return far;
+  float px = 1.0 / uShadowAt.z; float perPx = uShadowAt.x * px;
+  #if SHADOW_TAPS > 4
+  // How far above is what casts this shadow? Near: a crisp edge. Far: a wide one.
+  float sum = 0.0, k = 0.0;
+  for (int i = 0; i < 8; i++) { float a = float(i) * 2.39996; float r = sqrt((float(i) + 0.5) / 8.0) * 0.34 / perPx; float d = texture2D(uShadowD, q.xy + vec2(cos(a), sin(a)) * r * px).x; if (d < q.z - 0.0007) { sum += q.z - d; k += 1.0; } }
+  if (k < 0.5) return mix(1.0, far, out1);
+  if (k > 7.5) return mix(0.0, far, out1);
+  float r = max(clamp(sum / k * uShadowAt.y * 0.045, 0.018, 0.42) / perPx, 1.5);
+  // Each pixel turns the pattern a little, so a wide edge fades without steps.
+  float turn = 6.2832 * grain(gl_FragCoord.xy); float s = 0.0;
+  for (int i = 0; i < SHADOW_TAPS; i++) { float a = float(i) * 2.39996 + turn; float h = sqrt((float(i) + 0.5) / float(SHADOW_TAPS)); s += texture(uShadow, vec3(q.xy + vec2(cos(a), sin(a)) * h * r * px, q.z)); }
+  s /= float(SHADOW_TAPS);
+  #else
+  float s = 0.0; for (int i = 0; i < 4; i++) s += texture(uShadow, vec3(q.xy + (vec2(i & 1, i >> 1) * 1.6 - 0.8) * px, q.z)); s *= 0.25;
+  #endif
+  return mix(s, far, out1);
+  #else
+  return 1.0;
+  #endif
+}
+vec3 skyLight(vec3 n) {
+  vec3 r = uSH[0] * 0.886227 + uSH[1] * 1.023328 * n.y + uSH[2] * 1.023328 * n.z + uSH[3] * 1.023328 * n.x
+    + uSH[4] * 0.858086 * n.x * n.y + uSH[5] * 0.858086 * n.y * n.z + uSH[6] * (0.743125 * n.z * n.z - 0.247708) + uSH[7] * 0.858086 * n.x * n.z + uSH[8] * 0.429043 * (n.x * n.x - n.y * n.y);
+  return max(r, 0.0) * 0.31831;
+}
+vec2 gloss(float nv, float r) { vec4 c0 = vec4(-1.0, -0.0275, -0.572, 0.022), c1 = vec4(1.0, 0.0425, 1.04, -0.04); vec4 q = r * c0 + c1; float a = min(q.x * q.x, exp2(-9.28 * nv)) * q.x + q.y; return vec2(-1.04, 1.04) * a + q.zw; }
+vec3 mirror(vec3 r, float rough) { return textureLod(uEnv, vec3(-r.x, r.yz), sqrt(rough) * 6.2).rgb; }
+float ggx(float nh, float nl, float nv, float rough) { float a = max(rough * rough, 0.002); float a2 = a * a; float d = nh * nh * (a2 - 1.0) + 1.0; float v = 0.5 / max(nl * sqrt(nv * nv * (1.0 - a2) + a2) + nv * sqrt(nl * nl * (1.0 - a2) + a2), 1e-4); return a2 / (d * d) * v; }
+
+#ifdef USE_FOG
+// Mist lies low and drifts in patches; far things fade; towards a low sun it takes the sun's colour.
+vec3 haze(vec3 c, vec3 eye, float away) {
+  float far = smoothstep(uHazeAt.x, uHazeAt.y, away) * uHazeAt.z; float low = 0.0;
+  if (uHazeAt.w > 0.001) { float drift = 0.7 + 0.6 * texture2D(uNoise, vAt.xz * 0.004 + uMist.xy).r; low = exp(-max(vAt.y, 0.0) * uMist.z) * uHazeAt.w * drift * (1.0 - exp(-away * uMist.w)); }
+  return mix(c, mix(uHaze, uHazeSun, pow(max(dot(eye, uSunDir), 0.0), 6.0)), clamp(far + low, 0.0, 0.97));
+}
+#endif
+// Without the last step (post.ts), each thing is turned into screen colours as it is drawn.
+vec3 done(vec3 c) { return uPost > 0.5 ? c : screen(c * uExp); }
+#ifdef ROOMS
+// Behind a far-off window there is a room: walls, floor and a lamp, worked out from where you look. No room is modelled.
+vec3 room(vec2 at, vec3 eye, vec3 n, float seed, out float lit, out float cloth) {
+  vec2 cell = floor(at); vec2 f = fract(at); float h = hash(cell + seed * 71.0); float h2 = hash(cell.yx + seed * 13.0 + 3.7);
+  vec3 up = vec3(0.0, 1.0, 0.0); vec3 side = normalize(cross(up, n)); vec3 d = vec3(dot(eye, side), dot(eye, up), max(-dot(eye, n), 0.08));
+  vec3 inv = 1.0 / (abs(d) + 1e-4); vec2 to = (step(0.0, d.xy) - f * 1.0) * sign(d.xy); float t = min(min(max(to.x, 0.0) * inv.x, max(to.y, 0.0) * inv.y), 0.9 * inv.z);
+  vec3 q = vec3(f, 0.0) + d * t; bool back = q.z > 0.89;
+  vec3 wall = mix(vec3(0.62, 0.5, 0.36), vec3(0.4, 0.5, 0.58), step(0.5, h2)); vec3 c = back ? wall : (abs(q.y - 0.5) > 0.49 ? (q.y < 0.5 ? vec3(0.3, 0.19, 0.11) : vec3(0.75, 0.72, 0.66)) : wall * 0.82);
+  if (back) { vec2 p = abs(q.xy - vec2(0.3 + 0.4 * h, 0.58)); if (max(p.x, p.y * 0.8) < 0.13) c = mix(vec3(0.7, 0.25, 0.18), vec3(0.2, 0.38, 0.6), step(0.5, h)); if (q.y < 0.34 && abs(q.x - 0.6) < 0.24) c = vec3(0.24, 0.14, 0.09); }
+  c *= 1.0 - q.z * 0.42;
+  // Curtains, drawn back or half closed; some windows have a blind.
+  float open = 0.12 + 0.24 * h2; float fold = 0.85 + 0.15 * sin(f.x * 70.0); cloth = h < 0.7 ? step(min(f.x, 1.0 - f.x), open * 0.72) : step(1.0 - open * 1.6, f.y);
+  vec3 cl = mix(vec3(0.86, 0.8, 0.68), h2 > 0.6 ? vec3(0.65, 0.24, 0.2) : vec3(0.3, 0.45, 0.62), step(0.45, h)) * fold; c = mix(c, cl, cloth);
+  lit = max(step(0.42, hash(cell + seed * 37.0 + 9.1)), uLitAll); return c;
+}
+#endif
+
+void main() {
+  vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;
+  #ifdef LEAFY
+  N = normalize(vN); // both sides of a leaf are lit as the crown is
+  #endif
+  vec3 V = normalize(cameraPosition - vAt); float away = length(cameraPosition - vAt);
+  #ifdef CUT
+  // The rebuild: this far up and no further, with a bright edge where it is being laid.
+  float jag = floor(hash(floor(vAt.xz * 1.6)) * 3.0) * uCut.y * 0.33; float over = (vAt.y + jag - uCut.x) * uCut.z; if (over > 0.0) discard;
+  #endif
+  float layer = floor(vSkin.x * 64.0); float rough = vSkin.y; float metal = vSkin.z; float glow = vSkin.w; float ao = vCol.a; vec3 col = vCol.rgb;
+  if (rough > 0.9995) rough = 0.55;
+  vec2 tx = vTile * 64.0; vec2 dx = dFdx(tx), dy = dFdy(tx);
+  #ifdef ROOMS
+  if (layer > 59.5) {
+    // The pane's own shine lies over it.
+    float lit, cloth; vec3 c = room(vTile, -V, N, vSeed, lit, cloth); vec3 R = reflect(-V, N); float nv = clamp(dot(N, V), 0.001, 1.0); vec2 g = gloss(nv, 0.05); float sl = max(dot(N, uSunDir), 0.0);
+    vec3 inside = c * vec3(1.0, 0.64, 0.32) * uLampOn * lit * (cloth > 0.5 ? 0.6 : 1.1) * 1.5;
+    vec3 o = c * skyLight(N) * uSkyK * 0.34 * ao + inside + mirror(R, 0.04) * (0.04 * g.x + g.y) * uSkyK * mix(0.4, 1.0, ao) * 1.35;
+    if (sl > 0.0) o += uSunCol * ggx(clamp(dot(N, normalize(uSunDir + V)), 0.0, 1.0), sl, nv, 0.12) * sl * 0.04 * shade(N, 1.0);
+    #ifdef USE_FOG
+    o = haze(o, -V, away);
+    #endif
+    gl_FragColor = vec4(done(o), 1.0 + uLampOn * lit * 0.35);
+    return;
+  }
+  #endif
+  vec4 pic = pixelAt(tx, layer, dx, dy);
+  #ifdef BONES
+  // (Plaid, dots and stripes are drawn as they are; a plain cloth's weave is only hinted at on somebody this small.)
+  if (layer < 16.5 || layer > 25.5) pic.rgb = pic.rgb * 0.45 + 0.5 * 0.55;
+  #endif
+  col *= pic.rgb * 2.0;
+  float near = 1.0 - smoothstep(0.35, 1.6, max(length(dx), length(dy)));
+  #if defined(USE_NORMAL) || defined(USE_ROUGH)
+  vec4 fine = textureGrad(uFine, vec3(tx / 64.0, layer), dx / 64.0, dy / 64.0);
+  #endif
+  #ifdef USE_NORMAL
+  {
+    // Which way the picture runs over the surface, from how it changes on screen.
+    vec3 px = dFdx(vAt), py = dFdy(vAt); vec3 t = px * dy.y - py * dx.y; vec3 b = py * dx.x - px * dy.x; float inv = inversesqrt(max(max(dot(t, t), dot(b, b)), 1e-20));
+    float det = dx.x * dy.y - dx.y * dy.x; vec2 s = (fine.rg - 0.5) * BUMP * sign(det); N = normalize(N + (t * s.x + b * s.y) * inv);
+  }
+  #endif
+  #ifdef USE_ROUGH
+  float shiny = 1.0 - smoothstep(0.5, 1.0, metal) * 0.45;
+  rough = clamp(rough + (fine.b - 0.5) * 0.9 * shiny * step(0.05, rough) * mix(0.5, 1.0, rough), 0.03, 1.0);
+  #endif
+  #ifdef USE_NOISE
+  if (glow < 0.02 && metal < 0.6) {
+    // Things out of doors are never all one colour: patches, weather below ledges, dust near the ground.
+    vec3 a = abs(vN); vec2 q = a.y > 0.6 ? vAt.xz : a.x > a.z ? vAt.zy : vAt.xy;
+    #ifdef MOVES
+    q = vTile * 2.0;
+    #endif
+    vec4 n1 = texture2D(uNoise, q * 0.021 + vSeed); vec4 n2 = texture2D(uNoise, q * 0.13);
+    float road = float(layer == 6.0); float turf = float(layer == 9.0);
+    float patches = (n1.r - 0.5) * 0.16 + (n2.g - 0.5) * 0.1; col *= 1.0 + patches * (1.0 + turf * 0.9 + road * 0.5);
+    col = mix(col, col * vec3(1.16, 1.05, 0.72), turf * smoothstep(0.55, 0.85, n1.b) * 0.6);
+    #ifndef MOVES
+    float up = 1.0 - smoothstep(0.0, 2.4, vAt.y); col *= 1.0 - (1.0 - step(0.6, a.y)) * up * (0.1 + 0.16 * n2.r);
+    float streak = texture2D(uNoise, vec2(q.x * 0.31, q.y * 0.017)).g; col *= 1.0 - (1.0 - step(0.6, a.y)) * smoothstep(0.62, 0.95, streak) * 0.13 * (1.0 - ao * 0.6);
+    // Damp places on the road, and all of it after rain.
+    float wet = road * clamp(smoothstep(0.6, 0.78, n1.g) * 0.8 + uWet, 0.0, 1.0); rough = mix(rough, 0.16 + 0.2 * n2.a, wet * 0.85); col *= 1.0 - 0.34 * wet;
+    #endif
+    #ifdef USE_ROUGH
+    rough = clamp(rough + (n2.b - 0.5) * 0.22 * step(0.12, rough), 0.03, 1.0);
+    #endif
+  }
+  #endif
+  #ifdef USE_AO
+  #if defined(USE_NORMAL) || defined(USE_ROUGH)
+  float crease = mix(1.0, fine.a, 0.75);
+  #else
+  float crease = 1.0;
+  #endif
+  #endif
+  vec3 open = vec3(1.0), dark = vec3(0.0);
+  #ifdef BAKED
+  open = texture2D(uDay, vLight).rgb; open *= open; dark = texture2D(uDark, vLight).rgb; dark = dark * dark * uDarkMax;
+  #else
+  open = vec3(ao);
+  #endif
+  #ifndef USE_AO
+  open = vec3(0.72);
+  #else
+  open *= crease;
+  #endif
+  float openY = clamp(dot(open, vec3(0.333)), 0.0, 1.0);
+  float nv = clamp(dot(N, V), 0.001, 1.0); vec3 L = uSunDir; float nl = clamp(dot(N, L), 0.0, 1.0); float flat_ = dot(normalize(vN), L);
+  float lit = 1.0;
+  #if defined(LEAFY) || defined(USE_SSS)
+  lit = shade(normalize(vN), max(flat_, 0.0));
+  #else
+  if (nl > 0.0) lit = shade(normalize(vN), max(flat_, 0.0));
+  #endif
+  vec3 base = col * (1.0 - metal); vec3 f0 = mix(vec3(0.04), col, metal);
+  vec3 H = normalize(L + V); float nh = clamp(dot(N, H), 0.0, 1.0); vec3 F = f0 + (1.0 - f0) * pow(1.0 - clamp(dot(V, H), 0.0, 1.0), 5.0);
+  // The sun or the moon.
+  vec3 o = uSunCol * lit * nl * (base * 0.31831 + F * ggx(nh, nl, nv, rough));
+  #ifdef USE_CAUSTIC
+  for (int i = 0; i < 3; i++) { vec2 q = vAt.xz - uPool[i].xy; vec2 e = abs(q) - uPool[i].zw; float in_ = uPool[i].w > 0.0 ? max(e.x, e.y) : length(q) - uPool[i].z; float deep = uPoolY[i] - vAt.y; if (in_ < 0.0 && deep > 0.0 && deep < 6.0) { float c = dance(vAt.xz + uSunDir.xz * deep); o += base * uSunCol * 0.31831 * lit * max(uSunDir.y, 0.0) * (c - 0.12) * smoothstep(0.0, 0.25, deep) * exp(-deep * 0.35) * 1.6; o *= mix(vec3(1.0), vec3(0.72, 0.95, 1.0), smoothstep(0.0, 1.2, deep)); } }
+  #endif
+  // The whole sky, less where it is hidden; sunlight thrown up by the ground.
+  vec3 sky = skyLight(N) * uSkyK; o += base * open * uShadeTint * sky;
+  o += base * uBounce * (0.6 - 0.4 * N.y) * open * exp(-max(vAt.y, 0.0) * 0.1);
+  // What it reflects.
+  vec3 R = reflect(-V, N); vec2 g = gloss(nv, rough); float so = clamp(pow(nv + openY, exp2(-16.0 * rough - 1.0)) - 1.0 + openY, 0.0, 1.0); so = mix(so, 1.0, 0.15);
+  o += mirror(R, rough) * (f0 * g.x + g.y) * so * uSkyK;
+  #ifdef COAT
+  {
+    // A clear layer over the paint: its own sharp reflection on the smooth shape beneath.
+    vec3 n = normalize(vN); float cv = clamp(dot(n, V), 0.001, 1.0); float fc = 0.04 + 0.96 * pow(1.0 - cv, 5.0); o *= 1.0 - fc;
+    float ch = clamp(dot(n, H), 0.0, 1.0); o += uSunCol * lit * max(flat_, 0.0) * ggx(ch, max(flat_, 0.001), cv, 0.09) * (0.04 + 0.96 * pow(1.0 - clamp(dot(V, H), 0.0, 1.0), 5.0));
+    o += mirror(reflect(-V, n), 0.03) * fc * mix(0.35, 1.0, openY) * uSkyK;
+  }
+  #endif
+  // The light of lamps at night.
+  o += base * dark * uLampOn;
+  if (uLampOn > 0.001) for (int i = 0; i < ${LAMPS}; i++) {
+    vec3 to = uLampPos[i].xyz - vAt; float d2 = dot(to, to); float rr = uLampPos[i].w; float fall = clamp(1.0 - d2 * d2 / (rr * rr * rr * rr), 0.0, 1.0); fall = fall * fall / (d2 + 0.6);
+    if (fall > 0.0) { vec3 l = normalize(to); float k = clamp(dot(N, l), 0.0, 1.0); vec3 c = uLampCol[i] * fall * uLampOn;
+      #ifndef BAKED
+      o += c * mix(k, 0.5 + 0.5 * dot(N, l), 0.25) * base * openY * 0.31831 * LAMP_K;
+      #endif
+      o += c * k * ggx(clamp(dot(N, normalize(l + V)), 0.0, 1.0), max(k, 0.001), nv, max(rough, 0.12)) * F; }
+  }
+  #ifdef USE_SSS
+  // Light that comes through from the other side: leaves, petals, cloth, and a little through skin.
+  float th = uThru[int(layer)];
+  #ifdef BONES
+  th = layer == 33.0 && vCol.r > vCol.b * 1.25 ? 0.22 : th * 0.2;
+  #endif
+  #ifdef LEAFY
+  th = max(th, 0.8);
+  #endif
+  if (th > 0.0) {
+    float in2 = lit;
+    #ifdef LEAFY
+    in2 = mix(lit, 1.0, 0.4); // (light finds its way through a crown)
+    #endif
+    float back = clamp(-dot(normalize(vN), L), 0.0, 1.0) * 0.55 + pow(clamp(dot(-V, L), 0.0, 1.0), 4.0) * 0.5; vec3 warm = mix(vec3(1.1, 0.98, 0.8), vec3(1.05, 1.15, 0.5), step(vCol.r, vCol.g));
+    #ifdef BONES
+    back = pow(clamp(dot(N, L) * 0.5 + 0.62, 0.0, 1.0), 2.0) * (1.0 - nl) * 0.8; warm = vec3(1.25, 0.6, 0.42);
+    #endif
+    o += base * warm * uSunCol * 0.31831 * back * th * in2 + base * warm * dark * uLampOn * th * 0.7;
+  }
+  #endif
+  #ifdef USE_RIM
+  // A soft edge where a surface turns away from you, in the colour of the sky behind it.
+  { float e = pow(1.0 - clamp(dot(normalize(vN), V), 0.0, 1.0), 3.5); o += uRim * e * (0.35 + 0.65 * openY) * (0.25 + 0.75 * clamp(N.y * 0.6 + 0.6, 0.0, 1.0)) * mix(vec3(1.0), col * 1.6, 0.55) * RIM_K; }
+  #endif
+  o += col * glow * mix(0.12, 3.4, uLampOn);
+  float alpha = 1.0;
+  #ifdef GLASSY
+  // Clear straight on, a mirror at a glance; bright reflections stay bright.
+  { float ga = 0.13 + 0.87 * pow(1.0 - nv, 4.0); vec3 spec = mirror(R, 0.03) * (0.04 * g.x + g.y) * so * uSkyK * 1.2 + uSunCol * lit * ggx(nh, nl, nv, 0.08) * F * nl;
+    float strong = max(spec.r, max(spec.g, spec.b)); alpha = clamp(max(ga * 0.8, strong * 0.55), 0.1, 0.96); o = (spec + col * 0.02) / alpha; }
+  #endif
+  #ifdef CUT
+  o += uEdge.rgb * uEdge.w * smoothstep(-0.5 * uCut.y, 0.0, over);
+  #endif
+  #ifdef USE_FOG
+  o = haze(o, -V, away);
+  #endif
+  // (More than 1 in the last number asks for a glow round it: lamps, windows, signs. Nothing else ever glows.)
+  gl_FragColor = vec4(done(o), alpha * uFade + (alpha >= 1.0 ? glow * uLampOn : 0.0));
+}`;
+
+export type Skin = "solid" | "coat" | "glass" | "leaf";
+export interface Wear {
+  baked?: Baked | null;
+  inst?: boolean;
+  tint?: boolean;
+  bones?: { value: Texture | null };
+  moves?: boolean;
+  rooms?: boolean;
+  pool?: boolean; // something that may lie under water
+  cut?: { uCut: { value: Vector4 }; uEdge: { value: Vector4 } };
+}
+export type Level = "high" | "medium" | "low";
+
+export class Lux {
+  readonly shadowSize: number;
+  private cube: WebGLCubeRenderTarget;
+  private probe: CubeCamera;
+  private mats: ShaderMaterial[] = [];
+  private still: WebGLRenderTarget | null = null;
+  private fine: { dispose(): void } | null = null;
+  /** Something that stands still changed, or the light did. */
+  stillOld = true;
+  casters: Object3D[] = [];
+  readonly litAll = { value: 0 };
+  readonly level: Level;
+
+  constructor(private renderer: WebGLRenderer, readonly key: DirectionalLight, size = 4096, level: Level = "high") {
+    this.level = level;
+    this.shadowSize = size;
+    this.cube = new WebGLCubeRenderTarget(128, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter });
+    this.probe = new CubeCamera(0.3, 2400, this.cube);
+    LUX.uEnv.value = this.cube.texture;
+    LUX.uNoise.value ??= noiseSquare();
+    // A shadow picture must always be there to read, or the card refuses to draw at all.
+    const none = new WebGLRenderTarget(4, 4, { minFilter: NearestFilter, magFilter: NearestFilter });
+    none.depthTexture = new DepthTexture(4, 4, UnsignedIntType);
+    none.depthTexture.compareFunction = LessEqualCompare;
+    renderer.initRenderTarget(none);
+    this.none = none;
+    LUX.uFarShadow.value = none.depthTexture;
+    LUX.uFarAt.value.w = 0;
+    if (!size) return;
+    const map = new WebGLRenderTarget(size, size, { minFilter: NearestFilter, magFilter: NearestFilter });
+    const depth = new DepthTexture(size, size, UnsignedIntType);
+    depth.compareFunction = LessEqualCompare;
+    depth.minFilter = depth.magFilter = LinearFilter;
+    map.depthTexture = depth;
+    key.shadow.map = map;
+    key.shadow.mapSize.set(size, size);
+    key.castShadow = true;
+    LUX.uShadow.value = depth;
+    // The same numbers as a plain picture, half as fine, for asking how far off a shadow's owner is.
+    const half = size / 2;
+    this.plain = new WebGLRenderTarget(half, half, { minFilter: NearestFilter, magFilter: NearestFilter });
+    const d2 = new DepthTexture(half, half, UnsignedIntType);
+    d2.minFilter = d2.magFilter = NearestFilter;
+    this.plain.depthTexture = d2;
+    LUX.uShadowD.value = d2;
+  }
+  private plain: WebGLRenderTarget | null = null;
+  private none: WebGLRenderTarget;
+
+  /** Once the pixel pictures are here: the finer ones, painted by the graphics card. */
+  detail() {
+    if (this.fine || !LUX.uSheet.value) return;
+    const t = paintDetail(this.renderer, LUX.uSheet.value);
+    this.fine = t;
+    LUX.uFine.value = t.texture;
+  }
+
+  /** Aim the sun or moon at a round patch of ground, in whole shadow pixels so edges never crawl. */
+  aim(dir: Vector3, at: Vector3, r: number, high: number) {
+    LUX.uSunDir.value.copy(dir);
+    if (!this.shadowSize) return;
+    const c = this.key.shadow.camera;
+    const depth = r * 2 + high * 2;
+    c.left = c.bottom = -r;
+    c.right = c.top = r;
+    c.near = 0;
+    c.far = depth;
+    c.updateProjectionMatrix();
+    const m = new Matrix4().lookAt(dir, new Vector3(), new Vector3(0, 1, 0));
+    const p = at.clone().applyMatrix4(m.clone().invert());
+    const px = (r * 2) / this.shadowSize;
+    p.x = Math.round(p.x / px) * px;
+    p.y = Math.round(p.y / px) * px;
+    p.applyMatrix4(m);
+    this.key.target.position.copy(p);
+    this.key.position.copy(p).addScaledVector(dir, depth / 2);
+    this.key.target.updateMatrixWorld();
+    this.key.updateMatrixWorld();
+    const s = this.key.shadow;
+    s.bias = 0;
+    s.normalBias = 0;
+    s.updateMatrices(this.key);
+    LUX.uShadowM.value.copy(s.matrix);
+    LUX.uShadowAt.value.set(r * 2, depth, this.shadowSize, px * 1.4);
+  }
+
+  /** A picture of nothing, which still brings the shadows up to date. */
+  private nowhere = new WebGLRenderTarget(1, 1);
+  private away = new PerspectiveCamera(1, 1, 0.01, 0.02);
+  private cast(scene: Scene) {
+    const r = this.renderer;
+    r.shadowMap.needsUpdate = true;
+    const was = r.getRenderTarget();
+    this.away.layers.enable(1); // things drawn only as shadows
+    this.away.position.set(0, -5000, 0);
+    this.away.updateMatrixWorld();
+    const bg = scene.background;
+    r.setRenderTarget(this.nowhere);
+    r.render(scene, this.away);
+    scene.background = bg;
+    r.setRenderTarget(was);
+  }
+
+  /**
+   * Shadows for this picture. What stands still is drawn into the shadow
+   * picture once and kept; each time only what moves is added on top.
+   */
+  shadows(scene: Scene, movers: Object3D[], moved: boolean) {
+    const r = this.renderer;
+    const map = this.key.shadow.map;
+    if (!this.shadowSize || !map || !this.plain) return;
+    if (!this.still) {
+      this.still = map.clone();
+      const d = new DepthTexture(map.width, map.height, UnsignedIntType);
+      d.minFilter = d.magFilter = NearestFilter;
+      this.still.depthTexture = d;
+      for (const t of [this.still, map, this.plain]) r.initRenderTarget(t);
+    }
+    if (this.stillOld) {
+      const was = movers.map((m) => m.visible);
+      for (const m of movers) m.visible = false;
+      this.cast(scene);
+      this.blit(map, this.still);
+      movers.forEach((m, i) => (m.visible = was[i]));
+      this.stillOld = false;
+      moved = true;
+    }
+    if (!moved) return;
+    const cast = this.casters.filter((o) => o.castShadow);
+    for (const o of cast) o.castShadow = false;
+    const clear = r.clear;
+    r.clear = () => {
+      if (r.getRenderTarget() === map) this.blit(this.still!, map);
+      else clear.call(r);
+    };
+    this.cast(scene);
+    r.clear = clear;
+    for (const o of cast) o.castShadow = true;
+    this.blit(map, this.plain);
+  }
+  private blit(from: WebGLRenderTarget, to: WebGLRenderTarget) {
+    const r = this.renderer;
+    const gl = r.getContext() as WebGL2RenderingContext;
+    const fb = (t: WebGLRenderTarget) => (r.properties.get(t) as { __webglFramebuffer: WebGLFramebuffer }).__webglFramebuffer;
+    const now = r.getRenderTarget();
+    r.state.bindFramebuffer(gl.READ_FRAMEBUFFER, fb(from));
+    r.state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fb(to));
+    gl.disable(gl.SCISSOR_TEST);
+    gl.blitFramebuffer(0, 0, from.width, from.height, 0, 0, to.width, to.height, gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+    r.state.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    r.setRenderTarget(now);
+  }
+
+  /** What shiny things see, and the light that comes from all round: the sky and the scene itself, from one place. */
+  async reflect(scene: Scene, at: Vector3, hide: Object3D[] = []) {
+    const was = hide.map((o) => o.visible);
+    // A clear sky lights things paler than it looks overhead: shade stays neutral, not teal.
+    const top = LIGHT.uTop.value.clone();
+    const mid = LIGHT.uMid.value.clone();
+    const post = LIGHT.uPost.value;
+    const day = 1 - LIGHT.uNight.value;
+    LIGHT.uPost.value = 1;
+    LIGHT.uTop.value.lerp(new Color(0.46, 0.58, 0.8), 0.8 * day);
+    LIGHT.uMid.value.lerp(new Color(0.6, 0.68, 0.8), 0.6 * day);
+    for (const o of hide) o.visible = false;
+    this.probe.position.copy(at);
+    // (A thing can't be drawn into the very picture it is reading.)
+    const env = LUX.uEnv.value;
+    LUX.uEnv.value = this.blank();
+    this.probe.update(this.renderer, scene);
+    LUX.uEnv.value = env;
+    hide.forEach((o, i) => (o.visible = was[i]));
+    LIGHT.uTop.value.copy(top);
+    LIGHT.uMid.value.copy(mid);
+    LIGHT.uPost.value = post;
+    const turn = ++this.turn;
+    const probe = await LightProbeGenerator.fromCubeRenderTarget(this.renderer, this.cube);
+    if (turn === this.turn) probe.sh.coefficients.forEach((c, i) => LUX.uSH.value[i].copy(c));
+  }
+  private turn = 0;
+  private empty: WebGLCubeRenderTarget | null = null;
+  private blank() {
+    if (!this.empty) {
+      this.empty = new WebGLCubeRenderTarget(4, { type: HalfFloatType });
+      this.renderer.initRenderTarget(this.empty);
+    }
+    return this.empty.texture;
+  }
+
+  material(skin: Skin, baked: Baked | null = null, w: Wear = {}): ShaderMaterial {
+    const d: Record<string, unknown> = { RIM_K: skin === "coat" || skin === "leaf" ? "1.0" : w.bones ? "1.0" : "0.25", LAMP_K: "3.14159", BUMP: w.bones ? "1.0" : "2.6", SHADOW_TAPS: this.level === "high" ? 16 : 4 };
+    const high = this.level === "high";
+    if (baked) d.BAKED = "";
+    if (w.bones) d.BONES = "";
+    if (w.tint) d.TINTED = "";
+    if (w.moves || w.bones) d.MOVES = "";
+    if (w.rooms) d.ROOMS = "";
+    if (w.cut) d.CUT = "";
+    if (skin === "coat") d.COAT = "";
+    if (skin === "glass") d.GLASSY = "";
+    if (skin === "leaf") d.LEAFY = d.SWAY = "";
+    // (Shiny paint stays even: anything uneven there reads as dirt or streaks.)
+    if (TECH.noise && this.level !== "low" && skin !== "coat" && skin !== "glass") d.USE_NOISE = "";
+    if (TECH.normal && this.level !== "low" && skin !== "glass" && skin !== "coat") d.USE_NORMAL = "";
+    if (TECH.rough && this.level !== "low" && skin !== "glass" && skin !== "coat") d.USE_ROUGH = "";
+    if (TECH.ao) d.USE_AO = "";
+    if (TECH.shadow && this.shadowSize) d.USE_SHADOW = "";
+    if (TECH.sss && high) d.USE_SSS = "";
+    if (TECH.rim && this.level !== "low" && skin !== "glass") d.USE_RIM = "";
+    if (TECH.fog) d.USE_FOG = "";
+    if (TECH.caustic && w.pool && this.level !== "low") d.USE_CAUSTIC = "";
+    const uniforms: Record<string, IUniform> = { ...LUX, uFade: { value: 1 }, uLitAll: this.litAll, ...(w.cut ?? {}) };
+    if (w.bones) uniforms.uBones = w.bones;
+    if (baked) Object.assign(uniforms, { uDay: { value: baked.day }, uDark: { value: baked.dark }, uDarkMax: { value: baked.darkMax } });
+    const m = new ShaderMaterial({ defines: d as Record<string, string>, uniforms, vertexShader: VERT, fragmentShader: FRAG, side: skin === "leaf" ? DoubleSide : FrontSide, transparent: skin === "glass", depthWrite: skin !== "glass" });
+    m.name = `lux-${skin}`;
+    m.shadowSide = skin === "leaf" ? DoubleSide : FrontSide;
+    this.mats.push(m);
+    return m;
+  }
+
+  dispose() {
+    for (const m of this.mats) m.dispose();
+    this.cube.dispose();
+    this.empty?.dispose();
+    this.nowhere.dispose();
+    this.fine?.dispose();
+    for (const t of [this.still, this.plain, this.none, this.key.shadow.map]) {
+      t?.depthTexture?.dispose();
+      t?.dispose();
+    }
+    this.key.shadow.map = null;
+    if (this.shadowSize) LUX.uShadow.value = LUX.uShadowD.value = null;
+  }
+}
+
+/** What draws people's shadows: the same bones, depth only. */
+export function boneDepth(bones: { value: Texture | null }): MeshDepthMaterial {
+  const m = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uBones = bones;
+    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${BONES_GLSL}`).replace("#include <begin_vertex>", "vec3 transformed = (boneMix() * vec4(position, 1.0)).xyz;");
+  };
+  m.customProgramCacheKey = () => "bone-depth";
+  return m;
+}

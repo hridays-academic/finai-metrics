@@ -1535,3 +1535,4 @@
 .best-real a {
   font-size: 15px;
 }
+.studio-name { position: absolute; left: 0; top: 0; padding: 3px 9px; background: rgb(8 14 30 / 78%); color: #fff; font-weight: 600; font-size: 14px; white-space: nowrap; pointer-events: none; }

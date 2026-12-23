@@ -25,6 +25,7 @@ export default function StudioPage() {
   const [play, setPlay] = useState(query("still") === null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
+  const tags = useRef<(HTMLSpanElement | null)[]>([]);
   const eye = useRef<(Eye & { near: number; far: number }) | null>(null);
   const go = useRef<Eye | null>(null);
   const live = useRef({ hour, look, play, view });
@@ -41,6 +42,8 @@ export default function StudioPage() {
   useEffect(() => {
     if (!kit || !host.current || !newC.current || !oldC.current) return;
     const el = host.current;
+    // (?off=normal,rough leaves those techniques out, for before and after pictures.)
+    for (const k of (query("off") ?? "").split(",")) if (k in kit.TECH) kit.TECH[k as keyof typeof kit.TECH] = false;
     const a: NewSide = new kit.NewSide(newC.current);
     let b: OldSide | null = null;
     const v = kit.VIEWS.find((x) => x.id === live.current.view) ?? kit.VIEWS[1];
@@ -120,11 +123,18 @@ export default function StudioPage() {
       e.at.x += along - followed.x;
       if (go.current) go.current.at.x += along - followed.x;
       followed.x = along;
-      a.focus = along;
+      // Fine shadows where the camera looks, once it looks well away from the store.
+      a.focus = Math.abs(e.at.x - 4) > 20 ? e.at.x - 4 : along;
       if (s.look !== "old") {
         a.hour(h);
         a.look(e);
         a.draw();
+        a.names().forEach((n, i) => {
+          const t = tags.current[i];
+          if (!t) return;
+          t.style.display = s.view === "people" && n.on ? "" : "none";
+          t.style.transform = `translate(-50%, -100%) translate(${n.x * a.w}px, ${n.y * a.h}px)`;
+        });
       }
       if (s.look !== "new") {
         b!.hour(h);
@@ -246,6 +256,11 @@ export default function StudioPage() {
         <div className="studio-half is-new" hidden={look === "old"}>
           <canvas ref={newC} aria-label="The new models" />
           <span className="studio-tag">New</span>
+          {["Phase 28", "Turned down", "New"].map((n, i) => (
+            <span key={n} className="studio-name" style={{ display: "none" }} ref={(e) => void (tags.current[i] = e)}>
+              {n}
+            </span>
+          ))}
         </div>
         {!ready && !error && <p className="studio-wait">Loading the models</p>}
         {error && <p className="studio-wait">The models didn't load. Refresh the page to try again.</p>}

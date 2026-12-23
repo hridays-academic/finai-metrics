@@ -113,8 +113,8 @@ def build(m: Model, pilot=True):
         cut = np.minimum(cut, np.abs(y - Y + 0.24) - 0.012)
         return smax(d, -np.maximum(cut, np.abs(o) - 0.022), 0.012)
     sp = Y - 0.24
-    m.carve(lambda x, y, z: np.maximum(shell(x, y, z), sp - y), (-3.4, Y - 0.4, -0.8), (1.95, Y + 0.85, 0.8), 0.0165, RED, tris=17000, C=lambda P, N: np.where((hull(*P.T) < -0.06)[:, None], np.array([[0.05, 0.035, 0.025]]), RED.rgb[None]))
-    m.carve(lambda x, y, z: np.maximum(shell(x, y, z), y - sp), (-3.4, Y - 0.85, -0.8), (1.95, Y - 0.1, 0.8), 0.0165, CREAM, tris=10000)
+    m.carve(lambda x, y, z: np.maximum(shell(x, y, z), sp - y), (-3.4, Y - 0.4, -0.8), (1.95, Y + 0.85, 0.8), 0.0165, RED, tris=17000, even=0.2, C=lambda P, N: np.where((hull(*P.T) < -0.06)[:, None], np.array([[0.05, 0.035, 0.025]]), RED.rgb[None]))
+    m.carve(lambda x, y, z: np.maximum(shell(x, y, z), y - sp), (-3.4, Y - 0.85, -0.8), (1.95, Y - 0.1, 0.8), 0.0165, CREAM, tris=10000, even=0.2)
     # A blue stripe set into each side, and our mark.
     for s in (-1, 1):
         xs = np.linspace(-2.9, 0.9, 26)

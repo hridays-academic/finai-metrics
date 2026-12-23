@@ -18,13 +18,24 @@ import {
   ShaderMaterial,
   UnsignedByteType,
   UnsignedIntType,
+  Matrix4,
+  Color,
   Vector2,
   WebGLRenderTarget,
   type WebGLRenderer,
 } from "three";
-import { LIGHT, SHARED_GLSL } from "./materials";
+import { LIGHT, SCREEN_GLSL, SHARED_GLSL } from "./materials";
+import { LUX, TECH } from "./lux";
 
+const NONE = new Color(0, 0, 0);
 const VS = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
+
+/** Walks a few steps along each line of sight and asks the shadow picture which of them the sun reaches. */
+const BEAMS = `precision highp sampler2DShadow; varying vec2 vUv; uniform sampler2D tDepth; uniform sampler2DShadow uShadow; uniform mat4 uShadowM; uniform mat4 uBack; uniform vec3 uEye; uniform vec3 uSunDir; uniform sampler2D uNoise; uniform vec4 uMist;
+void main(){ vec4 q = uBack * vec4(vUv * 2.0 - 1.0, texture2D(tDepth, vUv).x * 2.0 - 1.0, 1.0); vec3 to = q.xyz / q.w - uEye; float far = min(length(to), 95.0); vec3 d = normalize(to);
+  float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); float s = 0.0;
+  for (int i = 0; i < 14; i++) { vec3 p = uEye + d * far * (float(i) + j) / 14.0; vec3 c = (uShadowM * vec4(p, 1.0)).xyz; float in_ = step(max(abs(c.x - 0.5), abs(c.y - 0.5)), 0.5); s += mix(0.55, texture(uShadow, c), in_) * exp(-max(p.y, 0.0) * 0.07); }
+  float toSun = max(dot(d, uSunDir), 0.0); gl_FragColor = vec4(vec3(s / 14.0 * (1.0 - exp(-far * 0.02)) * (0.16 + 0.84 * pow(toSun, 3.0))), 1.0); }`;
 
 export class Post {
   private main: WebGLRenderTarget;
@@ -40,16 +51,19 @@ export class Post {
   private downMat: ShaderMaterial;
   private upMat: ShaderMaterial;
   private outMat: ShaderMaterial;
+  private beamMat: ShaderMaterial | null = null;
+  /** Phase 31: beams of a low sun, between things (0: none, and nothing is worked out). */
+  readonly beam = new Color(0, 0, 0);
 
   /** Medium: smooth edges and true colours, without the shade and glow passes. */
-  constructor(w: number, h: number, samples: number, private fx = true, private corners = true) {
+  constructor(w: number, h: number, samples: number, private fx = true, private corners = true, private film = false) {
     this.main = new WebGLRenderTarget(w, h, { type: HalfFloatType, format: RGBAFormat, samples, minFilter: LinearFilter, magFilter: LinearFilter });
     this.main.depthTexture = new DepthTexture(w, h, UnsignedIntType);
     this.main.depthTexture.minFilter = this.main.depthTexture.magFilter = NearestFilter;
     const half = { type: UnsignedByteType, format: RGBAFormat, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false } as const;
     this.ao = new WebGLRenderTarget(1, 1, half);
     this.aoB = new WebGLRenderTarget(1, 1, half);
-    for (let i = 0; i < 5; i++) this.mips.push(new WebGLRenderTarget(1, 1, { type: HalfFloatType, format: RGBAFormat, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false }));
+    for (let i = 0; i < (film ? 4 : 5); i++) this.mips.push(new WebGLRenderTarget(1, 1, { type: HalfFloatType, format: RGBAFormat, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false }));
     const mat = (fragmentShader: string, uniforms: Record<string, { value: unknown }>) => new ShaderMaterial({ vertexShader: VS, fragmentShader, uniforms, depthTest: false, depthWrite: false });
     this.aoMat = mat(
       `varying vec2 vUv; uniform sampler2D tDepth; uniform vec2 uTan; uniform vec2 uNF; uniform vec2 uPx; uniform vec2 uOff;
@@ -82,8 +96,8 @@ export class Post {
     );
     this.brightMat = mat(
       `varying vec2 vUv; uniform sampler2D t; uniform vec2 uPx; void main(){ vec3 c = vec3(0.0); float w = 0.0;
-        for (int i = 0; i < 4; i++) { vec2 o = vec2(i < 2 ? -0.5 : 0.5, i == 0 || i == 2 ? -0.5 : 0.5) * uPx * 2.0; vec3 s = min(texture2D(t, vUv + o).rgb, vec3(12.0)); float k = 1.0 / (1.0 + max(s.r, max(s.g, s.b))); c += s * k; w += k; }
-        c /= w; float m = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(1.15, 2.1, m), 1.0); }`,
+        for (int i = 0; i < 4; i++) { vec2 o = vec2(i < 2 ? -0.5 : 0.5, i == 0 || i == 2 ? -0.5 : 0.5) * uPx * 2.0; vec3 s = min(texture2D(t, vUv + o).rgb, vec3(12.0)); float k = 1.0 / (1.0 + max(s.r, max(s.g, s.b))); ${this.film ? "s *= clamp(texture2D(t, vUv + o).a - 1.0, 0.0, 1.0);" : ""} c += s * k; w += k; }
+        c /= w; float m = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(${this.film ? "c" : "c * smoothstep(1.15, 2.1, m)"}, 1.0); }`,
       { t: { value: null }, uPx: { value: new Vector2() } }
     );
     const tap = `varying vec2 vUv; uniform sampler2D t; uniform vec2 uPx;`;
@@ -93,20 +107,23 @@ export class Post {
       { t: { value: null }, tBase: { value: null }, uPx: { value: new Vector2() } }
     );
     this.outMat = mat(
-      `${SHARED_GLSL} varying vec2 vUv; uniform sampler2D t; uniform sampler2D tAo; uniform sampler2D tGlow; uniform float uGlow; uniform float uAo;
+      `${SHARED_GLSL} varying vec2 vUv; uniform sampler2D t; uniform sampler2D tAo; uniform sampler2D tGlow; uniform float uGlow; uniform float uAo; uniform sampler2D tBeam; uniform vec3 uBeam;
+      ${SCREEN_GLSL}
       void main(){ vec3 c = texture2D(t, vUv).rgb; float a = texture2D(tAo, vUv).r; float m = max(c.r, max(c.g, c.b));
         // Lights don't darken in corners.
         c *= mix(mix(1.0, a, uAo), 1.0, smoothstep(0.9, 1.6, m));
         c += texture2D(tGlow, vUv).rgb * uGlow;
+        if (uBeam.x + uBeam.y + uBeam.z > 0.0) c += texture2D(tBeam, vUv).r * uBeam;
         // (A trace of noise, finer than one step of colour, so no gradient shows bands.)
-        gl_FragColor = vec4(toScreen(c) + (hash2(gl_FragCoord.xy) + hash2(gl_FragCoord.xy + 17.3) - 1.0) / 255.0, 1.0); }`,
-      { ...LIGHT, t: { value: null }, tAo: { value: null }, tGlow: { value: null }, uGlow: { value: 0.16 }, uAo: { value: 1 } }
+        gl_FragColor = vec4(${this.film && TECH.aces ? "screen(c * uExp)" : "toScreen(c)"} + (hash2(gl_FragCoord.xy) + hash2(gl_FragCoord.xy + 17.3) - 1.0) / 255.0, 1.0); }`,
+      { ...LIGHT, t: { value: null }, tAo: { value: null }, tGlow: { value: null }, uGlow: { value: 0.16 }, uAo: { value: 1 }, tBeam: { value: null }, uBeam: { value: new Color(0, 0, 0) } }
     );
+    if (film && fx) this.beamMat = mat(BEAMS, { tDepth: { value: this.main.depthTexture }, uShadow: LUX.uShadow, uShadowM: LUX.uShadowM, uSunDir: LUX.uSunDir, uNoise: LUX.uNoise, uBack: { value: new Matrix4() }, uEye: { value: null }, uMist: LUX.uMist });
     this.quad = new Mesh(new PlaneGeometry(2, 2), this.aoMat);
     this.quad.frustumCulled = false;
     this.scene.add(this.quad);
     this.outMat.uniforms.uAo.value = fx && corners ? 1 : 0;
-    this.outMat.uniforms.uGlow.value = fx ? 0.16 : 0;
+    this.outMat.uniforms.uGlow.value = fx && (!film || TECH.bloom) ? (film ? 0.2 : 0.16) : 0;
     this.size(w, h);
   }
 
@@ -166,6 +183,25 @@ export class Post {
       (b.uDir.value as Vector2).set(0, 2 / h);
       this.pass(r, this.blurMat, this.ao);
     }
+    const beams = this.beamMat && TECH.beams && this.beam.r + this.beam.g + this.beam.b > 0.001 && LUX.uShadow.value;
+    (this.outMat.uniforms.uBeam.value as Color).copy(beams ? this.beam : NONE);
+    if (beams) {
+      const u = this.beamMat!.uniforms;
+      (u.uBack.value as Matrix4).multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).invert();
+      u.uEye.value = camera.position;
+      if (!this.beamA) for (const k of ["beamA", "beamB"] as const) this[k] = new WebGLRenderTarget(1, 1, { type: HalfFloatType, format: RGBAFormat, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false });
+      for (const t of [this.beamA!, this.beamB!]) if (t.width !== Math.ceil(w / 4) || t.height !== Math.ceil(h / 4)) t.setSize(Math.ceil(w / 4), Math.ceil(h / 4));
+      this.pass(r, this.beamMat!, this.beamA!);
+      const b = this.blurMat.uniforms;
+      (b.uNF.value as Vector2).set(camera.near, camera.far);
+      b.t.value = this.beamA!.texture;
+      (b.uDir.value as Vector2).set(4 / w, 0);
+      this.pass(r, this.blurMat, this.beamB!);
+      b.t.value = this.beamB!.texture;
+      (b.uDir.value as Vector2).set(0, 4 / h);
+      this.pass(r, this.blurMat, this.beamA!);
+      this.outMat.uniforms.tBeam.value = this.beamA!.texture;
+    }
     this.brightMat.uniforms.t.value = this.main.texture;
     (this.brightMat.uniforms.uPx.value as Vector2).set(1 / w, 1 / h);
     this.pass(r, this.brightMat, this.mips[0]);
@@ -193,6 +229,8 @@ export class Post {
     this.pass(r, this.outMat, null);
   }
 
+  private beamA: WebGLRenderTarget | null = null;
+  private beamB: WebGLRenderTarget | null = null;
   private spares: WebGLRenderTarget[] = [];
   private spare(i: number): WebGLRenderTarget {
     const m = this.mips[i];
@@ -207,8 +245,8 @@ export class Post {
 
   dispose() {
     this.main.depthTexture?.dispose();
-    for (const t of [this.main, this.ao, this.aoB, ...this.mips, ...this.spares]) t?.dispose();
-    for (const m of [this.aoMat, this.blurMat, this.brightMat, this.downMat, this.upMat, this.outMat]) m.dispose();
+    for (const t of [this.main, this.ao, this.aoB, ...this.mips, ...this.spares, this.beamA, this.beamB]) t?.dispose();
+    for (const m of [this.aoMat, this.blurMat, this.brightMat, this.downMat, this.upMat, this.outMat, this.beamMat]) m?.dispose();
     this.quad.geometry.dispose();
   }
 }

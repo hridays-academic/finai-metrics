@@ -20,6 +20,7 @@ import {
   Vector3,
   type Camera,
   type Object3D,
+  ZeroFactor,
 } from "three";
 import { bodies, dusk, type Daylight } from "../../lib/daylight";
 import { Kit, S, litPane } from "./kit";
@@ -153,6 +154,9 @@ export function cloud(seed: number, w: number): Group {
   }
   return k.finish({ town: true, shadow: false }).group;
 }
+
+/** Light on top of light, leaving the picture's last number alone (post.ts reads there what may glow). */
+const ADD = { blending: CustomBlending, blendSrc: OneFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor } as const;
 
 export class Sky {
   readonly root = new Group();
@@ -369,7 +373,7 @@ export class Glows {
       fragmentShader: `${SHARED_GLSL} uniform float uGain; varying vec3 vC; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = exp(-d * d * 5.5) - 0.004; a = max(a, 0.0); gl_FragColor = vec4(vC * a * uGain * uDim, 1.0); }`,
       transparent: true,
       depthWrite: false,
-      blending: AdditiveBlending,
+      ...ADD,
     });
     this.points = new Points(this.geo, this.mat);
     this.points.frustumCulled = false;
@@ -413,7 +417,7 @@ export class Pools {
         float a = d < 0.2 ? 1.0 : d < 0.4 ? 0.7 : d < 0.62 ? 0.42 : d < 0.82 ? 0.2 : d < 0.98 ? 0.07 : 0.0; gl_FragColor = vec4(vec3(1.0, 0.62, 0.26) * a * 0.2 * smoothstep(0.12, 0.5, uNight) * uDim, 1.0); }`,
       transparent: true,
       depthWrite: false,
-      blending: AdditiveBlending,
+      ...ADD,
     });
     this.mesh = new Mesh(new BufferGeometry(), mat);
     this.mesh.frustumCulled = false;

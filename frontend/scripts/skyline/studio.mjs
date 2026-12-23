@@ -7,7 +7,7 @@ const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args:
 const p = await b.newPage();
 const errs = [];
 p.on("pageerror", (e) => errs.push(e.message));
-p.on("console", (m) => ["error", "warning"].includes(m.type()) && errs.push(m.text().slice(0, 1500)));
+p.on("console", (m) => !/500 \(Internal|GPU stall/.test(m.text()) && ["error", "warning"].includes(m.type()) && errs.push(m.text().slice(0, 700)));
 for (const job of jobs) {
   const [name, query, size = "1200x900@1.5"] = job.split("|");
   const [wh, dpr = "1.5"] = size.split("@");

@@ -19,6 +19,7 @@ import sys
 
 import bpy
 import mathutils
+import mathutils.kdtree
 import numpy as np
 import openvdb
 
@@ -171,7 +172,9 @@ class Model:
         s.nodes[s.node].append(dict(P=P, N=N, UV=UV, F=F, C=col, M=mat, skin=tone.skin, B=s._weights(P) if s.bind else np.zeros((n, 4))))
 
     def _weights(s, P):
-        """Each corner follows its two nearest bones, blended where they meet."""
+        """Each corner follows its two nearest bones, blended where they meet (or as the part itself says)."""
+        if callable(s.bind):
+            return s.bind(P)
         names = list(s.bones)
         D = []
         for b in s.bind:
@@ -192,16 +195,16 @@ class Model:
 
     # ---------- Solids ----------
 
-    def box(s, x, y, z, w, h, d, tone, b=0.045, n=1, cut=0.0, skip=""):
-        """A box with rounded edges. `cut` adds lines across big faces; skip leaves out faces: x X y Y z Z."""
+    def box(s, x, y, z, w, h, d, tone, b=0.045, n=1, cut=0.0, skip="", rows=()):
+        """A box with rounded edges (n=0: sharp ones). `cut` adds lines across big faces, `rows` at given heights; skip leaves out faces: x X y Y z Z."""
         size = np.array([w, h, d], float)
         o = np.array([x, y, z], float)
         b = max(min(b, size.min() * 0.49), 1e-4)
-        t = [b * (1 - math.tan(math.pi / 4 * (1 - i / (n + 0.0)))) if n > 1 else b * i for i in range(n + 1)]
+        t = [b * (1 - math.tan(math.pi / 4 * (1 - i / (n + 0.0)))) if n > 1 else b * i for i in range(n + 1)] if n else [0.0]
         lines = []
-        for L in size:
-            mid = []
-            if cut and L - 2 * b > cut * 1.5:
+        for k_, L in enumerate(size):
+            mid = [v - y for v in rows if b * 1.2 < v - y < L - b * 1.2] if k_ == 1 else []
+            if not mid and cut and L - 2 * b > cut * 1.5:
                 q = int(round((L - 2 * b) / cut))
                 mid = [b + (L - 2 * b) * i / q for i in range(1, q)]
             lines.append(np.array(t + mid + [L - v for v in reversed(t)]))
@@ -216,8 +219,13 @@ class Model:
                 p[..., u], p[..., v], p[..., ax] = gu, gv, side * size[ax]
                 inner = np.clip(p, b, size - b)
                 nn = p - inner
-                nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
-                q = inner + nn * b + o
+                if n:
+                    nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
+                    q = inner + nn * b + o
+                else:
+                    nn = np.zeros_like(p)
+                    nn[..., ax] = side * 2 - 1
+                    q = p + o
                 a, c = gu.shape
                 idx = np.arange(a * c).reshape(a, c) + base
                 f = np.stack([idx[:-1, :-1], idx[1:, :-1], idx[1:, 1:], idx[:-1, 1:]], -1).reshape(-1, 4)
@@ -461,15 +469,21 @@ class Model:
 
     # ---------- Carved shapes ----------
 
-    def carve(s, fn, lo, hi, h, tone, tris=6000, C=None, Mt=None, wrap=None):
+    def carve(s, fn, lo, hi, h, tone, tris=6000, C=None, Mt=None, wrap=None, even=0.0):
         """
         A solid given by its distance: fn(x, y, z) below zero inside. Meshed finely,
         thinned, set back exactly on the surface; normals come from the shape itself.
         wrap: [(cx, cz, r, where)] lays the picture round upright axes (cx may lean with
         height; where picks each part's triangles), so cloth has no broken lines.
+        even: no edge longer than this. Thinning leaves long slivers on gentle curves, and
+        a shiny surface shows them as streaks in what it reflects.
         """
         P, F = _mesh_sdf(fn, np.asarray(lo, float), np.asarray(hi, float), h)
         P, F = _thin(P, F, tris)
+        if even:
+            was = len(F)
+            P, F = _even(P, F, even)
+            print("   evened", was, "to", len(F))
         e = h * 0.6
         for _ in range(3):
             d, g = _grad(fn, P, e)
@@ -665,6 +679,41 @@ def _thin(P, F, tris):
     bpy.data.objects.remove(ob)
     bpy.data.meshes.remove(me)
     return V, T
+
+
+def _even(P, F, most, rounds=9):
+    """Splits every edge longer than `most` in the middle, again and again, neighbours together, so nothing opens up."""
+    for _ in range(rounds):
+        E = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1)
+        U, inv = np.unique(E, axis=0, return_inverse=True)
+        inv = inv.reshape(-1).reshape(3, -1).T
+        L = np.linalg.norm(P[U[:, 0]] - P[U[:, 1]], axis=1)
+        # Only the longest edge of a triangle is split each time, which keeps them well shaped.
+        big = L > most
+        if not big.any():
+            break
+        best = inv[np.arange(len(F)), L[inv].argmax(1)]
+        want = np.zeros(len(U), bool)
+        want[best[big[best]]] = True
+        mid = np.full(len(U), -1)
+        mid[want] = len(P) + np.arange(want.sum())
+        P = np.concatenate([P, (P[U[want, 0]] + P[U[want, 1]]) / 2])
+        out = []
+        m = mid[inv]  # the new corner on edges ab, bc, ca
+        a, b, c = F.T
+        k = (m >= 0).sum(1)
+        out.append(F[k == 0])
+        for r in range(3):  # turn each triangle so its split edge comes first
+            A, B, C = (F[:, (r + j) % 3] for j in range(3))
+            ab, bc, ca = (m[:, (r + j) % 3] for j in range(3))
+            q = (k == 1) & (ab >= 0)
+            out += [np.stack([A, ab, C], 1)[q], np.stack([ab, B, C], 1)[q]]
+            q = (k == 2) & (ab >= 0) & (bc >= 0)
+            out += [np.stack([ab, B, bc], 1)[q], np.stack([A, ab, bc], 1)[q], np.stack([A, bc, C], 1)[q]]
+        q = k == 3
+        out += [np.stack(t, 1)[q] for t in ((a, m[:, 0], m[:, 2]), (m[:, 0], b, m[:, 1]), (m[:, 2], m[:, 1], c), (m[:, 0], m[:, 1], m[:, 2]))]
+        F = np.concatenate(out)
+    return P, F
 
 
 # ---------- Distances, for carving ----------
@@ -869,7 +918,12 @@ def shade_corners(obs, samples=96, cast=None):
     """
     Baked shade kept in each corner's colour (alpha): for things that move and for leaves.
     Everything is baked as one mesh, which is many times quicker than one by one.
+    Thin strips lying on a surface (a node called "over") would shade what is under
+    them: they stay out of it, and take the shade of the surface they lie on.
     """
+    every, obs = obs, [o for o in obs if "-over-" not in o.name]
+    for o in every:
+        o.hide_render = o not in obs
     sc = bpy.context.scene
     sc.cycles.samples = samples
     world((1, 1, 1), 1)
@@ -918,6 +972,23 @@ def shade_corners(obs, samples=96, cast=None):
         c[:, 3] = np.clip(v[base:base + len(c)], 0.03, 1)
         ob.data.color_attributes["Col"].data.foreach_set("color", c.ravel())
         base += len(c)
+    over = [o for o in every if o not in obs]
+    if not over:
+        return
+    tree = mathutils.kdtree.KDTree(len(V))
+    for i, p in enumerate(V):
+        tree.insert(p, i)
+    tree.balance()
+    for ob in over:
+        ob.hide_render = False
+        me = ob.data
+        c = np.empty(len(me.vertices) * 4, np.float32)
+        me.color_attributes["Col"].data.foreach_get("color", c)
+        c = c.reshape(-1, 4)
+        for i, q in enumerate(me.vertices):
+            near = tree.find_n(ob.matrix_world @ q.co, 4)
+            c[i, 3] = np.clip(sum(v[j] for _, j, _ in near) / 4, 0.03, 1)
+        me.color_attributes["Col"].data.foreach_set("color", c.ravel())
 
 
 from clean import clean  # noqa: E402
