@@ -28,6 +28,10 @@ sprite and illustration is drawn in code.
 | Skyline world: the kit of studded parts, the stall (3 versions), the shop, garden, sky, sun, moon, clouds | `frontend/src/components/world/kit.ts`, `models.ts`, `garden.ts`, `engine.ts` | Original, built in code for Stackly (phase 25); no models, textures or AI | Typed days |
 | World stills (12 PNGs) | `frontend/public/skyline/world/` | Original: rendered by the world engine (`frontend/scripts/skyline/world-stills.mjs`) | Behind Home and every other page, and when 3D can't run |
 | Chiptune blips | `frontend/src/lib/chip.ts` | Generated in the browser (Web Audio square waves) | Off unless Settings > Sound is On |
+| Jersey 15 (latin, latin-ext) | `frontend/public/fonts/Jersey15.woff2`, `Jersey15-ext.woff2` | SIL OFL 1.1 (`OFL-Jersey15.txt`), © 2023 The Soft Type Project Authors | Phase 28 "step" style: headings, buttons, names and the score, on every page. From the @fontsource/jersey-15 npm package, 23 Dec 2026 |
+| IBM Plex Sans (400, 600, 700; latin, latin-ext) | `frontend/public/fonts/PlexSans-*.woff2` | SIL OFL 1.1 (`OFL-IBMPlexSans.txt`), © 2019 IBM Corp. | Phase 28 "step" style: reading text on every page. From the @fontsource/ibm-plex-sans npm package, 23 Dec 2026 |
+| Pixel surfaces (brick, planks, tiles, marble, goods, posters, grass, road, leaves), pixel sun and moon | `frontend/src/components/world/pixels.ts`, `materials.ts`, `sky.ts` | Original, drawn in code for Stackly (phase 28) | The 3D world |
+| Skyline's eight sounds, three sets | `frontend/public/sounds/{wood,thumb,soft}/*.mp3` | **CC0 1.0** (public domain): the Versilian Community Sample Library, github.com/sgossner/VCSL | Phase 28. Real recordings, trimmed, tuned and layered by `frontend/scripts/skyline/sounds.py`, which names every recording used: marimba, hand chimes, wood block, Tanzanian kalimba (mbira), log drum, vibraphone, glockenspiel. Off unless Settings > Sound is On |
 
 The font files were downloaded from Google Fonts (fonts.gstatic.com, the
 latin subset) on 8 Dec 2026; the licence texts come from the google/fonts

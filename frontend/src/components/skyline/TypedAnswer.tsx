@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { SkylineTry } from "../../lib/api";
+import { SKY_SOUND } from "../../lib/skySound";
 
 // Phase 25: one big answer box. Nothing to select, no suggestions while
 // typing (they would give answers away). A miss costs nothing: the box
@@ -25,6 +26,7 @@ export default function TypedAnswer({ question, left, seconds, hint, disabled, o
 
   useEffect(() => {
     box.current?.focus({ preventScroll: true });
+    SKY_SOUND.ready();
   }, []);
 
   // Replay the gentle shake on each miss, keeping the focus and the text.
@@ -42,11 +44,13 @@ export default function TypedAnswer({ question, left, seconds, hint, disabled, o
     if (!typed || busy || disabled) return;
     setBusy(true);
     setChoices([]);
+    SKY_SOUND.send();
     const r = await onTry(typed);
     setBusy(false);
     if (!r) return;
     if (r.status === "unknown") {
       setNote("Not on our list. Try another.");
+      SKY_SOUND.no();
       setMiss((m) => m + 1);
       window.requestAnimationFrame(() => box.current?.select());
     } else if (r.status === "unsure") {
@@ -58,6 +62,7 @@ export default function TypedAnswer({ question, left, seconds, hint, disabled, o
   async function pick(id: string) {
     if (busy) return;
     setBusy(true);
+    SKY_SOUND.send();
     await onPick(id);
     setBusy(false);
   }
@@ -89,6 +94,7 @@ export default function TypedAnswer({ question, left, seconds, hint, disabled, o
           disabled={disabled}
           autoFocus
           onChange={(e) => {
+            SKY_SOUND.tap();
             setText(e.target.value);
             setNote(null);
             setChoices([]);

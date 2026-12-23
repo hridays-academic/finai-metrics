@@ -250,7 +250,7 @@ export class Sky {
 
   /** The sun and moon keep their size on any screen; stars keep theirs at any density. */
   fit(fov: number, px: number, portrait: boolean) {
-    this.low = portrait ? 0.24 : 0;
+    this.low = portrait ? 0.24 : 0.17; // clear of the header and the time label
     const k = (Math.tan((fov * Math.PI) / 360) / Math.tan((34 * Math.PI) / 360)) * (portrait ? 0.72 : 1);
     for (const s of this.bodies) s.scale.setScalar((s.userData.size as number) * k);
     this.starMat.uniforms.uPx.value = px;
@@ -283,6 +283,7 @@ export class Sky {
     const b = bodies({ ...d, p });
     b.sun[1] += this.low * (1 - Math.min(1, b.sun[1]));
     b.moon[1] += this.low * (1 - Math.min(1, b.moon[1]));
+    if (this.low < 0.2) b.moon[0] += 0.07; // beside the time label, not behind it
     const place = (at: [number, number], ...s: Object3D[]) => {
       const a = az - (at[0] - 0.5) * hf * 0.86;
       const el = (((1 - at[1]) / 0.84) * up * Math.PI) / 180;

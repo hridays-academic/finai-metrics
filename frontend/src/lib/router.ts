@@ -1,4 +1,5 @@
 import { startTransition, useEffect, useState } from "react";
+import { ON_PREVIEW_HOST } from "./features";
 
 // Minimal hash routing, no dependency. Hash URLs (#/event/12) are shareable
 // and survive reloads without any server-side routing config. Anything that
@@ -18,6 +19,7 @@ export type Route =
   | { name: "daily" }
   | { name: "ripple" }
   | { name: "skyline" }
+  | { name: "sounds" }
   | { name: "shop" }
   | { name: "me" }
   | { name: "boards" }
@@ -40,6 +42,7 @@ export function parseHash(hash: string): Route {
   if (path === "/daily") return { name: "daily" };
   if (path === "/ripple") return { name: "ripple" };
   if (path === "/skyline") return { name: "skyline" };
+  if (path === "/sounds" && ON_PREVIEW_HOST) return { name: "sounds" };
   if (path === "/shop") return { name: "shop" };
   if (path === "/me") return { name: "me" };
   if (path === "/boards") return { name: "boards" };

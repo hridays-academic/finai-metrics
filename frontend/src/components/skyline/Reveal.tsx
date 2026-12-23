@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
-import { SKY_SOUND } from "../../lib/skySound";
 
 // The company reveal (phase 27 add-on). A glass panel asks "Who was it?" over
 // one softly shining space for each letter, and nothing happens until the
@@ -75,14 +74,12 @@ export default function Reveal({ name, onStart, onSkip, onDone }: Props) {
     setGoing(true);
     onStart();
     if (reduced) {
-      SKY_SOUND.letter(total - 1, total);
       finish();
       return;
     }
     letterTimes(total).forEach((ms, i) => {
       timers.current.push(
         window.setTimeout(() => {
-          SKY_SOUND.letter(i, total);
           if (i === total - 1) finish();
           else setShown(i + 1);
         }, ms)

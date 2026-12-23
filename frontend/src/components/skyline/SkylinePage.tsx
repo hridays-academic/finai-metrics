@@ -29,6 +29,7 @@ import { formatDay } from "../../lib/leagueFormat";
 import { getMotion, getSound, setMotion, setSound } from "../../lib/prefs";
 import { toast } from "../../lib/toast";
 import { SOUND } from "../../lib/chip";
+import { SKY_SOUND } from "../../lib/skySound";
 import { CLOCK_EVENT, clockText, setClockOverride, setTurnLive } from "../../lib/skyClock";
 import type { UserPublic } from "../../lib/types";
 import RangeSlab from "../RangeSlab";
@@ -952,7 +953,10 @@ function SoundIcon() {
         e.stopPropagation();
         setSound(!on);
         setOn(!on);
-        if (!on) SOUND.tick();
+        if (!on) {
+          SKY_SOUND.ready();
+          SKY_SOUND.send();
+        }
       }}
     >
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

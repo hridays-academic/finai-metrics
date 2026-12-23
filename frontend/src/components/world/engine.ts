@@ -970,6 +970,14 @@ export class WorldEngine {
     g.scale.setScalar(Math.max(0.001, s) * (g.userData.full ?? 1));
   }
 
+  /** The pile's one quiet sound as the camera lands, after the result's own note. */
+  private coinsLand(tier: number, wait: number) {
+    if (this.settled) return;
+    this.settled = true;
+    if (!this.hurry && COINS_FOR_TIER[tier]) window.setTimeout(() => SKY_SOUND.coin(), wait * 1000);
+  }
+  private settled = true;
+
   /**
    * 25, 50 and 85: up beside the building and back. A hop, the roof, or high
    * over the rooftops until the horizon opens. The building grows as you go.
@@ -986,6 +994,7 @@ export class WorldEngine {
     const far = this.dist / 60;
     const top = tier === 3 ? 1.5 * far : tier === 2 ? b.height * 0.55 + 4 * far : Math.max(44 * far, b.height * 0.9 + 26 * far);
     const grow = this.coins.grow(COINS_FOR_TIER[tier]);
+    this.settled = false;
     const all = T.still + T.up + T.hold + T.down;
     const level = this.dist * Math.tan((b.pitch - (this.vh > this.vw ? 5 : 1)) * DEG);
     if (!this.hurry) SKY_SOUND.result(tier);
@@ -999,6 +1008,7 @@ export class WorldEngine {
       const land = span(s, T.up + T.hold + T.down * 0.35, T.up + T.hold + T.down * 0.95);
       this.popIn(f?.group, land);
       grow(land);
+      if (land >= 1) this.coinsLand(tier, Math.max(0, 0.72 - t * all));
       this.shadowDirty = true;
     });
   }
@@ -1046,7 +1056,10 @@ export class WorldEngine {
     });
     // Quiet. The view is held exactly still while everything below changes.
     this.held = true;
-    if (!this.hurry) onQuiet?.(); // the word on the page starts from here
+    if (!this.hurry) {
+      onQuiet?.(); // the word on the page starts from here
+      SKY_SOUND.bell();
+    }
     const at = cam.position.clone();
     const facing = cam.quaternion.clone();
     shaft.visible = false;
@@ -1061,6 +1074,7 @@ export class WorldEngine {
     this.held = false;
     this.view.pull = 1;
     const grow = this.coins.grow(COINS_FOR_TIER[0]);
+    this.settled = false;
     const above = this.view.up;
     const looking = this.view.look;
     await this.run(T.down * 1000, (t) => {
@@ -1080,6 +1094,7 @@ export class WorldEngine {
       veil();
       this.timeScale = smooth(t);
       grow(span(e, 0.75, 1));
+      if (e > 0.98) this.coinsLand(0, 0);
       this.shadowDirty = true;
     });
   }
@@ -1337,7 +1352,6 @@ export class WorldEngine {
     const y0 = cloth?.position.y ?? 0;
     const z0 = cloth?.position.z ?? 0;
     const far = Math.max(b.radius * 4, 150);
-    SKY_SOUND.unveil();
     await this.run(3000, (t) => {
       const k = 1 - smooth(span(t, 0.42, 1));
       this.focusK = k;
@@ -1503,7 +1517,7 @@ export class WorldEngine {
     switch (kind) {
       case "coin":
         if (hit.coin !== undefined) void this.run(650, this.coins.spin(hit.coin));
-        SKY_SOUND.clink();
+        SKY_SOUND.coin();
         break;
       case "tree": {
         const t = this.town!.trees[hit.i!];
@@ -1543,13 +1557,11 @@ export class WorldEngine {
             act(t);
             this.shadowDirty = true;
           });
-          SKY_SOUND.rev();
         }
         else hop(tap?.obj, 0.4);
         break;
       case "bell":
         void this.run(600, (t) => tap?.obj && (tap.obj.rotation.z = Math.sin(t * 60) * 0.04 * (1 - t)));
-        SKY_SOUND.bell();
         this.ringAt(point);
         break;
       case "ball": {

@@ -49,6 +49,7 @@ const WorkspacePage = lazy(() => import("./components/workspace/WorkspacePage"))
 const ResearchLanding = lazy(() => import("./components/news/ResearchLanding"));
 const QuickRound = lazy(() => import("./components/play/QuickRound"));
 const RipplePage = lazy(() => import("./components/ripple/RipplePage"));
+const SoundsPage = lazy(() => import("./components/skyline/SoundsPage"));
 const SkylinePage = lazy(() => import("./components/skyline/SkylinePage"));
 import { markFirstRipple } from "./lib/firstRipple";
 const ShopPage = lazy(() => import("./components/shop/ShopPage"));
@@ -255,7 +256,7 @@ export default function App() {
   useEffect(() => {
     if (!visitRecorded) {
       visitRecorded = true;
-      if (route?.name !== "notfound")
+      if (route?.name !== "notfound" && route?.name !== "sounds")
         recordVisit(resetToken ? "reset_password" : route ? (route.name === "research" ? "search" : route.name) : "home");
     }
     // The app used to keep a user's own Tapetide API key here. That
@@ -543,6 +544,7 @@ export default function App() {
           {route?.name === "play" && <QuickRound user={user} />}
           {route?.name === "daily" && <QuickRound key="daily" mode="daily" user={user} />}
           {route?.name === "ripple" && <RipplePage user={user} onOpenAuth={() => setAuthOpen(true)} />}
+          {route?.name === "sounds" && <SoundsPage />}
           {route?.name === "skyline" && <SkylinePage user={user} onOpenAuth={() => setAuthOpen(true)} />}
           {route?.name === "shop" && DAILY_GAME && <ShopPage user={user} onOpenAuth={() => setAuthOpen(true)} />}
           {route?.name === "me" && <MePage user={user} onOpenAuth={() => setAuthOpen(true)} />}

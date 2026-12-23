@@ -1343,3 +1343,15 @@
     opacity: 0;
   }
 }
+
+/* ---------- #/sounds (previews only): pick the sounds ---------- */
+.sounds-grid { display: grid; gap: 2px; margin: 20px 0; }
+.sounds-row { display: grid; grid-template-columns: minmax(150px, 1.6fr) repeat(3, minmax(88px, 1fr)); gap: 12px; align-items: center; padding: 10px 0; border-bottom: 2px solid var(--step-line, currentColor); }
+.sounds-row small { display: block; opacity: 0.75; }
+.sounds-row [role="cell"] .btn { width: 100%; }
+.sounds-row.is-head { font-weight: 600; }
+@media (max-width: 599px) {
+  .sounds-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .sounds-row > :first-child { grid-column: 1 / -1; }
+  .sounds-row.is-head > :first-child { display: none; }
+}
