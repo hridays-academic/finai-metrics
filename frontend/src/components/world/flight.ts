@@ -68,7 +68,7 @@ export class Flight {
       top = 5.1;
     } else {
       const H = Math.max(6, 0.34 * h) + 6;
-      way = [...go, v(p.x + 19, 0.75 * H, p.z + 7), v(p.x + 20 * k, H + 1.5, p.z + 18), v(p.x + 4, H - 1, p.z + 25), v(p.x - 14, 0.8 * H, p.z + 19), v(p.x - 21, 0.5 * H, p.z + 7), ...back];
+      way = [p.clone(), v(p.x + 5, 0.5, p.z + 1.6), v(p.x + 12, 3.4, p.z + 6), v(p.x + 21, 0.75 * H, p.z + 14), v(p.x + 19 * k, H + 1.5, p.z + 27), v(p.x + 3, H - 1, p.z + 31), v(p.x - 15, 0.8 * H, p.z + 22), v(p.x - 22, 0.5 * H, p.z + 8), ...back];
       top = 4.5;
     }
     this.toWorld = new Matrix4().makeRotationY(site.az);

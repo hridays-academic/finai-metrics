@@ -31,7 +31,7 @@ import { Flight, type Site } from "./flight";
 import { earth } from "./globe";
 import { Plane } from "./plane";
 import { REAL, RealLight, loadModel, loadSheet } from "./real";
-import { Rebuild } from "./rebuild";
+import { Rebuild, wallsOf } from "./rebuild";
 import { Town } from "./town";
 
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -175,6 +175,7 @@ export class WorldEngine {
     this.opts = opts;
     this.reduced = opts.reduced;
     this.renderer = new WebGLRenderer({ antialias: false, alpha: false, powerPreference: "high-performance", stencil: false });
+    this.renderer.debug.checkShaderErrors = import.meta.env.DEV; // (asking makes the page wait for each one)
     this.renderer.setPixelRatio(1);
     this.renderer.autoClear = true;
     this.canvas = this.renderer.domElement;
@@ -225,7 +226,7 @@ export class WorldEngine {
     host.appendChild(this.veil);
 
     this.rebuild = new Rebuild(this.mats);
-    this.scene.add(this.rebuild.root);
+    this.scene.add(this.rebuild.root, this.rebuild.standIns);
     if (!opts.quiet) {
       this.globe = earth(GLOBE);
       this.globe.visible = false;
@@ -661,6 +662,8 @@ export class WorldEngine {
       const s: { b: Built; town?: Town } = this.stock.get(type) ?? { b: makeBuilding(type) };
       this.stock.set(type, s);
       yield;
+      this.cold = [...(this.cold ?? this.effects()), ...this.rebuild.prepare(s.b)];
+      yield;
       const g = Town.plan(this.townSize(type, s.b));
       for (;;) {
         this.aimLow(type);
@@ -1030,7 +1033,7 @@ export class WorldEngine {
     this.guest.reflect(this.skyScene, new Vector3(0, 3, 0));
     LIGHT.uPost.value = post;
     this.scene.environment = this.skyScene.environment;
-    this.scene.environmentIntensity = 0.9;
+    this.scene.environmentIntensity = 0.9 + 1.9 * LIGHT.uNight.value;
     REAL.uLampOn.value = smooth(span(LIGHT.uNight.value, 0.2, 0.6));
     REAL.uHazeAt.value.set(400, 2400, 0.6);
   }
@@ -1074,6 +1077,8 @@ export class WorldEngine {
     const pAt = new Vector3();
     const pTurn = new Quaternion();
     const chase = new Matrix4();
+    const side = new Vector3();
+    const wall = wallsOf(this.built!);
     const chaseTurn = new Quaternion();
     const C = start.clouds;
     const above = tier <= 1;
@@ -1142,11 +1147,19 @@ export class WorldEngine {
         }
         cam.position.lerp(at, w);
         cam.position.y = Math.max(1.4, cam.position.y);
+        // Setting off and coming in, it stays in front of the walls.
+        if (cam.position.y < wall.top + 3 && (tier === 3 || t < 0.3 || t > 0.8)) {
+          side.copy(cam.position).applyAxisAngle(UP, -start.az);
+          const near = smooth(span(Math.min(side.x - wall.x0, wall.x1 - side.x), -6, 0)) * smooth(span(wall.top + 3 - side.y, 0, 3));
+          const least = wall.z1 + 4;
+          if (side.z < least) side.z += (least - side.z) * near;
+          cam.position.copy(side.applyAxisAngle(UP, start.az));
+        }
         // While it is catching up it looks at the plane, so the plane never leaves the picture.
         if (t < 0.5 && w < 1) {
           chase.lookAt(cam.position, pAt, UP);
           chaseTurn.setFromRotationMatrix(chase);
-          cam.quaternion.slerp(chaseTurn, smooth(Math.min(1, w * 5))).slerp(turn, smooth(span(w, 0.35, 1)));
+          cam.quaternion.slerp(chaseTurn, smooth(Math.min(1, w * 5))).slerp(turn, smooth(span(w, 0.72, 1)));
         } else cam.quaternion.slerp(turn, w);
         cam.updateMatrixWorld();
       }
@@ -1733,13 +1746,14 @@ export class WorldEngine {
     this.moveBall(dt);
     if (this.steered) this.steered = false;
     else this.placeCamera();
-    if (this.cold?.length !== 0 && !this.reduced && !this.opts.quiet && !busy && !this.inEffect && !(this.shadowDirty && this.renderer.shadowMap.enabled) && now - this.builtAt > 1200) this.warm();
+    if ((this.hot || this.cold?.length !== 0) && !this.reduced && !this.opts.quiet && !busy && !this.inEffect && !(this.shadowDirty && this.renderer.shadowMap.enabled) && now - this.builtAt > 1200) this.warm();
     this.draw();
     this.watch(now);
     // Between answers: the next buildings, a few milliseconds a picture.
     if (this.job && !busy && !this.inEffect && now - this.builtAt > 300) this.work();
     if (!busy && !this.inEffect) this.lightPlane();
     this.lastDraw = now;
+    this.canvas.dataset.drawn ??= String(Math.round(performance.now()));
     // Sharpness changes only while the camera rests, never inside an effect.
     if (!busy && !this.inEffect) {
       if (this.wantLower) this.lower();
@@ -1773,14 +1787,41 @@ export class WorldEngine {
    */
   private cold: Object3D[] | null = null;
   private effects() {
-    return [...this.deck.children, ...(this.globe ? [this.globe] : []), this.rebuild.root];
+    return [...this.deck.children, ...(this.globe ? [this.globe] : []), ...this.rebuild.root.children, this.coins.mesh, this.pools.mesh, ...(this.built ? this.rebuild.prepare(this.built) : [])];
   }
+  private heating = false;
+  private hot: Object3D | null = null;
   private warm() {
+    if (this.heating) return;
     this.cold ??= this.effects();
-    const o = this.cold.pop();
-    if (!o?.parent) return;
+    if (!this.hot) {
+      const next = this.cold.pop();
+      if (!next?.parent) return;
+      // Its programs are made off to the side first; nothing waits for them.
+      this.heating = true;
+      this.renderer.setRenderTarget(this.post?.target ?? null);
+      this.renderer
+        .compileAsync(next, this.camera, this.scene)
+        .catch(() => undefined)
+        .finally(() => {
+          this.heating = false;
+          this.hot = next;
+          this.kick();
+        });
+      this.renderer.setRenderTarget(null);
+      return;
+    }
+    const o = this.hot;
+    this.hot = null;
+    if (!o.parent) return;
     const layer = 5;
     const was = o.visible;
+    const hidden: Object3D[] = [];
+    for (let a: Object3D | null = o.parent; a; a = a.parent)
+      if (!a.visible) {
+        a.visible = true;
+        hidden.push(a);
+      }
     const culled: Object3D[] = [];
     o.visible = true;
     o.traverse((c) => {
@@ -1792,10 +1833,18 @@ export class WorldEngine {
     this.camera.layers.set(layer);
     const count = (o as InstancedMesh).isInstancedMesh ? (o as InstancedMesh).count : -1;
     if (count === 0) (o as InstancedMesh).count = 1;
+    let casts = false;
+    o.traverse((c) => (casts ||= c.castShadow));
+    if (casts && this.renderer.shadowMap.enabled) {
+      // (Its shadow has programs of its own; the real shadows are drawn again after.)
+      this.renderer.shadowMap.needsUpdate = true;
+      this.shadowDirty = true;
+    }
     this.draw(); // drawn over by the real picture straight after
     if (count === 0) (o as InstancedMesh).count = 0;
     this.camera.layers.set(0);
     for (const c of culled) c.frustumCulled = true;
+    for (const a of hidden) a.visible = false;
     o.visible = was;
   }
 

@@ -126,6 +126,11 @@ export class Post {
     }
   }
 
+  /** What the world itself is drawn onto. */
+  get target() {
+    return this.main;
+  }
+
   private pass(r: WebGLRenderer, m: ShaderMaterial, to: WebGLRenderTarget | null) {
     this.quad.material = m;
     r.setRenderTarget(to);

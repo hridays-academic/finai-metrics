@@ -2,7 +2,7 @@
 <!-- Phase 27: the 3D world alone, for looking closely. Local dev server only.
      /scripts/skyline/lab.html?level=22&feats=0,1,2,3,0&tiers=0,1,2&mode=light|dark&q=high|medium|low&box=x,y,w,h (fractions) -->
 <html data-mode="light">
-  <head><meta charset="utf-8" /><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}.world-canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}</style></head>
+  <head><meta charset="utf-8" /><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}.world-canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}.world-veil{position:fixed;inset:0;opacity:0;pointer-events:none;background:#f4f8fd}[data-mode="dark"] .world-veil{background:#27345c}</style></head>
   <body>
     <div id="host"></div>
     <script type="module">

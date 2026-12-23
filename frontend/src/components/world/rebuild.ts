@@ -100,7 +100,6 @@ export class Rebuild {
   private poleAt: { y: number; m: Matrix4 }[] = [];
   private brickAt: { from: Vector3; up: Vector3; yOut: number; yIn: number; spin: number }[] = [];
   private size = 1;
-  private made: ShaderMaterial[] = [];
   private m = new Matrix4();
   private q = new Quaternion();
   private v = new Vector3();
@@ -124,21 +123,55 @@ export class Rebuild {
   }
 
   private part(group: Object3D, height: number, wash: { value: Vector4 }): Part {
-    const p: Part = { cut: { value: new Vector4(1e5, 1.6, this.size, height) }, group, height, was: new Map() };
-    const made = new Map<ShaderMaterial, ShaderMaterial>();
+    const p: Part = { cut: wash === this.none ? this.oldCut : this.newCut, group, height, was: new Map() };
+    p.cut.value.set(1e5, 1.6, this.size, height);
     group.traverse((o) => {
       if (!(o instanceof Mesh) || !(o.material instanceof ShaderMaterial) || !o.geometry.getAttribute("surf")) return;
-      const m = o.material;
-      if (!made.has(m)) {
-        const c = this.mats.cutting(m, p.cut, wash);
-        made.set(m, c);
-        this.made.push(c);
-      }
-      p.was.set(o, m);
-      o.material = made.get(m)!;
+      p.was.set(o, o.material);
+      o.material = this.cutOf(o.material)[wash === this.none ? 0 : 1];
     });
     return p;
   }
+  private oldCut = { value: new Vector4(1e5, 1.6, 1, 1) };
+  private newCut = { value: new Vector4(1e5, 1.6, 1, 1) };
+  private cuts = new Map<ShaderMaterial, [ShaderMaterial, ShaderMaterial]>();
+  private cutOf(m: ShaderMaterial) {
+    let c = this.cuts.get(m);
+    if (!c) {
+      c = [this.mats.cutting(m, this.oldCut, this.none), this.mats.cutting(m, this.newCut, this.wash)];
+      this.cuts.set(m, c);
+    }
+    return c;
+  }
+  /**
+   * Get everything a building will need ahead of time. Returns small stand-ins
+   * to draw once, unseen, so the graphics card has its programs ready.
+   */
+  prepare(b: Built): Mesh[] {
+    wallsOf(b);
+    const out: Mesh[] = [];
+    b.group.traverse((o) => {
+      if (!(o instanceof Mesh) || !(o.material instanceof ShaderMaterial) || !o.geometry.getAttribute("surf")) return;
+      const many = o instanceof InstancedMesh;
+      const key = `${o.material.uuid} ${many} ${many && !!o.instanceColor} ${o.receiveShadow}`;
+      if (this.ready.has(key)) return;
+      this.ready.add(key);
+      const cut = this.cutOf(o.material)[0];
+      const s = many ? new InstancedMesh(this.bricks.geometry, cut, 1) : new Mesh(this.bricks.geometry, cut);
+      if (s instanceof InstancedMesh) {
+        s.setMatrixAt(0, this.m.identity());
+        if (many && o.instanceColor) s.setColorAt(0, new Color(1, 1, 1));
+      }
+      s.castShadow = o.castShadow;
+      s.receiveShadow = o.receiveShadow;
+      s.visible = false;
+      this.standIns.add(s);
+      out.push(s);
+    });
+    return out;
+  }
+  private ready = new Set<string>();
+  readonly standIns = new Group();
   private restore(p: Part | null) {
     p?.was.forEach((m, o) => (o.material = m));
   }
@@ -285,12 +318,11 @@ export class Rebuild {
     this.olds = this.news = null;
     this.root.visible = false;
     this.bricks.count = this.poles.count = 0;
-    for (const m of this.made) m.dispose();
-    this.made = [];
   }
 
   dispose() {
     this.end();
+    for (const c of this.cuts.values()) for (const m of c) m.dispose();
     for (const m of [this.bricks, this.poles]) {
       m.geometry.dispose();
       m.dispose();
