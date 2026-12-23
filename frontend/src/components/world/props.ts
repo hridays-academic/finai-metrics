@@ -233,6 +233,7 @@ export function tree(k: Kit, x: number, z: number, s = 1, kind: TreeKind = "roun
   if (kind === "tall") {
     trunk(1.6, 0.34);
     m.use(S.leafDark, 0.12).ball(x, 5 * s, z, 1.35 * s, 4.1 * s, 1.35 * s, seg, ring + 2);
+    k.cyl(x, 9.05 * s, z, 0.3, 0.2, S.leafDark, { seg: 10 });
     return;
   }
   if (kind === "palm") {
@@ -255,10 +256,20 @@ export function tree(k: Kit, x: number, z: number, s = 1, kind: TreeKind = "roun
     m.use(i % 2 ? hi : tone, 0.14).ball(x + Math.cos(a) * 1.55 * s, (4.5 + r() * 1.5) * s, z + Math.sin(a) * 1.55 * s, q * 1.15, q, q * 1.15, seg - 2, ring - 2);
   }
   m.use(hi, 0.1).ball(x + 0.3 * s, 6.9 * s, z, 1.25 * s, 1.05 * s, 1.25 * s, seg - 2, ring - 2);
+  if (!far) {
+    k.studCap(x + 0.3 * s, 6.9 * s, z, 1.25 * s, 1.05 * s, hi);
+    for (let i = 0; i < 5; i += 2) {
+      const a = a0 + (i / 5) * Math.PI * 2;
+      k.studCap(x + Math.cos(a) * 1.55 * s, 5.4 * s, z + Math.sin(a) * 1.55 * s, 1.2 * s, 1.0 * s, tone, 4);
+    }
+  }
 }
 
 export function bush(k: Kit, x: number, z: number, s = 1, tone: Tone = S.leaf) {
-  for (const [dx, dz, q] of [[0, 0, 1], [0.8, 0.2, 0.72], [-0.75, 0.15, 0.7]]) k.ball(x + dx * s, 0.55 * q * s, z + dz * s, 0.85 * q * s, tone, 0.85);
+  for (const [dx, dz, q] of [[0, 0, 1], [0.8, 0.2, 0.72], [-0.75, 0.15, 0.7]]) {
+    k.ball(x + dx * s, 0.55 * q * s, z + dz * s, 0.85 * q * s, tone, 0.85);
+    k.cyl(x + dx * s, (0.55 + 0.7) * q * s, z + dz * s, 0.2, 0.16, tone, { seg: 10 });
+  }
 }
 
 /** Tufts of long grass. */
@@ -302,6 +313,7 @@ export function van(colour = 0x2468e0, band = 0xffffff): Group {
       k.m.use(taillight).box(-3.08, 1.3, s * 1.0 - 0.13, 0.1, 0.7, 0.26);
       for (const x of [-1.85, 1.85]) k.disc(x, 0.62, s * 1.08, 0.62, 0.34);
     }
+    k.studsOn(-2.8, 3.62, -1, 3.8, 2, c);
     // The windscreen lies on the slope between bonnet and roof.
     k.m.use(glassDark).quad([2.18, 2.26, 1.02], [2.18, 2.26, -1.02], [1.38, 3.45, -1.02], [1.38, 3.45, 1.02]);
     k.box(3.06, 0.95, -0.55, 0.08, 0.3, 1.1, S.dark, { bev: 0 });
@@ -314,7 +326,7 @@ export function lorry(cab = 0x2468e0, box = 0xf7f7f4): Group {
   return piece((k) => {
     k.m.use(paint(cab)).prism([[2.6, 0.7], [4.9, 0.7], [4.95, 2.2], [4.6, 4.0], [4.3, 4.2], [2.6, 4.2]], -1.3, 2.6);
     k.m.use(glassDark).quad([4.94, 2.4, 1.1], [4.94, 2.4, -1.1], [4.66, 3.8, -1.1], [4.66, 3.8, 1.1]);
-    k.box(-4.6, 1.15, -1.45, 7.0, 3.9, 2.9, { c: box, r: 0.45, p: PAT.corrugated });
+    k.box(-4.6, 1.15, -1.45, 7.0, 3.9, 2.9, { c: box, r: 0.45, p: PAT.corrugated }, { studs: true });
     k.box(-4.7, 0.85, -1.3, 9.6, 0.35, 2.6, S.dark);
     k.box(4.7, 0.6, -1.32, 0.4, 0.6, 2.64, S.steel);
     for (const s of [1, -1]) {
@@ -334,6 +346,7 @@ export function carInto(k: Kit, colour: number, far = false) {
   k.m.use(c).prism([[-2.2, 0.45], [2.2, 0.45], [2.25, 0.95], [2.1, 1.18], [0.95, 1.32], [-1.5, 1.38], [-2.15, 1.3], [-2.25, 1.0]], -0.95, 1.9);
   k.m.use(glassDark).prism([[-1.75, 1.34], [1.05, 1.3], [0.35, 1.98], [-1.15, 2.02]], -0.8, 1.6);
   k.m.use(c).box(-1.1, 1.95, -0.78, 1.45, 0.12, 1.56, 0.05);
+  if (!far) for (const x of [-0.74, 0]) for (const z of [-0.38, 0.38]) k.cyl(x, 2.05, z, 0.24, 0.14, c, { seg: 10 });
   if (!far) {
     for (const x of [-0.35]) k.mid(x, 1.34, 0, 0.12, 0.66, 1.63, c, { bev: 0 });
     for (const s of [1, -1]) k.box(0.7, 1.32, s > 0 ? 0.93 : -1.15, 0.18, 0.18, 0.22, c);
@@ -469,8 +482,8 @@ export function flag(h: number, w: number, a: number, b: number): { group: Group
   const fh = w * 0.6;
   for (let i = 0; i < n; i++) {
     const g = piece((k) => {
-      k.box(0, 0, -0.03, w / n + 0.03, fh, 0.06, { c: a, r: 0.7 }, { bev: 0 });
-      k.box(0, fh * 0.36, -0.035, w / n + 0.03, fh * 0.28, 0.07, { c: b, r: 0.7 }, { bev: 0 });
+      k.box(0, 0, -0.03, w / n + 0.03, fh, 0.06, { c: a, r: 0.7, p: PAT.none }, { bev: 0 });
+      k.box(0, fh * 0.36, -0.035, w / n + 0.03, fh * 0.28, 0.07, { c: b, r: 0.7, p: PAT.none }, { bev: 0 });
     });
     bits.push(g);
     group.add(g);

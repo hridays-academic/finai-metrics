@@ -40,6 +40,7 @@ import Stage, { type StageHandle } from "./Stage";
 import Pieces, { planSentence } from "./Pieces";
 import ResultBar from "./ResultBar";
 import Reveal from "./Reveal";
+import RiseWord from "./RiseWord";
 import TypedAnswer from "./TypedAnswer";
 import TierMark from "./TierMark";
 import YearRoll from "./YearRoll";
@@ -149,8 +150,8 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
   // Phase 25: typed days (one question, a typed answer) live in the 3D world.
   const typed = day.kinds.includes("typed");
   const turns = day.turns;
-  // The result is still playing: a tap skips it. During a 100 the panels step aside.
-  const [effect, setEffect] = useState<{ tier: number; key: number } | null>(null);
+  // The result is still playing: the camera rises, the panel steps aside, a tap skips it.
+  const [effect, setEffect] = useState<{ tier: number; key: number; quiet?: boolean } | null>(null);
   const [step, setStep] = useState<Step>(day.played ? "end" : "intro");
   const [t, setT] = useState(1);
   const [brief, setBrief] = useState<SkylineBrief | null>(null);
@@ -447,11 +448,14 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
     const level = Math.max(grown, levelAfter(rs));
     setEffect({ tier: r.tier, key: Date.now() });
     // The building grows now, as part of the result; Next only moves on.
-    void Promise.resolve(stage.current?.result?.(r.t, r.tier, level)).finally(() => setEffect(null));
+    void Promise.resolve(stage.current?.result?.(r.t, r.tier, level, quiet)).finally(() => setEffect(null));
     setGrown(level);
     inPlay.current = null;
     keep(rs, level);
   }
+
+  /** The camera is above the clouds: the 100's word begins. */
+  const quiet = () => setEffect((e) => e && { ...e, quiet: true });
 
   async function typedTry(body: SkylineAnswerIn): Promise<SkylineTry | null> {
     if (!ready || locking.current) return null;
@@ -565,7 +569,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
 
   return (
     <div
-      className={`sky-game step-${step} ${step === "result" ? "has-answer-bar" : ""} ${typed ? "is-typed" : ""} ${effect?.tier === 0 && !prefersReducedMotion() ? "is-aside" : ""} ${step === "end" ? `end-${ending}` : ""}`}
+      className={`sky-game step-${step} ${step === "result" ? "has-answer-bar" : ""} ${typed ? "is-typed" : ""} ${effect && typed ? "is-aside" : ""} ${step === "end" ? `end-${ending}` : ""}`}
       onClick={step === "moving" || effect ? skipEffects : undefined}
     >
       <Stage ref={stage} initial={initial} label={sceneLabel} onMode={setMode} world={typed}>
@@ -579,17 +583,13 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
             {step !== "play" && <SkyClock />}
           </span>
         </div>
-        {effect?.tier === 4 && !prefersReducedMotion() && (
-          <p className="sky-slam tier-4 is-nothing" key={effect.key} aria-hidden="true">
-            Nothing.
-          </p>
-        )}
         {!typed && left !== null && step === "play" && (
           <span className={`sky-clock glass-layer is-clear ${left <= 5 ? "is-low" : ""}`} aria-hidden="true">
             {left}
           </span>
         )}
       </Stage>
+      {effect && typed && <RiseWord key={effect.key} tier={effect.tier} quiet={!!effect.quiet} name={tierName(effect.tier)} still={prefersReducedMotion() || mode === "stills"} />}
       <p className="visually-hidden" aria-live="polite" ref={live} />
 
       <div className="sky-panel g-panel">
@@ -718,9 +718,9 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
         {step === "end" && play && <SkylineEnd day={day} play={play} user={user} onOpenAuth={onOpenAuth} stage={stage} mode={mode} phase={ending} onPhase={setEnding} say={say} />}
       </div>
 
-      {tools && <TestTools day={day} days={days} onReplay={onReplay} onJump={jumpTo} stage={typed ? stage : null} onLevel={setGrown} onPlay={(tier, done) => {
+      {tools && <TestTools day={day} days={days} onReplay={onReplay} onJump={jumpTo} stage={typed ? stage : null} onLevel={setGrown} onPlay={(tier, play) => {
         setEffect({ tier, key: Date.now() });
-        void Promise.resolve(done).finally(() => setEffect(null));
+        void Promise.resolve(play(quiet)).finally(() => setEffect(null));
       }} />}
     </div>
   );
@@ -986,7 +986,7 @@ function SkyClock() {
   );
 }
 
-function TestTools({ day, days, onReplay, onJump, stage, onLevel, onPlay }: { day: SkylineDay; days: number[]; onReplay: () => void; onJump: (stage: number, right: boolean) => void; stage: React.RefObject<StageHandle> | null; onLevel?: (level: number) => void; onPlay?: (tier: number, done: Promise<void> | undefined) => void }) {
+function TestTools({ day, days, onReplay, onJump, stage, onLevel, onPlay }: { day: SkylineDay; days: number[]; onReplay: () => void; onJump: (stage: number, right: boolean) => void; stage: React.RefObject<StageHandle> | null; onLevel?: (level: number) => void; onPlay?: (tier: number, play: (quiet: () => void) => Promise<void> | undefined) => void }) {
   const [open, setOpen] = useState(false);
   // Phase 26 (typed days): any building, any set of upgrades, any result on any question.
   const [level, setLevel] = useState(0);
@@ -1065,7 +1065,7 @@ function TestTools({ day, days, onReplay, onJump, stage, onLevel, onPlay }: { da
                       setOpen(false);
                       scene(level, null);
                       const to = Math.min(LEVEL_MAX, level + [5, 3, 1, 0, 0][tier]);
-                      onPlay?.(tier, stage.current?.result?.(q, tier, to));
+                      onPlay?.(tier, (quiet) => stage.current?.result?.(q, tier, to, quiet));
                       setLevel(to);
                       onLevel?.(to);
                     }}

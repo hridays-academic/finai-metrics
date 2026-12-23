@@ -13,6 +13,7 @@
 //   patterns except windows, no shadows.
 import {
   Color,
+  type DataArrayTexture,
   DoubleSide,
   FrontSide,
   ShaderMaterial,
@@ -23,6 +24,7 @@ import {
   type IUniform,
 } from "three";
 import { PAT } from "./mesher";
+import { PIX, pixelSheet } from "./pixels";
 
 export const WARM_LIGHTS = 6;
 
@@ -47,10 +49,14 @@ export const LIGHT = {
   uWarmCol: { value: Array.from({ length: WARM_LIGHTS }, () => new Color(0, 0, 0)) },
   uRing: { value: new Vector4(0, 0, 0, 0) }, // a ring of air: x, z, radius, strength
   uLitAll: { value: 0 }, // 1: every window on (the ending)
+  uSunDir: { value: new Vector3(0, 1, 0) }, // where the sun or moon really is in the sky
+  uSunGlow: { value: new Color(0, 0, 0) }, // the light it throws on what's near it
+  uPix: { value: null as DataArrayTexture | null },
 } satisfies Record<string, IUniform>;
 
 const SKY_GLSL = /* glsl */ `
 uniform vec3 uKeyDir; uniform vec3 uKeyCol; uniform vec3 uTop; uniform vec3 uMid; uniform vec3 uHor; uniform vec3 uGround;
+uniform vec3 uSunDir; uniform vec3 uSunGlow;
 uniform float uAmb; uniform float uNight; uniform float uTime; uniform float uDim; uniform float uExp; uniform float uPost;
 vec3 skyCol(float y) {
   float h = clamp(y, 0.0, 1.0);
@@ -153,7 +159,7 @@ void main() {
   // Gold stays warm at any hour, as in the full picture.
   if (surf.y > 0.5) sky = mix(sky, vec3(1.0, 0.82, 0.6) * (mix(0.9, 0.5, uNight) + 0.7 * smoothstep(-0.5, 0.7, rr.y)), 0.7);
   vec3 c = alb * (1.0 - surf.y * 0.85) * lit + sky * spec * (1.15 - surf.x) * uAmb * 1.6;
-  c *= col.a;
+  if (!(pt > ${PAT.room - 0.5} && pt < ${PAT.room + 0.5}) && !(pt > ${PAT.goods - 0.5} && pt < ${PAT.poster + 0.5})) c *= col.a; // (there it says where in the picture you are)
   if (pt > 5.5 && pt < 6.5) c = mix(c, uMid, 0.35); // water
   float on = glow.a < 0.004 ? 1.0 : glow.a > 0.985 ? 0.0 : max(smoothstep(glow.a - 0.03, glow.a + 0.03, uNight), uLitAll * step(glow.a, 0.97));
   c += glow.rgb * glow.rgb * on * 1.4;
@@ -185,7 +191,8 @@ float windowGrid(vec2 uv, vec2 cell, vec2 lo, vec2 hi, out float lit, out vec2 i
   lit = mix(on * (0.55 + 0.45 * h2), 0.34 * smoothstep(0.3, 0.8, uNight), far);
   return cov;
 }
-vec3 warmth(float h) { return mix(vec3(1.0, 0.62, 0.24), vec3(1.0, 0.86, 0.62), h); }
+// Lamps, brighter lamps, and now and then a television.
+vec3 warmth(float h) { return h > 0.93 ? vec3(0.5, 0.72, 1.0) : mix(vec3(1.0, 0.52, 0.2), vec3(1.0, 0.88, 0.6), fract(h * 7.0)); }
 `;
 
 const FRAG_HEAD = /* glsl */ `
@@ -209,6 +216,30 @@ vec3 finish(vec3 c) {
 }
 `;
 
+/** Which picture each pattern wears (-1: none), and how many of them there are to choose from. */
+const LAYER = (() => {
+  const of: Partial<Record<keyof typeof PAT, number>> = {
+    plain: PIX.toy, brick: PIX.brick, marble: PIX.marble, wood: PIX.wood, grass: PIX.grass, asphalt: PIX.asphalt, water: PIX.water, tiles: PIX.tiles, leaf: PIX.leaf,
+    office: PIX.blocks, homes: PIX.toy, paving: PIX.paving, field: PIX.field, gravel: PIX.gravel, corrugated: PIX.tin, panels: PIX.blocks, room: PIX.room, goods: PIX.goods, poster: PIX.poster,
+  };
+  const names = Object.entries(PAT).sort((a, b) => a[1] - b[1]);
+  return `float[${names.length}](${names.map(([n]) => (of[n as keyof typeof PAT] ?? -1).toFixed(1)).join(", ")})`;
+})();
+
+const PIXELS_GLSL = /* glsl */ `
+precision highp sampler2DArray;
+uniform sampler2DArray uPix;
+// One picture, 16 pixels to a unit. Each pixel keeps a hard edge, exactly one
+// screen pixel soft, so nothing swims and nothing blurs.
+vec3 pix(vec2 at, float layer) {
+  vec2 t = at * 16.0; vec2 dx = dFdx(t); vec2 dy = dFdy(t);
+  vec2 w = max(abs(dx) + abs(dy), 1e-4);
+  vec2 p = t - 0.5; vec2 i = floor(p); vec2 f = p - i;
+  vec2 g = clamp((f - 0.5) / w + 0.5, 0.0, 1.0);
+  return textureGrad(uPix, vec3((i + g + 0.5) / 64.0, layer), dx / 64.0, dy / 64.0).rgb;
+}
+`;
+
 const FRAG_HIGH = /* glsl */ `
 #include <common>
 #include <packing>
@@ -216,6 +247,8 @@ const FRAG_HIGH = /* glsl */ `
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
 ${FRAG_HEAD}
+${PIXELS_GLSL}
+const float LAYER[${Object.keys(PAT).length}] = ${LAYER};
 uniform vec4 uWarmPos[${WARM_LIGHTS}]; uniform vec3 uWarmCol[${WARM_LIGHTS}];
 vec3 env(vec3 d, float rough) {
   float b = mix(0.015, 0.55, rough);
@@ -237,78 +270,62 @@ vec3 env(vec3 d, float rough) {
 void main() {
   vec3 N = normalize(vN); vec3 V = normalize(cameraPosition - vW);
   if (!gl_FrontFacing) N = -N;
-  vec3 alb = vC.rgb; float rough = vS.x; float metal = vS.y; vec3 glo = vec3(0.0); float ao = vC.a; float coat = 0.0;
+  vec3 alb = vC.rgb; float rough = vS.x; float metal = vS.y; vec3 glo = vec3(0.0); float ao = vC.a; float coat = 0.0; vec3 room = vec3(1.0);
   vec3 aN = abs(vON);
   float u = aN.x > aN.z ? vO.z : vO.x; float v = vO.y; vec2 fuv = fwidth(vec2(u, v));
   float px = max(fuv.x, fuv.y);
   float k = vS.z * 2.0;
-  #ifdef FINE
-  if (pat(${PAT.brick}.0) && aN.y < 0.6) {
-    float bh = 1.2 * k; float row = floor(v / bh + 0.001); float off = mod(row, 2.0) * k; float bx = (u + off) / (2.0 * k);
-    float fy = (fract(v / bh) - 0.5) * bh; float fx = (fract(bx) - 0.5) * 2.0 * k;
-    float near = 1.0 - smoothstep(0.12 * k, 0.42 * k, px); float jw = 0.03 * sqrt(k);
-    float j = max(lineAA(bh * 0.5 - abs(fy), jw, fuv.y), lineAA(k - abs(fx), jw, fuv.x));
-    alb = mix(alb, alb * 0.5 + 0.16, 0.62 * j * near);
-    alb *= 0.9 + 0.2 * hash2(vec2(floor(bx), row));
-    // The brick's own rounded edge catches light just above each joint.
-    alb *= 1.0 + 0.14 * near * smoothstep(0.09, 0.0, abs(abs(fy) - bh * 0.43)) * sign(fy);
-  } else if (pat(${PAT.marble}.0)) {
-    vec3 q = vO * 0.42 * k; float w = noise(q * 1.3) * 2.4 + noise(q * 3.1) * 0.9;
-    float vein = abs(sin((q.x + q.y * 0.7 + q.z) * 1.6 + w * 2.2)); vein = pow(1.0 - vein, 9.0);
-    float fine = pow(1.0 - abs(sin((q.x * 1.7 - q.y + q.z * 0.6) * 3.4 + w * 3.4)), 14.0);
-    alb = mix(alb, vec3(0.42, 0.44, 0.5), clamp(vein * 0.62 + fine * 0.3, 0.0, 0.75));
-    alb *= 0.96 + 0.05 * noise(q * 0.8);
-  } else if (pat(${PAT.wood}.0)) {
-    vec3 q = vO * vec3(1.0, 1.0, 1.0); float g = noise(vec3(q.x * 5.0, q.y * 0.6, q.z * 5.0)) * 0.6 + noise(vec3(q.x * 13.0, q.y * 1.4, q.z * 13.0)) * 0.4;
-    alb *= 0.8 + 0.36 * g;
-  } else if (pat(${PAT.grass}.0)) {
-    float big = noise(vec3(vW.xz * 0.045, 1.0)); float mid = noise(vec3(vW.xz * 0.35, 5.0));
-    alb *= 0.86 + 0.22 * big + 0.1 * mid;
-    alb = mix(alb, alb * vec3(1.18, 1.05, 0.7), smoothstep(0.55, 0.85, big) * 0.4);
-    vec2 cell = fract(vW.xz) - 0.5; float d = length(cell); float fw = max(fwidth(vW.x), fwidth(vW.z));
-    float near = 1.0 - smoothstep(0.1, 0.34, fw);
-    float rim = smoothstep(0.36, 0.31, d) * smoothstep(0.22, 0.29, d);
-    N = normalize(N + vec3(cell.x, 0.0, cell.y) / max(d, 0.001) * rim * 0.85 * near);
-    alb *= 1.0 + near * (0.07 * smoothstep(0.31, 0.28, d) - 0.13 * smoothstep(0.1, 0.0, abs(d - 0.37)));
-  } else if (pat(${PAT.asphalt}.0)) {
-    alb *= 0.86 + 0.2 * noise(vec3(vW.xz * 7.0, 2.0)) + 0.1 * noise(vec3(vW.xz * 0.3, 2.0));
-  } else if (pat(${PAT.water}.0)) {
-    float t = uTime; vec2 q = vW.xz;
-    vec2 g = vec2(cos(q.x * 1.3 + t * 1.1) + 0.7 * cos(q.x * 2.9 - q.y * 1.7 + t * 1.7), cos(q.y * 1.5 - t * 0.9) + 0.7 * cos(q.y * 3.1 + q.x * 1.1 + t * 1.3));
-    N = normalize(vec3(g.x * 0.05, 1.0, g.y * 0.05));
-    alb *= 0.85 + 0.3 * noise(vec3(q * 0.4, t * 0.15));
-  } else if (pat(${PAT.tiles}.0)) {
-    float s = vO.y * 1.4 + (aN.x > aN.z ? 0.0 : 0.0); float along = aN.x > aN.z ? vO.z : vO.x;
-    float row = floor(s / 0.55); float fy = fract(s / 0.55); float fx = fract(along / 0.8 + mod(row, 2.0) * 0.5);
-    float near = 1.0 - smoothstep(0.1, 0.35, px);
-    alb *= mix(1.0, (0.74 + 0.36 * fy) * (0.9 + 0.1 * smoothstep(0.0, 0.12, min(fx, 1.0 - fx))), near);
-    alb *= 0.92 + 0.16 * hash2(vec2(floor(along / 0.8 + mod(row, 2.0) * 0.5), row));
-  } else if (pat(${PAT.leaf}.0)) {
-    float g = noise(vW * 1.7) * 0.6 + noise(vW * 4.3) * 0.4; alb *= 0.72 + 0.56 * g;
-    N = normalize(N + (vec3(noise(vW * 3.0), noise(vW * 3.0 + 9.0), noise(vW * 3.0 + 21.0)) - 0.5) * 0.55);
-  } else if (pat(${PAT.paving}.0)) {
-    vec2 q = vW.xz / (2.0 * k); vec2 f = fract(q) - 0.5; vec2 fw = fwidth(q); float near = 1.0 - smoothstep(0.1, 0.4, max(fw.x, fw.y));
-    alb *= 0.93 + 0.12 * hash2(floor(q)); alb *= 1.0 - 0.3 * near * max(lineAA(0.5 - abs(f.x), 0.02, fw.x), lineAA(0.5 - abs(f.y), 0.02, fw.y));
-  } else if (pat(${PAT.gravel}.0)) {
-    alb *= 0.8 + 0.28 * noise(vec3(vW.xz * 5.0, 3.0)) + 0.16 * noise(vec3(vW.xz * 11.0, 4.0));
-  } else if (pat(${PAT.field}.0)) {
-    float f = fract(vW.x * 0.42); float fw = fwidth(vW.x * 0.42); float near = 1.0 - smoothstep(0.2, 0.7, fw);
-    alb *= mix(1.0, 0.72 + 0.5 * smoothstep(0.15, 0.5, f) * smoothstep(0.98, 0.6, f), near) * (0.9 + 0.2 * noise(vec3(vW.xz * 1.2, 1.0)));
-  } else if (pat(${PAT.corrugated}.0)) {
-    float s = sin(u * 9.0); float near = 1.0 - smoothstep(0.08, 0.3, fuv.x); alb *= 1.0 + 0.16 * s * near;
-  } else if (pat(${PAT.panels}.0) && aN.y < 0.7) {
-    vec2 q = vec2(u, v) / vec2(2.4 * k, 1.6 * k); vec2 f = fract(q) - 0.5; vec2 fw = fwidth(q); float near = 1.0 - smoothstep(0.1, 0.4, max(fw.x, fw.y));
-    alb *= 0.96 + 0.07 * hash2(floor(q)); alb *= 1.0 - 0.22 * near * max(lineAA(0.5 - abs(f.x), 0.012, fw.x), lineAA(0.5 - abs(f.y), 0.018, fw.y));
+  #ifndef PEOPLE
+  int kind = int(vP + 0.5); float layer = LAYER[kind];
+  bool filled = kind == ${PAT.room} || kind == ${PAT.goods} || kind == ${PAT.poster};
+  if (filled) {
+    // A picture from corner to corner; a room sits a little behind its glass.
+    ao = 1.0;
+    vec2 at = vec2(vS.z, vC.a);
+    float pick = floor(hash2(floor(vW.xz * 0.37) + floor(vW.y * 0.31)) * (kind == ${PAT.poster} ? 3.99 : kind == ${PAT.goods} ? 2.99 : 3.99));
+    if (kind == ${PAT.room}) {
+      vec3 S = normalize(vec3(dot(V, normalize(vec3(N.z, 0.0, -N.x) + 1e-5)), V.y, max(dot(V, N), 0.25)));
+      at = 0.5 + (at - 0.5) * 0.86 - S.xy / S.z * 0.07;
+    }
+    vec3 pic = pow(pix(clamp(at, 0.01, 0.99) * 4.0, layer + pick), vec3(2.2));
+    if (kind == ${PAT.room}) { alb = pic * mix(0.42, 0.3, uNight); rough = 0.05; coat = 0.6; room = pic; } else { alb = pic; room = pic; if (kind == ${PAT.goods}) coat = 0.3; }
+  } else if (layer > -0.5 && metal < 0.7) {
+    vec2 at = aN.y > 0.6 ? vO.xz : vec2(u, v / max(sqrt(1.0 - min(aN.y * aN.y, 0.75)), 0.5));
+    if (kind == ${PAT.grass} || kind == ${PAT.asphalt} || kind == ${PAT.gravel} || kind == ${PAT.paving}) at = vW.xz;
+    if (kind == ${PAT.water}) { at = vW.xz * 0.5 + vec2(floor(uTime * 6.0) / 32.0, 0.0); }
+    vec3 q = pix(at, layer) * 2.0;
+    // Small smooth things carry less of it.
+    if (kind == ${PAT.plain}) q = mix(vec3(1.0), q, aN.y > 0.6 ? 0.5 : 0.85);
+    alb *= q * q;
+    float lum = q.g;
+    // Raised pixels shine a little more, seams and gaps not at all.
+    rough = clamp(rough + (1.0 - lum) * 0.5, 0.04, 1.0);
+    if (kind == ${PAT.grass}) {
+      // Mown in broad bands, and a slow change of colour across the land.
+      vec2 band = floor(vW.xz / 4.0); alb *= 0.95 + 0.1 * hash2(band + 3.0);
+      alb = mix(alb, alb * vec3(1.2, 1.04, 0.66), 0.35 * smoothstep(0.5, 0.9, hash2(floor(vW.xz / 24.0) + 9.0)));
+    }
+    if (kind == ${PAT.paving} && uNight > 0.3) { rough = mix(rough, 0.22, 0.75 * uNight * step(0.9, lum)); coat = 0.35 * uNight * step(0.9, lum); }
   }
   #endif
   if (pat(${PAT.office}.0) && aN.y < 0.5) {
     float lit; vec2 id; float w = windowGrid(vec2(u, v), vec2(2.1, 3.2) * k, vec2(0.16, 0.2), vec2(0.84, 0.82), lit, id);
     vec3 pane = vec3(0.035, 0.06, 0.09); float h = hash2(id);
+    vec2 q = fract(vec2(u, v) / (vec2(2.1, 3.2) * k)); vec2 fw = fwidth(vec2(u, v) / (vec2(2.1, 3.2) * k)); float close = 1.0 - smoothstep(0.12, 0.4, max(fw.x, fw.y));
+    alb *= 1.0 + close * (0.35 * inBox(q, vec2(0.1, 0.12), vec2(0.9, 0.2), fw) - 0.4 * inBox(q, vec2(0.12, 0.06), vec2(0.88, 0.12), fw));
+    pane *= 1.0 - 0.6 * close * smoothstep(0.7, 0.82, q.y);
     alb = mix(alb, pane, w); rough = mix(rough, 0.06, w); metal = mix(metal, 0.0, w); coat = w * 0.5;
     glo += warmth(h) * lit * w * 1.5;
   } else if (pat(${PAT.homes}.0) && aN.y < 0.5) {
     float lit; vec2 id; float w = windowGrid(vec2(u, v), vec2(2.9, 3.3) * k, vec2(0.27, 0.26), vec2(0.73, 0.78), lit, id);
-    alb *= 1.0 - 0.2 * inBox(fract(vec2(u, v) / (vec2(2.9, 3.3) * k)), vec2(0.0, 0.1), vec2(1.0, 0.16), fwidth(vec2(u, v) / (vec2(2.9, 3.3) * k)));
+    // A white frame, a bar down the middle, a sill that throws a shadow, a line between the floors.
+    vec2 cell = vec2(2.9, 3.3) * k; vec2 q = fract(vec2(u, v) / cell); vec2 fw = fwidth(vec2(u, v) / cell); float close = 1.0 - smoothstep(0.1, 0.36, max(fw.x, fw.y));
+    float frame = inBox(q, vec2(0.22, 0.22), vec2(0.78, 0.83), fw);
+    alb = mix(alb, mix(alb, vec3(0.86, 0.85, 0.8), 0.85), frame * close);
+    alb *= 1.0 - 0.42 * close * inBox(q, vec2(0.2, 0.12), vec2(0.8, 0.18), fw);
+    alb = mix(alb, vec3(0.8, 0.78, 0.72), close * inBox(q, vec2(0.18, 0.18), vec2(0.82, 0.235), fw));
+    alb *= 1.0 - 0.22 * close * inBox(q, vec2(-0.1, 0.0), vec2(1.1, 0.045), fw);
+    w *= 1.0 - close * inBox(q, vec2(0.485, 0.2), vec2(0.515, 0.8), fw);
     alb = mix(alb, vec3(0.04, 0.06, 0.09), w); rough = mix(rough, 0.08, w); coat = w * 0.4;
     glo += warmth(hash2(id)) * lit * w * 1.5;
   } else if (pat(${PAT.curtain}.0) && aN.y < 0.6) {
@@ -323,13 +340,10 @@ void main() {
     glo += warmth(h) * mix(on * (0.4 + 0.6 * h2), 0.24 * smoothstep(0.3, 0.8, uNight), far) * (1.0 - mull) * (1.0 - band) * 1.15;
     alb = mix(alb, alb * 0.5, band); alb = mix(alb, vec3(0.62, 0.66, 0.72), mull);
     rough = mix(0.04, 0.4, mull); metal = mix(0.0, 0.7, mull); coat = (1.0 - mull) * 1.0;
-  } else if (pat(${PAT.room}.0)) {
-    // A pane with a room behind: deeper at the bottom, a pale edge of curtain.
-    rough = 0.05; coat = 0.75; alb *= 0.75 + 0.35 * noise(vO * 0.9);
   }
   float grass = pat(${PAT.grass}.0) || pat(${PAT.field}.0) || pat(${PAT.asphalt}.0) || pat(${PAT.water}.0) || pat(${PAT.gravel}.0) || pat(${PAT.paving}.0) ? 1.0 : 0.0;
   // Shade where things meet the ground.
-  ao *= mix(mix(0.6, 1.0, smoothstep(0.0, 2.6, vW.y)), 1.0, grass);
+  ao *= mix(mix(0.5, 1.0, smoothstep(0.0, 2.2, vW.y)), 1.0, grass);
   if (pat(${PAT.paint}.0)) coat = 1.0;
   if (pat(${PAT.water}.0)) coat = 1.0;
   float sh = 1.0;
@@ -344,7 +358,10 @@ void main() {
   vec3 F0 = mix(vec3(0.04), alb, metal);
   vec3 dif = alb * (1.0 - metal);
   float up = N.y * 0.5 + 0.5;
-  vec3 amb = mix(uGround, mix(uHor, uMid, 0.5), up) * uAmb * mix(1.0, 0.86, 1.0 - sh);
+  // Shade is cool; the ground throws its own warm light back up on walls near it.
+  vec3 amb = mix(uGround, mix(uHor, uMid, 0.62), up) * uAmb;
+  amb *= mix(vec3(0.74, 0.84, 1.08), vec3(1.0), 0.35 + 0.65 * sh * step(0.0, nl));
+  amb += uGround * uKeyCol * 0.24 * (1.0 - uNight) * (1.0 - abs(N.y)) * smoothstep(9.0, 0.0, vW.y);
   vec3 c = dif * (uKeyCol * lam * sh + amb * ao);
   // Highlight from the sun or moon.
   vec3 H = normalize(V + uKeyDir); float nh = max(dot(N, H), 0.0); float a2 = pow(max(rough, 0.06), 4.0);
@@ -372,10 +389,16 @@ void main() {
     if (at > 0.0) { vec3 L = normalize(d); c += uWarmCol[i] * at * at * ((0.3 + 0.7 * max(dot(L, N), 0.0)) * dif + F0 * pow(max(dot(R, L), 0.0), 24.0) * (1.0 - rough)); }
   }
   // A faint cool edge at night, so nothing melts into the dark.
+  #ifdef CLOUD
+  // Thick: blue-grey underneath, and lit by the sun or moon when it is near.
+  c *= mix(vec3(0.5, 0.57, 0.74), vec3(1.04), smoothstep(-1.0, 11.0, vO.y + 3.5 * N.y));
+  c += uSunGlow * pow(max(dot(-V, uSunDir), 0.0), 26.0) * (0.5 + 0.5 * max(dot(N, uSunDir), 0.0));
+  #endif
   c += uRimCol * uRimK * pow(1.0 - nv, 2.6) * (0.35 + 0.65 * up) * (1.0 - grass) * (0.35 + alb);
   float on = vG.a < 0.004 ? 1.0 : vG.a > 0.985 ? 0.0 : max(smoothstep(vG.a - 0.03, vG.a + 0.03, uNight), uLitAll * step(vG.a, 0.97));
   c = mix(c, c * 0.35, on * step(0.004, dot(vG.rgb, vec3(1.0))) * step(0.004, vG.a));
-  c += (vG.rgb * on * 1.7 + glo);
+  // A lit room shows itself: its walls, shelves and curtains in lamplight.
+  c += vG.rgb * on * (pat(${PAT.room}.0) || pat(${PAT.goods}.0) ? room * 2.6 + 0.25 : vec3(1.7)) + glo;
   gl_FragColor = vec4(finish(c), 1.0);
 }
 `;
@@ -452,6 +475,7 @@ export class Materials {
   private all: ShaderMaterial[];
 
   constructor(private detail: Detail) {
+    LIGHT.uPix.value ??= pixelSheet();
     const rim = new Color(0x9db8ff);
     const solid = (k: IUniform<number>, extra: Record<string, string> = {}, side: typeof FrontSide | typeof DoubleSide = FrontSide) => {
       const m = new ShaderMaterial({
@@ -510,11 +534,10 @@ export class Materials {
 /** The sky itself: a smooth dome with the sun's glow, finely dithered so it never bands. */
 export function skyMaterial(): ShaderMaterial {
   return new ShaderMaterial({
-    uniforms: { ...LIGHT, uSunDir: { value: new Vector3(0, 1, 0) }, uSunGlow: { value: new Color(0, 0, 0) } },
+    uniforms: { ...LIGHT },
     vertexShader: "varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.99999; }",
     fragmentShader: `${SKY_GLSL}
-      varying vec3 vD; uniform vec3 uSunDir; uniform vec3 uSunGlow;
-      void main(){ vec3 d = normalize(vD); vec3 c = skyCol(max(d.y, 0.0));
+      varying vec3 vD; void main(){ vec3 d = normalize(vD); vec3 c = skyCol(max(d.y, 0.0));
         float s = max(dot(d, uSunDir), 0.0);
         c += uSunGlow * (pow(s, 6.0) * 0.22 + pow(s, 42.0) * 0.4);
         c *= mix(1.0, uDim, 0.85);

@@ -26,7 +26,7 @@ export interface StageHandle {
   place?: (where: "whole" | "above" | "beside") => void;
   /** The 3D world only: straight to a scene; what an answer earned (it grows the building); the ending street. */
   world?: (state: WorldState) => void;
-  result?: (q: number, tier: number, level: number) => Promise<void>;
+  result?: (q: number, tier: number, level: number, onQuiet?: () => void) => Promise<void>;
   ending?: (levels: number[]) => Promise<void>;
   skip: () => void;
   snapshot: () => string | null;
@@ -158,7 +158,6 @@ const VoxelStage = forwardRef<StageHandle, Props>(function VoxelStage({ initial,
 const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ label, children, onMode }, ref) {
   const scene = useRef<HTMLDivElement>(null);
   const back = useRef<WorldBackHandle>(null);
-  const wide = useRef(false);
   const where = useRef<"whole" | "above" | "beside">("beside");
   const [state, setState] = useState<WorldState>({ level: 0, features: [null, null, null, null, null], tiers: [] });
   const [mode, setMode] = useState<"loading" | "3d" | "stills">("loading");
@@ -173,14 +172,14 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ label, c
       setState(s);
       engine()?.world(s);
     },
-    async result(q, tier, level) {
+    async result(q, tier, level, onQuiet) {
       setState((s) => ({ level, features: s.features.map((f, i) => (i === q - 1 && tier <= 3 ? tier : f)), tiers: [...s.tiers, tier] }));
-      wide.current = tier === 0;
-      try {
-        await engine()?.result(q, tier, level);
-      } finally {
-        wide.current = false;
-      }
+      const e = engine();
+      // Without the 3D (or without motion) the word still gets its moment.
+      if (!e || prefersReducedMotion()) {
+        void e?.result(q, tier, level);
+        await new Promise((ok) => window.setTimeout(ok, 1500));
+      } else await e.result(q, tier, level, onQuiet);
     },
     async ending(levels) {
       await engine()?.ending(levels);
@@ -217,7 +216,7 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ label, c
           const W = window.innerWidth;
           const H = window.innerHeight;
           const desk = W >= 1024;
-          if (wide.current || (desk && where.current === "whole")) return new DOMRect(0, H * 0.1, W, H * 0.86);
+          if (desk && where.current === "whole") return new DOMRect(0, H * 0.1, W, H * 0.86);
           if (desk && where.current === "above") return new DOMRect(W * 0.1, H * 0.09, W * 0.8, H * 0.52);
           return scene.current?.getBoundingClientRect() ?? null;
         }}

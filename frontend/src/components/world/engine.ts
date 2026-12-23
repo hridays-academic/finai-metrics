@@ -17,16 +17,17 @@ import { getDaylight, onDaylight, type Daylight } from "../../lib/daylight";
 import { getGraphics, onGraphics, tellQuality, type Quality } from "../../lib/graphics";
 import { SKY_SOUND } from "../../lib/skySound";
 import { LEVEL_MAX, LEVEL_MOVE } from "../../lib/skyline";
-import { MATS, S, piece, scrap, type Tap } from "./kit";
+import { Kit, MATS, S, piece, scrap, type Tap } from "./kit";
 import { LIGHT, Materials, WARM_LIGHTS } from "./materials";
-import { FIT, Mesher, loose } from "./mesher";
+import { FIT, Mesher, PAT, loose } from "./mesher";
 import { Post } from "./post";
-import { Glows, Sky } from "./sky";
+import { Glows, Pools, Sky } from "./sky";
 import { COINS_FOR_TIER, CoinPile } from "./coins";
 import { BUILDING_LOW, buildingFor, makeBuilding, type Built } from "./buildings";
 import { makeFeature, type Feature } from "./features";
 import { People, type P3, type Walker } from "./props";
-import { Show } from "./show";
+import { pane } from "./street";
+import { RISE } from "../../lib/rise";
 import { Town } from "./town";
 
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -102,6 +103,7 @@ export class WorldEngine {
   private mats: Materials;
   private sky: Sky;
   private glows = new Glows();
+  private readonly pools = new Pools();
   private post: Post | null = null;
   private quality: Quality = "high";
   private auto = true;
@@ -117,11 +119,12 @@ export class WorldEngine {
   private made: { q: number; f: Feature; tier: number; dist: number }[] = [];
   private people: People;
   private coins: CoinPile;
-  private show_: Show;
+  private deck = new Group(); // the top of the clouds, for a 100
+  private sea!: Object3D;
+  private veil: HTMLDivElement;
   private streetRoot = new Group();
   private starRow = new Group();
   private stars = 0;
-  private cracks = 0;
   private wave: Mesh;
   private ball: Mesh;
   private ballV = new Vector2();
@@ -151,10 +154,9 @@ export class WorldEngine {
   private yaw = 0;
   private tilt = new Vector2();
   private dist = 60;
-  private view = { pull: 1, rise: 0, turn: 0, pan: 0, lift: 0 };
+  private view = { pull: 1, rise: 0, turn: 0, pan: 0, lift: 0, up: 0, look: 0 };
   private focus = new Vector3();
   private focusK = 0;
-  private shake = 0;
   private skyUp = 14;
   private hf = 1;
 
@@ -194,8 +196,7 @@ export class WorldEngine {
     this.aimLow(0);
     this.people = new People(low ? 90 : 190);
     this.coins = new CoinPile(low);
-    this.show_ = new Show(low);
-    this.scene.add(this.sky.root, this.stage, this.coins.root, this.starRow, this.featureRoot, this.streetRoot, this.people.mesh, this.people.shade, this.show_.root, this.glows.points);
+    this.scene.add(this.sky.root, this.stage, this.coins.root, this.starRow, this.featureRoot, this.streetRoot, this.people.mesh, this.people.shade, this.deck, this.glows.points, this.pools.mesh);
 
     this.wave = new Mesh(new RingGeometry(0.9, 1, 72).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }));
     this.wave.position.y = 0.35;
@@ -204,6 +205,26 @@ export class WorldEngine {
     this.ball.visible = !opts.quiet;
     this.ball.castShadow = true;
     this.scene.add(this.wave, this.ball);
+
+    // The clouds a 100 goes through: some close beside the way up, a field of them to the horizon, and white beneath.
+    const kinds = this.sky.clouds;
+    const at: [number, number, number, number][] = [[-19, -8, 6, 0.5], [21, -2, -4, 0.55], [-7, 5, -34, 0.7], [30, -6, -44, 0.9], [-44, -4, -52, 1], [8, -5, -86, 1.2], [-74, -6, -110, 1.5], [70, -4, -118, 1.5], [-22, -8, -160, 1.8], [128, -8, -190, 2.1], [-150, -8, -200, 2.2], [44, -10, -250, 2.4], [-70, -12, -300, 2.6]];
+    at.forEach(([x, y, z, k], i) => {
+      const c = kinds[i % kinds.length].clone(true);
+      c.position.set(x, y, z);
+      c.rotation.y = i * 1.3;
+      c.scale.setScalar(k);
+      this.deck.add(c);
+    });
+    const white = new Kit(3);
+    white.m.use({ c: 0xffffff, r: 1, p: PAT.none }).box(-1600, -26, -1600, 3200, 4, 3200, 0);
+    this.sea = white.finish({ town: true, shadow: false }).group;
+    this.sea.visible = false;
+    this.deck.add(this.sea);
+    this.deck.visible = false;
+    this.veil = document.createElement("div");
+    this.veil.className = "world-veil";
+    host.appendChild(this.veil);
 
     this.applyQuality();
     this.offs.push(onDaylight((d) => this.applyDaylight(d)));
@@ -451,6 +472,7 @@ export class WorldEngine {
   }
 
   private placeCamera() {
+    if (this.held) return;
     const { cx, cy, w, h } = this.framing();
     const portrait = h > w;
     const b = this.built;
@@ -464,17 +486,12 @@ export class WorldEngine {
     const tx = tx0 + (this.focus.x - tx0) * this.focusK;
     const ty = ty0 + (this.focus.y - ty0) * this.focusK;
     const tz = this.focus.z * this.focusK;
-    this.camera.position.set(tx + Math.sin(az) * Math.cos(beta) * d, Math.max(1.5, ty + Math.sin(beta) * d), tz + Math.cos(az) * Math.cos(beta) * d);
-    this.camera.lookAt(tx, ty, tz);
-    if (this.shake > 0) {
-      const now = performance.now();
-      const s = this.shake * this.dist * 0.012;
-      this.camera.position.x += Math.sin(now * 0.09) * s;
-      this.camera.position.y += Math.sin(now * 0.131) * s * 0.8;
-    }
+    this.camera.position.set(tx + Math.sin(az) * Math.cos(beta) * d, Math.max(1.5, ty + Math.sin(beta) * d) + v.up, tz + Math.cos(az) * Math.cos(beta) * d);
+    this.camera.lookAt(tx, ty + v.up + v.look, tz);
     this.camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h);
     this.camera.updateMatrixWorld();
     this.camera.updateProjectionMatrix();
+    if (this.view.up) return; // the sky stays where it was during a rise
     // How many degrees of open sky sit above the horizon.
     const horizon = new Vector3(Math.sin(az) * -1500, this.camera.position.y, Math.cos(az) * -1500).project(this.camera);
     const hy = ((1 - horizon.y) / 2) * h;
@@ -543,6 +560,7 @@ export class WorldEngine {
     const all = [...own, ...(this.town?.lamps ?? [])];
     const size = b.radius > 24 ? 4.6 : 3.6;
     this.glows.set(all.map((p) => ({ p, size })));
+    this.pools.set(this.town?.lamps ?? []);
     const near = own.slice().sort((p, q) => p.distanceTo(b.door) - q.distanceTo(b.door));
     this.warmFull = [];
     const put = (i: number, p: Vector3, reach: number, power: number, c = 0xffb45c) => {
@@ -616,7 +634,7 @@ export class WorldEngine {
     const want = new Set(LEVEL_MOVE.filter((m) => m > 0).map((m) => buildingFor(Math.min(LEVEL_MAX, level + m))));
     want.delete(this.builtType);
     for (const [type, s] of this.stock) if (!want.has(type)) this.unstock(type, s);
-    this.job = this.ahead([...want]);
+    this.job = this.ahead([...want], buildingFor(Math.min(LEVEL_MAX, level + LEVEL_MOVE[0])));
   }
   private unstock(type: number, s: { b: Built; town?: Town }) {
     for (const g of [s.b.group, s.town?.root]) {
@@ -625,7 +643,8 @@ export class WorldEngine {
     }
     this.stock.delete(type);
   }
-  private *ahead(types: number[]): Generator<void, void> {
+  private *ahead(types: number[], best: number): Generator<void, void> {
+    yield* this.raise(best);
     for (const type of types) {
       if (this.stock.get(type)?.town) continue;
       this.aimLow(type);
@@ -805,12 +824,12 @@ export class WorldEngine {
     if (!b) return;
     const list: Walker[] = [];
     const n = Math.min(26, 1 + this.level);
-    // They keep to the pavement, far enough forward that nobody hides the front.
-    const z = Math.max(b.door.z, b.foot[3]) + 3.6;
+    // They keep to the pavement by the road, off the flower beds and the coins (town.ts sets where it runs).
+    const z = Math.max(b.door.z, b.foot[3]) + (b.radius > 30 ? 15 : 10.5) - 2.2;
     const w = Math.max(9, Math.min(26, b.radius * 0.95));
     const loops: P3[][] = b.strolls ?? [
-      [[-w, 0, z], [w, 0, z + 0.4], [w, 0, z + 2.0], [-w, 0, z + 1.6]],
-      [[-w * 0.8, 0, z + 3.2], [w * 0.9, 0, z + 3.4], [w * 0.7, 0, z + 4.6], [-w, 0, z + 4.4]],
+      [[-w, 0, z], [w, 0, z], [w, 0, z + 0.8], [-w, 0, z + 0.8]],
+      [[-w * 1.5, 0, z + 1], [w * 1.4, 0, z + 1], [w * 1.4, 0, z + 1.8], [-w * 1.5, 0, z + 1.8]],
     ];
     for (let i = 0; i < n; i++) {
       const loop = loops[i % loops.length];
@@ -877,30 +896,25 @@ export class WorldEngine {
   // ---------- The five results (Part F) ----------
 
   /**
-   * What an answer earned, straight after it: the building grows here, not
-   * on Next. 100 about 6 seconds, 85 2.5, 50 1.2, 25 0.8, 0 1.5; a tap skips.
+   * What an answer earned, straight after it (phase 28): one motion, the
+   * rise. The better the answer, the higher the camera goes, straight up
+   * beside the building. The times are in lib/rise.ts, which the word on the
+   * page shares. The building grows here, not on Next. A tap skips it.
    */
-  async result(q: number, tier: number, level?: number): Promise<void> {
+  async result(q: number, tier: number, level?: number, onQuiet?: () => void): Promise<void> {
     if (!this.built) return;
     const to = Math.max(this.level, Math.min(LEVEL_MAX, level ?? this.level + (LEVEL_MOVE[tier] ?? 0)));
     this.inEffect++;
     try {
       if (tier >= 4) return await this.nothing();
       if (this.reduced) {
-        this.features[q - 1] ??= tier;
-        this.addFeature(q, tier);
-        this.level = to;
-        this.coins.set(this.coins.count + COINS_FOR_TIER[tier]);
-        if (tier === 0) this.stars++;
-        this.place(to);
+        this.swap(q, tier, to);
+        this.setCoinsBy(tier);
         this.drawStars();
-        if (tier === 0) await this.stillCity();
         return;
       }
-      if (tier === 0) await this.hundred(q, to);
-      else if (tier === 1) await this.eightyFive(q, to);
-      else if (tier === 2) await this.fifty(q, to);
-      else await this.twentyFive(q, to);
+      if (tier === 0) await this.above(q, to, onQuiet);
+      else await this.rise(q, tier, to);
     } finally {
       this.settle();
       this.inEffect--;
@@ -909,26 +923,16 @@ export class WorldEngine {
 
   private settle() {
     this.hurry = false;
-    this.view = { pull: 1, rise: 0, turn: 0, pan: 0, lift: 0 };
-    this.shake = 0;
+    this.view = { pull: 1, rise: 0, turn: 0, pan: 0, lift: 0, up: 0, look: 0 };
+    this.held = false;
     this.timeScale = 1;
-    this.people.joy = 0;
     LIGHT.uDim.value = 1;
     LIGHT.uRing.value.set(0, 0, 0, 0);
-    if (this.sky.deepen) {
-      this.sky.deepen = 0;
-      this.applyDaylight(getDaylight());
-    }
-    this.show_.hide();
     this.wave.visible = false;
+    this.deck.visible = false;
+    this.veil.style.opacity = "0";
+    if (this.shaft) this.shaft.visible = false;
     this.stage.scale.set(1, 1, 1);
-    this.built?.sections.forEach((s) => {
-      s.visible = true;
-      s.position.y = 0;
-      s.scale.set(1, 1, 1);
-    });
-    for (const c of this.loose) c.visible = true;
-    this.loose = [];
     if (this.trim) this.trim.visible = true;
     this.shadowDirty = true;
     this.placePile();
@@ -937,66 +941,26 @@ export class WorldEngine {
     this.kick();
   }
 
-  /** Swap in the new building with everything hidden, ready to arrive piece by piece. */
-  private ready(q: number, tier: number, to: number): Feature | null {
+  private setCoinsBy(tier: number) {
+    this.coins.set(this.coins.count + COINS_FOR_TIER[tier]);
+  }
+
+  /** The new building, its upgrade and its town, all at once. */
+  private swap(q: number, tier: number, to: number): Feature | null {
     this.features[q - 1] ??= tier;
     this.aimLow(buildingFor(to));
     const f = this.made.some((m) => m.q === q) ? null : this.addFeature(q, tier);
-    if (f) f.group.visible = false;
     this.level = to;
-    this.place(to);
-    const b = this.built!;
-    b.sections.forEach((s) => (s.visible = false));
-    this.loose = b.group.children.filter((c) => c.visible && !b.sections.includes(c as Group));
-    for (const c of this.loose) c.visible = false;
-    if (this.trim) this.trim.visible = false;
+    if (tier === 0) this.stars++;
+    if (buildingFor(to) === this.builtType && !this.fresh) {
+      this.addTrim(to - BUILDING_LOW[this.builtType]);
+      this.placeFeatures();
+      this.mend();
+      this.gather();
+      this.lights();
+      this.foresee(to);
+    } else this.place(to);
     return f;
-  }
-  private loose: Object3D[] = [];
-
-  /** Hide the old one in its own dust: a quick squash into the ground. */
-  private crush(t: number) {
-    const k = clamp01(t);
-    this.stage.scale.set(1 + 0.1 * k, Math.max(0.01, 1 - k * k), 1 + 0.1 * k);
-  }
-
-  /**
-   * Heavy pieces, one after another. Each speeds up as it falls, squashes
-   * the pile as it lands, and throws dust; `land` runs on the frame it hits.
-   */
-  private drops(starts: number[], fall: number, high: number, land: (i: number, last: boolean) => void) {
-    const b = this.built!;
-    const hit = b.sections.map(() => false);
-    let lastHit = -9;
-    let hard = 0;
-    return (s: number) => {
-      b.sections.forEach((g, i) => {
-        const k = (s - starts[i]) / fall;
-        g.visible = k > 0;
-        g.position.y = k >= 1 ? 0 : high * (1 - k * k);
-        if (k >= 1 && !hit[i]) {
-          hit[i] = true;
-          lastHit = s;
-          const last = i === b.sections.length - 1;
-          hard = last ? 1 : 0.5;
-          land(i, last);
-        }
-      });
-      const a = s - lastHit;
-      const sq = a >= 0 && a < 0.6 ? Math.exp(-a * 9) * Math.cos(a * 24) * 0.075 * (0.5 + hard) : 0;
-      this.stage.scale.set(1 + sq * 0.45, 1 - sq, 1 + sq * 0.45);
-      this.shadowDirty = true;
-    };
-  }
-
-  /** A sound that plays once, on its frame, and never when the result was skipped. */
-  private once<A extends unknown[]>(f: (...a: A) => void) {
-    let done = false;
-    return (...a: A) => {
-      if (done) return;
-      done = true;
-      if (!this.hurry) f(...a);
-    };
   }
 
   private popIn(g: Object3D | null | undefined, k: number) {
@@ -1006,274 +970,171 @@ export class WorldEngine {
     g.scale.setScalar(Math.max(0.001, s) * (g.userData.full ?? 1));
   }
 
-  private async hundred(q: number, to: number) {
-    const now = () => this.clockReal;
-    // The breath: everything stops and dims.
-    this.timeScale = 0;
-    await this.run(300, (t) => (LIGHT.uDim.value = 1 - 0.62 * smooth(t)));
-    await this.run(300, () => undefined);
-    // The old building goes down in its own dust.
-    const o = this.built!;
-    this.show_.kick(new Vector3(0, 0, (o.foot[1] + o.foot[3]) / 2), (o.foot[2] - o.foot[0]) * 0.45, (o.foot[3] - o.foot[1]) * 0.45, now(), 0.8);
-    await this.run(140, (t) => this.crush(t));
-    const f = this.ready(q, 0, to);
+  /**
+   * 25, 50 and 85: up beside the building and back. A hop, the roof, or high
+   * over the rooftops until the horizon opens. The building grows as you go.
+   */
+  private async rise(q: number, tier: number, to: number) {
+    const T = RISE[tier];
+    const h0 = this.built!.height;
+    const changed = buildingFor(to) !== this.builtType;
+    const f = this.swap(q, tier, to);
     if (f) f.group.userData.full = f.group.scale.x;
-    this.stage.scale.set(1, 1, 1);
+    this.popIn(f?.group, 0);
     const b = this.built!;
-    const n = b.sections.length;
-    // The pieces come faster and faster, then a short hold before the biggest.
-    const starts = b.sections.map((_, i) => (i === n - 1 ? 1.12 : 0.02 + 0.78 * (i / Math.max(1, n - 1)) ** 0.8));
-    const mid = new Vector3(0, 0, (b.foot[1] + Math.min(b.foot[3], 8)) / 2);
-    const rx = (Math.min(b.foot[2], 30) - Math.max(b.foot[0], -30)) * 0.46;
-    const rz = (Math.min(b.foot[3], 10) - b.foot[1]) * 0.46;
-    const crack = this.coins.crack(true, this.cracks++);
-    crack.mesh.position.set(b.door.x - this.coins.root.position.x, 0.08, b.foot[3] + 3 - this.coins.root.position.z);
-    crack.glow?.position.copy(crack.mesh.position).setY(0.1);
-    const s0 = Math.min(3.2, Math.max(1, b.radius / 11));
-    for (const m of [crack.mesh, crack.glow]) m?.scale.setScalar(s0);
-    const cm = crack.mesh.material as MeshBasicMaterial;
-    const gm = crack.glow?.material as MeshBasicMaterial | undefined;
-    let slam = -1;
-    const drop = this.drops(starts, 0.3, b.height * 0.7 + 16, (i, last) => {
-      this.show_.kick(mid, rx, rz, now(), last ? 1.6 : 0.6);
-      this.shake = Math.max(this.shake, last ? 1 : 0.32);
-      if (!this.hurry) SKY_SOUND.thud(last ? 1 : 0.35 + 0.05 * i);
-      if (last) slam = 0;
-    });
-    const D = 5.2; // seconds from here to the end (0.75 are already gone)
-    const day = getDaylight().p < 0.5;
-    const pour = this.coins.pour(COINS_FOR_TIER[0], true);
-    const jingle = this.once((n: number, ms: number) => SKY_SOUND.coins(n, ms));
-    let prev = 0;
-    let boomed = 0;
-    let cheered = false;
-    await this.run(D * 1000, (t) => {
-      const s = t * D;
-      const dt = Math.max(0, s - prev);
-      prev = s;
-      if (s < 1.8) drop(s);
-      else this.stage.scale.set(1, 1, 1);
-      this.shake = Math.max(0, this.shake - dt * 2.2);
-      LIGHT.uDim.value = 0.38 + 0.62 * smooth(span(s, 1.35, 1.7));
-      if (slam >= 0) {
-        slam += dt;
-        this.timeScale = 1;
-        cm.opacity = clamp01(slam * 12);
-        if (gm) gm.opacity = slam < 0.12 ? slam / 0.12 : 1 - 0.6 * span(slam, 0.2, 2.4);
-        LIGHT.uRing.value.set(0, b.foot[3], slam * 46, 1.4 * (1 - span(slam, 0.2, 1.8)));
-        this.wave.visible = slam < 1.1;
-        this.wave.position.set(0, 0.35, mid.z);
-        this.wave.scale.setScalar(3 + ease(slam / 1.1) * b.radius * 3.2);
-        (this.wave.material as MeshBasicMaterial).opacity = 0.42 * (1 - span(slam, 0, 1.1));
-      }
-      // Up and out until the whole place shows, then back.
-      const out = smooth(span(s, 1.55, 3.0)) * (1 - smooth(span(s, 4.2, 5.15)));
-      const wide = b.radius > 30 ? 1.55 : 2.1;
-      this.view.pull = 1 + (wide - 1) * out;
-      // Low and wide: the city stands against the open sky, where the word is.
-      const tall = this.vh > this.vw;
-      this.view.rise = ((tall ? 5 : 5.5) - (b.pitch + (tall ? 1.5 : 0))) * DEG * out;
-      this.view.turn = -0.34 * out;
-      this.view.lift = Math.tan((this.camera.fov * DEG) / 2) * this.dist * wide * (tall ? 0.18 : 0.32) * out;
-      const deep = day ? smooth(span(s, 1.3, 2.0)) * (1 - smooth(span(s, 4.35, 5.15))) : 0;
-      if (deep !== this.sky.deepen) {
-        this.sky.deepen = deep;
-        this.applyDaylight(getDaylight());
-      }
-      this.people.joy = smooth(span(s, 1.45, 1.7)) * (1 - smooth(span(s, 4.7, 5.2)));
-      if (s > 1.5 && !cheered) {
-        cheered = true;
-        if (!this.hurry) SKY_SOUND.cheer();
-      }
-      for (const c of this.loose) this.popIn(c, span(s, 1.5, 1.8));
-      if (this.trim) this.popIn(this.trim, span(s, 1.6, 1.9));
-      this.popIn(f?.group, span(s, 1.6, 2.0));
-      // Balloons, fireworks (one burst every 0.45 s), coins and the word.
-      const B = b.radius;
-      this.show_.balloons.forEach((g, i) => {
-        const u = span(s, 1.6 + i * 0.13, 5.0);
-        g.visible = u > 0 && u < 1;
-        const side = i % 2 ? 1 : -1;
-        const z = 0.8 + B / 26;
-        g.scale.setScalar(z);
-        // They keep to the sides and under the word.
-        g.position.set(side * (B * 1.25 + (i >> 1) * B * 0.7 + 3) + Math.sin(s + i) * 0.6, -14 * z + (17 + B * 0.55 + ((i * 7) % 5) * B * 0.12) * ease(u * 1.15), -B * 0.5 - i * 4);
-        g.rotation.y = i + s * 0.12;
-      });
-      this.show_.sparks.mesh.visible = s > 1.9 && s < 4.9;
-      if (this.show_.sparks.mesh.visible) {
-        for (let j = 0; j < 5; j++) {
-          const u = (s - 1.95 - j * 0.45) / 1.35;
-          const seat = ((j * 2 + 1) % 5) - 2;
-          this.show_.sparks.burst(j, new Vector3(seat * B * 0.8, B * 1.0 + b.height * 0.5 + (j % 2) * B * 0.4, -B * 1.1), u, B * 0.8, [0xffd35a, 0xff6a5a, 0x6ac8ff, 0xd08aff, 0x8af0a0][j]);
-          if (u > 0 && j >= boomed) {
-            boomed = j + 1;
-            if (!this.hurry) SKY_SOUND.firework(j);
-          }
-        }
-        this.show_.sparks.flush();
-      }
-      this.show_.coins(span(s, 1.7, 4.4), new Vector3(0, 0, b.foot[3] * 0.4), B * 1.5, B * 1.6 + b.height * 0.5);
-      pour(span(s, 1.75, 3.6));
-      if (s > 1.75) jingle(34, 1800);
-      this.placeCamera();
-      const word = smooth(span(s, 2.0, 2.5)) * (1 - smooth(span(s, 4.15, 4.6)));
-      this.show_.sky(this.camera, word, this.vh > this.vw ? 0.96 : 0.78, this.vh > this.vw ? 0.56 : 0.7);
-    });
-    cm.opacity = 1;
-    if (gm) gm.opacity = 0.35;
-    this.stars++;
-  }
-
-  /** Reduced motion: one still picture of the whole place in the evening, with the word. A tap ends it. */
-  private stillCity(): Promise<void> {
-    const b = this.built!;
-    const tall = this.vh > this.vw;
-    const wide = b.radius > 30 ? 1.55 : 2.1;
-    this.view.pull = wide;
-    this.view.rise = ((tall ? 5 : 5.5) - (b.pitch + (tall ? 1.5 : 0))) * DEG;
-    this.view.lift = Math.tan((this.camera.fov * DEG) / 2) * this.dist * wide * (tall ? 0.18 : 0.32);
-    this.sky.deepen = getDaylight().p < 0.5 ? 1 : 0;
-    this.people.joy = 1;
-    this.people.tick(0.2);
-    this.placeCamera();
-    this.applyDaylight(getDaylight());
-    this.show_.sky(this.camera, 1, tall ? 0.96 : 0.78, tall ? 0.56 : 0.7);
-    this.kick();
-    return new Promise((resolve) => {
-      const end = () => {
-        window.clearTimeout(id);
-        this.endStill = null;
-        resolve();
-      };
-      const id = window.setTimeout(end, 3000);
-      this.endStill = end;
-    });
-  }
-  private endStill: (() => void) | null = null;
-
-  private async eightyFive(q: number, to: number) {
-    const o = this.built!;
-    this.show_.kick(new Vector3(0, 0, 0), (o.foot[2] - o.foot[0]) * 0.4, 5, this.clockReal, 0.6);
-    await this.run(160, (t) => this.crush(t));
-    const f = this.ready(q, 1, to);
-    this.stage.scale.set(1, 1, 1);
-    const b = this.built!;
-    const n = b.sections.length;
-    const starts = b.sections.map((_, i) => 0.05 + (i / Math.max(1, n)) * 1.0);
-    const rx = (Math.min(b.foot[2], 26) - Math.max(b.foot[0], -26)) * 0.46;
-    const drop = this.drops(starts, 0.24, 7 + b.height * 0.12, (i, last) => {
-      this.show_.kick(new Vector3(0, 0, 0), rx, 5, this.clockReal, last ? 0.9 : 0.35);
-      this.shake = Math.max(this.shake, last ? 0.4 : 0.12);
-      if (!this.hurry) SKY_SOUND.thud(last ? 0.6 : 0.22 + i * 0.03);
-    });
-    const crack = this.coins.crack(false, this.cracks++);
-    const m = crack.mesh.material as MeshBasicMaterial;
-    const pour = this.coins.pour(COINS_FOR_TIER[1], false);
-    const jingle = this.once((n: number, ms: number) => SKY_SOUND.coins(n, ms));
-    let prev = 0;
-    let rang = false;
-    const D = 2.34;
-    await this.run(D * 1000, (t) => {
-      const s = t * D;
-      this.shake = Math.max(0, this.shake - (s - prev) * 1.8);
-      prev = s;
-      drop(s);
-      const out = smooth(span(s, 0, 0.7)) * (1 - smooth(span(s, 1.75, 2.3)));
-      this.view.pull = 1 + 0.24 * out;
-      this.view.rise = 2 * DEG * out;
-      this.people.joy = 0.85 * smooth(span(s, 1.2, 1.4)) * (1 - smooth(span(s, 2.0, 2.3)));
-      for (const c of this.loose) this.popIn(c, span(s, 1.1, 1.4));
-      if (this.trim) this.popIn(this.trim, span(s, 1.2, 1.5));
-      this.popIn(f?.group, span(s, 1.2, 1.6));
-      if (s > 1.2 && !rang) {
-        rang = true;
-        if (!this.hurry) SKY_SOUND.chord();
-      }
-      for (let i = 0; i < 2; i++) {
-        const g = this.show_.balloons[i];
-        const u = span(s, 0.35 + i * 0.25, D);
-        g.visible = u > 0 && u < 1;
-        const z = 0.7 + b.radius / 40;
-        g.scale.setScalar(z);
-        g.position.set((i ? 1 : -1) * b.radius * 0.72, -12 * z + (22 + b.radius * 0.9 + b.height * 0.3) * u, -b.radius * 0.7 - 6);
-      }
-      pour(span(s, 0.7, 2.2));
-      if (s > 0.7) jingle(18, 1500);
-      m.opacity = clamp01((s - 1.2) / 0.15);
-    });
-    m.opacity = 1;
-  }
-
-  private async fifty(q: number, to: number) {
-    const same = buildingFor(to) === this.builtType;
-    const D = 1.2;
-    let f: Feature | null = null;
-    let drop: ((s: number) => void) | null = null;
-    if (same) {
-      this.features[q - 1] ??= 2;
-      f = this.made.some((m) => m.q === q) ? null : this.addFeature(q, 2);
-      this.level = to;
-      this.addTrim(to - BUILDING_LOW[this.builtType]);
-      if (this.trim) this.trim.visible = false;
-      this.placeFeatures();
-      this.mend();
-      this.gather();
-      this.lights();
-    } else {
-      await this.run(110, (t) => this.crush(t));
-      f = this.ready(q, 2, to);
-      this.stage.scale.set(1, 1, 1);
-      const n = this.built!.sections.length;
-      drop = this.drops(this.built!.sections.map((_, i) => (i / n) * 0.5), 0.2, 4, () => undefined);
-    }
-    if (!this.hurry) SKY_SOUND.pop();
-    const pour = this.coins.pour(COINS_FOR_TIER[2], false);
-    const jingle = this.once((n: number, ms: number) => SKY_SOUND.coins(n, ms));
-    await this.run((D - (same ? 0 : 0.11)) * 1000, (t) => {
-      const s = t * D;
-      drop?.(s);
-      for (const c of this.loose) this.popIn(c, span(s, 0.6, 0.85));
-      if (this.trim) this.popIn(this.trim, span(s, 0.6, 0.9));
-      this.popIn(f?.group, span(s, same ? 0.1 : 0.55, same ? 0.6 : 0.95));
-      pour(span(s, 0.35, 1.15));
-      if (s > 0.35) jingle(5, 700);
-      this.shadowDirty = true;
-    });
-  }
-
-  private async twentyFive(q: number, to: number) {
-    this.features[q - 1] ??= 3;
-    this.level = to;
-    const f = this.made.some((m) => m.q === q) ? null : this.addFeature(q, 3);
-    this.placeFeatures();
-    this.mend();
-    this.gather();
-    this.lights();
-    if (!this.hurry) SKY_SOUND.small();
-    const pour = this.coins.pour(COINS_FOR_TIER[3], false);
-    const jingle = this.once((n: number, ms: number) => SKY_SOUND.coins(n, ms));
-    const fix = this.built?.repairs?.[q - 1]?.good;
-    await this.run(800, (t) => {
-      if (this.builtType) this.popIn(f?.group, span(t, 0.05, 0.6));
-      if (fix) this.popIn(fix, span(t, 0.05, 0.6));
-      pour(span(t, 0.2, 0.9));
-      if (t > 0.7) jingle(1, 200);
+    const from = changed ? Math.min(1, h0 / b.height) : 1;
+    const far = this.dist / 60;
+    const top = tier === 3 ? 1.5 * far : tier === 2 ? b.height * 0.55 + 4 * far : Math.max(44 * far, b.height * 0.9 + 26 * far);
+    const grow = this.coins.grow(COINS_FOR_TIER[tier]);
+    const all = T.still + T.up + T.hold + T.down;
+    const level = this.dist * Math.tan((b.pitch - (this.vh > this.vw ? 5 : 1)) * DEG);
+    if (!this.hurry) SKY_SOUND.result(tier);
+    await this.run(all * 1000, (t) => {
+      const s = t * all - T.still;
+      // Up with a pull, down softly.
+      const k = s < T.up ? smooth(span(s, 0, T.up)) : 1 - smooth(span(s, T.up + T.hold, T.up + T.hold + T.down));
+      this.view.up = top * k;
+      this.view.look = tier === 1 ? level * k : 0;
+      if (changed) this.stage.scale.set(1, from + (1 - from) * ease(span(s, 0, T.up * 0.9)), 1);
+      const land = span(s, T.up + T.hold + T.down * 0.35, T.up + T.hold + T.down * 0.95);
+      this.popIn(f?.group, land);
+      grow(land);
       this.shadowDirty = true;
     });
   }
 
   /**
-   * A 0 changes nothing, and that is the joke (about 1.5 seconds): the world
-   * goes still, a fly lands on the sign, rubs its legs and leaves, and a leaf
-   * rolls past. No coins, nothing built, nothing taken away.
+   * A 100: a held breath, then up past floor after floor and through the
+   * clouds into quiet sky. Nothing moves there while the word fills (it is
+   * text on the page). The new building is put up below, out of sight, and
+   * the camera drops back onto it.
+   */
+  private async above(q: number, to: number, onQuiet?: () => void) {
+    const T = RISE[0];
+    const cam = this.camera;
+    this.timeScale = 0;
+    // The still moment is also when the floors are made, so nothing stutters later.
+    this.placeCamera();
+    const shaft = this.floors(buildingFor(to));
+    const roof = this.built!.height * 0.9;
+    shaft.position.set(0, roof, -1.5);
+    shaft.scale.set(1, 0.001, 1);
+    shaft.visible = true;
+    const high = Math.max(120, roof + 105);
+    this.deck.position.set(0, high, 0);
+    this.deck.rotation.y = this.baseAz() + this.yaw;
+    await this.run(T.still * 1000, () => undefined);
+    if (!this.hurry) SKY_SOUND.result(0);
+    this.deck.visible = true;
+    const level = this.dist * Math.tan((this.built!.pitch + (this.vh > this.vw ? 11 : 6)) * DEG);
+    const veil = () => {
+      const near = 1 - Math.abs(cam.position.y - high - 4) / 26;
+      this.veil.style.opacity = String(Math.round(smooth(near * 1.6) * 50) / 50);
+      this.sea.visible = cam.position.y > high + 4;
+    };
+    const U = high + 26;
+    await this.run(T.up * 1000, (t) => {
+      // Slow, then pulling hard, then easing into the open.
+      const k = t < 0.8 ? 0.74 * (t / 0.8) ** 2.7 : 0.74 + 0.26 * (1 - (1 - (t - 0.8) / 0.2) ** 2);
+      this.view.up = U * k;
+      this.view.look = level * smooth(span(t, 0.62, 1));
+      this.view.pull = 1 - 0.36 * smooth(span(t, 0, 0.45)) + 0.36 * smooth(span(t, 0.8, 1));
+      shaft.scale.y = Math.max(0.001, ease(span(t, 0, 0.36)));
+      this.shadowDirty = true;
+      this.placeCamera();
+      veil();
+    });
+    // Quiet. The view is held exactly still while everything below changes.
+    this.held = true;
+    if (!this.hurry) onQuiet?.(); // the word on the page starts from here
+    const at = cam.position.clone();
+    const facing = cam.quaternion.clone();
+    shaft.visible = false;
+    let f: Feature | null = null;
+    let done = false;
+    await this.run((T.fill + T.hold) * 1000, (t) => {
+      if (done || (t < 0.02 && !this.hurry)) return;
+      done = true;
+      f = this.swap(q, 0, to);
+    });
+    void f;
+    this.held = false;
+    this.view.pull = 1;
+    const grow = this.coins.grow(COINS_FOR_TIER[0]);
+    const above = this.view.up;
+    const looking = this.view.look;
+    await this.run(T.down * 1000, (t) => {
+      const e = 1 - (1 - t) ** 3;
+      this.view.up = above * (1 - e);
+      this.view.look = looking * (1 - smooth(span(e, 0, 0.7)));
+      this.placeCamera();
+      // From exactly where the picture was held into the new building's own view.
+      const back = 1 - smooth(span(e, 0, 0.6));
+      if (back > 0) {
+        const down = at.clone().setY(at.y - above * e);
+        cam.position.lerp(down, back);
+        cam.quaternion.slerp(facing, back * (1 - e));
+        cam.updateMatrixWorld();
+      }
+      this.steered = true;
+      veil();
+      this.timeScale = smooth(t);
+      grow(span(e, 0.75, 1));
+      this.shadowDirty = true;
+    });
+  }
+  private held = false; // the camera stays where it is
+  private steered = false; // this picture's camera was set by the drop
+
+  /** Floors in the new building's own walls, stacked up to the clouds: made ahead of time, or now if need be. */
+  private floors(type: number): Group {
+    for (const _ of this.raise(type)) void _;
+    return this.shaft!;
+  }
+  private *raise(type: number): Generator<void, void> {
+    const kind = type >= 7 || type === 5 ? 2 : type === 2 || type === 4 ? 1 : 0;
+    if (this.shaft && this.shaftKind === kind) return;
+    const wall = kind === 1 ? S.brick : kind === 2 ? S.blueDark : S.stoneHi;
+    const k = loose(() => new Kit(7));
+    const W = 11;
+    const D = 8;
+    for (let i = 0; i < 26; i++) {
+      loose(() => {
+        const y = i * 4.4;
+        k.box(-W / 2, y, -D, W, 4.4, D, wall, { bev: 0 });
+        k.box(-W / 2 - 0.35, y + 4.05, -D - 0.35, W + 0.7, 0.35, D + 0.7, S.white, { bev: 0, studs: i % 3 === 0 });
+        for (let j = 0; j < 4; j++) pane(k, -W / 2 + 0.75 + j * 2.6, y + 1.05, 0, 1.7, 2.3);
+        k.push(W / 2, 0, 0, Math.PI / 2);
+        for (let j = 0; j < 3; j++) pane(k, 0.6 + j * 2.5, y + 1.05, 0, 1.6, 2.3);
+        k.pop();
+      });
+      yield;
+    }
+    const g = loose(() => k.finish().group);
+    if (this.shaft) {
+      this.scene.remove(this.shaft);
+      scrap(this.shaft);
+    }
+    g.visible = false;
+    this.scene.add(g);
+    this.shaft = g;
+    this.shaftKind = kind;
+    this.cold = [...(this.cold ?? this.effects()), g];
+  }
+  private shaft: Group | null = null;
+  private shaftKind = -1;
+
+  /**
+   * A 0 changes nothing, and that is the joke: the world goes still, the
+   * camera doesn't move, a fly lands on the sign, rubs its legs and leaves.
+   * No coins, nothing built, nothing taken away.
    */
   private async nothing(): Promise<void> {
     const b = this.built;
     if (!b || this.reduced) return;
     const s = b.sign;
     const z = Math.max(1, b.radius / 13);
-    if (!this.hurry) SKY_SOUND.fly();
+    
     const fly = piece((k) => {
       k.m.use({ c: 0x16171d, r: 0.3 }).ball(0, 0, 0, 0.42, 0.26, 0.26, 12, 8).ball(0.42, 0.04, 0, 0.18, 0.18, 0.2, 10, 7);
       k.m.use({ c: 0xb3202a, r: 0.2 }).ball(0.52, 0.1, 0.13, 0.09, 0.11, 0.09, 8, 6).ball(0.52, 0.1, -0.13, 0.09, 0.11, 0.09, 8, 6);
@@ -1286,14 +1147,12 @@ export class WorldEngine {
       return w;
     });
     fly.scale.setScalar(z * 1.15);
-    const leaf = piece((k) => k.m.use(S.leafLime).ball(0, 0, 0, 0.55, 0.05, 0.3, 10, 5));
-    leaf.scale.setScalar(z);
-    this.scene.add(fly, leaf);
+    this.scene.add(fly);
     const land = new Vector3(s.x + s.w * 0.22, s.y + s.h + 0.42 * z, s.z - 0.1);
     const from = new Vector3(land.x - 24 * z, land.y + 6 * z, land.z + 10 * z);
     const to = new Vector3(land.x + 24 * z, land.y + 9 * z, land.z + 4 * z);
     this.timeScale = 0;
-    await this.run(1500, (t) => {
+    await this.run(RISE[4].still * 1000, (t) => {
       const flap = Math.sin(t * 260) * 0.8;
       if (t < 0.4) {
         const k = t / 0.4;
@@ -1304,12 +1163,9 @@ export class WorldEngine {
         fly.rotation.y = Math.sin(t * 60) * 0.12;
       } else fly.position.lerpVectors(land, to, ((t - 0.72) / 0.28) ** 2);
       wings.forEach((w, i) => (w.rotation.x = t < 0.4 || t > 0.72 ? (i ? -1 : 1) * flap : 0.1));
-      leaf.position.set((-18 + t * 34) * z, (0.25 + Math.abs(Math.sin(t * 14)) * 0.35) * z, b.door.z + 4 * z);
-      leaf.rotation.set(t * 4, 0, -t * 14);
     });
-    this.scene.remove(fly, leaf);
+    this.scene.remove(fly);
     scrap(fly);
-    scrap(leaf);
   }
 
   // ---------- The ending ----------
@@ -1404,7 +1260,7 @@ export class WorldEngine {
       const nx = Math.max(12, Math.round(w * 5));
       const ny = 7;
       const m = k.m;
-      m.use({ c: 0xf0e6d2, r: 0.92 });
+      m.use({ c: 0xf0e6d2, r: 0.92, p: PAT.none });
       const pt = (i: number, j: number): P3 => {
         const u = i / nx;
         const v = j / ny;
@@ -1665,8 +1521,8 @@ export class WorldEngine {
         break;
       }
       case "sun": {
-        const s0 = this.sky.sunGlow.scale.x;
-        void this.run(900, (t) => this.sky.sunGlow.scale.setScalar(s0 * (1 + Math.sin(t * Math.PI) * 0.35)));
+        const s0 = this.sky.sun.scale.x;
+        void this.run(900, (t) => this.sky.sun.scale.setScalar(s0 * (1 + Math.sin(t * Math.PI) * 0.16)));
         break;
       }
       case "moon": {
@@ -1793,7 +1649,6 @@ export class WorldEngine {
   /** Jump to the end of whatever is playing. */
   skip() {
     if (this.inEffect) this.hurry = true;
-    this.endStill?.();
     this.stop();
   }
 
@@ -1820,7 +1675,6 @@ export class WorldEngine {
     }
   };
 
-  private clockReal = 0;
   private shadowTick = 0;
 
   private frame = (now: number) => {
@@ -1836,7 +1690,6 @@ export class WorldEngine {
     }
     const dt = this.lastTick ? Math.min(0.1, (now - this.lastTick) / 1000) : 0;
     this.lastTick = now;
-    this.clockReal += dt;
     this.boxDt = dt;
     for (const a of [...this.anims]) {
       if (a.start < 0) a.start = now;
@@ -1868,9 +1721,9 @@ export class WorldEngine {
       this.tilt.lerp(this.tiltTo, 1 - Math.exp(-dt * 5));
       this.sky.tick(this.camera, step, false);
     } else this.sky.tick(this.camera, 0, true);
-    this.show_.tick(this.clockReal);
     this.moveBall(dt);
-    this.placeCamera();
+    if (this.steered) this.steered = false;
+    else this.placeCamera();
     if (this.cold?.length !== 0 && !this.reduced && !this.opts.quiet && !busy && !this.inEffect && !(this.shadowDirty && this.renderer.shadowMap.enabled) && now - this.builtAt > 1200) this.warm();
     this.draw();
     if (busy) this.watch(now);
@@ -1908,7 +1761,7 @@ export class WorldEngine {
    */
   private cold: Object3D[] | null = null;
   private effects() {
-    return [...this.show_.root.children, this.wave, ...this.coins.warmers];
+    return [this.wave, ...this.deck.children, ...(this.shaft ? [this.shaft] : [])];
   }
   private warm() {
     this.cold ??= this.effects();
@@ -2007,6 +1860,7 @@ export class WorldEngine {
     this.post?.dispose();
     this.sky.dispose();
     this.glows.dispose();
+    this.pools.dispose();
     scrap(this.scene);
     this.mats.dispose();
     this.renderer.dispose();

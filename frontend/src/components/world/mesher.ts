@@ -30,6 +30,9 @@ export const PAT = {
   corrugated: 16,
   panels: 17, // smooth stone panels with fine joints
   paint: 18, // car paint: a clear coat over colour
+  goods: 19, // a pane filled with shelves of goods
+  poster: 20, // a pane filled with a poster
+  none: 21, // no picture at all (cloth, glass jars, things that glow)
 } as const;
 
 export interface Surf {
@@ -345,6 +348,7 @@ export class Mesher {
     const Z = z + d;
     const f = (nx: number, ny: number, nz: number, a: V3, b: V3, c: V3, e: V3, u: number, v: number) => {
       if (Math.min(u, v) * k < this.hair * 0.8 || !this.seen(cx + (nx * w) / 2, cy + (ny * h) / 2, cz + (nz * d) / 2, nx, ny, nz)) return;
+      if (this.filled) return void this.pane(a, b, c, e, nx, ny, nz);
       const i = this.vert(a[0], a[1], a[2], nx, ny, nz);
       this.vert(b[0], b[1], b[2], nx, ny, nz);
       this.vert(c[0], c[1], c[2], nx, ny, nz);
@@ -372,7 +376,7 @@ export class Mesher {
     const min = Math.min(w, h, d);
     const b = bev ?? (min < 0.16 ? 0 : Math.min(0.09, min * 0.22));
     // A bevel under a pixel wide can't be seen.
-    if (this.low && (this.coarse || b * this.px(x + w / 2, y + h / 2, z + d / 2) < 1)) return this.plain(x, y, z, w, h, d);
+    if (this.filled || (this.low && (this.coarse || b * this.px(x + w / 2, y + h / 2, z + d / 2) < 1))) return this.plain(x, y, z, w, h, d);
     this.room(24, 132);
     const base = this.nv;
     const hw = w / 2;
@@ -656,10 +660,28 @@ export class Mesher {
     const ny = uz * vx - ux * vz;
     const nz = ux * vy - uy * vx;
     if (this.low && !this.seen((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2, nx, ny, nz)) return this;
+    if (this.filled) return this.pane(a, b, c, d, nx, ny, nz);
     const i = this.vert(a[0], a[1], a[2], nx, ny, nz);
     this.vert(b[0], b[1], b[2], nx, ny, nz);
     this.vert(c[0], c[1], c[2], nx, ny, nz);
     this.vert(d[0], d[1], d[2], nx, ny, nz);
+    this.tri(i, i + 1, i + 2);
+    this.tri(i, i + 2, i + 3);
+    return this;
+  }
+
+  /** A picture stretched over a face: its corners carry where they are in the picture. */
+  private get filled() {
+    return this.sp === PAT.room || this.sp === PAT.goods || this.sp === PAT.poster;
+  }
+  private pane(a: V3, b: V3, c: V3, d: V3, nx: number, ny: number, nz: number): this {
+    const k = this.sk;
+    const i = this.nv;
+    [a, b, c, d].forEach((p, q) => {
+      this.sk = q === 1 || q === 2 ? 255 : 0;
+      this.vert(p[0], p[1], p[2], nx, ny, nz, q > 1 ? 1 : 0);
+    });
+    this.sk = k;
     this.tri(i, i + 1, i + 2);
     this.tri(i, i + 2, i + 3);
     return this;

@@ -1,17 +1,10 @@
 import {
-  AdditiveBlending,
-  CanvasTexture,
-  DoubleSide,
   DynamicDrawUsage,
   Euler,
   Group,
   InstancedMesh,
   Matrix4,
-  Mesh,
-  MeshBasicMaterial,
-  PlaneGeometry,
   Quaternion,
-  SRGBColorSpace,
   Vector3,
 } from "three";
 import { MATS } from "./kit";
@@ -112,11 +105,8 @@ export class CoinPile {
   private one = new Vector3(1, 1, 1);
   private e = new Euler();
   private v = new Vector3();
-  private hidden = new Vector3(0, -50, 0);
   /** Slow machines get half the coins per pour (the speed rule: cut coins first). */
   thin = false;
-  private cracks: Mesh[] = [];
-  readonly warmers: Mesh[] = [];
 
   constructor(light: boolean) {
     this.mesh = new InstancedMesh(coinShape(1, light ? 12 : 22), MATS.current!.hero, MAX);
@@ -125,23 +115,6 @@ export class CoinPile {
     this.mesh.castShadow = !light;
     this.mesh.frustumCulled = false;
     this.root.add(this.mesh);
-    // The crack's two materials, compiled at the start under the lawn, so
-    // the first 85 or 100 doesn't stall a slow machine while shaders build.
-    const dot = crackTexture(0, false, false);
-    for (const glow of [false, true]) {
-      const warm = new Mesh(
-        new PlaneGeometry(0.01, 0.01),
-        new MeshBasicMaterial({ map: dot, transparent: true, depthWrite: false, opacity: 0.01, ...(glow ? { blending: AdditiveBlending } : {}) })
-      );
-      warm.position.set(0, -40, 0);
-      this.warmers.push(warm);
-      this.root.add(warm);
-    }
-    // And a searchlight's.
-    const beam = new Mesh(new PlaneGeometry(0.01, 0.01), new MeshBasicMaterial({ transparent: true, opacity: 0.01, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }));
-    beam.position.set(0, -40, 0);
-    this.warmers.push(beam);
-    this.root.add(beam);
   }
 
   /** Simpler coins, or full ones, when the quality changes. */
@@ -199,40 +172,15 @@ export class CoinPile {
     this.mesh.computeBoundingSphere();
   }
 
-  /**
-   * Coins fall from the sky onto their slots over `ms`. Returns a step
-   * function for the engine's animation loop (t from 0 to 1).
-   */
-  pour(add: number, landslide: boolean): (t: number) => void {
+  /** New coins come up quietly in their places, from the bottom of the pile to the top (t from 0 to 1). */
+  grow(add: number): (t: number) => void {
     const from = this.shown;
     const to = Math.min(this.slots.length, from + (this.thin ? Math.ceil(add / 2) : add));
-    this.lay(from);
-    const base = this.ids.length - from; // where coin i is drawn, less i
-    for (let i = from; i < to; i++) this.ids.push(i);
-    this.mesh.count = to + base;
-    const fall = landslide ? 0.32 : 0.4;
+    let was = from;
     return (t: number) => {
-      for (let i = from; i < to; i++) {
-        const s = this.slots[i];
-        const at = ((i - from) / Math.max(1, to - from)) * (1 - fall);
-        const k = Math.min(1, Math.max(0, (t - at) / fall));
-        const h = hash(i + 9);
-        // A landslide pours from up the hill behind; ordinary drops fall from straight above.
-        const sx = landslide ? s.pos.x - 6 - h * 4 : s.pos.x + (h - 0.5) * 2;
-        const sy = s.pos.y + 14 + h * 8;
-        const e = k * k;
-        const bounce = k >= 1 ? 0 : Math.max(0, Math.sin(Math.min(1, (k - 0.82) / 0.18) * Math.PI)) * 0.25;
-        if (k >= 1 && t < 1) {
-          this.place(i + base, s.pos, s.tilt);
-          continue;
-        }
-        this.v.set(sx + (s.pos.x - sx) * (landslide ? 1 - (1 - k) ** 2 : k), sy + (s.pos.y - sy) * e + bounce, s.pos.z);
-        this.place(i + base, k <= 0 ? this.hidden : this.v, s.tilt, (1 - k) * 9 * (h + 0.5));
-      }
-      this.mesh.instanceMatrix.needsUpdate = true;
-      if (t >= 1) {
-        this.set(to);
-      }
+      const n = from + Math.round((to - from) * t);
+      if (n !== was || t >= 1) this.set(n);
+      was = n;
     };
   }
 
@@ -247,74 +195,4 @@ export class CoinPile {
       this.mesh.instanceMatrix.needsUpdate = true;
     };
   }
-
-  /** A crack in the lawn beside the pile. Small for 85, big and gold-lit for 100. It stays for the day. */
-  crack(big: boolean, index: number): { mesh: Mesh; glow: Mesh | null } {
-    const size = big ? 14 : 7;
-    const seed = index * 31 + (big ? 7 : 3);
-    const tex = crackTexture(seed, big, false);
-    const mesh = new Mesh(new PlaneGeometry(size, size), new MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 }));
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.rotation.z = hash(seed) * Math.PI * 2;
-    mesh.position.set((hash(seed + 1) - 0.5) * 3, 0.06 + this.cracks.length * 0.002, R0 * 0.6 + (hash(seed + 2) - 0.2) * 3);
-    mesh.renderOrder = 1;
-    this.root.add(mesh);
-    this.cracks.push(mesh);
-    let glow: Mesh | null = null;
-    if (big) {
-      glow = new Mesh(
-        new PlaneGeometry(size, size),
-        new MeshBasicMaterial({ map: crackTexture(seed, true, true), transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0 })
-      );
-      glow.rotation.copy(mesh.rotation);
-      glow.position.copy(mesh.position).setY(mesh.position.y + 0.01);
-      glow.renderOrder = 2;
-      this.root.add(glow);
-    }
-    return { mesh, glow };
-  }
-}
-
-/** Jagged branching lines from the centre; fixed by the seed. */
-function crackTexture(seed: number, big: boolean, glow: boolean): CanvasTexture {
-  const S = 256;
-  const c = document.createElement("canvas");
-  c.width = S;
-  c.height = S;
-  const g = c.getContext("2d");
-  if (g) {
-    g.lineCap = "round";
-    g.lineJoin = "round";
-    const arms = big ? 7 : 4;
-    let n = seed;
-    const rnd = () => hash(n++);
-    const draw = (x: number, y: number, a: number, len: number, w: number, depth: number) => {
-      g.lineWidth = w;
-      g.beginPath();
-      g.moveTo(x, y);
-      let px = x;
-      let py = y;
-      const steps = 5;
-      for (let s = 0; s < steps; s++) {
-        a += (rnd() - 0.5) * 0.9;
-        px += Math.cos(a) * (len / steps);
-        py += Math.sin(a) * (len / steps);
-        g.lineTo(px, py);
-      }
-      g.stroke();
-      if (depth > 0) draw(px, py, a + (rnd() - 0.5) * 1.4, len * 0.55, w * 0.6, depth - 1);
-    };
-    if (glow) {
-      g.strokeStyle = "rgba(255, 205, 70, 1)";
-      g.shadowColor = "rgba(255, 190, 40, 1)";
-      g.shadowBlur = 10;
-    } else g.strokeStyle = "rgba(40, 26, 14, 0.85)";
-    for (let i = 0; i < arms; i++) {
-      const a = (i / arms) * Math.PI * 2 + rnd();
-      draw(S / 2, S / 2, a, (big ? 0.4 : 0.3) * S * (0.7 + rnd() * 0.3), glow ? 3 : big ? 6 : 4, 2);
-    }
-  }
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  return t;
 }

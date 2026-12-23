@@ -91,6 +91,20 @@ function done(k: Kit, names: string[], rest: Omit<Built, "group" | "sections" | 
 }
 
 /** A gutter along the eaves with a pipe down one end. */
+/** A framed picture on a wall facing the front: a poster, or shelves of goods. */
+function picture(k: Kit, x: number, y: number, z: number, w: number, h: number, kind: "poster" | "goods" = "poster", frame: Tone = S.woodDark) {
+  k.box(x - 0.1, y - 0.1, z, w + 0.2, h + 0.2, 0.08, frame, { bev: 0 });
+  k.m.use(kind === "poster" ? { c: 0xffffff, r: 0.8, p: PAT.poster } : { c: 0xffffff, r: 0.5, p: PAT.goods, g: 0xffb45a, at: 0.26 }).quad([x, y, z + 0.1], [x + w, y, z + 0.1], [x + w, y + h, z + 0.1], [x, y + h, z + 0.1]);
+}
+
+/** Roof machines: a grey box with a fan and louvres, on two rails. */
+function aircon(k: Kit, x: number, y: number, z: number, w = 2.2, d = 1.8) {
+  for (const q of [0.15, d - 0.35]) k.box(x - 0.1, y, z + q, w + 0.2, 0.18, 0.2, S.iron, { bev: 0 });
+  k.box(x, y + 0.18, z, w, 1.3, d, S.steel, { bev: 0.05 });
+  for (let i = 0; i < 4; i++) k.box(x + 0.15, y + 0.4 + i * 0.25, z + d, w - 0.3, 0.1, 0.06, S.dark, { bev: 0 });
+  k.cyl(x + w / 2, y + 1.48, z + d / 2, Math.min(w, d) * 0.36, 0.1, S.dark, { seg: 16 });
+}
+
 function gutter(k: Kit, x0: number, x1: number, y: number, z: number, pipe: "left" | "right" | "none" = "right", foot = 0) {
   k.rod([x0, y, z], [x1, y, z], 0.14, S.steel, 8);
   if (pipe === "none") return;
@@ -162,7 +176,19 @@ function shed(): Built {
   sheet(x0 + 2.8, 3.4, 0.09, -0.02, { ...S.tin, c: 0x7d828a });
   sheet(x0 + 6.0, 3.6, 0.02, 0.022, S.tin);
   sheet(x0 + 4.1, 1.9, 0.24, -0.09, S.rust, 2.6);
-  k.box(x0 + 7.0, ry + 1.2, z1 - 3.4, 0.9, 0.42, 0.7, S.brick); // a brick holding the tin down
+  k.box(x0 + 7.0, ry + 1.2, z1 - 3.4, 0.9, 0.42, 0.7, S.brick, { studs: true }); // a brick holding the tin down
+  k.m.use(S.tyre).push(x0 + 2.2, ry + 1.05, z1 - 3.0).tilt(Math.PI / 2 + 0.21).torus(0, 0, 0, 0.5, 0.2, 18, 8).pop();
+  // A gutter along the front edge, tied up with wire, running into the barrel.
+  k.box(x0 - 0.5, ry - 0.06, z1 + 0.78, 9.6, 0.2, 0.26, S.rust, { bev: 0 });
+  for (let i = 0; i < 5; i++) k.box(x0 + 0.1 + i * 2.1, ry - 0.1, z1 + 0.74, 0.08, 0.34, 0.34, S.iron, { bev: 0 });
+  // The long side: old notices, a shelf of tins, a saw, stacked firewood.
+  k.onWall(1, x0, x1, z0, z1, (len) => {
+    picture(k, 0.75, 1.9, 0.06, 1.25, 1.6);
+    picture(k, 2.2, 2.2, 0.06, 0.95, 1.2);
+    k.box(len - 2.6, 2.7, 0, 1.9, 0.12, 0.5, S.wood, { bev: 0 });
+    for (let i = 0; i < 4; i++) k.cyl(len - 2.35 + i * 0.44, 2.82, 0.26, 0.16, 0.4, { c: [0xd8432f, 0x2f6fe0, 0xf0c040, 0x9aa3ad][i], r: 0.4 }, { seg: 10 });
+    for (let y = 0; y < 3; y++) for (let i = 0; i < 6 - y; i++) k.m.use(i % 2 ? S.wood : S.trunk).push(len - 2.9 + i * 0.42 + y * 0.21, 0.24 + y * 0.36, 0.1).tilt(Math.PI / 2).cyl(0, 0, 0, 0.2, 0.9, 8).pop();
+  });
   // Its bits and pieces.
   k.layer("c");
   barrel(k, x0 - 1.1, z1 - 0.6);
@@ -313,6 +339,15 @@ function stall(): Built {
   k.awning(x0 - 0.7, 8.6, -1.6, W + 1.4, 5.1, 1.9, S.blue, S.white, 1.1);
   const sign = { x: 0, y: 8.85, z: -0.55, w: 7.4, h: 2.0 };
   for (const px of [-2.8, 2.6]) k.box(px, 8.4, -1.2, 0.24, 1.2, 0.24, S.woodDark);
+  // A studded rail over the awning, price cards, and bills pasted on the counter.
+  k.box(x0 - 0.7, 8.55, -1.75, W + 1.4, 0.3, 0.7, S.woodHi, { studs: true });
+  for (const [px, c] of [[0.35, 0xfff3c4], [2.5, 0xfff3c4], [-2.0, 0xffffff]] as const) {
+    k.box(px - 0.32, t + 0.5, 2.28, 0.64, 0.46, 0.05, { c, r: 0.8, p: PAT.none }, { bev: 0 });
+    k.box(px - 0.2, t + 0.72, 2.33, 0.4, 0.07, 0.02, { c: 0xc7332a, r: 0.8, p: PAT.none }, { bev: 0 });
+    k.box(px - 0.2, t + 0.59, 2.33, 0.26, 0.06, 0.02, S.dark, { bev: 0 });
+  }
+  picture(k, x0 + 0.95, 0.75, 2.1, 1.3, 1.7);
+  picture(k, x1 - 3.7, 0.95, 2.1, 1.05, 1.4);
   signBoard(k, sign, 2);
   // A lantern under the awning's front edge.
   k.rod([0, 6.75, 2.6], [0, 6.1, 2.6], 0.03, S.iron, 5);
@@ -495,6 +530,7 @@ function store(): Built {
   openings.forEach((o, i) => {
     const cx = (o[0] + o[1]) / 2;
     k.box(o[0] + 0.1, g0 + 0.1, z1 - 2.6, 3.3, 0.5, 1.8, S.blueDark, { bev: 0 });
+    picture(k, o[0] + 0.1, g0 + 0.9, z1 - 3.95, 3.3, 3.2, "goods", S.woodHi);
     if (i % 2 === 0) {
       for (let q = 0; q < 3; q++) packet(k, cx - 1.6 + q * 1.1, g0 + 0.6, z1 - 1.9, 1.0, 1.25, 0.6);
       for (let q = 0; q < 2; q++) packet(k, cx - 1.05 + q * 1.1, g0 + 1.85, z1 - 1.95, 1.0, 1.25, 0.6);
@@ -552,6 +588,15 @@ function store(): Built {
   k.onWall(1, x0, x1, z0, z1, () => {
     for (let i = 0; i < 3; i++) k.window(1.2 + i * 3.45, g0 + 1.0, 0, 2.3, 2.6, S.dark, { bars: 1, rows: 0 });
   });
+  // Corner stones up the whole front, and two long banners between the windows.
+  for (let i = 0; i < 9; i++) for (const cx of [x0 - 0.1, x1 - (i % 2 ? 0.95 : 0.6) + 0.1]) k.box(cx, g0 + 5.35 + i * 0.96, z1 - 0.7, i % 2 ? 0.95 : 0.6, 0.84, 0.82, S.white, { bev: 0.05 });
+  for (const s of [-1, 1]) {
+    const bx = s * 3.18;
+    k.box(bx - 0.5, g0 + 5.0 + fh * 2 - 0.75, z1 + 0.1, 1.0, 0.1, 0.5, S.brass, { bev: 0 });
+    k.box(bx - 0.42, g0 + 5.0 + fh + 0.7, z1 + 0.42, 0.84, 3.05, 0.06, { c: 0x2468e0, r: 0.8, p: PAT.none }, { bev: 0 });
+    k.box(bx - 0.42, g0 + 5.0 + fh + 1.1, z1 + 0.44, 0.84, 0.22, 0.07, { c: 0xffffff, r: 0.8, p: PAT.none }, { bev: 0 });
+    k.box(bx - 0.2, g0 + 5.0 + fh + 2.2, z1 + 0.44, 0.4, 0.4, 0.07, { c: 0xffffff, r: 0.8, p: PAT.none }, { bev: 0 });
+  }
   k.layer("top");
   const ty = g0 + 5.0 + 2 * fh;
   k.box(x0 - 0.65, ty, z0 - 0.65, W + 1.3, 0.55, D + 1.3, S.white, { bev: 0.12 });
@@ -573,6 +618,26 @@ function store(): Built {
   k.box(x0 + 0.4, ty + 0.55, z0 + 0.4, W - 0.8, 0.1, D - 1.6, { c: 0x7c828e, r: 0.9 }, { bev: 0 });
   k.box(x0 + 2, ty + 0.6, z0 + 1.5, 3.4, 1.4, 2.6, S.steel, { bev: 0.08 });
   k.cyl(x0 + 3.7, ty + 2.0, z0 + 2.8, 0.85, 0.14, S.dark, { seg: 18 });
+  // The roof is used: a stair house, a water tank on legs, machines, pipes, a skylight.
+  k.box(x1 - 7.6, ty + 0.65, z0 + 1.2, 3.6, 2.7, 3.2, S.stoneHi, { bev: 0.04 });
+  k.box(x1 - 7.8, ty + 3.35, z0 + 1.0, 4.0, 0.3, 3.6, S.white, { studs: true });
+  k.box(x1 - 6.5, ty + 0.65, z0 + 4.4, 1.2, 2.0, 0.1, S.blue, { bev: 0 });
+  for (const [a, b] of [[0, 0], [1.5, 0], [0, 1.5], [1.5, 1.5]]) k.box(x1 - 3.1 + a, ty + 0.65, z0 + 1.3 + b, 0.16, 1.3, 0.16, S.iron, { bev: 0 });
+  k.cyl(x1 - 2.27, ty + 1.95, z0 + 2.13, 1.15, 1.9, S.wood, { seg: 16 });
+  for (const q of [0.3, 1.0, 1.6]) k.cyl(x1 - 2.27, ty + 1.95 + q, z0 + 2.13, 1.2, 0.1, S.iron, { seg: 16 });
+  k.cyl(x1 - 2.27, ty + 3.85, z0 + 2.13, 1.28, 0.9, S.blueDark, { seg: 16, top: 0.1 });
+  aircon(k, x0 + 6.6, ty + 0.65, z0 + 1.6);
+  aircon(k, x1 - 5.6, ty + 0.65, z0 + 6.6, 1.9, 1.5);
+  k.box(x0 + 1.4, ty + 0.65, z0 + 6.0, 4.2, 0.5, 2.0, S.white, { bev: 0 });
+  k.m.use(litPane(0.3)).box(x0 + 1.6, ty + 1.1, z0 + 6.2, 3.8, 0.14, 1.6, 0);
+  k.rod([x0 + 5.4, ty + 0.9, z0 + 2.6], [x0 + 6.6, ty + 0.9, z0 + 2.6], 0.12, S.steel, 8);
+  k.studsOn(x0 - 0.35, ty + 1.62, z1 - 0.25, W + 0.7, 0.75, S.white);
+  k.studsOn(x1 - 0.2, ty + 1.6, z0, 0.5, D - 0.6, S.white);
+  // The side wall: a painted panel, a pipe, a lamp over the side door.
+  k.onWall(1, x0, x1, z0, z1, (len) => {
+    k.box(len - 0.75, 0.5, 0, 0.24, ty - 0.4, 0.24, S.steel, { bev: 0 });
+    for (let q = 0; q < 4; q++) k.box(len - 0.82, 1.6 + q * 3.4, 0, 0.38, 0.16, 0.32, S.iron, { bev: 0 });
+  });
   const sign = { x: 0, y: ty + 0.85, z: z1 + 0.66, w: 7.4, h: 1.75 };
   signBoard(k, sign, 3);
   k.layer("out");

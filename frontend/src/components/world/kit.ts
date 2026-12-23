@@ -210,6 +210,18 @@ export class Kit {
     return this;
   }
 
+  /** Studs over the top of a ball: one in the middle and a ring. */
+  studCap(x: number, y: number, z: number, r: number, ry: number, tone: Tone, ring = 6): this {
+    if (FIT.on && (FIT.coarse || this.m.px(x, y, z) * STUD_R < 1.6)) return this;
+    this.cyl(x, y + ry - 0.05, z, STUD_R, STUD_H + 0.05, tone, { seg: 10 });
+    const t = 0.78; // how far down the side, in radians
+    for (let i = 0; i < ring; i++) {
+      const a = (i / ring) * Math.PI * 2 + 0.4;
+      this.cyl(x + Math.cos(a) * Math.sin(t) * r, y + Math.cos(t) * ry - 0.12, z + Math.sin(a) * Math.sin(t) * r, STUD_R, STUD_H + 0.14, tone, { seg: 10 });
+    }
+    return this;
+  }
+
   box(x: number, y: number, z: number, w: number, h: number, d: number, tone: Tone, o: BoxOpts = {}): this {
     this.m.use(surf(tone), o.shade ?? 0.03).box(x, y, z, w, h, d, o.bev);
     if (o.studs) this.studsOn(x, y + h, z, w, d, tone);

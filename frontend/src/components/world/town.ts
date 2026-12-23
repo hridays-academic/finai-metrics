@@ -293,6 +293,10 @@ export class Town {
       lawn(x1 + 2, px1 - 1.5, z1 + 0.5, front - 1.6);
       lawn(px0 + 1.5, door.x - 12, z1 + 5, front - 1.6);
     } else if (!grand) {
+      // Real studs on the lawn round your building, in step with the painted ones further out.
+      const clear: [number, number, number, number][] = [[px0 + 0.3, z0 - 3.2, x0 - 0.6, z1 + 0.7], [x1 + 0.8, z0 + 0.3, px1 - 0.6, z1], [x0 - 0.4, z0 - 0.4, x1 + 0.4, z1 + 0.4], [door.x - pathW - 0.4, door.z - 0.6, door.x + pathW + 0.4, front], [px0, front - 1.8, px1, front]];
+      for (let x = Math.ceil(px0); x < px1 - 1; x++)
+        for (let z = Math.ceil(pz0); z < front - 0.5; z++) if (!clear.some((c) => x + 1 > c[0] && x < c[2] && z + 1 > c[1] && z < c[3])) k.studAt(x + 0.5, 0.02, z + 0.5, { ...S.grass, c: 0x84bc62 });
       T.patch(k, px0 + 0.5, z0 - 3, x0 - 0.8, z1 + 0.5, S.gravel, 0.022);
       T.patch(k, x1 + 1, z0 + 0.5, px1 - 0.8, z1 - 0.2, type < 2 ? { ...S.soil, p: PAT.field, c: 0x8a6a4a } : S.paving, 0.022);
       if (type < 2) {

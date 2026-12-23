@@ -56,6 +56,12 @@ const clinks = (a: AudioContext, at: number, n: number) => {
 };
 
 export const SKY_SOUND = {
+  /** By tier. */
+  result(tier: number) {
+    if (tier === 0 || tier === 1) this.chord();
+    else if (tier === 2) this.pop();
+    else this.small();
+  },
   /** 25: a click and a small bell. */
   small() {
     const a = audio();

@@ -1,18 +1,73 @@
 /* =====================================================================
-   Phase 27: the glass style (html[data-style="glass"], the default).
-   Follows Apple's Human Interface Guidelines (Materials, Typography,
-   Buttons, Layout). Rules in docs/claude/design-system.md, "Glass".
+   Phase 28: the step style (html[data-style="step"], the default). Ours:
+   nobody else's system, not the sign board and not glass. Rules in
+   docs/claude/design-system.md, "Step".
 
-   - Glass is a floating layer over the 3D and nothing else: the game's
-     panel, the top bar, small buttons, the result. League, Research, Me
-     and the legal pages are plain solid surfaces.
-   - One accent, blue, on the one main button of a screen. Gold is only for
-     coins, wins and what's yours. Everything else is neutral.
-   - The system font, few sizes, clear weight. Pixel letters: the logo only.
-   - Tints are dense enough that text keeps 4.5:1 over the brightest or
-     darkest thing behind them. On Low quality the tint is nearly solid and
-     nothing blurs (a blur redrawn every frame is what weak machines can't do).
+   - One idea: a tiny skyline cut into the top left corner. Panels, buttons,
+     the logo's corner, the marks for a score and the loading picture all
+     climb in the same steps. The shapes are 9-slice pictures made by
+     scripts/step-shapes.mjs (styles/step-shapes.css).
+   - One crisp 2 px line, small square corners, one hard shadow. White by
+     day, deep navy by night. Nothing see-through, nothing blurred, no studs.
+   - Jersey 15 (pixel letters) for headings, buttons, names and scores;
+     IBM Plex Sans for everything you read. Both SIL OFL.
+   - The main button is yellow with dark letters and a hard lower edge that
+     goes down when pressed. Anywhere else yellow is a 100, or yours.
    ===================================================================== */
+@font-face {
+  font-family: "Jersey 15";
+  src: url("/fonts/Jersey15.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  size-adjust: 122%;
+}
+@font-face {
+  font-family: "Jersey 15";
+  src: url("/fonts/Jersey15-ext.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  size-adjust: 122%;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/PlexSans-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/PlexSans-ext-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/PlexSans-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/PlexSans-ext-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/PlexSans-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/PlexSans-ext-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0;
+}
 
 /* The world behind the page. */
 .world-back {
@@ -62,109 +117,116 @@
 }
 
 /* ---------- Tokens ---------- */
-:root[data-style="glass"][data-look="black"] {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
-  --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+:root[data-style="step"][data-look="black"] {
+  --font-sans: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: "Jersey 15", "IBM Plex Sans", sans-serif;
   --font-pixel: var(--font-head);
-  --logo-font: "Pixelify Sans", ui-monospace, monospace;
-  --blue: #0b63e5;
-  --blue-press: #0850bd;
-  --focus: #6aa8ff;
-  --page: #0e1118;
-  --panel: #171b25;
-  --card: #1c212d;
-  --raised: #262c3a;
-  --fill: #262c3a;
-  --text: #f5f6f8;
-  --text-2: #b4bac8;
-  --link: #f5f6f8;
-  --panel-edge: rgba(255, 255, 255, 0.1);
-  --hairline: rgba(255, 255, 255, 0.1);
-  --hairline-strong: rgba(255, 255, 255, 0.18);
-  --separator: rgba(255, 255, 255, 0.09);
-  --control-border: rgba(255, 255, 255, 0.36);
+  --logo-font: var(--font-head);
+  --radius-panel: 4px;
+  --radius-control: 4px;
+  --radius-small: 4px;
+  --sun: #ffd23f;
+  --sun-ink: #16213e;
+  --focus: #7fc4ff;
+  --page: #0c1328;
+  --panel: #121b36;
+  --card: #16203f;
+  --raised: #1d2950;
+  --fill: #1d2950;
+  --text: #f4f6ff;
+  --text-2: #b9c3e2;
+  --link: #f4f6ff;
+  --line: #8ea3db;
+  --panel-edge: #33426f;
+  --hairline: #2b3862;
+  --hairline-strong: #405186;
+  --separator: #2b3862;
+  --control-border: #8492bd;
   --panel-shadow: none;
   --card-shadow: none;
   --shadow-panel: none;
-  --recessed-fill: #0b0e14;
-  --disabled-bg: #2a3040;
-  --disabled-text: #a2a9b9;
-  --track: #333a4b;
-  --gold: #ffd166;
-  --gold-fill: #ffc53d;
-  --gold-ink: #ffd166;
-  --solid-glass: #171b25;
-  --glass: #171b25;
-  --glass-solid: #171b25;
-  --sky-fallback: linear-gradient(#0e1118, #0e1118);
-  /* The glass itself. */
-  --g-tint: rgba(17, 21, 32, 0.74);
-  --g-tint-2: rgba(255, 255, 255, 0.1);
-  --g-solid: rgba(17, 21, 32, 0.965);
-  --g-edge: rgba(255, 255, 255, 0.14);
-  --g-top: rgba(255, 255, 255, 0.42);
-  --g-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.22);
-  --g-blur: blur(28px) saturate(170%);
-  --g-text: #f7f8fa;
-  --g-text-2: #d2d7e2;
-  --g-field: rgba(255, 255, 255, 0.1);
-  --g-field-edge: rgba(255, 255, 255, 0.5);
-  --gl-fill: var(--g-tint);
-  --gl-solid: #171b25;
-  --gl-clear-fill: var(--g-tint);
+  --recessed-fill: #0b1228;
+  --disabled-bg: #222c4c;
+  --disabled-text: #a9b2cf;
+  --track: #33426f;
+  --gold: #ffd23f;
+  --gold-fill: #ffd23f;
+  --gold-ink: #ffd23f;
+  --accent-tint: #1d2950;
+  --accent-tint-press: #263461;
+  --solid-glass: #121b36;
+  --glass: #121b36;
+  --glass-solid: #121b36;
+  --sky-fallback: linear-gradient(#0c1328, #0c1328);
+  --g-tint: #121b36;
+  --g-tint-2: #1d2950;
+  --g-edge: var(--line);
+  --g-text: #f4f6ff;
+  --g-text-2: #c3cce8;
+  --g-field: #0b1228;
+  --g-field-edge: #8492bd;
+  --who-tile: #1d2950;
+  --who-edge: inset 0 0 0 2px #405186;
+  --gl-fill: #121b36;
+  --gl-solid: #121b36;
+  --gl-clear-fill: #121b36;
   --gl-text: var(--g-text);
   --gl-text-2: var(--g-text-2);
-  --gl-edge: var(--g-edge);
-  --gl-edge-top: var(--g-top);
+  --gl-edge: var(--line);
+  --gl-edge-top: var(--line);
+  --gl-blur: none;
+  --t-100: #ffd23f;
+  --t-85: #6fc3ff;
+  --t-50: #ffffff;
+  --t-25: #98a3c4;
 }
-:root[data-style="glass"][data-look="black"][data-mode="light"] {
-  --focus: #0b63e5;
+:root[data-style="step"][data-look="black"][data-mode="light"] {
+  --focus: #1668d6;
   --page: #ffffff;
   --panel: #ffffff;
-  --card: #f5f6f8;
-  --raised: #eceef2;
-  --fill: #eceef2;
-  --text: #11141b;
-  --text-2: #505767;
-  --link: #11141b;
-  --panel-edge: rgba(17, 20, 27, 0.1);
-  --hairline: rgba(17, 20, 27, 0.1);
-  --hairline-strong: rgba(17, 20, 27, 0.18);
-  --separator: rgba(17, 20, 27, 0.09);
-  --control-border: rgba(17, 20, 27, 0.46);
+  --card: #f3f6fb;
+  --raised: #e8edf6;
+  --fill: #e8edf6;
+  --text: #16213e;
+  --text-2: #4a5672;
+  --link: #16213e;
+  --line: #16213e;
+  --panel-edge: #c3ccdd;
+  --hairline: #d5dce9;
+  --hairline-strong: #b3bed3;
+  --separator: #d5dce9;
+  --control-border: #5b6784;
   --recessed-fill: #ffffff;
-  --disabled-bg: #dfe3ea;
-  --disabled-text: #596070;
-  --track: #d8dce4;
-  /* Gold you read by day is ink; the gold itself stays on coins, stars and fills. */
-  --gold: #a86f00;
-  --gold-fill: #ffc53d;
-  --gold-ink: #11141b;
+  --disabled-bg: #e3e8f1;
+  --disabled-text: #566180;
+  --track: #d5dce9;
+  /* Gold you read by day is ink; the yellow itself stays on fills. */
+  --gold: #8f6200;
+  --gold-fill: #ffd23f;
+  --gold-ink: #16213e;
+  --accent-tint: #e8edf6;
+  --accent-tint-press: #dbe3f0;
   --solid-glass: #ffffff;
   --glass: #ffffff;
   --glass-solid: #ffffff;
   --sky-fallback: linear-gradient(#ffffff, #ffffff);
-  --g-tint: rgba(248, 250, 253, 0.76);
-  --who-tile: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.62));
-  --who-edge: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgba(20, 40, 80, 0.1), 0 2px 8px rgba(20, 40, 80, 0.14);
-  --g-tint-2: rgba(17, 20, 27, 0.07);
-  --g-solid: rgba(250, 251, 253, 0.97);
-  --g-edge: rgba(255, 255, 255, 0.6);
-  --g-top: rgba(255, 255, 255, 1);
-  --g-shadow: 0 24px 60px -20px rgba(20, 40, 80, 0.4), 0 2px 8px rgba(20, 40, 80, 0.1);
-  --g-text: #11141b;
-  --g-text-2: #353b48;
-  --g-field: rgba(255, 255, 255, 0.72);
-  --g-field-edge: rgba(17, 20, 27, 0.5);
+  --g-tint: #ffffff;
+  --g-tint-2: #e8edf6;
+  --g-text: #16213e;
+  --g-text-2: #3f4a66;
+  --g-field: #ffffff;
+  --g-field-edge: #5b6784;
+  --who-tile: #e8edf6;
+  --who-edge: inset 0 0 0 2px #b3bed3;
+  --gl-fill: #ffffff;
   --gl-solid: #ffffff;
+  --gl-clear-fill: #ffffff;
+  --t-100: #e0a400;
+  --t-85: #1f86dd;
+  --t-50: #16213e;
+  --t-25: #6d7894;
 }
-/* Phase 28: nothing blurs the moving world (it cost a second picture every frame). */
-:root[data-style="glass"] {
-  --g-tint: var(--g-solid) !important;
-  --g-blur: none !important;
-}
-
-:root[data-style="glass"][data-look="black"] {
+:root[data-style="step"][data-look="black"] {
   & body {
     font-family: var(--font-sans);
     font-size: 17px;
@@ -173,10 +235,22 @@
     font-family: var(--logo-font);
   }
   & .logo-svg {
-    --gold: #ffc53d;
+    --gold: #ffd23f;
   }
-  & :is(h1, h2, h3, .hero-title, .pixel-display) {
-    letter-spacing: -0.02em;
+  /* Pixel letters: headings, buttons, names, scores. One weight, never faked. */
+  & :is(h1, h2, h3, h4, .hero-title, .pixel-display, .section-title, .panel-title, .btn, .nav-tab, .header-points, .header-avatar, .sky-total, .sky-hud-year, .sky-time, .sky-timer-n, .tier-mark, .sky-rise, .sky-tools-toggle) {
+    font-family: var(--font-head);
+    font-weight: 400;
+    font-synthesis: none;
+    letter-spacing: 0.01em;
+  }
+  & :is(h1, h2, h3) :is(strong, b) {
+    font-weight: 400;
+  }
+  & .logo-wordmark {
+    font-weight: 400;
+    font-size: 26px;
+    letter-spacing: 0.01em;
   }
 
   /* ---------- Other pages: plain and solid ---------- */
@@ -188,35 +262,59 @@
     margin-top: 0;
   }
 
-  /* ---------- Buttons: capsules; blue is the one main action ---------- */
+  /* ---------- Buttons: a face on a hard lower edge ---------- */
   & .btn {
-    border-radius: 999px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    min-height: 44px;
+    padding: 4px 18px 8px;
+    font-size: 19px;
+    line-height: 1.1;
+    border: 0;
+    border-radius: 0 !important;
+    background: none;
+    box-shadow: none;
+    color: var(--text);
+    border-image: var(--st-quiet) 14 fill / 14px / 0;
+    transform: none !important;
+  }
+  & .btn.btn-compact {
+    font-size: 17px;
+    padding-inline: 14px;
   }
   & .btn-primary {
-    background: var(--blue);
-    color: #fff;
-    border: 0;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  }
-  & .btn-primary:hover:not(:disabled) {
-    background: #2375f0;
-    filter: none;
-  }
-  & .btn-primary:active:not(:disabled) {
-    background: var(--blue-press);
-    filter: none;
-  }
-  & .btn-primary:disabled {
-    background: var(--disabled-bg);
-    color: var(--disabled-text);
-    box-shadow: none;
+    color: var(--sun-ink);
+    border-image-source: var(--st-main);
   }
   & .btn-secondary {
-    background: var(--raised);
-    border: 1px solid var(--hairline);
-    box-shadow: none;
+    border-image-source: var(--st-quiet);
+  }
+  & .btn-primary:hover:not(:disabled) {
+    background: none;
+    filter: none;
+    border-image-source: var(--st-main-hover);
+  }
+  & .btn-secondary:hover:not(:disabled) {
+    background: none;
+    border-image-source: var(--st-quiet-hover);
+  }
+  & .btn:active:not(:disabled) {
+    padding-block: 8px 4px;
+    filter: none;
+    border-image-source: var(--st-quiet-down);
+  }
+  & .btn-primary:active:not(:disabled) {
+    border-image-source: var(--st-main-down);
+  }
+  & .btn:disabled,
+  & .btn[aria-disabled="true"] {
+    color: var(--disabled-text);
+    opacity: 1;
+    border-image-source: var(--st-off);
+  }
+  & .btn-tertiary {
+    border-image: none;
+    padding-inline: 4px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
   & :is(.btn, .icon-button, .nav-tab, .sky-icon, a, input):focus-visible {
     outline: 3px solid var(--focus);
@@ -224,21 +322,105 @@
   }
   & .icon-button {
     border: 0;
+    border-radius: 0;
+  }
+  /* A chosen tab, chip or segment: solid, with the same corner. */
+  & :is(.chip, .segmented) {
+    border: 0;
+    background: none;
+    border-image: var(--st-chip) 14 fill / 10px / 0 !important;
+  }
+  & .segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    padding: 4px;
+    gap: 2px;
+    overflow: visible;
+  }
+  & .segmented > button {
+    border: 0;
+    border-radius: 2px;
+    box-shadow: none;
+    flex: 1 0 auto;
+  }
+  & .segmented > button:is(.active, [aria-selected="true"], [aria-pressed="true"], [aria-checked="true"]) {
+    background: var(--text) !important;
+    color: var(--page) !important;
+    box-shadow: none !important;
+  }
+  /* The page you're on: a bar under its name. */
+  & .app-header .nav-tab {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 18px;
+  }
+  & .app-header .nav-tab.active {
+    color: var(--text);
+    box-shadow: inset 0 -4px 0 var(--sun);
+  }
+  /* Cards you tap: white, one soft line, the same corner. */
+  & :is(.sector-tile, .company-tile, .shop-item, .page .glass.panel:not(.me-page *, .research-head), .legal-page .glass, .page .section.glass .glass) {
+    border: 0;
+    border-radius: 0 !important;
+    background: none;
+    box-shadow: none;
+    border-image: var(--st-card) 14 fill / 14px / 0;
+  }
+  & a:is(.sector-tile, .company-tile):hover {
+    border-image-source: var(--st-chip);
+  }
+  & .chip:is(.active, [aria-pressed="true"], [aria-selected="true"]) {
+    border-image-source: var(--st-chip-on) !important;
+    color: var(--page);
+  }
+  & :is(.input, input[type="text"], input[type="email"], input[type="password"], input[type="search"], select, textarea):not(.sky-answer) {
+    border: 2px solid var(--control-border);
+    border-radius: 4px;
+    box-shadow: none;
   }
   & .daylight-button {
     color: var(--text);
   }
 
-  /* ---------- Glass: one material ---------- */
-  &[data-scene="full"] :is(.sky-panel.g-panel, .sky-home-copy.g-panel, .sky-hud .glass-layer, .sky-tools .glass-layer) {
-    background: var(--g-tint) !important;
-    -webkit-backdrop-filter: var(--g-blur) !important;
-    backdrop-filter: var(--g-blur) !important;
-    border: 1px solid var(--g-edge) !important;
-    border-top-color: var(--g-top) !important;
-    box-shadow: var(--g-shadow) !important;
+  /* ---------- Panels: one shape ---------- */
+  & :is(.sky-panel.g-panel, .sky-home-copy.g-panel) {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+    border-image: var(--st-panel) 26 fill / 26px / 0 4px 4px 0 !important;
     color: var(--g-text) !important;
     text-shadow: none !important;
+  }
+  & :is(.sky-hud, .sky-tools) .glass-layer {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+    border-image: var(--st-chip) 14 fill / 10px / 0 !important;
+    color: var(--g-text) !important;
+    text-shadow: none !important;
+  }
+  & .sky-tools-panel.glass-layer {
+    border-image: var(--st-panel) 26 fill / 26px / 0 4px 4px 0 !important;
+  }
+  /* Sheets, menus and messages. */
+  & :is(.settings-panel.sheet, .modal-card.sheet, .toast, .glass-layer:not(.sky-hud *, .sky-tools *, .sky-result)) {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+    border-image: var(--st-panel) 26 fill / 26px / 0 4px 4px 0 !important;
+    color: var(--text) !important;
   }
   &[data-scene="full"] :is(.sky-panel, .sky-home-copy, .app-header) {
     --text: var(--g-text);
@@ -247,10 +429,6 @@
     --raised: var(--g-tint-2);
     --hairline: var(--g-tint-2);
     --control-border: var(--g-field-edge);
-  }
-  &[data-scene="full"] .app-header .btn-secondary {
-    background: var(--g-tint-2);
-    border: 0;
   }
   &[data-scene="full"] .site-footer {
     background: var(--page);
@@ -276,22 +454,18 @@
     width: min(440px, 100%);
     max-width: none;
     margin: 0;
-    padding: 36px 36px 36px;
-    border-radius: 28px;
+    padding: 40px 36px 36px;
   }
   & .sky-home.is-world .sky-home-title {
     margin: 0 0 12px;
-    font-size: clamp(44px, 5vw, 64px);
-    line-height: 1.02;
-    font-weight: 700;
-    letter-spacing: -0.035em;
+    font-size: clamp(48px, 5.4vw, 72px);
+    line-height: 0.98;
     color: var(--g-text);
   }
   & .sky-home.is-world .sky-home-lede {
     margin: 0 0 28px;
-    font-size: 20px;
-    line-height: 1.4;
-    letter-spacing: -0.012em;
+    font-size: 19px;
+    line-height: 1.45;
     color: var(--g-text-2);
   }
   & .home-rest {
@@ -306,14 +480,13 @@
 
   /* ---------- The game ---------- */
   & .btn-play {
-    min-height: 52px;
-    min-width: 168px;
-    font-size: 19px;
+    min-height: 56px;
+    min-width: 176px;
+    font-size: 24px;
   }
   & .sky-panel.g-panel {
     gap: 16px;
-    padding: 28px;
-    border-radius: 24px;
+    padding: 32px 28px 28px;
     transition: opacity 320ms ease, transform 320ms ease;
   }
   & .sky-game.is-typed.is-aside :is(.sky-panel, .sky-hud) {
@@ -334,14 +507,13 @@
   }
   & .sky-title {
     margin: 0 0 10px;
-    font-size: 26px;
-    line-height: 1.2;
+    font-size: 28px;
+    line-height: 1.1;
   }
   & .sky-turn-title {
     margin: 0 0 8px;
-    font-size: 26px;
-    line-height: 1.18;
-    font-weight: 700;
+    font-size: 28px;
+    line-height: 1.1;
   }
   & :is(.sky-lede, .sky-situation, .sky-have, .sky-became) {
     margin: 0 0 14px;
@@ -354,8 +526,7 @@
     font-size: 22px;
     line-height: 1.25;
     font-weight: 600;
-    letter-spacing: -0.018em;
-    color: var(--g-text);
+        color: var(--g-text);
   }
   & .sky-hint {
     margin: 10px 0 0;
@@ -364,7 +535,8 @@
   }
   & .sky-note {
     font-size: 15px;
-    border-radius: 14px;
+    border: 0;
+    border-radius: 0;
     background: var(--g-tint-2);
     color: var(--g-text-2);
   }
@@ -384,13 +556,13 @@
   }
   & .sky-answer {
     height: 52px;
-    padding: 0 58px 0 20px;
+    padding: 0 60px 0 16px;
     font-size: 18px;
     font-weight: 500;
     color: var(--g-text);
     background: var(--g-field);
-    border: 1px solid var(--g-field-edge);
-    border-radius: 999px;
+    border: 2px solid var(--g-field-edge);
+    border-radius: 4px;
   }
   & .sky-answer::placeholder {
     color: var(--g-text-2);
@@ -398,17 +570,17 @@
   }
   & .sky-answer:focus {
     border-color: var(--focus);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 34%, transparent);
+    box-shadow: 0 0 0 2px var(--focus);
   }
   & .sky-send {
     position: absolute;
     right: 5px;
     top: 5px;
-    width: 42px;
+    width: 44px;
     min-width: 0;
     height: 42px;
     min-height: 0;
-    padding: 0;
+    padding: 0 0 4px !important;
     display: grid;
     place-items: center;
   }
@@ -439,19 +611,18 @@
     display: grid;
     place-items: center;
     border: 0;
-    border-radius: 50%;
+    border-radius: 0;
     background: none;
     color: var(--g-text);
     animation: none;
   }
+  /* The clock's edge runs out as the seconds do, square like everything else. */
   & .sky-timer::before {
     content: "";
     position: absolute;
     inset: 0;
-    border-radius: 50%;
-    background: conic-gradient(var(--ring) calc(var(--t) * 1turn), var(--g-tint-2) 0);
-    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 4.5px), #000 calc(100% - 4px));
-    mask: radial-gradient(closest-side, transparent calc(100% - 4.5px), #000 calc(100% - 4px));
+    background: conic-gradient(var(--ring) calc(var(--t) * 1turn), var(--track) 0);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 0, 5px 5px, 5px calc(100% - 5px), calc(100% - 5px) calc(100% - 5px), calc(100% - 5px) 5px, 5px 5px);
   }
   & .sky-timer.is-warn {
     --ring: #e08600;
@@ -460,20 +631,18 @@
     --ring: #e5382c;
   }
   & .sky-timer-n {
-    font-size: 20px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
+    font-size: 24px;
   }
   & .sky-typed-note {
-    min-height: 24px;
+    min-height: 20px;
     font-size: 15px;
   }
   & .sky-mean-pick {
     min-height: 36px;
     padding: 4px 14px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--g-tint-2);
+    border: 2px solid var(--g-field-edge);
+    border-radius: 4px;
+    background: var(--g-field);
     color: var(--g-text);
   }
 
@@ -481,16 +650,21 @@
   & .sky-hud :is(.sky-hud-year, .sky-time) {
     min-height: 36px;
     padding: 0 14px;
-    gap: 8px;
-    border-radius: 999px !important;
-    font-size: 15px;
+    gap: 10px;
+    font-size: 18px;
   }
   & .year-roll {
-    font-size: 15px;
-    font-weight: 600;
+    font: inherit;
+    line-height: 1;
+  }
+  & .year-roll-strip > span {
+    line-height: 1;
+    text-box: trim-both cap alphabetic; /* where it's known, the digits sit exactly in their row */
+    display: grid;
+    place-items: center;
   }
   & .sky-hud-stage {
-    font-size: 15px;
+    font-size: 18px;
     color: var(--g-text-2);
   }
   & .sky-icon {
@@ -500,16 +674,15 @@
     display: grid;
     place-items: center;
     padding: 0;
-    border-radius: 50% !important;
     cursor: pointer;
     transition: transform var(--press-out);
   }
   & .sky-icon.is-on {
-    background: var(--g-text) !important;
+    border-image-source: var(--st-chip-on) !important;
     color: var(--page) !important;
   }
   & .sky-icon:active {
-    transform: scale(0.94);
+    transform: translateY(2px);
   }
 
   /* The result: in the same panel, no box in a box. */
@@ -529,14 +702,16 @@
   }
   & .sky-result .tier-mark {
     gap: 10px;
-    font-size: 26px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-size: 30px;
   }
   & .sky-result .tier-points {
     color: var(--g-text);
-    font-size: 26px;
-    font-weight: 700;
+    font-size: 30px;
+  }
+  & .tier-0 .tier-points {
+    padding: 0 8px;
+    background: var(--sun);
+    color: var(--sun-ink) !important;
   }
   & .sky-result .tier-icon {
     width: 26px;
@@ -546,21 +721,25 @@
     color: inherit;
   }
   & .tier-0 .tier-icon {
-    color: #ffb400;
+    color: var(--t-100);
   }
   & .tier-1 .tier-icon {
-    color: #ff8a1f;
+    color: var(--t-85);
   }
   & .tier-2 .tier-icon {
-    color: #3b86f7;
+    color: var(--t-50);
   }
   & .tier-3 .tier-icon,
   & .tier-4 .tier-icon {
-    color: var(--g-text-2, var(--text-2));
+    color: var(--t-25);
   }
   & .sky-rare {
-    background: #ffc53d;
-    color: #11141b;
+    border-radius: 0;
+    background: var(--g-text);
+    color: var(--page);
+    font-family: var(--font-head);
+    font-weight: 400;
+    font-size: 17px;
   }
   & .answer-bar-why {
     font-size: 17px;
@@ -589,14 +768,12 @@
   /* The end. */
   & .sky-reveal {
     font-size: clamp(40px, 4.6vw, 56px);
-    font-weight: 700;
-    letter-spacing: -0.03em;
+    line-height: 1;
     color: var(--g-text);
   }
   & .sky-total-value {
-    font-size: 56px;
-    font-weight: 700;
-    letter-spacing: -0.03em;
+    font-size: 60px;
+    line-height: 1;
     color: var(--g-text);
   }
   & .sky-total-of {
@@ -619,50 +796,152 @@
     border-top-color: var(--g-tint-2);
   }
   & .sky-row .tier-mark {
-    font-size: 17px;
-    font-weight: 600;
+    font-size: 21px;
   }
-  & .sky-end :is(.btn-secondary, .glass-capsule) {
-    background: var(--g-tint-2) !important;
+  & .glass-capsule {
+    background: none !important;
     border: 0 !important;
+    border-radius: 0 !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     color: var(--g-text) !important;
+    border-image: var(--st-quiet) 14 fill / 14px / 0 !important;
   }
   & .ripple-share-text {
-    border-radius: 14px;
+    border-radius: 0;
     border: 0;
     background: var(--g-tint-2);
     color: var(--g-text);
     font-family: var(--font-sans);
   }
+  /* Waiting: a small skyline climbs, floor by floor. */
   & :is(.sky-loading, .sky-turn-skeleton) {
-    background: var(--g-tint-2);
-    border-radius: 14px;
+    position: relative;
+    border-radius: 0;
+    background: none;
+    animation: none;
+  }
+  & :is(.sky-loading, .sky-turn-skeleton)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 72px;
+    height: 48px;
+    translate: -50% -50%;
+    background: linear-gradient(var(--g-text-2) 0 0) 0 100% / 12px 12px, linear-gradient(var(--g-text-2) 0 0) 15px 100% / 12px 24px, linear-gradient(var(--g-text-2) 0 0) 30px 100% / 12px 48px, linear-gradient(var(--g-text-2) 0 0) 45px 100% / 12px 36px, linear-gradient(var(--g-text-2) 0 0) 60px 100% / 12px 18px;
+    background-repeat: no-repeat;
+    animation: step-climb 1.6s steps(5) infinite;
   }
 
-  & .sky-slam.is-nothing {
-    font-family: var(--font-head);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    color: #fff;
-    -webkit-text-stroke: 0;
-    text-shadow: 0 2px 18px rgba(8, 14, 30, 0.75), 0 0 3px rgba(8, 14, 30, 0.6);
+}
+
+/* The word a result stands for. White for 50, light blue for 85, grey below; a 100 fills with yellow. */
+.sky-rise {
+  --ink: #16213e;
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding-top: 21svh;
+  pointer-events: none;
+  opacity: 0;
+  animation: rise-word var(--stay) linear var(--from) both;
+}
+.sky-rise-word {
+  position: relative;
+  font-size: min(112px, calc(150vw / var(--n)));
+  line-height: 1;
+  white-space: nowrap;
+  color: #ffffff;
+  filter: drop-shadow(3px 0 0 var(--ink)) drop-shadow(-3px 0 0 var(--ink)) drop-shadow(0 3px 0 var(--ink)) drop-shadow(0 -3px 0 var(--ink)) drop-shadow(0 6px 0 var(--ink));
+}
+.sky-rise.tier-1 .sky-rise-word {
+  color: #7cc9ff;
+}
+.sky-rise:is(.tier-3, .tier-4) .sky-rise-word {
+  color: #a9b2c6;
+}
+.sky-rise.tier-0 .sky-rise-word {
+  font-size: min(230px, calc(182vw / var(--n)));
+}
+.sky-rise.tier-0 .sky-rise-word::after {
+  content: attr(data-word);
+  position: absolute;
+  inset: 0;
+  color: #ffd23f;
+  clip-path: inset(100% 0 0);
+  animation: rise-fill var(--fill) steps(14) var(--from) both;
+}
+.sky-rise.is-still {
+  animation: none;
+  opacity: 1;
+}
+.sky-rise.is-still .sky-rise-word::after {
+  animation: none;
+  clip-path: none;
+}
+@keyframes rise-word {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  90% {
+    opacity: 1;
+  }
+}
+@keyframes rise-fill {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (max-width: 760px) {
+  /* On a phone it stands in front of the building's lawn, not over the building. */
+  .sky-rise:not(.tier-0) {
+    padding-top: 54svh;
+  }
+}
+/* White for a moment as the camera goes through the clouds (engine.ts sets how much). */
+.world-veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: #f4f8ff;
+  pointer-events: none;
+}
+:root[data-mode="dark"] .world-veil {
+  background: #93a3dc;
+}
+
+@keyframes step-climb {
+  0% {
+    clip-path: inset(100% 0 0);
+  }
+  70%,
+  100% {
+    clip-path: inset(0);
   }
 }
 
 /* While you answer, the top bar steps away too (the tab bar already does). */
-:root[data-style="glass"][data-turn="live"] .app-header {
+:root[data-style="step"][data-turn="live"] .app-header {
   opacity: 0;
   visibility: hidden;
   transition: opacity 240ms ease, visibility 0s 240ms;
 }
-:root[data-style="glass"] .app-header {
+:root[data-style="step"] .app-header {
   transition: opacity 240ms ease;
 }
 
 @media (min-width: 1024px) {
-  :root[data-style="glass"][data-look="black"] {
+  :root[data-style="step"][data-look="black"] {
     & .sky-game.is-typed {
       grid-template-columns: minmax(0, 1fr) 420px;
       gap: 24px;
@@ -683,10 +962,10 @@
 }
 
 @media (max-width: 1023px) {
-  :root[data-style="glass"][data-look="black"] {
+  :root[data-style="step"][data-look="black"] {
     & .sky-panel.g-panel {
       margin: 0 4px 16px;
-      padding: 20px;
+      padding: 26px 20px 20px;
     }
     & .sky-home.is-world {
       align-items: end;
@@ -695,12 +974,11 @@
     }
     & .sky-home.is-world .sky-home-copy.g-panel {
       width: 100%;
-      padding: 24px;
-      border-radius: 26px;
+      padding: 28px 24px 24px;
     }
     & .sky-home.is-world .sky-home-title {
       margin-bottom: 8px;
-      font-size: 44px;
+      font-size: 48px;
     }
     & .sky-home.is-world .sky-home-lede {
       margin-bottom: 20px;
@@ -717,13 +995,13 @@
   }
 }
 @media (min-width: 641px) and (max-width: 1023px) {
-  :root[data-style="glass"][data-look="black"] :is(.sky-panel.g-panel, .sky-home.is-world .sky-home-copy.g-panel) {
+  :root[data-style="step"][data-look="black"] :is(.sky-panel.g-panel, .sky-home.is-world .sky-home-copy.g-panel) {
     width: min(560px, 100%);
     margin-inline: auto;
   }
 }
 @media (max-width: 760px) {
-  :root[data-style="glass"][data-look="black"] {
+  :root[data-style="step"][data-look="black"] {
     & .sky-game.is-typed:is(.step-intro, .step-brief, .step-result, .step-finishing) .sky-stage {
       height: 50svh;
     }
@@ -746,48 +1024,51 @@
   }
 }
 @media (max-width: 640px) {
-  :root[data-style="glass"][data-look="black"] {
+  :root[data-style="step"][data-look="black"] {
     & .primary-nav {
       background: var(--panel) !important;
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
     }
-    &[data-scene="full"] .primary-nav {
-      background: var(--g-tint) !important;
-      -webkit-backdrop-filter: var(--g-blur) !important;
-      backdrop-filter: var(--g-blur) !important;
-      border-top: 1px solid var(--g-edge) !important;
+    & .primary-nav {
+      border: 0 !important;
+      border-top: 2px solid var(--line) !important;
+      border-radius: 0 !important;
       box-shadow: none !important;
-      --text: var(--g-text);
-      --text-2: var(--g-text-2);
+    }
+    & .nav-tab {
+      font-size: 16px;
     }
   }
 }
 
-/* Less transparency or more contrast asked for: solid. */
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  :root[data-style="glass"] {
-    --g-tint: var(--g-solid) !important;
-    --g-blur: none !important;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  :root[data-style="glass"] :is(.sky-panel.g-panel, .app-header, .sky-hud) {
+  :root[data-style="step"] :is(.sky-panel.g-panel, .app-header, .sky-hud) {
     transition: none !important;
   }
 }
 
-/* The top bar is glass over the world (a pseudo-element can't sit in :is()). */
-:root[data-style="glass"][data-look="black"][data-scene="full"] .app-header::before {
-  background: var(--g-tint) !important;
-  -webkit-backdrop-filter: var(--g-blur) !important;
-  backdrop-filter: var(--g-blur) !important;
-  border-width: 0 0 1px !important;
-  border-color: var(--g-edge) !important;
+/* ---------- The top bar: one line, stepping down under the logo ---------- */
+:root[data-style="step"][data-look="black"] .app-header::before {
+  background: var(--panel) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 0 !important;
+  border-bottom: 2px solid var(--line) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
 }
-:root[data-style="glass"][data-look="black"] {
+:root[data-style="step"][data-look="black"] {
+  & .app-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(100% - 2px);
+    width: 214px;
+    height: 14px;
+    background: var(--st-tab) 0 0 / 214px 14px no-repeat;
+    pointer-events: none;
+  }
   & .page-scrollbar {
     width: 12px;
     right: 4px;
@@ -808,7 +1089,7 @@
   }
 }
 @media (max-width: 760px) {
-  :root[data-style="glass"][data-look="black"] {
+  :root[data-style="step"][data-look="black"] {
     & .sky-tools {
       top: calc(var(--topbar-height) + 60px);
       bottom: auto;
@@ -841,7 +1122,7 @@
 }
 
 /* Plain pages: headers sit on the page, and by day no word is gold (it reads as brown). */
-:root[data-style="glass"][data-look="black"] {
+:root[data-style="step"][data-look="black"] {
   & .page-header.glass,
   & .page > .section.glass.research-head {
     background: transparent;
@@ -1019,7 +1300,7 @@
   visibility: hidden;
 }
 @media (min-width: 1024px) {
-  :root[data-style="glass"][data-look="black"] .sky-game.is-typed.end-ask .sky-panel.g-panel {
+  :root[data-style="step"][data-look="black"] .sky-game.is-typed.end-ask .sky-panel.g-panel {
     position: fixed;
     left: 50%;
     bottom: max(28px, 4svh);

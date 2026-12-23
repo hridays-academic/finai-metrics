@@ -15,6 +15,32 @@ export const patch = (k: Kit, x0: number, z0: number, x1: number, z1: number, to
   k.m.use(tone as Surf).ground(x0, z0, x1, z1, y);
 };
 
+/** A water tank on legs: ribs, a lid, a pipe down. */
+export function tank(k: Kit, x: number, y: number, z: number, r = 0.9, tone: Tone = { c: 0x3a78c0, r: 0.5 }) {
+  for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.box(x + a * r * 0.6 - 0.07, y, z + b * r * 0.6 - 0.07, 0.14, 0.6, 0.14, S.iron, { bev: 0 });
+  k.cyl(x, y + 0.6, z, r, r * 1.7, tone, { seg: 14 });
+  for (const q of [0.3, 0.85, 1.4]) k.cyl(x, y + 0.6 + q * r, z, r * 1.06, 0.12, tone, { seg: 14 });
+  k.cyl(x, y + 0.6 + r * 1.7, z, r * 0.8, 0.26, tone, { seg: 12, top: r * 0.4 });
+  k.rod([x + r * 0.9, y + 0.7, z + r * 0.4], [x + r * 0.9, y, z + r * 0.4], 0.06, S.steel, 5);
+}
+
+/** Painted shutters either side of a window. */
+export function shutters(k: Kit, x: number, y: number, z: number, w: number, h: number, c: number) {
+  for (const sx of [x - 0.72, x + w + 0.2]) {
+    k.box(sx, y - 0.1, z - 0.02, 0.52, h + 0.2, 0.14, { c, r: 0.5, p: PAT.none }, { bev: 0 });
+    for (let i = 0; i < 4; i++) k.box(sx + 0.07, y + 0.06 + i * (h / 4), z + 0.1, 0.38, h / 7, 0.06, { c, r: 0.5, p: PAT.none }, { bev: 0 });
+  }
+}
+
+/** Ivy climbing a wall from the ground, wider at the bottom. */
+export function ivy(k: Kit, x: number, z: number, w: number, h: number) {
+  for (let y = 0; y < h; y += 0.55) {
+    const q = 1 - y / h;
+    const n = Math.max(1, Math.round((w * (0.35 + q * 0.65)) / 0.8));
+    for (let i = 0; i < n; i++) k.m.use(i % 2 ? S.leaf : S.leafHi, 0.2).ball(x + (i - (n - 1) / 2) * 0.8 + (k.rnd() - 0.5) * 0.4, y + 0.3, z + 0.06, 0.52, 0.42, 0.2, 8, 5);
+  }
+}
+
 /** A simple window: frame, pane, sill. Cheap enough for a whole town. */
 export function pane(k: Kit, x: number, y: number, z: number, w: number, h: number, frame: Tone = S.white) {
   k.box(x - 0.16, y - 0.16, z - 0.05, w + 0.32, h + 0.32, 0.17, frame, { bev: 0 });
@@ -23,7 +49,7 @@ export function pane(k: Kit, x: number, y: number, z: number, w: number, h: numb
   k.box(x - 0.26, y - 0.3, z - 0.05, w + 0.52, 0.16, 0.4, frame, { bev: 0 });
 }
 
-export const hedgeRow = (k: Kit, x: number, z: number, w: number, d: number, h = 1) => k.box(x, 0, z, w, h, d, S.hedge, { bev: 0.16 });
+export const hedgeRow = (k: Kit, x: number, z: number, w: number, d: number, h = 1) => k.box(x, 0, z, w, h, d, S.hedge, { bev: 0.16, studs: true });
 
 /** A white picket fence along x. */
 export function fence(k: Kit, x0: number, x1: number, z: number, tone: Tone = S.white) {
@@ -67,22 +93,35 @@ export function house(k: Kit, w: number, d: number, floors: number, v: number) {
   if (v % 4 === 3) {
     // A flat roof with a rail, a water tank and washing on the line.
     k.box(-0.2, h, -d - 0.2, w + 0.4, 0.3, d + 0.4, S.white);
+    k.studsOn(0.4, h + 0.3, -d + 0.4, w - 0.8, d - 0.8, S.white);
     for (const s of [0, 1]) k.box(-0.2 + s * (w + 0.1), h + 0.3, -d, 0.3, 0.8, d, tone, { bev: 0 });
     k.box(0, h + 0.3, -d - 0.1, w, 0.8, 0.3, tone, { bev: 0 });
     k.box(0, h + 0.3, -0.2, w, 0.8, 0.3, tone, { bev: 0 });
-    k.cyl(w - 1.7, h + 0.3, -d + 1.7, 0.9, 1.7, S.black, { seg: 12 });
+    tank(k, w - 1.9, h + 0.3, -d + 1.9, 0.85, [{ c: 0x3a78c0, r: 0.5 }, { c: 0xe8e2d0, r: 0.6 }][v % 2]);
     for (const s of [0.8, w * 0.6]) k.cyl(s, h + 0.3, -d * 0.5, 0.07, 2.2, S.iron, { seg: 5 });
     k.rod([0.8, h + 2.4, -d * 0.5], [w * 0.6, h + 2.4, -d * 0.5], 0.03, S.iron, 4);
     for (let i = 0; i < 4; i++) k.box(1.1 + i * ((w * 0.6 - 1.4) / 4), h + 1.3, -d * 0.5, (w * 0.6 - 2) / 4.6, 1.1, 0.04, { c: [0xffffff, 0xf2b632, 0x2f6fe0, 0xe2608c][i], r: 0.8 }, { bev: 0 });
   } else {
     k.pitched(0, h, -d, w, 2.1 + d * 0.12, d, roof, tone, 0.6);
-    if (v % 2) k.box(w * 0.72, h + 0.8, -d * 0.62, 0.9, 2.9, 0.9, S.brick, { bev: 0.04 });
+    k.studsOn(-0.4, h + 2.1 + d * 0.12 + 0.39, -d / 2 - 0.5, w + 0.8, 1, roof);
+    // Gutters, and a pipe down the corner.
+    k.box(-0.6, h - 0.18, 0.5, w + 1.2, 0.2, 0.24, S.white, { bev: 0 });
+    k.box(w - 0.1, 0.4, 0.02, 0.18, h - 0.5, 0.18, S.white, { bev: 0 });
+    const cx = v % 2 ? w * 0.72 : w * 0.2;
+    k.box(cx, h + 0.6, -d * 0.62, 1.0, 3.1, 1.0, S.brick, { bev: 0.04 });
+    k.box(cx - 0.12, h + 3.7, -d * 0.62 - 0.12, 1.24, 0.24, 1.24, S.stoneHi, { bev: 0 });
+    k.cyl(cx + 0.5, h + 3.94, -d * 0.62 + 0.5, 0.24, 0.5, S.pot, { seg: 8 });
   }
   const door = v % 2 ? w * 0.24 : w * 0.62;
   k.box(door - 0.2, 0.4, -0.05, 1.9, 2.75, 0.18, S.white, { bev: 0 });
   k.box(door, 0.4, 0.04, 1.5, 2.55, 0.14, { c: PAINTS[v % PAINTS.length], r: 0.4 }, { bev: 0 });
   k.ball(door + 1.25, 1.6, 0.26, 0.09, S.brass);
   k.box(door - 0.4, 0, 0, 2.3, 0.4, 1.0, S.stone, { bev: 0 });
+  // Corner stones, a line between the floors, a number lamp by the door.
+  for (let y = 0.45, i = 0; y < h - 0.6; y += 0.8, i++) for (const cx of [-0.07, w - (i % 2 ? 0.8 : 0.5) + 0.07]) k.box(cx, y, -0.4, i % 2 ? 0.8 : 0.5, 0.72, 0.47, S.stoneHi, { bev: 0 });
+  if (floors > 1) k.box(-0.1, 3.5, -d - 0.1, w + 0.2, 0.24, d + 0.2, S.white, { bev: 0 });
+  k.m.use({ c: 0xfff4d6, r: 0.3, g: 0xffce7a, at: 0.2, p: PAT.none }).ball(door - 0.55, 2.5, 0.16, 0.14, 0.2, 0.14, 8, 6);
+  if (v % 3 === 0) ivy(k, door > w / 2 ? 0.7 : w - 0.8, 0, 1.3, h * 0.8);
   // The porch.
   k.m.use(roof).push(door - 0.7, 3.35, 0).tilt(0.32).box(0, 0, 0, 2.9, 0.16, 1.7, 0).pop();
   for (const s of [door - 0.5, door + 1.9]) k.cyl(s, 0, 1.35, 0.09, 2.95, S.white, { seg: 6 });
@@ -93,11 +132,21 @@ export function house(k: Kit, w: number, d: number, floors: number, v: number) {
       const x = ((i + 0.5) * w) / n - 0.65;
       if (f === 0 && x + 1.6 > door - 0.5 && x < door + 2) continue;
       pane(k, x, y, 0, 1.3, 1.4);
+      if (w / n > 2.9) shutters(k, x, y, 0, 1.3, 1.4, PAINTS[v % PAINTS.length]);
+      if (f === 0 || v % 2) {
+        // A window box.
+        k.box(x - 0.1, y - 0.62, 0, 1.5, 0.36, 0.42, S.wood, { bev: 0 });
+        for (let q = 0; q < 3; q++) k.ball(x + 0.2 + q * 0.45, y - 0.2, 0.22, 0.19, [0xff5c7a, 0xffcf3f, 0xffffff][(q + v) % 3]);
+      }
     }
-    k.push(w, 0, 0, Math.PI / 2);
-    pane(k, d * 0.3 - 0.6, y, 0, 1.3, 1.4);
-    if (d > 6) pane(k, d * 0.72 - 0.6, y, 0, 1.3, 1.4);
-    k.pop();
+    // Both ends: you see the left one of houses on the right, and the other way round.
+    for (const s of [0, 1]) {
+      if (s) k.push(w, 0, 0, Math.PI / 2);
+      else k.push(0, 0, -d, -Math.PI / 2);
+      pane(k, d * 0.3 - 0.6, y, 0, 1.3, 1.4);
+      if (d > 6) pane(k, d * 0.72 - 0.6, y, 0, 1.3, 1.4);
+      k.pop();
+    }
   }
   k.pad(0, -d, w, 0, { spread: 1.1, k: 0.5 });
 }
@@ -134,6 +183,17 @@ export function shop(k: Kit, w: number, d: number, floors: number, v: number, ne
   const h = 4.3 + (floors - 1) * 3.3;
   k.box(0, 0, -d, w, h, d, tone, { bev: 0.05 });
   k.box(-0.12, h, -d - 0.12, w + 0.24, 0.4, d + 0.24, S.white);
+  k.studsOn(0.3, h + 0.4, -d + 0.2, w - 0.6, d - 1, S.white);
+  // Ends: a poster, a small window up high, a pipe.
+  for (const s of [0, 1]) {
+    if (s) k.push(w, 0, 0, Math.PI / 2);
+    else k.push(0, 0, -d, -Math.PI / 2);
+    k.box(d * 0.22 - 0.1, 1.2, 0, 1.9, 2.3, 0.06, S.woodDark, { bev: 0 });
+    k.m.use({ c: 0xffffff, r: 0.8, p: PAT.poster }).quad([d * 0.22, 1.3, 0.08], [d * 0.22 + 1.7, 1.3, 0.08], [d * 0.22 + 1.7, 3.4, 0.08], [d * 0.22, 3.4, 0.08]);
+    k.box(d * 0.62, 0.1, 0.02, 0.2, h, 0.2, S.steel, { bev: 0 });
+    for (let f = 0; f < floors; f++) pane(k, d * 0.74, 1.6 + f * 3.3, 0, 1.1, 1.3);
+    k.pop();
+  }
   k.box(0, h + 0.4, -0.35, w, 0.7, 0.35, tone, { bev: 0.04 });
   k.box(0.1, 0.1, -0.02, w - 0.2, 3.1, 0.14, { c, r: 0.4 }, { bev: 0 });
   const dw = 1.5;
@@ -142,21 +202,25 @@ export function shop(k: Kit, w: number, d: number, floors: number, v: number, ne
   k.box(dx, 0.1, 0.1, dw, 2.8, 0.1, S.white, { bev: 0 });
   k.m.use(litPane(0.28)).quad([dx + 0.22, 1.1, 0.24], [dx + dw - 0.22, 1.1, 0.24], [dx + dw - 0.22, 2.7, 0.24], [dx + 0.22, 2.7, 0.24]);
   k.box(gx - 0.08, 0.7, 0.1, w - dw - 1.35, 2.16, 0.08, S.white, { bev: 0 });
-  k.m.use(litPane(0.25)).quad([gx, 0.8, 0.22], [gx + w - dw - 1.5, 0.8, 0.22], [gx + w - dw - 1.5, 2.8, 0.22], [gx, 2.8, 0.22]);
+  k.m.use({ c: 0xffffff, r: 0.4, p: PAT.goods, g: 0xffb45a, at: 0.25 }).quad([gx, 0.8, 0.22], [gx + w - dw - 1.5, 0.8, 0.22], [gx + w - dw - 1.5, 2.8, 0.22], [gx, 2.8, 0.22]);
+  k.box(gx + (w - dw - 1.5) / 2 - 0.05, 0.8, 0.2, 0.1, 2, 0.1, S.white, { bev: 0 });
   // The board and its picture.
   k.box(0.15, 3.25, 0, w - 0.3, 0.95, 0.24, { c, r: 0.4 });
   k.m.use(S.white).push(w / 2, 3.72, 0.22).tilt(Math.PI / 2).cyl(0, 0, 0, 0.36, 0.08, 14).pop();
   k.m.use({ c: PAINTS[(v + 3) % 7], r: 0.5 }).push(w / 2, 3.72, 0.28).tilt(Math.PI / 2).cyl(0, 0, 0, 0.2, 0.06, 10).pop();
   if (near) k.awning(0.1, 3.2, 0.12, w - 0.2, 1.7, 0.75, c, S.white, 0.9);
   else k.m.use({ c, r: 0.7 }).push(0.1, 3.2, 0.12).tilt(0.42).box(0, -0.1, 0, w - 0.2, 0.14, 1.8, 0).pop();
-  for (let f = 1; f < floors; f++) for (let i = 0; i < 2; i++) pane(k, w * (0.27 + i * 0.46) - 0.6, 5.1 + (f - 1) * 3.3, 0, 1.2, 1.6);
+  for (let f = 1; f < floors; f++) for (let i = 0; i < 2; i++) {
+    pane(k, w * (0.27 + i * 0.46) - 0.6, 5.1 + (f - 1) * 3.3, 0, 1.2, 1.6);
+    if (w > 5.6) shutters(k, w * (0.27 + i * 0.46) - 0.6, 5.1 + (f - 1) * 3.3, 0, 1.2, 1.6, c);
+  }
   if (near) {
     k.box(gx + 0.1, 0, 0.5, 1.3, 0.7, 0.9, S.woodHi);
     k.box(gx + 1.6, 0, 0.5, 1.3, 0.7, 0.9, S.woodHi);
     for (let i = 0; i < 6; i++) k.ball(gx + 0.35 + (i % 3) * 0.4, 0.78, 0.75 + Math.floor(i / 3) * 0.4, 0.2, PAINTS[(v + 2) % 7]);
     for (let i = 0; i < 6; i++) k.ball(gx + 1.85 + (i % 3) * 0.4, 0.78, 0.75 + Math.floor(i / 3) * 0.4, 0.2, 0xf2a03a);
   }
-  k.cyl(w - 1.4, h + 0.4, -d + 1.8, 0.75, 1.4, S.black, { seg: 10 });
+  tank(k, w - 1.5, h + 0.4, -d + 1.9, 0.7, { c: [0x3a78c0, 0xe8e2d0, 0xd06a4a][v % 3], r: 0.5 });
   k.pad(0, -d, w, 0, { spread: 0.8, k: 0.5 });
 }
 
@@ -179,7 +243,10 @@ export function flats(k: Kit, w: number, d: number, floors: number, v: number, n
     k.box(w / 2 - 0.85, 0, 0.16, 1.7, 2.6, 0.14, { c: PAINTS[(v + 1) % 7], r: 0.4 }, { bev: 0 });
   }
   k.box(w * 0.2, h + 0.4, -d * 0.7, 3, 2.5, 3, { c, r: 0.72 }, { bev: 0 });
-  k.cyl(w * 0.74, h + 0.4, -d * 0.4, 1, 1.8, S.black, { seg: 9 });
+  tank(k, w * 0.74, h + 0.4, -d * 0.4, 0.95, { c: [0x3a78c0, 0xe8e2d0, 0xd06a4a][v % 3], r: 0.5 });
+  k.m.use(litPane(0.4)).quad([w * 0.2 + 0.9, h + 1.0, -d * 0.7 + 3.03], [w * 0.2 + 2.1, h + 1.0, -d * 0.7 + 3.03], [w * 0.2 + 2.1, h + 2.2, -d * 0.7 + 3.03], [w * 0.2 + 0.9, h + 2.2, -d * 0.7 + 3.03]);
+  k.box(w * 0.2 - 0.15, h + 2.9, -d * 0.7 - 0.15, 3.3, 0.24, 3.3, S.white, { bev: 0 });
+  if (near) k.studsOn(0.2, h + 0.45, -d + 0.2, w - 0.4, d - 0.4, S.white);
   k.pad(0, -d, w, 0, { spread: 1.2, k: 0.5 });
 }
 
