@@ -17,6 +17,7 @@ BRASS = Tone(0xd9a441, "plain", 0.26, 1.0)
 IRON = Tone(0x2b2f38, "plain", 0.45, 0.6)
 STEEL = Tone(0xaab2bb, "plain", 0.35, 0.9)
 ZINC = Tone(0x8d99a6, "seam", 0.42, 0.75)
+ROOM_LIGHT = 190  # (brighter in the game, where you see it from further off: heroes2.py)
 GLASS = Tone(0xbfd6e2, "plain", 0.04, skin="glass")
 WOOD = Tone(0xb27a48, "wood", 0.5)
 DARKWOOD = Tone(0x6b4228, "wood", 0.5)
@@ -106,11 +107,12 @@ def window(m, x, y, w, h, frame=WHITE, bars=1, rows=1, deep=0.3, sill=True, head
 
 def curtain(m, x, y, w, h, z, c, tuck=0.55):
     """Hanging folds, drawn to one side and tied."""
+    few = getattr(m, "thrift", False)
     folds = 4.5
     def f(u, v):
         gather = 1 - (1 - tuck) * np.exp(-((v - 0.38) / 0.2) ** 2) - (v < 0.38) * (0.25 * (1 - tuck))
         return np.stack([x + w * u * gather, y + h * v, z + 0.05 * np.sin(u * folds * TAU)], -1)
-    m.sheet(f, 32, 10, Tone(c, "canvas", 0.9), double=0.012)
+    m.sheet(f, 22 if few else 32, 7 if few else 10, Tone(c, "canvas", 0.9), double=0.012, edges="" if few else "abcd")
 
 
 def room(m, x0, x1, y, kind, lit=True, zf=Z1 - 0.62, deep=3.2):
@@ -162,7 +164,7 @@ def room(m, x0, x1, y, kind, lit=True, zf=Z1 - 0.62, deep=3.2):
     with m.at(lx, y + h - 1.15, lz):
         m.lathe([(0.36, 0), (0.36, 0.03), (0.13, 0.36), (0.05, 0.46)], Tone([0xe8e2d2, 0x2f6b5c, 0xc85a3c][kind % 3], "plain", 0.5), r=0.02, seg=18)
         if lit:
-            m.bulb(0, 0.08, 0, 0.13, 190)
+            m.bulb(0, 0.08, 0, 0.13, ROOM_LIGHT)
 
 
 def awning(m, x, y, w, a, b, out=1.75, drop=0.8, stripes=8):
@@ -254,7 +256,7 @@ def build(m: Model):
     side_holes = [rect(1.2 + i * 3.45, G0 + 1.0, 3.5 + i * 3.45, G0 + 3.7) for i in range(3)]
     for sgn in (1, -1):
         with m.at(X1 if sgn > 0 else X0, 0, Z1 if sgn > 0 else Z0, ry=math.pi / 2 * sgn):
-            m.slab(rect(0, G0, D, G0 + 5.0), -0.62, 0.62, STONE, holes=side_holes if sgn > 0 else side_holes[:0], b=0.035, r=0.012, n=1, back=False)
+            m.slab(rect(0.05, G0, D - 0.05, G0 + 5.0), -0.62, 0.62, STONE, holes=side_holes if sgn > 0 else side_holes[:0], b=0.035, r=0.012, n=1, back=False)
             if sgn > 0:
                 for i in range(3):
                     window(m, 1.2 + i * 3.45, G0 + 1.0, 2.3, 2.7, NAVY, bars=1, head="key")
@@ -365,7 +367,7 @@ def build(m: Model):
     for sgn in (1, -1):
         with m.at(X1 if sgn > 0 else X0, 0, Z1 if sgn > 0 else Z0, ry=math.pi / 2 * sgn):
             hs = sup[0] + sup[1] if sgn > 0 else [sup[0][1], sup[1][1]]
-            m.slab(rect(0, G0 + 5, D, TOP), -0.6, 0.6, BRICK, holes=hs, b=0.035, r=0.012, n=1, back=False)
+            m.slab(rect(0.05, G0 + 5, D - 0.05, TOP), -0.6, 0.6, BRICK, holes=hs, b=0.035, r=0.012, n=1, back=False)
             for h in hs:
                 window(m, h[0][0], h[0][1], 2.3, 2.85)
                 m.box(h[0][0] - 0.1, h[0][1] - 0.1, -0.75, 2.5, 3.05, 0.02, Tone(0x3a3f4a, "canvas", 0.9), b=0.004)
