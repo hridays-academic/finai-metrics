@@ -26,6 +26,14 @@
   }
   document.documentElement.setAttribute("data-mode", mode);
   document.documentElement.setAttribute("data-sky", sky);
+  // Phase 30: Skyline's first picture starts to load before the app does (WorldBack's worldStill).
+  if (/^#\/skyline([?/]|$)/.test(location.hash)) {
+    var l = document.createElement("link");
+    l.rel = "preload";
+    l.as = "image";
+    l.href = "/skyline/world/b0-" + (mode === "dark" ? "night" : "day") + "-" + (innerHeight > innerWidth ? "tall" : "wide") + ".webp";
+    document.head.appendChild(l);
+  }
   try {
     if (localStorage.getItem("stackly-motion") === "reduced") document.documentElement.setAttribute("data-motion", "reduced");
     if (localStorage.getItem("stackly-still-bg") === "on") document.documentElement.setAttribute("data-still-bg", "on");

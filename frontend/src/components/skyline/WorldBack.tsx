@@ -33,6 +33,20 @@ export function worldStill(type: number, night: boolean, tall: boolean, trade = 
   return `/skyline/world/${trade === "factory" ? "" : `${trade}-`}b${type}-${night ? "night" : "day"}-${tall ? "tall" : "wide"}.webp`;
 }
 
+/** The first picture on its own, while the day is still on its way. */
+export function FirstStill() {
+  const night = useNight();
+  const tall = useTall();
+  const shell = document.querySelector<HTMLElement>(".app-shell");
+  if (!shell) return null;
+  return createPortal(
+    <div className="world-back is-loading is-aside-left" aria-hidden="true">
+      <img className="world-still" src={worldStill(0, night, tall)} alt="" draggable={false} />
+    </div>,
+    shell
+  );
+}
+
 const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state, frame, trade = "factory", quiet, asleep = false, aside = "middle", onMode }, ref) {
   const [shell, setShell] = useState<HTMLElement | null>(null);
   const [mode, setMode] = useState<"loading" | "3d" | "stills">(forcedStills() ? "stills" : "loading");

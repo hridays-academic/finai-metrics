@@ -39,6 +39,7 @@ import SiteFooter from "../SiteFooter";
 import ActionButton from "../ActionButton";
 import { announcePoints } from "../Header";
 import Stage, { type StageHandle } from "./Stage";
+import { FirstStill } from "./WorldBack";
 import Pieces, { planSentence } from "./Pieces";
 import ResultBar from "./ResultBar";
 import BestAnswers from "./BestAnswers";
@@ -90,6 +91,10 @@ export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | n
   useEffect(() => {
     let cancelled = false;
     const asked = dayParam();
+    // The day and the 3D code come at the same time as today's number, not after it.
+    if (!forcedStills()) void import("../world/engine").catch(() => {});
+    const early = asked !== null ? fetchSkylineDay(asked) : null;
+    early?.catch(() => {});
     fetchSkylineToday()
       .then((t) => {
         if (cancelled) return;
@@ -100,7 +105,7 @@ export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | n
           setNone(true);
           return;
         }
-        return fetchSkylineDay(n).then((d) => {
+        return (early ?? fetchSkylineDay(n)).then((d) => {
           if (cancelled) return;
           setNone(false);
           setDay(d);
@@ -124,6 +129,7 @@ export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | n
       )}
       {!day && !none && !error && (
         <div className="sky-game" aria-busy="true" aria-label="Loading today's Skyline">
+          <FirstStill />
           <div className="sky-stage sky-loading-stage" />
           <div className="sky-panel g-panel">
             <div className="sky-loading" />

@@ -33,7 +33,7 @@ measured yet: each day has about 300 answers, so note it down the first time.
    washing powder, `shop` sweets, `tech` cards, toys and games. Another kind of company needs one more entry there, its goods
    in `props.ts` (`packet`, `emblem`), its shelf in `pixels.ts`, and its pictures (`scripts/skyline/world-stills.mjs`).
    Never a real logo, packet or character, and never the company's real colours.
-10. **Write the approval note**: `python scripts/skyline_days_note.py <n>`. Then stop: a day goes live only when Hriday has
+10. **Write the approval note**: `python scripts/skyline_day_files_note.py <n>`. Then stop: a day goes live only when Hriday has
     approved it.
 
 ## The day file
@@ -90,7 +90,7 @@ only when nothing else fits. The word classes in `scripts/skyline_ideas/hints.tx
 .venv/bin/python scripts/skyline_players.py --day2 3 --grades        # question 3, every answer with its score and reason
 .venv/bin/python scripts/skyline_players.py --day2 --unseen --all
 scripts/test_local.sh -q tests/test_skyline_days.py                  # checks every day file, a new one too
-.venv/bin/python scripts/skyline_days_note.py 2
+.venv/bin/python scripts/skyline_day_files_note.py 2
 ```
 
 `tests/test_skyline_days.py` finds new day files by itself. It checks the length of each question, that every way of saying an
