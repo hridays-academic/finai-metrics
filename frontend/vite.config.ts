@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
@@ -6,6 +7,11 @@ import react from "@vitejs/plugin-react";
 // The end-to-end test (backend/tests/test_e2e_core_loop.py) serves the built
 // site with `vite preview`, proxied to its own backend port.
 const api = { "/api": { target: process.env.E2E_API ?? "http://localhost:8000", changeOrigin: true } };
+
+// `vite preview` answers with the live site's own headers (vercel.json), so
+// anything its security rules would block is blocked here first.
+const live = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")) as { headers?: { source: string; headers: { key: string; value: string }[] }[] };
+const headers = Object.fromEntries((live.headers ?? []).flatMap((h) => h.headers).filter((h) => /content-security-policy|permissions-policy/i.test(h.key)).map((h) => [h.key, h.value]));
 
 // Phase 19 (games first, DRAFT wording): with Ripple on, the page title and
 // the share previews (WhatsApp, Instagram, search results) pitch the game.
@@ -46,6 +52,6 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), gamesFirstMeta(ripple, skyline)],
     server: { port: 5173, proxy: api },
-    preview: { proxy: api },
+    preview: { proxy: api, headers },
   };
 });

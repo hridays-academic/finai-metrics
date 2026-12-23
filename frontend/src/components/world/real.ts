@@ -48,8 +48,8 @@ import {
   type WebGLRenderer,
 } from "three";
 import { LIGHT } from "./materials";
+import { Unpacker } from "./unpack";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
 export const LAMPS = 6;
 
@@ -447,7 +447,7 @@ export interface Model {
 }
 
 export async function loadModel(url: string, light: RealLight, baked: Baked | null = null): Promise<Model> {
-  loader ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  loader ??= new GLTFLoader().setMeshoptDecoder(Unpacker as never);
   const gltf = await loader.loadAsync(url);
   const made = new Map<string, MeshStandardMaterial>();
   const root = gltf.scene;

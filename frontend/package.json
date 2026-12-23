@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "lightweight-charts": "^5.2.0",
+    "meshoptimizer": "^0.18.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "three": "^0.171.0"
