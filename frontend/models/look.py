@@ -11,11 +11,15 @@ from mathutils import Vector
 
 def look(a):
     glb, png = a[:2]
+    glb, only = (glb.split("@") + [""])[:2]  # "file.glb@car1": only the parts whose name has that in it
     az, el, dist, x, y, z = (float(v) for v in (a[2:8] + [20, 10, 60, 0, 5, 0][len(a[2:8]):]))
     w, h = (int(v) for v in (a[8:10] if len(a) > 9 else (1600, 900)))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     bpy.ops.import_scene.gltf(filepath=glb)
+    for o in list(bpy.data.objects):
+        if only and o.type == "MESH" and only not in o.name:
+            bpy.data.objects.remove(o)
     for m in bpy.data.materials:
         m.use_nodes = True
         nt = m.node_tree

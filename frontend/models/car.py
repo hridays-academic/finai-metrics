@@ -115,7 +115,7 @@ def shell(x, y, z):
 
 # ---------- Clean lines on the body: gaps, rubbers, the gutter ----------
 
-def onto(P, axis, sign, far=1.7):
+def onto(P, axis, sign, far=1.7, low=1.0):
     """Points set down on the body along one axis (0 x, 1 y, 2 z), coming from outside."""
     P = np.array(P, float)
     lo, hi = np.zeros(len(P)), np.full(len(P), far * 2.2)
@@ -124,7 +124,7 @@ def onto(P, axis, sign, far=1.7):
         Q[:, axis] = sign * t
         return skin(*Q.T)
     if axis == 1:
-        lo[:] = 1.0
+        lo[:] = low
     if axis == 0:
         lo[:] = 0.0
     for _ in range(40):

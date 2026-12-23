@@ -39,11 +39,17 @@ class Super:
         s.d0, s.d1 = door
         s.k = 0.045 if sharp else 0.13
 
+    def top(s, x, z):
+        w = s.half(x)
+        t = np.clip((np.abs(z) - w * 0.24) / np.maximum(w * 0.46, 0.05), 0, 1)
+        t = t if s.sharp else t * t * (3 - 2 * t)
+        return s.deck(x) + (s.edge(x) - s.deck(x)) * t
+
     def low(s, x, y, z):
         az = np.abs(z)
         w = s.half(x)
         e, d = s.edge(x), s.deck(x)
-        a, b = w * max(0.12, 0.93 - s.tuck - 0.42), w * 0.86
+        a, b = w * 0.24, w * 0.7
         t = np.clip((az - a) / np.maximum(b - a, 0.05), 0, 1)
         t = t if s.sharp else t * t * (3 - 2 * t)
         top = d + (e - d) * t
@@ -104,7 +110,7 @@ class Super:
 
     def onto(s, P, axis, sign, up=0.0):
         C.skin = s.outer
-        P = C.onto(np.array(P, float), axis, sign, 2.4)
+        P = C.onto(np.array(P, float), axis, sign, 2.4, 0.36)
         return P + C.out_of(P) * up if up else P
 
     def build(s, m, i, trim):
@@ -115,16 +121,15 @@ class Super:
                 o = s.outer(x, y, z)
                 return np.maximum(np.maximum(o + 0.13, 0.4 - y), np.maximum(x - s.d1 - 0.5, s.d0 - 0.5 - x))
             def solid(x, y, z):
-                d = smax(s.outer(x, y, z), -np.maximum(s.arches(x, y, 0.12), 0.8 - np.abs(z)), 0.025)
+                d = smax(s.outer(x, y, z), -np.maximum(np.maximum(s.arches(x, y, 0.09), 0.86 - np.abs(z)), y - s.top(x, z) + 0.075), 0.02)
                 d = smax(d, -np.maximum(np.abs(s.outer(x, y, z)) - 0.06, s.pane(x, y, z)), 0.012)
                 d = np.maximum(d, -np.maximum(s.in_door(x, y, z, 0.014), -s.outer(x, y, z) - 0.14))
                 return np.maximum(d, -hollow(x, y, z))
-            paint, sec = np.array(s.body.rgb), np.array(s.second.rgb)
+            paint = np.array(s.body.rgb)
             def tint(P, N):
                 x, y, z = P.T
                 c = np.tile(paint, (len(P), 1))
                 o = s.outer(x, y, z)
-                c[(s.cabin(x, y, z) < s.low(x, y, z) - 0.02) & (o > -0.03)] = sec
                 c[o < -0.05] = (0.012, 0.012, 0.014)
                 return c
             m.carve(solid, (X0 - 0.1, 0.25, -2.0), (X1 + 0.1, 2.35, 2.0), 0.042, s.body, tris=6800, C=tint, even=0.5)
@@ -146,8 +151,9 @@ class Super:
                 m.box(a, 0.17, q * (s.half(0.0) - 0.07) - 0.14, b - a, 0.16, 0.28, s.second, b=0.05, n=2)
             for q, r in zip(s.ax, s.wr):
                 for sg in (-1, 1):
-                    s.wheel(m, q, r, sg * (float(s.half(q)) - 0.27), sg)
+                    s.wheel(m, q, r, sg * (float(s.half(q)) - 0.24), sg)
             s.seams(m)
+            s.seals(m)
             trim(m, s)
             for q in (-0.5, 0.22):  # wipers at rest
                 x = s.c1 - 0.2
@@ -162,7 +168,6 @@ class Super:
                 def tint2(P, N):
                     c = np.tile(paint, (len(P), 1))
                     o = s.outer(*P.T)
-                    c[(s.cabin(*P.T) < s.low(*P.T) - 0.02) & (o > -0.03)] = sec
                     c[o < -0.05] = (0.012, 0.012, 0.014)
                     return c
                 lo, hi = (s.d0 - 0.15, 0.35, 0.5 if sg > 0 else -2.0), (s.d1 + 0.15, 2.3, 2.0 if sg > 0 else -0.5)
@@ -183,6 +188,34 @@ class Super:
                 p = s.onto([(0, float(s.edge(-3.9)) - 0.2, sg * float(s.half(-3.9)) * 0.72)], 0, -1, 0.02)[0]
                 m.ball(*p, 0.2, HOTR, sx=0.3, sy=0.5, sz=1.6, seg=10, rings=6)
 
+    def seals(s, m):
+        """Rubber round every window, and a roof of its own colour between the front and back glass."""
+        n = len(s.side) // 2
+        low, high = s.side[:n], s.side[n:][::-1]
+        for part in (low[:, 0] > s.d0 + 0.02, low[:, 0] < s.d0 - 0.1):
+            if part.sum() < 3:
+                continue
+            q = np.vstack([low[part], high[part][::-1]])
+            q = np.vstack([np.linspace(a, b, 3)[:-1] for a, b in zip(q, np.roll(q, -1, 0))])
+            for g in (-1, 1):
+                m.rod(s.onto(np.column_stack([q, 0 * q[:, 0]]), 2, g, 0.004), 0.026, BLACKT, seg=5, closed=True)
+        wide = lambda x, k: float(min(s.topw(x), s.base)) - k
+        def ring(x0, x1, k0, k1, n=7):
+            xs = np.linspace(x0, x1, n)
+            z = [wide(x, k0 + (k1 - k0) * i / (n - 1)) for i, x in enumerate(xs)]
+            q = np.array([(x, 0, w) for x, w in zip(xs, z)] + [(x, 0, -w) for x, w in list(zip(xs, z))[::-1]])
+            return np.vstack([np.linspace(a, b, 5)[:-1] if abs(a[2] - b[2]) > 0.6 else a[None] for a, b in zip(q, np.roll(q, -1, 0))])
+        for q in (ring(s.r1 + 0.02, s.c1 - 0.16, 0.13, 0.16), ring(s.c0 + 0.32, s.r0 - 0.02, 0.2, 0.2)):
+            m.rod(s.onto(q, 1, 1, 0.004), 0.026, BLACKT, seg=5, closed=True)
+        for g in (-1, 1):  # the posts beside the front and back glass
+            for x0, x1, k, r in ((s.r1 - 0.05, s.c1 - 0.02, 0.06, 0.062), (s.c0 + 0.2, s.r0 + 0.05, 0.12, 0.058)):
+                xs = np.linspace(x0, x1, 10)
+                m.rod(s.onto([(x, 0, g * wide(x, k)) for x in xs], 1, 1, -0.02), r, s.body, seg=8)
+        if s.second is not s.body:
+            q = ring(s.r0 + 0.07, s.r1 - 0.06, 0.08, 0.06)
+            s.patch(m, q, 1, 1, s.second, 0.014, 5)
+            m.rod(s.onto(q, 1, 1, 0.01), 0.012, BLACKT, seg=4, closed=True)
+
     def seams(s, m):
         C.skin = s.outer
         tone = s.body
@@ -200,7 +233,7 @@ class Super:
         C.seam(m, s.onto(np.column_stack([s.ax[0] + 0.95 + 0.1 * np.cos(a) - 0.6 + 0.6, float(s.edge(s.ax[0] + 0.95)) - 0.2 + 0.1 * np.sin(a), 0 * a]), 2, 1), tone, w=0.008, lip=0.008)
 
     def wheel(s, m, x, r, z, sg):
-        w = 0.56
+        w = 0.5
         with m.at(x, r, z, rx=math.pi / 2 * sg):
             m.lathe(None, RUB, smooth=[(r * 0.76, -w * 0.5), (r * 0.9, -w * 0.52), (r * 0.98, -w * 0.44), (r, -w * 0.34), (r, -w * 0.12), (r * 0.985, -w * 0.1), (r * 0.985, -w * 0.06), (r, -w * 0.04), (r, w * 0.04), (r * 0.985, w * 0.06), (r * 0.985, w * 0.1), (r, w * 0.12), (r, w * 0.34), (r * 0.98, w * 0.44), (r * 0.9, w * 0.52), (r * 0.76, w * 0.5)], seg=32)
             m.lathe([(r * 0.78, w * 0.5), (r * 0.8, w * 0.54), (r * 0.74, w * 0.52), (r * 0.72, w * 0.1), (0, w * 0.04)], s.rims, r=0.012, n=1, seg=28)
