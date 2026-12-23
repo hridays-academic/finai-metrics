@@ -76,14 +76,23 @@ export class Town {
   private one = new Vector3(1, 1, 1);
 
   static build(o: TownSize): Town {
+    const g = Town.plan(o);
+    for (;;) {
+      const r = g.next();
+      if (r.done) return r.value;
+    }
+  }
+
+  /** The same, in small steps, so the next town can be made while you think. */
+  static *plan(o: TownSize): Generator<void, Town> {
     const t = new Town();
-    t.lay(o);
+    yield* t.lay(o);
     return t;
   }
 
   // ---------- The plan ----------
 
-  private lay(o: TownSize) {
+  private *lay(o: TownSize): Generator<void, void> {
     const { type, foot, door, radius: R, dist } = o;
     const k = this.near;
     const f = this.far;
@@ -113,13 +122,17 @@ export class Town {
     this.plot(o, px0, px1, pz0, m0 - 2.6);
     this.water(-wide, wide, m1 + (city ? 15 : 10), city ? 34 : town ? 12 : 8, door.x, type, colX);
 
+    yield;
+
     // The blocks.
     const nx = Math.ceil((wide * (type < 5 ? 0.92 : 1)) / (BLOCK_W + ROAD));
     const nz = Math.min(o.lean ? 9 : 13, Math.ceil((dist * 0.9 + 170) / (BLOCK_D + LANE)));
+    let turn = 0;
     for (let j = 0; j <= nz; j++) {
       // The street in front of each row, and the lanes between blocks.
       const street = j > 0 ? rowZ(j) : 0;
       const paved = j <= Math.max(1, REACH[type]);
+      yield;
       if (j > 0 && paved) this.backStreet(j === 1 ? k : f, [px0, px1], -Math.min(wide, (REACH[type] + 0.6) * (BLOCK_W + ROAD) + px1), Math.min(wide, (REACH[type] + 0.6) * (BLOCK_W + ROAD) + px1), street, type);
       for (let i = -nx; i <= nx; i++) {
         if (i === 0 && j === 0) continue;
@@ -145,6 +158,7 @@ export class Town {
           kit.layer("a");
           if (s && paved) T.patch(kit, left - 2, z + 0.5, left + w + 2, z + LANE - 0.5, S.asphalt, 0.045);
         }
+        if (turn++ % 4 === 3) yield;
       }
     }
     T.patch(f, -wide, pz0, px0 - LANE - 2, m0 - 2.6, city ? S.paving : { ...S.grass, c: 0x82ba5c }, 0.015);
@@ -153,8 +167,11 @@ export class Town {
     if (type >= 4) this.rails(f, rowZ(3) - BLOCK_D - 2.5, wide, type);
     if (type < 5) this.mill(o, az);
 
+    yield;
+
     // Into the scene. Only what's near throws a shadow.
     const near = k.finish({ town: true });
+    yield;
     const away = f.finish({ town: true, shadow: false });
     for (const part of [near, away]) {
       const g = part.sections.get("aside");
@@ -163,6 +180,7 @@ export class Town {
     this.spare = near.sections.get("spare") ?? null;
     this.root.add(near.group, away.group);
     this.lamps.push(...k.lamps, ...f.lamps);
+    yield;
     this.traffic(-wide * 0.9, wide * 0.9, m0, type, o.lean);
     this.passersBy(px0, px1, m0, type, o.lean);
   }

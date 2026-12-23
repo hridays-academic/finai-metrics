@@ -15,7 +15,7 @@ import {
   Vector3,
 } from "three";
 import { MATS } from "./kit";
-import { LOW, Mesher } from "./mesher";
+import { FIT, Mesher } from "./mesher";
 
 // Phase 26, the coin pile: big pretend gold coins beside the building, the
 // score you can see. Coins are instanced; each lands on a fixed slot of a
@@ -69,7 +69,7 @@ export function coinShape(size: number, seg: number) {
   const r = COIN_R * size;
   const h = (COIN_T * size) / 2;
   m.use({ c: 0xffc23a, r: 0.24, m: 1 });
-  if (LOW.on) {
+  if (FIT.coarse) {
     // A thick eight-sided disc: from the camera a coin is a few pixels.
     const n = 8;
     const at = (i: number) => (i / n) * Math.PI * 2;
@@ -182,6 +182,7 @@ export class CoinPile {
     this.ids = [];
     for (let i = 0; i < n; i++) {
       const s = this.slots[i];
+      if (s.p < top - 1.7) continue; // buried
       if (this.thin && (s.p < top - 1.25 || s.pos.x * 0.47 + s.pos.z * 0.88 < -0.42 * Math.hypot(s.pos.x, s.pos.z) - 0.6)) continue;
       this.place(this.ids.length, s.pos, s.tilt);
       this.ids.push(i);

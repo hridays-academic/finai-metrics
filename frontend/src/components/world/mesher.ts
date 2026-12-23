@@ -114,31 +114,32 @@ const TPL: BoxTpl = (() => {
   return { s: Int8Array.from(s), f: Uint8Array.from(f), idx: Uint8Array.from(idx), flat: Uint8Array.from(flat) };
 })();
 
-// ---------- Low quality ----------
+// ---------- Fitting the screen ----------
 
 /**
- * On Low, a piece is drawn only as finely as the screen can show it from
+ * A piece is drawn only as finely as the screen can show it from
  * where the camera stands: hairs are dropped, round things get fewer sides,
  * edges lose their bevels, and faces the camera can never reach (it turns 24
  * degrees each way) are left out. `k` is pixels per unit at a distance of
  * one. With an eye, sizes come from the piece's own place in the world;
  * without one (parts made at the origin and moved later) from `far`.
+ * `coarse` (Low) also drops every bevel and stud, and asks for fewer sides.
  */
-export const LOW = { on: false, eye: null as Vector3 | null, k: 0, far: 1 };
+export const FIT = { on: false, coarse: false, eye: null as Vector3 | null, k: 0, far: 1 };
 
 /** Build something at the origin that will be moved or repeated: judged by size alone. */
 export function loose<T>(make: () => T): T {
-  const was = LOW.eye;
-  LOW.eye = null;
+  const was = FIT.eye;
+  FIT.eye = null;
   try {
     return make();
   } finally {
-    LOW.eye = was;
+    FIT.eye = was;
   }
 }
 
-const HAIR = 0.5; // thinner than this many pixels: not there
-const SPECK = 1.2; // smaller than this all round: not there
+const hair = () => (FIT.coarse ? 0.5 : 0.35); // thinner than this many pixels: not there
+const speck = () => (FIT.coarse ? 1.2 : 0.9); // smaller than this all round: not there
 
 const byte = (v: number) => (v <= 0 ? 0 : v >= 1 ? 255 : Math.round(v * 255));
 
@@ -155,8 +156,11 @@ export class Mesher {
   private m = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
   private stack: number[][] = [];
   private seed: number;
-  private low = LOW.on;
-  private eye = LOW.on ? LOW.eye : null;
+  private low = FIT.on;
+  private coarse = FIT.coarse;
+  private hair = hair();
+  private speck = speck();
+  private eye = FIT.on ? FIT.eye : null;
   // The current surface, as bytes.
   private cr = 255;
   private cg = 255;
@@ -302,19 +306,19 @@ export class Mesher {
     this.idx[this.ni++] = c;
   }
 
-  // ---------- Low quality ----------
+  // ---------- Fitting the screen, piece by piece ----------
 
-  /** Pixels per local unit at a local point (0: behind the camera). */
-  private px(x: number, y: number, z: number): number {
+  /** Pixels per local unit at a local point. */
+  px(x: number, y: number, z: number): number {
     const a = this.m;
     const s = Math.sqrt(Math.max(a[0] * a[0] + a[1] * a[1] + a[2] * a[2], a[3] * a[3] + a[4] * a[4] + a[5] * a[5], a[6] * a[6] + a[7] * a[7] + a[8] * a[8]));
-    if (!this.eye) return (s * LOW.k) / LOW.far;
+    if (!this.eye) return (s * FIT.k) / FIT.far;
     const wx = a[0] * x + a[3] * y + a[6] * z + a[9] - this.eye.x;
     const wy = a[1] * x + a[4] * y + a[7] * z + a[10] - this.eye.y;
     const wz = a[2] * x + a[5] * y + a[8] * z + a[11] - this.eye.z;
     const away = Math.max(4, Math.sqrt(wx * wx + wy * wy + wz * wz));
     // Well behind your building, details matter less.
-    return ((s * LOW.k) / away) * (away > LOW.far * 1.35 ? 0.62 : 1);
+    return ((s * FIT.k) / away) * (away > FIT.far * 1.35 ? (this.coarse ? 0.62 : 0.8) : 1);
   }
   /** Can the camera ever see a face here, with this local normal? */
   private seen(x: number, y: number, z: number, nx: number, ny: number, nz: number): boolean {
@@ -335,12 +339,12 @@ export class Mesher {
     const cz = z + d / 2;
     const k = this.px(cx, cy, cz);
     const [, mid, big] = [w * k, h * k, d * k].sort((p, q) => p - q);
-    if (big < SPECK || mid < HAIR) return this;
+    if (big < this.speck || mid < this.hair) return this;
     const X = x + w;
     const Y = y + h;
     const Z = z + d;
     const f = (nx: number, ny: number, nz: number, a: V3, b: V3, c: V3, e: V3, u: number, v: number) => {
-      if (Math.min(u, v) * k < HAIR * 0.8 || !this.seen(cx + (nx * w) / 2, cy + (ny * h) / 2, cz + (nz * d) / 2, nx, ny, nz)) return;
+      if (Math.min(u, v) * k < this.hair * 0.8 || !this.seen(cx + (nx * w) / 2, cy + (ny * h) / 2, cz + (nz * d) / 2, nx, ny, nz)) return;
       const i = this.vert(a[0], a[1], a[2], nx, ny, nz);
       this.vert(b[0], b[1], b[2], nx, ny, nz);
       this.vert(c[0], c[1], c[2], nx, ny, nz);
@@ -358,16 +362,17 @@ export class Mesher {
   }
   /** How many sides a circle of this many pixels needs. */
   private sides(px: number, seg: number, least = 5): number {
-    return Math.max(Math.min(least, seg), Math.min(seg, Math.ceil(2.4 * Math.sqrt(px))));
+    return Math.max(Math.min(least, seg), Math.min(seg, Math.ceil((this.coarse ? 2.4 : 3.2) * Math.sqrt(px))));
   }
 
   // ---------- Parts ----------
 
   /** A box from its low corner, with rounded edges (bev 0 for thin or far pieces). */
   box(x: number, y: number, z: number, w: number, h: number, d: number, bev?: number): this {
-    if (this.low) return this.plain(x, y, z, w, h, d);
     const min = Math.min(w, h, d);
     const b = bev ?? (min < 0.16 ? 0 : Math.min(0.09, min * 0.22));
+    // A bevel under a pixel wide can't be seen.
+    if (this.low && (this.coarse || b * this.px(x + w / 2, y + h / 2, z + d / 2) < 1)) return this.plain(x, y, z, w, h, d);
     this.room(24, 132);
     const base = this.nv;
     const hw = w / 2;
@@ -429,7 +434,7 @@ export class Mesher {
     }
     const k = this.px(cx, y + (lo + hi) / 2, cz);
     const tall = (hi - lo) * k;
-    if (Math.max(r * 2 * k, tall) < SPECK || (r * 2 * k < HAIR) || (tall < HAIR && r * 2 * k < 3)) return this;
+    if (Math.max(r * 2 * k, tall) < this.speck || (r * 2 * k < this.hair) || (tall < this.hair && r * 2 * k < 3)) return this;
     const share = (to - from) / (Math.PI * 2);
     const n = Math.max(2, Math.round(this.sides(r * k, Math.round(seg / share)) * share));
     const P = profile.length;
@@ -471,7 +476,7 @@ export class Mesher {
     const nr = Math.cos(slope);
     const ny = Math.sin(slope);
     const p: [number, number, number, number][] = [[r, 0, nr, ny]];
-    if (this.low && top >= 0.02) {
+    if (this.low && top >= 0.02 && (this.coarse || b * this.px(cx, y + h, cz) < 1)) {
       // No softened rim: the side, then the lid.
       this.lathe(cx, y, cz, [p[0], [top, h, nr, ny]], seg);
       return cap ? this.lid(cx, y + h, cz, top, seg) : this;
@@ -484,7 +489,7 @@ export class Mesher {
 
   private lid(cx: number, y: number, cz: number, r: number, seg: number): this {
     const k = this.px(cx, y, cz);
-    if (r * 2 * k < SPECK || !this.seen(cx, y, cz, 0, 1, 0)) return this;
+    if (r * 2 * k < this.speck || !this.seen(cx, y, cz, 0, 1, 0)) return this;
     const n = this.sides(r * k, seg);
     const c = this.vert(cx + r, y, cz, 0, 1, 0);
     for (let i = 1; i < n; i++) {
@@ -499,7 +504,7 @@ export class Mesher {
   ball(cx: number, cy: number, cz: number, rx: number, ry = rx, rz = rx, seg = 14, rings = 9, from = -Math.PI / 2): this {
     this.stack.push(this.m.slice());
     this.mul([rx, 0, 0, 0, ry, 0, 0, 0, rz, cx, cy, cz]);
-    if (this.low) rings = Math.min(rings, Math.max(3, Math.ceil(1.3 * Math.sqrt(this.px(0, 0, 0)))));
+    if (this.low) rings = Math.min(rings, Math.max(3, Math.ceil((this.coarse ? 1.3 : 1.7) * Math.sqrt(this.px(0, 0, 0)))));
     const p: [number, number, number, number][] = [];
     for (let i = 0; i <= rings; i++) {
       const a = from + ((Math.PI / 2 - from) * i) / rings;
@@ -523,7 +528,7 @@ export class Mesher {
     if (this.low) {
       const k = this.px((va.x + vb.x) / 2, (va.y + vb.y) / 2, (va.z + vb.z) / 2);
       const wide = Math.max(r, r2) * 2 * k;
-      if (wide < HAIR || Math.max(len * k, wide) < SPECK) return this;
+      if (wide < this.hair || Math.max(len * k, wide) < this.speck) return this;
       seg = this.sides(wide / 2, seg, 3);
       ends = wide > 4;
     }
@@ -560,7 +565,7 @@ export class Mesher {
   torus(cx: number, cy: number, cz: number, r: number, t: number, seg = 24, tube = 8, flat = 1): this {
     if (this.low) {
       const k = this.px(cx, cy, cz);
-      if (r * 2 * k < SPECK) return this;
+      if (r * 2 * k < this.speck) return this;
       seg = this.sides(r * k, seg, 7);
       tube = this.sides(t * k, tube, 4);
     }
@@ -604,8 +609,8 @@ export class Mesher {
       const my = (Math.min(...ys) + Math.max(...ys)) / 2;
       k = this.px(mx, my, z + d / 2);
       const [, mid, big] = [(Math.max(...xs) - Math.min(...xs)) * k, (Math.max(...ys) - Math.min(...ys)) * k, d * k].sort((p, q) => p - q);
-      if (big < SPECK || mid < HAIR) return this;
-      sides = d * k > HAIR;
+      if (big < this.speck || mid < this.hair) return this;
+      sides = d * k > this.hair;
       front = this.seen(mx, my, z + d, 0, 0, 1);
       back = this.seen(mx, my, z, 0, 0, -1);
     }
@@ -749,9 +754,15 @@ export class Mesher {
     g.setAttribute("surf", new BufferAttribute(this.srf.slice(0, n * 4), 4, true));
     g.setAttribute("glow", new BufferAttribute(this.glw.slice(0, n * 4), 4, true));
     g.setIndex(new BufferAttribute(n < 65536 ? Uint16Array.from(this.idx.subarray(0, this.ni)) : this.idx.slice(0, this.ni), 1));
-    const box = new Box3();
-    const v = new Vector3();
-    for (let i = 0; i < n; i++) box.expandByPoint(v.set(this.pos[i * 3], this.pos[i * 3 + 1], this.pos[i * 3 + 2]));
+    const lo = [Infinity, Infinity, Infinity];
+    const hi = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < n * 3; i++) {
+      const v = this.pos[i];
+      const a = i % 3;
+      if (v < lo[a]) lo[a] = v;
+      if (v > hi[a]) hi[a] = v;
+    }
+    const box = new Box3(new Vector3(...lo), new Vector3(...hi));
     g.boundingBox = box;
     g.boundingSphere = box.getBoundingSphere(new Sphere());
     return g;

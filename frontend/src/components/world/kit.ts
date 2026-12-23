@@ -7,7 +7,7 @@
 // A Kit writes into sections (floors, wings) so a building can arrive in
 // pieces. Each section is one mesh, however many bricks it has.
 import { Box3, Group, InstancedMesh, Matrix4, Mesh, Vector3, Color, type BufferGeometry, type Object3D } from "three";
-import { Mesher, PAT, type Surf, LOW, loose } from "./mesher";
+import { Mesher, PAT, type Surf, FIT, loose } from "./mesher";
 import type { Materials } from "./materials";
 
 export const BRICK = 1.2;
@@ -116,10 +116,13 @@ class Section {
 let studGeo: BufferGeometry | null = null;
 function stud(): BufferGeometry {
   if (!studGeo) {
+    const was = FIT.on;
+    FIT.on = false;
     const m = new Mesher();
+    FIT.on = was;
     m.use({ c: 0xffffff, r: 0.42 });
     const b = 0.045;
-    m.lathe(0, 0, 0, [[STUD_R, 0, 1, 0], [STUD_R, STUD_H - b, 1, 0], [STUD_R - b, STUD_H, 0, 1], [0, STUD_H, 0, 1]], 16);
+    m.lathe(0, 0, 0, [[STUD_R, 0, 1, 0], [STUD_R, STUD_H - b, 1, 0], [STUD_R - b, STUD_H, 0, 1], [0, STUD_H, 0, 1]], 12);
     studGeo = m.build();
   }
   return studGeo;
@@ -185,7 +188,8 @@ export class Kit {
   // ---------- Bricks ----------
 
   studsOn(x: number, y: number, z: number, w: number, d: number, tone: Tone): this {
-    if (LOW.on) return this;
+    // A stud too small to see is left out.
+    if (FIT.on && (FIT.coarse || this.m.px(x + w / 2, y, z + d / 2) * STUD_R < 1.4)) return this;
     const c = surf(tone).c;
     const nx = Math.floor(w + 0.001);
     const nz = Math.floor(d + 0.001);
@@ -200,7 +204,7 @@ export class Kit {
   }
 
   studAt(x: number, y: number, z: number, tone: Tone): this {
-    if (LOW.on) return this;
+    if (FIT.on && (FIT.coarse || this.m.px(x, y, z) * STUD_R < 1.4)) return this;
     const p = this.m.world(x, y, z);
     this.s.studs.push({ x: p.x, y: p.y, z: p.z, c: surf(tone).c });
     return this;

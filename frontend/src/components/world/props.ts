@@ -3,7 +3,7 @@
 import { Color, Euler, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, Vector3, DynamicDrawUsage, type BufferGeometry } from "three";
 import { BufferAttribute } from "three";
 import { Kit, MATS, S, piece, type Tone } from "./kit";
-import { LOW, Mesher, PAT, loose, type Surf } from "./mesher";
+import { FIT, Mesher, PAT, loose, type Surf } from "./mesher";
 
 export type P3 = [number, number, number];
 
@@ -13,8 +13,8 @@ let personGeo: BufferGeometry | null = null;
 let personLow = false;
 /** One figure, 3 units tall: shoes, legs, a rounded body, arms that swing, a head with hair and eyes. */
 function person(): BufferGeometry {
-  if (personGeo && personLow === LOW.on) return personGeo;
-  personLow = LOW.on;
+  if (personGeo && personLow === FIT.coarse) return personGeo;
+  personLow = FIT.coarse;
   const m = new Mesher();
   const tags: [number, number, number][] = []; // up to vertex, limb, colour
   const part = (limb: number, colour: number, draw: () => void) => {

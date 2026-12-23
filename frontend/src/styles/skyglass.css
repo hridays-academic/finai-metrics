@@ -158,7 +158,8 @@
   --g-field-edge: rgba(17, 20, 27, 0.5);
   --gl-solid: #ffffff;
 }
-:root[data-style="glass"][data-quality="low"] {
+/* Phase 28: nothing blurs the moving world (it cost a second picture every frame). */
+:root[data-style="glass"] {
   --g-tint: var(--g-solid) !important;
   --g-blur: none !important;
 }

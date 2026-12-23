@@ -462,6 +462,8 @@ export class Materials {
         lights: this.detail !== "low",
         side,
       });
+      // Faces the camera can't see are left out of the models, so both sides of the rest cast shadows.
+      m.shadowSide = DoubleSide;
       m.userData.extra = extra;
       return m;
     };
