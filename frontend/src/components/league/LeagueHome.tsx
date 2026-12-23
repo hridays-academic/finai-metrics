@@ -441,6 +441,7 @@ export default function LeagueHome({ user, onOpenAuth, visible, mode = "league" 
     return (
       <div className="page home home-games">
         {SKYLINE_ENABLED ? <SkylineHome /> : <RippleCard hero />}
+        <div className="home-rest">
         {user && <PointsStrip onLoaded={() => setPointsDone(true)} />}
         {SKYLINE_ENABLED && user && <SkylineStreet title="Your street" onLoaded={() => setStreetDone(true)} />}
         {below && <LeagueBeta open={open} loaded={upcoming !== null} seasonOpens={nextUp?.season_opens ?? null} />}
@@ -456,6 +457,7 @@ export default function LeagueHome({ user, onOpenAuth, visible, mode = "league" 
             league; Practice (once open) comes after, so it never pushes them. */}
         {below && practiceOpen && <PracticeWhileYouWait title="Practice" />}
         {below && <SiteFooter />}
+        </div>
       </div>
     );
   }

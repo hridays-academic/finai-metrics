@@ -9,7 +9,7 @@ export const LEAGUE_HOME_TITLE = "Stackly: forecast Indian companies' results";
 // Phase 19 (games first): with Ripple on, Home pitches the game. DRAFT.
 // Phase 22 (DRAFT): Skyline replaces Ripple.
 export const HOME_TITLE = SKYLINE_ENABLED
-  ? "Stackly Skyline: grow a mystery company and work out who it is"
+  ? "Skyline: build an enterprise"
   : RIPPLE_ENABLED
     ? "Stackly Ripple: find the event, forecast what it did next"
     : LEAGUE_HOME_TITLE;

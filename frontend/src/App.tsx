@@ -28,7 +28,6 @@ import { showsHome, showsPractice, showsResearch } from "./lib/routeViews";
 import { usePageMotion } from "./hooks/usePageMotion";
 import { fetchCompany, fetchMe, fetchPracticeOpen, fetchShop, markGuideSeen, recordVisit, ApiError, type GuidePage } from "./lib/api";
 import { useLook, wearAll } from "./lib/look";
-import Garden from "./components/garden/Garden";
 import { guideCard } from "./lib/guideCard";
 import { mysteryInEffectNow } from "./lib/practice";
 import { getAuthToken } from "./lib/auth";
@@ -115,9 +114,9 @@ export default function App() {
     }
   }, [gameHidden]);
   const showHome = showsHome(route, view);
-  // Phase 24: the garden. The full scene on Skyline and Home; the sky and a
-  // low strip of garden everywhere else.
-  const look = useLook();
+  // The 3D world is behind Skyline and Home (they draw it themselves,
+  // components/skyline/WorldBack); every other page is plain and solid.
+  useLook();
   const gardenScene: "full" | "strip" =
     route?.name === "skyline" || (showHome && !(DAILY_GAME && route?.name === "league")) ? "full" : "strip";
   useEffect(() => {
@@ -454,7 +453,6 @@ export default function App() {
       >
         Skip to content
       </a>
-      {look === "black" && <Garden scene={gardenScene} home={showHome && gardenScene === "full" && route?.name !== "skyline"} />}
       <div className="app-shell-content">
         <Header
           mode={theme}

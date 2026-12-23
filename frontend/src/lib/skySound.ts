@@ -93,6 +93,40 @@ export const SKY_SOUND = {
     noise(a, t, 500, 0.12, "lowpass", 400);
     clinks(a, t + 0.45, 14);
   },
+  /** Something heavy lands; k is how heavy (0 to 1). On the same frame as the hit. */
+  thud(k: number) {
+    const a = audio();
+    if (!a) return;
+    const t = a.currentTime;
+    tone(a, 78 + 60 * (1 - k), t, 220 + 700 * k, 0.09 + 0.2 * k, "sine", 34 + 20 * (1 - k));
+    noise(a, t, 90 + 380 * k, 0.05 + 0.11 * k, "lowpass", 260 + 500 * (1 - k));
+    if (k >= 1) clinks(a, t + 0.35, 16);
+  },
+  /** One firework: a soft crack and a shimmer. */
+  firework(i: number) {
+    const a = audio();
+    if (!a) return;
+    const t = a.currentTime;
+    noise(a, t, 260, 0.05, "bandpass", 700 + ((i * 311) % 600));
+    noise(a, t + 0.12, 700, 0.018, "highpass", 4200);
+  },
+  /** The crowd: a warm rising breath of voices, and a bright chord. */
+  cheer() {
+    const a = audio();
+    if (!a) return;
+    const t = a.currentTime;
+    for (const f of [420, 610, 860, 1150]) noise(a, t + (f % 7) * 0.02, 1700, 0.02, "bandpass", f);
+    for (const [f, v] of [[261.6, 0.045], [329.6, 0.04], [392, 0.04], [523.3, 0.035], [659.3, 0.025]] as const) tone(a, f, t + 0.05, 2200, v, "triangle");
+  },
+  /** A bicycle bell. */
+  bell() {
+    const a = audio();
+    if (!a) return;
+    for (const d of [0, 0.13]) {
+      tone(a, 2093, a.currentTime + d, 420, 0.035);
+      tone(a, 3520, a.currentTime + d, 260, 0.014);
+    }
+  },
   /** 0: a slow fly, then a flat "pfft". */
   fly() {
     const a = audio();

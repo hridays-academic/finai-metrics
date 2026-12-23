@@ -377,17 +377,19 @@ def test_every_combination_of_five_answers_gives_the_right_level_and_building():
     seen = set()
     for tiers in product(range(5), repeat=5):
         lv = skyline.levels(list(tiers))
-        expected = sum({0: 4, 1: 3, 2: 2, 3: 1, 4: 0}[x] for x in tiers)
-        assert lv[-1] == min(20, expected) and all(0 <= v <= 20 for v in lv)
+        expected = sum({0: 5, 1: 3, 2: 1, 3: 0, 4: 0}[x] for x in tiers)
+        assert lv[-1] == min(25, expected) and all(0 <= v <= 25 for v in lv)
         assert lv == sorted(lv)  # it never shrinks
         b = skyline.building_for(lv[-1])
         low = skyline.BUILDINGS[b][0]
-        high = skyline.BUILDINGS[b + 1][0] - 1 if b + 1 < len(skyline.BUILDINGS) else 20
+        high = skyline.BUILDINGS[b + 1][0] - 1 if b + 1 < len(skyline.BUILDINGS) else 25
         assert low <= lv[-1] <= high
         seen.add(names[b])
     assert len(seen) == 9 and len(list(product(range(5), repeat=5))) == 3125
-    assert skyline.levels([0] * 5) == [4, 8, 12, 16, 20] and skyline.levels([4] * 5) == [0] * 5
-    assert skyline.levels([2, 0, 3]) == [2, 6, 7]  # the prompt's example: small shop, store, a little more
+    named = lambda tiers: [names[skyline.building_for(v)] for v in skyline.levels(tiers)]
+    assert named([0] * 5) == ["Store", "Factory", "Mansion", "Skyscraper", "The skyline"]
+    assert named([1] * 5)[-1] == "Mansion" and named([2] * 5)[-1] == "Store"
+    assert skyline.levels([3] * 5) == skyline.levels([4] * 5) == [0] * 5  # a patched shed, and a plain one
 
 
 def test_turn_results_and_the_finish_carry_the_level(client, on):

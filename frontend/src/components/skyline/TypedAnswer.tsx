@@ -68,7 +68,7 @@ export default function TypedAnswer({ question, left, seconds, hint, disabled, o
     <form className="sky-typed" onSubmit={send} noValidate>
       <div className="sky-typed-row">
         {left !== null && (
-          <div className={`sky-timer ${low ? "is-low" : warn ? "is-warn" : ""}`} role="timer" aria-label={`${left} seconds left`}>
+          <div className={`sky-timer ${low ? "is-low" : warn ? "is-warn" : ""}`} role="timer" aria-label={`${left} seconds left`} style={{ "--t": Math.max(0, Math.min(1, left / seconds)) } as React.CSSProperties}>
             <span className="sky-timer-n">{left}</span>
           </div>
         )}
@@ -95,7 +95,10 @@ export default function TypedAnswer({ question, left, seconds, hint, disabled, o
           }}
         />
         <button type="submit" className="btn btn-primary sky-send" disabled={!text.trim() || busy || disabled} data-main-action>
-          {busy ? "Checking" : "Send"}
+          <span className="send-word">{busy ? "Checking" : "Send"}</span>
+          <svg className="send-arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M10 16.5V4M4.5 9.2L10 3.8l5.5 5.4" />
+          </svg>
         </button>
       </div>
       {left !== null && (

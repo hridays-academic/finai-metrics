@@ -1,0 +1,105 @@
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import type { WorldEngine } from "../world/engine";
+import { prefersReducedMotion } from "../../hooks/useOnceVisible";
+import { buildingFor, forcedStills } from "../../lib/skyline";
+import { useNight } from "../../lib/daylight";
+import { tellQuality } from "../../lib/graphics";
+import type { WorldState } from "./Stage";
+
+// The one 3D world, behind the page (phase 25; shared by Home and the game
+// since phase 27). A picture of the same scene shows at once; the live world
+// fades in over it when its code has loaded. No WebGL, or too slow: the
+// picture stays and everything else works the same.
+export interface WorldBackHandle {
+  engine: () => WorldEngine | null;
+}
+interface Props {
+  state: WorldState;
+  /** The box the building is framed in; null: the whole window. */
+  frame: () => DOMRect | null;
+  /** Home: nothing to tap, and it rests while it is out of view. */
+  quiet?: boolean;
+  asleep?: boolean;
+  /** Where the picture's middle sits, to match the framing on a wide screen. */
+  aside?: "left" | "middle";
+  onMode?: (mode: "3d" | "stills") => void;
+}
+
+/** A picture of a building's scene, by day or night (scripts/skyline/world-stills.mjs). */
+export function worldStill(type: number, night: boolean, tall: boolean): string {
+  return `/skyline/world/b${type}-${night ? "night" : "day"}-${tall ? "tall" : "wide"}.webp`;
+}
+
+const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state, frame, quiet, asleep = false, aside = "middle", onMode }, ref) {
+  const [shell, setShell] = useState<HTMLElement | null>(null);
+  const [mode, setMode] = useState<"loading" | "3d" | "stills">(forcedStills() ? "stills" : "loading");
+  const host = useRef<HTMLDivElement>(null);
+  const engine = useRef<WorldEngine | null>(null);
+  const latest = useRef(state);
+  latest.current = state;
+  const box = useRef(frame);
+  box.current = frame;
+  const night = useNight();
+  const tall = useTall();
+
+  useEffect(() => setShell(document.querySelector<HTMLElement>(".app-shell")), []);
+  useImperativeHandle(ref, () => ({ engine: () => engine.current }));
+
+  useEffect(() => {
+    if (mode === "stills") {
+      onMode?.("stills");
+      return;
+    }
+    if (!shell) return;
+    let cancelled = false;
+    let made: WorldEngine | null = null;
+    import("../world/engine")
+      .then(({ WorldEngine, webglAvailable }) => {
+        if (cancelled || !host.current) return;
+        if (!webglAvailable()) {
+          setMode("stills");
+          return;
+        }
+        made = new WorldEngine(host.current, {
+          reduced: prefersReducedMotion(),
+          frame: () => box.current(),
+          quiet,
+          onSlow: () => setMode("stills"),
+        });
+        made.world(latest.current);
+        engine.current = made;
+        setMode("3d");
+        onMode?.("3d");
+      })
+      .catch(() => !cancelled && setMode("stills"));
+    return () => {
+      cancelled = true;
+      made?.dispose();
+      engine.current = null;
+      tellQuality(null);
+    };
+  }, [mode === "stills", shell]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => engine.current?.sleep(asleep), [asleep, mode]);
+
+  if (!shell) return null;
+  return createPortal(
+    <div className={`world-back is-${mode} is-aside-${aside}`} aria-hidden="true">
+      <img className="world-still" src={worldStill(buildingFor(state.level), night, tall)} alt="" draggable={false} />
+      <div ref={host} className="world-host" />
+    </div>,
+    shell
+  );
+});
+export default WorldBack;
+
+function useTall() {
+  const [tall, setTall] = useState(() => window.innerHeight > window.innerWidth);
+  useEffect(() => {
+    const on = () => setTall(window.innerHeight > window.innerWidth);
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, []);
+  return tall;
+}

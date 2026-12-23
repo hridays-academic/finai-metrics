@@ -5,15 +5,20 @@ import { useSyncExternalStore } from "react";
 // shut"), so the points, one icon and one light colour always show with them.
 export const TIER_POINTS = [100, 85, 50, 25, 0] as const;
 export const TIER_ICON = ["star", "sun", "half", "dot", "shut"] as const;
-// Phase 26: the hidden level (0 to 20) picks one of nine buildings. Mirrors
+// Phase 27: the hidden level (0 to 25) picks one of nine buildings. Mirrors
 // the server's BUILDINGS (services/skyline.py); players see the name only.
-export const LEVEL_MOVE = [4, 3, 2, 1, 0] as const; // by tier: 100, 85, 50, 25, 0
-export const BUILDING_LOW = [0, 2, 4, 6, 8, 11, 14, 17, 19] as const;
-/** DRAFT names (vault: Phase 26 decisions). */
-export const BUILDING_NAMES = ["Shed", "Small shop", "Corner shop", "Store", "Factory", "Office tower", "Skyscraper", "Mansion", "Empire"] as const;
+// The one line that says what the game is (Hriday's words, phase 27): Home,
+// the page title, link previews (vite.config.ts repeats it) and the footer.
+export const SKYLINE_LINE = "Build an enterprise. The better your choices, the bigger your skyline.";
+
+export const LEVEL_MOVE = [5, 3, 1, 0, 0] as const; // by tier: 100, 85, 50, 25, 0
+export const LEVEL_MAX = 25;
+export const BUILDING_LOW = [0, 1, 3, 5, 8, 11, 14, 18, 22] as const;
+/** DRAFT names (vault: Phase 27 prompt, Part F). */
+export const BUILDING_NAMES = ["Shed", "Market stall", "Corner shop", "Store", "Factory", "Office tower", "Mansion", "Skyscraper", "The skyline"] as const;
 
 export function buildingFor(level: number): number {
-  const l = Math.max(0, Math.min(20, level));
+  const l = Math.max(0, Math.min(LEVEL_MAX, level));
   let b = 0;
   BUILDING_LOW.forEach((low, i) => {
     if (l >= low) b = i;
@@ -21,10 +26,10 @@ export function buildingFor(level: number): number {
   return b;
 }
 
-/** The level after each turn: it never goes down and never passes 20. */
+/** The level after each turn: it never goes down and never passes 25. */
 export function levelsFor(tiers: number[]): number[] {
   let level = 0;
-  return tiers.map((t) => (level = Math.min(20, level + (LEVEL_MOVE[t] ?? 0))));
+  return tiers.map((t) => (level = Math.min(LEVEL_MAX, level + (LEVEL_MOVE[t] ?? 0))));
 }
 
 // Phase 26: five turns of 100; naming the company is gone (the sign is covered until the end).

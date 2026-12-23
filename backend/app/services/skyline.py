@@ -69,11 +69,12 @@ STATS_MIN_PLAYERS = 30
 CLOCK_SECONDS = 30
 CLOCK_ALLOWANCE = 5
 STAGES = ("Stall", "Shop", "Chain", "Factory", "Enterprise", "Dynasty")
-LEVEL_MOVE = (4, 3, 2, 1, 0)  # by tier: 100, 85, 50, 25, 0
-LEVEL_MAX = 20
-# (lowest level, name), in order. DRAFT names (vault: Phase 26 decisions).
-BUILDINGS = ((0, "Shed"), (2, "Small shop"), (4, "Corner shop"), (6, "Store"), (8, "Factory"),
-             (11, "Office tower"), (14, "Skyscraper"), (17, "Mansion"), (19, "Empire"))
+LEVEL_MOVE = (5, 3, 1, 0, 0)  # by tier: 100, 85, 50, 25 (one small repair), 0
+LEVEL_MAX = 25
+# (lowest level, name), in order (phase 27; lib/skyline.ts mirrors this). DRAFT names.
+BUILDINGS = ((0, "Shed"), (1, "Market stall"), (3, "Corner shop"), (5, "Store"), (8, "Factory"),
+             (11, "Office tower"), (14, "Mansion"), (18, "Skyscraper"), (22, "The skyline"))
+TOP_NAME = "Skyline"  # a 100's name on typed days, whatever the company (Hriday, phase 27)
 
 
 def level_move(tier: int) -> int:
@@ -81,7 +82,7 @@ def level_move(tier: int) -> int:
 
 
 def levels(tiers: list[int]) -> list[int]:
-    """The level after each turn. It never goes down and never passes 20."""
+    """The level after each turn. It never goes down and never passes 25."""
     out, level = [], 0
     for tier in tiers:
         level = min(LEVEL_MAX, level + level_move(tier))
@@ -90,7 +91,7 @@ def levels(tiers: list[int]) -> list[int]:
 
 
 def building_for(level: int) -> int:
-    """Which of the nine buildings a level shows (0 = shed .. 8 = empire)."""
+    """Which of the nine buildings a level shows (0 = shed .. 8 = the skyline)."""
     level = max(0, min(LEVEL_MAX, level))
     return max(i for i, (low, _) in enumerate(BUILDINGS) if level >= low)
 
@@ -357,7 +358,7 @@ def day_out(conn: psycopg.Connection, n: int, user: Optional[dict]) -> DayOut:
             mine = PlayOut(**(json.loads(row["result"]) if isinstance(row["result"], str) else row["result"]))
     return DayOut(n=n, number=queue.number_of(conn, n), date=when.isoformat() if when else None,
                   approved=n in queue.approved(conn), archive=old, preview=not (live or old),
-                  trade=d["trade"], start_year=d["start_year"], scene=d["scene"], tiers=d["tiers"] + [SHUT],
+                  trade=d["trade"], start_year=d["start_year"], scene=d["scene"], tiers=([TOP_NAME] + d["tiers"][1:] if any(x["kind"] == "typed" for x in d["turns"]) else d["tiers"]) + [SHUT],
                   turns=len(d["turns"]), kinds=[x["kind"] for x in d["turns"]], played=mine)
 
 

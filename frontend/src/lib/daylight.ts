@@ -134,8 +134,8 @@ export function onDaylight(l: Listener): () => void {
 // x from 0 (west, left) to 1 (east, right); y from 0 (top) to 1 (the
 // horizon; above 1 is behind the hills). Day: the sun high, a little right
 // of centre. Night: the moon high on the right.
-const SUN_HIGH: [number, number] = [0.5, 0.16];
-const MOON_HIGH: [number, number] = [0.4, 0.15];
+const SUN_HIGH: [number, number] = [0.17, 0.2];
+const MOON_HIGH: [number, number] = [0.8, 0.18];
 
 function arc(from: [number, number], to: [number, number], k: number): [number, number] {
   // A low arc: x moves evenly, y follows a curve so the body rises or sets steeply near the horizon.

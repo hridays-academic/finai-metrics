@@ -45,11 +45,12 @@
 })();
 
 (function () {
-  var style = "sign";
+  // Phase 27: glass is the look; the two before it stay on previews only (?style=sign, ?style=cream).
+  var style = "glass";
   try {
     var live = /(^|\.)stackslymetrics\.com$|^stackly-metrics\.vercel\.app$|^finai-metrics\.vercel\.app$/.test(location.hostname);
     if (!live) {
-      var m = /[?&]style=(sign|cream)\b/.exec(location.search + location.hash);
+      var m = /[?&]style=(glass|sign|cream)\b/.exec(location.search + location.hash);
       if (m) sessionStorage.setItem("stackly-style", m[1]);
       var saved = sessionStorage.getItem("stackly-style");
       if (saved === "sign" || saved === "cream") style = saved;

@@ -1,52 +1,38 @@
-// Phase 25: stills of the one 3D world, made from the world itself (no image generation).
-// node scripts/skyline/world-stills.mjs <base>   (writes public/skyline/world/)
-//   garden-{day,night}-{wide,tall}.png  the garden alone, behind other pages and the no-3D fallback
-//   home-{day,night}-{wide,tall}.png    the garden with the stall, Home's opening scene
-//   {stall,shop}-{day,night}.png        the stage box, for the game without 3D
-// GL=metal uses the Mac's GPU.
+// Phase 27: pictures of the 3D world, made from the world itself (the lab
+// page; no image generation): what shows before the live 3D has loaded, and
+// for anyone without it. Local dev server only.
+//   node scripts/skyline/world-stills.mjs [base] [types, e.g. 0,8]
+// Writes public/skyline/world/b{0..8}-{day,night}-{wide,tall}.webp
 import { chromium } from "playwright";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-const [base] = process.argv.slice(2);
+const [base = "http://127.0.0.1:5173", only] = process.argv.slice(2);
 const out = fileURLToPath(new URL("../../public/skyline/world/", import.meta.url));
 mkdirSync(out, { recursive: true });
-const args = process.env.GL === "metal" ? ["--use-gl=angle", "--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"] : ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
-const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args });
-const shots = [
-  ["wide", 1440, 900],
-  ["tall", 390, 844],
-];
-for (const mode of ["light", "dark"]) {
-  const tag = mode === "dark" ? "night" : "day";
-  for (const [size, w, h] of shots) {
-    for (const [name, extra] of [["garden", "&bare=1"], ["home", ""]]) {
-      const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
-      await ctx.addInitScript((m) => { localStorage.setItem("stackly_guide_seen", "1"); localStorage.setItem("stackly-mode", m); localStorage.setItem("stackly-motion", "reduced"); }, mode);
-      const p = await ctx.newPage();
-      await p.goto(`${base}/#/skyline?day=1${extra}`);
-      await p.waitForTimeout(3500);
-      await p.addStyleTag({ content: ".app-shell-content,.skip-link{visibility:hidden!important}" });
-      await p.waitForTimeout(400);
-      await p.screenshot({ path: `${out}/${name}-${tag}-${size}.png` });
-      await ctx.close();
+const LOW = [0, 1, 3, 5, 8, 11, 14, 18, 25];
+const types = only ? only.split(",").map(Number) : LOW.map((_, i) => i);
+const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args: ["--use-gl=angle", "--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"] });
+const tool = await b.newPage();
+for (const t of types)
+  for (const mode of ["light", "dark"])
+    for (const [size, width, height, dpr, box] of [["wide", 1440, 900, 1.25, "0.1,0.1,0.8,0.84"], ["tall", 390, 844, 2, "0,0.09,1,0.46"]]) {
+      const p = await b.newPage({ viewport: { width, height }, deviceScaleFactor: dpr });
+      await p.goto(`${base}/scripts/skyline/lab.html?level=${LOW[t]}&mode=${mode}&q=high&box=${box}${t === 8 ? "&feats=1,0,1,1,2" : ""}`);
+      await p.waitForFunction(() => window.ready, null, { timeout: 60000 });
+      await p.waitForTimeout(900);
+      const png = (await p.screenshot()).toString("base64");
+      const webp = await tool.evaluate(async (src) => {
+        const i = new Image();
+        i.src = `data:image/png;base64,${src}`;
+        await i.decode();
+        const c = document.createElement("canvas");
+        c.width = i.width;
+        c.height = i.height;
+        c.getContext("2d").drawImage(i, 0, 0);
+        return c.toDataURL("image/webp", 0.8).split(",")[1];
+      }, png);
+      writeFileSync(`${out}/b${t}-${mode === "dark" ? "night" : "day"}-${size}.webp`, Buffer.from(webp, "base64"));
+      await p.close();
     }
-  }
-  for (const [name, stage] of [["stall", 0], ["shop", 1]]) {
-    const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-    await ctx.addInitScript((m) => { localStorage.setItem("stackly_guide_seen", "1"); localStorage.setItem("stackly-mode", m); localStorage.setItem("stackly-motion", "reduced"); }, mode);
-    const p = await ctx.newPage();
-    await p.goto(`${base}/#/skyline?day=1&stage=${stage}`);
-    await p.waitForTimeout(3500);
-    const box = await p.evaluate(() => {
-      const r = document.querySelector(".sky-scene")?.getBoundingClientRect();
-      return r ? { x: r.left, y: Math.max(0, r.top), width: r.width, height: Math.min(r.height, 900 - Math.max(0, r.top)) } : null;
-    });
-    if (!box || box.width < 10) throw new Error(`no stage for ${name}: ${JSON.stringify(box)}`);
-    await p.addStyleTag({ content: ".app-shell-content,.skip-link{visibility:hidden!important}" });
-    await p.waitForTimeout(400);
-    await p.screenshot({ path: `${out}/${name}-${tag}.png`, clip: box });
-    await ctx.close();
-  }
-}
 await b.close();
 console.log("stills written to", out);

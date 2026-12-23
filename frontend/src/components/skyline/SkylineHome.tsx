@@ -1,14 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fetchSkylineDay, fetchSkylineStreet, fetchSkylineToday, type SkylineDay, type SkylineHouse } from "../../lib/api";
-import { playedHere, stillUrl } from "../../lib/skyline";
+import { LEVEL_MAX, playedHere, SKYLINE_LINE, stillUrl } from "../../lib/skyline";
+import WorldBack from "./WorldBack";
+import type { WorldState } from "./Stage";
 import { useNight } from "../../lib/daylight";
 import { formatDay } from "../../lib/leagueFormat";
 
-// Home's opening (phase 25, DRAFT wording): the world itself is the hero
-// (the stills behind the page, components/garden), with the name, one short
-// line and Play on a sign board. No Three.js on Home: first paint never waits.
+// Home's opening (phase 27; the words are Hriday's): the 3D world with a
+// finished skyline at this time of day, the name, one line and Play. A
+// picture shows at once and the live world fades in over it.
+const FINISHED: WorldState = { level: LEVEL_MAX, features: [1, 0, 1, 1, 2], tiers: [] };
+
 export default function SkylineHome() {
   const [day, setDay] = useState<SkylineDay | null>(null);
+  const hero = useRef<HTMLElement>(null);
+  const [away, setAway] = useState(false);
   useEffect(() => {
     let cancelled = false;
     fetchSkylineToday()
@@ -22,21 +28,36 @@ export default function SkylineHome() {
       cancelled = true;
     };
   }, []);
+  // Scrolled past: the world behind the page rests.
+  useEffect(() => {
+    const el = hero.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setAway(!e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const played = !!day && (!!day.played || playedHere().includes(day.n));
   return (
-    <section className="sky-home is-world" aria-labelledby="sky-home-title">
+    <section className="sky-home is-world" aria-labelledby="sky-home-title" ref={hero}>
       <div className="sky-home-copy g-panel">
         <h1 className="sky-home-title" id="sky-home-title">
-          <span className="sky-sign-only">Grow a company from one stall</span>
-          <span className="sky-cream-only pixel-display">Skyline{day?.number ? ` #${day.number}` : ""}</span>
+          Skyline
         </h1>
-        <p className="sky-home-lede sky-cream-only">Grow a real company from a roadside stall. There's a new one every day.</p>
+        <p className="sky-home-lede">{SKYLINE_LINE}</p>
         <a className="btn btn-primary btn-play" href="#/skyline" data-main-action>
           {played ? "See your day" : "Play"}
         </a>
       </div>
+      <WorldBack state={FINISHED} quiet asleep={away} frame={homeFrame} />
     </section>
   );
+}
+
+/** Beside the words on a wide screen, above them on a phone. */
+function homeFrame(): DOMRect {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  return w >= 1024 ? new DOMRect(w * 0.36, h * 0.1, w * 0.62, h * 0.84) : new DOMRect(0, h * 0.09, w, h * 0.46);
 }
 
 // Your street (Home and Me): every building you've finished, side by side.

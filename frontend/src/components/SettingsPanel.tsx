@@ -1,3 +1,4 @@
+import { getGraphics, setGraphics } from "../lib/graphics";
 import { toast } from "../lib/toast";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useSheet } from "../hooks/useSheet";
@@ -69,6 +70,7 @@ export default function SettingsPanel({
   const noClock = useNoClock();
   const [vibration, setVibrationState] = useState(getVibration);
   const [motion, setMotionState] = useState<MotionPref>(getMotion);
+  const [graphics, setGraphicsState] = useState(getGraphics);
   const [stillBg, setStillBgState] = useState(getStillBg);
   // Phase 6: leaderboards and the cosmetics your level has unlocked.
   const [ball, setBallState] = useState<BallFinish>(getBall);
@@ -173,6 +175,18 @@ export default function SettingsPanel({
               setMotionState(v);
             }}
           />
+          {SKYLINE_ENABLED && (
+            // Phase 27 (DRAFT): how much the 3D draws. Auto follows this device's speed.
+            <Choice
+              label="3D quality"
+              value={graphics}
+              options={[{ value: "auto", label: "Auto" }, { value: "high", label: "High" }, { value: "low", label: "Low" }]}
+              onPick={(v) => {
+                setGraphics(v);
+                setGraphicsState(v);
+              }}
+            />
+          )}
           {/* Phase 24 (DRAFT): the garden behind the site can stand still. */}
           <Choice
             label="Still background"

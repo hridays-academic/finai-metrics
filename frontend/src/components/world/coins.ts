@@ -1,7 +1,6 @@
 import {
   AdditiveBlending,
   CanvasTexture,
-  CylinderGeometry,
   DynamicDrawUsage,
   Euler,
   Group,
@@ -9,12 +8,13 @@ import {
   Matrix4,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   PlaneGeometry,
   Quaternion,
   SRGBColorSpace,
   Vector3,
 } from "three";
+import { MATS } from "./kit";
+import { Mesher } from "./mesher";
 
 // Phase 26, the coin pile: big pretend gold coins beside the building, the
 // score you can see. Coins are instanced; each lands on a fixed slot of a
@@ -24,10 +24,10 @@ import {
 // No currency sign, no reels, nothing that looks like betting.
 
 /** Coins added per result (tier 0 = 100 points .. tier 4 = 0). Five 100s make the biggest pile. */
-export const COINS_FOR_TIER = [160, 90, 30, 6, 0] as const;
+export const COINS_FOR_TIER = [160, 90, 12, 1, 0] as const;
 const MAX = COINS_FOR_TIER[0] * 5;
-const R0 = 4.6; // the full pile's radius
-const H = 11; // the full pile's height (taller than the shop)
+const R0 = 6.2; // the full pile's radius
+const H = 8.4; // the full pile's height
 const COIN_R = 0.72;
 const COIN_T = 0.2;
 
@@ -61,10 +61,32 @@ export function slots(): Slot[] {
   return out.sort((a, b) => a.p - b.p).slice(0, MAX);
 }
 
+/** One coin: a raised rim, a milled edge you can see up close, a star in the middle. */
+export function coinShape(size: number, seg: number) {
+  const m = new Mesher();
+  const r = COIN_R * size;
+  const h = (COIN_T * size) / 2;
+  m.use({ c: 0xffc23a, r: 0.24, m: 1 });
+  const side = (s: 1 | -1): [number, number, number, number][] => [[r, s * h * 0.8, 1, 0], [r * 0.96, s * h, 0, s], [r * 0.82, s * h, 0, s], [r * 0.78, s * h * 0.6, 0, s], [0, s * h * 0.6, 0, s]];
+  m.lathe(0, 0, 0, [...side(-1).reverse(), ...side(1)], seg);
+  if (seg > 14)
+    for (const s of [1, -1]) {
+      const pts: [number, number][] = [];
+      for (let i = 0; i < 10; i++) {
+        const q = (i % 2 ? 0.24 : 0.54) * r;
+        const a = (i / 10) * Math.PI * 2;
+        pts.push([Math.cos(a) * q, Math.sin(a) * q]);
+      }
+      m.push(0, s * h * 0.55, 0).tilt((-s * Math.PI) / 2).prism(pts, 0, h * 0.4).pop();
+    }
+  return m.build();
+}
+
 export class CoinPile {
   readonly root = new Group();
   readonly mesh: InstancedMesh;
   private slots = slots();
+  private tops = this.slots.reduce<number[]>((a, s) => (a.push(Math.max(a[a.length - 1] ?? 0, s.pos.y)), a), []);
   private shown = 0;
   private m = new Matrix4();
   private q = new Quaternion();
@@ -75,12 +97,9 @@ export class CoinPile {
   /** Slow machines get half the coins per pour (the speed rule: cut coins first). */
   thin = false;
   private cracks: Mesh[] = [];
-  readonly material: MeshStandardMaterial;
 
   constructor(light: boolean) {
-    const geo = new CylinderGeometry(COIN_R, COIN_R, COIN_T, light ? 10 : 16);
-    this.material = new MeshStandardMaterial({ color: 0xf4c13a, metalness: 0.45, roughness: 0.38, emissive: 0x3a2604, flatShading: true });
-    this.mesh = new InstancedMesh(geo, this.material, MAX);
+    this.mesh = new InstancedMesh(coinShape(1, light ? 12 : 22), MATS.current!.hero, MAX);
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     this.mesh.count = 0;
     this.mesh.castShadow = !light;
@@ -106,12 +125,12 @@ export class CoinPile {
   /** How far the pile reaches from its centre now (for framing). */
   get size() {
     if (!this.shown) return 1.5;
-    return Math.max(1.5, this.slots[this.shown - 1].pos.length() + COIN_R);
+    return Math.max(1.5, Math.sqrt(this.shown / MAX) * R0 + COIN_R);
   }
 
   get height() {
     if (!this.shown) return 0;
-    return this.slots[this.shown - 1].pos.y + 1;
+    return this.tops[this.shown - 1] + 0.6;
   }
 
   private place(i: number, at: Vector3, tilt: Euler, spin = 0, flip = tilt.x) {

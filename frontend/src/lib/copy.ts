@@ -72,10 +72,10 @@ export const COPY = {
     v1: "Forecast real companies' results. Free, for students.",
     v2: "Forecast real companies' results. Free, for students.",
   },
-  // Phase 25 (DRAFT): the footer when Skyline is the daily game, in plain speech.
+  // Phase 27 (Hriday's words): the footer when Skyline is the daily game.
   footerTaglineSkyline: {
-    v1: "A daily game where you grow a real Indian company from a roadside stall.",
-    v2: "A daily game where you grow a real Indian company from a roadside stall.",
+    v1: "Build an enterprise. The better your choices, the bigger your skyline.",
+    v2: "Build an enterprise. The better your choices, the bigger your skyline.",
   },
   authBrandLine: {
     v1: "Sign in to save your forecasts, practice scores and level.",

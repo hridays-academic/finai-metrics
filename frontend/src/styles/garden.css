@@ -103,25 +103,6 @@
   z-index: 1;
   background: transparent;
 }
-.garden {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100lvh;
-  z-index: 0;
-  display: block;
-  image-rendering: pixelated;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 160ms ease;
-}
-.garden.is-ready {
-  opacity: 1;
-}
-.garden.is-fading {
-  opacity: 0.35;
-}
-
 /* ---------- The top bar and the phone's tab bar: solid panels ---------- */
 [data-look="black"] .app-header::before {
   background: var(--panel) !important;

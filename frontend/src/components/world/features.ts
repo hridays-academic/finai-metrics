@@ -1,208 +1,237 @@
-// Phase 26: one upgrade for every question and every score (20 in all), each
-// in its own place around the building, sized to suit a shed or a
-// skyscraper. They stay for the rest of the game, so the finished scene
-// shows how every answer went. Built in local coordinates; the engine puts
-// each slot beside the current building.
+// One upgrade for every question and every score (20 in all, phase 26;
+// rebuilt in phase 27), each in its own place around the building. They stay
+// for the rest of the game, so the finished scene shows how every answer
+// went. The 25s are very small on purpose.
 //   Q1 front, Q2 left (deliveries), Q3 right (making), Q4 roof, Q5 grounds.
 //   Tier 0 = 100, 1 = 85, 2 = 50, 3 = 25.
-import {
-  AdditiveBlending,
-  BoxGeometry,
-  ConeGeometry,
-  DoubleSide,
-  Group,
-  Mesh,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
-  SphereGeometry,
-  type Object3D,
-} from "three";
-import { piece } from "./kit";
-import { C, glassMat, lampGlassMat } from "./models";
-import { figure, van } from "./buildings";
+import { AdditiveBlending, ConeGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Vector3 } from "three";
+import { Kit, MATS, S, lampGlass, litPane, piece } from "./kit";
+import { Mesher, PAT } from "./mesher";
+import { Puffs, barrel, crate, flag, fountain, lorry, packet, paint, statue, van, type P3, type Walker } from "./props";
 
 export interface Feature {
   group: Group;
   tick?: (t: number) => void;
-  lamps?: Mesh[];
+  /** Lamp positions, in the group's own space. */
+  lamps?: Vector3[];
+  /** Who comes with it, in the group's own space. */
+  people?: Walker[];
 }
 
-const GOLD = 0xe0b23a;
-const RED = 0xc8402e;
-const STEEL = 0x8e9bb0;
-const HEDGE = 0x2f7a3a;
-const MARBLE = 0xf2efe8;
-
-const smokeMat = () => new MeshStandardMaterial({ color: 0xe8e8ec, transparent: true, opacity: 0.75, flatShading: true });
-
-function puffs(group: Group, x: number, y: number, z: number, n: number, rise = 5): (t: number) => void {
-  const mat = smokeMat();
-  const list: Mesh[] = [];
-  for (let i = 0; i < n; i++) {
-    const p = new Mesh(new SphereGeometry(0.7, 6, 5), mat);
-    group.add(p);
-    list.push(p);
-  }
-  return (t) =>
-    list.forEach((p, i) => {
-      const k = (t * 0.3 + i / n) % 1;
-      p.position.set(x + k * 1.5, y + k * rise, z - k * 0.8);
-      p.scale.setScalar(0.5 + k * 1.3);
-    });
-}
-
-function people(group: Group, spots: [number, number][], cheer: boolean, seed: number): Object3D[] {
-  return spots.map(([x, z], i) => {
-    const f = figure(seed + i * 3, cheer);
-    f.position.set(x, 0, z);
-    f.rotation.y = Math.PI + ((i * 37) % 9) * 0.08 - 0.32;
-    group.add(f);
-    return f;
-  });
+function from(k: Kit, extra: Partial<Feature> = {}): Feature {
+  return { group: k.finish().group, lamps: k.lamps, ...extra };
 }
 
 // ---------- Q1: the front ----------
 
 function front(tier: number): Feature {
-  const g = new Group();
+  const k = new Kit(301 + tier);
   if (tier === 3) {
-    // The light flickers on; one or two people wander in.
-    const lamps: Mesh[] = [];
-    const post = piece((k) => {
-      k.box(-0.15, 0, -0.15, 0.3, 3.2, 0.3, C.dark, { studs: false });
-      k.box(-0.15, 3.2, -0.15, 0.9, 0.2, 0.3, C.dark, { studs: false });
-    });
-    post.position.set(3.2, 0, 0.2);
-    const bulb = new Mesh(new SphereGeometry(0.35, 8, 6), lampGlassMat());
-    bulb.position.set(3.85, 2.85, 0.2);
-    lamps.push(bulb);
-    g.add(post, bulb);
-    const walkers = people(g, [[-2.4, 2.5], [-3.6, 4.2]], false, 3);
-    return {
-      group: g,
-      lamps,
-      tick: (t) => walkers.forEach((w, i) => (w.position.z = 2.5 + i * 1.7 + Math.sin(t * 0.8 + i) * 0.6)),
-    };
+    // One new lamp by the door.
+    k.cyl(2.7, 0, 0.5, 0.26, 0.2, S.iron, { seg: 10 });
+    k.cyl(2.7, 0.2, 0.5, 0.08, 2.7, S.iron, { seg: 8 });
+    k.cyl(2.7, 2.9, 0.5, 0.26, 0.12, S.iron, { seg: 8 });
+    k.lampBulb(2.7, 3.22, 0.5, 0.22);
+    k.cyl(2.7, 3.42, 0.5, 0.32, 0.22, S.iron, { seg: 8, top: 0.05 });
+    return from(k, { people: [{ at: [-2.4, 0, 2.6], face: 2.6 }] });
   }
   if (tier === 2) {
-    const awning = piece((k) => k.awning(-4.5, 3.9, 0.2, 9, 2.4, 1.3, C.blue, C.white));
-    g.add(awning);
-    people(g, [[-3, 3], [2.6, 3.4], [0.8, 5]], false, 11);
-    return { group: g };
+    // Cafe tables under a parasol, a mat and two pots.
+    k.box(-1.3, 0, 0.2, 2.6, 0.08, 1.4, { c: 0x2f6fe0, r: 0.9 }, { bev: 0 });
+    for (const x of [-4.4]) {
+      k.cyl(x, 0, 2.2, 0.5, 0.12, S.iron, { seg: 14 });
+      k.cyl(x, 0.1, 2.2, 0.08, 1.35, S.iron, { seg: 8 });
+      k.cyl(x, 1.42, 2.2, 0.95, 0.1, S.white, { seg: 20 });
+      k.cyl(x, 1.5, 2.2, 0.06, 2.9, S.woodHi, { seg: 8 });
+      for (let i = 0; i < 8; i++) k.m.use(i % 2 ? S.white : S.blue).lathe(x, 3.7, 2.2, [[2.0, 0, 0.4, 0.9], [0.05, 0.95, 0.4, 0.9]], 3, (i / 8) * 6.2832, ((i + 1) / 8) * 6.2832);
+      for (const a of [0.4, 2.5, 4.6]) {
+        const cx = x + Math.cos(a) * 1.7;
+        const cz = 2.2 + Math.sin(a) * 1.7;
+        k.cyl(cx, 0.75, cz, 0.42, 0.1, S.woodHi, { seg: 14 });
+        for (const b of [0, 2.1, 4.2]) k.rod([cx + Math.cos(b) * 0.3, 0.75, cz + Math.sin(b) * 0.3], [cx + Math.cos(b) * 0.38, 0, cz + Math.sin(b) * 0.38], 0.045, S.iron, 5);
+      }
+      k.pad(x - 1, 1.2, x + 1, 3.2, { spread: 1.2, k: 0.35 });
+    }
+    k.topiary(2.4, 0.6, 0.85);
+    k.topiary(-2.2, 0.4, 0.85);
+    return from(k, { people: [{ at: [-5.9, 0, 3.6], face: 1.2 }, { at: [-2.7, 0, 3.6], face: -1.6 }, { at: [1.0, 0, 4.4], face: 3.0 }] });
   }
   if (tier === 1) {
-    // A bright shop window and a queue outside.
-    const frame = piece((k) => {
-      k.box(-6.4, 0.6, 0.1, 4.2, 3.2, 0.4, C.white, { studs: true });
-    });
-    const panel = new Mesh(boxGeo(3.6, 2.6, 0.2), new MeshStandardMaterial({ color: 0xffe9b0, emissive: 0xffa83a, emissiveIntensity: 1.2, flatShading: true }));
-    panel.position.set(-4.3, 2.2, 0.55);
-    g.add(frame, panel);
-    const q: [number, number][] = [];
-    for (let i = 0; i < 6; i++) q.push([1.6 + (i % 2) * 0.3, 2.2 + i * 1.5]);
-    people(g, q, false, 21);
-    return { group: g };
+    // A queue between ropes, up to a welcome board with lights.
+    for (let i = 0; i < 5; i++)
+      for (const x of [0.7, 3.1]) {
+        k.cyl(x, 0, 1.6 + i * 2.1, 0.3, 0.12, S.brass, { seg: 14 });
+        k.cyl(x, 0.1, 1.6 + i * 2.1, 0.07, 1.4, S.brass, { seg: 8 });
+        k.ball(x, 1.56, 1.6 + i * 2.1, 0.13, S.brass);
+        if (i < 4) for (let q = 0; q < 6; q++) {
+          const y = (u: number) => 1.36 - 0.42 * Math.sin(u * Math.PI);
+          k.rod([x, y(q / 6), 1.6 + (i + q / 6) * 2.1], [x, y((q + 1) / 6), 1.6 + (i + (q + 1) / 6) * 2.1], 0.06, S.red, 5);
+        }
+      }
+    k.box(-4.0, 0, 0.8, 0.2, 4.4, 0.2, S.brass);
+    k.box(-1.5, 0, 0.8, 0.2, 4.4, 0.2, S.brass);
+    k.box(-4.1, 1.7, 0.72, 2.9, 2.8, 0.36, S.blueDark, { bev: 0.07 });
+    k.m.use({ c: 0xffe6a8, r: 0.4, g: 0xffb23c, at: 0.12 }).box(-3.8, 2.0, 1.06, 2.3, 2.2, 0.08, 0.02);
+    for (let i = 0; i < 3; i++) packet(k, -3.65 + i * 0.7, 2.2, 1.08, 0.6, 0.9, 0.2);
+    for (let i = 0; i < 7; i++) for (const y of [1.85, 4.33]) k.m.use(lampGlass()).ball(-3.9 + i * 0.42, y, 1.1, 0.09, 0.09, 0.09, 8, 6);
+    k.lamps.push(new Vector3(-2.6, 3.2, 1.6));
+    const people: Walker[] = [];
+    for (let i = 0; i < 7; i++) people.push({ at: [1.9 + (i % 2) * 0.25, 0, 2.2 + i * 1.35], face: Math.PI });
+    return from(k, { people });
   }
-  // 100: a grand entrance, a red carpet and a cheering crowd.
-  const carpet = piece((k) => {
-    k.box(-1.3, 0, 0.5, 2.6, 0.12, 13, RED, { studs: false, edge: false });
-    k.box(-1.5, 0, 0.5, 0.2, 0.14, 13, GOLD, { studs: false, edge: false });
-    k.box(1.3, 0, 0.5, 0.2, 0.14, 13, GOLD, { studs: false, edge: false });
-    for (const x of [-2.6, 1.8]) k.box(x, 0, 12.5, 0.8, 4.2, 0.8, GOLD, { studs: true });
-    k.box(-2.6, 4.2, 12.5, 5.2, 0.7, 0.8, GOLD, { studs: true });
-    for (let z = 3; z < 12; z += 3) for (const x of [-2.3, 2.0]) k.cyl(x, 0, z, 0.12, 1.1, GOLD, { seg: 6 });
-  });
-  g.add(carpet);
-  const spots: [number, number][] = [];
-  for (let i = 0; i < 10; i++) spots.push([(i % 2 ? 3.4 : -3.6) + ((i * 7) % 3) * 0.35, 3 + Math.floor(i / 2) * 2.1]);
-  const crowd = people(g, spots, true, 31);
-  crowd.forEach((c, i) => (c.rotation.y = i % 2 ? -Math.PI / 2 : Math.PI / 2));
-  return { group: g, tick: (t) => crowd.forEach((c, i) => (c.position.y = Math.max(0, Math.sin(t * 7 + i * 1.3)) * 0.35)) };
+  // 100: a red carpet, a lit gold arch round the door, and a cheering crowd
+  // that opens like a fan, so the front stays in view.
+  k.box(-1.5, 0, 0.3, 3.0, 0.1, 9.4, { c: 0xc4182c, r: 0.92 }, { bev: 0.02 });
+  for (const x of [-1.62, 1.44]) k.box(x, 0, 0.3, 0.18, 0.13, 9.4, S.gold, { bev: 0.02 });
+  for (const s of [-1, 1]) {
+    k.mid(s * 2.1, 0, 0.7, 0.8, 0.35, 0.8, S.gold);
+    k.cyl(s * 2.1, 0.35, 0.7, 0.24, 3.2, S.gold, { seg: 18, top: 0.2 });
+    k.mid(s * 2.1, 3.5, 0.7, 0.66, 0.28, 0.66, S.gold);
+    for (let i = 0; i < 4; i++) {
+      k.cyl(s * 2.2, 0, 2.6 + i * 2.2, 0.27, 0.12, S.gold, { seg: 12 });
+      k.cyl(s * 2.2, 0.1, 2.6 + i * 2.2, 0.06, 1.25, S.gold, { seg: 8 });
+      k.ball(s * 2.2, 1.45, 2.6 + i * 2.2, 0.13, S.gold);
+      if (i < 3) k.rod([s * 2.2, 1.15, 2.6 + i * 2.2], [s * 2.2, 1.15, 4.8 + i * 2.2], 0.06, { c: 0x8f1022, r: 0.8 }, 6);
+    }
+  }
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI;
+    const b = ((i + 1) / 14) * Math.PI;
+    k.rod([Math.cos(a) * 2.1, 3.7 + Math.sin(a) * 1.35, 0.7], [Math.cos(b) * 2.1, 3.7 + Math.sin(b) * 1.35, 0.7], 0.15, S.gold, 10);
+    k.m.use(lampGlass()).ball(Math.cos(a + 0.1) * 2.1, 3.7 + Math.sin(a + 0.1) * 1.35, 0.9, 0.1, 0.1, 0.1, 8, 6);
+  }
+  const people: Walker[] = [];
+  for (let i = 0; i < 12; i++) {
+    const z = 3.4 + (i >> 1) * 1.3;
+    const right = i % 2 === 1;
+    people.push({ at: [right ? 5.2 + z * 0.62 + (i % 3) * 0.7 : -3.7 - (i % 3) * 1.1, 0, z], face: right ? -1.9 : 1.4, cheer: 1, jump: 0.45 });
+  }
+  return from(k, { people });
 }
 
 // ---------- Q2: the left, deliveries ----------
 
-function handcart(): Group {
-  return piece((k) => {
-    k.box(-1.2, 0.8, -0.8, 2.4, 0.9, 1.6, C.woodHi, { studs: false });
-    k.box(-1.0, 1.7, -0.6, 0.8, 0.7, 0.8, C.white, { studs: false });
-    k.box(0.1, 1.7, -0.6, 0.8, 0.7, 0.8, C.blue, { studs: false });
-    for (const z of [-0.95, 0.75]) k.box(-0.5, 0, z, 1.0, 1.0, 0.2, C.tyre, { studs: false });
-    k.box(1.2, 1.2, -0.7, 1.8, 0.15, 0.15, C.wood, { studs: false, edge: false });
-    k.box(1.2, 1.2, 0.55, 1.8, 0.15, 0.15, C.wood, { studs: false, edge: false });
-  });
-}
-
-function truck(): Group {
-  const v = van(0xd8dde6);
-  const box = piece((k) => {
-    k.box(-3.6, 1.0, -1.4, 4.6, 3.2, 2.8, C.white, { studs: true });
-    k.box(-3.6, 2.6, 1.41, 4.6, 0.8, 0.05, C.blue, { studs: false, edge: false });
-  });
-  v.add(box);
-  v.scale.setScalar(1.2);
-  return v;
-}
-
 function left(tier: number): Feature {
-  const g = new Group();
   if (tier === 3) {
-    const c = handcart();
-    c.rotation.y = Math.PI / 2;
-    g.add(c);
-    return { group: g };
+    const k = new Kit(311);
+    // A hand trolley with one box.
+    k.rod([0, 0.3, 0], [0.9, 3.1, 0], 0.07, S.blue, 8);
+    k.rod([0, 0.3, 0.9], [0.9, 3.1, 0.9], 0.07, S.blue, 8);
+    for (const u of [0.25, 0.6, 1]) k.rod([0.9 * u, 0.3 + 2.8 * u, 0], [0.9 * u, 0.3 + 2.8 * u, 0.9], 0.06, S.blue, 6);
+    k.box(-1.0, 0.24, 0, 1.1, 0.07, 0.9, S.steel, { bev: 0 });
+    k.disc(0.15, 0.32, -0.12, 0.32, 0.16);
+    k.disc(0.15, 0.32, 1.02, 0.32, 0.16);
+    packet(k, -0.95, 0.32, -0.05, 1.0, 1.1, 0.95);
+    return from(k);
   }
   if (tier === 2) {
+    const g = new Group();
     const v = van();
     v.rotation.y = Math.PI / 2;
+    v.scale.setScalar(1.12);
     g.add(v);
-    return { group: g, tick: (t) => (v.position.y = Math.abs(Math.sin(t * 8)) * 0.05) };
+    const k = new Kit(312);
+    crate(k, 1.9, 0, 0.6, 1.5, 1.0, 1.3);
+    packet(k, 2.05, 1.0, 0.8, 1.0, 1.1, 0.7);
+    g.add(k.finish().group);
+    return { group: g, people: [{ at: [2.6, 0, 3.0], face: -1.9 }] };
   }
   if (tier === 1) {
-    const bay = piece((k) => {
-      k.box(-2.5, 0, -7, 5, 1.4, 14, 0x9aa0ab, { studs: true });
-      k.box(-2.5, 1.4, -7, 0.3, 4.4, 14, 0x6f7684, { studs: false });
-      k.box(-2.5, 5.8, -7.4, 5.4, 0.4, 14.8, C.roof, { studs: false });
-    });
-    g.add(bay);
+    // A loading bay with two lorries backed up to it.
+    const k = new Kit(313);
+    k.box(-2.6, 0, -7, 5.2, 1.2, 14, S.concrete, { bev: 0.06 });
+    k.box(-2.6, 1.2, -7, 0.4, 5.0, 14, S.brick, { bev: 0 });
     for (const z of [-3.5, 3.5]) {
-      const t = truck();
-      t.rotation.y = Math.PI;
-      t.position.set(-6.5, 0, z);
+      k.box(-2.3, 1.2, z - 1.7, 0.16, 3.6, 3.4, S.steel, { bev: 0 });
+      for (let i = 0; i < 8; i++) k.box(-2.16, 1.25 + i * 0.45, z - 1.65, 0.08, 0.36, 3.3, { c: 0xd3d8df, r: 0.4, m: 0.4 }, { bev: 0.02 });
+      crate(k, 0.2, 1.2, z - 1.4, 1.6, 1.1, 1.3);
+      crate(k, 0.3, 1.2, z + 0.3, 1.5, 1.0, 1.3);
+      packet(k, 0.5, 2.3, z - 1.2, 1.0, 1.1, 0.7);
+      k.m.use({ c: 0xffe2a0, r: 0.4, g: 0xffb850, at: 0.2 }).box(-2.1, 5.2, z - 0.5, 0.3, 0.24, 1.0, 0.03);
+    }
+    k.box(-2.7, 6.2, -7.3, 6.2, 0.35, 14.6, S.white, { bev: 0.07 });
+    k.box(3.35, 5.95, -7.3, 0.16, 0.8, 14.6, S.blue, { bev: 0.03 });
+    for (const z of [-6.6, 0, 6.6]) k.cyl(3.0, 0, z, 0.16, 6.2, S.steel, { seg: 10 });
+    k.pad(-2.6, -7, 2.6, 7, { spread: 1.2 });
+    const g = k.finish().group;
+    for (const [i, z] of [-3.5, 3.5].entries()) {
+      const t = lorry(i ? 0xd8352a : 0x2468e0);
+      t.position.set(8.0, 0, z);
       g.add(t);
     }
-    return { group: g };
+    // The bay's back is to the hills; its lorries face you.
+    g.rotation.y = -Math.PI / 2;
+    const w = new Group();
+    w.add(g);
+    return { group: w, people: [{ at: [0.4, 1.2, 1.6], face: 0 }, { at: [-5.6, 1.2, 1.4], face: 0.5 }] };
   }
-  // 100: a small railway with a goods train.
-  const track = piece((k) => {
-    k.box(-0.9, 0, -20, 0.25, 0.3, 40, STEEL, { studs: false, edge: false });
-    k.box(0.65, 0, -20, 0.25, 0.3, 40, STEEL, { studs: false, edge: false });
-    for (let z = -19.5; z < 20; z += 1.5) k.box(-1.3, -0.05, z, 2.6, 0.15, 0.5, C.wood, { studs: false, edge: false });
-  });
-  g.add(track);
+  // 100: a small railway: sleepers, rails, a platform and a goods train.
+  const k = new Kit(314);
+  k.box(-1.9, 0, -20, 3.8, 0.14, 40, { c: 0x9a948c, r: 0.95, p: PAT.gravel }, { bev: 0 });
+  for (let z = -19.6; z < 20; z += 1.3) k.box(-1.45, 0.1, z, 2.9, 0.16, 0.5, S.woodDark, { bev: 0.03 });
+  for (const x of [-0.95, 0.8]) {
+    k.box(x - 0.06, 0.24, -20, 0.27, 0.06, 40, S.steel, { bev: 0 });
+    k.box(x, 0.28, -20, 0.14, 0.2, 40, { ...S.metal, r: 0.2 }, { bev: 0 });
+  }
+  k.box(2.0, 0, -4, 2.2, 0.95, 13, S.stoneHi, { bev: 0.06 });
+  k.box(2.02, 0.95, -4, 0.3, 0.02, 13, { c: 0xf5c93a, r: 0.7 }, { bev: 0 });
+  k.push(3.2, 0.95, 3);
+  k.streetLamp(0.4, 0, 4.6);
+  k.pop();
+  const g = k.finish().group;
   const train = new Group();
-  const engine = piece((k) => {
-    k.box(-1.1, 0.4, -2.2, 2.2, 2.0, 4.4, RED, { studs: false });
-    k.box(-1.0, 2.4, 0.2, 2.0, 1.6, 2.0, C.dark, { studs: true });
-    k.cyl(0, 2.4, -1.4, 0.4, 1.4, C.dark, { seg: 8 });
-  });
-  train.add(engine);
+  train.add(
+    piece((e) => {
+      const green = paint(0xc8281e);
+      e.box(-1.25, 0.95, -3.4, 2.5, 0.35, 6.6, S.black);
+      e.m.use(green).push(0, 2.15, -3.2).tilt(Math.PI / 2).cyl(0, 0, 0, 1.05, 4.3, 26).pop();
+      for (const z of [-3.1, -1.6, -0.1]) e.m.use(S.brass).push(0, 2.15, z).tilt(Math.PI / 2).cyl(0, 0, 0, 1.09, 0.13, 26).pop();
+      e.box(-1.2, 1.3, 1.0, 2.4, 2.7, 2.1, green, { bev: 0.08 });
+      e.box(-1.45, 4.0, 0.8, 2.9, 0.24, 2.6, S.black, { bev: 0.09 });
+      for (const s of [1, -1]) e.box(s > 0 ? 1.18 : -1.24, 2.55, 1.35, 0.06, 1.05, 1.35, { c: 0x1b2c3c, r: 0.05, p: PAT.room }, { bev: 0 });
+      e.cyl(0, 3.0, -2.5, 0.3, 1.25, S.black, { seg: 14, top: 0.24 });
+      e.cyl(0, 4.2, -2.5, 0.24, 0.34, S.brass, { seg: 14, top: 0.42 });
+      e.cyl(0, 3.1, -1.0, 0.36, 0.5, S.brass, { seg: 14, top: 0.28 });
+      e.ball(0, 3.6, -1.0, 0.28, S.brass);
+      e.m.use({ c: 0xfff6d8, r: 0.2, g: 0xffe0a0, at: 0.15 }).push(0, 2.9, -3.25).tilt(-Math.PI / 2).cyl(0, 0, 0, 0.26, 0.16, 14).pop();
+      e.box(-1.2, 0.5, -3.9, 2.4, 0.5, 0.35, S.red);
+      for (const s of [1, -1]) {
+        for (const z of [-2.5, -0.9, 0.7]) {
+          e.push(s * 1.12, 0.98, z, (s * Math.PI) / 2);
+          e.m.use(S.black).torus(0, 0, 0, 0.44, 0.1, 22, 6);
+          for (let q = 0; q < 8; q++) e.rod([0, 0, 0], [Math.cos(q * 0.785) * 0.42, Math.sin(q * 0.785) * 0.42, 0], 0.035, S.red, 4);
+          e.pop();
+        }
+        e.box(s > 0 ? 1.2 : -1.3, 0.9, -2.6, 0.1, 0.14, 3.4, S.metal, { bev: 0 });
+      }
+    })
+  );
   for (let i = 1; i <= 3; i++) {
-    const wagon = piece((k) => {
-      k.box(-1.0, 0.4, -2, 2.0, 1.8, 4, i % 2 ? C.blue : 0x6b7a5a, { studs: true });
+    const w = piece((e) => {
+      const c = [0x2468e0, 0x3a8a5a, 0xe0a52e][i - 1];
+      e.box(-1.15, 0.85, -2.1, 2.3, 0.3, 4.2, S.black);
+      e.box(-1.2, 1.15, -2.05, 2.4, 1.5, 4.1, { c, r: 0.45, p: PAT.corrugated }, { bev: 0.05 });
+      for (let q = 0; q < 3; q++) i === 2 ? e.ball(0, 2.6, -1.3 + q * 1.3, 0.78, { c: 0xe9dcc0, r: 0.9 }, 0.8) : crate(e, -0.95, 2.6, -1.9 + q * 1.3, 1.9, 0.8, 1.15);
+      for (const s of [1, -1]) for (const z of [-1.3, 1.3]) {
+        e.push(s * 1.0, 0.86, z, (s * Math.PI) / 2);
+        e.disc(0, 0, 0.1, 0.42, 0.16, S.steel);
+        e.pop();
+      }
+      e.box(-0.1, 0.9, -2.7, 0.2, 0.2, 0.7, S.iron, { bev: 0 });
     });
-    wagon.position.z = -i * 4.6;
-    train.add(wagon);
+    w.position.z = -0.4 + i * 4.9;
+    train.add(w);
   }
   g.add(train);
-  const smoke = puffs(g, 0, 4, 0, 4, 3);
+  const smoke = new Puffs(7, [[0, 4.6, -2.5]], 3.6, 0.7, 1.6, 0xf1f3f6, 0.35);
+  train.add(smoke.mesh);
   return {
     group: g,
+    lamps: [new Vector3(3.6, 6.1, 3)],
+    people: [{ at: [3.0, 0.95, 0], face: -1.57 }, { at: [3.3, 0.95, 5.6], face: -1.4 }, { at: [2.9, 0.95, 7.2], face: -1.9 }],
     tick: (t) => {
-      const z = Math.sin(t * 0.25) * 8;
-      train.position.z = z + 6;
-      smoke(t);
-      g.children.slice(-4).forEach((p) => (p.position.z += z + 4.6));
+      train.position.z = Math.sin(t * 0.22) * 7 - 3;
+      smoke.tick(t);
     },
   };
 }
@@ -210,226 +239,340 @@ function left(tier: number): Feature {
 // ---------- Q3: the right, making ----------
 
 function right(tier: number): Feature {
-  const g = new Group();
+  const k = new Kit(320 + tier);
   if (tier === 3) {
-    const bench = piece((k) => {
-      k.box(-1.8, 1.4, -0.8, 3.6, 0.3, 1.6, C.woodHi, { studs: true });
-      for (const x of [-1.6, 1.3]) for (const z of [-0.6, 0.4]) k.box(x, 0, z, 0.3, 1.4, 0.3, C.wood, { studs: false });
-      k.box(-0.6, 1.7, -0.3, 1.2, 0.6, 0.6, C.tub, { studs: false });
-    });
-    g.add(bench);
-    return { group: g, tick: puffs(g, 0, 2.4, 0, 2, 3) };
+    // A small workbench with a vice, a saw and a mug.
+    k.box(-1.6, 1.35, -0.65, 3.2, 0.2, 1.3, S.woodHi);
+    for (const x of [-1.45, 1.2]) for (const z of [-0.55, 0.3]) k.box(x, 0, z, 0.24, 1.35, 0.24, S.wood);
+    k.box(-1.4, 0.5, -0.5, 2.8, 0.12, 1.0, S.wood);
+    k.box(0.9, 1.55, 0.2, 0.4, 0.42, 0.34, S.steel);
+    k.rod([1.1, 1.75, 0.55], [1.1, 1.75, 0.95], 0.045, S.metal, 6);
+    k.m.use(S.metal).prism([[-1.1, 1.57], [0.2, 1.57], [0.2, 1.62], [-1.1, 1.9]], 0.05, 0.03);
+    k.box(-1.35, 1.6, 0.02, 0.32, 0.32, 0.1, S.wood);
+    k.cyl(-0.3, 1.55, -0.3, 0.13, 0.28, S.red, { seg: 10 });
+    k.pad(-1.5, -0.6, 1.5, 0.6, { spread: 0.8, k: 0.4 });
+    return from(k);
   }
   if (tier === 2) {
-    const hut = piece((k) => {
-      k.box(-2.8, 0, -2.4, 5.6, 4, 4.8, 0xc9b48a, { studs: false });
-      k.slope(-3.1, 4, -2.7, 6.2, 1.8, 5.4, C.roof, "back");
-      k.box(-0.9, 0, 2.41, 1.8, 2.8, 0.1, C.wood, { studs: false });
-      k.box(1.6, 4, -1.6, 0.9, 2.6, 0.9, C.brick, { studs: false });
-    });
-    g.add(hut);
-    return { group: g, tick: puffs(g, 2.05, 6.8, -1.15, 3, 4) };
+    // A workshop: half timber, a tiled roof, a smoking chimney, a big door.
+    k.pad(-3, -2.6, 3, 2.4, { spread: 1.6 });
+    k.box(-3, 0, -2.6, 6, 0.6, 5, S.stone);
+    k.box(-2.9, 0.6, -2.5, 5.8, 3.6, 4.8, S.cream, { bev: 0 });
+    for (const x of [-2.95, -0.2, 2.65]) k.box(x, 0.6, 2.25, 0.3, 3.6, 0.16, S.woodDark, { bev: 0.02 });
+    for (const y of [0.6, 3.9]) k.box(-2.95, y, 2.25, 5.9, 0.3, 0.18, S.woodDark, { bev: 0.02 });
+    k.pitched(-2.9, 4.2, -2.5, 5.8, 2.4, 4.8, S.roofRed, S.cream, 0.45);
+    k.box(-2.5, 0.6, 2.2, 2.0, 2.9, 0.16, S.blue, { bev: 0.03 });
+    for (const q of [0.5, 1.0, 1.5]) k.box(-2.5 + q, 0.65, 2.36, 0.05, 2.8, 0.03, S.blueDark, { bev: 0 });
+    k.window(0.5, 1.5, 2.3, 1.7, 1.6, S.white, { bars: 1, rows: 1 });
+    k.box(1.4, 4.8, -1.6, 0.9, 3.2, 0.9, S.brick);
+    k.box(1.25, 7.9, -1.75, 1.2, 0.24, 1.2, S.stoneHi);
+    barrel(k, 3.7, 1.4, 0.9);
+    crate(k, 3.2, 0, -0.4, 1.3, 0.9, 1.1);
+    const f = from(k);
+    const smoke = new Puffs(6, [[1.85, 8.2, -1.15]], 4, 0.7, 2);
+    f.group.add(smoke.mesh);
+    return { ...f, tick: (t) => smoke.tick(t) };
   }
   if (tier === 1) {
-    const wing = piece((k) => {
-      k.box(-4.5, 0, -3.5, 9, 6, 7, C.brick, { studs: false });
-      k.box(-4.7, 6, -3.7, 9.4, 0.5, 7.4, C.roof, { studs: true });
-      for (const x of [-2.5, 2]) k.cyl(x, 6.5, -1.5, 0.8, 6, C.brickHi, { seg: 10 });
-      for (let x = -3.8; x < 4; x += 2.4) k.box(x, 3, 3.51, 1.6, 1.6, 0.1, 0x9cc4dd, { studs: false });
+    // A new factory wing: brick, tall windows, two chimneys.
+    k.pad(-5, -4, 5, 4, { spread: 2 });
+    k.box(-5, 0, -4, 10, 0.8, 8, S.stone);
+    k.box(-4.8, 0.8, -3.8, 9.6, 5.8, 7.6, S.brick, { bev: 0 });
+    for (let i = 0; i <= 4; i++) k.box(-4.95 + i * 2.35, 0.8, 3.75, 0.5, 5.8, 0.3, S.brickHi, { bev: 0.03 });
+    for (let i = 0; i < 4; i++) k.window(-4.3 + i * 2.35, 1.8, 3.8, 1.6, 3.8, S.dark, { bars: 1, rows: 3 });
+    k.onWall(1, -4.8, 4.8, -3.8, 3.8, () => {
+      for (let i = 0; i < 3; i++) k.window(0.7 + i * 2.35, 1.8, 0, 1.6, 3.8, S.dark, { bars: 1, rows: 3 });
     });
-    g.add(wing);
-    const a = puffs(g, -2.5, 12.6, -1.5, 3, 6);
-    const b = puffs(g, 2, 12.6, -1.5, 3, 6);
-    return { group: g, tick: (t) => (a(t), b(t + 1.7)) };
+    k.box(-5.1, 6.6, -4.1, 10.2, 0.45, 8.2, S.stoneHi, { bev: 0.08 });
+    for (let i = 0; i < 3; i++) {
+      const x = -4.8 + i * 3.2;
+      k.m.use(S.roof).prism([[x, 7.05], [x + 3.2, 7.05], [x + 3.2, 8.9]], -3.8, 7.6);
+      k.m.use(litPane(0.35)).quad([x + 3.23, 7.2, 3.5], [x + 3.23, 7.2, -3.5], [x + 3.23, 8.7, -3.5], [x + 3.23, 8.7, 3.5]);
+    }
+    for (const x of [-2.6, 2.2]) {
+      k.m.use(S.brick).cyl(x, 7.0, -2.4, 0.75, 7.2, 18, 0.55);
+      k.cyl(x, 13.3, -2.4, 0.68, 0.5, S.white, { seg: 18 });
+    }
+    const f = from(k);
+    const smoke = new Puffs(10, [[-2.6, 14.2, -2.4], [2.2, 14.2, -2.4]], 6, 0.95, 3);
+    f.group.add(smoke.mesh);
+    return { ...f, tick: (t) => smoke.tick(t) };
   }
-  // 100: a glass production hall with moving belts.
-  const hall = piece((k) => {
-    k.box(-6, 0, -4, 12, 0.5, 8, 0xbfc5cf, { studs: false });
-    for (const x of [-6, 5.6]) for (const z of [-4, 3.6]) k.box(x, 0.5, z, 0.4, 6, 0.4, STEEL, { studs: false });
-    k.box(-6, 6.5, -4, 12, 0.4, 8, STEEL, { studs: true });
-    k.box(-5, 1.6, -0.8, 10, 0.4, 1.6, C.dark, { studs: false });
-    for (let x = -4.8; x < 5; x += 2) k.box(x, 0.5, -0.6, 0.3, 1.1, 0.3, STEEL, { studs: false, edge: false });
-  });
-  const glass = glassMat();
-  glass.transparent = true;
-  glass.opacity = 0.45;
-  const walls = new Mesh(boxGeo(11.6, 6, 7.6), glass);
-  walls.position.set(0, 3.5, 0);
-  g.add(hall, walls);
-  const boxes: Mesh[] = [];
-  const pk = new MeshStandardMaterial({ color: C.white, flatShading: true });
-  for (let i = 0; i < 5; i++) {
-    const b = new Mesh(boxGeo(0.8, 0.7, 0.8), pk);
-    g.add(b);
+  // 100: a glass hall with a moving belt of packets and two robot arms.
+  k.pad(-6.4, -4.4, 6.4, 4.4, { spread: 2 });
+  k.box(-6.4, 0, -4.4, 12.8, 0.45, 8.8, S.concrete, { bev: 0.06 });
+  k.box(-6.0, 0.45, -4.0, 12, 0.06, 8.0, { c: 0xe7ebf0, r: 0.35 }, { bev: 0 });
+  for (const x of [-6.1, -3.05, 0, 3.05, 6.1]) {
+    for (const z of [-4.1, 4.1]) k.mid(x, 0.45, z, 0.26, 5.2, 0.26, S.white);
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI;
+      const b = ((i + 1) / 10) * Math.PI;
+      k.rod([x, 5.6 + Math.sin(a) * 2.5, Math.cos(a) * 4.1], [x, 5.6 + Math.sin(b) * 2.5, Math.cos(b) * 4.1], 0.14, S.white, 6);
+    }
+  }
+  k.g.use({ c: 0xc8e6f4, r: 0.04, g: 0xffd090, at: 0.24 });
+  for (const s of [1, -1]) k.g.quad([-6.1 * s, 0.5, 4.1 * s], [6.1 * s, 0.5, 4.1 * s], [6.1 * s, 5.6, 4.1 * s], [-6.1 * s, 5.6, 4.1 * s]);
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI;
+    const b = ((i + 1) / 10) * Math.PI;
+    k.g.quad([-6.1, 5.6 + Math.sin(a) * 2.5, Math.cos(a) * 4.1], [6.1, 5.6 + Math.sin(a) * 2.5, Math.cos(a) * 4.1], [6.1, 5.6 + Math.sin(b) * 2.5, Math.cos(b) * 4.1], [-6.1, 5.6 + Math.sin(b) * 2.5, Math.cos(b) * 4.1]);
+  }
+  k.box(-5.4, 1.5, -0.7, 10.8, 0.22, 1.4, S.black, { bev: 0.03 });
+  for (const z of [-0.85, 0.72]) k.box(-5.5, 1.35, z, 11, 0.45, 0.13, { c: 0xf5b82e, r: 0.4 }, { bev: 0.03 });
+  for (let i = 0; i < 6; i++) for (const z of [-0.7, 0.5]) k.box(-5.1 + i * 2, 0.5, z, 0.2, 0.9, 0.2, S.steel, { bev: 0 });
+  for (const x of [-2.6, 2.6]) {
+    k.box(x - 1.0, 0.5, -3.1, 2.0, 3.4, 1.7, { c: 0xeef1f5, r: 0.3 }, { bev: 0.08 });
+    k.box(x - 0.7, 1.7, -1.42, 1.4, 1.0, 0.1, { c: 0x1b2c3c, r: 0.05, g: 0x38b6ff, at: 0 }, { bev: 0 });
+    k.m.use({ c: 0x5ae08a, r: 0.3, g: 0x40e080, at: 0 }).ball(x + 0.7, 4.05, -2.3, 0.16);
+  }
+  const f = from(k);
+  const boxes: Group[] = [];
+  for (let i = 0; i < 6; i++) {
+    const b = piece((q) => packet(q, -0.45, 0, -0.35, 0.9, 1.05, 0.7));
     boxes.push(b);
+    f.group.add(b);
   }
-  return { group: g, tick: (t) => boxes.forEach((b, i) => b.position.set(-4.6 + ((t * 1.4 + i * 2) % 10), 2.35, 0)) };
+  const arms = [-1, 1].map((s) => {
+    const a = piece((q) => {
+      q.cyl(0, 0, 0, 0.5, 0.5, { c: 0xf07a24, r: 0.35 }, { seg: 16 });
+      q.rod([0, 0.4, 0], [0.4, 2.0, 0], 0.22, { c: 0xf07a24, r: 0.35 }, 10);
+      q.ball(0.4, 2.0, 0, 0.3, S.dark);
+      q.rod([0.4, 2.0, 0], [0.2, 2.5, -1.7], 0.16, { c: 0xf07a24, r: 0.35 }, 10);
+      q.rod([0.2, 2.5, -1.7], [0.2, 1.9, -1.8], 0.1, S.dark, 8);
+    });
+    a.position.set(s * 2.2, 0.5, 2.3);
+    f.group.add(a);
+    return a;
+  });
+  return {
+    ...f,
+    people: [{ at: [0.2, 0.5, 2.6], face: Math.PI }],
+    tick: (t) => {
+      boxes.forEach((b, i) => b.position.set(-5.0 + ((t * 1.1 + i * 1.7) % 10.2), 1.72, 0));
+      arms.forEach((a, i) => (a.rotation.y = Math.sin(t * 1.3 + i * 1.6) * 0.7));
+    },
+  };
 }
 
 // ---------- Q4: the roof ----------
 
+function beams(at: [number, number, number][], len: number, r: number, down: boolean): { meshes: Mesh[]; mat: MeshBasicMaterial } {
+  const mat = new MeshBasicMaterial({ color: 0xfff1c4, transparent: true, opacity: 0.12, blending: AdditiveBlending, depthWrite: false, side: DoubleSide });
+  mat.userData.nightOnly = 0.12; // searchlights show from dusk
+  return {
+    mat,
+    meshes: at.map((p) => {
+      const m = new Mesh(new ConeGeometry(r, len, 18, 1, true), mat);
+      m.geometry.translate(0, -len / 2, 0);
+      if (!down) m.geometry.rotateX(Math.PI);
+      m.position.set(...p);
+      m.renderOrder = 6;
+      return m;
+    }),
+  };
+}
+
 function roof(tier: number): Feature {
-  const g = new Group();
   if (tier === 3) {
-    const pole = piece((k) => k.box(-0.1, 0, -0.1, 0.2, 3.4, 0.2, C.rim, { studs: false }));
-    const flag = piece((k) => k.box(0, 0, -0.05, 1.8, 1.1, 0.1, C.blue, { studs: false }));
-    flag.position.set(0.1, 2.2, 0);
-    g.add(pole, flag);
-    return { group: g, tick: (t) => (flag.rotation.y = Math.sin(t * 2.5) * 0.3) };
+    const f = flag(2.4, 1.3, 0x2468e0, 0xffffff);
+    return { group: f.group, tick: f.tick };
   }
+  const k = new Kit(330 + tier);
   if (tier === 2) {
-    const board = piece((k) => {
-      for (const x of [-2.6, 2.3]) k.box(x, 0, -0.15, 0.3, 2.2, 0.3, C.dark, { studs: false });
-      k.box(-3.4, 2.2, -0.2, 6.8, 3.2, 0.4, 0xf2c230, { studs: true });
-      k.box(-3.0, 2.6, 0.21, 6.0, 0.5, 0.05, C.blue, { studs: false, edge: false });
-      k.box(-3.0, 4.3, 0.21, 6.0, 0.5, 0.05, C.blue, { studs: false, edge: false });
-      k.cyl(0, 3.0, 0.2, 0.9, 0.12, GOLD, { seg: 12 });
-    });
-    g.add(board);
-    return { group: g };
+    // A painted billboard on a frame.
+    for (const x of [-2.6, 0, 2.6]) {
+      k.box(x - 0.1, 0, -0.1, 0.2, 2.2, 0.2, S.iron);
+      k.rod([x, 0, -1.5], [x, 2.6, 0], 0.07, S.iron, 6);
+    }
+    k.box(-3.5, 1.5, -0.12, 7, 3.1, 0.3, S.white, { bev: 0.05 });
+    k.box(-3.3, 1.7, 0.17, 6.6, 2.7, 0.05, { c: 0xffc93c, r: 0.5 }, { bev: 0 });
+    k.m.use(S.blue).prism([[-3.3, 1.7], [3.3, 1.7], [3.3, 2.5], [1.5, 2.85], [-0.5, 2.35], [-3.3, 2.8]], 0.2, 0.03);
+    for (let i = 0; i < 3; i++) packet(k, -2.6 + i * 0.95, 2.15, 0.2, 0.85, 1.25, 0.14);
+    k.m.use({ c: 0xffffff, r: 0.4 }).push(1.9, 3.35, 0.2).tilt(Math.PI / 2).cyl(0, 0, 0, 0.66, 0.06, 26).pop();
+    k.box(-3.6, 1.3, 0.1, 7.2, 0.14, 0.7, S.iron, { bev: 0 });
+    return from(k);
   }
   if (tier === 1) {
-    // A big glowing sign: a frame of bulbs around a lit panel with stars (no name).
-    const frame = piece((k) => {
-      for (const x of [-3.6, 3.3]) k.box(x, 0, -0.15, 0.3, 1.6, 0.3, C.dark, { studs: false });
-      k.box(-4.4, 1.6, -0.3, 8.8, 4, 0.5, C.dark, { studs: false });
-    });
-    const panel = new Mesh(boxGeo(8, 3.2, 0.1), new MeshStandardMaterial({ color: 0xffe08a, emissive: 0xffb02a, emissiveIntensity: 1.1, flatShading: true }));
-    panel.position.set(0, 3.6, 0.25);
-    g.add(frame, panel);
-    const lamps: Mesh[] = [];
-    for (let i = 0; i < 14; i++) {
-      const b = new Mesh(new SphereGeometry(0.18, 6, 4), lampGlassMat());
-      const top = i < 7;
-      b.position.set(-3.9 + (i % 7) * 1.3, top ? 5.45 : 1.75, 0.3);
-      g.add(b);
-      lamps.push(b);
+    // A big lit sign: a sun over a wave in bulbs, no name.
+    for (const x of [-3.4, 0, 3.4]) {
+      k.box(x - 0.13, 0, -0.13, 0.26, 1.7, 0.26, S.iron);
+      k.rod([x, 0, -1.7], [x, 3.2, 0], 0.08, S.iron, 6);
     }
-    return { group: g, lamps };
+    k.box(-4.5, 1.6, -0.2, 9, 4.3, 0.5, S.blueDark, { bev: 0.12 });
+    k.m.use({ c: 0xffdf9e, r: 0.4, g: 0x9a6420, at: 0.1 }).box(-4.1, 2.0, 0.26, 8.2, 3.5, 0.1, 0.02);
+    k.m.use({ c: 0xf0641c, r: 0.4, g: 0xc83a0a, at: 0.1 }).push(0, 4.0, 0.36).tilt(Math.PI / 2).cyl(0, 0, 0, 1.05, 0.12, 30).pop();
+    k.m.use({ c: 0x1f5fe0, r: 0.4, g: 0x1240a8, at: 0.1 }).prism([[-4.1, 2.0], [4.1, 2.0], [4.1, 2.9], [3.4, 3.3], [2.4, 3.4], [1.4, 3.2], [0.6, 2.8], [-0.4, 2.7], [-1.4, 3.0], [-2.4, 3.4], [-3.4, 3.3], [-4.1, 2.9]], 0.36, 0.08);
+    const n = 40;
+    for (let i = 0; i < n; i++) {
+      const u = (i / n) * 26.6;
+      const p: [number, number] = u < 9 ? [-4.5 + u, 5.75] : u < 13.3 ? [4.35, 5.75 - (u - 9)] : u < 22.3 ? [4.5 - (u - 13.3), 1.75] : [-4.35, 1.75 + (u - 22.3)];
+      k.m.use(lampGlass()).ball(p[0] * 0.98, p[1], 0.34, 0.13, 0.13, 0.13, 8, 6);
+    }
+    k.lamps.push(new Vector3(-2, 4, 1.5), new Vector3(2, 4, 1.5));
+    return from(k);
   }
-  // 100: an airship circling with searchlights.
+  // 100: an airship circling, with searchlights from dusk.
   const ship = new Group();
-  const hull = new Mesh(new SphereGeometry(1, 14, 10), new MeshStandardMaterial({ color: 0xe9e4d6, flatShading: true }));
-  hull.scale.set(6, 2.2, 2.2);
-  const gondola = piece((k) => {
-    k.box(-1.6, -3.1, -0.7, 3.2, 1.0, 1.4, C.blue, { studs: false });
-    k.box(-5.8, -0.3, -0.1, 1.4, 2.2, 0.2, RED, { studs: false });
-    k.box(-5.8, -0.1, -1.2, 1.4, 0.2, 2.4, RED, { studs: false });
-  });
-  const band = new Mesh(new SphereGeometry(1, 14, 2, 0, Math.PI * 2, Math.PI / 2 - 0.12, 0.24), new MeshStandardMaterial({ color: C.blue, flatShading: true, side: DoubleSide }));
-  band.scale.set(6.05, 2.25, 2.25);
-  ship.add(hull, gondola, band);
-  const beamMat = new MeshBasicMaterial({ color: 0xfff1c4, transparent: true, opacity: 0.16, blending: AdditiveBlending, depthWrite: false, side: DoubleSide });
-  beamMat.userData.nightOnly = 0.16; // searchlights show from dusk (engine.applyDaylight)
-  const beams = [0, 1].map((i) => {
-    const b = new Mesh(new ConeGeometry(2.4, 16, 10, 1, true), beamMat);
-    b.geometry.translate(0, -8, 0);
-    b.position.set(i ? 1.5 : -1.5, -3.2, 0);
-    ship.add(b);
-    return b;
-  });
+  ship.add(
+    piece((q) => {
+      const rings: P3[][] = [];
+      const N = 24;
+      for (let i = 0; i <= 14; i++) {
+        const u = i / 14;
+        const r = 2.4 * Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2 * 0.999)) * (1 - 0.12 * u) + 0.01;
+        rings.push(Array.from({ length: N }, (_, j) => {
+          const a = -(j / N) * Math.PI * 2;
+          return [7 - u * 14, Math.sin(a) * r, Math.cos(a) * r] as P3;
+        }));
+      }
+      q.m.use({ c: 0xfbfaf5, r: 0.28 }).loft(rings, 0.3, true);
+      for (const [u0, u1, c] of [[5, 6, 0x2468e0], [7, 7.6, 0xffc64a]] as const) {
+        const ring = (u: number) => {
+          const t = u / 14;
+          const r = 2.4 * Math.sqrt(1 - (2 * t - 1) ** 2 * 0.999) * (1 - 0.12 * t) + 0.04;
+          return Array.from({ length: N }, (_, j) => [7 - t * 14, Math.sin(-(j / N) * 6.2832) * r, Math.cos(-(j / N) * 6.2832) * r] as P3);
+        };
+        q.m.use({ c, r: 0.35 }).loft([ring(u0), ring(u1)], 0.3, true);
+      }
+      for (let i = 0; i < 4; i++) q.m.use(S.blue).push(-6.0, 0, 0).tilt((i * Math.PI) / 2).prism([[0.9, 1.2], [-1.2, 1.0], [-1.6, 2.9], [-0.3, 2.7]], -0.07, 0.14).pop();
+      q.box(-1.8, -3.5, -0.65, 3.6, 1.1, 1.3, S.blueDark, { bev: 0.18 });
+      q.m.use(litPane(0.2)).box(-1.6, -3.1, -0.68, 3.2, 0.42, 1.36, 0);
+      for (const s of [1, -1]) {
+        q.rod([-0.9, -2.5, s * 0.5], [-0.9, -2.0, s * 0.9], 0.05, S.dark, 5);
+        q.m.use(S.steel).push(-0.6, -2.7, s * 1.05).tilt(0, Math.PI / 2).cyl(0, 0, 0, 0.26, 0.9, 12).pop();
+      }
+    })
+  );
+  const b = beams([[1.4, -3.5, 0], [-1.4, -3.5, 0]], 17, 2.6, true);
+  ship.add(...b.meshes);
+  const g = new Group();
   g.add(ship);
   return {
     group: g,
     tick: (t) => {
-      const a = t * 0.18;
-      ship.position.set(Math.cos(a) * 16, 12 + Math.sin(t * 0.7) * 0.6, Math.sin(a) * 10);
+      const a = t * 0.16;
+      ship.position.set(Math.cos(a) * 17, 13 + Math.sin(t * 0.7) * 0.5, Math.sin(a) * 9 - 3);
       ship.rotation.y = -a - Math.PI / 2;
-      beams.forEach((b, i) => (b.rotation.z = Math.sin(t * 0.9 + i * 2) * 0.35));
+      b.meshes.forEach((m, i) => (m.rotation.z = Math.sin(t * 0.9 + i * 2) * 0.32));
     },
   };
 }
 
 // ---------- Q5: the grounds ----------
 
-function flowerBed(x: number, z: number, n = 6): Group {
-  return piece((k) => {
-    k.box(x - 0.2, 0, z - 0.2, n * 0.8 + 0.4, 0.4, 1.6, 0x6b4a2e, { studs: false });
-    for (let i = 0; i < n; i++) {
-      k.box(x + i * 0.8 + 0.25, 0.4, z + 0.2 + (i % 2) * 0.5, 0.15, 0.7, 0.15, C.leaf, { studs: false, edge: false });
-      k.box(x + i * 0.8 + 0.05, 1.05, z + 0.0 + (i % 2) * 0.5, 0.55, 0.45, 0.55, [0xe04a6a, 0xf2c230, 0xffffff, 0x8a5cc2][i % 4], { studs: false });
-    }
-  });
-}
-
-function fountain(): Feature {
-  const g = new Group();
-  const base = piece((k) => {
-    k.cyl(0, 0, 0, 2.4, 0.8, MARBLE, { seg: 16 });
-    k.cyl(0, 0.8, 0, 0.45, 1.6, 0xe6e1d6, { seg: 10 });
-    k.cyl(0, 2.4, 0, 1.1, 0.3, MARBLE, { seg: 12 });
-  });
-  const water = new Mesh(new ConeGeometry(0.55, 1.8, 8, 1, true), new MeshStandardMaterial({ color: 0x9fd6ff, transparent: true, opacity: 0.75, emissive: 0x16324a, side: DoubleSide }));
-  water.position.set(0, 3.5, 0);
-  const pool = new Mesh(boxGeo(3.8, 0.1, 3.8), new MeshStandardMaterial({ color: 0x7fc4ec, flatShading: true }));
-  pool.position.set(0, 0.7, 0);
-  g.add(base, water, pool);
-  return { group: g, tick: (t) => water.scale.set(1 + Math.sin(t * 6) * 0.1, 1 + Math.sin(t * 4.1) * 0.18, 1 + Math.cos(t * 6) * 0.1) };
-}
-
 function grounds(tier: number): Feature {
+  const k = new Kit(340 + tier);
   if (tier === 3) {
-    const g = new Group();
-    g.add(flowerBed(-2.4, 0));
-    return { group: g };
+    // One small bed of flowers.
+    k.box(-1.6, 0, -0.5, 3.2, 0.34, 1.2, S.stoneHi);
+    k.box(-1.45, 0.28, -0.37, 2.9, 0.1, 0.94, S.soil, { bev: 0 });
+    k.flowers(-1.3, 0.36, -0.25, 2.6, 0.7, 11);
+    return from(k);
   }
-  if (tier === 2) return fountain();
+  if (tier === 2) {
+    const f = fountain(2.5, S.stoneHi);
+    return { group: f.group, tick: f.tick, people: [{ at: [-3.3, 0, 1.4], face: 1.9 }] };
+  }
   if (tier === 1) {
-    const g = new Group();
-    const garden = piece((k) => {
-      for (const [x, z] of [[-5, -3], [1.5, -3], [-5, 2], [1.5, 2]]) k.box(x, 0, z, 3.5, 1.2, 3.5, HEDGE, { studs: true });
-      k.box(-1.5, 0, -3, 3, 0.15, 8.5, 0xe6dcc2, { studs: false, edge: false });
-      k.box(-1.0, 0, -0.5, 2, 1.6, 2, MARBLE, { studs: true });
-    });
-    const statue = figure(5);
-    statue.position.set(0, 1.6, 0.5);
-    statue.scale.setScalar(1.3);
-    g.add(garden, statue);
-    return { group: g };
-  }
-  // 100: marble gates, palace gardens and fireworks over the skyline.
-  const g = new Group();
-  const gates = piece((k) => {
-    for (const x of [-5, 3.6]) {
-      k.box(x, 0, 6, 1.4, 5.2, 1.4, MARBLE, { studs: true });
-      k.box(x - 0.1, 5.2, 5.9, 1.6, 0.4, 1.6, GOLD, { studs: false });
+    // A walled garden: hedges round paths, roses, a statue, two benches.
+    k.box(-6.2, 0, -5, 12.4, 0.08, 10.2, S.gravel, { bev: 0 });
+    for (const [x, z] of [[-6, -4.8], [1.2, -4.8], [-6, 1.2], [1.2, 1.2]]) {
+      k.box(x, 0, z, 4.8, 1.05, 0.9, S.hedge, { bev: 0.13 });
+      k.box(x, 0, z + 2.9, 4.8, 1.05, 0.9, S.hedge, { bev: 0.13 });
+      k.box(x, 0, z + 0.9, 0.9, 1.05, 2.0, S.hedge, { bev: 0.13 });
+      k.box(x + 3.9, 0, z + 0.9, 0.9, 1.05, 2.0, S.hedge, { bev: 0.13 });
+      k.box(x + 0.9, 0, z + 0.9, 3.0, 0.2, 2.0, S.soil, { bev: 0 });
+      k.flowers(x + 1.0, 0.2, z + 1.0, 2.8, 1.8, 18, x < 0 ? [0xff4d70, 0xffd0dc] : [0xffc93c, 0xffffff]);
     }
-    for (let x = -3.4; x < 3.6; x += 0.7) k.box(x, 0.4, 6.5, 0.15, 3.8, 0.15, GOLD, { studs: false, edge: false });
-    k.box(-3.6, 4.0, 6.4, 7.2, 0.3, 0.3, GOLD, { studs: false, edge: false });
-    for (const [x, z] of [[-9, -2], [5, -2]]) k.box(x, 0, z, 4, 1.4, 6, HEDGE, { studs: true });
-  });
-  g.add(gates, flowerBed(-8.6, 1.5, 5), flowerBed(5.2, 1.5, 5));
-  // Fireworks: one burst at a time, about one a second (well under three flashes a second).
-  const sparks: Mesh[] = [];
-  const colours = [0xffd35a, 0xff6a8a, 0x8ad4ff];
-  const mats = colours.map((c) => new MeshBasicMaterial({ color: c, transparent: true, blending: AdditiveBlending, depthWrite: false }));
-  for (let i = 0; i < 24; i++) {
-    const s = new Mesh(new SphereGeometry(0.35, 5, 4), mats[0]);
-    g.add(s);
-    sparks.push(s);
+    statue(k, 0, 0, 1.05);
+    for (const x of [-5.4, 5.4]) k.ball(x, 1.0, 0.2, 0.75, S.hedge);
+    return from(k, { people: [{ path: [[-0.2, 0, 5.4], [1.0, 0, 0.4], [0.9, 0, -4.4], [-1.0, 0, -4.2], [-1.0, 0, 0.6]], speed: 0.9 }] });
   }
+  // 100: palace gates, clipped trees, flower carpets, and fireworks over it all.
+  for (const s of [-1, 1]) {
+    k.mid(s * 4.2, 0, 5, 1.9, 0.5, 1.9, S.marble);
+    k.mid(s * 4.2, 0.5, 5, 1.5, 4.6, 1.5, S.marble, { bev: 0.08 });
+    k.mid(s * 4.2, 5.1, 5, 2.0, 0.4, 2.0, S.marble, { bev: 0.09 });
+    k.ball(s * 4.2, 6.05, 5, 0.6, S.gold);
+    k.push(s * 3.4, 0, 5, s > 0 ? Math.PI / 2 + 0.7 : Math.PI / 2 - 0.7);
+    for (let i = 0; i <= 6; i++) {
+      const h = 3.2 + Math.sin((i / 6) * 1.57) * 1.0;
+      k.mid(i * 0.5, 0.2, 0, 0.1, h, 0.1, S.gold, { bev: 0 });
+      k.cyl(i * 0.5, 0.2 + h, 0, 0.12, 0.42, S.gold, { seg: 6, top: 0.01 });
+    }
+    for (const y of [0.4, 1.8, 3.1]) k.box(0, y, -0.06, 3.1, 0.13, 0.12, S.gold, { bev: 0 });
+    k.pop();
+    k.box(s > 0 ? 5.2 : -9.6, 0, -4.4, 4.4, 0.34, 7.4, S.marble, { bev: 0.06 });
+    k.box(s > 0 ? 5.45 : -9.35, 0.3, -4.15, 3.9, 0.1, 6.9, S.soil, { bev: 0 });
+    k.flowers(s > 0 ? 5.6 : -9.2, 0.4, -4.0, 3.6, 6.6, 46, s > 0 ? [0xff4d70, 0xffffff, 0xffc93c] : [0x8f63cc, 0xffffff, 0xffc93c]);
+    for (let i = 0; i < 3; i++) {
+      k.cyl(s * 3.6, 0, -4 + i * 3.4, 0.5, 0.5, S.marble, { seg: 14, top: 0.62 });
+      for (let q = 0; q < 3; q++) k.ball(s * 3.6, 1.1 + q * 1.0, -4 + i * 3.4, 0.68 - q * 0.16, S.hedge);
+    }
+  }
+  k.m.use(S.gravel).ground(-2.6, -5, 2.6, 7, 0.06);
+  const f = from(k);
+  const show = new Sparks(3, 34, 0.42);
+  f.group.add(show.mesh);
   return {
-    group: g,
+    ...f,
+    people: [{ at: [-1.6, 0, 7.4], face: 3.0 }, { at: [1.4, 0, 7.8], face: 3.3 }],
     tick: (t) => {
-      const n = Math.floor(t / 1.1);
-      const k = (t / 1.1) % 1;
-      const cx = ((n * 37) % 5) * 7 - 14;
-      const cy = 26 + ((n * 13) % 4) * 3;
-      const m = mats[n % 3];
-      m.opacity = k < 0.15 ? k / 0.15 : Math.max(0, 1 - (k - 0.15) / 0.7);
-      sparks.forEach((s, i) => {
-        const a = (i / sparks.length) * Math.PI * 2;
-        const b = ((i * 7) % 5) / 5 - 0.5;
-        s.material = m;
-        s.position.set(cx + Math.cos(a) * k * 7, cy + Math.sin(a) * k * 6 * (1 + b * 0.4) - k * k * 3, -20 + Math.sin(a) * k * 3);
-      });
+      // One burst at a time, a little under one a second.
+      for (let j = 0; j < 3; j++) {
+        const q = t / 1.3 + j / 3;
+        const n = Math.floor(q) * 3 + j;
+        show.burst(j, new Vector3(((n * 37) % 7) * 6 - 14, 30 + ((n * 13) % 5) * 3, -30), (q % 1) * 1.05, 8, [0xffd35a, 0xff6a8a, 0x8ad4ff, 0xc79bff][n % 4]);
+      }
+      show.flush();
     },
   };
 }
 
-function boxGeo(w: number, h: number, d: number) {
-  return new BoxGeometry(w, h, d);
+// ---------- Fireworks: glowing beads thrown outwards, falling and fading ----------
+
+export class Sparks {
+  readonly mesh: InstancedMesh;
+  private m = new Matrix4();
+  constructor(readonly bursts: number, readonly each: number, private size: number) {
+    // White-hot beads: their own glow, coloured by the burst (instance colour tints the solid; the glow stays warm).
+    const geo = new Mesher().use({ c: 0xffffff, r: 0.4, g: 0x50504a, at: 0 }).ball(0, 0, 0, 1, 1, 1, 6, 4).build();
+    this.mesh = new InstancedMesh(geo, sparkMat(), bursts * each);
+    this.mesh.frustumCulled = false;
+    this.mesh.renderOrder = 7;
+    for (let i = 0; i < bursts * each; i++) this.mesh.setMatrixAt(i, this.m.makeScale(0, 0, 0));
+  }
+  burst(j: number, at: Vector3, k: number, r: number, colour: number) {
+    const golden = 2.39996;
+    for (let i = 0; i < this.each; i++) {
+      const id = j * this.each + i;
+      if (k <= 0 || k >= 1) {
+        this.mesh.setMatrixAt(id, this.m.makeScale(0, 0, 0));
+        continue;
+      }
+      const y = 1 - (2 * (i + 0.5)) / this.each;
+      const q = Math.sqrt(1 - y * y);
+      const e = 1 - (1 - k) ** 3;
+      const s = this.size * (k < 0.1 ? k / 0.1 : 1 - ((k - 0.1) / 0.9) ** 2);
+      this.m.makeScale(s, s, s);
+      this.m.setPosition(at.x + Math.cos(i * golden) * q * r * e, at.y + y * r * e - k * k * r * 0.5, at.z + Math.sin(i * golden) * q * r * e);
+      this.mesh.setMatrixAt(id, this.m);
+      this.mesh.setColorAt(id, C.set(colour).multiplyScalar(k < 0.12 ? 1.5 : 1.15));
+    }
+  }
+  flush() {
+    this.mesh.instanceMatrix.needsUpdate = true;
+    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+  }
 }
+import { Color } from "three";
+const C = new Color();
+let spark: MeshBasicMaterial | null = null;
+function sparkMat() {
+  spark ??= new MeshBasicMaterial({ transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: false, fog: false });
+  return spark;
+}
+void MATS;
 
 export function makeFeature(q: number, tier: number): Feature | null {
   if (tier < 0 || tier > 3) return null;

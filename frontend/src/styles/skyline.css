@@ -323,7 +323,6 @@
   content: "+";
 }
 .tier-icon {
-  image-rendering: pixelated;
   flex: none;
 }
 .tier-0 .tier-icon,

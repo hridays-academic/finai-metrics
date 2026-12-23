@@ -5,21 +5,6 @@
    camera frames the building inside it.
    ===================================================================== */
 
-.world-host {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-.world-canvas {
-  display: block;
-  width: 100vw;
-  height: 100lvh;
-  image-rendering: pixelated;
-}
-:root[data-world="on"] .garden {
-  display: none;
-}
 .sky-stage.is-world,
 [data-look="black"] .sky-stage.is-world {
   background: transparent;
@@ -171,59 +156,6 @@
   margin-bottom: var(--space-5);
 }
 
-/* ---------- Coins: the running total on the HUD (phase 26) ---------- */
-.sky-points {
-  position: absolute;
-  z-index: 3;
-  top: calc(var(--topbar-height) + var(--space-3) + 48px);
-  left: var(--space-4);
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 10px;
-  background: var(--panel);
-  border: 1px solid var(--panel-border, rgba(0, 0, 0, 0.15));
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
-  color: var(--text);
-  pointer-events: none;
-}
-.sky-points-n {
-  display: inline-flex;
-  font-size: 22px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  animation: sky-bump 220ms ease-out 1;
-}
-.sky-digit {
-  display: inline-block;
-  animation: sky-roll 220ms ease-out 1;
-}
-@keyframes sky-roll {
-  from { transform: translateY(-40%); opacity: 0.2; }
-  to { transform: none; opacity: 1; }
-}
-@keyframes sky-bump {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.12); }
-  100% { transform: scale(1); }
-}
-.sky-points-label {
-  font-size: var(--text-sm);
-  color: var(--text-2);
-}
-.sky-digit.is-comma {
-  animation: none;
-}
-/* A 0: the counter's tiny shrug (phase 26). */
-.sky-points-n.is-shrug {
-  animation: sky-shrug 700ms ease-in-out 1;
-}
-@keyframes sky-shrug {
-  0%, 100% { transform: none; }
-  25% { transform: translateY(-3px) rotate(-3deg); }
-  55% { transform: translateY(-3px) rotate(3deg); }
-}
 /* A 0: "Nothing." fades in across the building, then drops flat. */
 .sky-slam.is-nothing {
   font-size: clamp(28px, 4.4vw, 48px);
@@ -242,13 +174,6 @@
   margin-left: auto;
 }
 
-/* The end screen: the coins under the score out of 500. */
-.sky-coins {
-  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
-  color: var(--text-2);
-  font-variant-numeric: tabular-nums;
-}
-
 /* ---------- The tier name, sized to the result ---------- */
 .sky-slam {
   position: absolute;
@@ -265,61 +190,6 @@
   -webkit-text-stroke: 3px #1b1d2a;
   paint-order: stroke fill;
 }
-.sky-slam.tier-0 {
-  font-size: clamp(40px, 7vw, 76px);
-  color: #ffd35a;
-  /* Phase 26: it lands after the giant coin hits (0.9 s into the 100). */
-  animation: slam-big 2000ms cubic-bezier(.2, 1.4, .4, 1) 900ms both;
-}
-.sky-slam.tier-1 {
-  font-size: clamp(32px, 5vw, 56px);
-  color: #ffe39a;
-  animation: slam-mid 1300ms ease-out forwards;
-}
-.sky-slam.tier-2 {
-  font-size: clamp(26px, 4vw, 40px);
-  animation: slam-small 700ms ease-out forwards;
-}
-.sky-slam.tier-3 {
-  font-size: clamp(24px, 3.6vw, 36px);
-  color: #d9d4c4;
-  animation: slam-sag 700ms ease-in forwards;
-}
-.sky-slam.tier-4 {
-  font-size: clamp(22px, 3.2vw, 32px);
-  color: #c9cede;
-  animation: slam-quiet 900ms ease forwards;
-}
-@keyframes slam-big {
-  0% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
-  14% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-  20% { transform: translate(-50%, -48%) scale(1.04); }
-  80% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-  100% { transform: translate(-50%, -60%) scale(1); opacity: 0; }
-}
-@keyframes slam-mid {
-  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
-  25% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
-  75% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-  100% { transform: translate(-50%, -58%) scale(1); opacity: 0; }
-}
-@keyframes slam-small {
-  0% { transform: translate(-50%, -40%); opacity: 0; }
-  30% { transform: translate(-50%, -50%); opacity: 1; }
-  100% { transform: translate(-50%, -56%); opacity: 0; }
-}
-@keyframes slam-sag {
-  0% { transform: translate(-50%, -50%) rotate(0); opacity: 0; }
-  20% { opacity: 1; }
-  60% { transform: translate(-50%, -42%) rotate(4deg); opacity: 1; }
-  100% { transform: translate(-50%, -30%) rotate(6deg); opacity: 0; }
-}
-@keyframes slam-quiet {
-  0% { opacity: 0; }
-  30% { opacity: 0.9; }
-  100% { opacity: 0; }
-}
-
 /* G: the game fills the screen, so the footer never slides up while the place grows. */
 .sky-game.is-typed:not(.step-end) {
   min-height: calc(100svh - var(--topbar-height));
@@ -350,30 +220,16 @@
     margin: 0 0 var(--space-2);
     font-size: var(--text-md, 17px);
   }
-  .sky-points {
-    top: calc(var(--topbar-height) + var(--space-2) + 44px);
-    padding: 4px 10px;
-  }
-  .sky-game.is-typed .sky-points {
-    top: auto;
-    left: auto;
-    right: var(--space-4);
-    bottom: var(--space-2);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sky-answer.is-miss,
-  .sky-timer.is-low,
-  .sky-points-n,
-  .sky-digit {
+  .sky-timer.is-low {
     animation: none;
   }
 }
 :root[data-motion="reduced"] .sky-answer.is-miss,
-:root[data-motion="reduced"] .sky-timer.is-low,
-:root[data-motion="reduced"] .sky-points-n,
-:root[data-motion="reduced"] .sky-digit {
+:root[data-motion="reduced"] .sky-timer.is-low {
   animation: none;
 }
 
@@ -522,7 +378,7 @@
 }
 
 /* Headings, buttons and numbers in Baloo 2; no small label above a heading. */
-:root[data-style="sign"][data-scene="full"] :is(.sky-title, .sky-turn-title, .sky-question, .sky-reveal, .sky-home h1, .sky-home h2, .btn, .sky-points-n, .sky-timer-n) {
+:root[data-style="sign"][data-scene="full"] :is(.sky-title, .sky-turn-title, .sky-question, .sky-reveal, .sky-home h1, .sky-home h2, .btn, .sky-timer-n) {
   font-family: var(--head-font);
   font-weight: 800;
   letter-spacing: 0;
@@ -530,7 +386,7 @@
 :root[data-style="sign"][data-scene="full"] :is(.sky-title, .sky-turn-title, .sky-question) {
   line-height: 1.15;
 }
-:root[data-style="sign"][data-scene="full"] :is(.sky-points-n, .sky-timer-n, .sky-digit) {
+:root[data-style="sign"][data-scene="full"] .sky-timer-n {
   font-variant-numeric: tabular-nums;
 }
 :root[data-style="sign"][data-scene="full"] .sky-turn {
@@ -613,18 +469,6 @@
   color: var(--text) !important;
   text-shadow: none !important;
 }
-:root[data-style="sign"][data-scene="full"] .sky-points {
-  border-radius: 8px;
-  background: var(--sun);
-  color: var(--ink);
-  border: 2px solid var(--sun-edge);
-  box-shadow: 0 3px 0 var(--sun-edge);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-:root[data-style="sign"][data-scene="full"] .sky-points :is(.sky-points-n, .sky-points-unit, span) {
-  color: var(--ink);
-}
 
 /* The result: plain lines inside the board, not a card in a card. */
 :root[data-style="sign"][data-scene="full"] .sky-game.is-typed .sky-result {
@@ -657,20 +501,6 @@
 .sky-mean-pick:focus-visible {
   border-color: var(--sky);
   background: color-mix(in srgb, var(--sky) 10%, var(--card));
-}
-
-/* The stills behind every page (components/garden). */
-.garden-still {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center bottom;
-  image-rendering: pixelated;
-}
-.garden-strip .garden-still {
-  object-position: center 30%;
 }
 
 /* Home opens on the world (the stills behind the page): the stall shows on
@@ -730,11 +560,6 @@
   }
 }
 
-/* Each style's own Home words (DRAFT): the sign style is a headline and Play. */
-:root[data-style="sign"] .sky-cream-only,
-:root:not([data-style="sign"]) .sky-sign-only {
-  display: none;
-}
 :root[data-style="sign"] .sky-home.is-world .sky-home-title {
   font-size: clamp(32px, 4vw, 48px);
   line-height: 1.05;
