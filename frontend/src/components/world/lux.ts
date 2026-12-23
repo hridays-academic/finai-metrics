@@ -411,7 +411,7 @@ void main() {
   }
   #endif
   // The light of lamps at night.
-  o += base * dark * uLampOn;
+  o += base * dark * max(uLampOn, 0.3); // (indoors the lamps are on by day too; outdoors the sun hides it)
   if (uLampOn > 0.001) for (int i = 0; i < ${LAMPS}; i++) {
     vec3 to = uLampPos[i].xyz - vAt; float d2 = dot(to, to); float rr = uLampPos[i].w; float fall = clamp(1.0 - d2 * d2 / (rr * rr * rr * rr), 0.0, 1.0); fall = fall * fall / (d2 + 0.6);
     if (fall > 0.0) { vec3 l = normalize(to); float k = clamp(dot(N, l), 0.0, 1.0); vec3 c = uLampCol[i] * fall * uLampOn;

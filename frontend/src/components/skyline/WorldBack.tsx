@@ -82,6 +82,7 @@ const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state,
           frame: () => box.current(),
           trade,
           quiet,
+          level: latest.current.level,
           onSlow: () => setMode("stills"),
         });
         // The picture stays until the town's models are here.

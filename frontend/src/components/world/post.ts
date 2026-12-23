@@ -110,13 +110,13 @@ export class Post {
       `${SHARED_GLSL} varying vec2 vUv; uniform sampler2D t; uniform sampler2D tAo; uniform sampler2D tGlow; uniform float uGlow; uniform float uAo; uniform sampler2D tBeam; uniform vec3 uBeam;
       ${SCREEN_GLSL}
       void main(){ vec3 c = texture2D(t, vUv).rgb; float a = texture2D(tAo, vUv).r; float m = max(c.r, max(c.g, c.b));
-        // Lights don't darken in corners.
-        c *= mix(mix(1.0, a, uAo), 1.0, smoothstep(0.9, 1.6, m));
+        // The models carry their own baked shade: this only grounds what moves. Lights don't darken in corners.
+        c *= mix(mix(1.0, max(a, 0.3), uAo), 1.0, smoothstep(0.9, 1.6, m));
         c += texture2D(tGlow, vUv).rgb * uGlow;
         if (uBeam.x + uBeam.y + uBeam.z > 0.0) c += texture2D(tBeam, vUv).r * uBeam;
         // (A trace of noise, finer than one step of colour, so no gradient shows bands.)
         gl_FragColor = vec4(${this.film && TECH.aces ? "screen(c * uExp)" : "toScreen(c)"} + (hash2(gl_FragCoord.xy) + hash2(gl_FragCoord.xy + 17.3) - 1.0) / 255.0, 1.0); }`,
-      { ...LIGHT, t: { value: null }, tAo: { value: null }, tGlow: { value: null }, uGlow: { value: 0.16 }, uAo: { value: 1 }, tBeam: { value: null }, uBeam: { value: new Color(0, 0, 0) } }
+      { ...LIGHT, t: { value: null }, tAo: { value: null }, tGlow: { value: null }, uGlow: { value: 0.16 }, uAo: { value: film ? 0.5 : 1 }, tBeam: { value: null }, uBeam: { value: new Color(0, 0, 0) } }
     );
     if (film && fx) this.beamMat = mat(BEAMS, { tDepth: { value: this.main.depthTexture }, uShadow: LUX.uShadow, uShadowM: LUX.uShadowM, uSunDir: LUX.uSunDir, uNoise: LUX.uNoise, uBack: { value: new Matrix4() }, uEye: { value: null }, uMist: LUX.uMist });
     this.quad = new Mesh(new PlaneGeometry(2, 2), this.aoMat);

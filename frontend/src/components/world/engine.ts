@@ -29,6 +29,7 @@ import { makeFeature, type Feature } from "./features";
 import { Puffs, type P3 } from "./props";
 import type { Goer } from "./folk";
 import { lightAt, type HourLight } from "./hours";
+import { Heroes } from "./heroes";
 import { Land, fetchLand, type Ready } from "./land";
 import { wearHour, worldHour } from "./light";
 import { LAMPS, LUX, Lux } from "./lux";
@@ -60,6 +61,8 @@ export interface WorldOptions {
   trade?: string;
   /** Home: just the world, nothing to tap. */
   quiet?: boolean;
+  /** Where the building stands to begin with, so its model is fetched first. */
+  level?: number;
 }
 
 export interface WorldState {
@@ -121,6 +124,7 @@ export class WorldEngine {
   private readonly cones = new Cones([], 60);
   private lux: Lux;
   private land!: Land;
+  private heroes: Heroes;
   /** The world can be shown from here on: its town has arrived. */
   readonly ready: Promise<void>;
   private post: Post | null = null;
@@ -230,6 +234,8 @@ export class WorldEngine {
     WEAR.lux = true;
     this.lux = new Lux(this.renderer, this.sky.key, this.shadowPx(), this.quality);
     this.mats.wear(this.lux);
+    this.heroes = new Heroes(this.lux);
+    this.heroes.lean = low;
 
     this.aimLow(0);
     this.coins = new CoinPile(low);
@@ -280,12 +286,12 @@ export class WorldEngine {
 
   /** The town's models arrive, then the world stands. The close-up ones follow while nothing is moving. */
   private async settleIn() {
-    const parcels = await fetchLand(this.lux);
+    const [parcels] = await Promise.all([fetchLand(this.lux), this.heroes.load(buildingFor(this.opts.level ?? 0))]);
     if (this.disposed) return;
     this.land = new Land(this.lux, parcels, { people: 190 });
     this.land.plain = this.quality === "low";
     this.scene.add(this.land.root, this.land.shade);
-    this.world({ level: 0, features: [], tiers: [] });
+    this.world({ level: this.opts.level ?? 0, features: [], tiers: [] });
     this.raf = requestAnimationFrame(this.frame);
     if (!this.opts.quiet) void this.board().catch(() => undefined); // (no plane: the camera still flies)
     if (this.quality !== "low") window.setTimeout(() => void this.land.closer(this.calm), 300);
@@ -318,7 +324,7 @@ export class WorldEngine {
   private remake() {
     this.lowMade = this.quality === "low";
     this.aimLow(this.builtType);
-    this.land.plain = this.lowMade;
+    this.land.plain = this.heroes.lean = this.lowMade;
     this.coins.reshape(this.lowMade);
     this.townType = -1;
     this.fresh = true;
@@ -685,7 +691,7 @@ export class WorldEngine {
         this.stage.remove(old.group);
         scrap(old.group);
       }
-      const b = this.stock.get(type)?.b ?? makeBuilding(type);
+      const b = this.stock.get(type)?.b ?? this.make(type);
       b.group.removeFromParent();
       b.group.visible = true;
       this.built = b;
@@ -712,12 +718,24 @@ export class WorldEngine {
   }
   private builtType = 0;
   private fresh = false;
+  /** The model if it is here; until then the plainer one, changed for it in the first quiet moment. */
+  private make(type: number): Built {
+    const b = this.heroes.make(type);
+    if (b) return b;
+    if (this.heroes.exists(type))
+      void this.heroes.load(type).then(async (ok) => {
+        if (!ok || !(await this.calm()) || this.builtType !== type || !this.built || this.built.group.userData.real) return;
+        this.fresh = true;
+        this.place(this.level);
+      });
+    return makeBuilding(type);
+  }
 
   // ---------- The next building, ahead of time ----------
 
   /** Buildings the next answer could lead to, made in small slices while nothing moves. */
   private stock = new Map<number, { b: Built; town?: Ready }>();
-  private job: Generator<void, void> | null = null;
+  private job: Generator<void | "wait", void> | null = null;
   private foresee(level: number) {
     if (this.opts.quiet || this.reduced) return;
     const want = new Set(LEVEL_MOVE.filter((m) => m > 0).map((m) => buildingFor(Math.min(LEVEL_MAX, level + m))));
@@ -731,11 +749,17 @@ export class WorldEngine {
     if (s.town) Land.drop(s.town);
     this.stock.delete(type);
   }
-  private *ahead(types: number[]): Generator<void, void> {
+  private *ahead(types: number[]): Generator<void | "wait", void> {
     for (const type of types) {
       if (this.stock.get(type)?.town) continue;
       this.aimLow(type);
-      const s: { b: Built; town?: Ready } = this.stock.get(type) ?? { b: makeBuilding(type) };
+      if (this.heroes.exists(type) && !this.heroes.has(type)) {
+        let back = false;
+        void this.heroes.load(type).finally(() => (back = true));
+        while (!back) yield "wait";
+        this.aimLow(type);
+      }
+      const s: { b: Built; town?: Ready } = this.stock.get(type) ?? { b: this.heroes.make(type) ?? makeBuilding(type) };
       this.stock.set(type, s);
       yield;
       this.cold = [...(this.cold ?? this.effects()), ...this.rebuild.prepare(s.b)];
@@ -763,7 +787,9 @@ export class WorldEngine {
     const until = performance.now() + 4;
     do {
       const type = this.builtType;
-      if (this.job?.next().done) this.job = null;
+      const step = this.job?.next();
+      if (step?.done) this.job = null;
+      if (step?.value === "wait") return this.aimLow(type);
       this.aimLow(type);
     } while (this.job && performance.now() < until);
   }
@@ -2012,6 +2038,7 @@ export class WorldEngine {
     this.post?.dispose();
     this.rebuild.dispose();
     this.land?.dispose();
+    this.heroes.dispose();
     this.lux.dispose();
     this.cones.dispose();
     WEAR.lux = false;

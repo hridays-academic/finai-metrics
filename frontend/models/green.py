@@ -46,9 +46,10 @@ def crown(m, q, ends, hue, size, dense=1.0, sy=0.9):
         if q == 0:
             P.clump(m, c, r, int(150 * r * r * dense), size, hue, sy=sy, core=0.55)
         else:
-            lump(m, c, r * (0.86 if q == 1 else 1.0), hue, sy, *((9, 6) if q == 1 else (6, 4)))
+            # (The heart is dark and small, so it reads as the shade between leaves, never as a ball.)
+            lump(m, c, r * (0.6 if q == 1 else 1.0), (hue[0], hue[0], hue[1]) if q == 1 else hue, sy, *((7, 4) if q == 1 else (6, 4)))
             if q == 1:
-                P.clump(m, c, r * 1.02, int(26 * r * r * dense) + 5, size * 1.9, hue, sy=sy, inner=0.8)
+                P.clump(m, c, r * 1.05, int(44 * r * r * dense) + 8, size * 1.62, hue, sy=sy, inner=0.55)
 
 
 def stem(m, q, top, r, tone, lean=(0, 0), flare=1.5):

@@ -540,7 +540,7 @@ class Model:
             if not parts:
                 continue
             piv = s.pivots[node]
-            skins = [k for k in ("solid", "coat", "glass", "leaf") if any(p["skin"] == k for p in parts)]
+            skins = [k for k in ("solid", "coat", "glass", "leaf", "room") if any(p["skin"] == k for p in parts)]
             order = [p for k in skins for p in parts if p["skin"] == k]
             P = np.concatenate([p["P"] for p in order]) - piv
             N = np.concatenate([p["N"] for p in order])
@@ -938,7 +938,7 @@ def shade_corners(obs, samples=96, cast=None):
             o.hide_render = True
     bpy.context.view_layer.update()
     Vs, Fs, Cs, Ks, Ls, base = [], [], [], [], [], 0
-    skins = ["solid", "coat", "glass", "leaf"]
+    skins = ["solid", "coat", "glass", "leaf", "room"]
     for ob in obs:
         me = ob.data
         n, t = len(me.vertices), len(me.polygons)

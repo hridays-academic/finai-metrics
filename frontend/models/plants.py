@@ -62,8 +62,14 @@ def shell(rng, n, inner=0.55):
 def clump(m, c, r, n, size, hue, sy=0.85, inner=0.5, long=1.5, under=0.55, tone=LEAF, core=0.0):
     """A cluster of leaves round a point. hue: (dark, mid, light) colours. core: a dark heart, so thick plants aren't see-through."""
     rng = m.rng
+    if getattr(m, "lean", False):  # (heroes.py: the plain version, for slow machines)
+        n, size = max(7, n // 7), size * 2.1
+        core = max(core, 0.7)
+    elif getattr(m, "thrift", False):
+        n, size = int(n * 0.7), size * 1.16
     if core:
-        m.ball(*c, r * core, Tone(hue[0], "turf", 0.95), sy=sy, seg=12, rings=8)
+        few = getattr(m, "thrift", False) and r < 0.6
+        m.ball(*c, r * core, Tone(hue[0], "turf", 0.95), sy=sy, seg=10 if few else 12, rings=6 if few else 8)
     d, k = shell(rng, n, inner)
     d[:, 1] = np.where(d[:, 1] < -under, -d[:, 1], d[:, 1])
     d = unit(d)
@@ -220,7 +226,7 @@ def bush(m, x, y, z, r, hue=GREEN, n=110, size=0.3, flowers=None, k=6):
 def dots(m, c, r, colours, k=6, sy=0.85, size=0.13):
     """Flowers: five petals round a yellow middle."""
     rng = m.rng
-    for i in range(k):
+    for i in range(k // 2 if getattr(m, "lean", False) else k):
         d = unit(rng.normal(size=3) + np.array([0, 0.9, 0.5]))
         p = np.asarray(c) + d * r * np.array([1, sy, 1]) * 1.04
         flower(m, p, d, size * (0.8 + rng.random() * 0.5), colours[int(rng.integers(len(colours)))])
@@ -235,20 +241,23 @@ def flower(m, p, d, r, colour):
     # One petal, from its root outwards: half width and height at each step.
     out, half, up = (0.12, 0.55, 0.95, 1.2), (0.1, 0.4, 0.42, 0.18), (0.0, 0.16, 0.3, 0.26)
     c = lin(colour)
+    steps = 4
+    if getattr(m, "thrift", False):
+        out, half, up, steps = (0.12, 0.72, 1.2), (0.12, 0.45, 0.18), (0.0, 0.22, 0.26), 3
     for k in range(5):
         t = a0 + k / 5 * TAU
         o, s = a * math.cos(t) + b * math.sin(t), b * math.cos(t) - a * math.sin(t)
         V, N, C, F = [], [], [], []
-        for i in range(4):
+        for i in range(steps):
             for q in (-1, 0, 1):
                 V.append(p + (o * out[i] + s * half[i] * q + d * (up[i] + 0.07 * abs(q))) * r)
                 N.append(unit(d - o * 0.35 - s * 0.3 * q))
-                C.append(c * (0.72 + 0.1 * i) + (0.03 * i if q else 0))
-        for i in range(3):
+                C.append(c * (0.72 + 0.3 * i / (steps - 1)) + (0.03 * i if q else 0))
+        for i in range(steps - 1):
             for q in (0, 1):
                 j = i * 3 + q
                 F += [(j, j + 3, j + 1), (j + 1, j + 3, j + 4)]
-        m.add(np.array(V), np.array(N), np.zeros((12, 2)) + 0.5, np.array(F), LEAF, C=np.clip(np.array(C), 0, 1))
+        m.add(np.array(V), np.array(N), np.zeros((3 * steps, 2)) + 0.5, np.array(F), LEAF, C=np.clip(np.array(C), 0, 1))
     m.ball(*(p + d * r * 0.16), r * 0.26, Tone(0xf5b82e, "plain", 0.7), seg=8, rings=5)
 
 
