@@ -1,3 +1,4 @@
+import { getSeat, setSeat } from "../../lib/rise";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ApiError,
@@ -40,6 +41,7 @@ import { announcePoints } from "../Header";
 import Stage, { type StageHandle } from "./Stage";
 import Pieces, { planSentence } from "./Pieces";
 import ResultBar from "./ResultBar";
+import BestAnswers from "./BestAnswers";
 import CompanyCard from "./CompanyCard";
 import RiseWord from "./RiseWord";
 import TypedAnswer from "./TypedAnswer";
@@ -747,6 +749,8 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
   const ref = useRef<HTMLElement>(null);
   const from = useRef<DOMRect | null>(null);
   const alive = useRef(true);
+  const middle = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState<"day" | "best">("day");
   const panel = () => ref.current?.closest<HTMLElement>(".sky-panel") ?? document.querySelector<HTMLElement>(".sky-panel");
   // A day already played, or one of the older formats, opens straight away.
   const open = phase === "open";
@@ -829,6 +833,8 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
 
   if (phase === "show") return null;
   if (phase === "card") return <CompanyCard name={play.company} lines={background(play)} onDone={grow} />;
+  const best = play.best?.length ? play.best : null;
+  const toTop = () => middle.current?.scrollTo({ top: 0 });
   return (
     <section ref={ref} tabIndex={-1} className="sky-end" aria-label="Your day" onClick={step <= rows ? () => setStep(rows + 1) : undefined}>
       <div className="sky-end-top">
@@ -840,100 +846,119 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
           <span className="sky-total-of"> / {MAX_DAY}</span>
         </button>
       </div>
-      <div className="sky-became">
-        {(typed ? background(play) : [play.became]).map((l) => (
-          <p key={l}>{l}</p>
-        ))}
-      </div>
-      <p className="sky-sources">
-        Sources:{" "}
-        {play.sources.map((s, i) => (
-          <span key={s}>
-            {i > 0 && ", "}
-            <a href={s} target="_blank" rel="noopener noreferrer">
-              {new URL(s).hostname.replace(/^www\./, "")}
-            </a>
-          </span>
-        ))}
-      </p>
-      <div className="sky-share">
-        <div className="sky-share-actions">
-          <button type="button" className="btn btn-primary btn-compact" onClick={sharePicture} data-main-action>
-            {imaged ?? "Share your building"}
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-compact glass-capsule"
-            onClick={() => {
-              countEvent("share_skyline");
-              navigator.clipboard
-                ?.writeText(text)
-                .then(() => {
-                  setCopied(true);
-                  toast.success("Copied", "Paste it anywhere to share your day.");
-                  window.setTimeout(() => setCopied(false), 1500);
-                })
-                .catch(() => toast.error("Couldn't copy", "Select the text above and copy it instead."));
-            }}
-          >
-            {copied ? (
-              <>
-                <span className="btn-tick" aria-hidden="true" />
-                Copied
-              </>
-            ) : (
-              "Copy the squares"
-            )}
-          </button>
-        </div>
-        <pre className="ripple-share-text">{text}</pre>
-      </div>
-      <ol className="sky-rows">
-        {play.tiers.map((tier, i) => (
-          <li key={i} className={`sky-row ${step >= i + 1 ? "is-in" : ""}`}>
-            <span className="sky-row-label">Turn {i + 1}</span>
-            <TierMark tier={tier} />
-            {play.turn_sources?.[i]?.[0] && (
-              <a className="ripple-source sky-row-source" href={play.turn_sources[i][0]} target="_blank" rel="noopener noreferrer">
-                Source<span className="visually-hidden"> for turn {i + 1} (opens in a new tab)</span>
-              </a>
-            )}
-          </li>
-        ))}
-      </ol>
-      {play.saved && !play.archive && play.points_balance !== null && <p className="section-text">Saved, with your building. You have {play.points_balance} points.</p>}
-      {play.saved && play.archive && <p className="section-text">Saved. Past days score no points.</p>}
-      {!play.saved && play.not_saved_reason && (
-        <p className="section-text">
-          {NOT_SAVED[play.not_saved_reason] ?? ""}{" "}
-          {play.not_saved_reason === "signed_out" && (
-            <button type="button" className="link-button" onClick={onOpenAuth}>
-              Sign in
+      {best && (
+        <div className="sky-end-tabs" role="tablist" aria-label="Your day" onKeyDown={(e) => {
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          setTab(tab === "day" ? "best" : "day");
+          (e.currentTarget.querySelector('[aria-selected="false"]') as HTMLElement | null)?.focus();
+        }}>
+          {([["day", "Your day"], ["best", "Best answers"]] as const).map(([id, label]) => (
+            <button key={id} type="button" role="tab" id={`sky-tab-${id}`} aria-selected={tab === id} aria-controls="sky-end-middle" tabIndex={tab === id ? 0 : -1} onClick={() => (setTab(id), toTop())}>
+              {label}
             </button>
-          )}
-        </p>
+          ))}
+        </div>
       )}
-      {stats && (
-        <p className="section-text sky-stats">
-          {stats.players} players today. Average {stats.average} points.
-        </p>
-      )}
-      <div className="sky-end-links">
-        {user && (
-          <a className="btn btn-secondary glass-capsule" href="#/me">
-            See your street
-          </a>
-        )}
-        {play.league_href && (
-          <a className="btn btn-tertiary" href={play.league_href}>
-            {play.league_text}
-          </a>
+      <div className="sky-end-middle" id="sky-end-middle" ref={middle} tabIndex={0} {...(best ? { role: "tabpanel", "aria-labelledby": `sky-tab-${tab}` } : {})}>
+        {tab === "best" && best ? (
+          <BestAnswers best={best} tiers={play.tiers} onTurn={toTop} />
+        ) : (
+          <>
+            <ol className="sky-rows">
+              {play.tiers.map((tier, i) => (
+                <li key={i} className={`sky-row ${step >= i + 1 ? "is-in" : ""}`}>
+                  <span className="sky-row-label">Turn {i + 1}</span>
+                  <TierMark tier={tier} />
+                  {play.turn_sources?.[i]?.[0] && (
+                    <a className="ripple-source sky-row-source" href={play.turn_sources[i][0]} target="_blank" rel="noopener noreferrer">
+                      Source<span className="visually-hidden"> for turn {i + 1} (opens in a new tab)</span>
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <div className="sky-became">
+              {(typed ? background(play) : [play.became]).map((l) => (
+                <p key={l}>{l}</p>
+              ))}
+            </div>
+            <p className="sky-sources">
+              Sources:{" "}
+              {play.sources.map((s, i) => (
+                <span key={s}>
+                  {i > 0 && ", "}
+                  <a href={s} target="_blank" rel="noopener noreferrer">
+                    {new URL(s).hostname.replace(/^www\./, "")}
+                  </a>
+                </span>
+              ))}
+            </p>
+            {play.saved && !play.archive && play.points_balance !== null && <p className="section-text">Saved, with your building. You have {play.points_balance} points.</p>}
+            {play.saved && play.archive && <p className="section-text">Saved. Past days score no points.</p>}
+            {!play.saved && play.not_saved_reason && (
+              <p className="section-text">
+                {NOT_SAVED[play.not_saved_reason] ?? ""}{" "}
+                {play.not_saved_reason === "signed_out" && (
+                  <button type="button" className="link-button" onClick={onOpenAuth}>
+                    Sign in
+                  </button>
+                )}
+              </p>
+            )}
+            {stats && (
+              <p className="section-text sky-stats">
+                {stats.players} players today. Average {stats.average} points.
+              </p>
+            )}
+            <pre className="ripple-share-text">{text}</pre>
+            <div className="sky-end-links">
+              {user && (
+                <a className="btn btn-secondary glass-capsule" href="#/me">
+                  See your street
+                </a>
+              )}
+              {play.league_href && (
+                <a className="btn btn-tertiary" href={play.league_href}>
+                  {play.league_text}
+                </a>
+              )}
+            </div>
+            <p className="sky-when">
+              A new Skyline starts at midnight, India time.{day.date ? ` This was the Skyline for ${formatDay(day.date, false)}.` : ""}
+              {mode === "stills" ? " Showing still pictures on this device." : ""}
+            </p>
+          </>
         )}
       </div>
-      <p className="sky-when">
-        A new Skyline starts at midnight, India time.{day.date ? ` This was the Skyline for ${formatDay(day.date, false)}.` : ""}
-        {mode === "stills" ? " Showing still pictures on this device." : ""}
-      </p>
+      <div className="sky-share-actions sky-end-foot">
+        <button type="button" className="btn btn-primary btn-compact" onClick={sharePicture} data-main-action>
+          {imaged ?? "Share your building"}
+        </button>
+        <button
+          type="button"
+          className="btn btn-secondary btn-compact glass-capsule"
+          onClick={() => {
+            countEvent("share_skyline");
+            navigator.clipboard
+              ?.writeText(text)
+              .then(() => {
+                setCopied(true);
+                toast.success("Copied", "Paste it anywhere to share your day.");
+                window.setTimeout(() => setCopied(false), 1500);
+              })
+              .catch(() => toast.error("Couldn't copy", "Select the text above and copy it instead."));
+          }}
+        >
+          {copied ? (
+            <>
+              <span className="btn-tick" aria-hidden="true" />
+              Copied
+            </>
+          ) : (
+            "Copy the squares"
+          )}
+        </button>
+      </div>
     </section>
   );
 }
@@ -1002,6 +1027,7 @@ function TestTools({ day, days, onReplay, onJump, stage, onLevel, onPlay }: { da
     stage?.current?.world?.({ level: lv, features: [1, 2, 3, 4, 5].map(() => up), tiers: up === null ? [] : [up, up, up, up, up] });
   };
   const [right, setRight] = useState(true);
+  const [seat, setSeatShown] = useState(getSeat);
   const [reduced, setReduced] = useState(getMotion() === "reduced");
   const [stills, setStills] = useState(forcedStills());
   return (
@@ -1078,6 +1104,16 @@ function TestTools({ day, days, onReplay, onJump, stage, onLevel, onPlay }: { da
                 ))}
               </div>
             </>
+          )}
+          {stage && (
+            <div className="sky-tools-row">
+              <span>Seat (100 and 85)</span>
+              {([["behind", "Behind the plane"], ["inside", "In the plane"]] as const).map(([s, label]) => (
+                <button key={s} type="button" className={`chip ${seat === s ? "active" : ""}`} aria-pressed={seat === s} onClick={() => (setSeat(s), setSeatShown(s))}>
+                  {label}
+                </button>
+              ))}
+            </div>
           )}
           <div className="sky-tools-row">
             <span>Hour (Auto sky)</span>

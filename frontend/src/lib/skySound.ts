@@ -114,6 +114,8 @@ export const SKY_SOUND = {
   result: (tier: number) => RESULT[tier] && play(RESULT[tier]),
   /** The propeller and the wind, for as long as you are away. */
   fly: (_tier: number, _seconds: number) => undefined,
+  /** A tap on the parked plane. */
+  engine: () => undefined,
   /** The propeller coughs once and stops. */
   cough: () => undefined,
   brick: () => undefined,

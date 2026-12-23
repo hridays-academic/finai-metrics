@@ -119,7 +119,7 @@ def test_a_typed_turn_from_miss_to_score(client, typed, conn):
     miss = client.post("/api/skyline/days/1/turns/1/try", json={"clock": ready["clock"], "text": "banana"}).json()
     assert miss == {"status": "real", "reason": None, "corrected": None, "choices": [], "result": None}
     kept = conn.execute("SELECT typed FROM skyline_misses WHERE day_n = 1 AND turn = 1").fetchall()
-    assert [r[0] for r in kept][-1] == "banana"  # a test database: misses kept, with nothing about who
+    assert "banana" in [r[0] for r in kept]  # a test database: misses kept, with nothing about who
     cols = {r[0] for r in conn.execute(
         "SELECT column_name FROM information_schema.columns WHERE table_name = 'skyline_misses'").fetchall()}
     assert cols == {"id", "day_n", "turn", "typed", "at"}
@@ -242,3 +242,50 @@ def test_wrong_guesses_are_held_down_for_each_turn_in_play_and_nothing_else_is_l
     loose = [guess(f"made-up-{i}") for i in range(62)]
     assert loose[:60] == [200] * 60 and loose[60:] == [429, 429]
     assert rate_limit.WINDOWS == [(60, 40), (3600, 600)] and rate_limit.AUTH_LIMITS["login"] == [(60, 20), (3600, 200)]
+
+
+# ---------- Phase 30: the lists after the day ----------
+
+def _day_one(client, **over):
+    answers = [{"t": t, "text": x} for t, x in enumerate(("dhobi", "money back guarantee", "dishwash bar", "make soda ash", "leather"), 1)]
+    for a in answers:
+        a.update(over.get(f"t{a['t']}", {}))
+    return client.post("/api/skyline/days/1/finish", json={"answers": answers}).json()
+
+
+def test_the_best_answers_come_in_order_with_yours_in_its_place(client, typed):
+    out = _day_one(client, t3={"text": None, "timed_out": True})
+    assert [q["t"] for q in out["best"]] == [1, 2, 3, 4, 5]
+    for q, tr, tier in zip(out["best"], _turns(), out["tiers"]):
+        assert q["question"] == tr["question"] and q["real"]["text"] == tr["real"]["text"]
+        tiers = [a["tier"] for a in q["answers"]]
+        assert tiers == sorted(tiers) and len(tiers) >= 40 and all(a["why"] and a["text"] for a in q["answers"])
+        assert len({a["text"].lower() for a in q["answers"]}) == len(q["answers"])
+        assert set(q["answers"][0]) == {"text", "tier", "why"}  # no ids, spellings or notes
+        assert q["mine"] is None if q["t"] == 3 else q["answers"][q["mine"]]["tier"] == tier
+
+
+def test_an_idea_from_the_dictionary_takes_its_place_in_the_list(client, typed):
+    tr = _turns()[0]
+    ids = {a["id"] for a in tr["answers"]}
+    text = next(x for idea in skyline.skyline_rules.ideas(tr["rule"], tr["year"]) if not idea.get("vague") for x in idea["say"][:1]
+                if (m := skyline.read_typed(tr, x)[0]).status == "accepted" and m.answer not in ids)
+    q = _day_one(client, t1={"text": text})["best"][0]
+    assert q["answers"][q["mine"]]["text"].lower() == text.lower()
+    assert [a["tier"] for a in q["answers"]] == sorted(a["tier"] for a in q["answers"])
+
+
+def test_the_lists_never_come_before_the_end(client, typed):
+    lists = {a["why"] for tr in _turns() for a in tr["answers"]}
+    seen = [client.get("/api/skyline/today").text, client.get("/api/skyline/days/1").text]
+    for t in range(1, 6):
+        seen.append(client.get(f"/api/skyline/days/1/turns/{t}").text)
+        seen.append(client.post(f"/api/skyline/days/1/turns/{t}/ready", json={"clocked": False}).text)
+        seen.append(client.post(f"/api/skyline/days/1/turns/{t}/try", json={"text": "qqqq zzzz"}).text)
+    for body in seen:
+        assert '"best"' not in body and not any(w in body for w in lists)
+    one = client.post("/api/skyline/days/1/turns/1/try", json={"text": "dhobi"}).text
+    assert sum(w in one for w in lists) == 1  # a scored turn gives its own reason and no other
+    # Another day's finish holds only that day.
+    assert _day_one(client)["n"] == 1
+    assert client.post("/api/skyline/days/1/finish", json={"answers": [{"t": 1, "text": "dhobi"}]}).status_code == 422

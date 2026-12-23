@@ -29,7 +29,8 @@ export function earth(radius: number): Mesh<SphereGeometry, ShaderMaterial> {
         float day = mix(0.62 + 1.25 * sun, 0.06 + 0.08 * sun, uNight);
         vec3 H = normalize(V + normalize(uSunDir)); float glint = pow(max(dot(N, H), 0.0), 60.0) * (1.0 - land) * (1.0 - cl) * mix(1.1, 0.25, uNight);
         vec3 col = mix(c, vec3(1.0, 1.02, 1.06), cl * 0.96) * day * mix(vec3(1.0), vec3(0.55, 0.7, 1.25), uNight) + glint * vec3(1.0, 0.86, 0.6);
-        col += step(0.86, h3(q * 311.0)) * land * (1.0 - cl) * uNight * vec3(1.0, 0.62, 0.25) * 0.7;
+        float town = smoothstep(0.5, 0.72, n3(N * 34.0) * 0.6 + n3(N * 90.0) * 0.4); vec3 q2 = floor(N * 1500.0 + 0.5) / 1500.0;
+        col += step(1.0 - 0.3 * town * town, h3(q2 * 311.0)) * land * (1.0 - cl) * uNight * vec3(1.0, 0.62, 0.25) * 0.7;
         // Air gathers towards the edge.
         float rim = pow(1.0 - max(dot(N, V), 0.0), 3.2);
         col = mix(col, mix(vec3(0.42, 0.74, 1.35), vec3(0.1, 0.24, 0.62), uNight), clamp(rim * 1.05, 0.0, 1.0));

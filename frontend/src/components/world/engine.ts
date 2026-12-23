@@ -25,8 +25,9 @@ import { Glows, Pools, Sky } from "./sky";
 import { COINS_FOR_TIER, CoinPile } from "./coins";
 import { BUILDING_LOW, buildingFor, makeBuilding, type Built } from "./buildings";
 import { makeFeature, type Feature } from "./features";
-import { People, type P3, type Walker } from "./props";
+import { People, Puffs, type P3, type Walker } from "./props";
 import { FLIGHT, getSeat } from "../../lib/rise";
+import { Birds } from "./birds";
 import { Flight, type Site } from "./flight";
 import { earth } from "./globe";
 import { Plane } from "./plane";
@@ -508,6 +509,16 @@ export class WorldEngine {
     this.offset = { x: (cx / w) * -2 + 1, y: (cy / h) * 2 - 1 };
   }
   private offset = { x: 0, y: 0 };
+  /** In flight the plane is the middle of the picture, wherever the building's box is. */
+  private recentre(k: number) {
+    const w = this.vw;
+    const h = this.vh;
+    const cx = (((1 - this.offset.x) / 2) * w) * (1 - k) + (w / 2) * k;
+    const cy = (((1 + this.offset.y) / 2) * h) * (1 - k) + h * 0.55 * k;
+    this.camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h);
+    this.camera.updateProjectionMatrix();
+    this.offset = { x: (cx / w) * -2 + 1, y: (cy / h) * 2 - 1 };
+  }
 
   /** Where the building's top centre is on screen. */
   screenPoint(): { x: number; y: number } {
@@ -996,6 +1007,8 @@ export class WorldEngine {
   // ---------- The plane ----------
 
   private plane: Plane | null = null;
+  private birds: Birds | null = null;
+  private cough: Puffs | null = null;
   private guest: RealLight | null = null;
   private skyScene: Scene | null = null;
   private envFor = -1;
@@ -1016,9 +1029,12 @@ export class WorldEngine {
     this.plane = new Plane(m);
     this.plane.root.scale.setScalar(this.planeSize);
     this.parkPlane();
-    this.scene.add(this.plane.root);
+    this.birds = new Birds();
+    this.cough = new Puffs(4, [[0, 0, 0]], 2.2, 0.42, -0.9, 0x8a8f99, 1);
+    this.cough.mesh.visible = false;
+    this.scene.add(this.plane.root, this.birds.root, this.cough.mesh);
     this.lightPlane();
-    this.cold = [...(this.cold ?? this.effects()), this.plane.root];
+    this.cold = [...(this.cold ?? this.effects()), this.birds.root, this.cough.mesh, this.plane.root];
     this.shadowDirty = true;
     this.kick();
   }
@@ -1044,7 +1060,8 @@ export class WorldEngine {
     const az = this.baseAz();
     const big = b.radius > 30;
     // On the grass to the left of the building, in front of its line.
-    const at = new Vector3(Math.max(f[0], -30) - (big ? 6 : 6.5), 0.02, f[3] + (big ? 8 : 3.4));
+    const tall = this.vh > this.vw; // a phone sees less to the side, so it stands nearer
+    const at = new Vector3(Math.max(f[0], -30) - (tall ? 0.5 : big ? 6 : 5.5), 0.02, f[3] + (big ? 8 : tall ? 4.4 : 3.6));
     at.applyAxisAngle(new Vector3(0, 1, 0), -az);
     return { radius: b.radius, height: b.height, az, park: at, clouds: Math.max(74, b.height * 0.9 + 48) };
   }
@@ -1134,12 +1151,14 @@ export class WorldEngine {
         this.planeMove = { bank: m.bank, climb: m.climb, roll: this.planeMove.roll + go / this.planeSize };
       }
       was = t;
+      if (tier === 3) this.birds?.tick(this.clock, pAt, pTurn, t < 0.9 ? smooth(span(t, 0.16, 0.42)) * (1 - smooth(span(t, 0.66, 0.88))) : 0);
 
       // The camera.
       const w = flight.joined(t);
       this.placeCamera();
       if (w > 0) {
-        flight.camera(t, seat, this.planeSize, at, turn);
+        this.recentre(w);
+        flight.camera(t, seat, this.planeSize * (seat === "behind" && this.vh > this.vw ? 1.8 : 1), at, turn);
         if (tier === 0) {
           // At the very top it looks a little down, to where the Earth curves away.
           const k = smooth(span(t, 0.36, 0.5)) * (1 - smooth(span(t, 0.66, 0.78)));
@@ -1155,6 +1174,10 @@ export class WorldEngine {
           if (side.z < least) side.z += (least - side.z) * near;
           cam.position.copy(side.applyAxisAngle(UP, start.az));
         }
+        // Never so close that a wing is cut off.
+        side.copy(cam.position).sub(pAt);
+        const room = 11 * this.planeSize * (seat === "behind" ? 1 : 0) * smooth(Math.min(1, w * 3));
+        if (side.length() < room) cam.position.copy(pAt).addScaledVector(side.normalize(), room);
         // While it is catching up it looks at the plane, so the plane never leaves the picture.
         if (t < 0.5 && w < 1) {
           chase.lookAt(cam.position, pAt, UP);
@@ -1223,13 +1246,16 @@ export class WorldEngine {
    * camera doesn't move, a fly lands on the sign, rubs its legs and leaves.
    * No coins, nothing built, nothing taken away.
    */
-  private cough = 0;
   private async nothing(): Promise<void> {
     const b = this.built;
     if (!b || this.reduced) return;
     const s = b.sign;
     const z = Math.max(1, b.radius / 13);
-    this.cough = this.plane?.part("prop")?.rotation.x ?? 0;
+    const blades = this.plane?.part("prop")?.rotation.x ?? 0;
+    if (this.cough && this.plane) {
+      this.cough.mesh.position.set(1.3, 1.7, 0).multiplyScalar(this.planeSize).applyQuaternion(this.plane.root.quaternion).add(this.plane.root.position);
+      this.cough.mesh.visible = true;
+    }
     const fly = piece((k) => {
       k.m.use({ c: 0x16171d, r: 0.3 }).ball(0, 0, 0, 0.42, 0.26, 0.26, 12, 8).ball(0.42, 0.04, 0, 0.18, 0.18, 0.2, 10, 7);
       k.m.use({ c: 0xb3202a, r: 0.2 }).ball(0.52, 0.1, 0.13, 0.09, 0.11, 0.09, 8, 6).ball(0.52, 0.1, -0.13, 0.09, 0.11, 0.09, 8, 6);
@@ -1253,8 +1279,9 @@ export class WorldEngine {
       if (this.plane) {
         const u = span(t, 0.03, 0.42);
         const prop = this.plane.part("prop");
-        if (prop) prop.rotation.x = this.cough + (1 - (1 - u) ** 3) * 7.4 - 0.35 * Math.sin(span(t, 0.42, 0.6) * Math.PI);
+        if (prop) prop.rotation.x = blades + (1 - (1 - u) ** 3) * 7.4 - 0.35 * Math.sin(span(t, 0.42, 0.6) * Math.PI);
         this.plane.body.position.y = 0.03 * Math.sin(u * 40) * (1 - u);
+        this.cough?.tick(Math.min(0.999, span(t, 0.05, 0.9)) * 0.75);
       }
       const flap = Math.sin(t * 260) * 0.8;
       if (t < 0.4) {
@@ -1267,6 +1294,7 @@ export class WorldEngine {
       } else fly.position.lerpVectors(land, to, ((t - 0.72) / 0.28) ** 2);
       wings.forEach((w, i) => (w.rotation.x = t < 0.4 || t > 0.72 ? (i ? -1 : 1) * flap : 0.1));
     });
+    if (this.cough) this.cough.mesh.visible = false;
     this.scene.remove(fly);
     scrap(fly);
   }
@@ -1453,6 +1481,7 @@ export class WorldEngine {
       tapsOf(this.town.taps, this.town.root.matrixWorld);
       this.town.trees.forEach((t, i) => take("tree", ray.intersectBox(box.set(new Vector3(t.x - 2.2 * t.s, 1.5 * t.s, t.z - 2.2 * t.s), new Vector3(t.x + 2.2 * t.s, 8 * t.s, t.z + 2.2 * t.s)), hit), { i }));
     }
+    if (this.plane && !this.inEffect) take("plane", ray.intersectBox(box.setFromObject(this.plane.body), hit));
     if (this.ball.visible) take("ball", ray.intersectBox(box.setFromCenterAndSize(this.ball.position, new Vector3(1.8, 1.8, 1.8)), hit));
     if (this.coins.count) {
       const c = this.ray.intersectObject(this.coins.mesh as InstancedMesh, false)[0];
@@ -1584,6 +1613,12 @@ export class WorldEngine {
       case "bell":
         void this.run(600, (t) => tap?.obj && (tap.obj.rotation.z = Math.sin(t * 60) * 0.04 * (1 - t)));
         this.ringAt(point);
+        break;
+      case "plane":
+        // It runs its engine for a moment.
+        if (this.plane) this.plane.throttle = 1;
+        SKY_SOUND.engine();
+        void this.run(1500, () => undefined).then(() => !this.inEffect && this.plane && (this.plane.throttle = 0));
         break;
       case "ball": {
         const away = new Vector2(this.ball.position.x - this.camera.position.x, this.ball.position.z - this.camera.position.z).normalize();

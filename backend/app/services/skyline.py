@@ -356,6 +356,7 @@ def day_out(conn: psycopg.Connection, n: int, user: Optional[dict]) -> DayOut:
         row = conn.execute("SELECT result FROM skyline_plays WHERE user_id = %s AND day_n = %s", (user["id"], n)).fetchone()
         if row:
             mine = PlayOut(**(json.loads(row["result"]) if isinstance(row["result"], str) else row["result"]))
+            mine.best = best_answers(n)
     return DayOut(n=n, number=queue.number_of(conn, n), date=when.isoformat() if when else None,
                   approved=n in queue.approved(conn), archive=old, preview=not (live or old),
                   trade=d["trade"], start_year=d["start_year"], scene=d["scene"],
@@ -635,6 +636,22 @@ class FinishIn(BaseModel):
     answers: list[FinishAnswer] = Field(min_length=1, max_length=TURNS)
 
 
+class BestAnswer(BaseModel):
+    text: str
+    tier: int
+    why: str
+
+
+class BestQuestion(BaseModel):
+    """One typed question, once the day is over: every answer on its list, best first, and where yours stands."""
+    t: int
+    title: str
+    question: str
+    answers: list[BestAnswer]
+    mine: Optional[int] = None  # your answer's place in the list; None if the turn closed without one
+    real: RealOut
+
+
 class PlayOut(BaseModel):
     n: int
     trade: str
@@ -654,11 +671,33 @@ class PlayOut(BaseModel):
     archive: bool = False
     not_saved_reason: Optional[str] = None
     points_balance: Optional[int] = None
+    best: list[BestQuestion] = []  # typed days; sent with the finished day, never stored
 
 
 class StatsOut(BaseModel):
     players: int
     average: float
+
+
+def best_answers(n: int, by_t: Optional[dict[int, FinishAnswer]] = None) -> list[BestQuestion]:
+    """Phase 30: the lists behind a typed day, best to weakest. Only for someone who has finished that day."""
+    out = []
+    for t, tr in enumerate(day(n)["turns"], 1):
+        if tr["kind"] != "typed":
+            continue
+        body = (by_t or {}).get(t)
+        found, said = _typed_answer(n, t, tr, body) if body and not body.timed_out else (None, None)
+        shown = [a for a in tr["answers"] if not a.get("vague")]
+        if found is not None and all(a["id"] != found["id"] for a in shown):
+            shown = [found, *shown]  # an idea from the dictionary takes its place among them
+        shown = sorted(shown, key=lambda a: a["tier"])  # (stable: within a level, the order they were written in)
+        mine = next((i for i, a in enumerate(shown) if found is not None and a["id"] == found["id"]), None)
+        real = tr["real"]
+        out.append(BestQuestion(t=t, title=tr["title"], question=tr["question"], mine=mine,
+                                answers=[BestAnswer(text=said if i == mine and said else a["say"][0], tier=a["tier"], why=a["why"])
+                                         for i, a in enumerate(shown)],
+                                real=RealOut(text=real["text"], source=real["source"], also=real.get("also", []))))
+    return out
 
 
 def finish(conn: psycopg.Connection, n: int, user: Optional[dict], body: FinishIn) -> PlayOut:
@@ -679,6 +718,8 @@ def finish(conn: psycopg.Connection, n: int, user: Optional[dict], body: FinishI
                   building=BUILDINGS[building_for(levels([r.tier for r in results])[-1])][1],
                   league_text=(end.get("league") or {}).get("text"),
                   league_href=(end.get("league") or {}).get("href"), saved=False, not_saved_reason=reason)
+    kept = out.model_dump()  # what is saved has no lists and no words of the player's
+    out.best = best_answers(n, by_t)
     live = queue.today_number(conn) == n
     old = not live and queue.is_archive(conn, n)
     out.archive = old
@@ -690,7 +731,7 @@ def finish(conn: psycopg.Connection, n: int, user: Optional[dict], body: FinishI
     row = conn.execute(
         """INSERT INTO skyline_plays (user_id, day_n, total, result, archive) VALUES (%s, %s, %s, %s, %s)
            ON CONFLICT (user_id, day_n) DO NOTHING RETURNING id""",
-        (user["id"], n, total, json.dumps(out.model_dump() | {"saved": True, "points_balance": None}), old)).fetchone()
+        (user["id"], n, total, json.dumps(kept | {"archive": old, "saved": True, "points_balance": None, "not_saved_reason": None}), old)).fetchone()
     if row is None:
         out.not_saved_reason = "already_played"
         return out

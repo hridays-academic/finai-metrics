@@ -911,6 +911,12 @@ export interface SkylinePlay {
   n: number; trade: SkylineTrade; tiers: number[]; points: number[]; total: number;
   company: string; became: string; background?: string[]; sources: string[]; turn_sources?: string[][]; levels?: number[]; building?: string | null; league_text: string | null; league_href: string | null;
   saved: boolean; archive: boolean; not_saved_reason: string | null; points_balance: number | null;
+  best?: SkylineBest[];
+}
+/** One question after the day: every answer, best first, and your answer's place (phase 30). */
+export interface SkylineBest {
+  t: number; title: string; question: string; answers: { text: string; tier: number; why: string }[]; mine: number | null;
+  real: { text: string; source?: string | null; also?: string[] };
 }
 export interface SkylineDay {
   n: number; number: number | null; date: string | null; approved: boolean; archive: boolean; preview: boolean;

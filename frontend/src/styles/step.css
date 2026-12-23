@@ -859,7 +859,7 @@
   display: grid;
   justify-items: center;
   align-content: start;
-  padding-top: 21svh;
+  padding-top: 17svh;
   pointer-events: none;
   opacity: 0;
   animation: rise-word var(--stay) linear var(--from) both;
@@ -922,8 +922,8 @@
   }
 }
 @media (max-width: 760px) {
-  /* On a phone it stands in front of the building's lawn, not over the building. */
-  .sky-rise:not(.tier-0) {
+  /* On the ground it stands in front of the lawn, not over the building. */
+  .sky-rise:is(.tier-4, .is-still) {
     padding-top: 54svh;
   }
 }
@@ -1272,4 +1272,248 @@
 @media (max-aspect-ratio: 1/1) {
   .studio-stage { flex-direction: column; }
   .studio-row .btn { padding-inline: 10px; }
+}
+
+/* =====================================================================
+   The end of the day (phase 30): the panel is as tall as the screen
+   allows, with the same space above and below. The company, the score
+   and Share stay put; only the middle scrolls.
+   ===================================================================== */
+.sky-game.is-typed.end-open {
+  --gap: clamp(8px, 3svh, 36px);
+  --bar: 0px; /* the tab bar, on phones only */
+  --room: calc(100svh - var(--topbar-height) - var(--bar));
+  --tall: min(880px, calc(var(--room) - 2 * var(--gap)));
+}
+:root[data-style="step"][data-look="black"] .sky-game.is-typed.end-open .sky-panel.g-panel {
+  position: sticky;
+  z-index: 3;
+  top: calc(var(--topbar-height) + (var(--room) - var(--tall)) / 2);
+  align-self: start;
+  height: var(--tall);
+  margin: calc((var(--room) - var(--tall)) / 2 - 24px) 0 0; /* (the page has 24px of its own above) */
+  padding: 24px 6px 20px;
+  overflow: hidden;
+}
+@media (max-width: 1023px) {
+  :root[data-style="step"][data-look="black"] .sky-game.is-typed.end-open .sky-panel.g-panel {
+    position: fixed;
+    top: calc(var(--topbar-height) + (var(--room) - var(--tall)) / 2);
+    left: max(8px, calc(50vw - 280px));
+    right: max(8px, calc(50vw - 280px));
+    margin: 0;
+    padding: 16px 6px 14px;
+  }
+}
+.end-open .sky-end {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+.end-open .sky-end > :not(.sky-end-middle) {
+  flex: none;
+  margin-inline: 20px;
+}
+.end-open .sky-end .sky-reveal {
+  margin: 0;
+  font-size: clamp(32px, 6svh, 44px);
+  line-height: 1;
+}
+.end-open .sky-end .sky-total-value {
+  font-size: clamp(32px, 6svh, 44px);
+  line-height: 1;
+}
+.sky-end-middle {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  padding: 2px 20px 12px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+.sky-end-middle > * {
+  margin: 0;
+}
+.sky-end-middle .sky-became p {
+  margin: 0 0 4px;
+}
+.sky-end-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 2px solid var(--g-tint-2);
+}
+.sky-end-tabs button {
+  min-height: 44px;
+  margin-bottom: -2px;
+  padding: 0 8px;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  background: none;
+  color: var(--g-text-2);
+  font: 400 19px/1 var(--font-head);
+  cursor: pointer;
+}
+.sky-end-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--gold);
+  color: var(--g-text);
+}
+.sky-end-foot {
+  padding-top: 12px;
+  border-top: 2px solid var(--g-tint-2);
+}
+.sky-end-foot .btn {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+.end-open .sky-rows {
+  border-top: 0;
+}
+@media (max-width: 1023px) {
+  .sky-game.is-typed.end-open .sky-stage {
+    height: 100svh !important;
+  }
+  .sky-page:has(.is-typed.end-open) .site-footer,
+  .sky-page:has(.is-typed.end-open) .sky-tools {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .sky-game.is-typed.end-open {
+    --bar: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-width: 460px) {
+  .sky-end-foot {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .sky-end-foot .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 4px;
+    font-size: 17px;
+  }
+}
+@media (max-width: 385px) {
+  .sky-end-foot .btn {
+    font-size: 15px;
+  }
+}
+
+/* Best answers */
+.best {
+  display: grid;
+  gap: 14px;
+}
+.best-pick {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.best-pick button {
+  min-height: 44px;
+  border: 0;
+  border-bottom: 4px solid var(--tier);
+  background: var(--g-tint-2);
+  color: var(--g-text-2);
+  font: 400 20px/1 var(--font-head);
+  cursor: pointer;
+}
+.best-pick button.is-on {
+  background: #16213e;
+  color: #ffffff;
+}
+:root[data-mode="dark"] .best-pick button.is-on {
+  background: #f2f5ff;
+  color: #16213e;
+}
+.best-question {
+  margin: 0;
+  font: 400 24px/1.15 var(--font-head);
+  text-wrap: balance;
+}
+.best-level {
+  margin: 0 0 4px;
+  color: var(--tier);
+  font: 400 20px/1.1 var(--font-head);
+}
+.best ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.best-row {
+  border-bottom: 1px solid var(--g-tint-2);
+}
+.best-row button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 0;
+  background: none;
+  color: var(--g-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.best-row button > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.best-row p {
+  margin: 0;
+  padding: 0 34px 12px 8px;
+  color: var(--g-text-2);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.best-more {
+  flex: none;
+  color: var(--g-text-2);
+}
+/* Yours is gold, as everywhere. */
+.best-row.is-mine {
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  box-shadow: inset 4px 0 0 var(--gold);
+}
+.best-yours {
+  flex: none;
+  padding: 3px 7px;
+  background: #ffd23f;
+  color: #16213e;
+  font: 400 15px/1 var(--font-head);
+}
+.best-all {
+  justify-self: start;
+}
+.best-later {
+  padding-top: 10px;
+  border-top: 2px dashed var(--g-tint-2);
+}
+.best-none {
+  margin: 0;
+}
+.best-real {
+  padding: 12px 14px;
+  background: var(--g-tint-2);
+}
+.best-real h4 {
+  margin: 0 0 4px;
+  font: 400 19px/1.1 var(--font-head);
+}
+.best-real p {
+  margin: 0 0 4px;
+  line-height: 1.45;
+}
+.best-real a {
+  font-size: 15px;
 }
