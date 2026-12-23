@@ -89,7 +89,7 @@ export class Heroes {
   }
   private async bring(key: string, name: string, lean: boolean) {
     const b = this.base;
-    const baked = lean ? null : await fetch(`${b}${name}.json`).then((r) => r.json() as Promise<{ max: number }>).then((i) => loadBaked(`${b}${name}`, i.max));
+    const baked = lean ? null : await fetch(`${b}${name}.json`).then((r) => r.json() as Promise<{ max: number }>).then((i) => loadBaked(`${b}${name}`, i.max, this.lux.renderer, this.kept.size ? 20 : 0));
     const m = await loadModel(`${b}${key}.glb`, this.lux, baked);
     dye(m.root);
     m.root.traverse((o) => (o.userData.sharedGeo = true));

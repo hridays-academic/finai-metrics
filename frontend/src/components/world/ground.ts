@@ -163,10 +163,13 @@ export function layHill(x: number, z: number): BufferGeometry {
   return s.build();
 }
 
-const SIDE = 1024;
+const SIDE = 720;
 /** Soft shade on the ground round whatever stands on it: worked out once, from above. */
 export function groundShade(pieces: { p: Piece; w: number; d: number; k: number }[], x: number, z: number, wide: number): DataTexture {
-  const t = shadeOf(pieces, x, z, wide);
+  const g = shadeOf(pieces, x, z, wide);
+  let s = g.next();
+  while (!s.done) s = g.next();
+  const t = s.value;
   useShade(t, x, z, wide);
   return t;
 }
@@ -174,7 +177,7 @@ export function useShade(t: DataTexture, x: number, z: number, wide: number) {
   LUX.uBase.value = t;
   LUX.uBaseAt.value.set(x - wide / 2, z - wide / 2, 1 / wide, 1);
 }
-export function shadeOf(pieces: { p: Piece; w: number; d: number; k: number }[], x: number, z: number, wide: number): DataTexture {
+export function* shadeOf(pieces: { p: Piece; w: number; d: number; k: number }[], x: number, z: number, wide: number): Generator<void, DataTexture> {
   const n = SIDE;
   const px = n / wide;
   const a = new Float32Array(n * n);
@@ -187,6 +190,7 @@ export function shadeOf(pieces: { p: Piece; w: number; d: number; k: number }[],
     const j1 = Math.min(n - 1, Math.ceil((p.z + hd - z + wide / 2) * px));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) a[j * n + i] = Math.max(a[j * n + i], k);
   }
+  yield;
   const b = new Float32Array(n * n);
   const blur = (from: Float32Array, to: Float32Array, r: number, across: boolean) => {
     const step = across ? 1 : n;
@@ -203,7 +207,9 @@ export function shadeOf(pieces: { p: Piece; w: number; d: number; k: number }[],
   const r = Math.max(1, Math.round(px * 0.75));
   for (let q = 0; q < 2; q++) {
     blur(a, b, r, true);
+    yield;
     blur(b, a, r, false);
+    yield;
   }
   const out = new Uint8Array(n * n);
   for (let i = 0; i < out.length; i++) out[i] = 255 * (1 - Math.min(1, a[i]) * 0.72);

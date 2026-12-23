@@ -12,14 +12,18 @@ let bad = 0;
 for (const mode of modes.split(",")) {
   const dir = mkdtempSync(`${tmpdir()}/sky-`);
   const c = await chromium.launchPersistentContext(dir, { headless: false, executablePath: process.env.PW_CHROMIUM, viewport: { width, height }, deviceScaleFactor: phone ? 3 : 2, isMobile: phone, hasTouch: phone, args: [`--window-size=${Math.max(520, width)},${height + 120}`] });
-  await c.addInitScript((m) => {
+  await c.addInitScript(([m, cold]) => {
+  if (cold) { // as on a machine that has never seen the game: every shader is a little different from last time
+    const G = WebGL2RenderingContext.prototype, src = G.shaderSource, k = String(Math.floor(Math.random() * 90000 + 10000));
+    G.shaderSource = function (s, t) { return src.call(this, s, t.replace(/void main\s*\(\s*(void)?\)\s*\{/, (m) => m).replace(/0\.31831\b/g, "0.31831" + k).replace(/gl_Position = ([^;]+);/, (m, e) => `gl_Position = (${e}) * 1.0000${k};`)); };
+  }
     localStorage.setItem("stackly_guide_seen", "1");
     localStorage.setItem("stackly-mode", m);
     const f = (window.__f = []);
     const go = (t) => (f.push(t), requestAnimationFrame(go));
     requestAnimationFrame(go);
     new PerformanceObserver((l) => { for (const e of l.getEntries()) (window.__long ??= []).push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ entryTypes: ["longtask"] });
-  }, mode);
+  }, [mode, !!process.env.COLD]);
   const p = c.pages()[0] ?? (await c.newPage());
   p.on("pageerror", (e) => console.log("ERR", e.message));
   const cut = (from) => p.evaluate((a) => { const f = window.__f.filter((t) => t >= a); return { g: f.slice(1).map((t, i) => Math.round((t - f[i]) * 10) / 10), long: (window.__long ?? []).filter(([s]) => s >= a).map(([s, d]) => `${s - Math.round(a)}+${d}`), q: document.documentElement.dataset.quality, w: document.querySelector("canvas.world-canvas")?.width }; }, from);

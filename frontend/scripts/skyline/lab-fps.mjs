@@ -4,7 +4,7 @@ const b = await chromium.launch({ headless: false, executablePath: process.env.P
 for (const s of process.argv.slice(2)) {
   const [name, q] = s.split("|");
   const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
-  await p.goto(`${process.env.BASE ?? "http://127.0.0.1:5173"}/scripts/skyline/lab.html?q=high&${q}`);
+  await p.goto(`${process.env.BASE ?? "http://127.0.0.1:5173"}/scripts/skyline/lab.html?${q.includes("q=") ? "" : "q=high&"}${q}`);
   await p.waitForFunction(() => window.ready, null, { timeout: 40000 });
   await p.waitForTimeout(+(process.env.WAIT ?? 8000));
   const r = await p.evaluate(() => new Promise((ok) => {

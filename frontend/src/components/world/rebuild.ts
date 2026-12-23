@@ -2,7 +2,7 @@
 // Scaffolding snaps up, the old one goes from the roof down, brick by brick,
 // and the new one comes up from the ground with its roof last. The bricks you
 // see fly are the ones that land.
-import { BoxGeometry, BufferAttribute, Color, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, Object3D, Quaternion, ShaderMaterial, Vector3, Vector4 } from "three";
+import { BoxGeometry, BufferAttribute, Color, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, Object3D, Quaternion, ShaderMaterial, Vector3, Vector4 } from "three";
 import type { Built } from "./buildings";
 import type { Materials } from "./materials";
 
@@ -128,11 +128,23 @@ export class Rebuild {
       if (!(o instanceof Mesh) || !(o.material instanceof ShaderMaterial) || !o.geometry.getAttribute("_mat")) return;
       p.was.set(o, o.material);
       o.material = this.cutOf(o.material)[wash === this.none ? 0 : 1];
+      o.customDepthMaterial = wash === this.none ? this.oldDark : this.newDark;
     });
     return p;
   }
   private oldCut = { value: new Vector4(1e5, 1.6, 1, 1) };
   private newCut = { value: new Vector4(1e5, 1.6, 1, 1) };
+  // Shadows end where the walls do: a building still to come must not darken the one that stands there.
+  private oldDark = Rebuild.dark(this.oldCut);
+  private newDark = Rebuild.dark(this.newCut);
+  private static dark(cut: { value: Vector4 }) {
+    return new ShaderMaterial({
+      uniforms: { uCut: cut },
+      vertexShader: "varying float vY; void main(){ mat4 m = modelMatrix;\n#ifdef USE_INSTANCING\nm = m * instanceMatrix;\n#endif\nvec4 w = m * vec4(position, 1.0); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }",
+      fragmentShader: "varying float vY; uniform vec4 uCut; void main(){ if (vY > uCut.x) discard; gl_FragColor = vec4(1.0); }",
+      side: DoubleSide,
+    });
+  }
   private cuts = new Map<ShaderMaterial, [ShaderMaterial, ShaderMaterial]>();
   private cutOf(m: ShaderMaterial) {
     let c = this.cuts.get(m);
@@ -162,6 +174,7 @@ export class Rebuild {
         if (many && o.instanceColor) s.setColorAt(0, new Color(1, 1, 1));
       }
       s.castShadow = o.castShadow;
+      s.customDepthMaterial = this.oldDark;
       s.receiveShadow = o.receiveShadow;
       s.visible = false;
       this.standIns.add(s);
@@ -172,7 +185,10 @@ export class Rebuild {
   private ready = new Set<string>();
   readonly standIns = new Group();
   private restore(p: Part | null) {
-    p?.was.forEach((m, o) => (o.material = m));
+    p?.was.forEach((m, o) => {
+      o.material = m;
+      o.customDepthMaterial = undefined;
+    });
   }
 
   /** Ready to start: the old building stands, the new one is there but unseen. */
@@ -322,6 +338,8 @@ export class Rebuild {
   dispose() {
     this.end();
     for (const c of this.cuts.values()) for (const m of c) m.dispose();
+    this.oldDark.dispose();
+    this.newDark.dispose();
     for (const m of [this.bricks, this.poles]) {
       m.geometry.dispose();
       m.dispose();

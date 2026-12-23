@@ -3,7 +3,7 @@
 // drawn as many times as the town needs in a single call. For every picture
 // each copy is asked how large it looks: close, usual, far, or not in sight at
 // all, and then it isn't drawn.
-import { BufferAttribute, DynamicDrawUsage, Frustum, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Sphere, Vector3, type BufferGeometry, type Camera, type Object3D } from "three";
+import { BufferAttribute, DynamicDrawUsage, FrontSide, Frustum, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Sphere, Vector3, type BufferGeometry, type Camera, type Object3D } from "three";
 import type { Lux, Skin } from "./lux";
 import type { Model } from "./real";
 
@@ -85,7 +85,7 @@ export class Crowd {
   private frustum = new Frustum();
   private m4 = new Matrix4();
   private ball = new Sphere();
-  private nothing = new MeshBasicMaterial();
+  private nothing = Object.assign(new MeshBasicMaterial(), { shadowSide: FrontSide }); // (as everything else, so there is one shader for all their shadows)
   /** One unit of length looks taller than this many pixels: the close version. Less than the second: the far one. */
   px: [number, number] = [24, 6.5];
   /** Slow machines: never the close ones. */
@@ -117,6 +117,21 @@ export class Crowd {
       this.old = true;
       yield;
     }
+  }
+
+  private shown = new Set<unknown>();
+  /** One copy for each finish: what must be made ready before the first of them comes into sight. */
+  samples(): Object3D[] {
+    const seen = new Map<unknown, Object3D>();
+    // Real panes come only with the close size: a stand-in, so they too are ready when it arrives.
+    const any = this.kinds.values().next().value?.parts.flat()[0];
+    if (this.parcel.rooms && any && !this.mats.has("glass")) {
+      const pane = this.setOf({ geo: any.geo, skin: "glass" }).mesh;
+      seen.set(pane.material, pane);
+    }
+    for (const k of this.kinds.values()) for (const q of k.sets) for (const s of q) if (!this.shown.has(s.mesh.material) && !seen.has(s.mesh.material)) seen.set(s.mesh.material, s.mesh);
+    for (const m of seen.keys()) this.shown.add(m);
+    return [...seen.values()];
   }
 
   private setOf(p: Part): Set_ {

@@ -460,7 +460,7 @@ export class NewSide extends Side {
     if (this.stale > 0) {
       // Reflections see the scene; each pass adds one more bounce of it.
       this.stale--;
-      void this.lux.reflect(this.scene, new Vector3(1, 2.2, 8.5), [this.glows.points, ...(this.cones ? [this.cones.mesh] : [])]);
+      this.lux.reflect(this.scene, new Vector3(1, 2.2, 8.5), [this.glows.points, ...(this.cones ? [this.cones.mesh] : [])]);
     }
     const w = this.water;
     if (w) {

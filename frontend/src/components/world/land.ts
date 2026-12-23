@@ -157,13 +157,14 @@ export class Land {
   }
 
   /** The close sizes, one parcel at a time, nearest things first. `calm` waits for a quiet moment, and says no once the world is gone. */
-  async closer(calm: () => Promise<boolean>, base = "/models/") {
+  async closer(calm: () => Promise<boolean>, came: () => void, base = "/models/") {
     const order = [["green", ["green"]], ["things", ["things", "moving"]], ["town", ["town"]], ["traffic", ["cars", "wheels"]], ["folk", []]] as const;
     for (const [n, to] of order) {
       const m = await loadModel(`${base}${n}0.glb`, this.lux).catch(() => null);
       if (!m || !(await calm())) return;
       if (n === "folk") this.folk.give(0, m);
       for (const c of to) for (const _ of this.crowds[c].give(0, m)) if (!(await calm())) return;
+      came();
     }
   }
 
@@ -184,7 +185,7 @@ export class Land {
     const size = (b: Piece): Size => this.info.town[b.kind] ?? this.info.things[b.kind] ?? [2, 2, 2];
     const [x0, z0, x1, z1] = o.foot;
     const own: Piece = { kind: "", x: (x0 + x1) / 2, z: (z0 + z1) / 2 };
-    const shade = shadeOf(
+    const shade = yield* shadeOf(
       [
         ...plan.build.map((b) => ({ p: b, w: size(b)[0] * (b.s ?? 1), d: size(b)[1] * (b.s ?? 1), k: 1 })),
         ...plan.green.map((b) => (b.kind === "hedge" ? { p: b, w: 4 * (b.s ?? 1), d: 0.9, k: 0.9 } : { p: b, w: 2.2, d: 2.2, k: 0.45 })),
@@ -342,6 +343,11 @@ export class Land {
   /** Before each picture: which copies are in sight, and how large they look. px: pixels for one unit, one unit away. */
   see(camera: Camera, px: number) {
     for (const c of Object.values(this.crowds)) c.see(camera, px);
+  }
+
+  /** One of everything the town is painted with (city.ts samples). */
+  samples(): Object3D[] {
+    return Object.values(this.crowds).flatMap((c) => c.samples());
   }
 
   /** What moves, for the shadow picture. */

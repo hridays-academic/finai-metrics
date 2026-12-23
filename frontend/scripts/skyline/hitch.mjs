@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 const [tier = "100", how = "first"] = process.argv.slice(2);
 const b = await chromium.launch({ headless: false, executablePath: process.env.PW_CHROMIUM });
 const c = await b.newContext({ viewport: { width: 1440, height: 860 }, deviceScaleFactor: 2 });
-await c.addInitScript(() => { localStorage.setItem("stackly_guide_seen", "1"); localStorage.setItem("stackly-mode", "light"); });
+await c.addInitScript(() => { localStorage.setItem("stackly_guide_seen", "1"); localStorage.setItem("stackly-mode", "dark"); });
 const p = await c.newPage(); const cdp = await c.newCDPSession(p);
 await p.goto("http://127.0.0.1:5173/#/skyline?day=1"); await p.waitForSelector(".sky-intro .btn-play"); await p.waitForTimeout(6000);
 await p.click(".sky-intro .btn-play"); await p.waitForSelector(".sky-turn .btn-play"); await p.waitForTimeout(900);

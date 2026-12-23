@@ -12,7 +12,7 @@ void main() { vec4 w = modelMatrix * vec4(position, 1.0); vAt = w.xyz; vM = uTex
 const FRAG = /* glsl */ `
 precision highp float;
 varying vec3 vAt; varying vec4 vM; uniform sampler2D uMirror; uniform float uMirrorOn; uniform sampler2D uNoise; uniform samplerCube uEnv; uniform float uTime; uniform float uCalm;
-uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSkyK; uniform vec3 uSH[9]; uniform vec3 uHaze; uniform vec4 uHazeAt; uniform vec3 uBody; uniform vec4 uDrop; uniform float uLampOn; uniform vec4 uLampPos[6]; uniform vec3 uLampCol[6];
+uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSkyK; uniform samplerCube uSky; uniform vec3 uHaze; uniform vec4 uHazeAt; uniform vec3 uBody; uniform vec4 uDrop; uniform float uLampOn; uniform vec4 uLampPos[6]; uniform vec3 uLampCol[6];
 void main() {
   vec3 V = cameraPosition - vAt; float away = length(V); V /= away;
   // Two sheets of small waves drifting across each other.
@@ -24,7 +24,7 @@ void main() {
   vec3 sky = textureLod(uEnv, vec3(-R.x, R.yz), 0.6).rgb * uSkyK;
   vec2 uv = vM.xy / vM.w + N.xz * 0.16; vec3 back = mix(sky, texture2D(uMirror, uv).rgb, uMirrorOn);
   vec3 H = normalize(uSunDir + V); float g = pow(max(dot(N, H), 0.0), 900.0) * 34.0;
-  vec3 light = max(uSH[0] * 0.886227 + uSH[1] * 1.023328, 0.0) * 0.31831 * uSkyK + uSunCol * max(uSunDir.y, 0.0) * 0.2;
+  vec3 light = textureLod(uSky, vec3(0.0, 1.0, 0.0), 0.0).rgb * uSkyK + uSunCol * max(uSunDir.y, 0.0) * 0.2;
   for (int i = 0; i < 6; i++) { vec3 to = uLampPos[i].xyz - vAt; float d2 = dot(to, to); float r = uLampPos[i].w; float f = clamp(1.0 - d2 / (r * r), 0.0, 1.0); g += uLampOn * f * pow(max(dot(N, normalize(normalize(to) + V)), 0.0), 500.0) * 5.0; }
   vec3 body = uBody * light; float alpha = mix(0.34, 1.0, clamp(F * 1.25, 0.0, 1.0));
   vec3 o = back * F * 1.25 + body * 0.34 * (1.0 - F) + uSunCol * g * F * 2.0;

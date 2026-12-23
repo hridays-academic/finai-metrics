@@ -206,7 +206,7 @@ export class BlockSide extends Side {
     this.moved = false;
     if (this.stale > 0) {
       this.stale--;
-      void this.lux.reflect(this.scene, new Vector3(0, 6, 36), [this.glows.points]);
+      this.lux.reflect(this.scene, new Vector3(0, 6, 36), [this.glows.points]);
     }
     super.draw();
   }

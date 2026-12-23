@@ -332,6 +332,9 @@ if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hero
 if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "heroes4.py")):
     from heroes4 import MORE as FOURTH  # noqa: E402
     HEROES.update(FOURTH)
+if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "supercars.py")):
+    from supercars import MORE as CARS  # noqa: E402
+    HEROES.update(CARS)
 
 
 def export(out, name, draft=False, lean=False):
@@ -340,7 +343,8 @@ def export(out, name, draft=False, lean=False):
     fn, seed = HEROES[name]
     kit.fresh()
     m = (Lean if lean else Game if name in THRIFT else kit.Model)(seed)
-    m.nodes.setdefault("body", [])
+    if name != "supercars":
+        m.nodes.setdefault("body", [])
     fn(m)
     made = m.objects(name)
     # Pieces that hang from another piece move with it.
@@ -360,7 +364,7 @@ def export(out, name, draft=False, lean=False):
     n = 16 if draft else 64
     kit.shade_corners(rest + goods if lean else rest + goods, n)
     say("corners")
-    if not lean:
+    if not lean and "body" in made:
         for o in goods:
             o.hide_render = True
         size = 1024 if draft else SIZE.get(name, 2048)
@@ -374,7 +378,7 @@ def export(out, name, draft=False, lean=False):
 
 
 SIZE = {}
-THRIFT = {"shop", "store", "factory", "tower", "mansion", "spire", "skyline"}
+THRIFT = {"supercars", "shop", "store", "factory", "tower", "mansion", "spire", "skyline"}
 
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:]

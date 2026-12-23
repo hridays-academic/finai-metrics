@@ -294,7 +294,7 @@ export class WorldEngine {
     this.world({ level: this.opts.level ?? 0, features: [], tiers: [] });
     this.raf = requestAnimationFrame(this.frame);
     if (!this.opts.quiet) void this.board().catch(() => undefined); // (no plane: the camera still flies)
-    if (this.quality !== "low") window.setTimeout(() => void this.land.closer(this.calm), 300);
+    if (this.quality !== "low") window.setTimeout(() => void this.land.closer(this.calm, () => (this.cold = [...(this.cold ?? this.effects()), ...this.land.samples()])), 300);
   }
   /** A quiet picture, for work that would be felt in a busy one. */
   private calm = async (): Promise<boolean> => {
@@ -1513,7 +1513,7 @@ export class WorldEngine {
   // ---------- Taps ----------
 
   private get trees() {
-    return this.land.now?.plan.trees ?? [];
+    return (this.land as Land | undefined)?.now?.plan.trees ?? [];
   }
 
   private worldTarget(e: PointerEvent): boolean {
@@ -1849,7 +1849,10 @@ export class WorldEngine {
     this.moveBall(dt);
     if (this.steered) this.steered = false;
     else this.placeCamera();
-    if ((this.hot || this.cold?.length !== 0) && !this.reduced && !this.opts.quiet && !busy && !this.inEffect && now - this.builtAt > 1200) this.warm();
+    if (!this.settled && !this.reduced && !this.opts.quiet) {
+      if (!busy && !this.inEffect && now - this.builtAt > 900) this.warm();
+      else if (now - this.builtAt > 250) this.ask(1);
+    }
     this.draw();
     this.watch(now);
     // Between answers: the next buildings, a few milliseconds a picture.
@@ -1885,7 +1888,7 @@ export class WorldEngine {
     if (this.stale > 0 && land.root.visible) {
       this.stale--;
       const b = this.built!;
-      void this.lux.reflect(this.scene, new Vector3(b.door.x, 6, b.door.z + 20), alone);
+      this.lux.reflect(this.scene, new Vector3(b.door.x, 6, b.door.z + 20), alone);
     }
     if (land.root.visible) land.mirror(this.renderer, this.scene, camera, this.renderer.domElement.width, h, this.quality === "high" && this.nearWater() ? 0.42 : 0, this.plane && !this.inEffect ? [...alone, this.plane.root] : alone);
     this.paint();
@@ -1917,32 +1920,39 @@ export class WorldEngine {
    */
   private cold: Object3D[] | null = null;
   private effects() {
-    return [...this.deck.children, ...(this.globe ? [this.globe] : []), ...this.rebuild.root.children, this.coins.mesh, this.pools.mesh, ...(this.built ? this.rebuild.prepare(this.built) : [])];
+    return [...this.deck.children, ...(this.globe ? [this.globe] : []), ...this.rebuild.root.children, this.coins.mesh, this.pools.mesh, ...(this.land?.samples() ?? []), ...(this.built ? this.rebuild.prepare(this.built) : [])];
   }
-  private heating = false;
-  private hot: Object3D | null = null;
-  private warm() {
-    if (this.heating) return;
+  private asked = 0; // still being made
+  private hot: Object3D[] = []; // made, and not yet drawn once
+  private get settled() {
+    return !this.hot.length && !this.asked && this.cold?.length === 0;
+  }
+  private ask(n: number) {
     this.cold ??= this.effects();
-    if (!this.hot) {
-      const next = this.cold.pop();
-      if (!next?.parent) return;
-      // Its programs are made off to the side first; nothing waits for them.
-      this.heating = true;
-      this.renderer.setRenderTarget(this.post?.target ?? null);
+    this.renderer.setRenderTarget(this.post?.target ?? null);
+    for (let i = 0; i < n && this.cold.length; ) {
+      const next = this.cold.pop()!;
+      if (!next.parent) continue;
+      i++;
+      this.asked++;
       this.renderer
         .compileAsync(next, this.camera, this.scene)
         .catch(() => undefined)
         .finally(() => {
-          this.heating = false;
-          this.hot = next;
+          this.asked--;
+          this.hot.push(next);
           this.kick();
         });
-      this.renderer.setRenderTarget(null);
-      return;
     }
-    const o = this.hot;
-    this.hot = null;
+    this.renderer.setRenderTarget(null);
+  }
+  private warm() {
+    // Programs come first, all asked for early and made side by side, away from the page: on a machine
+    // that has never seen the game each one takes a good part of a second. A few askings a picture.
+    this.ask(3);
+    if (this.asked) return; // (while they are being made, even a finished one has to queue)
+    const o = this.hot.shift();
+    if (!o) return;
     if (!o.parent) return;
     if (o === this.plane?.root) this.plane.look(true); // (the full one is what flies)
     const layer = 5;
@@ -1955,7 +1965,12 @@ export class WorldEngine {
       }
     const culled: Object3D[] = [];
     o.visible = true;
+    const unseen: Object3D[] = [];
     o.traverse((c) => {
+      if (!c.visible) {
+        c.visible = true;
+        unseen.push(c);
+      }
       c.layers.enable(layer);
       if (c.frustumCulled) culled.push(c);
       c.frustumCulled = false;
@@ -1965,6 +1980,9 @@ export class WorldEngine {
     const count = (o as InstancedMesh).isInstancedMesh ? (o as InstancedMesh).count : -1;
     if (count === 0) (o as InstancedMesh).count = 1;
     this.paint(); // drawn over by the real picture straight after
+    this.lux.warmMirror(this.scene, this.camera);
+    if (this.renderer.shadowMap.enabled) this.lux.warmShade(o);
+    for (const c of unseen) c.visible = false;
     if (count === 0) (o as InstancedMesh).count = 0;
     this.camera.layers.set(0);
     for (const c of culled) c.frustumCulled = true;

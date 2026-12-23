@@ -12,7 +12,7 @@ for (const s of shots) {
   const log = [];
   p.on("console", (m) => /error|warn/.test(m.type()) && log.push(m.text().slice(0, 400)));
   p.on("pageerror", (e) => log.push(String(e.stack ?? e).slice(0, 600)));
-  await p.goto(`${process.env.BASE ?? "http://127.0.0.1:5173"}/scripts/skyline/lab.html?q=high&${q}`);
+  await p.goto(`${process.env.BASE ?? "http://127.0.0.1:5173"}/scripts/skyline/lab.html?${q.includes("q=") ? "" : "q=high&"}${q}`);
   await p.waitForFunction(() => window.ready, null, { timeout: 40000 }).catch(() => log.push("not ready"));
   await p.waitForTimeout(+(process.env.WAIT ?? 900));
   if (js) await p.evaluate(js).then(() => p.waitForTimeout(400)).catch((e) => log.push(String(e)));

@@ -35,8 +35,8 @@ import {
   Scene,
   ShaderChunk,
   Texture,
-  TextureLoader,
   UnsignedIntType,
+  Vector2,
   Vector3,
   Vector4,
   WebGLCubeRenderTarget,
@@ -427,12 +427,38 @@ export async function loadSheet(url: string): Promise<void> {
   REAL.uSheet.value = t;
 }
 
-export async function loadBaked(base: string, darkMax: number): Promise<Baked> {
+/**
+ * A picture of light, a strip at a time (with a rest between strips, once the world is running): sent to
+ * the graphics card in one piece, it stops everything for a tenth of a second.
+ */
+async function pour(r: WebGLRenderer, whole: ImageBitmap, t: Texture, rest: number) {
+  const { width, height } = whole;
+  const rows = 256;
+  t.source.dataReady = false; // room for it first, still empty
+  r.initTexture(t);
+  for (let y = 0; y < height; y += rows) {
+    if (rest) await new Promise((k) => window.setTimeout(k, rest));
+    const part = new Texture(await createImageBitmap(whole, 0, y, width, Math.min(rows, height - y), { colorSpaceConversion: "none", premultiplyAlpha: "none" }));
+    t.generateMipmaps = y + rows >= height; // the smaller copies once, at the end
+    r.copyTextureToTexture(part, t, null, new Vector2(0, y));
+    (part.image as ImageBitmap).close();
+    part.dispose();
+  }
+}
+
+export async function loadBaked(base: string, darkMax: number, to: WebGLRenderer | null = null, rest = 0): Promise<Baked> {
   const one = async (u: string) => {
-    const t = await new TextureLoader().loadAsync(u);
+    // Unpacked off to the side: done while drawing, one of these stops the picture for a tenth of a second.
+    const r = await fetch(u);
+    if (!r.ok) throw new Error(u);
+    const whole = await createImageBitmap(await r.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+    const t = new Texture(whole);
     t.colorSpace = LinearSRGBColorSpace;
+    t.minFilter = LinearMipmapLinearFilter;
+    t.needsUpdate = true;
     t.flipY = false;
     t.anisotropy = 4;
+    if (to) await pour(to, whole, t, rest);
     return t;
   };
   const [day, dark] = await Promise.all([one(`${base}-day.webp`), one(`${base}-night.webp`)]);

@@ -19,7 +19,9 @@ import {
   Matrix4,
   MeshBasicMaterial,
   MeshDepthMaterial,
+  Mesh,
   NearestFilter,
+  PlaneGeometry,
   OrthographicCamera,
   PerspectiveCamera,
   RGBADepthPacking,
@@ -36,7 +38,6 @@ import {
   type Object3D,
   type WebGLRenderer,
 } from "three";
-import { LightProbeGenerator } from "three/examples/jsm/lights/LightProbeGenerator.js";
 import { LIGHT, SCREEN_GLSL } from "./materials";
 import { REAL, type Baked } from "./real";
 import { noiseSquare, paintDetail, thru } from "./surface";
@@ -55,7 +56,7 @@ export const LUX = {
   uThru: { value: thru() },
   uSunDir: { value: new Vector3(0.4, 0.8, 0.4) },
   uSunCol: { value: new Color(1, 1, 1) },
-  uSH: { value: Array.from({ length: 9 }, () => new Vector3()) },
+  uSky: { value: null as Texture | null }, // the light that falls on a surface facing each way, from everything round it
   uSkyK: { value: 1 },
   uEnv: { value: null as Texture | null },
   uShadow: { value: null as Texture | null }, // read with the card's own smooth comparison
@@ -86,6 +87,8 @@ export const LUX = {
   uExp: LIGHT.uExp,
   uRing: LIGHT.uRing,
 } satisfies Record<string, IUniform>;
+
+const SOFT = 16; // pixels along each side of the soft light picture
 
 /** Moves a corner by its one or two bones. The bones of everyone are rows of one small picture (folk.ts). */
 export const BONES_GLSL = /* glsl */ `
@@ -154,7 +157,7 @@ ${SCREEN_GLSL}
 uniform float uPost; uniform float uExp; uniform vec4 uMist;
 varying vec3 vAt; varying vec3 vN; varying vec4 vCol; varying vec4 vSkin; varying vec2 vTile; varying float vSeed;
 uniform sampler2DArray uSheet; uniform sampler2DArray uFine; uniform sampler2D uNoise; uniform float uThru[64];
-uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uSH[9]; uniform float uSkyK; uniform samplerCube uEnv;
+uniform vec3 uSunDir; uniform vec3 uSunCol; uniform samplerCube uSky; uniform float uSkyK; uniform samplerCube uEnv;
 uniform sampler2DShadow uShadow; uniform highp sampler2D uShadowD; uniform mat4 uShadowM; uniform vec4 uShadowAt;
 uniform sampler2DShadow uFarShadow; uniform mat4 uFarM; uniform vec4 uFarAt;
 uniform float uLampOn; uniform vec3 uBounce; uniform vec4 uLampPos[${LAMPS}]; uniform vec3 uLampCol[${LAMPS}]; uniform vec3 uShadeTint;
@@ -216,11 +219,7 @@ float shade(vec3 n, float nl, float away) {
   return 1.0;
   #endif
 }
-vec3 skyLight(vec3 n) {
-  vec3 r = uSH[0] * 0.886227 + uSH[1] * 1.023328 * n.y + uSH[2] * 1.023328 * n.z + uSH[3] * 1.023328 * n.x
-    + uSH[4] * 0.858086 * n.x * n.y + uSH[5] * 0.858086 * n.y * n.z + uSH[6] * (0.743125 * n.z * n.z - 0.247708) + uSH[7] * 0.858086 * n.x * n.z + uSH[8] * 0.429043 * (n.x * n.x - n.y * n.y);
-  return max(r, 0.0) * 0.31831;
-}
+vec3 skyLight(vec3 n) { return textureLod(uSky, n, 0.0).rgb; }
 vec2 gloss(float nv, float r) { vec4 c0 = vec4(-1.0, -0.0275, -0.572, 0.022), c1 = vec4(1.0, 0.0425, 1.04, -0.04); vec4 q = r * c0 + c1; float a = min(q.x * q.x, exp2(-9.28 * nv)) * q.x + q.y; return vec2(-1.04, 1.04) * a + q.zw; }
 vec3 mirror(vec3 r, float rough) { return textureLod(uEnv, vec3(-r.x, r.yz), sqrt(rough) * 6.2).rgb; }
 float ggx(float nh, float nl, float nv, float rough) { float a = max(rough * rough, 0.002); float a2 = a * a; float d = nh * nh * (a2 - 1.0) + 1.0; float v = 0.5 / max(nl * sqrt(nv * nv * (1.0 - a2) + a2) + nv * sqrt(nl * nl * (1.0 - a2) + a2), 1e-4); return a2 / (d * d) * v; }
@@ -275,6 +274,10 @@ void main() {
   vec3 V = normalize(cameraPosition - vAt); float away = length(cameraPosition - vAt);
   #ifdef CUT
   // The rebuild (rebuild.ts): brick by brick, this far up and no further.
+  #ifdef ONE_SIDE
+  // Insides show only where the wall ends: elsewhere the back of a cloth would fight with its front.
+  if (!gl_FrontFacing && vAt.y < uCut.x - 4.0) discard;
+  #endif
   { vec3 size = vec3(uCut.z, uCut.z * 0.6, uCut.z); float row = floor(vAt.y / size.y); vec3 b = vec3(floor((vAt.xz + mod(row, 2.0) * size.xz * 0.5) / size.xz), row); if ((row + fract(sin(dot(b, vec3(12.9898, 78.233, 37.719))) * 43758.5453) * uCut.y) * size.y > uCut.x) discard; }
   #endif
   float layer = floor(vSkin.x * 64.0); float rough = vSkin.y; float metal = vSkin.z; float glow = vSkin.w; float ao = vCol.a; vec3 col = vCol.rgb;
@@ -505,7 +508,7 @@ export class Lux {
   readonly litAll = LIGHT.uLitAll;
   level: Level;
 
-  constructor(private renderer: WebGLRenderer, readonly key: DirectionalLight, size = 4096, level: Level = "high") {
+  constructor(readonly renderer: WebGLRenderer, readonly key: DirectionalLight, size = 4096, level: Level = "high") {
     this.level = level;
     this.cube = new WebGLCubeRenderTarget(128, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter });
     this.probe = new CubeCamera(0.3, 2400, this.cube);
@@ -566,7 +569,8 @@ export class Lux {
     for (const m of this.mats) {
       const w = m.userData.wear as [Skin, boolean, Wear, boolean];
       m.defines = this.defines(w[0], w[1], w[2]);
-      if (w[3]) m.defines.CUT = "";
+      if (w[3]) m.defines.CUT = m.defines.ONE_SIDE = "";
+      if (w[0] === "leaf" || w[2].both) delete m.defines.ONE_SIDE;
       m.needsUpdate = true;
     }
   }
@@ -608,11 +612,26 @@ export class Lux {
     LUX.uShadowAt.value.set(r * 2, depth, this.shadowSize, px * 1.4);
   }
 
+  private speck: WebGLRenderTarget | null = null;
+  /** The river's picture and the light from all round are drawn onto another kind of paper, which the card also has to get ready for. */
+  warmMirror(scene: Scene, camera: PerspectiveCamera) {
+    this.speck ??= new WebGLRenderTarget(4, 4, { type: HalfFloatType });
+    const was = this.renderer.getRenderTarget();
+    this.renderer.setRenderTarget(this.speck);
+    this.renderer.render(scene, camera);
+    this.renderer.setRenderTarget(was);
+  }
+
+  /** Makes the shadow of one thing ready too; the next picture draws the real shadows over it. */
+  warmShade(o: Object3D) {
+    if (this.shadowSize && this.key.shadow.map && this.still) this.cast(o);
+  }
+
   /** A picture of nothing, which still brings the shadows up to date. */
   private nowhere = new WebGLRenderTarget(1, 1);
   private away = new PerspectiveCamera(1, 1, 0.01, 0.02);
   private lampOnly = new Scene();
-  private cast(scene: Scene) {
+  private cast(scene: Object3D) {
     const r = this.renderer;
     r.shadowMap.needsUpdate = true;
     const was = r.getRenderTarget();
@@ -726,7 +745,7 @@ export class Lux {
   }
 
   /** What shiny things see, and the light that comes from all round: the sky and the scene itself, from one place. */
-  async reflect(scene: Scene, at: Vector3, hide: Object3D[] = []) {
+  reflect(scene: Scene, at: Vector3, hide: Object3D[] = []) {
     const was = hide.map((o) => o.visible);
     // A clear sky lights things paler than it looks overhead: shade stays neutral, not teal.
     const top = LIGHT.uTop.value.clone();
@@ -747,11 +766,46 @@ export class Lux {
     LIGHT.uTop.value.copy(top);
     LIGHT.uMid.value.copy(mid);
     LIGHT.uPost.value = post;
-    const turn = ++this.turn;
-    const probe = await LightProbeGenerator.fromCubeRenderTarget(this.renderer, this.cube);
-    if (turn === this.turn) probe.sh.coefficients.forEach((c, i) => LUX.uSH.value[i].copy(c));
+    this.gather();
   }
-  private turn = 0;
+  /**
+   * How much light reaches a surface from every side, worked out by the
+   * graphics card and left there. (Reading it back stopped the page for up to
+   * a tenth of a second while the card was busy.)
+   */
+  private soft: { to: WebGLCubeRenderTarget; scene: Scene; cam: OrthographicCamera; mat: ShaderMaterial } | null = null;
+  private gather() {
+    if (!this.soft) {
+      const mat = new ShaderMaterial({
+        depthTest: false,
+        depthWrite: false,
+        uniforms: { uCube: { value: this.cube.texture }, uFace: { value: 0 } },
+        vertexShader: "void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }",
+        fragmentShader: `uniform samplerCube uCube; uniform int uFace;
+          vec3 way(int f, vec2 p) { return f == 0 ? vec3(1.0, -p.y, -p.x) : f == 1 ? vec3(-1.0, -p.y, p.x) : f == 2 ? vec3(p.x, 1.0, p.y) : f == 3 ? vec3(p.x, -1.0, -p.y) : f == 4 ? vec3(p.x, -p.y, 1.0) : vec3(-p.x, -p.y, -1.0); }
+          void main(){ vec3 n = normalize(way(uFace, gl_FragCoord.xy / ${(SOFT / 2).toFixed(1)} - 1.0)); vec3 sum = vec3(0.0); float all = 0.0;
+            for (int f = 0; f < 6; f++) for (int j = 0; j < 16; j++) for (int i = 0; i < 16; i++) {
+              vec3 d = way(f, (vec2(i, j) + 0.5) / 8.0 - 1.0); float w = 1.0 / (length(d) * dot(d, d)); d = normalize(d); all += w; float k = dot(n, d);
+              if (k > 0.0) sum += min(textureLod(uCube, vec3(-d.x, d.yz), 3.0).rgb, vec3(60.0)) * k * w; }
+            gl_FragColor = vec4(sum * 4.0 / all, 1.0); }`,
+      });
+      const quad = new Mesh(new PlaneGeometry(2, 2), mat);
+      quad.frustumCulled = false;
+      const scene = new Scene();
+      scene.add(quad);
+      this.soft = { to: new WebGLCubeRenderTarget(SOFT, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false }), scene, cam: new OrthographicCamera(-1, 1, 1, -1, 0, 1), mat };
+      LUX.uSky.value = this.soft.to.texture;
+    }
+    const { to, scene, cam, mat } = this.soft;
+    const r = this.renderer;
+    const was = r.getRenderTarget();
+    for (let f = 0; f < 6; f++) {
+      mat.uniforms.uFace.value = f;
+      r.setRenderTarget(to, f);
+      r.render(scene, cam);
+    }
+    r.setRenderTarget(was);
+  }
   private empty: WebGLCubeRenderTarget | null = null;
   private blank() {
     if (!this.empty) {
@@ -800,7 +854,7 @@ export class Lux {
 
   /** The same material, ending at a height: everything else is shared, so it always matches the uncut one. */
   cutting(m: ShaderMaterial, cut: IUniform<Vector4>, wash: IUniform<Vector4>): ShaderMaterial {
-    const c = new ShaderMaterial({ defines: { ...m.defines, CUT: "" }, uniforms: { ...m.uniforms, uCut: cut, uWash: wash }, vertexShader: VERT, fragmentShader: FRAG, side: DoubleSide, transparent: m.transparent, depthWrite: m.depthWrite });
+    const c = new ShaderMaterial({ defines: { ...m.defines, CUT: "", ...(m.side === FrontSide ? { ONE_SIDE: "" } : {}) }, uniforms: { ...m.uniforms, uCut: cut, uWash: wash }, vertexShader: VERT, fragmentShader: FRAG, side: DoubleSide, transparent: m.transparent, depthWrite: m.depthWrite });
     c.name = m.name;
     c.shadowSide = DoubleSide;
     const w = m.userData.wear as [Skin, boolean, Wear, boolean];
@@ -815,6 +869,12 @@ export class Lux {
     this.empty?.dispose();
     this.nowhere.dispose();
     this.fine?.dispose();
+    this.speck?.dispose();
+    if (this.soft) {
+      if (LUX.uSky.value === this.soft.to.texture) LUX.uSky.value = null;
+      this.soft.to.dispose();
+      this.soft.mat.dispose();
+    }
     for (const t of [this.still, this.plain, this.none, this.farMap, this.key.shadow.map]) {
       t?.depthTexture?.dispose();
       t?.dispose();
