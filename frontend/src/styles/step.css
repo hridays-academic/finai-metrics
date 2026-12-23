@@ -362,7 +362,7 @@
     box-shadow: inset 0 -4px 0 var(--sun);
   }
   /* Cards you tap: white, one soft line, the same corner. */
-  & :is(.sector-tile, .company-tile, .shop-item, .page .glass.panel:not(.me-page *, .research-head), .legal-page .glass, .page .section.glass .glass) {
+  & :is(.sector-tile, .company-tile, .shop-item, .page .glass.panel:not(.me-page *, .research-head, .research-search), .legal-page .glass, .page .section.glass .glass) {
     border: 0;
     border-radius: 0 !important;
     background: none;
@@ -1211,11 +1211,32 @@
   .sounds-row.is-head > :first-child { display: none; }
 }
 
-/* Research's search is the page's heading, not a panel (its padding is 0 at the sides). */
+/* Every panel with an edge keeps its text off it (older looks had no edges, so no side padding). */
+:root[data-style="step"] .page .glass.panel:not(.me-page *, .research-head, .research-search) {
+  padding-inline: 28px;
+}
+:root[data-style="step"] .season-calendar.group {
+  padding-inline: 24px;
+}
+@media (max-width: 640px) {
+  :root[data-style="step"] .page .glass.panel:not(.me-page *, .research-head, .research-search) {
+    padding-inline: 18px;
+  }
+  :root[data-style="step"] .season-calendar.group {
+    padding-inline: 16px;
+  }
+}
+/* Research's search is the page's heading, not a panel. */
 :root[data-style="step"] .research-search.panel {
   border: 0 !important;
-  border-image: none !important;
   background: none !important;
   box-shadow: none !important;
-  clip-path: none !important;
+}
+/* The lead story sits on a plain card now, so its tags take the page's own colours. */
+:root[data-style="step"][data-mode="light"] .news-card-top .news-card-chips :is(.theme-chip, .chip-static) {
+  color: var(--text);
+  background: var(--raised);
+}
+:root[data-style="step"][data-mode="light"] .skip-link {
+  color: #ffffff;
 }

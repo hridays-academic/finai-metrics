@@ -26,7 +26,7 @@ const audit = () => {
   probe.remove();
   for (const el of document.querySelectorAll("body *")) {
     const r = el.getBoundingClientRect();
-    if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue;
+    if (!r.width || !r.height) continue; // the whole page, not only the first screen
     const cs = getComputedStyle(el);
     if (cs.visibility === "hidden" || Number(cs.opacity) < 0.9) continue;
     const text = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => n.textContent.trim()).join(" ");
