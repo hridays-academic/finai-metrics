@@ -244,12 +244,14 @@ vec3 room(vec2 at, vec3 eye, vec3 n, float seed, out float lit, out float cloth)
   lit = max(step(0.42, hash(cell + seed * 37.0 + 9.1)), uLitAll); return c;
 }
 // Behind a shop's glass: shelves of goods at the back, a display along the front, warm light.
+// What's on the shelves: warm packets and tins, with the odd green or blue one.
+vec3 goods(float h) { float k = floor(h * 8.0); vec3 c = k < 1.0 ? vec3(0.72, 0.2, 0.12) : k < 2.0 ? vec3(0.9, 0.62, 0.2) : k < 3.0 ? vec3(0.86, 0.78, 0.62) : k < 4.0 ? vec3(0.3, 0.45, 0.2) : k < 5.0 ? vec3(0.8, 0.4, 0.16) : k < 6.0 ? vec3(0.2, 0.36, 0.5) : k < 7.0 ? vec3(0.55, 0.32, 0.18) : vec3(0.92, 0.86, 0.74); return c * (0.8 + 0.3 * fract(h * 41.0)); }
 vec3 shop(vec2 at, vec3 eye, vec3 n, float seed) {
   vec2 cell = floor(at); vec2 f = fract(at); vec3 up = vec3(0.0, 1.0, 0.0); vec3 side = normalize(cross(up, n)); vec3 d = vec3(dot(eye, side), dot(eye, up), max(-dot(eye, n), 0.08));
   vec2 q = f + d.xy / d.z * 0.55; float s = hash(cell + seed * 7.0); vec3 c = mix(vec3(0.7, 0.58, 0.42), vec3(0.62, 0.66, 0.66), step(0.5, s));
-  if (q.x < 0.0 || q.x > 1.0) c *= 0.7; else if (q.y > 0.0 && q.y < 0.9) { vec2 g = vec2(q.x * 7.0, q.y * 4.5); vec2 i = floor(g); vec2 r = fract(g); float h = hash(i + cell * 3.0 + seed * 11.0); if (r.y < 0.1) c = vec3(0.36, 0.23, 0.13); else if (r.x > 0.12 && r.x < 0.88 && r.y < 0.45 + 0.45 * h) c = 0.16 + 0.75 * (0.5 + 0.5 * cos(6.283 * (h * 1.7 + vec3(0.0, 0.33, 0.62)))); else c *= 0.6; }
+  if (q.x < 0.0 || q.x > 1.0) c *= 0.7; else if (q.y > 0.0 && q.y < 0.9) { vec2 g = vec2(q.x * 7.0, q.y * 4.5); vec2 i = floor(g); vec2 r = fract(g); float h = hash(i + cell * 3.0 + seed * 11.0); if (r.y < 0.1) c = vec3(0.36, 0.23, 0.13); else if (r.x > 0.12 && r.x < 0.88 && r.y < 0.45 + 0.45 * h) c = goods(h); else c *= 0.6; }
   if (q.y < 0.0) c = vec3(0.42, 0.3, 0.2);
-  vec2 q2 = f + d.xy / d.z * 0.14; if (q2.y < 0.24) { float i = floor(q2.x * 5.0); float h = hash(vec2(i, 3.0) + cell + seed * 5.0); float r = fract(q2.x * 5.0); c = q2.y < 0.1 ? vec3(0.5, 0.34, 0.2) : (r > 0.15 && r < 0.85 && q2.y < 0.14 + 0.1 * h ? 0.2 + 0.7 * (0.5 + 0.5 * cos(6.283 * (h * 2.3 + vec3(0.1, 0.4, 0.7)))) : c); }
+  vec2 q2 = f + d.xy / d.z * 0.14; if (q2.y < 0.24) { float i = floor(q2.x * 5.0); float h = hash(vec2(i, 3.0) + cell + seed * 5.0); float r = fract(q2.x * 5.0); c = q2.y < 0.1 ? vec3(0.5, 0.34, 0.2) : (r > 0.15 && r < 0.85 && q2.y < 0.14 + 0.1 * h ? goods(fract(h * 3.7)) : c); }
   return c;
 }
 // How much of a pixel lies inside a rectangle: painted edges stay clean at any distance.

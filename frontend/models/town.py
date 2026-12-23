@@ -16,6 +16,7 @@ import numpy as np  # noqa: E402
 import kit  # noqa: E402
 from arch import *  # noqa: E402,F403
 from arch import Site  # noqa: E402
+from fronts import FRONTS  # noqa: E402
 from folk import _Shift  # noqa: E402
 
 
@@ -151,18 +152,18 @@ def towerA(s):
     s.lay(w, d, y2 + 1.5)
 
 
-BUILDINGS = {f.__name__: (f, fine) for f, fine in [(houseA, True), (shopA, True), (flatsA, False), (officeA, False), (towerA, False)]}
+BUILDINGS = {f.__name__: (f, fine) for f, fine in [(houseA, True), (shopA, True), (flatsA, False), (officeA, False), (towerA, False), *FRONTS]}
 
 
-def export(out, draft=False, only=None):
+def export(out, draft=False, only=None, file="town", every=BUILDINGS):
     t0 = time.time()
-    names = [k for k in BUILDINGS if not only or k in only]
+    names = [k for k in every if not only or k in only]
     sizes = {}
     for q in (0, 1, 2):
         kit.fresh()
         obs = []
         for i, name in enumerate(names):
-            fn, fine = BUILDINGS[name]
+            fn, fine = every[name]
             m = kit.Model(40 + i)
             x = i * 60.0  # far enough apart that none shades another while they are baked
             m.pivots["body"] = np.array([x, 0, 0])
@@ -170,7 +171,7 @@ def export(out, draft=False, only=None):
             fn(s)
             made = m.objects(name)
             print(f"   {name}{q}", sum(len(o.data.polygons) for o in made.values()), flush=True)
-            sizes[name] = s.size
+            sizes[name] = getattr(s, "size", [2, 2, 2]) if "size" in s.__dict__ else [2, 2, 2]
             obs.append(made)
         bpy.ops.mesh.primitive_plane_add(size=3000, location=(0, 0, 0))
         kit.shade_corners([o for d in obs for o in d.values()], 24 if draft else (96, 128, 128)[q])
@@ -180,9 +181,9 @@ def export(out, draft=False, only=None):
                 bpy.context.view_layer.objects.active = d["body"]
                 bpy.ops.object.join()
         obs = [d["body"] for d in obs]
-        kit.save(obs, f"{out}/town{q}.glb")
-        print("== town", q, f"{time.time() - t0:.0f}s", flush=True)
-    json.dump(sizes, open(f"{out}/town.json", "w"))
+        kit.save(obs, f"{out}/{file}{q}.glb")
+        print("==", file, q, f"{time.time() - t0:.0f}s", flush=True)
+    json.dump(sizes, open(f"{out}/{file}.json", "w"))
 
 
 if __name__ == "__main__":

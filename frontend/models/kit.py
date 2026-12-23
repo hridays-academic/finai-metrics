@@ -916,6 +916,9 @@ def glowing(k):
             n.inputs[1].default_value = k
 
 
+PANES = (60, 61)  # the rooms behind windows: their corners sit inside the frame, where it is black
+
+
 def shade_corners(obs, samples=96, cast=None):
     """
     Baked shade kept in each corner's colour (alpha): for things that move and for leaves.
@@ -934,7 +937,7 @@ def shade_corners(obs, samples=96, cast=None):
         if o.type == "LIGHT":
             o.hide_render = True
     bpy.context.view_layer.update()
-    Vs, Fs, Cs, Ks, base = [], [], [], [], 0
+    Vs, Fs, Cs, Ks, Ls, base = [], [], [], [], [], 0
     skins = ["solid", "coat", "glass", "leaf"]
     for ob in obs:
         me = ob.data
@@ -949,6 +952,9 @@ def shade_corners(obs, samples=96, cast=None):
         c = np.empty(n * 4, np.float32)
         me.color_attributes["Col"].data.foreach_get("color", c)
         Cs.append(c.reshape(-1, 4))
+        q = np.empty(n * 4, np.float32)
+        me.color_attributes["_MAT"].data.foreach_get("color", q)
+        Ls.append(np.floor(q[::4] * 64))
         k = np.empty(t, np.int32)
         me.polygons.foreach_get("material_index", k)
         Ks.append(np.array([skins.index(m.name.split(".")[0]) for m in me.materials])[k])
@@ -980,6 +986,7 @@ def shade_corners(obs, samples=96, cast=None):
         np.add.at(s_, E[ok, 0], v[E[ok, 1]])
         np.add.at(n_, E[ok, 0], 1)
         v = np.where(n_ > 0, s_ / np.maximum(n_, 1), v)
+    v = np.where(np.isin(np.concatenate(Ls), PANES), np.maximum(v, 0.62), v)
     bpy.data.objects.remove(one)
     base = 0
     for ob, c in zip(obs, Cs):

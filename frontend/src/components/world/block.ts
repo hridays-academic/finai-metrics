@@ -22,8 +22,9 @@ export const BLOCK_VIEWS: View[] = [
   { id: "far", name: "From high up", at: [0, 0, -60], az: 10, el: 40, dist: 420, near: 30 },
 ];
 
-/** Kinds not modelled yet are stood in for, so the numbers are already right. */
-const FOR_NOW: Record<string, string> = { houseB: "houseA", houseC: "houseA", shopB: "shopA", shopC: "shopA", shopRow: "flatsA", flatsB: "flatsA", flatsC: "flatsA", officeB: "officeA", towerB: "towerA", towerC: "towerA", towerD: "towerA", hall: "flatsA", clock: "officeA", barn: "houseA" };
+/** Eight to a line, 26 apart; every other line shows its back. */
+const lineUp = (kinds: string[]): Piece[] =>
+  [0, Math.PI].flatMap((ry, r) => kinds.map((kind, i) => ({ kind, x: (i - (kinds.length - 1) / 2) * 22, z: 40 - r * 60, ry, tint: [0xb5563c, 0xf2dcb4, 0x9cc4c0, 0xe8a87c, 0x86b4c8][i % 5] })));
 
 export class BlockSide extends Side {
   readonly ready: Promise<void>;
@@ -32,6 +33,8 @@ export class BlockSide extends Side {
   walked = 0;
   focus = 0;
   plan!: TownPlan;
+  /** Every kind in a row, for looking at them one by one (#/studio?block&row). */
+  readonly row = /[?&]row/.test(window.location.hash);
   crowds: Record<string, Crowd> = {};
   folk: Folk | null = null;
   private still: Object3D[] = [];
@@ -40,7 +43,8 @@ export class BlockSide extends Side {
   private lit = "";
   private stale = 3;
   private go: { i: number; dir: number; z: number; from: number; speed: number; wheels: number[] }[] = [];
-  private hubs: { r: number; at: [number, number][] } = { r: 0.64, at: [] };
+  private hubs: Record<string, { r: number; at: [number, number][] }> = {};
+  private cars: Piece[] = [];
 
   constructor(canvas: HTMLCanvasElement, base = "/models/") {
     super(canvas);
@@ -57,29 +61,37 @@ export class BlockSide extends Side {
   private async load(base: string) {
     const json = (n: string) => fetch(`${base}${n}.json`).then((r) => r.json());
     const three = (n: string) => Promise.all([0, 1, 2].map((q) => loadModel(`${base}${n}${q}.glb`, this.lux)));
-    const [, town, green, traffic, folk, sizes, wheels, who] = await Promise.all([loadSheet(`${base}sheet.png`), three("town"), three("green"), three("traffic"), three("folk"), json("town"), json("traffic"), json("folk")]);
+    const [, town, green, traffic, things, folk, sizes, small, wheels, who] = await Promise.all([loadSheet(`${base}sheet.png`), three("town"), three("green"), three("traffic"), three("things"), three("folk"), json("town"), json("things"), json("traffic"), json("folk")]);
     this.lux.detail();
     const p = (this.plan = townPlan({ type: 8, foot: [-26, -20, 26, 10], door: { x: 0, z: 12 }, radius: 44, height: 97, dist: 242, lean: false }));
-    const build: Piece[] = p.build.map((b) => ({ ...b, kind: FOR_NOW[b.kind] ?? b.kind }));
+    const build: Piece[] = this.row ? lineUp(Object.keys(sizes)) : [...p.build];
     // In place of the skyline itself: as many corners as it will have.
-    for (const [x, z, s] of [[0, -8, 1.3], [-16, -4, 0.95], [16, -4, 0.85]]) build.push({ kind: "towerA", x, z, s, tint: 0x9cc4d8 });
-    for (let i = 0; i < 4; i++) build.push({ kind: "shopA", x: -21 + i * 14, z: 9, tint: 0xf0e8d8 });
+    if (this.row) {
+      p.green = [];
+      p.parked = Object.keys(wheels).map((kind, i) => ({ kind, x: -46 + i * 13, z: 64, ry: -0.5, tint: PAINTS[(i * 3) % 8] }));
+    }
+    else for (const [x, z, s] of [[0, -8, 1.3], [-16, -4, 0.95], [16, -4, 0.85]]) build.push({ kind: "towerA", x, z, s, tint: 0x9cc4d8 });
+    if (!this.row) for (let i = 0; i < 4; i++) build.push({ kind: "shopA", x: -21 + i * 14, z: 9, tint: 0xf0e8d8 });
     this.crowds.build = new Crowd({ sizes: town, rooms: true }, Object.keys(sizes), this.lux, 700);
     this.crowds.build.set(build);
     this.crowds.green = new Crowd({ sizes: green }, ["round", "birch", "pine", "blossom", "bush", "hedge"], this.lux, 1600);
     this.crowds.green.px = [34, 9];
     this.crowds.green.set(p.green);
-    this.hubs = wheels.hatch;
+    this.crowds.things = new Crowd({ sizes: things, rooms: true }, Object.keys(small), this.lux, 300);
+    this.crowds.things.px = [30, 9];
+    this.crowds.things.set(this.row ? Object.keys(small).map((kind, i) => ({ kind, x: (i % 9) * 12 - 48, z: 92 + Math.floor(i / 9) * 24, tint: PAINTS[i % 8], y: kind === "arch" ? 7 : 0 })) : p.things);
+    this.hubs = wheels;
     // Cars: those that are parked, then those that drive, and four wheels for each that is close enough to see them turn.
     const n = 14;
     const drive: Piece[] = Array.from({ length: n }, (_, i) => ({ kind: "hatch", x: 0, z: 0, tint: PAINTS[(i * 3 + 1) % 8] }));
     const cars = [...p.parked, ...drive];
-    this.crowds.cars = new Crowd({ sizes: traffic, moves: true }, ["hatch"], this.lux, cars.length, "none");
+    this.crowds.cars = new Crowd({ sizes: traffic, moves: true }, Object.keys(wheels), this.lux, cars.length, "none");
     this.crowds.cars.px = [34, 8];
     this.crowds.cars.set(cars);
-    this.crowds.wheels = new Crowd({ sizes: traffic, moves: true }, ["hatch-wheel"], this.lux, cars.length * 4, "none");
+    this.crowds.wheels = new Crowd({ sizes: traffic, moves: true }, Object.keys(wheels).map((k) => `${k}-wheel`), this.lux, cars.length * 4, "none");
     this.crowds.wheels.px = [40, 12];
-    this.crowds.wheels.set(cars.flatMap(() => [0, 1, 2, 3].map(() => ({ kind: "hatch-wheel", x: 0, z: 0 }))));
+    this.cars = cars;
+    this.crowds.wheels.set(cars.flatMap((c) => [0, 1, 2, 3].map(() => ({ kind: this.hubs[c.kind].at.length ? `${c.kind}-wheel` : "hatch-wheel", x: 0, y: -50, z: 0 }))));
     p.parked.forEach((c, i) => this.roll(i, c.x, c.y ?? 0, c.z, c.ry ?? 0, 0, 0));
     drive.forEach((_, i) => {
       const lane = p.lanes[i % 2];
@@ -101,7 +113,7 @@ export class BlockSide extends Side {
       -60,
       360
     );
-    this.still = [this.crowds.build.shade, this.crowds.green.shade];
+    this.still = [this.crowds.build.shade, this.crowds.green.shade, this.crowds.things.shade];
     this.moving = [this.crowds.cars.root, this.crowds.wheels.root, f.root];
     for (const c of Object.values(this.crowds)) this.scene.add(c.root, c.shade);
     this.scene.add(f.root, floor);
@@ -127,9 +139,10 @@ export class BlockSide extends Side {
     this.crowds.cars.move(i, x, y, z, ry);
     const c = Math.cos(ry);
     const s = Math.sin(ry);
-    this.hubs.at.forEach(([hx, hz], q) => {
-      const m = this.m.makeRotationY(ry + (hx > 0 ? steer : 0) + (hz < 0 ? Math.PI : 0)).multiply(this.r.makeRotationZ((hz < 0 ? 1 : -1) * (gone / this.hubs.r)));
-      m.setPosition(x + hx * c + hz * s, y + this.hubs.r, z - hx * s + hz * c);
+    const hubs = this.hubs[this.cars[i].kind];
+    hubs.at.forEach(([hx, hz], q) => {
+      const m = this.m.makeRotationY(ry + (hx > 0 ? steer : 0) + (hz < 0 ? Math.PI : 0)).multiply(this.r.makeRotationZ((hz < 0 ? 1 : -1) * (gone / hubs.r)));
+      m.setPosition(x + hx * c + hz * s, y + hubs.r, z - hx * s + hz * c);
       this.crowds.wheels.put(i * 4 + q, m);
     });
   }
