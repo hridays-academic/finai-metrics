@@ -592,7 +592,8 @@ export class WorldEngine {
     const b = this.built;
     if (!b) return;
     const f = b.foot;
-    const x = b.radius > 30 ? Math.min(f[2], 24) - 6 : Math.min(f[2] + 4.6, b.radius * 0.8 + 2);
+    // (The estate's cars are on its left, so its pile stays right.)
+    const x = this.builtType === 7 ? f[2] + 4 : b.radius > 30 ? Math.min(f[2], 24) - 6 : Math.min(f[2] + 4.6, b.radius * 0.8 + 2);
     const z = b.radius > 30 ? f[3] + 6.5 : f[3] + 3.6;
     this.coins.root.position.set(x, 0, z);
     this.starRow.position.set(x, this.coins.height + 2.4, z);
@@ -608,7 +609,7 @@ export class WorldEngine {
       new Vector3(f[0] - 5.5, 0, Math.min((f[1] + f[3]) / 2, 0)),
       new Vector3(f[2] + 7.5, 0, Math.min(f[1] + 6, -2)),
       b.roof.clone(),
-      new Vector3(Math.max(f[0], -26) - 4, 0, f[3] + 4.6),
+      this.builtType === 6 || this.builtType === 8 ? new Vector3(f[2] + 7, 0, f[3] - 0.6) : new Vector3(Math.max(f[0], -26) - 4, 0, f[3] + 4.6),
     ];
     for (const { q, f: x } of this.made) {
       x.group.position.copy(at[q - 1]);
@@ -1494,7 +1495,14 @@ export class WorldEngine {
         this.openDoor();
         break;
       case "car":
-        if (tap?.act) void this.run(tap.actMs ?? 1600, tap.act);
+        if (tap?.act) {
+          const act = tap.act;
+          void this.run(tap.actMs ?? 1600, (t) => {
+            act(t);
+            this.shadowDirty = true;
+          });
+          SKY_SOUND.rev();
+        }
         else hop(tap?.obj, 0.4);
         break;
       case "bell":

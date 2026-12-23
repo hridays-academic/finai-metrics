@@ -146,6 +146,29 @@ export const SKY_SOUND = {
     lfo.stop(t + 1.05);
     noise(a, t + 1.15, 160, 0.06, "bandpass", 700);
   },
+  /** A supercar: two chirps as the lights flash, then the engine revs twice (timed to its little show). */
+  rev() {
+    const a = audio();
+    if (!a) return;
+    const t = a.currentTime;
+    for (const d of [0.07, 0.5]) tone(a, 1760, t + d, 90, 0.03, "square");
+    const f = a.createBiquadFilter();
+    f.type = "lowpass";
+    f.frequency.value = 900;
+    const g = a.createGain();
+    g.gain.setValueAtTime(0.0001, t + 1.4);
+    for (const [at, v] of [[1.55, 0.07], [1.95, 0.03], [2.15, 0.1], [2.7, 0.02], [3.0, 0.0001]]) g.gain.exponentialRampToValueAtTime(v, t + at);
+    f.connect(g).connect(a.destination);
+    for (const [k, type] of [[1, "sawtooth"], [2.01, "sawtooth"], [0.5, "square"]] as const) {
+      const o = a.createOscillator();
+      o.type = type;
+      o.frequency.setValueAtTime(52 * k, t + 1.4);
+      for (const [at, hz] of [[1.62, 150], [1.95, 78], [2.3, 215], [2.75, 70], [3.0, 55]]) o.frequency.exponentialRampToValueAtTime(hz * k, t + at);
+      o.connect(f);
+      o.start(t + 1.4);
+      o.stop(t + 3.05);
+    }
+  },
   /** A tapped coin. */
   clink() {
     const a = audio();

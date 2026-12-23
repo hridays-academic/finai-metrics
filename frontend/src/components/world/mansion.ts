@@ -6,6 +6,7 @@ import { Vector3 } from "three";
 import { Kit, S, type Tone } from "./kit";
 import { done, type Built } from "./buildings";
 import { bench, fountain, statue, tree } from "./props";
+import { supercars } from "./cars";
 
 const M = S.marble;
 const LEAD: Tone = { c: 0x5f7488, r: 0.42, p: 7 };
@@ -218,12 +219,16 @@ export function mansion(): Built {
   ring(r0, R, 0.07, S.gravel);
   k.m.use(S.gravel).ground(-10.2, mz + 11.4, 10.2, fz - 9, 0.065);
   k.m.ground(-3.4, fz + R - 0.8, 3.4, 47, 0.065);
+  // The motor court on the left, joined to the drive.
+  k.m.ground(-34, 9.4, -13.4, 28.2, 0.062);
+  k.m.ground(-13.6, 13.5, -9, 25, 0.058);
+  for (const [x, z, w, d] of [[-34.2, 9.2, 20.8, 0.32], [-34.2, 9.2, 0.32, 19], [-34.2, 28.1, 20.4, 0.32]]) k.box(x, 0, z, w, 0.26, d, M, { bev: 0.04 });
   // Its stone edge, in short curved pieces.
   for (const rr of [r0, R]) for (let i = 0; i < 72; i++) {
     const a = (i / 72) * Math.PI * 2;
     const x = Math.cos(a) * rr;
     const z = Math.sin(a) * rr;
-    if (rr === R && ((z < -9 && Math.abs(x) < 10.4) || (z > 0 && Math.abs(x) < 3.6))) continue;
+    if (rr === R && ((x < -9.4 && z < 1 && z > -10) || (z < -9 && Math.abs(x) < 10.4) || (z > 0 && Math.abs(x) < 3.6))) continue;
     k.push(x, 0, fz + z, -a);
     k.box(-0.16, 0, -(rr * Math.PI) / 72 + 0.03, 0.32, 0.26, (rr * 2 * Math.PI) / 72 - 0.06, M, { bev: 0.04 });
     k.pop();
@@ -237,11 +242,13 @@ export function mansion(): Built {
   for (const s of [-1, 1]) {
     const bx = s > 0 ? 15.5 : -30.5;
     if (s < 0) {
-      for (const [hx, hz, w, d] of [[0, 14, 15, 1.1], [0, 29, 15, 1.1], [0, 15.1, 1.1, 13.9], [13.9, 15.1, 1.1, 13.9], [3, 17, 4, 1], [3, 18, 1, 3], [8, 17, 4, 1], [11, 18, 1, 3], [3, 26, 4, 1], [3, 23, 1, 3], [8, 26, 4, 1], [11, 23, 1, 3]]) k.box(bx + hx, 0, hz, w, 1.15, d, S.hedge, { bev: 0.14 });
-      statue(k, bx + 7.5, 22, 1.25);
+      // (The cars stand between this garden and the wing.)
+      const gz0 = 15.4;
+      for (const [hx, hz, w, d] of [[0, 14, 15, 1.1], [0, 29, 15, 1.1], [0, 15.1, 1.1, 13.9], [13.9, 15.1, 1.1, 13.9], [3, 17, 4, 1], [3, 18, 1, 3], [8, 17, 4, 1], [11, 18, 1, 3], [3, 26, 4, 1], [3, 23, 1, 3], [8, 26, 4, 1], [11, 23, 1, 3]]) k.box(bx + hx, 0, hz + gz0, w, 0.95, d * 0.94, S.hedge, { bev: 0.14 });
+      statue(k, bx + 7.5, 22 + gz0 - 0.6, 1.05);
       for (const [fx, fz2] of [[4.3, 18.3], [8.2, 18.3], [4.3, 23.2], [8.2, 23.2]]) {
-        k.box(bx + fx, 0, fz2, 2.4, 0.3, 2.4, S.soil, { bev: 0.04 });
-        k.flowers(bx + fx + 0.2, 0.3, fz2 + 0.2, 2.0, 2.0, 14, s < 0 ? [0xff5c7a, 0xffffff, 0xffc93c] : [0x8f63cc, 0xffffff]);
+        k.box(bx + fx, 0, fz2 + gz0 - 0.6, 2.4, 0.3, 2.4, S.soil, { bev: 0.04 });
+        k.flowers(bx + fx + 0.2, 0.3, fz2 + gz0 - 0.4, 2.0, 2.0, 14, s < 0 ? [0xff5c7a, 0xffffff, 0xffc93c] : [0x8f63cc, 0xffffff]);
       }
     } else {
       // The pool: blue tiles, a stone edge, steps, loungers under parasols.
@@ -265,16 +272,16 @@ export function mansion(): Built {
     }
   }
   for (const s of [-1, 1]) {
-    for (let i = 0; i < 4; i++) tree(k, s * (33.4 + (i % 2) * 0.6), 12.5 + i * 8.2, 0.92, "tall");
-    statue(k, s * 13.6, 14.2, 1.15);
+    for (let i = s < 0 ? 2 : 0; i < 4; i++) tree(k, s * (33.4 + (i % 2) * 0.6), 12.5 + i * 8.2, 0.92, "tall");
+    if (s > 0) statue(k, s * 13.6, 14.2, 1.15);
     for (let i = 0; i < 3; i++) {
       const hx = s * (5.2 + i * 0) + 0;
       k.cyl(hx, 0, fz + R + 1.8 + i * 2.6, 0.9, 2.4, S.hedge, { seg: 14, top: 0.1 });
     }
     k.streetLamp(s * 13.4, fz + 9.5, 6);
-    k.streetLamp(s * 13.4, fz - 9.6, 6);
+    if (s > 0) k.streetLamp(s * 13.4, fz - 9.6, 6);
   }
-  bench(k, -14.2, fz, Math.PI / 2);
+  bench(k, 14.4, fz, -Math.PI / 2);
   // The wall and gates.
   k.layer("gates");
   const gz = 46;
@@ -307,7 +314,7 @@ export function mansion(): Built {
       k.mid(s * (5.0 + i * 9.7), 0, gz, 1.2, 3.9, 1.2, M, { bev: 0.07 });
       k.ball(s * (5.0 + i * 9.7), 4.3, gz, 0.45, S.gold);
     }
-    for (let i = 0; i < 9; i++) k.ball(s * (8 + i * 3.1), 0.9, gz - 1.6, 1.0, S.hedge, 0.95);
+    if (s > 0) for (let i = 0; i < 9; i++) k.ball(s * (8 + i * 3.1), 0.9, gz - 1.6, 1.0, S.hedge, 0.95);
   }
   const sign = { x: 0, y: P + ch + 0.06, z: pz + 1.36, w: 11.5, h: 0.92 };
   k.layer("front");
@@ -322,6 +329,18 @@ export function mansion(): Built {
     height: ly + 4.6,
     roof: new Vector3(-9.6, topY + 0.8, mz - 4),
     sign,
+  });
+  // Four cars in a line, noses out, turned a little towards you.
+  supercars().forEach((c, i) => {
+    const x = -31.2 + i * 4.95;
+    c.group.position.set(x, 0.07, 18.2);
+    c.group.userData.y = 0.07;
+    c.group.rotation.order = "YXZ";
+    c.group.rotation.y = -Math.PI / 2 + 0.3;
+    c.group.updateMatrixWorld(true);
+    out.group.add(c.group);
+    out.sections[5]?.add(c.group);
+    out.taps.push({ kind: "car", box: c.box.clone().applyMatrix4(c.group.matrixWorld), obj: c.group, act: c.act, actMs: c.ms });
   });
   const f = fountain(4.6, M, 2);
   f.group.position.set(0, 0, fz);

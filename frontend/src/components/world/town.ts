@@ -344,10 +344,21 @@ export class Town {
       T.patch(k, px0 + 1.4, z1 + 0.6, px1 - 1.4, front, S.paving, 0.035);
       T.hedgeRow(k, px0, pz0, 1.4, front - pz0 - 1, 2.2);
       T.hedgeRow(k, px1 - 1.4, pz0, 1.4, front - pz0 - 1, 2.2);
+      if (type === 8) {
+        // Round the tower's foot: a paved square, a tennis court and trees.
+        T.patch(k, -24, pz0 + 6, 24, -22, S.paving, 0.03);
+        const cx = 32;
+        const cz = -40;
+        T.patch(k, cx - 7, cz - 13, cx + 7, cz + 13, { c: 0x2f7fb0, r: 0.8 }, 0.04);
+        for (const q of [-5.4, 5.2]) T.patch(k, cx + q, cz - 11, cx + q + 0.25, cz + 11, S.line, 0.06);
+        for (const q of [-11, -5.5, 5.3, 10.8]) T.patch(k, cx - 5.4, cz + q, cx + 5.4, cz + q + 0.25, S.line, 0.06);
+        k.box(cx - 6, 0, cz - 0.06, 12, 1.2, 0.1, S.white, { bev: 0 });
+        for (let i = 0; i < 7; i++) for (const s of [-1, 1]) this.plant(k, s * (s > 0 ? 44 : 34 + (i % 2) * 8), pz0 + 12 + i * 8, 1 + (i % 3) * 0.15, KINDS[(i + 1) % 5]);
+      }
       // An avenue down each side of the estate: gravel, clipped trees, low hedges.
       for (const a of [px0 + 3, px1 - 11]) {
-        T.patch(k, a + 2.4, pz0 + 8, a + 5.6, front - 1.5, S.gravel, 0.03);
-        for (let z = pz0 + 12, i = 0; z < front - 3; z += 8.5, i++) {
+        T.patch(k, a + 2.4, a > 0 ? 9 : pz0 + 8, a + 5.6, front - 1.5, S.gravel, 0.03);
+        for (let z = a > 0 ? 14 : pz0 + 12, i = 0; z < z1 - 5; z += 8.5, i++) {
           for (const q of [a + 0.6, a + 7.4]) {
             if (i % 2) k.topiary(q, z, 1.15);
             else {
@@ -418,7 +429,7 @@ export class Town {
       T.patch(k, path - 1.6, m1 - 0.1, path + 1.6, z - 1.4, S.gravel, 0.045);
       T.patch(k, path - 1.6, z + w + 1.4, path + 1.6, z + w + 60, S.gravel, 0.045);
     } else {
-      T.cableBridge(k, colX(-1) - ROAD / 2 - 8, z, z + w, 9, 24);
+      T.cableBridge(k, colX(-1) + BLOCK_W + (LANE + 2) / 2, z, z + w, 9, 24);
       T.cableBridge(k, colX(-4) - ROAD / 2 - 8, z, z + w, 9, 24);
       for (let i = 0; i < 4; i++) T.boat(k, path - 64 + i * 41, z + w * (0.35 + (i % 2) * 0.3), [0xd8432f, 0x2f6fe0, 0xf0a52e, 0x2f9a78][i], i % 2 ? 0.12 : Math.PI - 0.1);
       k.box(a, 0.05, z - 1.5, b - a, 0.9, 0.35, S.stone, { bev: 0 });
