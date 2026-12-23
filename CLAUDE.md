@@ -122,6 +122,16 @@ The look's default is now Auto (`stackly-mode` "auto" or unset): the sky
 follows the device clock (`lib/skyClock.ts`, never sent or stored), the
 panels switch at 6:30 and 18:30 but never while `html[data-turn="live"]`;
 visual baselines pin "dark".
+**Phase 28 (sharp retro, open answers, the company card; branch `skyline`, preview only):**
+typed answers go through `skyline.read_typed`: the hand-written list first, then
+a dictionary (`backend/scripts/skyline_ideas/*.txt`, built by
+`skyline_ideas_build.py`) scored by one rule per question
+(`services/skyline_rules.py`). `/try` answers scored, unsure, real, unknown or
+blocked; `scripts/skyline_players.py --all` runs the 1,475 test answers. After
+editing an idea or a list, rebuild both JSON files. The end is
+`engine.reveal` then `CompanyCard.tsx`. The step style is in
+docs/claude/design-system.md; only the slice (shed, stall, store, village) has
+the new finish until Hriday approves the look.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

@@ -217,3 +217,17 @@ default) is a street of small shops built from studded bricks
 - Checked with `frontend/scripts/skyline/contrast.mjs` (text 4.5:1, large
   text and control edges 3:1, no warm off-white backgrounds) by day and
   night at 390 and 1440.
+
+## The step style (phase 28, 23 Dec; previews only, waiting for approval)
+
+`html[data-style="step"]` covers every page (`frontend/src/styles/step.css`;
+corner shapes in `step-shapes.css`, made by `frontend/scripts/step-shapes.mjs`):
+
+- A tiny skyline is cut into each panel's corner with `border-image` (it often
+  needs `!important`). Jersey 15 for headings and buttons, IBM Plex Sans for
+  reading. Solid panels, no blur. Yellow is the main button, a 100, or yours.
+- Anything with an edge needs side padding: older looks set it to 0.
+- One motion for every Skyline result, the rise (`lib/rise.ts`).
+- `frontend/scripts/skyline/contrast.mjs [base]` checks every page and a whole
+  day for errors, overflow, contrast and tight panels. Run it after style work.
+
