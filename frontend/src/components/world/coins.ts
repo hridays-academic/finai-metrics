@@ -61,7 +61,7 @@ export function coinShape(size: number, seg: number) {
   const m = new Mesher();
   const r = COIN_R * size;
   const h = (COIN_T * size) / 2;
-  m.use({ c: 0xffc23a, r: 0.24, m: 1 });
+  m.use({ c: 0xffb629, r: 0.3, m: 0.78 });
   if (FIT.coarse) {
     // A thick eight-sided disc: from the camera a coin is a few pixels.
     const n = 8;
@@ -81,16 +81,18 @@ export function coinShape(size: number, seg: number) {
   }
   const side = (s: 1 | -1): [number, number, number, number][] => [[r, s * h * 0.8, 1, 0], [r * 0.96, s * h, 0, s], [r * 0.82, s * h, 0, s], [r * 0.78, s * h * 0.6, 0, s], [0, s * h * 0.6, 0, s]];
   m.lathe(0, 0, 0, [...side(-1).reverse(), ...side(1)], seg);
-  if (seg > 14)
+  if (seg > 14) {
+    m.use({ c: 0xffd467, r: 0.2, m: 0.8 });
     for (const s of [1, -1]) {
       const pts: [number, number][] = [];
       for (let i = 0; i < 10; i++) {
-        const q = (i % 2 ? 0.24 : 0.54) * r;
+        const q = (i % 2 ? 0.27 : 0.62) * r;
         const a = (i / 10) * Math.PI * 2;
         pts.push([Math.cos(a) * q, Math.sin(a) * q]);
       }
-      m.push(0, s * h * 0.55, 0).tilt((-s * Math.PI) / 2).prism(pts, 0, h * 0.4).pop();
+      m.push(0, s * h * 0.55, 0).tilt((-s * Math.PI) / 2).prism(pts, 0, h * 0.5).pop();
     }
+  }
   return m.build();
 }
 

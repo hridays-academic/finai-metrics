@@ -14,8 +14,8 @@ from heroes2 import CEIL, SLATE, side
 from heroes3 import WATER, around, sofa, round_table
 from props import TEAK
 
-M = Tone(0xf4efe3, "clean", 0.3)      # white marble
-MB = Tone(0xece5d5, "stone", 0.42)    # marble in blocks
+M = Tone(0xfdfcf9, "clean", 0.3)      # white marble
+MB = Tone(0xf5f3ef, "stone", 0.42)    # marble in blocks
 GOLD = Tone(0xe0ab3e, "clean", 0.24, 1.0)
 LEAD = Tone(0x64798c, "slate", 0.5)
 DOME = Tone(0x6f8ea6, "clean", 0.34, 0.45)

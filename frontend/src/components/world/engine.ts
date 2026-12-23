@@ -20,12 +20,12 @@ import { LEVEL_MAX, LEVEL_MOVE, TIER_COLOURS } from "../../lib/skyline";
 import { Kit, MATS, S, piece, scrap, type Tap } from "./kit";
 import { setTrade } from "./trade";
 import { LIGHT, Materials, SPACE_DIP } from "./materials";
-import { FIT, Mesher, PAT, WEAR, loose } from "./mesher";
+import { FIT, Mesher, PAT, WEAR } from "./mesher";
 import { Post } from "./post";
 import { Glows, Pools, Sky } from "./sky";
 import { COINS_FOR_TIER, CoinPile } from "./coins";
 import { BUILDING_LOW, buildingFor, makeBuilding, type Built } from "./buildings";
-import { makeFeature, type Feature } from "./features";
+import { Upgrades, type Feature } from "./features";
 import { Puffs, type P3 } from "./props";
 import type { Goer } from "./folk";
 import { lightAt, type HourLight } from "./hours";
@@ -138,7 +138,8 @@ export class WorldEngine {
   private built: Built | null = null;
   private trim: Group | null = null;
   private featureRoot = new Group();
-  private made: { q: number; f: Feature; tier: number; dist: number }[] = [];
+  private made: { q: number; f: Feature; tier: number }[] = [];
+  private upgrades: Upgrades;
   private coins: CoinPile;
   private deck = new Group(); // the top of the clouds, for a 100
   private sea!: Object3D;
@@ -236,6 +237,8 @@ export class WorldEngine {
     this.mats.wear(this.lux);
     this.heroes = new Heroes(this.lux);
     this.heroes.lean = low;
+    this.upgrades = new Upgrades(this.lux);
+    this.upgrades.lean = low;
 
     this.aimLow(0);
     this.coins = new CoinPile(low);
@@ -294,7 +297,20 @@ export class WorldEngine {
     this.world({ level: this.opts.level ?? 0, features: [], tiers: [] });
     this.raf = requestAnimationFrame(this.frame);
     if (!this.opts.quiet) void this.board().catch(() => undefined); // (no plane: the camera still flies)
+    if (!this.opts.quiet) void this.upgrades.load().then(() => this.shelve(), () => undefined);
     if (this.quality !== "low") window.setTimeout(() => void this.land.closer(this.calm, () => (this.cold = [...(this.cold ?? this.effects()), ...this.land.samples()])), 300);
+  }
+  /** The upgrades wait out of sight, each drawn once before it is needed. */
+  private shelf = new Group();
+  private shelve() {
+    const all = this.upgrades.samples();
+    if (!all || this.disposed) return;
+    this.shelf.clear();
+    this.shelf.add(all);
+    this.shelf.visible = false;
+    this.scene.add(this.shelf);
+    this.cold = [...(this.cold ?? this.effects()), ...all.children];
+    this.kick();
   }
   /** A quiet picture, for work that would be felt in a busy one. */
   private calm = async (): Promise<boolean> => {
@@ -330,7 +346,7 @@ export class WorldEngine {
     this.fresh = true;
     this.job = null;
     for (const [type, s] of this.stock) this.unstock(type, s);
-    for (const m of this.made) m.dist = 0;
+    this.refit();
     this.place(this.level);
   }
 
@@ -707,7 +723,6 @@ export class WorldEngine {
     this.stock.delete(type);
     this.placePile();
     this.parkPlane();
-    this.refit();
     this.placeFeatures();
     this.mend();
     this.gather();
@@ -914,24 +929,29 @@ export class WorldEngine {
   }
 
   private addFeature(q: number, tier: number): Feature | null {
-    const f = loose(() => makeFeature(q, tier));
+    const f = this.upgrades.make(q, tier, () => {
+      if (this.disposed || !this.made.some((m) => m.f === f)) return;
+      this.nightOnly();
+      this.lights();
+      this.shadowDirty = true;
+      this.kick();
+    });
     if (!f) return null;
-    this.made.push({ q, f, tier, dist: FIT.far });
+    this.made.push({ q, f, tier });
     this.featureRoot.add(f.group);
-    this.quieten(f.group);
+    this.nightOnly();
     return f;
   }
 
-  /** On Low, upgrades made for a closer camera are made again for this one. */
+  /** Crossing into or out of Low: the other file's upgrades. */
   private refit() {
-    for (const m of this.made) {
-      if (m.dist > FIT.far * 0.75 && m.dist < FIT.far * 1.33) continue;
+    this.upgrades.again(this.lowMade);
+    const was = this.made;
+    this.made = [];
+    for (const m of was) {
       this.featureRoot.remove(m.f.group);
       scrap(m.f.group);
-      m.f = loose(() => makeFeature(m.q, m.tier))!;
-      m.dist = FIT.far;
-      this.featureRoot.add(m.f.group);
-      this.quieten(m.f.group);
+      this.addFeature(m.q, m.tier);
     }
   }
 
@@ -1140,7 +1160,14 @@ export class WorldEngine {
     if (!this.plane || !this.built) return;
     new Flight(2, 1, this.site()).plane(0, this.plane.root.position, this.plane.root.quaternion);
     this.plane.pad.visible = true;
+    this.plane.root.scale.setScalar(this.planeSize);
+    this.plane.root.visible = !this.taken();
     this.shadowDirty = true;
+  }
+  /** The last question's garden or gates stand where the plane was: it has done its day's work. */
+  private taken() {
+    const g = this.features[4];
+    return g !== null && g < 3 && this.builtType !== 6 && this.builtType !== 8;
   }
 
   /** The Earth from above, for a 100: made once, during the intro. */
@@ -1186,7 +1213,10 @@ export class WorldEngine {
     let bricks = 0;
     let was = 0;
     const pour = { step: null as ((t: number) => number) | null };
-    if (this.plane) this.plane.throttle = 1;
+    if (this.plane) {
+      this.plane.root.visible = true;
+      this.plane.throttle = 1;
+    }
     if (!this.hurry) SKY_SOUND.fly(tier);
 
     await this.run(all * 1000, (tt) => {
@@ -1294,6 +1324,11 @@ export class WorldEngine {
         if (got > landed) {
           landed = got;
           if (!this.hurry) SKY_SOUND.land();
+        }
+        if (this.plane && this.taken()) {
+          const k = ease(span(h, 0.66, 0.82));
+          this.plane.root.scale.setScalar(this.planeSize * Math.max(0.001, 1 - k));
+          this.plane.root.visible = k < 1;
         }
         this.popIn(feature?.group, span(h, 0.84, 1));
         this.roofReady(h > 0.78);
@@ -1554,7 +1589,7 @@ export class WorldEngine {
     {
       this.trees.forEach((t, i) => take("tree", ray.intersectBox(box.set(new Vector3(t.x - 2.2 * t.s, 1.5 * t.s, t.z - 2.2 * t.s), new Vector3(t.x + 2.2 * t.s, 8 * t.s, t.z + 2.2 * t.s)), hit), { i }));
     }
-    if (this.plane && !this.inEffect) take("plane", ray.intersectBox(box.setFromObject(this.plane.body), hit));
+    if (this.plane?.root.visible && !this.inEffect) take("plane", ray.intersectBox(box.setFromObject(this.plane.body), hit));
     if (this.ball.visible) take("ball", ray.intersectBox(box.setFromCenterAndSize(this.ball.position, new Vector3(1.8, 1.8, 1.8)), hit));
     if (this.coins.count) {
       const c = this.ray.intersectObject(this.coins.mesh as InstancedMesh, false)[0];
@@ -2073,6 +2108,7 @@ export class WorldEngine {
     this.rebuild.dispose();
     this.land?.dispose();
     this.heroes.dispose();
+    this.upgrades.dispose();
     this.lux.dispose();
     this.cones.dispose();
     WEAR.lux = false;

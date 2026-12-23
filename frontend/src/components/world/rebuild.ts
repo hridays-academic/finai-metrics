@@ -2,9 +2,10 @@
 // Scaffolding snaps up, the old one goes from the roof down, brick by brick,
 // and the new one comes up from the ground with its roof last. The bricks you
 // see fly are the ones that land.
-import { BoxGeometry, BufferAttribute, Color, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, Object3D, Quaternion, ShaderMaterial, Vector3, Vector4 } from "three";
+import { Color, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, Object3D, Quaternion, ShaderMaterial, Vector3, Vector4 } from "three";
 import type { Built } from "./buildings";
 import type { Materials } from "./materials";
+import { FIT, Mesher, PAT } from "./mesher";
 
 const span = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -16,17 +17,39 @@ const hash = (n: number) => {
 };
 
 const BRICKS = 220;
-const POLES = 300;
+const POLES = 420;
 
-/** A plain box that the world's own material can draw, coloured one by one. */
-function box(r: number): BoxGeometry {
-  const g = new BoxGeometry(1, 1, 1);
-  const n = g.getAttribute("position").count;
-  const fill = (...v: number[]) => new BufferAttribute(new Float32Array(Array.from({ length: n * 4 }, (_, i) => v[i % 4])), 4);
-  g.setAttribute("color", fill(1, 1, 1, 1));
-  g.setAttribute("_mat", fill(33.5 / 64, r, 0, 0));
-  return g;
+/** Shapes made at full detail, whatever the camera's distance. */
+function shape(draw: (m: Mesher) => void) {
+  const was = FIT.on;
+  FIT.on = false;
+  const m = new Mesher();
+  draw(m);
+  FIT.on = was;
+  return m.build();
 }
+/** One brick: worn edges, two studs like the ones on the roofs. */
+const brick = () =>
+  shape((m) => {
+    m.use({ c: 0xffffff, r: 0.62, p: PAT.panels }).box(-0.5, -0.5, -0.5, 1, 0.92, 1, 0.055);
+    m.use({ c: 0xffffff, r: 0.5, p: PAT.none });
+    for (const x of [-0.25, 0.25]) m.cyl(x, 0.4, 0, 0.17, 0.2, 14, 0.155);
+  });
+/** A length of scaffolding pole, one unit tall, with a clamp at its foot. */
+const pole = () =>
+  shape((m) => {
+    m.use({ c: 0xffffff, r: 0.32, m: 0.85, p: PAT.none }).cyl(0, -0.5, 0, 0.5, 1, 10);
+    m.use({ c: 0x8a8f97, r: 0.4, m: 0.7, p: PAT.none }).cyl(0, -0.5, 0, 0.85, 0.05, 8);
+  });
+const LONG = 4;
+/** Two boards side by side, bound at the ends. */
+const planks = () =>
+  shape((m) => {
+    m.use({ c: 0xffffff, r: 0.75, p: PAT.wood });
+    for (const z of [-0.5, 0.02]) m.box(-LONG / 2, -0.5, z, LONG, 1, 0.48, 0.03);
+    m.use({ c: 0x7d838c, r: 0.4, m: 0.6, p: PAT.none });
+    for (const x of [-LONG / 2 + 0.02, LONG / 2 - 0.1]) m.box(x, -0.56, -0.51, 0.08, 1.12, 1.02, 0);
+  });
 
 const COLOURS: number[][] = [
   [0x9a6a3c, 0x7c5230, 0xb9854f],
@@ -92,12 +115,14 @@ export class Rebuild {
   readonly root = new Group();
   private bricks: InstancedMesh;
   private poles: InstancedMesh;
+  private boards: InstancedMesh;
   private wash = { value: new Vector4(0, 0, 0, -99) };
   private none = { value: new Vector4(0, 0, 0, -99) };
   private olds: Part | null = null;
   private news: Part | null = null;
   private low = 0; // how far the old one comes down
   private poleAt: { y: number; m: Matrix4 }[] = [];
+  private boardAt: { y: number; m: Matrix4 }[] = [];
   private brickAt: { from: Vector3; up: Vector3; yOut: number; yIn: number; spin: number }[] = [];
   private size = 1;
   private m = new Matrix4();
@@ -107,10 +132,11 @@ export class Rebuild {
   private axis = new Vector3(0.4, 0.8, 0.45).normalize();
 
   constructor(private mats: Materials) {
-    this.bricks = new InstancedMesh(box(0.55), mats.hero, BRICKS);
-    this.poles = new InstancedMesh(box(0.7), mats.hero, POLES);
+    this.bricks = new InstancedMesh(brick(), mats.hero, BRICKS);
+    this.poles = new InstancedMesh(pole(), mats.hero, POLES);
+    this.boards = new InstancedMesh(planks(), mats.hero, POLES);
     const c = new Color(1, 1, 1);
-    for (const [m, n] of [[this.bricks, BRICKS], [this.poles, POLES]] as const) {
+    for (const [m, n] of [[this.bricks, BRICKS], [this.poles, POLES], [this.boards, POLES]] as const) {
       for (let i = 0; i < n; i++) m.setColorAt(i, c);
       m.instanceMatrix.setUsage(DynamicDrawUsage);
       m.frustumCulled = false;
@@ -220,25 +246,42 @@ export class Rebuild {
     const floor = Math.max(2.8, tip / 9);
     const floors = Math.min(9, Math.ceil(tip / floor));
     this.poleAt = [];
+    this.boardAt = [];
     const t = 0.09 * this.size + 0.06;
-    const put = (x: number, y: number, z: number, w: number, g: number, d: number, at = y) => this.poleAt.length < POLES && this.poleAt.push({ y: at, m: new Matrix4().compose(new Vector3(x, y + g / 2, z), new Quaternion(), new Vector3(w, g, d)) });
+    const none = new Quaternion();
+    const up = new Vector3(0, 1, 0);
+    const side = new Quaternion().setFromAxisAngle(up, Math.PI / 2);
+    /** A pole from one point to another. */
+    const rod = (a: Vector3, b: Vector3, thick: number, at: number) => {
+      if (this.poleAt.length >= POLES) return;
+      const d = b.clone().sub(a);
+      this.poleAt.push({ y: at, m: new Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new Quaternion().setFromUnitVectors(up, d.clone().normalize()), new Vector3(thick, d.length(), thick)) });
+    };
+    const lay = (x: number, y: number, z: number, long: number, turn: boolean, at: number) => this.boardAt.length < POLES && this.boardAt.push({ y: at, m: new Matrix4().compose(new Vector3(x, y, z), turn ? side : none, new Vector3(long / LONG, 0.1 + 0.02 * this.size, 0.62 + t)) });
     const nx = Math.max(2, Math.round((x1 - x0) / step));
     const nz = Math.max(1, Math.round((z1 - z0) / (step * 1.4)));
+    const wx = (x1 - x0) / nx;
+    const wz = (z1 - z0) / nz;
     for (let i = 0; i < floors; i++) {
       const y = i * floor;
-      for (let a = 0; a <= nx; a++) put(x0 + ((x1 - x0) * a) / nx, y, z1, t, floor, t);
-      for (let a = 0; a < nz; a++) for (const x of [x0, x1]) put(x, y, z0 + ((z1 - z0) * a) / nz, t, floor, t);
-      put((x0 + x1) / 2, y + floor - 0.1, z1 - 0.1, x1 - x0, 0.1, 0.62 + t, y + floor * 0.6);
-      for (const x of [x0 + 0.1, x1 - 0.1]) put(x, y + floor - 0.1, (z0 + z1) / 2, 0.62 + t, 0.1, z1 - z0, y + floor * 0.6);
+      const v = (x: number, h: number, z: number) => new Vector3(x, h, z);
+      for (let a = 0; a <= nx; a++) rod(v(x0 + wx * a, y, z1), v(x0 + wx * a, y + floor, z1), t, y);
+      for (let a = 0; a < nz; a++) for (const x of [x0, x1]) rod(v(x, y, z0 + wz * a), v(x, y + floor, z0 + wz * a), t, y);
+      const high = y + floor - 0.05;
+      for (let a = 0; a < nx; a++) lay(x0 + wx * (a + 0.5), high, z1 - 0.1, wx * 0.985, false, y + floor * 0.6);
+      for (let a = 0; a < nz; a++) for (const x of [x0 + 0.1, x1 - 0.1]) lay(x, high, z0 + wz * (a + 0.5), wz * 0.985, true, y + floor * 0.6);
+      // A hand rail along each floor, and a slanting brace in every third bay.
+      rod(v(x0, high + floor * 0.36, z1 + t * 0.6), v(x1, high + floor * 0.36, z1 + t * 0.6), t * 0.6, y + floor * 0.7);
+      for (const x of [x0 - t * 0.6, x1 + t * 0.6]) rod(v(x, high + floor * 0.36, z0), v(x, high + floor * 0.36, z1), t * 0.6, y + floor * 0.7);
+      for (let a = i % 3; a < nx; a += 3) rod(v(x0 + wx * a, y, z1 + t * 0.6), v(x0 + wx * (a + 1), y + floor, z1 + t * 0.6), t * 0.6, y + floor * 0.3);
     }
     this.poles.count = this.poleAt.length;
-    const wood = [0xd9a35e, 0xc98f4a, 0xe2b578].map((c) => new Color(c));
-    const steel = new Color(0xb9c0cc);
-    this.poleAt.forEach((p, i) => {
-      const e = p.m.elements;
-      this.poles.setColorAt(i, e[5] < 0.2 ? wood[i % 3] : steel);
-    });
-    this.poles.instanceColor!.needsUpdate = true;
+    this.boards.count = this.boardAt.length;
+    const wood = [0xd9a35e, 0xc98f4a, 0xe2b578, 0xb98650].map((c) => new Color(c));
+    const steel = [0xc3c9d2, 0xb2b9c4].map((c) => new Color(c));
+    this.poleAt.forEach((_, i) => this.poles.setColorAt(i, steel[i % 2]));
+    this.boardAt.forEach((_, i) => this.boards.setColorAt(i, wood[Math.floor(hash(i) * 4)]));
+    this.poles.instanceColor!.needsUpdate = this.boards.instanceColor!.needsUpdate = true;
 
     // The bricks: each leaves the old wall as it goes, lies on the grass, and lands on the new one.
     const spare = (COLOURS[type] ?? COLOURS[3]).map((c) => new Color(c));
@@ -287,17 +330,15 @@ export class Rebuild {
 
     // Scaffolding, floor by floor; it comes down once the roof is on.
     const gone = span(t, D + 0.02, 0.97);
-    this.poleAt.forEach((p, i) => {
-      const k = snap(span(t, (p.y / h) * 0.13, (p.y / h) * 0.13 + 0.07)) * (1 - smooth(span(gone, (1 - p.y / h) * 0.6, (1 - p.y / h) * 0.6 + 0.4)));
-      this.m.copy(p.m);
-      if (k < 0.999) {
-        const e = this.m.elements;
-        const s = Math.max(0.0001, k);
-        for (const j of [0, 5, 10]) e[j] *= j === 5 || e[5] < 0.2 ? s : Math.min(1, s * 3);
-      }
-      this.poles.setMatrixAt(i, this.m);
-    });
-    this.poles.instanceMatrix.needsUpdate = true;
+    for (const [mesh, list] of [[this.poles, this.poleAt], [this.boards, this.boardAt]] as const) {
+      list.forEach((p, i) => {
+        const k = snap(span(t, (p.y / h) * 0.13, (p.y / h) * 0.13 + 0.07)) * (1 - smooth(span(gone, (1 - p.y / h) * 0.6, (1 - p.y / h) * 0.6 + 0.4)));
+        this.m.copy(p.m);
+        if (k < 0.999) this.m.scale(this.s.setScalar(Math.max(0.0001, k)));
+        mesh.setMatrixAt(i, this.m);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    }
 
     const S = this.size;
     this.brickAt.forEach((b, i) => {
@@ -335,7 +376,7 @@ export class Rebuild {
     this.restore(this.news);
     this.olds = this.news = null;
     this.root.visible = false;
-    this.bricks.count = this.poles.count = 0;
+    this.bricks.count = this.poles.count = this.boards.count = 0;
   }
 
   dispose() {
@@ -343,7 +384,7 @@ export class Rebuild {
     for (const c of this.cuts.values()) for (const m of c) m.dispose();
     this.oldDark.dispose();
     this.newDark.dispose();
-    for (const m of [this.bricks, this.poles]) {
+    for (const m of [this.bricks, this.poles, this.boards]) {
       m.geometry.dispose();
       m.dispose();
     }

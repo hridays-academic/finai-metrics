@@ -1,10 +1,10 @@
-// A plainer copy of a finished model, for when it is small in the picture: node models/far.mjs <name> [share of the corners kept] [how far a surface may move]
+// A plainer copy of a finished model, for when it is small in the picture: node models/far.mjs <name> [share of the corners kept] [how far a surface may move] [name of the copy]
 // Same parts, same names, same order of meshes, so the game can swap the shapes one for one (plane.ts).
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dequantize, meshopt, prune, weld } from "@gltf-transform/functions";
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
-const [name, ratio = "0.2", error = "0.01"] = process.argv.slice(2);
+const [name, ratio = "0.2", error = "0.01", to = `${process.argv[2]}-far`] = process.argv.slice(2);
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready, MeshoptSimplifier.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder, "meshopt.decoder": MeshoptDecoder });
 const doc = await io.read(`public/models/${name}.glb`);
@@ -38,5 +38,5 @@ for (const m of doc.getRoot().listMeshes())
     p.setIndices(doc.createAccessor().setType("SCALAR").setArray(new Uint32Array(out)).setBuffer(doc.getRoot().listBuffers()[0]));
   }
 await doc.transform(weld(), prune({ keepAttributes: true, keepLeaves: true, keepExtras: true }), meshopt({ encoder: MeshoptEncoder, level: "medium", quantizePosition: 14, quantizeNormal: 12, quantizeColor: 12, quantizeTexcoord: 14, quantizeGeneric: 12 }));
-await io.write(`public/models/${name}-far.glb`, doc);
+await io.write(`public/models/${to}.glb`, doc);
 console.log(name, Math.round(was / 1000) + "k ->", Math.round(now / 1000) + "k triangles");

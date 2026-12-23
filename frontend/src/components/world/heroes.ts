@@ -44,7 +44,7 @@ const HEROES: (Facts | null)[] = [
 const DYES: [number, () => number][] = [[0x2f7fe6, () => S.blue.c as number], [0x2358b8, () => S.blueDark.c as number]];
 const FACTORY = 0x2468e0;
 
-function dye(root: Object3D) {
+export function dye(root: Object3D) {
   if (S.blue.c === FACTORY) return;
   const from = DYES.map(([c]) => new Color(c));
   const to = DYES.map(([, c]) => new Color(c()));
@@ -62,6 +62,53 @@ function dye(root: Object3D) {
     }
     a.needsUpdate = true;
   });
+}
+
+/** The water a model marks a place for: still pools, a fountain's basins, and what flies between them. */
+export function fillWater(all: Model["marks"], group: Group, pools: NonNullable<Built["pools"]>, moves: ((t: number) => void)[], name = "", from = new Vector3()) {
+  const marks: Model["marks"] = new Map([...all].filter(([n]) => n.startsWith(name)).map(([n, p]) => [n.slice(name.length), { ...p, at: p.at.clone().sub(from) }]));
+  const wet: Object3D[] = [];
+  const arcs: Arc[] = [];
+  const lay = (w: Water, at: Vector3) => {
+    w.mesh.position.copy(at);
+    wet.push(w.mesh);
+    return w;
+  };
+  const p = marks.get("pool");
+  if (p) {
+    const [w, d] = [Number(p.extra.w), Number(p.extra.d)];
+    lay(new Water(new PlaneGeometry(w, d).rotateX(-Math.PI / 2), p.at.y, [0.07, 0.46, 0.54], 0.05), p.at);
+    pools.push({ x: p.at.x, z: p.at.z, w: w / 2, d: d / 2, y: p.at.y });
+  }
+  const basins = [0, 1, 2].map((i) => marks.get(`water${i}`));
+  basins.forEach((b, i) => {
+    if (!b) return;
+    const r = Number(b.extra.r);
+    const w = lay(new Water(new CircleGeometry(r, 48).rotateX(-Math.PI / 2), b.at.y, [0.1, 0.5, 0.55], 0.08), b.at);
+    w.uniforms.uDrop.value.set(b.at.x, b.at.z, 0.025, r);
+    if (i === 0) pools.push({ x: b.at.x, z: b.at.z, w: r + 0.04, d: 0, y: b.at.y });
+    // Each basin spills into the one below; the top one throws a plume.
+    const under = basins[i - 1];
+    if (!under) return;
+    const fall = b.at.y - under.at.y;
+    const n = i === 2 ? 8 : 16;
+    for (let q = 0; q < n; q++) {
+      const way = (q / n) * Math.PI * 2 + i * 0.3;
+      arcs.push({ at: [b.at.x + Math.cos(way) * r, b.at.y + 0.02, b.at.z + Math.sin(way) * r], way, reach: 0.34 + fall * 0.2, rise: 0.08, drop: fall });
+    }
+    if (i === 2) {
+      for (let q = 0; q < 6; q++) arcs.push({ at: [b.at.x, b.at.y, b.at.z], way: (q / 6) * Math.PI * 2, reach: 0.5, rise: 1.5, drop: 0, big: 1.1 });
+      for (let q = 0; q < 12; q++) arcs.push({ at: [b.at.x, b.at.y, b.at.z], way: (q / 12) * Math.PI * 2 + 0.2, reach: Number(basins[0]!.extra.r) * 0.78, rise: 0.9, drop: b.at.y - basins[0]!.at.y, big: 1.2 });
+    }
+  });
+  for (const [n, j] of marks) if (/^jet/.test(n)) for (const way of [0.4, 2.5, 4.6]) arcs.push({ at: [j.at.x, j.at.y - 0.4, j.at.z], way, reach: 0.22, rise: 1.9, drop: 0, big: 1.3 });
+  if (arcs.length) {
+    const s = spray(arcs, 7);
+    wet.push(s.mesh);
+    moves.push((t) => s.tick(t));
+  }
+  group.add(...wet);
+  group.userData.wet = wet;
 }
 
 export class Heroes {
@@ -181,7 +228,7 @@ export class Heroes {
     const box = (b: Box) => new Box3(new Vector3(b[0], b[1], b[2]), new Vector3(b[3], b[4], b[5]));
     const taps: Tap[] = (f.taps ?? []).map(([kind, b, obj]) => ({ kind, box: box(b), obj: obj ? part(obj) : undefined }));
     const pools: NonNullable<Built["pools"]> = [];
-    if (f.wet) this.fill(m, group, pools, moves);
+    if (f.wet) fillWater(m.marks, group, pools, moves);
     if (f.cars) taps.push(...this.park(group));
     const crooked = part("crooked");
     if (crooked) crooked.rotation.z = -0.12;
@@ -205,52 +252,6 @@ export class Heroes {
       strolls: f.strolls,
       doorPivot: door,
     };
-  }
-
-  /** The water a model marks a place for: still pools, a fountain's basins, and what flies between them. */
-  private fill(m: Model, group: Group, pools: NonNullable<Built["pools"]>, moves: ((t: number) => void)[]) {
-    const wet: Object3D[] = [];
-    const arcs: Arc[] = [];
-    const lay = (w: Water, at: Vector3) => {
-      w.mesh.position.copy(at);
-      wet.push(w.mesh);
-      return w;
-    };
-    const p = m.marks.get("pool");
-    if (p) {
-      const [w, d] = [Number(p.extra.w), Number(p.extra.d)];
-      lay(new Water(new PlaneGeometry(w, d).rotateX(-Math.PI / 2), p.at.y, [0.07, 0.46, 0.54], 0.05), p.at);
-      pools.push({ x: p.at.x, z: p.at.z, w: w / 2, d: d / 2, y: p.at.y });
-    }
-    const basins = [0, 1, 2].map((i) => m.marks.get(`water${i}`));
-    basins.forEach((b, i) => {
-      if (!b) return;
-      const r = Number(b.extra.r);
-      const w = lay(new Water(new CircleGeometry(r, 48).rotateX(-Math.PI / 2), b.at.y, [0.1, 0.5, 0.55], 0.08), b.at);
-      w.uniforms.uDrop.value.set(b.at.x, b.at.z, 0.025, r);
-      if (i === 0) pools.push({ x: b.at.x, z: b.at.z, w: r + 0.04, d: 0, y: b.at.y });
-      // Each basin spills into the one below; the top one throws a plume.
-      const under = basins[i - 1];
-      if (!under) return;
-      const fall = b.at.y - under.at.y;
-      const n = i === 2 ? 8 : 16;
-      for (let q = 0; q < n; q++) {
-        const way = (q / n) * Math.PI * 2 + i * 0.3;
-        arcs.push({ at: [b.at.x + Math.cos(way) * r, b.at.y + 0.02, b.at.z + Math.sin(way) * r], way, reach: 0.34 + fall * 0.2, rise: 0.08, drop: fall });
-      }
-      if (i === 2) {
-        for (let q = 0; q < 6; q++) arcs.push({ at: [b.at.x, b.at.y, b.at.z], way: (q / 6) * Math.PI * 2, reach: 0.5, rise: 1.5, drop: 0, big: 1.1 });
-        for (let q = 0; q < 12; q++) arcs.push({ at: [b.at.x, b.at.y, b.at.z], way: (q / 12) * Math.PI * 2 + 0.2, reach: Number(basins[0]!.extra.r) * 0.78, rise: 0.9, drop: b.at.y - basins[0]!.at.y, big: 1.2 });
-      }
-    });
-    for (const [n, j] of m.marks) if (/^jet/.test(n)) for (const way of [0.4, 2.5, 4.6]) arcs.push({ at: [j.at.x, j.at.y - 0.4, j.at.z], way, reach: 0.22, rise: 1.9, drop: 0, big: 1.3 });
-    if (arcs.length) {
-      const s = spray(arcs, 7);
-      wet.push(s.mesh);
-      moves.push((t) => s.tick(t));
-    }
-    group.add(...wet);
-    group.userData.wet = wet;
   }
 
   /** Four cars in a line, noses out, turned a little towards you. Tap one: lamps flash, the engine shakes it, the doors go up. */
