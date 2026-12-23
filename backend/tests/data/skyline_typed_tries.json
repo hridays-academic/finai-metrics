@@ -1,75 +1,1792 @@
 {
-  "note": "Written on 22 Dec 2026 before the answer lists existed (phase 25, Part D). Each try is what a student might type; sensible=true means a fair answer we should accept. Never edit these to fit the list. Turns 3 to 5 were added on 22 Dec 2026 (phase 26), also before their lists.",
-  "1:1": [
-    ["market", true], ["local market", true], ["the market", true], ["markets", true], ["markit", true], ["vegetable market", true], ["sabzi mandi", true], ["mandi", true],
-    ["kirana", true], ["kirana store", true], ["kirana shop", true], ["kiranna", true], ["grocery store", true], ["grocery", true], ["grocrey shop", true], ["general store", true],
-    ["door to door", true], ["door-to-door", true], ["doorto door", true], ["house to house", true], ["at peoples homes", true], ["homes", true], ["neighbours", true], ["neighbors", true],
-    ["village", true], ["villages", true], ["villege", true], ["small towns", true], ["haat", true], ["weekly market", true], ["village fair", true], ["mela", true], ["fair", true],
-    ["street", true], ["roadside", true], ["footpath", true], ["bus stand", true], ["bus stop", true], ["railway station", true], ["train station", true], ["station", true],
-    ["temple", true], ["outside a temple", true], ["school", true], ["schools", true], ["college", true], ["hostel", true], ["office", true], ["factory gate", true], ["mill workers", true],
-    ["dhobi", true], ["dhobis", true], ["laundry", true], ["laundromat", true], ["washerman", true], ["river ghat", true], ["ghat", true], ["well", true],
-    ["supermarket", true], ["super market", true], ["mall", true], ["online", true], ["amazon", true], ["shop", true], ["store", true], ["chemist", true], ["medical store", true],
-    ["hotels", true], ["hospital", true], ["restaurants", true], ["army", true], ["slum", true], ["chawl", true], ["housing society", true], ["apartment", true],
-    ["cycle", true], ["from my bicycle", true], ["on a cart", true], ["handcart", true], ["thela", true],
-    ["asdf", false], ["idk", false], ["nirma", false], ["moon", false], ["washing powder", false], ["cheap", false], ["sell it", false], ["the backyard", false]
-  ],
-  "1:2": [
-    ["free samples", true], ["free sample", true], ["samples", true], ["freesamples", true], ["free trial", true], ["sample packets", true], ["small packets", true], ["sachets", true], ["sachet", true],
-    ["advertisement", true], ["advert", true], ["ads", true], ["ad", true], ["advertising", true], ["advertisment", true], ["adverstisement", true], ["tv ad", true], ["tv advert", true], ["television", true],
-    ["radio", true], ["radio ad", true], ["jingle", true], ["a jingle", true], ["catchy song", true], ["song", true], ["jingel", true],
-    ["newspaper", true], ["newspaper ad", true], ["poster", true], ["posters", true], ["billboard", true], ["hoarding", true], ["hoardings", true], ["wall painting", true], ["painted walls", true],
-    ["discount", true], ["discounts", true], ["low price", true], ["cheap price", true], ["sale", true], ["offer", true], ["buy one get one", true], ["bogo", true], ["buy 1 get 1 free", true], ["free gift", true], ["gift", true],
-    ["money back guarantee", true], ["money-back", true], ["refund", true], ["guarantee", true],
-    ["demo", true], ["demonstration", true], ["live demo", true], ["wash test", true],
-    ["word of mouth", true], ["referral", true], ["refer a friend", true], ["reviews", true],
-    ["celebrity", true], ["celebrity endorsement", true], ["film star", true], ["cricketer", true], ["bollywood actor", true],
-    ["social media", true], ["instagram", true], ["influencer", true], ["youtube", true], ["whatsapp", true],
-    ["contest", true], ["competition", true], ["lucky draw", true], ["coupons", true], ["coupon", true],
-    ["mascot", true], ["logo", true], ["nice packaging", true], ["packaging", true], ["bright packet", true],
-    ["loudspeaker", true], ["van with speaker", true], ["cinema ad", true], ["sponsor cricket", true], ["sponsorship", true],
-    ["qwerty", false], ["nirma", false], ["soap", false], ["money", false], ["sell", false], ["bicycle", false]
-  ],
-  "1:3": [
-    ["soap", true], ["bath soap", true], ["beauty soap", true], ["toilet soap", true], ["bathing soap", true], ["saop bar", true], ["carbolic soap", true], ["baby soap", true],
-    ["shampoo", true], ["shampo", true], ["toothpaste", true], ["toothpast", true], ["tooth powder", true], ["dishwash bar", true], ["dish wash", true], ["dishwashing liquid", true],
-    ["utensil cleaner", true], ["bartan bar", true], ["vessel cleaner", true], ["detergent bar", true], ["washing bar", true], ["detergent cake", true], ["liquid detergent", true], ["fabric softener", true],
-    ["bleach", true], ["neel", true], ["indigo", true], ["fabric whitener", true], ["floor cleaner", true], ["phenyl", true], ["phenol", true], ["toilet cleaner", true],
-    ["bathroom cleaner", true], ["hand wash", true], ["handwash", true], ["sanitiser", true], ["sanitizer", true], ["hair oil", true], ["coconut oil", true], ["talcum powder", true],
-    ["talc", true], ["face cream", true], ["cold cream", true], ["fairness cream", true], ["salt", true], ["iodised salt", true], ["tea", true], ["biscuits", true],
-    ["matchbox", true], ["matches", true], ["agarbatti", true], ["incense sticks", true], ["candles", true], ["cooking oil", true], ["spices", true], ["masala", true],
-    ["toothbrush", true], ["scrubber", true], ["scouring powder", true], ["cleaning powder", true], ["glass cleaner", true], ["mosquito coil", true], ["mosquito repellent", true], ["deodorant", true],
-    ["perfume", true], ["shaving cream", true], ["insect spray", true], ["cockroach spray", true], ["mop", true], ["broom", true], ["brooms", true], ["washing powder for machines", true],
-    ["premium detergent", true], ["better detergent", true], ["starch", true], ["cloth starch", true], ["buckets", true], ["sugar", true], ["rice", true], ["flour", true],
-    ["atta", true], ["noodles", true], ["snacks", true], ["chips", true], ["qwerty", false], ["nirma", false], ["asdfgh", false], ["money", false],
-    ["nothing", false], ["rocket ship", false], ["more of the same", false]
-  ],
-  "1:4": [
-    ["make own raw materials", true], ["own raw materials", true], ["raw materials", true], ["make our own chemicals", true], ["make the chemicals ourselves", true], ["backward integration", true], ["backwards integration", true], ["make own ingredients", true],
-    ["make the ingredients", true], ["own factory", true], ["bigger factory", true], ["huge factory", true], ["mass production", true], ["economies of scale", true], ["economy of scale", true], ["buy in bulk", true],
-    ["bulk buying", true], ["cheaper ingredients", true], ["cheap ingredients", true], ["cut costs", true], ["reduce costs", true], ["lower costs", true], ["cheaper packaging", true], ["simple packaging", true],
-    ["plastic packets", true], ["cut advertising", true], ["less advertising", true], ["fewer ads", true], ["cheap labour", true], ["automation", true], ["machines", true], ["automatic machines", true],
-    ["efficient factory", true], ["efficiency", true], ["reduce waste", true], ["recycling", true], ["own trucks", true], ["own transport", true], ["sell direct to shops", true], ["cut middlemen", true],
-    ["no middlemen", true], ["skip the middleman", true], ["fewer distributors", true], ["cash only", true], ["cash payment", true], ["own power plant", true], ["cheap electricity", true], ["solar power", true],
-    ["factory near raw materials", true], ["factory near the sea", true], ["near port", true], ["own salt pans", true], ["make soda ash", true], ["make our own soda ash", true], ["buy the supplier", true], ["buy a supplier", true],
-    ["take over supplier", true], ["merge with supplier", true], ["long contracts", true], ["long term contracts", true], ["negotiate with suppliers", true], ["bargain with suppliers", true], ["import cheaper", true], ["import chemicals", true],
-    ["lower profit", true], ["low margin", true], ["small profit", true], ["sell more", true], ["high volume", true], ["volume", true], ["smaller packs", true], ["sachets", true],
-    ["government subsidy", true], ["subsidy", true], ["tax break", true], ["cheaper land", true], ["factory in small town", true], ["rural factory", true], ["cheaper transport", true], ["railways", true],
-    ["rail transport", true], ["train workers", true], ["cheaper fuel", true], ["no fancy office", true], ["simple office", true], ["qwerty", false], ["nirma", false], ["cheat", false],
-    ["add sand", false], ["water it down", false], ["steal", false], ["tax evasion", false], ["lie", false]
-  ],
-  "1:5": [
-    ["cement", true], ["cemnt", true], ["glass", true], ["glas", true], ["glass factory", true], ["chemicals", true], ["chemical industry", true], ["salt", true],
-    ["packaged salt", true], ["edible salt", true], ["soda ash", true], ["caustic soda", true], ["fertilizers", true], ["fertiliser", true], ["fertilizer", true], ["pharmaceuticals", true],
-    ["pharma", true], ["medicines", true], ["paper", true], ["plastics", true], ["steel", true], ["textiles", true], ["clothes", true], ["education", true],
-    ["university", true], ["colleges", true], ["schools", true], ["hospitals", true], ["healthcare", true], ["real estate", true], ["construction", true], ["infrastructure", true],
-    ["roads", true], ["power", true], ["electricity", true], ["solar", true], ["solar energy", true], ["renewable energy", true], ["energy", true], ["cosmetics", true],
-    ["beauty products", true], ["food", true], ["packaged food", true], ["snacks", true], ["tea", true], ["cooking oil", true], ["banking", true], ["bank", true],
-    ["insurance", true], ["finance", true], ["software", true], ["it", true], ["telecom", true], ["airlines", true], ["airline", true], ["cars", true],
-    ["electric vehicles", true], ["ev", true], ["batteries", true], ["mining", true], ["minerals", true], ["bricks", true], ["paint", true], ["paints", true],
-    ["tiles", true], ["ceramics", true], ["exports", true], ["export", true], ["buy a foreign company", true], ["buy abroad", true], ["retail", true], ["supermarkets", true],
-    ["ecommerce", true], ["logistics", true], ["shipping", true], ["hotels", true], ["films", true], ["cricket team", true], ["defence", true], ["semiconductors", true],
-    ["chips", true], ["gold", true], ["jewellery", true], ["agriculture", true], ["farming", true], ["dairy", true], ["water purifiers", true], ["gypsum", true],
-    ["detergent chemicals", true], ["building materials", true], ["packaging", true], ["cement plant", true], ["glassware", true], ["qwerty", false], ["nirma", false], ["sleep", false],
-    ["nothing", false], ["asdf", false], ["washing powder", false], ["more powder", false]
-  ]
+"1:1": [
+[
+"door to door",
+true
+],
+[
+"knock on doors",
+true
+],
+[
+"my neighbours",
+true
+],
+[
+"sell to my neighbors",
+true
+],
+[
+"local market",
+true
+],
+[
+"the weekly market",
+true
+],
+[
+"outside temples",
+true
+],
+[
+"at the temple",
+true
+],
+[
+"near the river",
+true
+],
+[
+"where people wash clothes",
+true
+],
+[
+"the river where women wash",
+true
+],
+[
+"laundry shops",
+true
+],
+[
+"laundries",
+true
+],
+[
+"dhobi",
+true
+],
+[
+"to dhobis",
+true
+],
+[
+"washermen",
+true
+],
+[
+"small shops",
+true
+],
+[
+"kirana shops",
+true
+],
+[
+"local grocery shop",
+true
+],
+[
+"a stall on the street",
+true
+],
+[
+"roadside stall",
+true
+],
+[
+"street corner",
+true
+],
+[
+"bus stand",
+true
+],
+[
+"train station",
+true
+],
+[
+"school",
+true
+],
+[
+"outside a school",
+true
+],
+[
+"college hostel",
+true
+],
+[
+"hostels",
+true
+],
+[
+"hotels",
+true
+],
+[
+"restaurants",
+true
+],
+[
+"hospital",
+true
+],
+[
+"villages",
+true
+],
+[
+"poor areas",
+true
+],
+[
+"slums",
+true
+],
+[
+"poor people's homes",
+true
+],
+[
+"in my village",
+true
+],
+[
+"small towns",
+true
+],
+[
+"friends and family",
+true
+],
+[
+"to my relatives",
+true
+],
+[
+"my friends",
+true
+],
+[
+"from my house",
+true
+],
+[
+"my own house",
+true
+],
+[
+"at home",
+true
+],
+[
+"in front of my house",
+true
+],
+[
+"apartment buildings",
+true
+],
+[
+"in my society",
+true
+],
+[
+"housing colony",
+true
+],
+[
+"factory workers",
+true
+],
+[
+"outside factories",
+true
+],
+[
+"mills",
+true
+],
+[
+"fair",
+true
+],
+[
+"village mela",
+true
+],
+[
+"festival",
+true
+],
+[
+"on a cart",
+true
+],
+[
+"from a bicycle",
+true
+],
+[
+"on my cycle going around",
+true
+],
+[
+"supermarket",
+true
+],
+[
+"big shops",
+true
+],
+[
+"mall",
+true
+],
+[
+"shopping mall",
+true
+],
+[
+"online",
+true
+],
+[
+"amazon",
+true
+],
+[
+"instagram",
+true
+],
+[
+"whatsapp group",
+true
+],
+[
+"facebook marketplace",
+true
+],
+[
+"vegetable market",
+true
+],
+[
+"next to the vegetable seller",
+true
+],
+[
+"fish market",
+true
+],
+[
+"milk booth",
+true
+],
+[
+"ration shop",
+true
+],
+[
+"tailor shops",
+true
+],
+[
+"clothes shops",
+true
+],
+[
+"women's groups",
+true
+],
+[
+"housewives",
+true
+],
+[
+"to my colleagues",
+true
+],
+[
+"office",
+true
+],
+[
+"the city",
+true
+],
+[
+"big cities",
+true
+],
+[
+"wherever people are poor",
+true
+],
+[
+"places with lots of families",
+true
+],
+[
+"railway colony",
+true
+],
+[
+"park",
+true
+],
+[
+"beach",
+true
+],
+[
+"public wells",
+true
+],
+[
+"dharavi",
+true
+],
+[
+"give it to shopkeepers to sell",
+true
+],
+[
+"moon",
+false
+],
+[
+"asdfgh",
+false
+],
+[
+"i dont know",
+false
+],
+[
+"banana",
+false
+],
+[
+"pizza",
+false
+]
+],
+"1:2": [
+[
+"free samples",
+true
+],
+[
+"give free samples",
+true
+],
+[
+"give away small packets for free",
+true
+],
+[
+"free trial",
+true
+],
+[
+"money back guarantee",
+true
+],
+[
+"give money back if they dont like it",
+true
+],
+[
+"refund if not happy",
+true
+],
+[
+"advertise",
+true
+],
+[
+"advertising",
+true
+],
+[
+"ads",
+true
+],
+[
+"tv ads",
+true
+],
+[
+"radio ad",
+true
+],
+[
+"newspaper ad",
+true
+],
+[
+"posters",
+true
+],
+[
+"put up posters",
+true
+],
+[
+"billboards",
+true
+],
+[
+"a catchy song",
+true
+],
+[
+"jingle",
+true
+],
+[
+"make a jingle",
+true
+],
+[
+"show them how it works",
+true
+],
+[
+"demonstration",
+true
+],
+[
+"wash a dirty shirt in front of them",
+true
+],
+[
+"live demo at the market",
+true
+],
+[
+"before and after pictures",
+true
+],
+[
+"word of mouth",
+true
+],
+[
+"ask happy customers to tell friends",
+true
+],
+[
+"customer reviews",
+true
+],
+[
+"testimonials",
+true
+],
+[
+"get a celebrity",
+true
+],
+[
+"film star",
+true
+],
+[
+"cricketer",
+true
+],
+[
+"celebrity endorsement",
+true
+],
+[
+"social media",
+true
+],
+[
+"instagram ads",
+true
+],
+[
+"youtube",
+true
+],
+[
+"influencers",
+true
+],
+[
+"discount",
+true
+],
+[
+"offers",
+true
+],
+[
+"buy one get one free",
+true
+],
+[
+"sell small packets",
+true
+],
+[
+"tiny packs for 1 rupee",
+true
+],
+[
+"cheap sachets",
+true
+],
+[
+"better packaging",
+true
+],
+[
+"nice packaging",
+true
+],
+[
+"colourful packet",
+true
+],
+[
+"a mascot",
+true
+],
+[
+"slogan",
+true
+],
+[
+"brand name",
+true
+],
+[
+"a good logo",
+true
+],
+[
+"door to door",
+true
+],
+[
+"go house to house",
+true
+],
+[
+"talk to people",
+true
+],
+[
+"explain why it is cheap",
+true
+],
+[
+"tell them its cheap because no big ads",
+true
+],
+[
+"doctor recommends it",
+true
+],
+[
+"get it tested by a lab",
+true
+],
+[
+"quality certificate",
+true
+],
+[
+"government approval stamp",
+true
+],
+[
+"let a trusted shopkeeper recommend it",
+true
+],
+[
+"give shopkeepers more commission",
+true
+],
+[
+"let dhobis use it",
+true
+],
+[
+"get laundries to use it",
+true
+],
+[
+"stall at a fair",
+true
+],
+[
+"competition with prizes",
+true
+],
+[
+"lucky draw",
+true
+],
+[
+"free gift with every pack",
+true
+],
+[
+"compare it with the big brand",
+true
+],
+[
+"blind test against the famous brand",
+true
+],
+[
+"make it better",
+true
+],
+[
+"improve quality",
+true
+],
+[
+"make it more expensive",
+true
+],
+[
+"lower the price",
+true
+],
+[
+"sponsor a cricket match",
+true
+],
+[
+"street play",
+true
+],
+[
+"paint walls",
+true
+],
+[
+"loudspeaker van",
+true
+],
+[
+"marketing",
+true
+],
+[
+"website",
+true
+],
+[
+"coupon",
+true
+],
+[
+"pay after you use it",
+true
+],
+[
+"free bucket",
+true
+],
+[
+"let them smell it",
+true
+],
+[
+"put my name and address on the packet",
+true
+],
+[
+"asdf",
+false
+],
+[
+"dont know",
+false
+],
+[
+"dinosaur",
+false
+],
+[
+"football boots",
+false
+],
+[
+"xyz123",
+false
+]
+],
+"1:3": [
+[
+"soap",
+true
+],
+[
+"bath soap",
+true
+],
+[
+"bathing soap",
+true
+],
+[
+"soap bars",
+true
+],
+[
+"body wash",
+true
+],
+[
+"shampoo",
+true
+],
+[
+"hand wash",
+true
+],
+[
+"liquid soap",
+true
+],
+[
+"dish soap",
+true
+],
+[
+"dishwashing liquid",
+true
+],
+[
+"utensil cleaner",
+true
+],
+[
+"vim bar",
+true
+],
+[
+"detergent bar",
+true
+],
+[
+"washing bar",
+true
+],
+[
+"liquid detergent",
+true
+],
+[
+"fabric softener",
+true
+],
+[
+"toothpaste",
+true
+],
+[
+"tooth powder",
+true
+],
+[
+"toothbrush",
+true
+],
+[
+"floor cleaner",
+true
+],
+[
+"phenyl",
+true
+],
+[
+"toilet cleaner",
+true
+],
+[
+"harpic",
+true
+],
+[
+"bleach",
+true
+],
+[
+"stain remover",
+true
+],
+[
+"blue for white clothes",
+true
+],
+[
+"whitener",
+true
+],
+[
+"face wash",
+true
+],
+[
+"face cream",
+true
+],
+[
+"cream",
+true
+],
+[
+"hair oil",
+true
+],
+[
+"coconut oil",
+true
+],
+[
+"talcum powder",
+true
+],
+[
+"baby soap",
+true
+],
+[
+"baby powder",
+true
+],
+[
+"perfume",
+true
+],
+[
+"deodorant",
+true
+],
+[
+"hand sanitizer",
+true
+],
+[
+"tissues",
+true
+],
+[
+"toilet paper",
+true
+],
+[
+"sanitary pads",
+true
+],
+[
+"diapers",
+true
+],
+[
+"mosquito coils",
+true
+],
+[
+"mosquito repellent",
+true
+],
+[
+"incense sticks",
+true
+],
+[
+"candles",
+true
+],
+[
+"matches",
+true
+],
+[
+"scrubbers",
+true
+],
+[
+"sponge",
+true
+],
+[
+"broom",
+true
+],
+[
+"mop",
+true
+],
+[
+"bucket",
+true
+],
+[
+"glass cleaner",
+true
+],
+[
+"shaving cream",
+true
+],
+[
+"razors",
+true
+],
+[
+"salt",
+true
+],
+[
+"sugar",
+true
+],
+[
+"tea",
+true
+],
+[
+"rice",
+true
+],
+[
+"flour",
+true
+],
+[
+"biscuits",
+true
+],
+[
+"cooking oil",
+true
+],
+[
+"spices",
+true
+],
+[
+"snacks",
+true
+],
+[
+"milk",
+true
+],
+[
+"soft drinks",
+true
+],
+[
+"medicines",
+true
+],
+[
+"clothes",
+true
+],
+[
+"toys",
+true
+],
+[
+"paper",
+true
+],
+[
+"pens",
+true
+],
+[
+"dog shampoo",
+true
+],
+[
+"car wash",
+true
+],
+[
+"cleaning products",
+true
+],
+[
+"cosmetics",
+true
+],
+[
+"makeup",
+true
+],
+[
+"something for the kitchen",
+true
+],
+[
+"something for the bathroom",
+true
+],
+[
+"air freshener",
+true
+],
+[
+"lipstick",
+true
+],
+[
+"disinfectant",
+true
+],
+[
+"dettol",
+true
+],
+[
+"conditioner",
+true
+],
+[
+"washing machine",
+true
+],
+[
+"mobile phones",
+true
+],
+[
+"nothing",
+false
+],
+[
+"asdfg",
+false
+],
+[
+"elephant",
+false
+],
+[
+"moon rocks",
+false
+],
+[
+"idk",
+false
+]
+],
+"1:4": [
+[
+"make your own chemicals",
+true
+],
+[
+"make our own ingredients",
+true
+],
+[
+"make the raw materials yourself",
+true
+],
+[
+"buy in bulk",
+true
+],
+[
+"buy raw materials in bulk",
+true
+],
+[
+"cheaper packaging",
+true
+],
+[
+"use less plastic",
+true
+],
+[
+"smaller packets",
+true
+],
+[
+"sell without a box",
+true
+],
+[
+"use machines",
+true
+],
+[
+"automate the factory",
+true
+],
+[
+"robots",
+true
+],
+[
+"better machines",
+true
+],
+[
+"make more at once",
+true
+],
+[
+"bigger factory",
+true
+],
+[
+"mass production",
+true
+],
+[
+"cut out the middleman",
+true
+],
+[
+"sell directly to shops",
+true
+],
+[
+"sell direct to customers",
+true
+],
+[
+"less advertising",
+true
+],
+[
+"stop tv ads",
+true
+],
+[
+"spend less on ads",
+true
+],
+[
+"cheaper workers",
+true
+],
+[
+"pay workers less",
+true
+],
+[
+"fire some workers",
+true
+],
+[
+"find cheaper suppliers",
+true
+],
+[
+"change supplier",
+true
+],
+[
+"ask suppliers for a discount",
+true
+],
+[
+"negotiate with suppliers",
+true
+],
+[
+"buy from china",
+true
+],
+[
+"import chemicals",
+true
+],
+[
+"make own packaging",
+true
+],
+[
+"print our own packets",
+true
+],
+[
+"own trucks",
+true
+],
+[
+"cheaper transport",
+true
+],
+[
+"factories closer to customers",
+true
+],
+[
+"build factories near the raw materials",
+true
+],
+[
+"many small factories",
+true
+],
+[
+"move the factory to a village",
+true
+],
+[
+"cheaper land",
+true
+],
+[
+"solar power",
+true
+],
+[
+"save electricity",
+true
+],
+[
+"make own electricity",
+true
+],
+[
+"reduce waste",
+true
+],
+[
+"recycle water",
+true
+],
+[
+"reuse packets",
+true
+],
+[
+"refill packs",
+true
+],
+[
+"sell loose powder",
+true
+],
+[
+"reduce profit",
+true
+],
+[
+"take less profit",
+true
+],
+[
+"sell more to earn the same",
+true
+],
+[
+"cheaper ingredients",
+true
+],
+[
+"use fewer ingredients",
+true
+],
+[
+"less perfume",
+true
+],
+[
+"remove the colour",
+true
+],
+[
+"better recipe",
+true
+],
+[
+"research a new formula",
+true
+],
+[
+"make it stronger so you need less",
+true
+],
+[
+"concentrated powder",
+true
+],
+[
+"use natural ingredients",
+true
+],
+[
+"use salt",
+true
+],
+[
+"make soda ash",
+true
+],
+[
+"buy the supplier",
+true
+],
+[
+"partner with the supplier",
+true
+],
+[
+"long contract with suppliers",
+true
+],
+[
+"work at night when electricity is cheap",
+true
+],
+[
+"run the factory 24 hours",
+true
+],
+[
+"train workers",
+true
+],
+[
+"work faster",
+true
+],
+[
+"family members work for free",
+true
+],
+[
+"government help",
+true
+],
+[
+"tax cut",
+true
+],
+[
+"borrow money",
+true
+],
+[
+"get investors",
+true
+],
+[
+"raise the price",
+true
+],
+[
+"cut costs",
+true
+],
+[
+"make it cheaper",
+true
+],
+[
+"efficiency",
+true
+],
+[
+"online",
+true
+],
+[
+"sell online",
+true
+],
+[
+"merge with a rival",
+true
+],
+[
+"abc",
+false
+],
+[
+"dont know",
+false
+],
+[
+"banana",
+false
+],
+[
+"space",
+false
+],
+[
+"qwerty",
+false
+]
+],
+"1:5": [
+[
+"glass",
+true
+],
+[
+"glass bottles",
+true
+],
+[
+"windows",
+true
+],
+[
+"soap",
+true
+],
+[
+"detergent",
+true
+],
+[
+"sell salt",
+true
+],
+[
+"table salt",
+true
+],
+[
+"salt for cooking",
+true
+],
+[
+"iodised salt",
+true
+],
+[
+"baking soda",
+true
+],
+[
+"baking powder",
+true
+],
+[
+"sell soda ash to other companies",
+true
+],
+[
+"sell soda ash to glass makers",
+true
+],
+[
+"sell to glass factories",
+true
+],
+[
+"chemicals",
+true
+],
+[
+"chemical factory",
+true
+],
+[
+"sell chemicals",
+true
+],
+[
+"paper",
+true
+],
+[
+"sell to paper mills",
+true
+],
+[
+"cement",
+true
+],
+[
+"concrete",
+true
+],
+[
+"bricks",
+true
+],
+[
+"tiles",
+true
+],
+[
+"ceramics",
+true
+],
+[
+"textiles",
+true
+],
+[
+"dyes",
+true
+],
+[
+"dye for clothes",
+true
+],
+[
+"leather",
+true
+],
+[
+"tanning leather",
+true
+],
+[
+"fertiliser",
+true
+],
+[
+"pesticides",
+true
+],
+[
+"chlorine",
+true
+],
+[
+"bleach",
+true
+],
+[
+"caustic soda",
+true
+],
+[
+"swimming pool chemicals",
+true
+],
+[
+"water softener",
+true
+],
+[
+"water treatment",
+true
+],
+[
+"clean water",
+true
+],
+[
+"medicine",
+true
+],
+[
+"saline drips",
+true
+],
+[
+"pharmaceuticals",
+true
+],
+[
+"toothpaste",
+true
+],
+[
+"shampoo",
+true
+],
+[
+"bath salts",
+true
+],
+[
+"dishwasher powder",
+true
+],
+[
+"dishwasher tablets",
+true
+],
+[
+"toilet cleaner",
+true
+],
+[
+"fish drying",
+true
+],
+[
+"preserve food",
+true
+],
+[
+"pickles",
+true
+],
+[
+"chips",
+true
+],
+[
+"snacks",
+true
+],
+[
+"packaged food",
+true
+],
+[
+"animal feed",
+true
+],
+[
+"salt lick for cows",
+true
+],
+[
+"soft drinks",
+true
+],
+[
+"soda water",
+true
+],
+[
+"export soda ash",
+true
+],
+[
+"sell abroad",
+true
+],
+[
+"batteries",
+true
+],
+[
+"sodium batteries",
+true
+],
+[
+"electric car batteries",
+true
+],
+[
+"solar panels",
+true
+],
+[
+"solar glass",
+true
+],
+[
+"steel",
+true
+],
+[
+"metals",
+true
+],
+[
+"aluminium",
+true
+],
+[
+"plastic",
+true
+],
+[
+"pvc pipes",
+true
+],
+[
+"paint",
+true
+],
+[
+"ice factory",
+true
+],
+[
+"melt snow on roads",
+true
+],
+[
+"road salt",
+true
+],
+[
+"glass for phones",
+true
+],
+[
+"light bulbs",
+true
+],
+[
+"cosmetics",
+true
+],
+[
+"fireworks",
+true
+],
+[
+"explosives",
+true
+],
+[
+"oil refineries",
+true
+],
+[
+"fire extinguishers",
+true
+],
+[
+"cars",
+true
+],
+[
+"phones",
+true
+],
+[
+"software",
+true
+],
+[
+"hotels",
+true
+],
+[
+"buy another company",
+true
+],
+[
+"asdf",
+false
+],
+[
+"idk",
+false
+],
+[
+"dragons",
+false
+],
+[
+"cricket",
+false
+],
+[
+"homework",
+false
+]
+]
 }

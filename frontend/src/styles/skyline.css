@@ -500,10 +500,6 @@
 .sky-real-text {
   line-height: 1.5;
 }
-.sky-versus {
-  color: var(--gold);
-  font-weight: 600;
-}
 .sky-foot-notes {
   display: flex;
   flex-wrap: wrap;

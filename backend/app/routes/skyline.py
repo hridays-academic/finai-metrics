@@ -85,24 +85,53 @@ def answer(n: int, t: int, body: skyline.AnswerIn) -> skyline.TurnResult:
         return skyline.answer(conn, n, t, body)
 
 
-# Phase 25: a typed try. Limited per IP so the answer list can't be harvested
-# by guessing (generous enough for a classroom behind one address).
-TRY_LIMITS = [(60, 60), (3600, 600)]
+# Phase 27: Skyline's calls have their own per-IP limit, so 40 students behind
+# one school connection can play at once (up to about 25 calls a minute each at a
+# quick pace). Everything else keeps the app's usual limits.
+PLAY_LIMITS = [(60, 1600), (3600, 12000)]
+# Typed tries are held down where it matters: each turn in play (a note this
+# server gave out) has its own small allowance of wrong guesses. A try that
+# names no turn in play shares one allowance per IP. All tries from one IP
+# together are capped too, so the list can't be harvested with fresh turns.
+TURN_TRIES = [(60, 20), (3600, 60)]
+LOOSE_TRIES = [(60, 60), (3600, 600)]
+ALL_TRIES = [(60, 400), (3600, 4000)]
 
 
-def _try_limit(request: Request) -> None:
-    if not get_settings().auth_rate_limits_enabled:  # the test suite only
-        return
-    ip = rate_limit.client_ip(request.headers, request.client.host if request.client else None)
-    result = rate_limit.check_key("skyline_try", ip, TRY_LIMITS)
+def _hold(scope: str, value: str, windows: list[tuple[int, int]]) -> None:
+    result = rate_limit.check_key(scope, value, windows)
     if not result.allowed:
         raise HTTPException(status_code=429, detail="Too many tries at once. Wait a moment and try again.",
                             headers={"Retry-After": str(result.retry_after)})
 
 
+def _ip(request: Request) -> str:
+    return rate_limit.client_ip(request.headers, request.client.host if request.client else None)
+
+
+def play_limit(request: Request) -> None:
+    """Skyline's own per-IP limit, in place of the data limiter (main.py includes this router with it)."""
+    if get_settings().auth_rate_limits_enabled:  # off in the test suite only
+        _hold("skyline", _ip(request), PLAY_LIMITS)
+
+
+def _try_limit(request: Request, n: int, t: int, body: skyline.AnswerIn) -> None:
+    if not get_settings().auth_rate_limits_enabled:
+        return
+    ip = _ip(request)
+    _hold("skyline_try", ip, ALL_TRIES)
+    with get_conn() as conn:
+        mine = skyline.in_play(conn, body.game or body.clock, n, t)
+    if mine:
+        _hold("skyline_turn", body.game or body.clock or "", TURN_TRIES)
+    else:
+        _hold("skyline_loose", ip, LOOSE_TRIES)
+
+
 @router.post("/api/skyline/days/{n}/turns/{t}/try", response_model=skyline.TryOut,
-             dependencies=[Depends(_on), Depends(_try_limit)])
-def try_typed(n: int, t: int, body: skyline.AnswerIn) -> skyline.TryOut:
+             dependencies=[Depends(_on)])
+def try_typed(n: int, t: int, body: skyline.AnswerIn, request: Request) -> skyline.TryOut:
+    _try_limit(request, n, t, body)
     with get_conn() as conn:
         return skyline.try_typed(conn, n, t, body)
 

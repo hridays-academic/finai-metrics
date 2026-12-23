@@ -924,13 +924,13 @@ export interface SkylineBrief {
 }
 export interface SkylinePiece { id: string; text: string }
 export interface SkylineReady {
-  t: number; clock: string | null; seconds: number; what: SkylinePiece[]; how: SkylinePiece[];
+  t: number; clock: string | null; game?: string | null; seconds: number; what: SkylinePiece[]; how: SkylinePiece[];
   unit: string | null; prefix: string | null; suffix: string | null; min: number | null; max: number | null; step: number | null;
 }
-export interface SkylineAnswerIn { clock?: string | null; what?: string | null; how?: string | null; low?: number | null; high?: number | null; text?: string | null; pick?: string | null }
+export interface SkylineAnswerIn { clock?: string | null; game?: string | null; what?: string | null; how?: string | null; low?: number | null; high?: number | null; text?: string | null; pick?: string | null }
 export interface SkylineResult {
   t: number; kind: SkylineKind; tier: number; points: number; why: string; plan: string | null; rare: boolean | null;
-  versus: "beats" | "matches" | "level" | null; answer: string | null; real: { plan: string | null; text: string; source?: string | null; also?: string[] };
+  answer: string | null; real: { plan: string | null; text: string; source?: string | null; also?: string[] };
   level_move?: number;
 }
 export interface SkylineToday { n: number | null; number?: number | null; preview_n?: number | null; preview_days?: number[]; archive?: RipplePastDay[]; test_tools?: boolean }

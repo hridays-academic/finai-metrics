@@ -20,6 +20,10 @@ export interface StageHandle {
   street: (others: BuildOpts[]) => Promise<void>;
   /** Phase 26: the cloth drops and the real name lights up on the sign (3D world only). */
   reveal?: (name: string) => Promise<void>;
+  /** Phase 27: the camera leans in to the covered sign while the letters come out. */
+  approach?: (ms: number) => Promise<void>;
+  /** Where the building sits at the end: the whole window, above the middle panel, or beside the open one. */
+  place?: (where: "whole" | "above" | "beside") => void;
   /** The 3D world only: straight to a scene; what an answer earned (it grows the building); the ending street. */
   world?: (state: WorldState) => void;
   result?: (q: number, tier: number, level: number) => Promise<void>;
@@ -155,6 +159,7 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ label, c
   const scene = useRef<HTMLDivElement>(null);
   const back = useRef<WorldBackHandle>(null);
   const wide = useRef(false);
+  const where = useRef<"whole" | "above" | "beside">("beside");
   const [state, setState] = useState<WorldState>({ level: 0, features: [null, null, null, null, null], tiers: [] });
   const [mode, setMode] = useState<"loading" | "3d" | "stills">("loading");
   const engine = () => back.current?.engine() ?? null;
@@ -183,6 +188,12 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ label, c
     async reveal(name) {
       await engine()?.reveal(name);
     },
+    async approach(ms) {
+      await engine()?.approach(ms);
+    },
+    place(w) {
+      where.current = w;
+    },
     setLamp(level, warn) {
       engine()?.setLamp(level, warn);
     },
@@ -202,7 +213,14 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ label, c
         ref={back}
         state={state}
         aside="left"
-        frame={() => (wide.current ? new DOMRect(0, window.innerHeight * 0.1, window.innerWidth, window.innerHeight * 0.86) : scene.current?.getBoundingClientRect() ?? null)}
+        frame={() => {
+          const W = window.innerWidth;
+          const H = window.innerHeight;
+          const desk = W >= 1024;
+          if (wide.current || (desk && where.current === "whole")) return new DOMRect(0, H * 0.1, W, H * 0.86);
+          if (desk && where.current === "above") return new DOMRect(W * 0.1, H * 0.09, W * 0.8, H * 0.52);
+          return scene.current?.getBoundingClientRect() ?? null;
+        }}
         onMode={(m) => {
           setMode(m);
           onMode?.(m);

@@ -9,7 +9,7 @@ interface Props {
   question: string;
   left: number | null; // seconds left; null without the clock
   seconds: number;
-  hint?: string | null;
+  hint?: string | null; // the kind of answer wanted ("Type a place"), shown in the empty box
   disabled?: boolean;
   onTry: (text: string) => Promise<SkylineTry | null>;
   onPick: (id: string) => Promise<SkylineTry | null>;
@@ -84,7 +84,7 @@ export default function TypedAnswer({ question, left, seconds, hint, disabled, o
           spellCheck={false}
           maxLength={60}
           aria-label={question}
-          placeholder="Type your answer"
+          placeholder={hint ?? "Type your answer"}
           value={text}
           disabled={disabled}
           autoFocus
@@ -122,7 +122,6 @@ export default function TypedAnswer({ question, left, seconds, hint, disabled, o
             ?
           </p>
         )}
-        {!note && !choices.length && hint && <p className="sky-hint">{hint}</p>}
       </div>
     </form>
   );

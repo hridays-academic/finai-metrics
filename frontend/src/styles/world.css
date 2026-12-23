@@ -483,7 +483,7 @@
   color: var(--ink);
   border-radius: 4px;
 }
-:root[data-style="sign"][data-scene="full"] :is(.sky-result-label, .sky-versus) {
+:root[data-style="sign"][data-scene="full"] .sky-result-label {
   color: var(--text-2);
 }
 
@@ -598,20 +598,4 @@
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   color: var(--gl-text-2);
-}
-
-/* Phase 26: the end panel waits for the street and the reveal, then rises in. */
-.sky-end {
-  transition: opacity 500ms ease, transform 500ms ease;
-}
-.sky-end.is-waiting {
-  opacity: 0;
-  transform: translateY(24px);
-  pointer-events: none;
-  visibility: hidden;
-}
-@media (prefers-reduced-motion: reduce) {
-  .sky-end {
-    transition: none;
-  }
 }

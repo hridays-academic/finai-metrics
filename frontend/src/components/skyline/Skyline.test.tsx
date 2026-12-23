@@ -21,7 +21,7 @@ describe("Skyline helpers (phase 22)", () => {
 
 const result: SkylineResult = {
   t: 1, kind: "move", tier: 0, points: 100, why: "It reaches the most homes.", plan: "Sell a much cheaper powder, door to door.",
-  rare: true, versus: "matches", answer: null, real: { plan: "w1+h2", text: "He cycled door to door.", source: "https://example.com/a" },
+  rare: true, answer: null, real: { plan: "w1+h2", text: "He cycled door to door.", source: "https://example.com/a" },
 };
 
 describe("Skyline's answer bar", () => {
@@ -31,7 +31,7 @@ describe("Skyline's answer bar", () => {
     expect(screen.getByText("Spotless")).toBeTruthy();
     expect(screen.getByText("Rare plan")).toBeTruthy();
     expect(screen.getByText("He cycled door to door.")).toBeTruthy();
-    expect(screen.getByText("Your plan matches what really happened.")).toBeTruthy();
+    expect(screen.getByText("What actually happened")).toBeTruthy();
     expect(screen.getByText("Plan scores are Stackly's judgement, not facts.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Grow the business" }));
     expect(go).toHaveBeenCalled();

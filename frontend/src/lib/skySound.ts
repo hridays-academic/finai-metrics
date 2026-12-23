@@ -169,6 +169,29 @@ export const SKY_SOUND = {
       o.stop(t + 3.05);
     }
   },
+  /** One letter of the name (i of n): a soft note that climbs, and a warm chord for the last. */
+  letter(i: number, n: number) {
+    const a = audio();
+    if (!a) return;
+    const t = a.currentTime;
+    const scale = [0, 2, 4, 7, 9];
+    const top = i >= n - 1;
+    // Climb about an octave and a half, however long the name is.
+    const step = n > 1 ? Math.round((i / (n - 1)) * 7) : 7;
+    const f = 392 * Math.pow(2, (scale[step % 5] + 12 * Math.floor(step / 5)) / 12);
+    tone(a, f, t, top ? 1500 : 480, 0.05);
+    tone(a, f * 2, t, top ? 900 : 260, 0.014);
+    if (top) for (const [k, v] of [[0.5, 0.045], [0.75, 0.035], [1.25, 0.03]] as const) tone(a, f * k, t, 1800, v, "triangle");
+  },
+  /** The cloth drops and light rolls over the city. */
+  unveil() {
+    const a = audio();
+    if (!a) return;
+    const t = a.currentTime;
+    noise(a, t, 420, 0.05, "lowpass", 700);
+    noise(a, t + 0.3, 1400, 0.022, "highpass", 3600);
+    for (const [f, v] of [[196, 0.05], [293.7, 0.035], [392, 0.03]] as const) tone(a, f, t + 0.3, 1900, v, "triangle");
+  },
   /** A tapped coin. */
   clink() {
     const a = audio();

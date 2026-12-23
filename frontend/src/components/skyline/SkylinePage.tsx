@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ApiError,
   countEvent,
@@ -39,6 +39,7 @@ import { announcePoints } from "../Header";
 import Stage, { type StageHandle } from "./Stage";
 import Pieces, { planSentence } from "./Pieces";
 import ResultBar from "./ResultBar";
+import Reveal from "./Reveal";
 import TypedAnswer from "./TypedAnswer";
 import TierMark from "./TierMark";
 import YearRoll from "./YearRoll";
@@ -133,6 +134,14 @@ export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | n
 
 type Step = "intro" | "brief" | "play" | "result" | "moving" | "finishing" | "end";
 type Answer = SkylineFinishIn["answers"][number];
+/** The turn being played, kept in this tab only: which one, what the server sent, and when its clock runs out. */
+interface LiveTurn {
+  t: number;
+  ready: SkylineReady;
+  deadline: number | null;
+}
+/** The ending: the street glides past, the panel asks, the name comes out, the panel opens. */
+type EndPhase = "show" | "ask" | "open";
 
 function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: SkylineDay; user: UserPublic | null; onOpenAuth: () => void; tools: boolean; onReplay: () => void; days: number[] }) {
   const stage = useRef<StageHandle>(null);
@@ -159,6 +168,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
   const [busy, setBusy] = useState(false);
   const [away, setAway] = useState(false);
   const [mode, setMode] = useState<"3d" | "stills">("3d");
+  const [ending, setEnding] = useState<EndPhase>("show");
   const live = useRef<HTMLParagraphElement>(null);
   const hiddenAt = useRef<number | null>(null);
   const tiers = results.map((r) => r.tier);
@@ -177,41 +187,55 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
   const featuresOf = (rs: SkylineResult[]) => [1, 2, 3, 4, 5].map((q) => rs.find((r) => r.t === q)?.tier ?? null);
 
   // Phase 26: a refresh mid-game keeps the day (this tab only, on this device; nothing is sent).
+  // Phase 27: and the turn in play with its clock, so a refresh gives no extra time.
   const runKey = `stackly-skyline-run-${day.n}`;
+  const inPlay = useRef<LiveTurn | null>(null);
+  const kept = useRef<{ results: SkylineResult[]; grown: number }>({ results: [], grown: 0 });
   const keep = (rs: SkylineResult[], level: number) => {
     if (!typed) return;
+    kept.current = { results: rs, grown: level };
     try {
-      sessionStorage.setItem(runKey, JSON.stringify({ results: rs, answers: answers.current, grown: level }));
+      sessionStorage.setItem(runKey, JSON.stringify({ results: rs, answers: answers.current, grown: level, live: inPlay.current }));
     } catch {
       // no storage here: a refresh starts the day again
     }
   };
+  const keepTurn = (turn: LiveTurn | null) => {
+    inPlay.current = turn;
+    keep(kept.current.results, kept.current.grown);
+  };
   useEffect(() => {
     if (!typed || day.played) return;
-    let saved: { results: SkylineResult[]; answers: Answer[]; grown: number } | null = null;
+    let saved: { results: SkylineResult[]; answers: Answer[]; grown: number; live?: LiveTurn | null } | null = null;
     try {
       saved = JSON.parse(sessionStorage.getItem(runKey) ?? "null");
     } catch {
       saved = null;
     }
-    if (!saved?.results?.length) {
+    const back = saved?.live ?? null;
+    if (!saved || (!saved.results?.length && !back)) {
       stage.current?.world?.({ level: 0, features: [null, null, null, null, null], tiers: [] });
       return;
     }
-    const rs = saved.results;
+    const rs = saved.results ?? [];
     answers.current = saved.answers ?? [];
     setResults(rs);
     const level = levelAfter(rs);
     setGrown(level);
     stage.current?.world?.({ level, features: featuresOf(rs), tiers: rs.map((r) => r.tier) });
-    if (rs.length >= turns) void finish();
+    kept.current = { results: rs, grown: level };
+    if (back && back.t === rs.length + 1) {
+      // The same turn, the same clock: it kept going during the refresh.
+      inPlay.current = back;
+      void goTurn(back.t, undefined, back);
+    } else if (rs.length >= turns) void finish();
     else void goTurn(rs.length + 1);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- Turns ----------
 
   const goTurn = useCallback(
-    async (n: number, pre?: SkylineBrief) => {
+    async (n: number, pre?: SkylineBrief, back?: LiveTurn) => {
       setT(n);
       setReady(null);
       setPick({ what: null, how: null });
@@ -224,8 +248,14 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
         setBrief(null);
         try {
           setBrief(await fetchSkylineTurn(day.n, n));
+          if (back) {
+            setReady(back.ready);
+            deadline.current = back.deadline;
+            if (back.deadline !== null) setLeft(Math.max(0, Math.ceil((back.deadline - Date.now()) / 1000)));
+            setStep("play");
+          }
         } catch {
-          toast.error("The next turn didn't load", "Check your connection and try again.", () => void goTurn(n));
+          toast.error("The next turn didn't load", "Check your connection and try again.", () => void goTurn(n, undefined, back));
         }
       }
     },
@@ -246,8 +276,9 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
       const r = await skylineReady(day.n, t, !noClock);
       setReady(r);
       setStep("play");
+      if (r.clock) deadline.current = Date.now() + CLOCK * 1000;
+      if (typed) keepTurn({ t, ready: r, deadline: deadline.current });
       if (r.clock) {
-        deadline.current = Date.now() + CLOCK * 1000;
         setLeft(CLOCK);
         stage.current?.setLamp(1, false);
         say(`${CLOCK} seconds. The pieces are ready.`);
@@ -373,7 +404,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
       // Time ran out: the turn closes with nothing accepted.
       deadline.current = null;
       try {
-        const r = await skylineTry(day.n, t, { clock: ready.clock });
+        const r = await skylineTry(day.n, t, { clock: ready.clock, game: ready.game });
         if (r.result) scored(r.result, { t, timed_out: true });
         if (timeUp) say("Time. The story carries on.");
       } catch {
@@ -418,6 +449,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
     // The building grows now, as part of the result; Next only moves on.
     void Promise.resolve(stage.current?.result?.(r.t, r.tier, level)).finally(() => setEffect(null));
     setGrown(level);
+    inPlay.current = null;
     keep(rs, level);
   }
 
@@ -427,7 +459,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
     // The clock pauses while an answer is being checked.
     const pausedAt = Date.now();
     try {
-      const r = await skylineTry(day.n, t, { ...body, clock: ready.clock });
+      const r = await skylineTry(day.n, t, { ...body, clock: ready.clock, game: ready.game });
       if (r.status === "scored" && r.result) {
         deadline.current = null;
         scored(r.result, { t, text: body.text ?? null, pick: body.pick ?? null, timed_out: r.result.tier === 4 });
@@ -437,7 +469,10 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
       toast.error("Your answer didn't go through", "It's still in the box. Try again.");
       return null;
     } finally {
-      if (deadline.current !== null) deadline.current += Date.now() - pausedAt;
+      if (deadline.current !== null) {
+        deadline.current += Date.now() - pausedAt;
+        if (inPlay.current) keepTurn({ ...inPlay.current, deadline: deadline.current });
+      }
       locking.current = false;
     }
   }
@@ -512,7 +547,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
 
   function jumpTo(stageN: number, right: boolean) {
     const fake: SkylineResult[] = Array.from({ length: stageN }, (_, i) => ({
-      t: i + 1, kind: "move", tier: right ? 0 : 3, points: right ? 100 : 25, why: "", plan: null, rare: null, versus: null, answer: null,
+      t: i + 1, kind: "move", tier: right ? 0 : 3, points: right ? 100 : 25, why: "", plan: null, rare: null, answer: null,
       real: { plan: null, text: "", source: "" },
     }));
     setResults(fake);
@@ -530,7 +565,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
 
   return (
     <div
-      className={`sky-game step-${step} ${step === "result" ? "has-answer-bar" : ""} ${typed ? "is-typed" : ""} ${effect?.tier === 0 && !prefersReducedMotion() ? "is-aside" : ""}`}
+      className={`sky-game step-${step} ${step === "result" ? "has-answer-bar" : ""} ${typed ? "is-typed" : ""} ${effect?.tier === 0 && !prefersReducedMotion() ? "is-aside" : ""} ${step === "end" ? `end-${ending}` : ""}`}
       onClick={step === "moving" || effect ? skipEffects : undefined}
     >
       <Stage ref={stage} initial={initial} label={sceneLabel} onMode={setMode} world={typed}>
@@ -558,7 +593,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
       <p className="visually-hidden" aria-live="polite" ref={live} />
 
       <div className="sky-panel g-panel">
-        {day.preview && (!typed || step === "intro" || step === "end") && <p className="sky-note" role="note">{NOT_SAVED.preview}</p>}
+        {day.preview && (!typed || step === "intro") && <p className="sky-note" role="note">{NOT_SAVED.preview}</p>}
         {day.archive && !day.played && <p className="sky-note" role="note">A past day: it plays once, for no points.</p>}
         {away && step === "result" && (
           <p className="sky-note" role="status">
@@ -654,7 +689,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
                     question={brief.question ?? brief.title}
                     left={left}
                     seconds={CLOCK}
-                    hint={t === 1 ? brief.hint : null}
+                    hint={brief.hint}
                     onTry={(text) => typedTry({ text })}
                     onPick={(id) => typedTry({ pick: id })}
                   />
@@ -676,11 +711,11 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
         )}
 
         {step === "result" && result && (
-          <ResultBar result={result} tierName={tierName(result.tier)} continueLabel={t < turns ? (typed ? "Next" : "Grow the business") : "See who it was"} onContinue={next} busy={busy} />
+          <ResultBar result={result} tierName={tierName(result.tier)} continueLabel={t < turns ? (typed ? "Next" : "Grow the business") : typed ? "Finish" : "See who it was"} onContinue={next} busy={busy} />
         )}
         {step === "finishing" && <div className="sky-turn-skeleton" aria-busy="true" aria-label="Saving your day" />}
 
-        {step === "end" && play && <SkylineEnd day={day} play={play} user={user} onOpenAuth={onOpenAuth} stage={stage} mode={mode} />}
+        {step === "end" && play && <SkylineEnd day={day} play={play} user={user} onOpenAuth={onOpenAuth} stage={stage} mode={mode} phase={ending} onPhase={setEnding} say={say} />}
       </div>
 
       {tools && <TestTools day={day} days={days} onReplay={onReplay} onJump={jumpTo} stage={typed ? stage : null} onLevel={setGrown} onPlay={(tier, done) => {
@@ -693,8 +728,15 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
 
 // ---------- The ending ----------
 
-function SkylineEnd({ day, play, user, onOpenAuth, stage, mode }: { day: SkylineDay; play: SkylinePlay; user: UserPublic | null; onOpenAuth: () => void; stage: React.RefObject<StageHandle>; mode: "3d" | "stills" }) {
+/** The real story in two sentences, without the name the panel has just shown. */
+function shortStory(play: SkylinePlay): string {
+  const story = play.became.startsWith(`${play.company}. `) ? play.became.slice(play.company.length + 2) : play.became;
+  return (story.match(/[^.]+\.(?=\s|$)/g) ?? [story]).slice(0, 2).join("").trim();
+}
+
+function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, say }: { day: SkylineDay; play: SkylinePlay; user: UserPublic | null; onOpenAuth: () => void; stage: React.RefObject<StageHandle>; mode: "3d" | "stills"; phase: EndPhase; onPhase: (p: EndPhase) => void; say: (text: string) => void }) {
   const rows = play.tiers.length;
+  const typed = day.kinds.includes("typed");
   const [step, setStep] = useState(() => (prefersReducedMotion() || day.played ? rows + 1 : 0));
   const [stats, setStats] = useState<{ players: number; average: number } | null>(null);
   const [copied, setCopied] = useState(false);
@@ -702,44 +744,76 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode }: { day: Skyline
   const number = day.number ?? day.n;
   const text = shareText(number, play.tiers, play.total);
   const ref = useRef<HTMLElement>(null);
-  // Phase 26: the panel waits while the street glides and the sign is revealed,
-  // so the name isn't read before the cloth drops and phones see the show.
-  const [waiting, setWaiting] = useState(() => mode === "3d" && !day.played && !prefersReducedMotion() && !!play.levels?.length);
+  const from = useRef<DOMRect | null>(null);
+  const alive = useRef(true);
+  const panel = () => ref.current?.closest<HTMLElement>(".sky-panel") ?? document.querySelector<HTMLElement>(".sky-panel");
+  // A day already played, or one of the older formats, opens straight away.
+  const open = phase === "open";
 
   // The finished building slides into your street (signed in: your earlier days).
   useEffect(() => {
-    let cancelled = false;
+    alive.current = true;
     const others = (houses: SkylineHouse[]) => houses.filter((h) => h.n !== day.n).map((h) => stageAfter(h.trade, h.tiers, 5, 2020));
-    // Typed days: the street of the building after each turn, then the reveal.
-    if (day.played && day.kinds.includes("typed")) {
-      const lv = play.levels?.length ? play.levels[play.levels.length - 1] : 0;
-      stage.current?.world?.({ level: lv, features: play.tiers.map((x) => x), tiers: play.tiers });
+    const lv = play.levels?.length ? play.levels[play.levels.length - 1] : 0;
+    if (day.played || !typed) {
+      if (typed) stage.current?.world?.({ level: lv, features: play.tiers.map((x) => x), tiers: play.tiers });
+      onPhase("open");
+      void stage.current?.reveal?.(play.company);
+      if (!typed && user) fetchSkylineStreet().then((h) => alive.current && void stage.current?.street(others(h))).catch(() => {});
+    } else {
+      // The street of the building after each turn; then the panel rises and waits for the player.
+      stage.current?.place?.("whole");
+      const ask = () => {
+        if (!alive.current) return;
+        stage.current?.place?.("above");
+        onPhase("ask");
+      };
+      void Promise.resolve(play.levels?.length ? stage.current?.ending?.(play.levels) : undefined).then(ask, ask);
     }
-    const street = !day.played && play.levels?.length ? stage.current?.ending?.(play.levels) ?? Promise.resolve() : Promise.resolve();
-    const revealed = street.then(() => stage.current?.reveal?.(play.company));
-    const done = () => !cancelled && setWaiting(false);
-    void revealed.then(done, done);
-    const cap = window.setTimeout(done, 13000);
-    Promise.all([revealed, user ? fetchSkylineStreet().catch(() => [] as SkylineHouse[]) : Promise.resolve([] as SkylineHouse[])]).then(([, houses]) => {
-      if (!cancelled) void stage.current?.street(others(houses));
-    });
-    fetchSkylineStats(day.n).then((s) => !cancelled && setStats(s)).catch(() => {});
+    fetchSkylineStats(day.n).then((s) => alive.current && setStats(s)).catch(() => {});
+    const world = stage.current;
     return () => {
-      cancelled = true;
-      window.clearTimeout(cap);
+      alive.current = false;
+      world?.place?.("beside");
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    if (!waiting && !day.played) ref.current?.scrollIntoView?.({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
-  }, [waiting]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The last letter has landed: the cloth drops, the sign lights up, and the panel opens.
+  async function named() {
+    say(`It was ${play.company}.`);
+    const beat = new Promise((ok) => window.setTimeout(ok, prefersReducedMotion() ? 700 : 1100));
+    await Promise.all([Promise.resolve(stage.current?.reveal?.(play.company)).catch(() => undefined), beat]);
+    if (!alive.current) return;
+    from.current = panel()?.getBoundingClientRect() ?? null;
+    stage.current?.place?.("beside");
+    onPhase("open");
+  }
+
+  // The same panel opens: it grows from where it was to where the score sits.
+  useLayoutEffect(() => {
+    const el = panel();
+    const was = from.current;
+    from.current = null;
+    if (!open || !el || !was) return;
+    document.querySelector(".app-shell-content")?.scrollTo({ top: 0, behavior: "auto" });
+    ref.current?.focus({ preventScroll: true });
+    if (prefersReducedMotion() || !el.animate) return;
+    const now = el.getBoundingClientRect();
+    el.animate(
+      [
+        { transformOrigin: "0 0", transform: `translate(${was.left - now.left}px, ${was.top - now.top}px) scale(${was.width / now.width}, ${was.height / now.height})`, opacity: 0.6 },
+        { transformOrigin: "0 0", transform: "none", opacity: 1 },
+      ],
+      { duration: 560, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }
+    );
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Wordle's pattern: the rows come in one at a time, then the share moment. A tap skips it.
   useEffect(() => {
-    if (step > rows || waiting) return;
+    if (step > rows || !open) return;
     const id = window.setTimeout(() => setStep((x) => x + 1), step === 0 ? 900 : 380);
     return () => window.clearTimeout(id);
-  }, [step, rows, waiting]);
+  }, [step, rows, open]);
 
   async function sharePicture() {
     countEvent("share_skyline");
@@ -748,13 +822,29 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode }: { day: Skyline
     setImaged(how === "shared" ? "Shared" : how === "saved" ? "Picture saved" : null);
   }
 
+  if (phase === "show") return null;
+  if (phase === "ask") {
+    return (
+      <Reveal
+        name={play.company}
+        onStart={() => void stage.current?.approach?.(2600)}
+        onSkip={() => stage.current?.skip()}
+        onDone={() => void named()}
+      />
+    );
+  }
   return (
-    <section ref={ref} className={`sky-end ${waiting ? "is-waiting" : ""}`} aria-hidden={waiting || undefined} aria-labelledby="sky-end-title" onClick={step <= rows ? () => setStep(rows + 1) : undefined}>
-      <p className="sky-kicker pixel-display">It was</p>
-      <h2 className="sky-reveal" id="sky-end-title">
-        {play.company}
-      </h2>
-      <p className="sky-became">{play.became}</p>
+    <section ref={ref} tabIndex={-1} className="sky-end" aria-label="Your day" onClick={step <= rows ? () => setStep(rows + 1) : undefined}>
+      <div className="sky-end-top">
+        <h2 className="sky-reveal" id="sky-end-title">
+          {play.company}
+        </h2>
+        <button type="button" className="sky-total" onClick={() => setStep(rows + 1)} aria-label={`${play.total} of ${MAX_DAY} points`}>
+          <span className="sky-total-value">{play.total}</span>
+          <span className="sky-total-of"> / {MAX_DAY}</span>
+        </button>
+      </div>
+      <p className="sky-became">{typed ? shortStory(play) : play.became}</p>
       <p className="sky-sources">
         Sources:{" "}
         {play.sources.map((s, i) => (
@@ -766,37 +856,7 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode }: { day: Skyline
           </span>
         ))}
       </p>
-      <button type="button" className="sky-total" onClick={() => setStep(rows + 1)} aria-label={`${play.total} of ${MAX_DAY} points`}>
-        <span className="sky-total-value">{play.total}</span>
-        <span className="sky-total-of"> / {MAX_DAY}</span>
-      </button>
-      <ol className="sky-rows">
-        {play.tiers.map((tier, i) => (
-          <li key={i} className={`sky-row ${step >= i + 1 ? "is-in" : ""}`}>
-            <span className="sky-row-label">Turn {i + 1}</span>
-            <TierMark tier={tier} name={day.tiers[tier] ?? "Shop shut"} />
-            {play.turn_sources?.[i]?.[0] && (
-              <a className="ripple-source sky-row-source" href={play.turn_sources[i][0]} target="_blank" rel="noopener noreferrer">
-                Source<span className="visually-hidden"> for turn {i + 1} (opens in a new tab)</span>
-              </a>
-            )}
-          </li>
-        ))}
-      </ol>
-      {play.saved && !play.archive && play.points_balance !== null && <p className="section-text">Saved, with your building. You have {play.points_balance} points.</p>}
-      {play.saved && play.archive && <p className="section-text">Saved. Past days score no points.</p>}
-      {!play.saved && play.not_saved_reason && (
-        <p className="section-text">
-          {NOT_SAVED[play.not_saved_reason] ?? ""}{" "}
-          {play.not_saved_reason === "signed_out" && (
-            <button type="button" className="link-button" onClick={onOpenAuth}>
-              Sign in
-            </button>
-          )}
-        </p>
-      )}
-      <div className={`sky-share ${step > rows ? "is-in" : "is-waiting"}`}>
-        <pre className="ripple-share-text">{text}</pre>
+      <div className="sky-share">
         <div className="sky-share-actions">
           <button type="button" className="btn btn-primary btn-compact" onClick={sharePicture} data-main-action>
             {imaged ?? "Share your building"}
@@ -826,7 +886,33 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode }: { day: Skyline
             )}
           </button>
         </div>
+        <pre className="ripple-share-text">{text}</pre>
       </div>
+      <ol className="sky-rows">
+        {play.tiers.map((tier, i) => (
+          <li key={i} className={`sky-row ${step >= i + 1 ? "is-in" : ""}`}>
+            <span className="sky-row-label">Turn {i + 1}</span>
+            <TierMark tier={tier} name={day.tiers[tier] ?? "Shop shut"} />
+            {play.turn_sources?.[i]?.[0] && (
+              <a className="ripple-source sky-row-source" href={play.turn_sources[i][0]} target="_blank" rel="noopener noreferrer">
+                Source<span className="visually-hidden"> for turn {i + 1} (opens in a new tab)</span>
+              </a>
+            )}
+          </li>
+        ))}
+      </ol>
+      {play.saved && !play.archive && play.points_balance !== null && <p className="section-text">Saved, with your building. You have {play.points_balance} points.</p>}
+      {play.saved && play.archive && <p className="section-text">Saved. Past days score no points.</p>}
+      {!play.saved && play.not_saved_reason && (
+        <p className="section-text">
+          {NOT_SAVED[play.not_saved_reason] ?? ""}{" "}
+          {play.not_saved_reason === "signed_out" && (
+            <button type="button" className="link-button" onClick={onOpenAuth}>
+              Sign in
+            </button>
+          )}
+        </p>
+      )}
       {stats && (
         <p className="section-text sky-stats">
           {stats.players} players today. Average {stats.average} points.

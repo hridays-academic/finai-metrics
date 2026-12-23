@@ -181,12 +181,11 @@ def test_unfinished_answer_is_shop_shut():
     assert r.points == 0
 
 
-def test_real_move_reads_as_a_plan_and_versus():
+def test_real_move_reads_as_a_plan():
     r = skyline.score_turn(None, 1, 1, skyline.AnswerIn(**plan(1, 1, "w1", "h2")))
-    assert r.versus == "matches" and r.points == 85 and r.real.plan.startswith("A much cheaper powder")
+    assert r.points == 85 and r.real.plan.startswith("A much cheaper powder")
     r = skyline.score_turn(None, 1, 1, skyline.AnswerIn(**plan(1, 1, "w6", "h6")))
-    assert r.versus == "level" and r.points == 100  # another plan that works, and fewer players pick it
-    assert skyline.score_turn(None, 1, 1, skyline.AnswerIn(**plan(1, 1, "w2", "h3"))).versus is None
+    assert r.points == 100  # another plan that works, and fewer players pick it
     with pytest.raises(Exception):
         skyline.score_turn(None, 1, 1, skyline.AnswerIn(what=sid(1, 1, "h1"), how=sid(1, 1, "w1")))
     with pytest.raises(Exception):  # the file's ids are refused: they would give the order away

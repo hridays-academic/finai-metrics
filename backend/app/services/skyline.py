@@ -307,7 +307,7 @@ class TurnBrief(BaseModel):
     have: Optional[str] = None
     question: Optional[str] = None
     story: Optional[str] = None  # typed turns
-    hint: Optional[str] = None  # typed turns: shown on the first turn only
+    hint: Optional[str] = None  # typed turns: the kind of answer wanted, shown in the box
     stage: Optional[int] = None  # typed turns: the building this turn happens in
 
 
@@ -319,6 +319,7 @@ class PieceOut(BaseModel):
 class TurnReady(BaseModel):
     t: int
     clock: Optional[str] = None  # None when playing without the clock
+    game: Optional[str] = None  # typed turns: this turn in play, with or without the clock
     seconds: int = CLOCK_SECONDS
     what: list[PieceOut] = []
     how: list[PieceOut] = []
@@ -372,6 +373,17 @@ def brief(conn: psycopg.Connection, n: int, t: int) -> TurnBrief:
     return TurnBrief(t=t, kind="call", year=tr["year"], title=tr["title"], question=tr["question"])
 
 
+# A turn played without the clock keeps the same kind of note (no user id, gone within the hour), so its wrong
+# guesses can be counted too. Its time is never looked at.
+FREE = "free-"
+
+
+def in_play(conn: psycopg.Connection, game: Optional[str], n: int, t: int) -> bool:
+    """True when this server gave out the note for this very turn, and the turn isn't over."""
+    return bool(game) and conn.execute("SELECT 1 FROM skyline_clocks WHERE id = %s AND day_n = %s AND turn = %s",
+                                       (game, n, t)).fetchone() is not None
+
+
 def _sweep(conn: psycopg.Connection) -> None:
     conn.execute("DELETE FROM skyline_clocks WHERE started_at < now() - interval '1 hour'")
 
@@ -384,7 +396,12 @@ def ready(conn: psycopg.Connection, n: int, t: int, clocked: bool) -> TurnReady:
         clock = secrets.token_urlsafe(12)
         conn.execute("INSERT INTO skyline_clocks (id, day_n, turn) VALUES (%s, %s, %s)", (clock, n, t))
     if tr["kind"] == "typed":
-        return TurnReady(t=t, clock=clock)
+        game = clock
+        if game is None:
+            _sweep(conn)
+            game = FREE + secrets.token_urlsafe(12)  # a note without a time limit
+            conn.execute("INSERT INTO skyline_clocks (id, day_n, turn) VALUES (%s, %s, %s)", (game, n, t))
+        return TurnReady(t=t, clock=clock, game=game)
     if tr["kind"] == "move":
         return TurnReady(t=t, clock=clock, what=[PieceOut(**p) for p in shown(n, t, tr["what"])],
                          how=[PieceOut(**p) for p in shown(n, t, tr["how"])])
@@ -407,6 +424,7 @@ def _clock_late(conn: psycopg.Connection, clock: Optional[str], n: int, t: int) 
 
 class AnswerIn(BaseModel):
     clock: Optional[str] = Field(default=None, max_length=40)
+    game: Optional[str] = Field(default=None, max_length=40)  # typed: the turn in play, for the wrong-guess limit
     what: Optional[str] = Field(default=None, max_length=8)
     how: Optional[str] = Field(default=None, max_length=8)
     low: Optional[float] = None
@@ -430,7 +448,6 @@ class TurnResult(BaseModel):
     why: str
     plan: Optional[str] = None  # your plan, as one sentence
     rare: Optional[bool] = None
-    versus: Optional[Literal["beats", "matches", "level"]] = None  # your plan against the real move
     answer: Optional[str] = None  # a call's true figure, as shown
     real: RealOut
 
@@ -474,12 +491,9 @@ def score_turn(conn: Optional[psycopg.Connection], n: int, t: int, body: AnswerI
         score, why = inner_score(tr, what, how)
         rare = score >= WORKS and share_of(conn, n, t, tr, what, how) < RARE_SHARE
         tier = tier_for_move(score, rare)
-        real_score, _ = inner_score(tr, real["what"], real["how"])
-        is_real = (what, how) == (real["what"], real["how"])
-        versus = "matches" if is_real else "level" if score == real_score else "beats" if score > real_score else None
         return TurnResult(t=t, kind="move", tier=tier, points=TIER_POINTS[tier], why=why,
                           plan=sentence(tr, what, how), rare=rare if score >= WORKS else None,
-                          versus=versus, real=real_out)
+                          real=real_out)
     real_out = RealOut(text=tr["explain"], source=tr["source"])
     if late or body.low is None or body.high is None:
         return TurnResult(t=t, kind="call", tier=4, points=0, why="No range was set in time. The story carries on.",
@@ -496,7 +510,7 @@ def score_turn(conn: Optional[psycopg.Connection], n: int, t: int, body: AnswerI
 # ---------- Typed turns (phase 25) ----------
 
 def _typed_answer(n: int, t: int, tr: dict, body: AnswerIn) -> tuple[Optional[dict], Optional[str]]:
-    """The accepted answer for what was sent (a picked choice wins), and the corrected spelling if we fixed it."""
+    """The accepted answer for what was sent (a picked choice wins), and the player's way of saying it."""
     by_id = {a["id"]: a for a in tr["answers"]}
     if body.pick:
         found = next((a for a in tr["answers"] if _token(n, t, a["id"]) == body.pick), None)
@@ -506,7 +520,7 @@ def _typed_answer(n: int, t: int, tr: dict, body: AnswerIn) -> tuple[Optional[di
     if not body.text:
         return None, None
     m = skyline_match.match(tr["answers"], body.text)
-    return (by_id[m.answer], m.corrected) if m.status == "accepted" else (None, None)
+    return (by_id[m.answer], m.said) if m.status == "accepted" else (None, None)
 
 
 def _real_answer(tr: dict) -> Optional[dict]:
@@ -517,16 +531,12 @@ def _real_answer(tr: dict) -> Optional[dict]:
 def score_typed(n: int, t: int, tr: dict, body: AnswerIn, late: bool) -> TurnResult:
     real = tr["real"]
     real_out = RealOut(text=real["text"], source=real["source"], also=real.get("also", []))
-    found, _ = (None, None) if late else _typed_answer(n, t, tr, body)
+    found, said = (None, None) if late else _typed_answer(n, t, tr, body)
     if found is None:
         return TurnResult(t=t, kind="typed", tier=4, points=0, why="No answer in time. The story carries on.", real=real_out)
     tier = found["tier"]
-    mine = _real_answer(tr)
-    versus = None
-    if mine is not None:
-        versus = "matches" if mine["id"] == found["id"] else "level" if tier == mine["tier"] else "beats" if tier < mine["tier"] else None
-    return TurnResult(t=t, kind="typed", tier=tier, points=TIER_POINTS[tier], why=found["why"], plan=found["say"][0],
-                      rare=tier == 0, versus=versus, real=real_out)
+    return TurnResult(t=t, kind="typed", tier=tier, points=TIER_POINTS[tier], why=found["why"], plan=said or found["say"][0],
+                      rare=tier == 0, real=real_out)
 
 
 class ChoiceOut(BaseModel):

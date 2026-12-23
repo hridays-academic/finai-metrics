@@ -611,7 +611,7 @@ def _yfinance_price_symbol(symbol: str) -> str:
 app.include_router(practice_routes.router, dependencies=[Depends(_rate_limited)])
 app.include_router(play_routes.router, dependencies=[Depends(_rate_limited)])
 app.include_router(ripple_routes.router, dependencies=[Depends(_rate_limited)])
-app.include_router(skyline_routes.router, dependencies=[Depends(_rate_limited)])
+app.include_router(skyline_routes.router, dependencies=[Depends(skyline_routes.play_limit)])  # its own limit: a classroom plays at once
 app.include_router(shop_routes.router, dependencies=[Depends(_rate_limited)])
 
 

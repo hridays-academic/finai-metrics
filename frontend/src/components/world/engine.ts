@@ -1275,10 +1275,35 @@ export class WorldEngine {
     return g;
   }
 
-  /** The cloth drops and the real name lights up on the sign, with a ring of light over the city. */
+  /** The name is about to come out: the lights dip and the camera leans in to the covered sign. */
+  async approach(ms: number): Promise<void> {
+    const b = this.built;
+    if (!b || this.revealed || this.near || this.reduced) return;
+    const s = b.sign;
+    this.near = true;
+    this.hurry = false;
+    this.inEffect++;
+    this.focus.set(s.x, s.y + s.h / 2, s.z);
+    // Close enough that the sign fills a good part of the building's space.
+    const box = this.boxAt ?? { width: window.innerWidth };
+    const near = (s.w / 0.62 / (box.width / window.innerHeight)) / (2 * Math.tan((this.camera.fov * DEG) / 2));
+    this.lean = Math.max(0, Math.min(0.9, 1 - near / this.dist));
+    await this.run(ms, (t) => {
+      const k = smooth(t);
+      this.focusK = k;
+      this.view.pull = 1 - this.lean * k;
+      LIGHT.uDim.value = 1 - 0.45 * k;
+    });
+  }
+  private near = false;
+  private lean = 0;
+
+  /** The cloth drops and the real name lights up on the sign, and a burst of light rolls across the city. */
   async reveal(name: string): Promise<void> {
     if (this.revealed === name) return;
+    if (!this.near) await this.approach(600);
     this.revealed = name;
+    this.hurry = false;
     const b = this.built;
     if (!b) return;
     const s = b.sign;
@@ -1292,20 +1317,16 @@ export class WorldEngine {
       this.kick();
       return;
     }
-    this.inEffect++;
-    this.focus.set(s.x, s.y + s.h / 2, s.z);
     const y0 = cloth?.position.y ?? 0;
     const z0 = cloth?.position.z ?? 0;
-    // Close enough that the sign fills a good part of the building's space.
-    const box = this.boxAt ?? { width: window.innerWidth };
-    const near = (s.w / 0.62 / (box.width / window.innerHeight)) / (2 * Math.tan((this.camera.fov * DEG) / 2));
-    const lean = Math.max(0, Math.min(0.9, 1 - near / this.dist));
-    await this.run(2800, (t) => {
-      const k = smooth(span(t, 0, 0.2)) * (1 - smooth(span(t, 0.78, 1)));
+    const far = Math.max(b.radius * 4, 150);
+    SKY_SOUND.unveil();
+    await this.run(3000, (t) => {
+      const k = 1 - smooth(span(t, 0.42, 1));
       this.focusK = k;
-      this.view.pull = 1 - lean * k;
-      LIGHT.uDim.value = 1 - 0.45 * smooth(span(t, 0, 0.16)) * (1 - smooth(span(t, 0.36, 0.5)));
-      const drop = span(t, 0.2, 0.38);
+      this.view.pull = 1 - this.lean * k;
+      LIGHT.uDim.value = 0.55 + 0.45 * smooth(span(t, 0.12, 0.26));
+      const drop = span(t, 0, 0.17);
       if (cloth) {
         cloth.position.y = y0 - drop * drop * (s.y + 0.6);
         cloth.position.z = z0 + drop * 1.6;
@@ -1313,14 +1334,18 @@ export class WorldEngine {
         cloth.rotation.x = drop * 0.5;
         cloth.visible = drop < 1;
       }
-      mat.opacity = ease(span(t, 0.36, 0.5));
-      this.wave.visible = t > 0.4 && t < 0.85;
+      mat.opacity = ease(span(t, 0.12, 0.28));
+      const roll = span(t, 0.2, 0.92);
+      this.wave.visible = roll > 0 && roll < 1;
       this.wave.position.set(0, 0.4, s.z);
-      this.wave.scale.setScalar(2 + ease(span(t, 0.4, 0.85)) * b.radius * 4);
-      (this.wave.material as MeshBasicMaterial).opacity = 0.8 * (1 - span(t, 0.4, 0.85));
-      LIGHT.uRing.value.set(0, s.z, span(t, 0.4, 0.85) * b.radius * 4, 0.8 * (1 - span(t, 0.4, 0.85)));
+      this.wave.scale.setScalar(2 + ease(roll) * far);
+      (this.wave.material as MeshBasicMaterial).opacity = 0.8 * (1 - roll);
+      LIGHT.uRing.value.set(0, s.z, ease(roll) * far, 0.9 * (1 - roll));
     });
+    this.wave.visible = false;
     this.focusK = 0;
+    this.near = false;
+    this.hurry = false;
     this.inEffect--;
     this.settle();
   }
