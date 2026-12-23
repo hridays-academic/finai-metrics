@@ -1,81 +1,98 @@
-// Phase 25: contrast and warm off-white check on Home and a typed turn (sign style).
-// node scripts/skyline/contrast.mjs <base> [style=sign]
+// Phase 28: every page in the step style, day and night, wide and narrow. Also the smoke pass on a preview: nothing is
+// written (every POST, PUT and DELETE is refused, except Skyline's own play calls, which save nothing signed out).
+//   node scripts/skyline/contrast.mjs [base]
+// Reports page errors, failed calls, sideways overflow, text under 4.5:1 (3:1 for large text) and panels whose text touches the edge.
 import { chromium } from "playwright";
-const [base, style = "sign"] = process.argv.slice(2);
-const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM });
+const base = process.argv[2] ?? "http://127.0.0.1:5173";
+const PAGES = ["skyline", "skyline?day=1", "practice", "league", "research", "boards", "me", "learn", "sounds", "privacy", "terms", "nothing"];
+const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args: ["--use-gl=angle", "--use-angle=metal", "--ignore-gpu-blocklist"] });
 const audit = () => {
-  const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(",").map(Number); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
-  const lum = ({ r, g, b }) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-  const ratio = (a, c) => { const [x, y] = [lum(a), lum(c)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-  const bgOf = (el) => {
-    for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
-      const c = parse(getComputedStyle(e).backgroundColor);
-      if (c && c.a > 0.9) return { c, e };
-      if (getComputedStyle(e).backgroundImage.includes("url(")) return null;
-    }
-    return null;
+  const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(",").map(Number); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1]; };
+  const lum = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const over = (a, c) => [0, 1, 2].map((i) => a[i] * a[3] + c[i] * (1 - a[3])).concat(1);
+  // A stepped shape is a picture with one flat colour inside: read it from the shape's own fill.
+  const fill = (el) => {
+    const cs = getComputedStyle(el);
+    const c = parse(cs.backgroundColor);
+    const m = decodeURIComponent(cs.borderImageSource).match(/fill=['"](#[0-9a-f]{6})['"]/gi);
+    if (m && cs.borderImageSlice.includes("fill")) { const h = m[m.length - 1].match(/#([0-9a-f]{6})/i)[1]; return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).concat(1); }
+    return c;
   };
   const out = [];
-  const warm = new Set();
+  const canvas = document.querySelector("canvas");
+  // The page's own colour, wherever it's painted (often a layer behind the page, not a parent).
+  const probe = document.body.appendChild(Object.assign(document.createElement("i"), { style: "background: var(--page)" }));
+  const page = parse(getComputedStyle(probe).backgroundColor);
+  probe.remove();
   for (const el of document.querySelectorAll("body *")) {
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue;
     const cs = getComputedStyle(el);
-    if (cs.visibility === "hidden" || cs.opacity === "0") continue;
-    const bgc = parse(cs.backgroundColor);
-    if (bgc && bgc.a > 0.5 && bgc.b > 200 && bgc.r - bgc.b > 8 && bgc.r >= bgc.g) warm.add(`${el.className || el.tagName} ${cs.backgroundColor}`);
-    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-    if (own) {
-      const bg = bgOf(el);
-      if (!bg) continue;
-      const fg = parse(cs.color);
-      const size = parseFloat(cs.fontSize), bold = Number(cs.fontWeight) >= 700;
-      const need = size >= 24 || (size >= 18.66 && bold) ? 3 : 4.5;
-      const k = ratio(fg, bg.c);
-      if (k < need) out.push(`TEXT ${k.toFixed(2)} < ${need}: "${el.textContent.trim().slice(0, 30)}" (${el.className})`);
+    if (cs.visibility === "hidden" || Number(cs.opacity) < 0.9) continue;
+    const text = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => n.textContent.trim()).join(" ");
+    if (cs.borderImageSource !== "none" && r.width > 220) {
+      const walk = document.createTreeWalker(el, 4);
+      let left = 99, n;
+      while ((n = walk.nextNode())) if (n.textContent.trim()) { const q = document.createRange(); q.selectNodeContents(n); const w = q.getBoundingClientRect(); if (w.width > 2 && w.height > 2 && !n.parentElement.closest(".visually-hidden")) left = Math.min(left, w.left - r.left); }
+      if (left < 6) out.push(`TIGHT .${String(el.className).slice(0, 50)} text ${Math.round(left)}px from the edge`);
     }
-    if (el.matches("input, button, .btn, .sky-timer") && !el.matches(".link-button")) {
-      const bc = parse(cs.borderTopColor), bw = parseFloat(cs.borderTopWidth);
-      const parentBg = bgOf(el.parentElement);
-      if (!parentBg) continue;
-      const fill = parse(cs.backgroundColor);
-      const edge = bw > 0 && bc && bc.a > 0.5 ? ratio(bc, parentBg.c) : 0;
-      const face = fill && fill.a > 0.9 ? ratio(fill, parentBg.c) : 0;
-      if (Math.max(edge, face) < 3) out.push(`EDGE ${Math.max(edge, face).toFixed(2)} < 3: ${el.tagName}.${el.className} "${(el.textContent || el.placeholder || "").trim().slice(0, 20)}"`);
-    }
+    if (!text || el.closest(".visually-hidden, [aria-hidden=true], :disabled")) continue;
+    let bg = null;
+    const stack = [];
+    for (let e = el; e; e = e.parentElement) { const c = fill(e); if (c && c[3] > 0) { stack.push(c); if (c[3] > 0.98) { bg = c; break; } } }
+    if (!bg) { if (canvas) continue; bg = page; stack.push(bg); }
+    let under = stack.pop();
+    while (stack.length) under = over(stack.pop(), under);
+    const fg = over(parse(cs.color) ?? [0, 0, 0, 1], under);
+    const [x, y] = [lum(fg), lum(under)].sort((p, q) => q - p);
+    const ratio = (x + 0.05) / (y + 0.05);
+    const px = parseFloat(cs.fontSize);
+    if (ratio < (px >= 24 || (px >= 18.6 && Number(cs.fontWeight) >= 700) ? 3 : 4.5)) out.push(`LOW ${ratio.toFixed(1)} "${text.slice(0, 40)}" .${String(el.className).slice(0, 40)} ${cs.color}`);
   }
-  return { out, warm: [...warm] };
+  if (document.documentElement.scrollWidth > innerWidth) out.push(`WIDE by ${document.documentElement.scrollWidth - innerWidth}px`);
+  return [...new Set(out)];
 };
-for (const mode of ["light", "dark"]) {
-  for (const [w, h] of [[390, 844], [1440, 900]]) {
-    const ctx = await b.newContext({ viewport: { width: w, height: h } });
-    await ctx.addInitScript((m) => { localStorage.setItem("stackly_guide_seen", "1"); localStorage.setItem("stackly-mode", m); }, mode);
-    const p = await ctx.newPage();
-    const report = async (tag) => { const r = await p.evaluate(audit); console.log(`${mode} ${w} ${tag}: ${r.out.length} problems${r.warm.length ? `, warm: ${r.warm.join("; ")}` : ""}`); r.out.forEach((x) => console.log("   ", x)); };
-    await p.goto(`${base}/?style=${style}#/`);
-    await p.waitForTimeout(2500);
-    await report("home");
-    await p.goto(`${base}/?style=${style}#/skyline?day=1`);
-    await p.waitForTimeout(3000);
-    await report("intro");
-    try {
-      await p.locator(".sky-intro .btn-play").click({ timeout: 8000 });
-    } catch {
-      await p.screenshot({ path: `${process.env.DBG || "/tmp"}/contrast-stuck-${mode}-${w}.png` });
-      console.log(`${mode} ${w}: Play not found; reloading`, await p.evaluate(() => document.querySelector(".sky-panel")?.innerText.slice(0, 120)));
-      await p.reload();
-      await p.waitForTimeout(3000);
-      await p.locator(".sky-intro .btn-play").click();
-    }
-    await p.waitForTimeout(800);
-    await p.locator(".sky-turn .btn-play").click();
-    await p.waitForTimeout(800);
-    await p.locator(".sky-answer").fill("dhob");
-    await report("question");
-    await p.locator(".sky-send").click();
-    await p.waitForTimeout(3000);
-    await report("result");
-    await ctx.close();
+let bad = 0;
+const run = async (mode, width, height) => {
+  const ctx = await b.newContext({ viewport: { width, height }, isMobile: width < 600, hasTouch: width < 600, reducedMotion: "reduce" });
+  await ctx.addInitScript((m) => { localStorage.setItem("stackly_guide_seen", "1"); localStorage.setItem("stackly-mode", m); }, mode);
+  await ctx.route("**/api/**", (r) => (r.request().method() === "GET" || /\/api\/skyline\/days\/\d+\//.test(r.request().url()) ? r.continue() : r.abort()));
+  const p = await ctx.newPage();
+  let at = "";
+  const say = (x) => { bad++; console.log(`${mode} ${width} ${at}: ${x}`); };
+  p.on("pageerror", (e) => say(`ERROR ${e.message}`));
+  p.on("response", (r) => { if (r.status() >= 500 || (r.status() === 404 && !/api/.test(r.url()))) say(`${r.status()} ${r.url()}`); });
+  for (const n of PAGES) {
+    at = n;
+    await p.goto(`${base}/#/${n}`);
+    await p.waitForTimeout(1000);
+    for (const x of await p.evaluate(audit)) say(x);
   }
-}
+  // A whole day: a refused try, the four kinds of result, the card and the score.
+  at = "a turn";
+  await p.goto(`${base}/#/skyline?day=1`);
+  await p.reload();
+  await p.click(".sky-intro .btn-play");
+  for (const [i, a] of ["dhobi", "jingle", "sugar", "the moon", "glass"].entries()) {
+    await p.click(".sky-turn .btn-play");
+    if (i === 0) {
+      await p.fill(".sky-answer", "banana");
+      await p.keyboard.press("Enter");
+      await p.waitForSelector(".sky-miss");
+      for (const x of await p.evaluate(audit)) say(x);
+    }
+    await p.fill(".sky-answer", a);
+    await p.keyboard.press("Enter");
+    await p.waitForSelector(".sky-result", { state: "attached" });
+    await p.waitForTimeout(1550);
+    at = `result ${i + 1}`;
+    for (const x of await p.evaluate(audit)) say(x);
+    await p.evaluate(() => document.querySelector(".answer-bar-continue").click());
+    if (i < 4) await p.waitForSelector(".sky-turn .btn-play");
+  }
+  for (const s of [".sky-card", ".sky-end"]) { at = s; await p.waitForSelector(s, { timeout: 15000 }); await p.waitForTimeout(s === ".sky-end" ? 700 : 100); for (const x of await p.evaluate(audit)) say(x); }
+  await ctx.close();
+};
+for (const [w, h] of [[1440, 900], [390, 844]]) await Promise.all(["light", "dark"].map((m) => run(m, w, h)));
+console.log(bad ? `${bad} to look at` : `clean: ${PAGES.length} pages and a whole day, day and night, two sizes`);
 await b.close();

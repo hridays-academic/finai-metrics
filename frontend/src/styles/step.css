@@ -1210,3 +1210,12 @@
   .sounds-row > :first-child { grid-column: 1 / -1; }
   .sounds-row.is-head > :first-child { display: none; }
 }
+
+/* Research's search is the page's heading, not a panel (its padding is 0 at the sides). */
+:root[data-style="step"] .research-search.panel {
+  border: 0 !important;
+  border-image: none !important;
+  background: none !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+}
