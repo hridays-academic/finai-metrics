@@ -1,6 +1,7 @@
 // Phase 28: a true 60 fps video of the real page. The page's clock is stepped by a sixtieth of a second and every step is
 // saved, so the video shows every frame the game draws (how fast it runs live is measured by frames.mjs, not here).
 //   node scripts/skyline/sixty.mjs <out folder> <light|dark> <WxH> <results|card> [base]
+// FPS=30 saves every other frame, for a smaller and quicker one. (Phase 30: a flight can last 15 seconds.)
 // results: 25, 85, 0, 50 and 100, then the company card. card: the ending only. Needs ffmpeg.
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
@@ -47,11 +48,12 @@ await ctx.addInitScript(() => {
 });
 const p = await ctx.newPage();
 p.on("pageerror", (e) => console.log("ERR", e.message));
-let n = 0;
+let n = 0, tick = 0;
+const FPS = Number(process.env.FPS ?? 60);
 const step = async (ms, dt = 1000 / 60, keep = false) => {
   for (let i = 0; i < Math.round(ms / dt); i++) {
     await p.evaluate((d) => window.__step(d), dt);
-    if (keep) await p.screenshot({ path: `${tmp}/${String(++n).padStart(5, "0")}.jpg`, type: "jpeg", quality: 93 });
+    if (keep && tick++ % (60 / FPS) === 0) await p.screenshot({ path: `${tmp}/${String(++n).padStart(5, "0")}.jpg`, type: "jpeg", quality: 93 });
   }
 };
 const until = async (sel) => { for (let i = 0; i < 1500; i++) { if (await p.$(sel)) return; await step(20, 20); await p.waitForTimeout(4); } throw new Error(`never saw ${sel}`); };
@@ -69,14 +71,16 @@ for (const [i, a] of (all ? ["the moon", "jingle", null, "make the workers happy
   await step(600, 20);
   if (a) { await p.fill(".sky-answer", a); if (all) await step(500, undefined, true); await p.evaluate(() => document.querySelector(".sky-typed").requestSubmit()); }
   else await step(29000, 100);
-  for (let k = 0; k < 400 && !(await p.$(".sky-result")); k++) { await step(17, undefined, all); await p.waitForTimeout(4); }
-  await step(i === 4 ? 4600 : 3200, all ? undefined : 40, all);
+  for (let k = 0; k < 1600 && !(await p.$(".sky-result")); k++) { await step(17, undefined, all); await p.waitForTimeout(4); }
+  // The panel is away while you fly and while the building goes up.
+  for (let k = 0; k < 1600 && (await p.$(".sky-game.is-aside")); k++) { await step(17, all ? undefined : 40, all); await p.waitForTimeout(2); }
+  await step(i === 4 ? 3400 : 2600, all ? undefined : 40, all);
   await p.evaluate(() => document.querySelector(".answer-bar-continue").click());
 }
 for (let k = 0; k < 900 && !(await p.$(".sky-card")); k++) await step(17, undefined, true);
 for (let k = 0; k < 400 && !(await p.$(".sky-end")); k++) await step(17, undefined, true);
 await step(3200, undefined, true);
 await b.close();
-execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", "60", "-i", `${tmp}/%05d.jpg`, "-c:v", "libx264", "-crf", "21", "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart", `${out}/${what}-${mode}-${width}.mp4`]);
+execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", `${tmp}/%05d.jpg`, "-c:v", "libx264", "-crf", "23", "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart", `${out}/${what}-${mode}-${width}.mp4`]);
 rmSync(tmp, { recursive: true });
-console.log(`${what}-${mode}-${width}.mp4: ${n} frames, ${(n / 60).toFixed(1)} s`);
+console.log(`${what}-${mode}-${width}.mp4: ${n} frames, ${(n / FPS).toFixed(1)} s`);
