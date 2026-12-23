@@ -476,7 +476,7 @@ export class WorldEngine {
 
   /** Fit the width and the height, whichever needs more room. */
   private fit(radius: number, high: number, box: { width: number; height: number }, tan: number, h: number) {
-    const dW = (radius * 2 * h) / (2 * tan * box.width * 0.9);
+    const dW = (radius * 2 * h) / (2 * tan * box.width * (h > this.vw ? 1.12 : 0.9)); // (a phone is narrow: the yard's edges may go, not the building's)
     const dH = ((high * 1.06 + radius * 0.22) * h) / (2 * tan * box.height * 0.94);
     return Math.max(dW, dH, 22);
   }
@@ -1289,8 +1289,7 @@ export class WorldEngine {
 
       // Clouds: white for a moment going through them, the whole sky changed above.
       const y = cam.position.y;
-      const thick = 20;
-      const veil = above ? smooth((1 - (y > C + 3 ? (y - C - 3) / thick : (C + 3 - y) / 20)) * 1.5) : 0;
+      const veil = above ? smooth((1 - Math.abs(y - C - 3) / 15) * 1.35) : 0;
       this.veil.style.opacity = String(Math.round(veil * 50) / 50);
       if (above) {
         const over = y > C + 3;

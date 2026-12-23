@@ -62,6 +62,9 @@ describe("Typed answers (phase 25)", () => {
       real: { plan: null, text: "He cycled door to door.", source: "https://example.org/a", also: ["https://example.org/b"] },
     };
     render(<ResultBar result={r} continueLabel="Grow the business" onContinue={vi.fn()} />);
+    // Phase 32: the small print, your answer included, is behind Details.
+    expect(screen.queryByText("dhobi")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Details" }));
     expect(screen.getByText("dhobi")).toBeTruthy();
     expect(screen.getByText("Rare")).toBeTruthy();
     expect(screen.getByText("What actually happened")).toBeTruthy();

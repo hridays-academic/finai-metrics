@@ -464,6 +464,7 @@ export default function App() {
           onOpenAuth={() => setAuthOpen(true)}
           onGoHome={handleGoHome}
           user={user}
+          practice={practiceOpen}
           nav={
             <Sidebar
               view={navView}

@@ -89,7 +89,7 @@ TURNS = [
         "kind": "typed", "rule": "use", "year": 2016, "title": "Beyond powder", "stage": 4,
         "story": "Rivals are taking your powder's buyers. Your plants also make soda ash and salt, which other industries need.",
         "question": "What could you make or sell with them?",
-        "hint": "Type a product or a buyer",
+        "hint": "Type an idea",
         "answers": answers(INDUSTRY),
         "real": {
             "answer": "cement",

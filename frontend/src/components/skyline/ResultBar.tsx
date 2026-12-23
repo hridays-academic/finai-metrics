@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SkylineResult } from "../../lib/api";
 import TierMark from "./TierMark";
 
@@ -19,6 +19,7 @@ export default function ResultBar({ result: r, continueLabel, onContinue, busy =
   useEffect(() => {
     btn.current?.focus({ preventScroll: true });
   }, [r.t]);
+  const [more, setMore] = useState(false);
   const move = r.kind === "move";
   const typed = r.kind === "typed";
   return (
@@ -36,11 +37,6 @@ export default function ResultBar({ result: r, continueLabel, onContinue, busy =
           <span className="sky-result-label">Your plan</span> {r.plan}
         </p>
       )}
-      {typed && r.plan && (
-        <p className="sky-result-line">
-          <span className="sky-result-label">Your answer</span> {r.plan}
-        </p>
-      )}
       {!move && !typed && r.answer && (
         <p className="sky-result-line">
           <span className="sky-result-label">The answer</span> <span className="sky-figure">{r.answer}</span>
@@ -51,14 +47,35 @@ export default function ResultBar({ result: r, continueLabel, onContinue, busy =
         <p className="sky-result-label">What actually happened</p>
         <p className="sky-real-text">{r.real.text}</p>
       </div>
+      {typed && more && (
+        <div className="sky-details" id="sky-details">
+          {r.plan && (
+            <p>
+              <span className="sky-result-label">Your answer</span> {r.plan}
+            </p>
+          )}
+          <p>Scores are our judgement. Sources come at the end.</p>
+          {[r.real.source, ...(r.real.also ?? [])].filter((u): u is string => !!u).map((u, i) => (
+            <a key={u} className="ripple-source" href={u} target="_blank" rel="noopener noreferrer">
+              Source {i + 1}
+              <span className="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          ))}
+        </div>
+      )}
       <div className="answer-bar-foot">
-        <span className="sky-foot-notes">
+        {typed && (
+          <button type="button" className="sky-more" aria-expanded={more} aria-controls="sky-details" onClick={() => setMore(!more)}>
+            {more ? "Less" : "Details"}
+          </button>
+        )}
+        {!typed && <span className="sky-foot-notes">
           {r.real.source ? (
             <a className="ripple-source" href={r.real.source} target="_blank" rel="noopener noreferrer">
               Source<span className="visually-hidden"> (opens in a new tab)</span>
             </a>
           ) : (
-            <span className="sky-judgement">{typed ? "Scores are our judgement. Sources come at the end." : "Sources come at the end, with the name."}</span>
+            <span className="sky-judgement">Sources come at the end, with the name.</span>
           )}
           {(r.real.also ?? []).map((u, i) => (
             <a key={u} className="ripple-source" href={u} target="_blank" rel="noopener noreferrer">
@@ -66,7 +83,7 @@ export default function ResultBar({ result: r, continueLabel, onContinue, busy =
             </a>
           ))}
           {move && <span className="sky-judgement">Plan scores are Stackly's judgement, not facts.</span>}
-        </span>
+        </span>}
         <button
           ref={btn}
           type="button"

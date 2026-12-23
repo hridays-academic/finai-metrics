@@ -931,7 +931,7 @@
     padding-top: 54svh;
   }
   .sky-rise.tier-0:not(.is-still, .is-inside) {
-    padding-top: 58svh;
+    padding-top: 78svh;
   }
 }
 /* White for a moment as the camera goes through the clouds (engine.ts sets how much). */
@@ -1536,3 +1536,238 @@
   font-size: 15px;
 }
 .studio-name { position: absolute; left: 0; top: 0; padding: 3px 9px; background: rgb(8 14 30 / 78%); color: #fff; font-weight: 600; font-size: 14px; white-space: nowrap; pointer-events: none; }
+
+/* =====================================================================
+   Phase 32: a clean phone. The top bar is the logo and one menu button;
+   the card stands at the bottom of the screen and the building fills the
+   space above it (Stage.tsx measures it). Nothing else floats over it.
+   ===================================================================== */
+.phone-menu {
+  display: none;
+  position: relative;
+  margin-left: auto;
+}
+.phone-menu-button {
+  width: 48px;
+  height: 48px;
+}
+.phone-menu-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: var(--z-popover, 60);
+  display: grid;
+  width: 230px;
+  padding: 6px;
+  background: var(--panel, var(--card));
+  border: 2px solid var(--line, var(--hairline));
+  color: var(--text);
+}
+.phone-menu-list :is(button, a),
+.sky-share-menu button {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.phone-menu-list :is(button, a):is(:hover, :focus-visible),
+.sky-share-menu button:is(:hover, :focus-visible) {
+  background: var(--g-tint-2, var(--raised));
+}
+
+/* The share button opens its two ways to share. */
+.sky-end-foot {
+  position: relative;
+}
+.sky-share-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 4px);
+  z-index: 2;
+  display: grid;
+  padding: 6px;
+  background: var(--panel, var(--card));
+  border: 2px solid var(--line, var(--hairline));
+  color: var(--text);
+}
+.sky-more {
+  justify-self: start;
+  align-self: flex-start;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--g-text-2, var(--text-2));
+  font: inherit;
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.sky-details {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--g-text-2, var(--text-2));
+  font-size: 16px;
+}
+.sky-details p {
+  margin: 0;
+}
+.sky-preview {
+  margin: 10px 0 0;
+  color: var(--g-text-2, var(--text-2));
+  font-size: 13px;
+  text-align: center;
+}
+.end-open .sky-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 16px;
+}
+
+@media (max-width: 760px) {
+  .phone-menu {
+    display: block;
+  }
+  .app-header > .app-header-actions {
+    display: none;
+  }
+  .sky-game.is-typed .sky-hud {
+    display: none;
+  }
+  .sky-page:has(.is-typed) .site-footer {
+    display: none;
+  }
+  .sky-game.is-typed .sky-stage {
+    height: 100svh !important;
+  }
+  .sky-game.is-typed:not(.step-end) {
+    min-height: 0;
+  }
+  :root[data-sky-turn="on"] .app-header {
+    opacity: 0;
+    visibility: hidden;
+  }
+  :root[data-style="step"][data-look="black"] .sky-game.is-typed:not(.end-open, .end-show) .sky-panel.g-panel {
+    --under: calc(var(--tabbar-height, 0px) + env(safe-area-inset-bottom, 0px));
+    position: fixed;
+    z-index: 3;
+    left: 10px;
+    right: 10px;
+    bottom: calc(var(--under) + 10px);
+    margin: 0;
+    padding: 20px 18px 18px;
+    max-height: calc(100svh - var(--topbar-height) - var(--under) - 130px);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+  :root[data-style="step"][data-look="black"][data-sky-turn] .sky-game.is-typed .sky-panel.g-panel {
+    --under: env(safe-area-inset-bottom, 0px);
+  }
+  :root[data-style="step"][data-look="black"] .sky-game.is-typed.step-play .sky-panel.g-panel {
+    bottom: calc(max(var(--kb, 0px), env(safe-area-inset-bottom, 0px)) + 10px);
+    padding: 14px 14px 12px;
+  }
+  :root[data-style="step"][data-look="black"] {
+    & .sky-game.is-typed .sky-hint,
+    & .sky-game.is-typed .sky-kicker,
+    & .sky-result :is(.sky-result-label) {
+      font-size: 16px;
+    }
+    & .sky-game.is-typed .sky-typed-note:empty {
+      display: none;
+    }
+    & .answer-bar-foot {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    & .answer-bar-continue {
+      flex: 1;
+    }
+    & .answer-bar-foot .sky-more {
+      align-self: center;
+    }
+    & .sky-end .sky-sources,
+    & .sky-end .sky-sources a,
+    & .sky-details .ripple-source {
+      font-size: 16px;
+    }
+    & .sky-end .sky-sources a,
+    & .sky-details .ripple-source {
+      display: inline-flex;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
+    }
+    & :is(.sky-row-label, .sky-when, .sky-end .section-text) {
+      font-size: 16px;
+    }
+    /* The preview's own tools: one small dot, with room for a thumb round it. */
+    & .sky-tools {
+      top: calc(var(--topbar-height) + 8px);
+      left: 4px;
+    }
+    &[data-sky-turn="on"] .sky-tools {
+      top: calc(env(safe-area-inset-top, 0px) + 4px);
+    }
+    & .sky-tools .sky-tools-toggle.glass-layer {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      min-height: 44px;
+      padding: 0;
+      background: none !important;
+      border: 0 !important;
+      border-image: none !important;
+      box-shadow: none !important;
+    }
+    & .sky-tools-toggle::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--page);
+      background: var(--text);
+    }
+    & .sky-tools-word {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  /* In the air: only the world and the name. */
+  .sky-page:has(.is-aside) .sky-tools {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  /* At most four tabs: Practice is in the menu. */
+  .primary-nav .nav-tab-practice {
+    display: none;
+  }
+  :root[data-look] .primary-nav .nav-tab {
+    padding-inline: 2px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @media (max-width: 760px) {
+    :root[data-style="step"][data-look="black"] .sky-game.is-typed .sky-panel.g-panel {
+      transition: opacity 320ms ease, transform 320ms ease, bottom 220ms ease;
+    }
+  }
+}

@@ -4261,7 +4261,7 @@
           "stage": 4,
           "story": "Rivals are taking your powder's buyers. Your plants also make soda ash and salt, which other industries need.",
           "question": "What could you make or sell with them?",
-          "hint": "Type a product or a buyer",
+          "hint": "Type an idea",
           "answers": [
             {
               "id": "a01",
@@ -14606,7 +14606,7 @@
           "stage": 1,
           "story": "Card sales are falling. For fun, a worker in your factory has built an arm that stretches out and grabs things. Toy shops already sell your cards.",
           "question": "What could you sell the arm as?",
-          "hint": "Type what it's for",
+          "hint": "Type an idea",
           "checks": [
             "Many homes would want one.",
             "You can make it and sell it in the shops you know.",

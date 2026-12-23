@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Logo from "./Logo";
+import PhoneMenu from "./PhoneMenu";
 import type { UserPublic } from "../lib/types";
 import { fetchMyPoints } from "../lib/api";
 import { DAILY_GAME } from "../lib/features";
@@ -78,9 +79,12 @@ interface HeaderProps {
   user: UserPublic | null;
   // The primary nav (Sidebar.tsx): tabs here on desktop, a bottom bar on phones.
   nav: ReactNode;
+  /** Practice is open: on phones it is in the menu, not the tab bar. */
+  practice?: boolean;
 }
 
-export default function Header({ mode, sky, onSky, onOpenSettings, onOpenAuth, onGoHome, user, nav }: HeaderProps) {
+export default function Header({ mode, sky, onSky, onOpenSettings, onOpenAuth, onGoHome, user, nav, practice = false }: HeaderProps) {
+  const choice = sky === "device" ? "auto" : sky;
   return (
     <header className="app-header">
       <Logo onClick={onGoHome} />
@@ -104,7 +108,7 @@ export default function Header({ mode, sky, onSky, onOpenSettings, onOpenAuth, o
             Sign in
           </button>
         )}
-        <DaylightButton mode={mode} choice={sky === "device" ? "auto" : sky} onChoose={onSky} />
+        <DaylightButton mode={mode} choice={choice} onChoose={onSky} />
         <button
           type="button"
           className="icon-button"
@@ -121,6 +125,7 @@ export default function Header({ mode, sky, onSky, onOpenSettings, onOpenAuth, o
           </svg>
         </button>
       </div>
+      <PhoneMenu user={user} practice={practice} shop={DAILY_GAME} skyLabel={SKY_LABEL[choice]} onSky={() => onSky(SKY_NEXT[choice])} onOpenAuth={onOpenAuth} onOpenSettings={onOpenSettings} />
     </header>
   );
 }

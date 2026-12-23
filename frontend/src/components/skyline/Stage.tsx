@@ -157,6 +157,16 @@ const VoxelStage = forwardRef<StageHandle, Props>(function VoxelStage({ initial,
 // The world (phase 25; phase 27: components/skyline/WorldBack). The canvas
 // sits behind the whole page; the camera frames the building inside this
 // stage box, or the whole window while the panels step aside for a 100.
+/** On a phone the card stands at the bottom, and the building fills the space above it (phase 32). */
+function aboveTheCard(W: number, H: number): DOMRect {
+  const card = document.querySelector<HTMLElement>(".sky-panel");
+  const bar = document.querySelector<HTMLElement>(".app-header");
+  const top = bar && getComputedStyle(bar).visibility !== "hidden" ? bar.getBoundingClientRect().bottom + 14 : 16;
+  const end = document.querySelector(".sky-game.end-open");
+  const bottom = end || !card?.offsetHeight ? H * 0.6 : card.offsetTop - 10;
+  return new DOMRect(W * 0.03, top, W * 0.94, Math.max(90, bottom - top));
+}
+
 const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial, label, children, onMode }, ref) {
   const scene = useRef<HTMLDivElement>(null);
   const back = useRef<WorldBackHandle>(null);
@@ -221,6 +231,7 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial,
           const H = window.innerHeight;
           const desk = W >= 1024;
           if (desk && where.current === "whole") return new DOMRect(0, H * 0.1, W, H * 0.86);
+          if (W <= 760) return aboveTheCard(W, H);
           return scene.current?.getBoundingClientRect() ?? null;
         }}
         onMode={(m) => {

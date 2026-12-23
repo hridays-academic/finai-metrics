@@ -200,7 +200,7 @@ export default function Sidebar({ view, onChange, user, adminActive = false, onO
   return (
     <nav className="primary-nav" aria-label="Primary">
       {menuTabs(games, ripple, skyline, practice).map((t) => (
-        <a key={t.key} className={`nav-tab ${shown === t.key ? "active" : ""}`} {...link(t.key)}>
+        <a key={t.key} className={`nav-tab nav-tab-${t.key} ${shown === t.key ? "active" : ""}`} {...link(t.key)}>
           {t.icon}
           <span className="nav-tab-label">{t.label}</span>
         </a>

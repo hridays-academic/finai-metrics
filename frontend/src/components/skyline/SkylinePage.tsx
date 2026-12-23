@@ -327,9 +327,10 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
   // Phase 23: during a turn the phone's tab bar steps aside, so the whole
   // turn fits one screen.
   useEffect(() => {
-    const on = step === "play" || step === "result" || step === "moving";
+    // On a phone the top bar steps aside too, except while you read the question.
+    const on = step === "brief" || step === "play" || step === "result" || step === "moving";
     const root = document.documentElement;
-    if (on) root.dataset.skyTurn = "on";
+    if (on) root.dataset.skyTurn = step === "brief" ? "ready" : "on";
     else delete root.dataset.skyTurn;
     return () => {
       delete root.dataset.skyTurn;
@@ -602,7 +603,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
       <p className="visually-hidden" aria-live="polite" ref={live} />
 
       <div className="sky-panel g-panel">
-        {day.preview && (!typed || step === "intro") && <p className="sky-note" role="note">{NOT_SAVED.preview}</p>}
+        {day.preview && !typed && <p className="sky-note" role="note">{NOT_SAVED.preview}</p>}
         {day.archive && !day.played && <p className="sky-note" role="note">A past day: it plays once, for no points.</p>}
         {away && step === "result" && (
           <p className="sky-note" role="status">
@@ -615,10 +616,11 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
             <h1 className="sky-title" id="sky-title">
               {day.scene}
             </h1>
-            <p className="sky-lede">Each turn asks you one thing. Type your idea and watch the place grow. The sign stays covered until the end.</p>
+            <p className="sky-lede">Type your ideas and watch the place grow.</p>
             <button type="button" className="btn btn-primary btn-play" onClick={start} data-main-action>
               Play
             </button>
+            {day.preview && <PreviewOnce />}
           </section>
         )}
 
@@ -750,6 +752,8 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
   const [step, setStep] = useState(() => (prefersReducedMotion() || day.played ? rows + 1 : 0));
   const [stats, setStats] = useState<{ players: number; average: number } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [more, setMore] = useState(false);
   const [imaged, setImaged] = useState<string | null>(null);
   const number = day.number ?? day.n;
   const text = shareText(number, play.tiers, play.total);
@@ -794,7 +798,8 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
   // The card in the middle: the panel itself, moved there from its place at the side.
   useLayoutEffect(() => {
     const el = panel();
-    if (phase !== "card" || !el) return;
+    // (On a phone it stays at the bottom, with the building and its sign above it.)
+    if (phase !== "card" || !el || window.innerWidth <= 760) return;
     const r = el.getBoundingClientRect();
     el.style.translate = `${window.innerWidth / 2 - r.left - r.width / 2}px ${window.innerHeight / 2 - r.top - r.height / 2}px`;
     return () => {
@@ -876,11 +881,6 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
                 <li key={i} className={`sky-row ${step >= i + 1 ? "is-in" : ""}`}>
                   <span className="sky-row-label">Turn {i + 1}</span>
                   <TierMark tier={tier} />
-                  {play.turn_sources?.[i]?.[0] && (
-                    <a className="ripple-source sky-row-source" href={play.turn_sources[i][0]} target="_blank" rel="noopener noreferrer">
-                      Source<span className="visually-hidden"> for turn {i + 1} (opens in a new tab)</span>
-                    </a>
-                  )}
                 </li>
               ))}
             </ol>
@@ -889,7 +889,22 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
                 <p key={l}>{l}</p>
               ))}
             </div>
-            <p className="sky-sources">
+            <button type="button" className="sky-more" aria-expanded={more} onClick={() => setMore(!more)}>
+              {more ? "Less" : "Details"}
+            </button>
+            {more && play.turn_sources?.some((s) => s?.[0]) && (
+              <p className="sky-sources">
+                {play.turn_sources.map((s, i) =>
+                  s?.[0] ? (
+                    <a key={i} href={s[0]} target="_blank" rel="noopener noreferrer">
+                      Source for turn {i + 1}
+                      <span className="visually-hidden"> (opens in a new tab)</span>
+                    </a>
+                  ) : null
+                )}
+              </p>
+            )}
+            {more && <p className="sky-sources">
               Sources:{" "}
               {play.sources.map((s, i) => (
                 <span key={s}>
@@ -899,10 +914,10 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
                   </a>
                 </span>
               ))}
-            </p>
+            </p>}
             {play.saved && !play.archive && play.points_balance !== null && <p className="section-text">Saved, with your building. You have {play.points_balance} points.</p>}
             {play.saved && play.archive && <p className="section-text">Saved. Past days score no points.</p>}
-            {!play.saved && play.not_saved_reason && (
+            {!play.saved && play.not_saved_reason && play.not_saved_reason !== "preview" && (
               <p className="section-text">
                 {NOT_SAVED[play.not_saved_reason] ?? ""}{" "}
                 {play.not_saved_reason === "signed_out" && (
@@ -917,7 +932,6 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
                 {stats.players} players today. Average {stats.average} points.
               </p>
             )}
-            <pre className="ripple-share-text">{text}</pre>
             <div className="sky-end-links">
               {user && (
                 <a className="btn btn-secondary glass-capsule" href="#/me">
@@ -938,36 +952,60 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
         )}
       </div>
       <div className="sky-share-actions sky-end-foot">
-        <button type="button" className="btn btn-primary btn-compact" onClick={sharePicture} data-main-action>
-          {imaged ?? "Share your building"}
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary btn-compact glass-capsule"
-          onClick={() => {
-            countEvent("share_skyline");
-            navigator.clipboard
-              ?.writeText(text)
-              .then(() => {
-                setCopied(true);
-                toast.success("Copied", "Paste it anywhere to share your day.");
-                window.setTimeout(() => setCopied(false), 1500);
-              })
-              .catch(() => toast.error("Couldn't copy", "Select the text above and copy it instead."));
-          }}
-        >
-          {copied ? (
-            <>
-              <span className="btn-tick" aria-hidden="true" />
-              Copied
-            </>
-          ) : (
-            "Copy the squares"
-          )}
+        {sharing && (
+          <div className="sky-share-menu" id="sky-share-menu">
+            <button type="button" onClick={() => (setSharing(false), void sharePicture())}>
+              Share the picture
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSharing(false);
+                countEvent("share_skyline");
+                navigator.clipboard
+                  ?.writeText(text)
+                  .then(() => {
+                    setCopied(true);
+                    toast.success("Copied", "Paste it anywhere to share your day.");
+                    window.setTimeout(() => setCopied(false), 1500);
+                  })
+                  .catch(() => toast.error("Couldn't copy", "Your browser didn't allow it. Share the picture instead."));
+              }}
+            >
+              Copy the squares
+            </button>
+          </div>
+        )}
+        <button type="button" className="btn btn-primary btn-compact" aria-expanded={sharing} aria-controls="sky-share-menu" onClick={() => setSharing(!sharing)} data-main-action>
+          {copied ? "Copied" : imaged ?? "Share"}
         </button>
       </div>
     </section>
   );
+}
+
+/** Said once a visit, in small text: a preview day saves nothing. */
+function PreviewOnce() {
+  const [first] = useState(() => {
+    try {
+      if (sessionStorage.getItem("stackly-preview-said")) return false;
+    } catch {
+      // no storage: say it
+    }
+    return true;
+  });
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("stackly-preview-said", "1");
+    } catch {
+      // said again next time
+    }
+  }, []);
+  return first ? (
+    <p className="sky-preview" role="note">
+      {NOT_SAVED.preview}
+    </p>
+  ) : null;
 }
 
 // The sound button: an icon alone, clear about on and off (the same setting as Settings > Sound).
@@ -1051,7 +1089,7 @@ function TestTools({ day, days, onReplay, onJump, stage, onLevel, onPlay }: { da
   return (
     <div className="sky-tools">
       <button type="button" className="sky-tools-toggle glass-layer" aria-expanded={open} onClick={(e) => (e.stopPropagation(), setOpen(!open))}>
-        Test tools
+        <span className="sky-tools-word">Test tools</span>
       </button>
       {open && (
         <div className="sky-tools-panel glass-layer" onClick={(e) => e.stopPropagation()}>

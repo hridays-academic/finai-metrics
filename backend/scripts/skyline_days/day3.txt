@@ -100,7 +100,7 @@ night evening sunday, family play game => family game night
 [2] 1966 reach | The stretching arm
 story: Card sales are falling. For fun, a worker in your factory has built an arm that stretches out and grabs things. Toy shops already sell your cards.
 question: What could you sell the arm as?
-hint: Type what it's for
+hint: Type an idea
 checks: Many homes would want one. | You can make it and sell it in the shops you know. | People keep using it, or keep giving it as a present.
 real: toy | The boss saw the arm and told the engineer to turn it into a toy. It came with coloured balls to grab, and sold more than a million. | https://www.techradar.com/news/nintendo-before-the-nes-a-history-of-play | https://en.wikipedia.org/wiki/Ultra_Hand
 broad: It could grab that, but would many homes want an arm for it?
