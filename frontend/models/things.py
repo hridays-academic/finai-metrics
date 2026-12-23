@@ -168,6 +168,13 @@ def pond(s):
         w = TAU * r / k * 0.96
         with s.at(math.cos(a) * r, -0.05, math.sin(a) * r * 0.78, ry=-a + math.pi / 2 + 0.1 * math.sin(i * 7)):
             s.box(-w / 2, 0, -0.35, w, 0.3 + 0.1 * math.sin(i * 5), 0.7, STONE.but(c=[0xcfc6b2, 0xbdb5a4, 0xd8cfba][i % 3]), b=0.09 if s.q == 0 else 0, n=2 if s.q == 0 else 0)
+    # The water: dark in the middle, lighter where it is shallow.
+    ring = lambda k_, y: [(math.cos(i / k * TAU) * (5.6 + 0.5 * math.sin(i / k * TAU * 3 + 1)) * k_, y, math.sin(i / k * TAU) * (5.6 + 0.5 * math.sin(i / k * TAU * 3 + 1)) * 0.78 * k_) for i in range(k)]
+    out, mid, hub = ring(0.98, 0.16), ring(0.62, 0.16), ring(0.01, 0.16)
+    for i in range(k):
+        j = (i + 1) % k
+        s.quad(out[j], out[i], mid[i], mid[j], Tone(0x4fa3a0, "plain", 0.05, 0.1))
+        s.quad(mid[j], mid[i], hub[i], hub[j], Tone(0x2f7f88, "plain", 0.05, 0.1))
     if s.q == 2:
         return
     for i, (x, z) in enumerate(((-3.6, -1.8), (-2.9, -2.5), (3.5, -1.9), (4.0, 0.4), (-4.2, 0.8))):
@@ -390,6 +397,87 @@ def bridgeM(s):
     _bridge(s, 12.0, 2.0)
 
 
+def bridgeL(s):
+    """The city's road bridge: a deck on cables between two white towers, along z, over 34 of water. The road lies at y 3."""
+    L, w, H = 34.0, 9.0, 25.0
+    n = n_(s)
+    C = Tone(0xd9d4c8, "concrete", 0.8)
+    P_ = Tone(0xf5f1e8, "clean", 0.45)
+    ROADWAY = Tone(0x5d6168, "gravel", 0.9)
+    a, b = -L / 2 - 6, L / 2 + 6
+    # The deck, a rib under it, the way up at both ends.
+    s.box(-w / 2, 2.35, a, w, 0.62, b - a, C, b=0.08 if s.q == 0 else 0, n=n)
+    s.box(-w / 2 + 1.6, 1.75, a, w - 3.2, 0.6, b - a, C.but(c=0xbdb7aa), n=0)
+    s.box(-w / 2 + 1.1, 2.97, a, w - 2.2, 0.05, b - a, ROADWAY, n=0)
+    for e in (-1, 1):
+        z0, z1 = e * (L / 2 + 6), e * (L / 2 + 14)
+        x = w / 2
+        up = lambda q, y0, y1, t: s.quad(*(((-q, y1, z1), (q, y1, z1), (q, y0, z0), (-q, y0, z0)) if e > 0 else ((-q, y0, z0), (q, y0, z0), (q, y1, z1), (-q, y1, z1))), t)
+        up(x, 2.97, 0.05, C)
+        up(x - 1.1, 3.02, 0.1, ROADWAY)
+        for sx in (-1, 1):
+            tri = [(sx * x, 0, z0), (sx * x, 0, z1), (sx * x, 2.97, z0)]
+            s.quad(*(tri + [tri[2]] if sx * e < 0 else [tri[0], tri[2], tri[2], tri[1]]), C)
+        s.box(-w / 2 + 0.3, 0, z0 - 0.7, w - 0.6, 2.4, 1.4, STONE, b=0.06 if s.q == 0 else 0, n=n)
+    if s.q < 2:
+        for i in range(12 if s.q == 0 else 6):
+            step = (b - a) / (12 if s.q == 0 else 6)
+            s.box(-0.09, 3.0, a + i * step + 0.6, 0.18, 0.05, 1.6, WHITE, n=0)
+    # Railings.
+    for sx in (-1, 1):
+        x = sx * (w / 2 - 0.12)
+        for y in ((3.45, 3.95) if s.q < 2 else (3.9,)):
+            s.box(x - 0.05, y, a, 0.1, 0.1, b - a, P_, b=0.02 if s.q == 0 else 0, n=0)
+        if s.q < 2:
+            k = 24 if s.q == 0 else 10
+            for i in range(k + 1):
+                s.box(x - 0.06, 2.95, a + (b - a) * i / k - 0.05, 0.12, 1.05, 0.1, P_, n=0)
+        for i in range(6):
+            z = a + (b - a) * (i + 0.5) / 6
+            if s.q < 2:
+                s.cyl(x, 2.95, z, 0.09, 1.75, STEEL, top=0.06, seg=8 if s.q == 0 else 4, n=1)
+            s.ball(x, 4.85, z, 0.27, Tone(0xffe3b0, "clean", 0.3, g=1.0), seg=(12, 6, 4)[s.q], rings=(8, 4, 3)[s.q])
+    # Towers on piers, leaning in a little, with two beams across; five cables each way.
+    for z in (-L * 0.26, L * 0.26):
+        for sx in (-1, 1):
+            f, t = sx * (w / 2 + 0.75), sx * (w / 2 + 0.1)
+            s.box(f - 1.15, -2.2, z - 1.5, 2.3, 3.4, 3.0, STONE, b=0.12 if s.q == 0 else 0, n=n)
+            s.box(f - 1.3, 1.2, z - 1.65, 2.6, 0.3, 3.3, WHITE.but(layer="stone", r=0.7), b=0.05 if s.q == 0 else 0, n=n)
+            m = 4 if s.q == 0 else 2 if s.q == 1 else 1
+            for i in range(m):
+                y0, y1 = 1.5 + (H - 1.5) * i / m, 1.5 + (H - 1.5) * (i + 1) / m
+                k0, k1 = 1 - 0.35 * i / m, 1 - 0.35 * (i + 1) / m
+                x0, x1 = f + (t - f) * i / m, f + (t - f) * (i + 1) / m
+                lo = [(x0 + u * 0.7 * k0, y0, z + v * 0.9 * k0) for u, v in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
+                hi = [(x1 + u * 0.7 * k1, y1, z + v * 0.9 * k1) for u, v in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
+                for j in range(4):
+                    g = (j + 1) % 4
+                    s.quad(lo[j], lo[g], hi[g], hi[j], P_)
+                if i and s.q == 0:
+                    s.box(x0 - 0.7 * k0 - 0.05, y0 - 0.08, z - 0.9 * k0 - 0.05, 1.4 * k0 + 0.1, 0.16, 1.8 * k0 + 0.1, STEEL, b=0.02, n=1)
+            s.box(t - 0.62, H, z - 0.75, 1.24, 0.4, 1.5, P_, b=0.08 if s.q == 0 else 0, n=n)
+            s.cyl(t, H + 0.4, z, 0.2, 0.5, Tone(0xff4a3a, "clean", 0.4, g=1.0), top=0.14, seg=(10, 6, 3)[s.q], n=1)
+            for i in range(1, 6):
+                if s.q == 2 and i % 2 == 0:
+                    continue
+                for d in (-1, 1):
+                    y = H - 0.8 - i * 0.95
+                    p, q_ = np.array([f + (t - f) * y / H, y, z + d * 0.62]), np.array([sx * (w / 2 - 0.12), 3.35, z + d * i * L * 0.048])
+                    s.rod([tuple(p + (q_ - p) * u) for u in ((0, 0.12, 0.9, 1) if s.q < 2 else (0, 1))], 0.06, STEEL.but(c=0xe8e6df), seg=(6, 4, 3)[s.q])
+                    if s.q == 0:
+                        s.cyl(sx * (w / 2 - 0.12), 2.9, z + d * i * L * 0.048, 0.14, 0.45, STEEL, seg=8, n=1)
+        for y in (H - 6.8, H - 1.6):
+            # (Cut in lengths, so only the ends are in the towers' shade.)
+            e, zz = w / 2 - 0.2, 0.5
+            c4 = [(y, z - zz), (y, z + zz), (y + 1.1, z + zz), (y + 1.1, z - zz)]
+            m = (8, 4, 1)[s.q]
+            for i in range(m):
+                xa, xb = -e + 2 * e * i / m, -e + 2 * e * (i + 1) / m
+                for j in range(4):
+                    (ya, za), (yb, zb) = c4[j], c4[(j + 1) % 4]
+                    s.quad((xa, ya, za), (xb, ya, za), (xb, yb, zb), (xa, yb, zb), P_)
+
+
 def boat(s):
     """A small river boat in the copy's own colour, front toward +x. It floats at y 0."""
     k = (14, 7, 4)[s.q]
@@ -493,7 +581,25 @@ def station(s):
     """A platform 26 long beside the line, a roof on iron posts, a brick hall behind. Platform top at y 1.1."""
     w = 26.0
     n = n_(s)
-    s.box(-w / 2, 0, 0, w, 1.1, 5, STONE, b=0.05, n=n)
+    s.box(-w / 2, 0.7, 0, w, 0.4, 5, STONE, b=0.05, n=n)
+    # It stands as high as the line does: arches of brick all along the front, a stair up at one end.
+    V, dk = Tone(0xb8755a, "brick", 0.85), Tone(0x3b3230, "plain", 0.95)
+    s.box(-w / 2 + 0.2, -7, 0.4, w - 0.4, 7.7, 4.3, V, n=0)
+    s.box(-6.6, -7, 4.7, 13.2, 7.0, 6.2, V, n=0)
+    s.box(-6.8, -0.1, 4.6, 13.6, 0.2, 6.5, STONE, b=0.04 if s.q == 0 else 0, n=0)
+    if s.q < 2:
+        r = 1.5
+        for x in (-10.6, -7.9 + 0.0, 8.0, 10.9, -4.4, 0.0, 4.4):
+            z = 10.92 if abs(x) < 6 else 4.72
+            if abs(x) == 7.9:
+                x = -8.0 + 0.2
+            kk = 10 if s.q == 0 else 6
+            pts = [(x + math.cos(a) * r * 0.8, -2.6 + math.sin(a) * r * 0.8, z) for a in np.linspace(0, math.pi, kk + 1)]
+            for i in range(kk):
+                s.quad((x, -2.6, z), pts[i], pts[i + 1], pts[i + 1], dk)
+            s.quad((x - r * 0.8, -7, z), (x + r * 0.8, -7, z), (x + r * 0.8, -2.6, z), (x - r * 0.8, -2.6, z), dk)
+            if s.q == 0:
+                s.sweep(np.array([(px, py, z + 0.04) for px, py, _ in pts]), rect(-0.16, -0.08, 0.16, 0.08), STONE)
     s.box(-w / 2, 1.1, 0.1, w, 0.04, 0.35, Tone(0xf2c230, "clean", 0.6), n=0)
     for i in range(7):
         x = -w / 2 + 1.5 + i * (w - 3) / 6
@@ -530,7 +636,7 @@ def net(s):
     s.box(-6, 1.1, -0.03, 12, 0.12, 0.06, WHITE, n=0)
 
 
-THINGS = {f.__name__: (f, True) for f in (lamp, roadlight, bench, stall, bandstand, swings, pond, bed, veg, pump, table, fence, topiary, pole, hay, mill, sails, bridgeS, bridgeM, boat, arch, engine, coach, station, net)}
+THINGS = {f.__name__: (f, True) for f in (lamp, roadlight, bench, stall, bandstand, swings, pond, bed, veg, pump, table, fence, topiary, pole, hay, mill, sails, bridgeS, bridgeM, bridgeL, boat, arch, engine, coach, station, net)}
 
 if __name__ == "__main__":
     from town import export

@@ -156,6 +156,7 @@ class Plan {
     this.bank(m1);
     this.plot(px0, px1, pz0, m0 - 2.6);
     this.nearBank();
+    if (city) this.bridges([px0 - LANE / 2 - 1, colX(-4) - ROAD / 2 - 8]);
     if (type >= 4) this.rails(rowZ(3) - BLOCK_D - 2.5, type >= 6 ? 6.5 : 3.6, wide);
     else this.hill(az);
     for (const dir of [1, -1] as const) this.out.lanes.push({ z: m0 + (dir > 0 ? 1.85 : ROAD - 1.85), dir, from: -wide * 0.9, to: wide * 0.9 });
@@ -242,6 +243,7 @@ class Plan {
       this.patch(b - 0.8, back, b, m0 - 2.6, 0.04, "paving");
       const mid = (a + b) / 2;
       for (let z = m0 - 6; z > back; z -= 6) this.patch(mid - 0.08, z - 2.4, mid + 0.08, z, 0.038, "line");
+      if (type >= 4 && Math.abs(mid) < 170) for (let z = m0 - 13, i = 0; z > Math.max(back, -170); z -= 17, i++) this.put(this.out.things, "roadlight", i % 2 ? a + 0.4 : b - 0.4, z, { ry: i % 2 ? Math.PI / 2 : -Math.PI / 2 });
     };
     one(px1, px1 + LANE + 2);
     one(px0 - LANE - 2, px0);
@@ -408,6 +410,17 @@ class Plan {
     else for (let i = 0; i < 4; i++) this.out.boats.push({ x: path - 64 + i * 41, z: wz + ww * (0.35 + (i % 2) * 0.3), ry: i % 2 ? 0.12 : Math.PI - 0.1, tint: PAINTS[i * 2] });
   }
 
+  /** Two road bridges on cables; nothing else stands on the way over. */
+  private bridges(at: number[]) {
+    const { z, w } = this.out.water;
+    for (const x of at) {
+      for (const list of [this.out.green, this.out.things]) for (let i = list.length - 1; i >= 0; i--) if (Math.abs(list[i].x - x) < 6.5 && list[i].z > z - 13) list.splice(i, 1);
+      this.put(this.out.things, "bridgeL", x, z + w / 2);
+      this.patch(x - 3.4, z + w + 13.8, x + 3.4, z + w + 150, 0.075, "asphalt");
+      for (let q = z + w + 17; q < z + w + 140; q += 6) this.patch(x - 0.08, q, x + 0.08, q + 2.4, 0.085, "line");
+    }
+  }
+
   private rails(z: number, h: number, wide: number) {
     this.out.rails = { z, h };
     const most = Math.min(wide, 400);
@@ -437,6 +450,12 @@ class Plan {
     const n = Math.min(lean ? 6 : 14, 3 + type * 2);
     const kinds = type < 3 ? ["hatch", "auto", "saloon", "van", "jeep", "auto", "hatch", "lorry", "saloon"] : ["hatch", "bus", "auto", "saloon", "van", "jeep", "lorry", "auto", "hatch", "saloon", "bus", "jeep", "auto", "van"];
     const per = Math.ceil(n / 2);
+    if (type >= 6) {
+      // The city's trams share the road, one each way, on rails.
+      kinds[1] = kinds[10] = "tram";
+      const { road, wide } = this.out;
+      for (const z of [road[0] + 1.85, road[1] - 1.85]) for (const q of [-0.8, 0.8]) this.patch(-wide, z + q - 0.07, wide, z + q + 0.07, 0.066, "stone", 0x9aa0a6);
+    }
     for (let i = 0; i < n; i++) this.out.drive.push({ kind: kinds[i % kinds.length], lane: i % 2, at: ((i >> 1) + 0.25 + (i % 2) * 0.4 + (chance(i, type) - 0.5) * 0.4) / per, tint: PAINTS[(i * 3 + 1) % 8] });
   }
 

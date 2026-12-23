@@ -128,7 +128,7 @@ export class Land {
     this.crowds = {
       town: new Crowd({ sizes: p.town, rooms: true }, Object.keys(p.info.town), lux, 700),
       green: new Crowd({ sizes: p.green }, ["round", "birch", "pine", "blossom", "bush", "hedge"], lux, 1700),
-      things: new Crowd({ sizes: p.things, rooms: true }, small.filter((n) => !MOVE.includes(n)), lux, 420),
+      things: new Crowd({ sizes: p.things, rooms: true }, small.filter((n) => !MOVE.includes(n)), lux, 700),
       cars: new Crowd({ sizes: p.traffic, moves: true }, kinds, lux, 60, "live"),
       wheels: new Crowd({ sizes: p.traffic, moves: true }, kinds.filter((k) => p.info.traffic[k].at.length).map((k) => `${k}-wheel`), lux, HUB_MAX, "none"),
       moving: new Crowd({ sizes: p.things, moves: true }, MOVE, lux, 16, "live"),
@@ -190,7 +190,7 @@ export class Land {
         ...plan.build.map((b) => ({ p: b, w: size(b)[0] * (b.s ?? 1), d: size(b)[1] * (b.s ?? 1), k: 1 })),
         ...plan.green.map((b) => (b.kind === "hedge" ? { p: b, w: 4 * (b.s ?? 1), d: 0.9, k: 0.9 } : { p: b, w: 2.2, d: 2.2, k: 0.45 })),
         ...plan.parked.map((b) => ({ p: b, w: 5.6, d: 2.3, k: 0.95 })),
-        ...plan.things.filter((b) => !/fence|pole|net|arch/.test(b.kind)).map((b) => ({ p: b, w: size(b)[0] * 0.8, d: size(b)[1] * 0.8, k: 0.6 })),
+        ...plan.things.filter((b) => !/fence|pole|net|arch|roadlight|bridgeL/.test(b.kind)).map((b) => ({ p: b, w: size(b)[0] * 0.8, d: size(b)[1] * 0.8, k: 0.6 })),
         { p: own, w: x1 - x0 - 1, d: z1 - z0 - 1, k: 0.75 },
       ],
       0,
