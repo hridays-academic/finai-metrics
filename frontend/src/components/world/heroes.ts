@@ -28,7 +28,7 @@ interface Facts {
   wet?: boolean; // there is water in its grounds
 }
 
-const HEROES: (Facts | null)[] = [
+const HEROES: Facts[] = [
   { name: "shed", door: [0, 0, 2.2], foot: [-6.5, -5.5, 7.1, 2.2], height: 7.8, radius: 11, pitch: 8, roof: [1.6, 5.9, -1.6], ajar: -0.22, still: true, taps: [["door", [-1.2, 0.5, 1.3, 1.1, 4.1, 2.2]], ["crate", [5, 0, -0.2, 6.7, 1.3, 1.3]]] },
   { name: "stall", door: [0, 0, 2.8], foot: [-12.4, -2.6, 8.2, 4], height: 11.6, radius: 12.6, pitch: 7.5, roof: [0, 11, -1.1], taps: [["bell", [-13.2, 0, 1, -5.6, 5, 2.4], "bell"], ["awning", [-5.7, 6.6, 0, 5.7, 8.9, 3.6]], ["packets", [-4.6, 3.36, -0.6, -0.8, 7.4, 1.7]], ["crate", [-0.6, 3.36, 0.4, 3.6, 4.6, 2.3]], ["plant", [5.9, 0, 2.2, 7.9, 3.4, 4.2]], ["crate", [5.7, 0, -1.6, 7.9, 2.2, 1.9]]] },
   { name: "shop", door: [0, 0, 3.8], foot: [-10, -6.9, 12.6, 5], height: 15.4, radius: 14, pitch: 7.5, roof: [-1.5, 11.4, -3.4], taps: [["door", [-1.4, 0, 1.2, 1.4, 5, 2.2]], ["crate", [2.6, 0, 3.3, 6.4, 1.8, 4.9]], ["plant", [-3.3, 0, 2.6, -1.7, 3.4, 4.2]], ["car", [8.7, 0, -5, 12.1, 4.4, 2.2], "van"]] },
@@ -37,7 +37,6 @@ const HEROES: (Facts | null)[] = [
   { name: "tower", door: [0, 0, 6.4], foot: [-13.9, -13, 14.5, 7.6], height: 53, radius: 22, pitch: 5.5, roof: [-1.2, 50, -3], taps: [["door", [-1.9, 0.4, 2.4, 1.9, 4.4, 3.4]], ["car", [-14.4, 0, -3, -11.2, 2.8, 4], "car"], ["car", [11.5, 0, -3.4, 14.7, 2.8, 4.4], "car2"]] },
   { name: "mansion", door: [0, 0, 12.4], foot: [-36, -16, 36, 47], height: 32, radius: 38, pitch: 12, roof: [-9.6, 15.2, -4], cars: true, wet: true, taps: [["door", [-1.8, 1.6, 0, 1.8, 6, 1.4]], ["water", [-4, 0, 23, 4, 8, 31]], ["water", [18.8, 0, 17.5, 29.4, 0.8, 25.1]]] },
   { name: "spire", door: [0, 0, 18.1], foot: [-17.4, -15.4, 17.4, 19.4], height: 97, radius: 36, pitch: 5, roof: [0, 89.3, 0], wet: true, taps: [["door", [-1.7, 0.45, 7.4, 1.7, 5, 11]]] },
-  null,
 ];
 
 /** The two blues of models/parts.py, which become the day's company's colours. */
@@ -122,19 +121,18 @@ export class Heroes {
     const f = HEROES[type];
     return f ? f.name + (this.lean ? "-lean" : "") : "";
   }
-  exists(type: number) {
-    return !!HEROES[type];
-  }
-  has(type: number) {
+  has(type: number): boolean {
+    if (type === 8) return this.has(6) && this.has(7);
     return this.kept.has(this.key(type));
   }
 
   /** Fetches one, if there is one. Says whether it can be used. */
   load(type: number): Promise<boolean> {
+    if (type === 8) return Promise.all([this.load(6), this.load(7)]).then(([a, b]) => a && b);
     const key = this.key(type);
     if (!key) return Promise.resolve(false);
     let p = this.asked.get(key);
-    if (!p) this.asked.set(key, (p = this.bring(key, HEROES[type]!.name, this.lean).catch(() => false)));
+    if (!p) this.asked.set(key, (p = this.bring(key, HEROES[type].name, this.lean).catch(() => false)));
     return p;
   }
   private async bring(key: string, name: string, lean: boolean) {
@@ -152,7 +150,32 @@ export class Heroes {
     return true;
   }
 
+  /** The skyline: the estate in front, the skyscraper behind it. */
+  private skyline(): Built | null {
+    const m = this.make(6);
+    const t = m && this.make(7);
+    if (!t) return null;
+    const back = new Vector3(0, 0, -46);
+    t.group.position.copy(back);
+    m.group.add(t.group);
+    m.group.userData.wet = [...((m.group.userData.wet as Object3D[]) ?? []), ...((t.group.userData.wet as Object3D[]) ?? [])];
+    return {
+      ...m,
+      lamps: [...m.lamps, ...t.lamps.map((l) => l.clone().add(back))],
+      foot: [m.foot[0], -64, m.foot[2], m.foot[3]],
+      radius: 44,
+      pitch: 8,
+      height: t.height,
+      roof: t.roof.clone().add(back),
+      tick: (s) => {
+        m.tick?.(s);
+        t.tick?.(s);
+      },
+    };
+  }
+
   make(type: number): Built | null {
+    if (type === 8) return this.skyline();
     const f = HEROES[type];
     const m = this.kept.get(this.key(type));
     if (!f || !m) return null;

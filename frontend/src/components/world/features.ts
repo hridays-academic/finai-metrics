@@ -21,6 +21,8 @@ export interface Feature {
   lamps?: Vector3[];
   /** Who comes with it, in the group's own space. */
   people?: Walker[];
+  /** What never stands still, so its shadow is drawn anew in every picture. */
+  movers?: Object3D[];
 }
 
 /** Who comes with each one. */
@@ -46,9 +48,10 @@ const PEOPLE: Record<string, Walker[]> = {
 type Moves = ((t: number) => void)[];
 
 /** What moves in each, and what only the game can draw. */
-const LIFE: Record<string, (g: Group, part: (n: string) => Object3D | undefined, moves: Moves, m: Model) => void> = {
-  f20(_, part, moves) {
+const LIFE: Record<string, (g: Group, part: (n: string) => Object3D | undefined, moves: Moves, m: Model, movers: Object3D[]) => void> = {
+  f20(_, part, moves, _m, movers) {
     const train = part("train")!;
+    movers.push(train);
     const smoke = new Puffs(8, [[0, 5.0, -2.8]], 3.8, 0.7, 1.6, 0xf1f3f6, 0.35);
     train.add(smoke.mesh);
     moves.push((t) => {
@@ -66,9 +69,10 @@ const LIFE: Record<string, (g: Group, part: (n: string) => Object3D | undefined,
     g.add(s.mesh);
     moves.push((t) => s.tick(t));
   },
-  f30(g, part, moves) {
+  f30(g, part, moves, _m, movers) {
     const boxes = Array.from({ length: 6 }, () => piece((q) => packet(q, -0.45, 0, -0.35, 0.9, 1.05, 0.7)));
     g.add(...boxes);
+    movers.push(...boxes);
     // The glass goes over everything, drawn last.
     const k = new Kit(330);
     k.g.use({ c: 0xc8e6f4, r: 0.04, g: 0xffd090, at: 0.16 });
@@ -81,18 +85,21 @@ const LIFE: Record<string, (g: Group, part: (n: string) => Object3D | undefined,
     }
     g.add(k.finish({ shadow: false }).group);
     const arms = [0, 1].map((i) => part(`arm${i}`)!);
+    movers.push(...arms);
     moves.push((t) => {
       boxes.forEach((b, i) => b.position.set(-5.0 + ((t * 1.1 + i * 1.7) % 10.2), 1.62, 0));
       arms.forEach((a, i) => (a.rotation.y = Math.sin(t * 1.3 + i * 1.6) * 0.7));
     });
   },
-  f43(_, part, moves) {
+  f43(_, part, moves, _m, movers) {
     const f = part("flag")!;
+    movers.push(f);
     moves.push((t) => f.rotation.set(0, Math.sin(t * 1.1) * 0.22 + 0.1, Math.sin(t * 2.3) * 0.04));
   },
   // The airship circles, with searchlights from dusk.
-  f40(_, part, moves) {
+  f40(_, part, moves, _m, movers) {
     const ship = part("ship")!;
+    movers.push(ship);
     const props = [0, 1].map((i) => part(`prop${i}`)!);
     const b = beams([[1.2, -3.6, 0], [-1.2, -3.6, 0]], 17, 2.6, true);
     ship.add(...b.meshes);
@@ -185,7 +192,7 @@ export class Upgrades {
       }
     }
     if (goods) f.group.add(k.finish({ shadow: true }).group);
-    LIFE[name]?.(f.group, (n) => body.getObjectByName(`upgrades-${name}${n}`), moves, m);
+    LIFE[name]?.(f.group, (n) => body.getObjectByName(`upgrades-${name}${n}`), moves, m, (f.movers = []));
     if (moves.length) f.tick = (t) => moves.forEach((go) => go(t));
   }
 

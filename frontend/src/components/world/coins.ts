@@ -111,7 +111,7 @@ export class CoinPile {
   thin = false;
 
   constructor(light: boolean) {
-    this.mesh = new InstancedMesh(coinShape(1, light ? 12 : 22), MATS.current!.hero, MAX);
+    this.mesh = new InstancedMesh(coinShape(1, light ? 12 : 16), MATS.current!.hero, MAX);
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     this.mesh.count = 0;
     this.mesh.castShadow = !light;
@@ -122,7 +122,7 @@ export class CoinPile {
   /** Simpler coins, or full ones, when the quality changes. */
   reshape(light: boolean) {
     this.mesh.geometry.dispose();
-    this.mesh.geometry = coinShape(1, light ? 12 : 22);
+    this.mesh.geometry = coinShape(1, light ? 12 : 16);
     this.mesh.castShadow = !light;
     this.thin = light;
     this.set(this.shown);
@@ -157,7 +157,7 @@ export class CoinPile {
     this.ids = [];
     for (let i = 0; i < n; i++) {
       const s = this.slots[i];
-      if (s.p < top - 1.7) continue; // buried
+      if (s.p < top - 1.35) continue; // buried
       if (this.thin && (s.p < top - 1.25 || s.pos.x * 0.47 + s.pos.z * 0.88 < -0.42 * Math.hypot(s.pos.x, s.pos.z) - 0.6)) continue;
       this.place(this.ids.length, s.pos, s.tilt);
       this.ids.push(i);

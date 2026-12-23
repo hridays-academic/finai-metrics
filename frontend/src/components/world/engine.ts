@@ -627,6 +627,7 @@ export class WorldEngine {
     this.shadowDirty = false;
     const movers: Object3D[] = [...land.movers, this.ball];
     if (this.plane) movers.push(this.plane.root);
+    if (!busy) for (const { f } of this.made) if (f.movers) movers.push(...f.movers);
     if (busy) movers.push(this.stage, this.featureRoot, this.coins.root, this.rebuild.root);
     if (this.farOld) {
       this.farOld = false;
@@ -738,12 +739,11 @@ export class WorldEngine {
   private make(type: number): Built {
     const b = this.heroes.make(type);
     if (b) return b;
-    if (this.heroes.exists(type))
-      void this.heroes.load(type).then(async (ok) => {
-        if (!ok || !(await this.calm()) || this.builtType !== type || !this.built || this.built.group.userData.real) return;
-        this.fresh = true;
-        this.place(this.level);
-      });
+    void this.heroes.load(type).then(async (ok) => {
+      if (!ok || !(await this.calm()) || this.builtType !== type || !this.built || this.built.group.userData.real) return;
+      this.fresh = true;
+      this.place(this.level);
+    });
     return makeBuilding(type);
   }
 
@@ -769,7 +769,7 @@ export class WorldEngine {
     for (const type of types) {
       if (this.stock.get(type)?.town) continue;
       this.aimLow(type);
-      if (this.heroes.exists(type) && !this.heroes.has(type)) {
+      if (!this.heroes.has(type)) {
         let back = false;
         void this.heroes.load(type).finally(() => (back = true));
         while (!back) yield "wait";
@@ -1948,8 +1948,12 @@ export class WorldEngine {
     const away = Math.max(0, p.z - (w.z + w.w), w.z - p.z);
     if (away > 75 || p.y > 45) return false;
     this.eye.setFromProjectionMatrix(this.eyeM.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse));
-    return this.eye.intersectsBox(this.bank.set(new Vector3(-90, y - 1, w.z), new Vector3(90, y, w.z + w.w)));
+    if (!this.eye.intersectsBox(this.bank.set(new Vector3(-90, y - 1, w.z), new Vector3(90, y, w.z + w.w)))) return false;
+    // (A box can touch the view's corner without showing. The mirror is dear, so look properly.)
+    for (let i = 0; i <= 45; i++) for (let k = 0; k <= 4; k++) if (this.eye.containsPoint(this.probe.set(-90 + i * 4, y, w.z + (w.w * k) / 4))) return true;
+    return false;
   }
+  private probe = new Vector3();
   private eye = new Frustum();
   private eyeM = new Matrix4();
   private bank = new Box3();
