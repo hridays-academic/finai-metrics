@@ -10,6 +10,7 @@ import {
   Color,
   CubeCamera,
   DepthTexture,
+  BackSide,
   DoubleSide,
   FrontSide,
   HalfFloatType,
@@ -17,6 +18,7 @@ import {
   LinearFilter,
   LinearMipmapLinearFilter,
   Matrix4,
+  Material,
   MeshBasicMaterial,
   MeshDepthMaterial,
   Mesh,
@@ -625,6 +627,32 @@ export class Lux {
   /** Makes the shadow of one thing ready too; the next picture draws the real shadows over it. */
   warmShade(o: Object3D) {
     if (this.shadowSize && this.key.shadow.map && this.still) this.cast(o);
+  }
+
+  private plainShade: MeshDepthMaterial[] = [];
+  /** The shaders of one thing's shadow, asked for early and made away from the page. */
+  askShade(o: Object3D): Promise<unknown> {
+    const swapped: [Mesh, Mesh["material"]][] = [];
+    o.traverse((c) => {
+      const m = c as Mesh;
+      if (!m.isMesh || !m.castShadow) return;
+      const own = m.material as Material;
+      swapped.push([m, own]);
+      if (m.customDepthMaterial) m.material = m.customDepthMaterial;
+      else {
+        // The same as three's own, which cannot be reached: the shader is shared by what it says.
+        const side = own.shadowSide ?? (own.side === DoubleSide ? DoubleSide : own.side === BackSide ? FrontSide : BackSide);
+        m.material = this.plainShade[side] ??= new MeshDepthMaterial({ depthPacking: RGBADepthPacking, side });
+      }
+    });
+    if (!swapped.length) return Promise.resolve();
+    const was = this.renderer.getRenderTarget();
+    this.renderer.setRenderTarget(this.nowhere);
+    this.lampOnly.children = [this.key];
+    const done = this.renderer.compileAsync(o, this.away, this.lampOnly);
+    this.renderer.setRenderTarget(was);
+    for (const [m, own] of swapped) m.material = own;
+    return done;
   }
 
   /** A picture of nothing, which still brings the shadows up to date. */

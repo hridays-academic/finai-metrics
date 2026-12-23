@@ -36,7 +36,6 @@ import {
   ShaderChunk,
   Texture,
   UnsignedIntType,
-  Vector2,
   Vector3,
   Vector4,
   WebGLCubeRenderTarget,
@@ -433,16 +432,28 @@ export async function loadSheet(url: string): Promise<void> {
  */
 async function pour(r: WebGLRenderer, whole: ImageBitmap, t: Texture, rest: number) {
   const { width, height } = whole;
-  const rows = 256;
+  const rows = rest ? 96 : 512;
   t.source.dataReady = false; // room for it first, still empty
   r.initTexture(t);
+  // Sent by hand: three's own copy first asks the card for its settings, and that question waits for all the work before it.
+  const gl = r.getContext() as WebGL2RenderingContext;
+  const own = (r.properties.get(t) as { __webglTexture: WebGLTexture }).__webglTexture;
   for (let y = 0; y < height; y += rows) {
     if (rest) await new Promise((k) => window.setTimeout(k, rest));
-    const part = new Texture(await createImageBitmap(whole, 0, y, width, Math.min(rows, height - y), { colorSpaceConversion: "none", premultiplyAlpha: "none" }));
-    t.generateMipmaps = y + rows >= height; // the smaller copies once, at the end
-    r.copyTextureToTexture(part, t, null, new Vector2(0, y));
-    (part.image as ImageBitmap).close();
-    part.dispose();
+    const part = await createImageBitmap(whole, 0, y, width, Math.min(rows, height - y), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+    r.state.activeTexture(gl.TEXTURE0);
+    r.state.bindTexture(gl.TEXTURE_2D, own);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, part);
+    part.close();
+    if (y + rows >= height) {
+      if (rest) await new Promise((k) => window.setTimeout(k, rest));
+      r.state.bindTexture(gl.TEXTURE_2D, own);
+      gl.generateMipmap(gl.TEXTURE_2D); // the smaller copies once, at the end
+    }
+    r.state.unbindTexture();
   }
 }
 

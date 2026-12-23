@@ -1984,8 +1984,7 @@ export class WorldEngine {
       if (!next.parent) continue;
       i++;
       this.asked++;
-      this.renderer
-        .compileAsync(next, this.camera, this.scene)
+      Promise.all([this.renderer.compileAsync(next, this.camera, this.scene), this.renderer.shadowMap.enabled ? this.lux.askShade(next) : null])
         .catch(() => undefined)
         .finally(() => {
           this.asked--;
