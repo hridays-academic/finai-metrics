@@ -24,14 +24,29 @@ for (const m of doc.getRoot().listMeshes())
       if (!at.has(k)) { at.set(k, i); all[i] = []; }
       all[(one[i] = at.get(k))].push(i);
     }
-    const [flat] = MeshoptSimplifier.simplify(I.map((i) => one[i]), P, 3, Math.floor((I.length * +ratio) / 3) * 3, +error);
+    const C = p.getAttribute("COLOR_0"), M = p.getAttribute("_MAT");
+    const thin = (T, flags) => MeshoptSimplifier.simplify(T.map((i) => one[i]), P, 3, Math.floor((T.length * +ratio) / 3) * 3, +error, flags)[0];
+    let flat, own = () => true;
+    const key = []; // the colour of each new face
+    if (process.env.HOLD) {
+      // One colour at a time, with its edges held (HOLD=1): stripes stay stripes.
+      const by = new Map();
+      const look = Array.from({ length: n }, (_, i) => [C?.getElement(i, []).slice(0, 3).map((q) => Math.round(q * 24)).join() ?? "", M ? Math.floor(M.getElement(i, [])[0] * 64) : ""].join("|"));
+      own = (i, t) => look[i] === key[t / 3];
+      for (let t = 0; t < I.length; t += 3) {
+        const k = look[I[t]];
+        if (!by.has(k)) by.set(k, []);
+        by.get(k).push(I[t], I[t + 1], I[t + 2]);
+      }
+      flat = Uint32Array.from([...by].flatMap(([k, T]) => { const f = [...thin(Uint32Array.from(T), ["LockBorder"])]; for (let i = 0; i < f.length; i += 3) key.push(k); return f; }));
+    } else flat = thin(I, []);
     const out = new Uint32Array(flat.length), g = (i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
     for (let t = 0; t < flat.length; t += 3) {
       const [a, b, c] = [0, 1, 2].map((k) => g(flat[t + k])), u = a.map((q, k) => b[k] - q), w = a.map((q, k) => c[k] - q);
       const f = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
       for (let k = 0; k < 3; k++) {
         let best = -9e9;
-        for (const i of all[flat[t + k]]) { const d = (N[i * 3] * f[0] + N[i * 3 + 1] * f[1] + N[i * 3 + 2] * f[2]) / Math.hypot(...f); if (d > best) (best = d), (out[t + k] = i); }
+        for (const i of all[flat[t + k]]) { const d = (own(i, t) ? 9 : 0) + (N[i * 3] * f[0] + N[i * 3 + 1] * f[1] + N[i * 3 + 2] * f[2]) / Math.hypot(...f); if (d > best) (best = d), (out[t + k] = i); }
       }
     }
     was += I.length / 3; now += out.length / 3;

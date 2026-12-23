@@ -365,7 +365,13 @@ def export(out, name, draft=False, lean=False):
     goods = [o for k, o in made.items() if k.startswith("good")]
     rest = [o for k, o in made.items() if not k.startswith("good") and (lean or k != "body")]
     n = 16 if draft else 64
-    kit.shade_corners(rest + goods if lean else rest + goods, n)
+    # (Four cars made on one spot would shade each other: they stand apart meanwhile.)
+    cars = [made[k].parent for k in made if name == "supercars" and k not in m.parents]
+    for i, c in enumerate(cars):
+        c.location.x += 40 * i
+    kit.shade_corners(rest + goods, n)
+    for i, c in enumerate(cars):
+        c.location.x -= 40 * i
     say("corners")
     if not lean and "body" in made:
         for o in goods:

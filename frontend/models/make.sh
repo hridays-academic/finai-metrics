@@ -11,6 +11,9 @@ run() { $B -b -P "$@" 2>&1 | grep -iE "error|SAVED|^==|Trace|line [0-9]" | grep 
 case $kind in
   hero) n=$1; l=""; [[ " $* " == *" lean "* ]] && l="-lean"
     run models/heroes.py -- $T "$@"; node models/pack.mjs $T public/models $n$l | grep triangles
+    # For Low: fewer corners, every colour's edge held. (The mansion's thin lamp posts need a gentler touch.)
+    if [ "$n" = supercars ]; then node models/far.mjs supercars-far 0.28 0.03 supercars-lean
+    elif [ -n "$l" ]; then if [ "$n" = mansion ]; then node models/far.mjs $n$l 0.55 0.0007 $n$l; else HOLD=1 node models/far.mjs $n$l 0.45 0.0025 $n$l; fi; fi
     [ -z "$l" ] && [ -f $T/$n.json ] && cp $T/$n.json $T/$n-day.webp $T/$n-night.webp public/models/ ;;
   upgrades) run models/heroes.py -- $T upgrades "$@"; node models/pack.mjs $T public/models upgrades | grep triangles
     node models/far.mjs upgrades 0.55 0.0012 upgrades; node models/far.mjs upgrades 0.35 0.01 ;;

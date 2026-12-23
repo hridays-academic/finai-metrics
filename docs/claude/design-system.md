@@ -265,3 +265,10 @@ corner shapes in `step-shapes.css`, made by `frontend/scripts/step-shapes.mjs`):
 - Check: `scripts/skyline/lab-fps.mjs` (steady play), `flights-fps.mjs` (the
   built page), `hitch.mjs` (what caused a pause), `lab-shot.mjs` (pictures).
   Limits: 60 a second at every building, nothing over 50 ms.
+
+**Low (computers with a weak graphics card or none).** `lean.ts` is a second, short program with the same inputs: light at each
+corner, one picture and no shadows. `keep.ts` keeps a picture of everything that stands still and draws only what moves; edges are
+smoothed over four pictures. The engine asks for a new picture only when the last one is finished, so typing never waits. Low's
+models are `*-lean.glb` (`models/far.mjs`, `HOLD=1` keeps stripes). A define the short program doesn't read must not be in
+`LEAN_DEFINES`: each new label is one more program to build. Check with `WEAK=1 node scripts/skyline/frames.mjs`.
+The roughness map is off (`TECH.rough`): no visible difference in seven scenes.

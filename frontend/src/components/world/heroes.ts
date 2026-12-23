@@ -175,7 +175,7 @@ export class Heroes {
         .catch(() => undefined);
     const baked = lean ? null : await fetch(`${b}${name}.json`).then((r) => r.json() as Promise<{ max: number }>).then((i) => loadBaked(`${b}${name}`, i.max, this.lux.renderer, this.kept.size ? 20 : 0));
     if (HEROES.find((f) => f?.name === name)?.cars && !this.kept.has("supercars")) {
-      const c = await loadModel(`${b}supercars${lean ? "-far" : ""}.glb`, this.lux);
+      const c = await loadModel(`${b}supercars${lean ? "-lean" : ""}.glb`, this.lux);
       c.root.traverse((o) => (o.userData.sharedGeo = true));
       this.kept.set("supercars", c);
     }

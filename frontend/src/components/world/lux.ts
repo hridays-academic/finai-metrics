@@ -40,14 +40,15 @@ import {
   type Object3D,
   type WebGLRenderer,
 } from "three";
+import { LEAN_FRAG, leanVert } from "./lean";
 import { LIGHT, SCREEN_GLSL } from "./materials";
 import { REAL, type Baked } from "./real";
 import { noiseSquare, paintDetail, thru } from "./surface";
 
 export const LAMPS = 6;
 
-/** What can be switched off, one by one. */
-export const TECH = { noise: true, normal: true, rough: true, ao: true, shadow: true, sss: true, rim: true, fog: true, mirror: true, caustic: true, beams: true, bloom: true, aces: true };
+/** What can be switched off, one by one. (rough is off: pictures of roughness made no difference anybody could see in seven scenes; each material still has its own shine.) */
+export const TECH = { noise: true, normal: true, rough: false, ao: true, shadow: true, sss: true, rim: true, fog: true, mirror: true, caustic: true, beams: true, bloom: true, aces: true };
 export type Tech = keyof typeof TECH;
 
 /** Shared by every material: change a value and everything follows. */
@@ -130,7 +131,7 @@ void main() {
   #ifdef BONES
   vN = normalize(r * n);
   #else
-  vN = normalize(transpose(inverse(r)) * n);
+  vN = normalize(r * (n / vec3(dot(r[0], r[0]), dot(r[1], r[1]), dot(r[2], r[2]))));
   #endif
   #ifdef SWAY
   // Leaves stir a little, each at its own time; a tap shakes one tree.
@@ -379,6 +380,10 @@ void main() {
   vec3 open = vec3(1.0), dark = vec3(0.0);
   #ifdef BAKED
   open = texture2D(uDay, vLight).rgb; open *= open; dark = texture2D(uDark, vLight).rgb; dark = dark * dark * uDarkMax;
+  // Thin cloth has a top and an underside in one place, and in the baked picture they hide each other from the sky.
+  #ifdef USE_SSS
+  open = max(open, vec3(0.46) * smoothstep(0.1, 0.3, uThru[int(layer)]));
+  #endif
   #else
   open = vec3(ao);
   #ifdef GROUND
@@ -483,6 +488,9 @@ void main() {
   gl_FragColor = vec4(done(o), alpha * uFade + (alpha >= 1.0 ? ask : 0.0));
 }`;
 
+const LEAN_DEFINES = new Set(["BAKED", "BONES", "TINTED", "ROOMS", "GROUND", "COAT", "GLASSY", "LEAFY"]);
+const LEAN_VERT = leanVert(BONES_GLSL, LAMPS);
+
 export type Skin = "solid" | "coat" | "glass" | "leaf";
 export interface Wear {
   baked?: Baked | null;
@@ -573,8 +581,12 @@ export class Lux {
       m.defines = this.defines(w[0], w[1], w[2]);
       if (w[3]) m.defines.CUT = m.defines.ONE_SIDE = "";
       if (w[0] === "leaf" || w[2].both) delete m.defines.ONE_SIDE;
+      Object.assign(m, this.program());
       m.needsUpdate = true;
     }
+  }
+  private program() {
+    return this.level === "low" ? { vertexShader: LEAN_VERT, fragmentShader: LEAN_FRAG } : { vertexShader: VERT, fragmentShader: FRAG };
   }
 
   /** Once the pixel pictures are here: the finer ones, painted by the graphics card. */
@@ -865,6 +877,8 @@ export class Lux {
     if (TECH.rim && this.level !== "low" && skin !== "glass") d.USE_RIM = "";
     if (TECH.fog) d.USE_FOG = "";
     if (TECH.caustic && w.pool && this.level !== "low") d.USE_CAUSTIC = "";
+    // (The short program knows only a few of these; a label it doesn't read would still make a slow computer build it again.)
+    if (this.level === "low") for (const k in d) if (!LEAN_DEFINES.has(k)) delete d[k];
     return d as Record<string, string>;
   }
 
@@ -872,7 +886,7 @@ export class Lux {
     const uniforms: Record<string, IUniform> = { ...LUX, uFade: { value: 1 }, uLitAll: this.litAll };
     if (w.bones) uniforms.uBones = w.bones;
     if (baked) Object.assign(uniforms, { uDay: { value: baked.day }, uDark: { value: baked.dark }, uDarkMax: { value: baked.darkMax } });
-    const m = new ShaderMaterial({ defines: this.defines(skin, !!baked, w), uniforms, vertexShader: VERT, fragmentShader: FRAG, side: skin === "leaf" || w.both ? DoubleSide : FrontSide, transparent: skin === "glass", depthWrite: skin !== "glass" });
+    const m = new ShaderMaterial({ defines: this.defines(skin, !!baked, w), uniforms, ...this.program(), side: skin === "leaf" || w.both ? DoubleSide : FrontSide, transparent: skin === "glass", depthWrite: skin !== "glass" });
     m.name = `lux-${skin}`;
     m.shadowSide = skin === "leaf" || w.both ? DoubleSide : FrontSide;
     m.userData.wear = [skin, !!baked, w, false];
@@ -882,7 +896,7 @@ export class Lux {
 
   /** The same material, ending at a height: everything else is shared, so it always matches the uncut one. */
   cutting(m: ShaderMaterial, cut: IUniform<Vector4>, wash: IUniform<Vector4>): ShaderMaterial {
-    const c = new ShaderMaterial({ defines: { ...m.defines, CUT: "", ...(m.side === FrontSide ? { ONE_SIDE: "" } : {}) }, uniforms: { ...m.uniforms, uCut: cut, uWash: wash }, vertexShader: VERT, fragmentShader: FRAG, side: DoubleSide, transparent: m.transparent, depthWrite: m.depthWrite });
+    const c = new ShaderMaterial({ defines: { ...m.defines, CUT: "", ...(m.side === FrontSide ? { ONE_SIDE: "" } : {}) }, uniforms: { ...m.uniforms, uCut: cut, uWash: wash }, ...this.program(), side: DoubleSide, transparent: m.transparent, depthWrite: m.depthWrite });
     c.name = m.name;
     c.shadowSide = DoubleSide;
     const w = m.userData.wear as [Skin, boolean, Wear, boolean];

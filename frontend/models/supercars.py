@@ -275,7 +275,8 @@ class Super:
         P = np.vstack([A, B])
         N = C.out_of(P)
         F = np.array([[i, i + 1, n + i + 1] for i in range(n - 1)] + [[i, n + i + 1, n + i] for i in range(n - 1)])
-        m.add(P, N, P[:, [0, 2]] * 0.5, kit._face_out(P, N, F), tone)
+        with m.into(m.node + "-over", parent=m.node):  # (so it throws no shade on the paint under it)
+            m.add(P, N, P[:, [0, 2]] * 0.5, kit._face_out(P, N, F), tone)
 
     def line(s, m, pts, axis, sign, tone, r=0.022, up=0.012, seg=6, n=4):
         m.rod(s.onto(spline(pts, n) if len(pts) > 2 else pts, axis, sign, up), r, tone, seg=seg)

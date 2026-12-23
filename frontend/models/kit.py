@@ -926,7 +926,7 @@ def shade_corners(obs, samples=96, cast=None):
     Thin strips lying on a surface (a node called "over") would shade what is under
     them: they stay out of it, and take the shade of the surface they lie on.
     """
-    every, obs = obs, [o for o in obs if "-over-" not in o.name]
+    every, obs = obs, [o for o in obs if "-over" not in o.name]
     for o in every:
         o.hide_render = o not in obs
     sc = bpy.context.scene
