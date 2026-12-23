@@ -64,7 +64,6 @@ export class Town {
   private movers: Mover[] = [];
   private spin: { o: Group; k: number }[] = [];
   private train: { o: Group; from: number; span: number; y: number; z: number } | null = null;
-  private aside: Group[] = [];
   private lean = false;
   /** Stands where the third question's upgrade goes, until it comes. */
   spare: Group | null = null;
@@ -150,12 +149,10 @@ export class Town {
           // Only what the camera can see: a wedge that opens with distance.
           if (!this.inView(left + w / 2, z - d / 2, az, dist)) continue;
           const kit = away < 2.2 ? k : f;
-          kit.layer(j === 0 && i < 0 ? "aside" : "a");
           kit.push(left, 0, z);
           this.lod = away * (o.lean ? 1.6 : 1);
           this.block(kit, i, jj, w, d, away, o, left, z);
           kit.pop();
-          kit.layer("a");
           if (s && paved) T.patch(kit, left - 2, z + 0.5, left + w + 2, z + LANE - 0.5, S.asphalt, 0.045);
         }
         if (turn++ % 4 === 3) yield;
@@ -173,10 +170,6 @@ export class Town {
     const near = k.finish({ town: true });
     yield;
     const away = f.finish({ town: true, shadow: false });
-    for (const part of [near, away]) {
-      const g = part.sections.get("aside");
-      if (g) this.aside.push(g);
-    }
     this.spare = near.sections.get("spare") ?? null;
     this.root.add(near.group, away.group);
     this.lamps.push(...k.lamps, ...f.lamps);
@@ -802,11 +795,6 @@ export class Town {
       const far = i % 4 > 1 ? ROAD + 3.2 : 0;
       this.walkers.push({ path: [[a, 0, z + far], [b, 0, z + far], [b, 0, z + far + 0.7], [a, 0, z + far + 0.7]], speed: 1.3 + (i % 3) * 0.2, start: (i * 0.37) % 1 });
     }
-  }
-
-  /** The left side makes way for the street of your earlier buildings at the end. */
-  side(on: boolean) {
-    for (const g of this.aside) g.visible = on;
   }
 
   tick(t: number) {

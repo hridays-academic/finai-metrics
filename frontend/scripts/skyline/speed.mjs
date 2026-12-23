@@ -61,12 +61,10 @@ for (const sz of sizes.split(",")) {
     const result = await during(async () => { await p.keyboard.press("Enter"); await p.waitForSelector(".sky-result", { state: "attached" }); await p.waitForTimeout(6300); });
     const score = await p.evaluate(() => document.querySelector(".sky-result").innerText.match(/\d+/)?.[0]);
     console.log(sz, `turn ${i + 1} typing: ${typing}; the ${score}: ${result}`);
-    await p.evaluate(() => document.querySelector(".answer-bar-continue").click());
+    if (i < 4) await p.evaluate(() => document.querySelector(".answer-bar-continue").click());
   }
-  await p.waitForSelector(".sky-who-button", { timeout: 20000 });
-  await p.waitForTimeout(1500);
   if (process.env.LINE) await p.evaluate(() => (window.__line = true)); // pictures a second, half second by half second
-  console.log(sz, "reveal", await during(async () => { await p.click(".sky-who-button"); await p.waitForTimeout(7000); }));
+  console.log(sz, "reveal", await during(async () => { await p.click(".answer-bar-continue"); await p.waitForTimeout(8000); }));
   console.log(sz, "yardstick after", await yardstick(), "ms");
   await ctx.close();
 }

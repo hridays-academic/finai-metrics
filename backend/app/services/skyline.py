@@ -644,6 +644,7 @@ class PlayOut(BaseModel):
     total: int
     company: str
     became: str
+    background: list[str] = []  # phase 28: two short lines on the company card
     sources: list[str]
     turn_sources: list[list[str]] = []  # per turn, shown at the reveal
     levels: list[int] = []  # phase 26: the building's level after each turn
@@ -672,7 +673,7 @@ def finish(conn: psycopg.Connection, n: int, user: Optional[dict], body: FinishI
     reason = progress.not_saved_reason(user)
     end = d["ending"]
     out = PlayOut(n=n, trade=d["trade"], tiers=[r.tier for r in results], points=[r.points for r in results],
-                  total=total, company=d["company"], became=end["became"],
+                  total=total, company=d["company"], became=end["became"], background=end.get("background") or [],
                   sources=end["sources"],
                   turn_sources=[[r.real.source, *r.real.also] if r.real and r.real.source else [] for r in results],
                   levels=levels([r.tier for r in results]),

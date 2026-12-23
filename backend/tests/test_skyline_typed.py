@@ -152,6 +152,7 @@ def test_finish_a_typed_day_out_of_500(client, typed):
         {"t": 4, "text": "soda ash plant"}, {"t": 5, "text": "leather"}]}).json()
     assert out["points"] == [100, 85, 85, 100, 100] and out["total"] == 470 and "name_bonus" not in out
     assert out["not_saved_reason"] == "preview" and out["company"] == "Nirma"
+    assert len(out["background"]) == 2 and all(len(l.split()) <= 20 for l in out["background"])  # the company card
     assert len(out["turn_sources"]) == 5 and all(s and s[0].startswith("https://") for s in out["turn_sources"])
 
 

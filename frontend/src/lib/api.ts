@@ -909,7 +909,7 @@ export const adminSetRippleApproved = (n: number, approved: boolean) => leagueRe
 export type SkylineTrade = "shop" | "factory" | "tech";
 export interface SkylinePlay {
   n: number; trade: SkylineTrade; tiers: number[]; points: number[]; total: number;
-  company: string; became: string; sources: string[]; turn_sources?: string[][]; levels?: number[]; building?: string | null; league_text: string | null; league_href: string | null;
+  company: string; became: string; background?: string[]; sources: string[]; turn_sources?: string[][]; levels?: number[]; building?: string | null; league_text: string | null; league_href: string | null;
   saved: boolean; archive: boolean; not_saved_reason: string | null; points_balance: number | null;
 }
 export interface SkylineDay {

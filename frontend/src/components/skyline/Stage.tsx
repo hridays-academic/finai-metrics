@@ -20,14 +20,11 @@ export interface StageHandle {
   street: (others: BuildOpts[]) => Promise<void>;
   /** Phase 26: the cloth drops and the real name lights up on the sign (3D world only). */
   reveal?: (name: string) => Promise<void>;
-  /** Phase 27: the camera leans in to the covered sign while the letters come out. */
-  approach?: (ms: number) => Promise<void>;
   /** Where the building sits at the end: the whole window, above the middle panel, or beside the open one. */
-  place?: (where: "whole" | "above" | "beside") => void;
-  /** The 3D world only: straight to a scene; what an answer earned (it grows the building); the ending street. */
+  place?: (where: "whole" | "beside") => void;
+  /** The 3D world only: straight to a scene; what an answer earned (it grows the building). */
   world?: (state: WorldState) => void;
   result?: (q: number, tier: number, level: number, onQuiet?: () => void) => Promise<void>;
-  ending?: (levels: number[]) => Promise<void>;
   skip: () => void;
   snapshot: () => string | null;
 }
@@ -158,7 +155,7 @@ const VoxelStage = forwardRef<StageHandle, Props>(function VoxelStage({ initial,
 const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ label, children, onMode }, ref) {
   const scene = useRef<HTMLDivElement>(null);
   const back = useRef<WorldBackHandle>(null);
-  const where = useRef<"whole" | "above" | "beside">("beside");
+  const where = useRef<"whole" | "beside">("beside");
   const [state, setState] = useState<WorldState>({ level: 0, features: [null, null, null, null, null], tiers: [] });
   const [mode, setMode] = useState<"loading" | "3d" | "stills">("loading");
   const engine = () => back.current?.engine() ?? null;
@@ -181,14 +178,8 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ label, c
         await new Promise((ok) => window.setTimeout(ok, 1500));
       } else await e.result(q, tier, level, onQuiet);
     },
-    async ending(levels) {
-      await engine()?.ending(levels);
-    },
     async reveal(name) {
       await engine()?.reveal(name);
-    },
-    async approach(ms) {
-      await engine()?.approach(ms);
     },
     place(w) {
       where.current = w;
@@ -217,7 +208,6 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ label, c
           const H = window.innerHeight;
           const desk = W >= 1024;
           if (desk && where.current === "whole") return new DOMRect(0, H * 0.1, W, H * 0.86);
-          if (desk && where.current === "above") return new DOMRect(W * 0.1, H * 0.09, W * 0.8, H * 0.52);
           return scene.current?.getBoundingClientRect() ?? null;
         }}
         onMode={(m) => {

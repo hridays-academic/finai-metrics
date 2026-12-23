@@ -40,7 +40,7 @@ import { announcePoints } from "../Header";
 import Stage, { type StageHandle } from "./Stage";
 import Pieces, { planSentence } from "./Pieces";
 import ResultBar from "./ResultBar";
-import Reveal from "./Reveal";
+import CompanyCard from "./CompanyCard";
 import RiseWord from "./RiseWord";
 import TypedAnswer from "./TypedAnswer";
 import TierMark from "./TierMark";
@@ -142,8 +142,8 @@ interface LiveTurn {
   ready: SkylineReady;
   deadline: number | null;
 }
-/** The ending: the street glides past, the panel asks, the name comes out, the panel opens. */
-type EndPhase = "show" | "ask" | "open";
+/** The ending: the camera settles and the cloth drops, the company card, then the score. */
+type EndPhase = "show" | "card" | "open";
 
 function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: SkylineDay; user: UserPublic | null; onOpenAuth: () => void; tools: boolean; onReplay: () => void; days: number[] }) {
   const stage = useRef<StageHandle>(null);
@@ -729,10 +729,11 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
 
 // ---------- The ending ----------
 
-/** The real story in two sentences, without the name the panel has just shown. */
-function shortStory(play: SkylinePlay): string {
+/** Two short lines about the company, without its name: they sit under it. */
+function background(play: SkylinePlay): string[] {
+  if (play.background?.length) return play.background;
   const story = play.became.startsWith(`${play.company}. `) ? play.became.slice(play.company.length + 2) : play.became;
-  return (story.match(/[^.]+\.(?=\s|$)/g) ?? [story]).slice(0, 2).join("").trim();
+  return (story.match(/[^.]+\.(?=\s|$)/g) ?? [story]).slice(0, 2).map((x) => x.trim());
 }
 
 function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, say }: { day: SkylineDay; play: SkylinePlay; user: UserPublic | null; onOpenAuth: () => void; stage: React.RefObject<StageHandle>; mode: "3d" | "stills"; phase: EndPhase; onPhase: (p: EndPhase) => void; say: (text: string) => void }) {
@@ -762,14 +763,15 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
       void stage.current?.reveal?.(play.company);
       if (!typed && user) fetchSkylineStreet().then((h) => alive.current && void stage.current?.street(others(h))).catch(() => {});
     } else {
-      // The street of the building after each turn; then the panel rises and waits for the player.
+      // The camera settles on the finished building and the cloth drops; then the card.
       stage.current?.place?.("whole");
-      const ask = () => {
+      const card = () => {
         if (!alive.current) return;
-        stage.current?.place?.("above");
-        onPhase("ask");
+        onPhase("card");
+        say(`Company: ${play.company}. ${background(play).join(" ")}`);
       };
-      void Promise.resolve(play.levels?.length ? stage.current?.ending?.(play.levels) : undefined).then(ask, ask);
+      const least = new Promise((ok) => window.setTimeout(ok, 500));
+      void Promise.all([stage.current?.reveal?.(play.company), least]).then(card, card);
     }
     fetchSkylineStats(day.n).then((s) => alive.current && setStats(s)).catch(() => {});
     const world = stage.current;
@@ -779,18 +781,24 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The last letter has landed: the cloth drops, the sign lights up, and the panel opens.
-  async function named() {
-    say(`It was ${play.company}.`);
-    const beat = new Promise((ok) => window.setTimeout(ok, prefersReducedMotion() ? 700 : 1100));
-    await Promise.all([Promise.resolve(stage.current?.reveal?.(play.company)).catch(() => undefined), beat]);
-    if (!alive.current) return;
+  // The card in the middle: the panel itself, moved there from its place at the side.
+  useLayoutEffect(() => {
+    const el = panel();
+    if (phase !== "card" || !el) return;
+    const r = el.getBoundingClientRect();
+    el.style.translate = `${window.innerWidth / 2 - r.left - r.width / 2}px ${window.innerHeight / 2 - r.top - r.height / 2}px`;
+    return () => {
+      el.style.translate = "";
+    };
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function grow() {
     from.current = panel()?.getBoundingClientRect() ?? null;
     stage.current?.place?.("beside");
     onPhase("open");
   }
 
-  // The same panel opens: it grows from where it was to where the score sits.
+  // It slides back to the side and grows downwards into the score.
   useLayoutEffect(() => {
     const el = panel();
     const was = from.current;
@@ -799,14 +807,11 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
     document.querySelector(".app-shell-content")?.scrollTo({ top: 0, behavior: "auto" });
     ref.current?.focus({ preventScroll: true });
     if (prefersReducedMotion() || !el.animate) return;
+    el.style.translate = "";
     const now = el.getBoundingClientRect();
-    el.animate(
-      [
-        { transformOrigin: "0 0", transform: `translate(${was.left - now.left}px, ${was.top - now.top}px) scale(${was.width / now.width}, ${was.height / now.height})`, opacity: 0.6 },
-        { transformOrigin: "0 0", transform: "none", opacity: 1 },
-      ],
-      { duration: 560, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }
-    );
+    const slide = { duration: 620, easing: "cubic-bezier(0.3, 0.7, 0.2, 1)" };
+    el.animate([{ translate: `${was.left - now.left}px ${was.top - now.top}px` }, { translate: "0 0" }], slide);
+    el.animate([{ height: `${was.height}px`, overflow: "hidden" }, { height: `${now.height}px`, overflow: "hidden" }], slide);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Wordle's pattern: the rows come in one at a time, then the share moment. A tap skips it.
@@ -824,16 +829,7 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
   }
 
   if (phase === "show") return null;
-  if (phase === "ask") {
-    return (
-      <Reveal
-        name={play.company}
-        onStart={() => void stage.current?.approach?.(2600)}
-        onSkip={() => stage.current?.skip()}
-        onDone={() => void named()}
-      />
-    );
-  }
+  if (phase === "card") return <CompanyCard name={play.company} lines={background(play)} onDone={grow} />;
   return (
     <section ref={ref} tabIndex={-1} className="sky-end" aria-label="Your day" onClick={step <= rows ? () => setStep(rows + 1) : undefined}>
       <div className="sky-end-top">
@@ -845,7 +841,11 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
           <span className="sky-total-of"> / {MAX_DAY}</span>
         </button>
       </div>
-      <p className="sky-became">{typed ? shortStory(play) : play.became}</p>
+      <div className="sky-became">
+        {(typed ? background(play) : [play.became]).map((l) => (
+          <p key={l}>{l}</p>
+        ))}
+      </div>
       <p className="sky-sources">
         Sources:{" "}
         {play.sources.map((s, i) => (

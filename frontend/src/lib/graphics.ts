@@ -28,7 +28,7 @@ export function onGraphics(f: (v: GraphicsPref) => void): () => void {
   window.addEventListener(EVENT, h);
   return () => window.removeEventListener(EVENT, h);
 }
-/** The interface follows: glass blurs only where the machine can spare it (skyglass.css). */
+/** The page is told the quality too, so its styles can follow. */
 export function tellQuality(q: Quality | null) {
   if (q) document.documentElement.dataset.quality = q;
   else delete document.documentElement.dataset.quality;

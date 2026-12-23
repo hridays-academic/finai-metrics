@@ -122,10 +122,8 @@ export class WorldEngine {
   private deck = new Group(); // the top of the clouds, for a 100
   private sea!: Object3D;
   private veil: HTMLDivElement;
-  private streetRoot = new Group();
   private starRow = new Group();
   private stars = 0;
-  private wave: Mesh;
   private ball: Mesh;
   private ballV = new Vector2();
 
@@ -155,8 +153,6 @@ export class WorldEngine {
   private tilt = new Vector2();
   private dist = 60;
   private view = { pull: 1, rise: 0, turn: 0, pan: 0, lift: 0, up: 0, look: 0 };
-  private focus = new Vector3();
-  private focusK = 0;
   private skyUp = 14;
   private hf = 1;
 
@@ -196,15 +192,12 @@ export class WorldEngine {
     this.aimLow(0);
     this.people = new People(low ? 90 : 190);
     this.coins = new CoinPile(low);
-    this.scene.add(this.sky.root, this.stage, this.coins.root, this.starRow, this.featureRoot, this.streetRoot, this.people.mesh, this.people.shade, this.deck, this.glows.points, this.pools.mesh);
+    this.scene.add(this.sky.root, this.stage, this.coins.root, this.starRow, this.featureRoot, this.people.mesh, this.people.shade, this.deck, this.glows.points, this.pools.mesh);
 
-    this.wave = new Mesh(new RingGeometry(0.9, 1, 72).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }));
-    this.wave.position.y = 0.35;
-    this.wave.visible = false;
     this.ball = new Mesh(new Mesher().use({ c: 0xe9504a, r: 0.35 }).ball(0, 0, 0, 0.62, 0.62, 0.62, 22, 14).build(), this.mats.hero);
     this.ball.visible = !opts.quiet;
     this.ball.castShadow = true;
-    this.scene.add(this.wave, this.ball);
+    this.scene.add(this.ball);
 
     // The clouds a 100 goes through: some close beside the way up, a field of them to the horizon, and white beneath.
     const kinds = this.sky.clouds;
@@ -481,13 +474,10 @@ export class WorldEngine {
     const az = this.baseAz() + this.yaw + this.tilt.x + v.turn;
     const d = this.dist * v.pull;
     const high = b?.height ?? 10;
-    const tx0 = v.pan;
-    const ty0 = high * 0.46 - (b?.radius ?? 10) * 0.05 + v.lift;
-    const tx = tx0 + (this.focus.x - tx0) * this.focusK;
-    const ty = ty0 + (this.focus.y - ty0) * this.focusK;
-    const tz = this.focus.z * this.focusK;
-    this.camera.position.set(tx + Math.sin(az) * Math.cos(beta) * d, Math.max(1.5, ty + Math.sin(beta) * d) + v.up, tz + Math.cos(az) * Math.cos(beta) * d);
-    this.camera.lookAt(tx, ty + v.up + v.look, tz);
+    const tx = v.pan;
+    const ty = high * 0.46 - (b?.radius ?? 10) * 0.05 + v.lift;
+    this.camera.position.set(tx + Math.sin(az) * Math.cos(beta) * d, Math.max(1.5, ty + Math.sin(beta) * d) + v.up, Math.cos(az) * Math.cos(beta) * d);
+    this.camera.lookAt(tx, ty + v.up + v.look, 0);
     this.camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h);
     this.camera.updateMatrixWorld();
     this.camera.updateProjectionMatrix();
@@ -928,7 +918,6 @@ export class WorldEngine {
     this.timeScale = 1;
     LIGHT.uDim.value = 1;
     LIGHT.uRing.value.set(0, 0, 0, 0);
-    this.wave.visible = false;
     this.deck.visible = false;
     this.veil.style.opacity = "0";
     if (this.shaft) this.shaft.visible = false;
@@ -1185,65 +1174,6 @@ export class WorldEngine {
 
   // ---------- The ending ----------
 
-  /**
-   * The camera glides along a street of the earlier buildings and stops on
-   * the finished one, with every window lit.
-   */
-  async ending(levels: number[]): Promise<void> {
-    if (!this.built || !levels.length) return;
-    const last = levels[levels.length - 1];
-    if (last > this.level) {
-      this.level = last;
-      this.place(last);
-    }
-    const types = [...new Set([0, ...levels.map((l) => buildingFor(l))])].filter((t) => t < this.builtType);
-    if (this.reduced || !types.length) {
-      await this.lightUp(this.reduced ? 0 : 700);
-      return;
-    }
-    this.inEffect++;
-    const b = this.built;
-    const s0 = Math.max(1, b.radius / 26);
-    let x = b.foot[0] - 7 * s0;
-    this.town?.side(false);
-    const left = this.made.find((m) => m.q === 2)?.f.group;
-    if (left) left.visible = false;
-    for (const t of types.slice().reverse()) {
-      const c = loose(() => makeBuilding(t));
-      const s = s0 * (0.8 + 0.08 * (8 - t) * 0.4);
-      const w = (c.foot[2] - c.foot[0]) * s;
-      c.group.scale.setScalar(s);
-      // Their fronts line up along the road.
-      c.group.position.set(x - w / 2 - ((c.foot[0] + c.foot[2]) / 2) * s, 0, b.foot[3] - c.foot[3] * s);
-      this.cloak(c);
-      this.quieten(c.group);
-      x -= w + 6 * s0;
-      this.streetRoot.add(c.group);
-    }
-    this.aimShadow();
-    const far = x + 8 * s0;
-    await this.run(4200, (t) => {
-      const k = smooth(t / 0.9);
-      this.view.pan = far * (1 - k);
-      const back = smooth(span(t, 0.3, 0.95));
-      this.view.pull = 0.5 + 0.5 * back + 0.08 * Math.sin(t * Math.PI);
-      // The first buildings are small: look down at them, then up at yours.
-      this.view.lift = -b.height * 0.3 * (1 - back);
-      LIGHT.uLitAll.value = span(t, 0.82, 1) * this.litMost();
-    });
-    this.view.pan = 0;
-    this.view.pull = 1;
-    this.view.lift = 0;
-    for (const c of this.streetRoot.children) scrap(c);
-    this.streetRoot.clear();
-    this.town?.side(true);
-    if (left) left.visible = true;
-    this.shadowDirty = true;
-    await this.lightUp(0);
-    this.hurry = false;
-    this.inEffect--;
-  }
-
   /** Every window lights at the end; by day only a little, or the glass turns white. */
   private litMost() {
     return this.night > 0.3 ? 1 : 0.18;
@@ -1307,78 +1237,70 @@ export class WorldEngine {
     return g;
   }
 
-  /** The name is about to come out: the lights dip and the camera leans in to the covered sign. */
-  async approach(ms: number): Promise<void> {
-    const b = this.built;
-    if (!b || this.revealed || this.near || this.reduced) return;
-    const s = b.sign;
-    this.near = true;
-    this.hurry = false;
-    this.inEffect++;
-    this.focus.set(s.x, s.y + s.h / 2, s.z);
-    // Close enough that the sign fills a good part of the building's space.
-    const box = this.boxAt ?? { width: this.vw };
-    const near = (s.w / 0.62 / (box.width / this.vh)) / (2 * Math.tan((this.camera.fov * DEG) / 2));
-    this.lean = Math.max(0, Math.min(0.9, 1 - near / this.dist));
-    await this.run(ms, (t) => {
-      const k = smooth(t);
-      this.focusK = k;
-      this.view.pull = 1 - this.lean * k;
-      LIGHT.uDim.value = 1 - 0.45 * k;
-    });
+  /**
+   * The end of a day: the camera settles on the finished building while its
+   * windows light up, then the cloth drops from the sign and the name is there.
+   */
+  reveal(name: string): Promise<void> {
+    if (this.revealed !== name) {
+      this.revealed = name;
+      this.revealing = this.uncover(name);
+    }
+    return this.revealing;
   }
-  private near = false;
-  private lean = 0;
+  private revealing: Promise<void> = Promise.resolve();
 
-  /** The cloth drops and the real name lights up on the sign, and a burst of light rolls across the city. */
-  async reveal(name: string): Promise<void> {
-    if (this.revealed === name) return;
-    if (!this.near) await this.approach(600);
-    this.revealed = name;
+  private async uncover(name: string): Promise<void> {
     this.hurry = false;
     const b = this.built;
     if (!b) return;
-    const s = b.sign;
     const cloth = this.cloth;
-    this.plate = namePlate(name, s);
+    this.plate = namePlate(name, b.sign);
     b.group.add(this.plate);
     const mat = this.plate.material as MeshBasicMaterial;
     if (this.reduced) {
       if (cloth) cloth.visible = false;
       mat.opacity = 1;
-      this.kick();
+      void this.lightUp(0);
       return;
     }
+    this.inEffect++;
     const y0 = cloth?.position.y ?? 0;
     const z0 = cloth?.position.z ?? 0;
-    const far = Math.max(b.radius * 4, 150);
-    await this.run(3000, (t) => {
-      const k = 1 - smooth(span(t, 0.42, 1));
-      this.focusK = k;
-      this.view.pull = 1 - this.lean * k;
-      LIGHT.uDim.value = 0.55 + 0.45 * smooth(span(t, 0.12, 0.26));
-      const drop = span(t, 0, 0.17);
-      if (cloth) {
-        cloth.position.y = y0 - drop * drop * (s.y + 0.6);
-        cloth.position.z = z0 + drop * 1.6;
-        cloth.scale.y = 1 - 0.6 * drop * drop;
-        cloth.rotation.x = drop * 0.5;
-        cloth.visible = drop < 1;
-      }
-      mat.opacity = ease(span(t, 0.12, 0.28));
-      const roll = span(t, 0.2, 0.92);
-      this.wave.visible = roll > 0 && roll < 1;
-      this.wave.position.set(0, 0.4, s.z);
-      this.wave.scale.setScalar(2 + ease(roll) * far);
-      (this.wave.material as MeshBasicMaterial).opacity = 0.8 * (1 - roll);
-      LIGHT.uRing.value.set(0, s.z, ease(roll) * far, 0.9 * (1 - roll));
+    // It lands on the ground in front of the door, or out of sight past the edge of a tall roof.
+    const fall = Math.min(b.sign.y + 0.6, 14);
+    // The sign of a very large building is tiny from here: come close enough to read it, then back.
+    const sign = b.sign;
+    const wide = sign.w / (2 * Math.tan((this.camera.fov * DEG) / 2) * this.dist * (this.vw / this.vh));
+    const want = this.vh > this.vw ? 0.42 : 0.2;
+    const near = Math.max(0.12, Math.min(1, wide / want));
+    const from = b.height * 0.46 - b.radius * 0.05;
+    const lean = (k: number) => {
+      this.view.pull = 1 - (1 - near) * k;
+      this.view.pan = near < 1 ? sign.x * k : 0;
+      this.view.lift = near < 1 ? (sign.y + sign.h / 2 - from) * (1 - near) * k : 0;
+    };
+    await this.run(near < 0.8 ? 1700 : 1400, (t) => {
+      lean(smooth(t));
+      this.view.pull += 0.1 * (1 - ease(t));
+      LIGHT.uLitAll.value = Math.max(LIGHT.uLitAll.value, smooth(t) * this.litMost());
     });
-    this.wave.visible = false;
-    this.focusK = 0;
-    this.near = false;
-    this.hurry = false;
-    this.inEffect--;
-    this.settle();
+    await this.run(850, (t) => {
+      const drop = t * t;
+      if (cloth) {
+        cloth.position.y = y0 - drop * fall;
+        cloth.position.z = z0 + t * 1.6;
+        cloth.scale.y = 1 - 0.6 * drop;
+        cloth.rotation.x = t * 0.5;
+        cloth.visible = t < 1;
+      }
+      mat.opacity = ease(span(t, 0.15, 0.6));
+    });
+    // Back to the whole building while the card arrives.
+    void this.run(near < 0.8 ? 1500 : 600, (t) => lean(1 - smooth(span(t, 0.2, 1)))).then(() => {
+      this.inEffect--;
+      this.settle();
+    });
   }
 
   /** Small gold stars over the pile, one for each 100. */
@@ -1773,7 +1695,7 @@ export class WorldEngine {
    */
   private cold: Object3D[] | null = null;
   private effects() {
-    return [this.wave, ...this.deck.children, ...(this.shaft ? [this.shaft] : [])];
+    return [...this.deck.children, ...(this.shaft ? [this.shaft] : [])];
   }
   private warm() {
     this.cold ??= this.effects();
