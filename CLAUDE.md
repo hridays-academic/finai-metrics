@@ -141,6 +141,11 @@ each (`backend/scripts/skyline_days/`, how to: docs/claude/skyline-day-recipe.md
 `skyline_typed.json` with their own hints, scene and company-card lines; `tests/test_skyline_days.py`
 checks every file. `world/trade.ts` sets the company's colours, goods and signs from `day.trade`
 before anything is built; change them there, never in a building.
+**Phase 31 (the whole city in the studio look; branch `skyline`, preview only):** every building,
+upgrade, tree, car and person in the game is a Blender model made by code in `frontend/models/`
+(`models/make.sh`), drawn by one shader (`world/lux.ts`). The rules, files and speed checks are in
+docs/claude/design-system.md ("Phase 31"). `buildings.ts` and what it uses is only the fallback for a
+model that fails to load. The people are the blocky ones (`folk.ts`); the default sounds are "real".
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

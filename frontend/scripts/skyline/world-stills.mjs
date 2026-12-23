@@ -20,7 +20,7 @@ for (const t of types)
       const p = await b.newPage({ viewport: { width, height }, deviceScaleFactor: dpr });
       await p.goto(`${base}/scripts/skyline/lab.html?level=${LOW[t]}&mode=${mode}&trade=${trade}&q=high&box=${box}${t === 8 ? "&feats=1,0,1,1,2" : ""}`);
       await p.waitForFunction(() => window.ready, null, { timeout: 60000 });
-      await p.waitForTimeout(900);
+      await p.waitForTimeout(3600); // (the close sizes follow the first picture)
       const png = (await p.screenshot()).toString("base64");
       const webp = await tool.evaluate(async (src) => {
         const i = new Image();

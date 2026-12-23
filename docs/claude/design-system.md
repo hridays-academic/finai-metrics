@@ -246,3 +246,22 @@ corner shapes in `step-shapes.css`, made by `frontend/scripts/step-shapes.mjs`):
   for each: `scripts/skyline/world-stills.mjs <base> all shop`.
 - The first picture is asked for in `public/theme-init.js`, before the app
   loads. Rename the files there too if they ever move.
+
+### Phase 31 (23 Dec; previews only)
+
+- The whole game is Blender models made by the Python in `frontend/models/`
+  (`models/make.sh` says how). Each comes in sizes: `0` close, `1` usual, `2`
+  far for what is copied; full and `-lean` for the nine buildings.
+- One shader, `world/lux.ts`, draws nearly everything: pixel pictures from
+  `sheet.png`, baked light by day and night, corner shade in the vertex
+  alpha, one shadow for the sun or moon, rim light, light through leaves and
+  cloth. Tone mapping (ACES) is done once, at the end, in `post.ts`.
+- `heroes.ts` holds the nine buildings (their doors, taps and moving parts),
+  `features.ts` the 20 upgrades, `plan.ts` where everything in town stands,
+  `land.ts` and `city.ts` draw it in copies, `folk.ts` the people.
+- Any new shader must be ready before it is seen: add it to the engine's
+  `effects()` or `cold` list. Never ask the graphics card a question while
+  something moves (`getParameter`, reading a picture back).
+- Check: `scripts/skyline/lab-fps.mjs` (steady play), `flights-fps.mjs` (the
+  built page), `hitch.mjs` (what caused a pause), `lab-shot.mjs` (pictures).
+  Limits: 60 a second at every building, nothing over 50 ms.
