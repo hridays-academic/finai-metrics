@@ -45,6 +45,8 @@ interface Props {
   label: string;
   children?: ReactNode; // glass controls over the scene
   onMode?: (mode: "3d" | "stills") => void;
+  /** Phase 33, a day of ideas: nothing is covered, and the sign says what the building is. */
+  named?: boolean;
   /** Phase 25: typed days live in one 3D world (garden and building together). */
   world?: boolean;
 }
@@ -167,7 +169,7 @@ function aboveTheCard(W: number, H: number): DOMRect {
   return new DOMRect(W * 0.03, top, W * 0.94, Math.max(90, bottom - top));
 }
 
-const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial, label, children, onMode }, ref) {
+const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial, label, children, onMode, named }, ref) {
   const scene = useRef<HTMLDivElement>(null);
   const back = useRef<WorldBackHandle>(null);
   const where = useRef<"whole" | "beside">("beside");
@@ -225,6 +227,7 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial,
         ref={back}
         state={state}
         trade={initial.trade}
+        named={named}
         aside="left"
         frame={() => {
           const W = window.innerWidth;

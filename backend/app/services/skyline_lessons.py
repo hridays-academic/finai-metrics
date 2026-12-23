@@ -1,0 +1,201 @@
+"""
+Skyline's days of ideas (phase 33): five everyday questions a day, each about one idea from economics or business.
+
+An answer is right or it isn't, and a right one scores by how unusual it is (our estimate, never shown as a number):
+100, 85, 50 or 25. An answer that doesn't fit is never scored, and a common mistake is told why. The idea's name is the
+reward: it reaches the browser only with a turn's result, never before (tests/test_skyline_lessons.py).
+
+The content is data/skyline_lessons.json, built by scripts/skyline_lessons_build.py. Matching is services/skyline_match.py,
+the same as on company days: word lists only, no AI.
+"""
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+from typing import Optional
+
+from pydantic import BaseModel
+
+from app.services import skyline_match, skyline_rules
+
+DATA = Path(__file__).resolve().parent.parent.parent / "data" / "skyline_lessons.json"
+WRONG = 9  # the tier on file for a common mistake
+
+
+@lru_cache(maxsize=1)
+def book() -> dict:
+    return json.loads(DATA.read_text(encoding="utf-8"))
+
+
+class IdeaOut(BaseModel):
+    """One idea, once it has been met."""
+    id: str
+    family: str
+    name: str
+    meaning: str
+    example: Optional[str] = None
+    source: Optional[str] = None
+
+
+def idea(key: str) -> IdeaOut:
+    x = book()["ideas"][key]
+    return IdeaOut(id=key, family=x["family"], name=x["name"], meaning=x["meaning"], example=x.get("example"), source=x.get("source"))
+
+
+@lru_cache(maxsize=1)
+def days() -> list[dict]:
+    """The days of ideas in the shape every other Skyline day has, with nobody's name in them."""
+    return [{"n": d["n"], "format": "ideas", "trade": "factory", "origin": "Ideas", "company": "", "start_year": 0, "scene": "",
+             "turns": [t | {"year": 0, "story": None, "day": d["n"]} for t in d["turns"]], "ending": {"became": "", "sources": []}} for d in book()["days"]]
+
+
+# "No friends" is not "friends". A listed way of saying it may have these words in it ("no queues"); anything else may not.
+NOT = frozenset("no not never without less fewer nobody none isnt doesnt dont cant wont".split())
+
+
+def _letters(s: str) -> list[str]:
+    return "".join(c if c.isalnum() else " " for c in s.lower().replace("'", "")).split()
+
+
+def _root(word: str) -> str:
+    """The bare word: sewing, sews and sewed are all "sew"."""
+    for end in ("ing", "ion", "ies", "ed", "es", "s", "e"):
+        if word.endswith(end) and len(word) - len(end) >= 3:
+            word = word[: -len(end)] + ("y" if end == "ies" else "")
+            break
+    return word[:-1] if len(word) > 3 and word[-1] == word[-2] and word[-1] not in "sl" else word.removesuffix("e")
+
+
+# "Bottle maker", "making bottles", "a man who builds boats": what is made.
+MAKING = re.compile(r"\b(?:make|makes|making|build|builds|building|manufactures|manufacturing|weaves|stitches|sews) (?:\w+ )*?(\w+)$|\b(\w+) (?:maker|makers|making|manufacturer|builder)$")
+
+
+# Words that don't change which thing is meant.
+PLAIN = frozenset("""good nice new old big small best better great more lots lot many much extra very really own use using need needs needed buy buying cost costs price pay paying
+    money expensive cheap free every day daily today year month week one two first person people guy man men woman lady someone somebody who make makes making made maker makers get getting
+    give giving have having all some different special like want wants work working job thing things stuff type kind brand famous fresh hot cold warm local too enough available proper
+    company business shop owner customer customers thats its it""".split())
+
+
+SLIGHT = frozenset(_root(w) for w in PLAIN)
+
+
+@lru_cache(maxsize=64)
+def _known(day_n: int, t: int) -> frozenset[str]:
+    """Every word this question's right answers are made of."""
+    return frozenset(r for roots, _, tier, _ in _by_roots(day_n, t) if tier != WRONG for r in roots) | SLIGHT
+
+
+def _loose(tr: dict, text: str, m: skyline_match.Match) -> bool:
+    """One listed word inside a phrase with a word this question never uses ("passengers sleep"): ask, don't assume."""
+    way, typed = _roots(m.said or ""), _roots(text)
+    if m.corrected or len(way) != 1 or not way < typed:
+        return False
+    return bool(typed - way - _known(tr["day"], tr["stage"]))
+
+
+def _last_word(tr: dict, text: str) -> Optional[str]:
+    """In "mango lassi" the lassi is the drink: the thing named last is the thing meant."""
+    raw = [w for w in _letters(text) if w not in skyline_match.FILLER]
+    for n in (2, 1):
+        end = _roots(" ".join(raw[-n:]))
+        for roots, a, tier, _ in _by_roots(tr["day"], tr["stage"]):
+            if len(raw) > n and end == roots and tier != WRONG:
+                return a
+    return None
+
+
+def _denied(text: str, said: str) -> bool:
+    """True for "no friends" when "friends" is what matched: one of the two words after a "no" is what counted."""
+    raw, way = _letters(text.lower().replace("no wait", "")), _letters(said)
+    if NOT & set(way):
+        return False
+    return any(w in NOT and {_root(x) for x in raw[i + 1 : i + 3]} & {_root(x) for x in way} for i, w in enumerate(raw))
+
+
+def _roots(text: str) -> frozenset[str]:
+    return frozenset(_root(w) for w in _letters(text) if w not in skyline_match.FILLER)
+
+
+@lru_cache(maxsize=64)
+def _by_roots(day_n: int, t: int) -> tuple[tuple[frozenset[str], str, int, str], ...]:
+    tr = days_by_n()[day_n]["turns"][t]
+    return tuple((_roots(s), a["id"], a["tier"], s) for a in tr["answers"] for s in a["say"] if _roots(s))
+
+
+@lru_cache(maxsize=1)
+def days_by_n() -> dict[int, dict]:
+    return {d["n"]: d for d in days()}
+
+
+def _same_roots(tr: dict, text: str) -> Optional[tuple[str, str]]:
+    """"Sews the dresses" is "sewing dresses": the answer, and the way of saying it that matched. The most telling way
+    wins, and a tie between a right answer and a mistake finds nothing."""
+    typed = _roots(text)
+    found = [(len(r), a, tier, s) for r, a, tier, s in _by_roots(tr["day"], tr["stage"]) if r <= typed and not r <= SLIGHT]
+    best = [f for f in found if f[0] == max(x[0] for x in found)]
+    return (best[0][1], best[0][3]) if best and len({f[2] == WRONG for f in best}) == 1 else None
+
+
+@lru_cache(maxsize=64)
+def _allowed(day_n: int, t: int) -> dict[str, frozenset[str]]:
+    """Rude words and names, less the ones this question's own answers need ("killing fish")."""
+    own = {w for a in days_by_n()[day_n]["turns"][t]["answers"] for s in a["say"] for w in _letters(s)}
+    return {k: v - own for k, v in skyline_rules.blocked().items()}
+
+
+def read(tr: dict, text: str) -> tuple[skyline_match.Match, dict[str, dict]]:
+    """What the player meant: the question's own list, then everyday things with facts. A mistake comes back as "real",
+    with its answer's id when there is a reason to give."""
+    Match = skyline_match.Match
+    common, rest = skyline_rules.real_words()
+    by_id = {a["id"]: a for a in (*tr["answers"], *tr["more"], *([tr["makes"]] if "makes" in tr else []))}
+    m = skyline_match.grade(tr["answers"], tr["more"], None, text, common, rest, _allowed(tr["day"], tr["stage"]))
+    if m.status in ("real", "unknown") or m.status == "accepted" and by_id[m.answer]["tier"] == WRONG and _roots(m.said or "") != _roots(text):
+        near = _same_roots(tr, text)
+        if near:
+            m = Match("accepted", answer=near[0], said=near[1])
+    if m.status == "accepted" and m.answer.startswith("t") and by_id[m.answer]["tier"] == WRONG and _roots(m.said or "") < _roots(text):
+        end = _last_word(tr, text)
+        if end:
+            return Match("accepted", answer=end, said=text.strip().lower()), by_id
+    if "makes" in tr and (m.status in ("real", "unknown") or m.status == "accepted" and _loose(tr, text, m)):
+        made = MAKING.search(" ".join(_letters(text)))
+        thing = made and (made[1] or made[2])
+        if thing and thing not in tr["makes"]["but"] and thing not in PLAIN and skyline_match.is_real(thing, common, rest):
+            return Match("accepted", answer=tr["makes"]["id"], said=text.strip().lower()), by_id
+    if m.status == "unsure" and all(by_id[c]["tier"] == WRONG for c in m.choices):
+        return Match("real"), by_id
+    if m.status == "unsure":
+        return Match("unsure", choices=[c for c in m.choices if by_id[c]["tier"] != WRONG]), by_id
+    if m.status != "accepted":
+        return m, by_id
+    if not tr.get("lack") and _denied(text, m.said or ""):
+        return Match("real"), by_id
+    if by_id[m.answer]["tier"] == WRONG:
+        # The reason is given only when the mistake is most of what was typed.
+        mostly = len(_roots(m.said or "")) * 2 >= len(_roots(text))
+        return Match("real", answer=m.answer if mostly else None), by_id
+    if _loose(tr, text, m):
+        return Match("unsure", choices=[m.answer]), by_id
+    return m, by_id
+
+
+def right_answers(tr: dict) -> list[dict]:
+    """Everything a "Did you mean" choice could stand for."""
+    return [a for a in (*tr["answers"], *tr["more"], *([tr["makes"]] if "makes" in tr else [])) if a["tier"] != WRONG]
+
+
+def why_not(m: skyline_match.Match, by_id: dict[str, dict]) -> Optional[str]:
+    """The reason a common mistake doesn't fit, or None when nobody wrote one."""
+    return by_id[m.answer]["why"] if m.answer else None
+
+
+def met(plays: list[tuple[int, str]]) -> list[dict]:
+    """Every idea on the days finished so far, by family in the map's order: (day, date) pairs in, ideas out."""
+    by_n = days_by_n()
+    seen: dict[str, str] = {}
+    for n, on in plays:
+        for t in by_n.get(n, {"turns": []})["turns"]:
+            seen.setdefault(t["idea"], on)
+    return [idea(k).model_dump() | {"date": seen[k]} for k in book()["ideas"] if k in seen]

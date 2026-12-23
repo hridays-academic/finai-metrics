@@ -15,6 +15,9 @@ export const TIER_ICON = ["star", "sun", "half", "dot", "shut"] as const;
 // the page title, link previews (vite.config.ts repeats it) and the footer.
 export const SKYLINE_LINE = "Build an enterprise. The better your choices, the bigger your skyline.";
 
+/** Phase 33, DRAFT: the small line under it on Home, in link previews (vite.config.ts repeats it) and in shared text. */
+export const IDEAS_LINE = "Five quick questions on business and economics, every day.";
+
 export const LEVEL_MOVE = [5, 3, 1, 0, 0] as const; // by tier: 100, 85, 50, 25, 0
 export const LEVEL_MAX = 25;
 export const BUILDING_LOW = [0, 1, 3, 5, 8, 11, 14, 18, 22] as const;
@@ -41,8 +44,8 @@ export const MAX_DAY = 500;
 
 // Share text: one square per turn (emojis only in share text, voice.md).
 const SQUARE = ["🟨", "🟪", "🟦", "🟧", "⬛"];
-export function shareText(number: number, tiers: number[], total: number): string {
-  return [`Stackly Skyline #${number}`, tiers.map((t) => SQUARE[t] ?? "⬛").join(""), `${total} / ${MAX_DAY}`, "stackslymetrics.com"].join("\n");
+export function shareText(number: number, tiers: number[], total: number, ideas = false): string {
+  return [`Stackly Skyline #${number}`, tiers.map((t) => SQUARE[t] ?? "⬛").join(""), `${total} / ${MAX_DAY}`, ...(ideas ? [IDEAS_LINE] : []), "stackslymetrics.com"].join("\n");
 }
 
 // "Play without the clock" (Settings): same points, no 30 seconds.

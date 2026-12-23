@@ -44,6 +44,7 @@ import Pieces, { planSentence } from "./Pieces";
 import ResultBar from "./ResultBar";
 import BestAnswers from "./BestAnswers";
 import CompanyCard from "./CompanyCard";
+import IdeasCard, { IDEAS_TITLE, IdeasList } from "./IdeasCard";
 import RiseWord from "./RiseWord";
 import TypedAnswer from "./TypedAnswer";
 import TierMark from "./TierMark";
@@ -54,6 +55,9 @@ import { STAGE_NAMES, stageAfter, type BuildOpts } from "./voxels";
 // #/skyline (phase 22; vault: Areas/Phase 22 prompt). Live the real life of a
 // mystery company, from its first stall to a family fortune, and work out
 // who it is. Five turns, about three minutes. Every line here is DRAFT.
+// Phase 33: the daily game is five everyday questions, each about one idea
+// from economics or business ("ideas" below): no company, no years, nothing
+// covered. The days about a company are kept and work as before.
 //
 // #/skyline plays today's approved day; #/skyline?day=2 opens day 2 (on
 // production only once approved and dated; on a preview database any day,
@@ -158,6 +162,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
   const noClock = useNoClock();
   // Phase 25: typed days (one question, a typed answer) live in the 3D world.
   const typed = day.kinds.includes("typed");
+  const ideas = day.format === "ideas";
   const turns = day.turns;
   // The result is still playing: the camera rises, the panel steps aside, a tap skips it.
   const [effect, setEffect] = useState<{ tier: number; key: number; quiet?: boolean } | null>(null);
@@ -419,7 +424,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
       try {
         const r = await skylineTry(day.n, t, { clock: ready.clock, game: ready.game });
         if (r.result) scored(r.result, { t, timed_out: true });
-        if (timeUp) say("Time. The story carries on.");
+        if (timeUp) say(ideas ? "Time." : "Time. The story carries on.");
       } catch {
         toast.error("That didn't go through", "Try again.", () => void lockIn(timeUp));
       } finally {
@@ -576,17 +581,17 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
   const result = results.find((r) => r.t === t) ?? null;
   const sentence = ready && brief?.kind === "move" ? planSentence(ready.what, ready.how, pick) : null;
   const placeName = typed ? BUILDING_NAMES[buildingFor(step === "end" && play?.levels?.length ? play.levels[play.levels.length - 1] : grown)] : STAGE_NAMES[Math.min(5, built)];
-  const sceneLabel = `${placeName} in ${year}.`;
+  const sceneLabel = ideas ? `${placeName}.` : `${placeName} in ${year}.`;
 
   return (
     <div
       className={`sky-game step-${step} ${step === "result" ? "has-answer-bar" : ""} ${typed ? "is-typed" : ""} ${effect && typed ? "is-aside" : ""} ${step === "end" ? `end-${ending}` : ""}`}
       onClick={step === "moving" || effect ? skipEffects : undefined}
     >
-      <Stage ref={stage} initial={initial} label={sceneLabel} onMode={setMode} world={typed}>
+      <Stage ref={stage} initial={initial} label={sceneLabel} onMode={setMode} world={typed} named={ideas}>
         <div className="sky-hud">
           <span className="sky-hud-year glass-layer is-clear">
-            <YearRoll year={year} />
+            {!ideas && <YearRoll year={year} />}
             <span className="sky-hud-stage">{placeName}</span>
           </span>
           <span className="sky-hud-right">
@@ -608,19 +613,20 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
         {day.archive && !day.played && <p className="sky-note" role="note">A past day: it plays once, for no points.</p>}
         {away && step === "result" && (
           <p className="sky-note" role="status">
-            Welcome back. The clock kept going while you were away, so that turn closed. The story carries on.
+            Welcome back. The clock kept going while you were away, so that turn closed.{ideas ? "" : " The story carries on."}
           </p>
         )}
 
         {step === "intro" && typed && (
           <section className="sky-intro is-short" aria-labelledby="sky-title">
             <h1 className="sky-title" id="sky-title">
-              {day.scene}
+              {ideas ? "Five quick questions on business and economics" : day.scene}
             </h1>
-            <p className="sky-lede">Type your ideas and watch the place grow.</p>
+            <p className="sky-lede">{ideas ? "Type an answer, see the idea behind it, and watch your building grow." : "Type your ideas and watch the place grow."}</p>
             <button type="button" className="btn btn-primary btn-play" onClick={start} data-main-action>
               Play
             </button>
+            {ideas && <HowToPlay noClock={noClock} />}
             {day.preview && <PreviewOnce />}
           </section>
         )}
@@ -675,7 +681,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
                     </ActionButton>
                     {!noClock && !typed && <p className="sky-hint">30 seconds start when you tap Ready. Need longer? Settings has Play without the clock.</p>}
                     {!noClock && typed && t === 1 && <p className="sky-hint">You get 30 seconds after Ready. Settings can turn the clock off.</p>}
-                    {typed && t === 1 && <p className="sky-hint">Better answers build bigger.</p>}
+                    {typed && t === 1 && <p className="sky-hint">{ideas ? "The rarer your answer, the bigger you build." : "Better answers build bigger."}</p>}
                   </>
                 )}
                 {(step === "play" || step === "result") && ready && brief.kind === "move" && (
@@ -702,6 +708,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
                     left={left}
                     seconds={CLOCK}
                     hint={brief.hint}
+                    ideas={ideas}
                     onTry={(text) => typedTry({ text })}
                     onPick={(id) => typedTry({ pick: id })}
                   />
@@ -750,6 +757,7 @@ function background(play: SkylinePlay): string[] {
 function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, say }: { day: SkylineDay; play: SkylinePlay; user: UserPublic | null; onOpenAuth: () => void; stage: React.RefObject<StageHandle>; mode: "3d" | "stills"; phase: EndPhase; onPhase: (p: EndPhase) => void; say: (text: string) => void }) {
   const rows = play.tiers.length;
   const typed = day.kinds.includes("typed");
+  const ideas = day.format === "ideas" ? (play.ideas ?? []) : null;
   const [step, setStep] = useState(() => (prefersReducedMotion() || day.played ? rows + 1 : 0));
   const [stats, setStats] = useState<{ players: number; average: number } | null>(null);
   const [copied, setCopied] = useState(false);
@@ -757,7 +765,7 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
   const [more, setMore] = useState(false);
   const [imaged, setImaged] = useState<string | null>(null);
   const number = day.number ?? day.n;
-  const text = shareText(number, play.tiers, play.total);
+  const text = shareText(number, play.tiers, play.total, !!ideas);
   const ref = useRef<HTMLElement>(null);
   const from = useRef<DOMRect | null>(null);
   const alive = useRef(true);
@@ -783,7 +791,7 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
       const card = () => {
         if (!alive.current) return;
         onPhase("card");
-        say(`Company: ${play.company}. ${background(play).join(" ")}`);
+        say(ideas ? `${IDEAS_TITLE}. ${ideas.map((i) => `${i.name}. ${i.meaning}`).join(" ")}` : `Company: ${play.company}. ${background(play).join(" ")}`);
       };
       const least = new Promise((ok) => window.setTimeout(ok, 500));
       void Promise.all([stage.current?.reveal?.(play.company), least]).then(card, card);
@@ -845,6 +853,7 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
   }
 
   if (phase === "show") return null;
+  if (phase === "card" && ideas) return <IdeasCard ideas={ideas} onDone={grow} />;
   if (phase === "card") return <CompanyCard name={play.company} lines={background(play)} onDone={grow} />;
   const best = play.best?.length ? play.best : null;
   const toTop = () => middle.current?.scrollTo({ top: 0 });
@@ -852,7 +861,7 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
     <section ref={ref} tabIndex={-1} className="sky-end" aria-label="Your day" onClick={step <= rows ? () => setStep(rows + 1) : undefined}>
       <div className="sky-end-top">
         <h2 className="sky-reveal" id="sky-end-title">
-          {play.company}
+          {ideas ? play.building : play.company}
         </h2>
         <button type="button" className="sky-total" onClick={() => setStep(rows + 1)} aria-label={`${play.total} of ${MAX_DAY} points`}>
           <span className="sky-total-value">{play.total}</span>
@@ -885,11 +894,12 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
                 </li>
               ))}
             </ol>
-            <div className="sky-became">
+            {ideas && <h3 className="sky-ideas-title">{IDEAS_TITLE}</h3>}
+            {ideas ? <IdeasList ideas={ideas} /> : <div className="sky-became">
               {(typed ? background(play) : [play.became]).map((l) => (
                 <p key={l}>{l}</p>
               ))}
-            </div>
+            </div>}
             <button type="button" className="sky-more" aria-expanded={more} onClick={() => setMore(!more)}>
               {more ? "Less" : "Details"}
             </button>
@@ -905,7 +915,8 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
                 )}
               </p>
             )}
-            {more && <p className="sky-sources">
+            {more && ideas && <p className="sky-sources">Levels are our estimate of how unusual an answer is.</p>}
+            {more && play.sources.length > 0 && <p className="sky-sources">
               Sources:{" "}
               {play.sources.map((s, i) => (
                 <span key={s}>
@@ -982,6 +993,21 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
         </button>
       </div>
     </section>
+  );
+}
+
+/** Phase 33, DRAFT: how a day of ideas works, for anyone who asks. */
+function HowToPlay({ noClock }: { noClock: boolean }) {
+  return (
+    <details className="sky-how">
+      <summary>How to play</summary>
+      <ul>
+        <li>There are five questions. Type one answer to each.</li>
+        <li>{noClock ? "You're playing without the clock, so take your time." : "You have 30 seconds after you tap Ready. A wrong answer costs nothing, so try again."}</li>
+        <li>Any answer that fits scores. An unusual one scores more: 100, 85, 50 or 25.</li>
+        <li>Then you see the idea behind the question, with an example from real life.</li>
+      </ul>
+    </details>
   );
 }
 

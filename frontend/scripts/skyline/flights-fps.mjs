@@ -35,7 +35,7 @@ for (const mode of modes.split(",")) {
     if (key) (sum[key] ??= []).push([fps, g[0], over]);
     console.log(`${mode.padEnd(5)} ${tag.padEnd(16)} ${fps.toFixed(1).padStart(5)} fps  longest ${String(Math.round(g[0])).padStart(4)} ms  over 50: ${over}  over 25: ${String(g.filter((x) => x > 25).length).padStart(3)}  ${r.q} ${r.w}${r.long.length ? "  page busy " + r.long.slice(0, 5).join(" ") : ""}`);
   };
-  await p.goto(`${base}/#/skyline?day=1`);
+  await p.goto(`${base}/#/skyline?day=${process.env.DAY ?? 4}`);
   await p.waitForSelector(".sky-intro .btn-play", { timeout: 60000 });
   await p.waitForSelector("canvas.world-canvas", { timeout: 60000 });
   console.log(`${mode} first world picture ${await p.evaluate(async () => { while (!document.querySelector("canvas.world-canvas")?.dataset.drawn) { if (performance.now() > 9000) break; await new Promise((k) => setTimeout(k, 20)); } return Math.round(Number(document.querySelector("canvas.world-canvas")?.dataset.drawn ?? performance.now())); })} ms`);
@@ -46,7 +46,7 @@ for (const mode of modes.split(",")) {
   await p.click(".sky-intro .btn-play");
   await p.waitForSelector(".sky-turn .btn-play"); await p.waitForTimeout(900);
   await p.click(".sky-turn .btn-play"); await p.waitForSelector(".sky-answer");
-  await p.type(".sky-answer", "dhobi", { delay: 110 });
+  await p.type(".sky-answer", process.env.DAY === "1" ? "dhobi" : "deodorant", { delay: 110 });
   say("before answering", await cut(a));
   a = await now();
   await p.keyboard.press("Enter"); await p.waitForSelector(".sky-result", { state: "attached" }); await p.waitForTimeout(11600);

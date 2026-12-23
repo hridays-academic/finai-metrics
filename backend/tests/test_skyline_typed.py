@@ -117,7 +117,7 @@ def test_the_list_never_reaches_the_browser_before_the_turn_is_over(client, type
 def test_a_typed_turn_from_miss_to_score(client, typed, conn):
     ready = client.post("/api/skyline/days/1/turns/1/ready", json={"clocked": True}).json()
     miss = client.post("/api/skyline/days/1/turns/1/try", json={"clock": ready["clock"], "text": "banana"}).json()
-    assert miss == {"status": "real", "reason": None, "corrected": None, "choices": [], "result": None}
+    assert miss == {"status": "real", "reason": None, "corrected": None, "why": None, "choices": [], "result": None}
     kept = conn.execute("SELECT typed FROM skyline_misses WHERE day_n = 1 AND turn = 1").fetchall()
     assert "banana" in [r[0] for r in kept]  # a test database: misses kept, with nothing about who
     cols = {r[0] for r in conn.execute(

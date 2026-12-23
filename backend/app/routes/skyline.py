@@ -50,7 +50,7 @@ def today(user: Optional[dict] = Depends(optional_user)) -> TodayOut:
         preview = skyline.preview_allowed()
         return TodayOut(
             n=n, number=q.number_of(conn, n),
-            preview_n=None if n is not None or not preview else skyline.days()[0]["n"],
+            preview_n=None if n is not None or not preview else skyline.first_day(),
             preview_days=[d["n"] for d in skyline.days()] if preview else [],
             archive=[PastDay(n=k, number=q.number_of(conn, k), date=d.isoformat(), played=k in mine) for k, d in past],
             test_tools=preview,
@@ -152,6 +152,12 @@ def stats(n: int) -> Optional[skyline.StatsOut]:
 def my_street(user: dict = Depends(require_user)) -> list[skyline.StreetHouse]:
     with get_conn() as conn:
         return skyline.street(conn, user)
+
+
+@router.get("/api/skyline/ideas", response_model=list[skyline.MetIdea], dependencies=[Depends(_on)])
+def my_ideas(sample: bool = False, user: dict = Depends(require_user)) -> list[skyline.MetIdea]:
+    with get_conn() as conn:
+        return skyline.my_ideas(conn, user, sample)
 
 
 @router.get("/api/admin/skyline", response_model=skyline.AdminSkylineOut)

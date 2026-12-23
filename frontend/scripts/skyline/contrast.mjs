@@ -4,7 +4,8 @@
 // Reports page errors, failed calls, sideways overflow, text under 4.5:1 (3:1 for large text) and panels whose text touches the edge.
 import { chromium } from "playwright";
 const base = process.argv[2] ?? "http://127.0.0.1:5173";
-const PAGES = ["skyline", "skyline?day=1", "practice", "league", "research", "boards", "me", "learn", "sounds", "privacy", "terms", "nothing"];
+const [DAY, WORDS] = process.env.DAY === "1" ? [1, ["dhobi", "jingle", "sugar", "the moon", "glass"]] : [4, ["ice cream", "cleaner", "blacksmith", "street lights", "shop cat"]]; // DAY=1: a company day
+const PAGES = ["skyline", `skyline?day=${DAY}`, "practice", "league", "research", "boards", "me", "learn", "sounds", "privacy", "terms", "nothing"];
 const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args: ["--use-gl=angle", "--use-angle=metal", "--ignore-gpu-blocklist"] });
 const audit = () => {
   const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(",").map(Number); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1]; };
@@ -70,10 +71,10 @@ const run = async (mode, width, height) => {
   }
   // A whole day: a refused try, the four kinds of result, the card and the score.
   at = "a turn";
-  await p.goto(`${base}/#/skyline?day=1`);
+  await p.goto(`${base}/#/skyline?day=${DAY}`);
   await p.reload();
   await p.click(".sky-intro .btn-play");
-  for (const [i, a] of ["dhobi", "jingle", "sugar", "the moon", "glass"].entries()) {
+  for (const [i, a] of WORDS.entries()) {
     await p.click(".sky-turn .btn-play");
     if (i === 0) {
       await p.fill(".sky-answer", "banana");
@@ -90,7 +91,7 @@ const run = async (mode, width, height) => {
     await p.evaluate(() => document.querySelector(".answer-bar-continue").click());
     if (i < 4) await p.waitForSelector(".sky-turn .btn-play");
   }
-  for (const s of [".sky-card", ".sky-end"]) { at = s; await p.waitForSelector(s, { timeout: 15000 }); await p.waitForTimeout(s === ".sky-end" ? 700 : 100); for (const x of await p.evaluate(audit)) say(x); }
+  for (const s of [".sky-card", ".sky-end"]) { at = s; await p.waitForSelector(s, { timeout: 15000 }); await p.waitForTimeout(s === ".sky-end" ? 1200 : 100); for (const x of await p.evaluate(audit)) say(x); }
   await ctx.close();
 };
 for (const [w, h] of [[1440, 900], [390, 844]]) await Promise.all(["light", "dark"].map((m) => run(m, w, h)));

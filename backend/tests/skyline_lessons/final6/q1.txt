@@ -1,0 +1,4 @@
+# right: a fourth, fresh set
+strong coffee | lemonade | cold milk | a milkshake | ginger lemon water | hot chocolate | coke | mint tea | mango juice | chicken soup | coconut milk | plain water
+# wrong
+darjeeling tea | sugar cubes | bread | iced green tea | petrol | cookies | oil | tea powder

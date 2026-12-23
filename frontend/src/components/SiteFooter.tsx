@@ -33,7 +33,7 @@ export default function SiteFooter() {
       <p className="site-footer-notice">Educational forecasting game. Not investment advice. Company data may be delayed or incomplete.</p>
       {/* Phase 22 (Part D, DRAFT): one line about the daily game. */}
       {SKYLINE_ENABLED && (
-        <p className="site-footer-notice">Skyline tells real companies' stories from public sources. Plan scores are Stackly's judgement, not facts.</p>
+        <p className="site-footer-notice">Skyline asks five questions a day on business and economics. Scores are our estimate of how unusual an answer is.</p>
       )}
       {/* H14 (phase 9): the main places, then help and legal. DRAFT grouping. */}
       <p className="site-footer-links site-footer-grid">

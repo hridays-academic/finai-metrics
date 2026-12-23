@@ -280,7 +280,7 @@ const RIPPLE_TERMS: Section = {
 const SKYLINE_PRIVACY: Section = {
   heading: "Skyline, points and the shop",
   body: [
-    "If you're signed in and saving, we keep each Skyline day you play (your score, the tier of each turn and whether you named the company) and a list of the points you earn and spend, so Me can show your balance, your history and your street. We don't keep which pieces you joined with your name; we only add one to a total for each plan, and those totals are shown only once at least 30 people have played. If you're signed out, or waiting for a parent or guardian to agree, nothing you play is saved; past days you played are remembered only in your browser.",
+    "If you're signed in and saving, we keep each Skyline day you play (your score and the level of each answer) and a list of the points you earn and spend, so Me can show your balance, your history, your street and the ideas you've met. We don't keep what you type with your name. On a day about a company, we don't keep which pieces you joined with your name either; we only add one to a total for each plan, and those totals are shown only once at least 30 people have played. If you're signed out, or waiting for a parent or guardian to agree, nothing you play is saved; past days you played are remembered only in your browser.",
     "Each turn has 30 seconds once you tap Ready. To check the time fairly, the server notes when the turn started, without your name, and deletes that note as soon as the turn is scored (or within an hour). It is used for nothing else. You can play without the clock in Settings, for the same points.",
     "To see whether people come back, we count, as totals, how many signed-in players played Skyline or the league each week and how many played again the next week. A group under 10 is never shown, and nobody sees who played. For signed-out visitors we keep daily totals only, such as how many Skyline games were started.",
   ],
@@ -289,7 +289,7 @@ const SKYLINE_TERMS: Section = {
   heading: "Points and the shop",
   body: [
     "You earn points by playing Skyline, from scored league forecasts and from practice. They can only be spent on looks in the shop, at fixed prices. Points can't be bought, sold, swapped or turned into money, and may be corrected if a result is corrected. Nothing in the shop is random, and nothing in it is needed to forecast.",
-    "Skyline tells real companies' stories from public sources, linked on each turn. How well a plan scores is Stackly's judgement, not a fact, and nothing in Skyline is advice to buy or sell shares.",
+    "Skyline asks questions about business and economics, with a real example from a public source for each. How an answer scores is Stackly's estimate, not a fact, and nothing in Skyline is advice to buy or sell shares.",
   ],
 };
 

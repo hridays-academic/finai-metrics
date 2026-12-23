@@ -16,7 +16,7 @@ import { BufferAttribute, AdditiveBlending, BasicShadowMap, Box3, CanvasTexture,
 import { getDaylight, onDaylight, type Daylight } from "../../lib/daylight";
 import { getGraphics, onGraphics, tellQuality, type GraphicsPref, type Quality } from "../../lib/graphics";
 import { SKY_SOUND } from "../../lib/skySound";
-import { LEVEL_MAX, LEVEL_MOVE, TIER_COLOURS } from "../../lib/skyline";
+import { BUILDING_NAMES, LEVEL_MAX, LEVEL_MOVE, TIER_COLOURS } from "../../lib/skyline";
 import { Kit, MATS, S, piece, scrap, type Tap } from "./kit";
 import { setTrade } from "./trade";
 import { LIGHT, Materials, SPACE_DIP } from "./materials";
@@ -61,6 +61,8 @@ export interface WorldOptions {
   frame: () => DOMRect | null;
   /** What the day's company makes ("factory", "shop" or "tech"): its colours, goods and signs. */
   trade?: string;
+  /** The sign says what the building is, from the start: no cloth and nothing to reveal (phase 33). */
+  named?: boolean;
   /** Home: just the world, nothing to tap. */
   quiet?: boolean;
   /** Where the building stands to begin with, so its model is fetched first. */
@@ -1413,12 +1415,18 @@ export class WorldEngine {
     return this.run(ms, (t) => (LIGHT.uLitAll.value = Math.max(LIGHT.uLitAll.value, t * this.litMost())));
   }
 
-  /** A canvas cloth tied over the sign, or the name once it is revealed. */
+  /** What the sign says: the building's own name on a day of ideas, or the company's once it is revealed. */
+  private get onSign(): string | null {
+    return this.opts.named ? BUILDING_NAMES[this.builtType] : this.revealed;
+  }
+
+  /** A canvas cloth tied over the sign, or the name. */
   private cover(b: Built) {
     this.cloth = null;
     this.plate = null;
-    if (this.revealed) {
-      this.plate = namePlate(this.revealed, b.sign);
+    const says = this.onSign;
+    if (says) {
+      this.plate = namePlate(says, b.sign);
       (this.plate.material as MeshBasicMaterial).opacity = 1;
       b.group.add(this.plate);
       return;
@@ -1484,6 +1492,18 @@ export class WorldEngine {
     this.hurry = false;
     const b = this.built;
     if (!b) return;
+    if (this.opts.named) {
+      // Nothing to uncover: the camera settles and the windows light up.
+      if (this.reduced) return void this.lightUp(0);
+      this.inEffect++;
+      await this.run(1400, (t) => {
+        this.view.pull = 1 + 0.1 * (1 - ease(t));
+        LIGHT.uLitAll.value = Math.max(LIGHT.uLitAll.value, smooth(t) * this.litMost());
+      });
+      this.inEffect--;
+      this.settle();
+      return;
+    }
     const cloth = this.cloth;
     this.plate = namePlate(name, b.sign);
     b.group.add(this.plate);
@@ -2093,13 +2113,13 @@ export class WorldEngine {
     this.shadowDirty = true;
   }
 
-  /** The share picture never shows the name: the cloth goes back on for the photo. */
+  /** The share picture never shows a company's name: the cloth goes back on for the photo. */
   snapshot(): string {
     const b = this.built;
-    const plate = this.plate;
+    const plate = this.opts.named ? null : this.plate;
     let extra: Group | null = null;
     if (plate) plate.visible = false;
-    if (b && (!this.cloth || !this.cloth.visible)) extra = this.cloak(b);
+    if (b && !this.opts.named && (!this.cloth || !this.cloth.visible)) extra = this.cloak(b);
     // A tall picture with the building in its middle, whatever shape the window is.
     this.photo = { w: 540, h: 960, density: 2, box: new DOMRect(0, 150, 540, 480) };
     this.boxAt = null;

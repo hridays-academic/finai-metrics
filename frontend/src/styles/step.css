@@ -1207,6 +1207,85 @@
 .sky-card-title b {
   font-weight: 400;
 }
+/* ---------- Days of ideas (phase 33): the idea on the result, the day's five, How to play, Your ideas ---------- */
+.sky-idea-text {
+  color: var(--g-text);
+  font-size: 17px;
+  line-height: 1.45;
+}
+.sky-ideas {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.sky-ideas-title {
+  margin: 14px 0 8px;
+  font: 400 24px/1.1 var(--font-head);
+}
+.best-idea {
+  margin: 6px 0 0;
+  font-size: 17px;
+  line-height: 1.45;
+}
+.sky-how {
+  margin-top: 12px;
+}
+.sky-how summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--g-text-2);
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.sky-how ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.1em;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.sky-home-small {
+  margin: -6px 0 18px;
+  color: var(--g-text-2);
+  font-size: 17px;
+  line-height: 1.4;
+}
+.me-family {
+  margin-top: 22px;
+}
+.me-family h3 {
+  margin: 0 0 8px;
+  font: 400 24px/1.1 var(--font-head);
+}
+.me-family dl {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+.me-family dt {
+  font-weight: 700;
+}
+.me-family dd {
+  margin: 2px 0 0;
+  max-width: 68ch;
+  line-height: 1.5;
+}
+.me-idea-real {
+  display: block;
+  color: var(--g-text-2);
+}
+.me-idea-real a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 @media (max-width: 1023px) {
   .sky-game:is(.end-show, .end-card) .sky-stage {
     height: 62svh !important;
@@ -1615,15 +1694,14 @@
   text-underline-offset: 4px;
   cursor: pointer;
 }
-.sky-details {
-  display: grid;
-  gap: 6px;
+.sky-result .sky-details {
+  display: block;
   margin-top: 12px;
   color: var(--g-text-2, var(--text-2));
   font-size: 16px;
 }
 .sky-details p {
-  margin: 0;
+  margin: 0 0 6px;
 }
 .sky-preview {
   margin: 10px 0 0;

@@ -1,0 +1,19 @@
+# What a person should check before these days go live (phase 33). day.question | what is unsure
+map | The syllabus marks come from what each course is known to cover, not from reading each syllabus. A teacher should check them.
+4.2 | Tax: a yearly business tax is a fixed cost, but a tax on sales isn't. We accept "tax" and turn down "tax on sales".
+4.2 | Wages and electricity: we count the part that is paid even on a day with no sales. Some of each changes with how much is baked.
+4.2 | Netflix: read in a search excerpt of its 2023 annual report, not on the page itself.
+4.3 | Cook, cobbler, sculptor and butcher: they turn materials into something, but some books put them in services.
+4.3 | Plumber and electrician: counted as construction, which is in the secondary sector.
+4.3 | LEGO's 230°C: from an excerpt of LEGO's own help page. The page itself didn't open.
+4.4 | GPS paid for by American taxpayers: from an excerpt of gps.gov.
+5.1 | Michelin 1900: from an excerpt of the Michelin Guide's own history page.
+5.2 | Hoover's flights: sources disagree on what they cost. We say "about £50 million".
+5.3 | Free food, a company car and health insurance: worth money, but not paid as money. Some books list them as fringe benefits, which are financial. We accept them.
+5.4 | Heathrow's noise charges: from excerpts, not the airport's price list.
+5.5 | British Airways' painting: "nearly 2.5 million dollars" is from one news report.
+6.2 | Pizza staff wages: we turn down "the chef", because a shop hires the same people on a quiet day. Paying by the hour would make it variable.
+6.3 | Ford: sources give slightly different times. We use the ones on History.com (12 hours, then about an hour and a half).
+6.4 | Cadbury: it has bought cocoa from Ghana for more than a century, but today it buys from other countries too.
+6.5 | Oman Air's 75 million dollars was reported by newspapers. The airline didn't confirm the price.
+levels | Every level (100, 85, 50 or 25) is our estimate of how many people would think of the answer. No players have been counted.

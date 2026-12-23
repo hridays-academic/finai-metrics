@@ -102,6 +102,9 @@ async function playOrHome(page) {
   if (await page.locator(".quick-round").count()) throw new Error("#/play still shows a quick round");
 }
 async function openSignIn(page) {
+  // On phones "Sign in" is inside the menu (phase 32).
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  if (await menu.isVisible().catch(() => false)) await menu.click();
   await page.getByRole("button", { name: "Sign in", exact: true }).first().click();
   await page.getByRole("dialog").first().waitFor({ state: "visible", timeout: 10000 });
 }

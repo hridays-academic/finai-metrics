@@ -23,7 +23,7 @@ const GAME_SHORT = "One real event, five clues, three forecasts. A free daily pu
 
 // Phase 27 (Hriday's words): Skyline is the front page, so it is what a shared link says.
 const SKY_TITLE = "Skyline: build an enterprise";
-const SKY_LINE = "Build an enterprise. The better your choices, the bigger your skyline.";
+const SKY_LINE = "Build an enterprise. The better your choices, the bigger your skyline. Five quick questions on business and economics, every day.";
 
 function gamesFirstMeta(on: boolean, skyline: boolean): Plugin {
   const t = skyline ? SKY_TITLE : GAME_TITLE;

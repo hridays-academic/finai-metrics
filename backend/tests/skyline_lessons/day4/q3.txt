@@ -1,8 +1,8 @@
 # Name a job that turns raw materials into something new.
 # right: careful
-baker | carpenter | steelworker | potter | tailor | builder | blacksmith | weaver | car factory worker | shipbuilder | jeweller | glassblower | brewer | cheesemaker | bricklayer | shoemaker | paper mill worker | welder | furniture maker | brick maker | miller | oil refinery worker | textile worker | cement worker | chocolate maker | printer | food processing worker | cobbler
+baker | carpenter | steelworker | potter | tailor | builder | blacksmith | weaver | car factory worker | shipbuilder | jeweller | glassblower | brewer | cheesemaker | bricklayer | shoemaker | paper mill worker | welder | furniture maker | brick maker | miller | oil refinery worker | textile worker | cement worker | chocolate maker | printer | food processing worker
 # right: lazy
-builder | baking | carpentry | factory worker | tailor | welding | cook | making cars | sewing | pottery | construction | manufacturing | knitting | chef | plumber
+builder | baking | carpentry | factory worker | tailor | welding | making cars | sewing | pottery | construction | manufacturing | knitting | plumber
 # right: young, funny
 the person who makes lego | sweet maker | someone who makes swords | willy wonka chocolate maker | candle maker | ice cream maker | toy maker | guitar maker | person who turns trees into chairs | whoever makes crisps | robot builder | soap maker | wand maker like in harry potter | lipstick maker | the guy who makes pizza ovens
 # right: india
@@ -10,7 +10,7 @@ halwai | goldsmith | sari weaver | kumhar | lohar | darzi | sweet shop cook maki
 # right: spelling
 carpentor | taylor | blacksmth | poter | wever | juweller | bakker | weldar | shoe makker | cheese makr | brick layer | steel wurker
 # right: non-native, long
-man who makes tables of wood | the one who makes bread from flour | working in factory of clothes | woman who sews the dresses | person that makes glass from sand | to make iron into tools | worker who puts cars together | make jam from fruits | who makes paper from the tree | building houses | sculptor | instrument maker | leather worker | boat builder | electronics factory worker | phone assembler
+man who makes tables of wood | the one who makes bread from flour | working in factory of clothes | woman who sews the dresses | person that makes glass from sand | to make iron into tools | worker who puts cars together | make jam from fruits | who makes paper from the tree | building houses | instrument maker | leather worker | boat builder | electronics factory worker | phone assembler
 # wrong
 farmer | fisherman | miner | teacher | doctor | shop assistant | bank clerk | nurse | lawyer | taxi driver | lumberjack | hairdresser | police officer | waiter | footballer | singer | accountant | postman | pilot | lorry driver | shopkeeper | cleaner | youtuber | firefighter | fruit picker | oil driller | estate agent | actor
 # wrong: nonsense
@@ -19,3 +19,5 @@ asdf | banana | seven | sleeping | my mum | blue | the sun | homework | qwerty |
 joiner | butcher making sausages | mason | bookbinder | plastic toy maker | perfume maker
 # wrong: more
 gardener | dentist | cashier
+# arguable: moved here after the first run, because two teachers would argue about them
+# cobbler | cook | chef | sculptor

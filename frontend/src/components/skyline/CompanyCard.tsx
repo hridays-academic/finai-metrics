@@ -8,7 +8,8 @@ import { useEffect, useRef } from "react";
 
 export const CARD_MS = 3000;
 
-export default function CompanyCard({ name, lines, onDone }: { name: string; lines: string[]; onDone: () => void }) {
+/** Moves on once: after a while, or at a tap or a key. */
+export function useMoveOn(ms: number, onDone: () => void) {
   const ref = useRef<HTMLElement>(null);
   const go = useRef(onDone);
   go.current = onDone;
@@ -27,7 +28,7 @@ export default function CompanyCard({ name, lines, onDone }: { name: string; lin
         once();
       }
     };
-    const id = window.setTimeout(once, CARD_MS);
+    const id = window.setTimeout(once, ms);
     document.addEventListener("click", once);
     document.addEventListener("keydown", key);
     return () => {
@@ -35,8 +36,12 @@ export default function CompanyCard({ name, lines, onDone }: { name: string; lin
       document.removeEventListener("click", once);
       document.removeEventListener("keydown", key);
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return ref;
+}
 
+export default function CompanyCard({ name, lines, onDone }: { name: string; lines: string[]; onDone: () => void }) {
+  const ref = useMoveOn(CARD_MS, onDone);
   return (
     <section ref={ref} tabIndex={-1} className="sky-card" aria-labelledby="sky-card-title">
       <h2 className="sky-card-title" id="sky-card-title">

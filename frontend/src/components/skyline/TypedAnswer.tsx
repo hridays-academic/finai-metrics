@@ -7,8 +7,10 @@ import { SKY_SOUND } from "../../lib/skySound";
 // shakes gently, the text stays selected, try again until time runs out.
 // Two close matches: "Did you mean ...?" with both.
 // DRAFT wording (phase 28): the lines that let the player try again, at no cost.
-export function againLine(r: Pick<SkylineTry, "status" | "reason">): string {
+// Phase 33, on a day of ideas: a common mistake gets its reason first.
+export function againLine(r: Pick<SkylineTry, "status" | "reason"> & { why?: string | null }, ideas = false): string {
   if (r.status === "blocked") return r.reason === "people" ? "Let's leave people's names out. Try another." : "Let's keep it friendly. Try another.";
+  if (ideas && r.status === "real") return r.why ? `${r.why} Try another.` : "That doesn't fit this one. Try another.";
   return r.status === "real" ? "That's real, but it doesn't answer this one. Try another." : "We don't know that one. Try another.";
 }
 
@@ -18,11 +20,12 @@ interface Props {
   seconds: number;
   hint?: string | null; // the kind of answer wanted ("Type a place"), shown in the empty box
   disabled?: boolean;
+  ideas?: boolean; // a day of ideas (phase 33)
   onTry: (text: string) => Promise<SkylineTry | null>;
   onPick: (id: string) => Promise<SkylineTry | null>;
 }
 
-export default function TypedAnswer({ question, left, seconds, hint, disabled, onTry, onPick }: Props) {
+export default function TypedAnswer({ question, left, seconds, hint, disabled, ideas, onTry, onPick }: Props) {
   const box = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -55,7 +58,7 @@ export default function TypedAnswer({ question, left, seconds, hint, disabled, o
     setBusy(false);
     if (!r) return;
     if (r.status === "unknown" || r.status === "real" || r.status === "blocked") {
-      setNote(againLine(r));
+      setNote(againLine(r, ideas));
       SKY_SOUND.no();
       setMiss((m) => m + 1);
       window.requestAnimationFrame(() => box.current?.select());

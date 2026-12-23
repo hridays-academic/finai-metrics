@@ -103,7 +103,7 @@ def test_the_dictionary_never_reaches_the_browser(client, typed):
     brief = client.get("/api/skyline/days/1/turns/1").json()
     assert "rule" not in brief and "answers" not in brief
     r = client.post("/api/skyline/days/1/turns/1/try", json={"text": "qqqq zzzz"}).json()
-    assert set(r) == {"status", "reason", "corrected", "choices", "result"}
+    assert set(r) == {"status", "reason", "corrected", "why", "choices", "result"} and r["why"] is None
     front = ROOT.parent / "frontend"
     for f in [*(front / "src").rglob("*.ts*"), *(front / "public").rglob("*.js*")]:
         assert "skyline_ideas" not in f.read_text(encoding="utf-8", errors="ignore"), f

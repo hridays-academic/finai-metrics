@@ -150,6 +150,13 @@ model that fails to load. The people are the blocky ones (`folk.ts`); the defaul
 only; a better answer goes further, never faster (`flight.test.ts`). Quality is decided in `world/pace.ts` and nowhere
 else: strong devices stay on High. On phones the card is fixed at the bottom and the building is framed above it
 (docs/claude/design-system.md, "Phase 32").
+**Phase 33 (business and economics questions; branch `skyline`, preview only):** the daily game is a day of ideas
+(`format: "ideas"`): five everyday questions, each about one idea from school economics or business
+(`services/skyline_lessons.py`, `backend/scripts/skyline_lessons/`, how to: docs/claude/skyline-day-recipe.md). An answer fits or
+it doesn't, and one that fits scores by how unusual it is (our estimate, never shown as a percentage). The idea's name and
+meaning reach the browser only with a turn's result; nothing sent before may carry them (`tests/test_skyline_lessons.py`,
+`backend/scripts/skyline_leak.py <url>`). No company, year or cloth: the sign says what the building is (`named`). "Your ideas" on Me is read
+from finished days; nothing new is stored. Days 1 to 3 are kept as company days and work as before.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

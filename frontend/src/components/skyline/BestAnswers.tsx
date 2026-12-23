@@ -39,6 +39,11 @@ function Question({ q, tier }: { q: SkylineBest; tier: number }) {
   return (
     <>
       <h3 className="best-question">{q.question}</h3>
+      {q.idea && (
+        <p className="best-idea">
+          <b>{q.idea.name}.</b> {q.idea.meaning}
+        </p>
+      )}
       {groups.map((g) => (
         <section key={g.tier} className={`tier-${g.tier}`} aria-label={TIER_NAMES[g.tier]}>
           <h4 className="best-level">{TIER_NAMES[g.tier]}</h4>
@@ -69,7 +74,7 @@ function Question({ q, tier }: { q: SkylineBest; tier: number }) {
         </section>
       )}
       <section className="best-real">
-        <h4>What actually happened</h4>
+        <h4>{q.idea ? "In real life" : "What actually happened"}</h4>
         <p>{q.real.text}</p>
         {q.real.source && (
           <a href={q.real.source} target="_blank" rel="noopener noreferrer">

@@ -1,0 +1,168 @@
+"""Phase 33: the days of ideas. The marking, and that an idea's name never shows before the question is over."""
+import json
+import re
+
+import pytest
+
+from app.config import get_settings
+from app.services import skyline, skyline_lessons as lessons
+from scripts import skyline_lessons_build as build, skyline_lessons_check as marks
+from tests.test_practice import ADMIN, _signup, admin_env  # noqa: F401 -- fixtures
+from tests.test_skyline import _live_today, _profile
+
+DAYS = lessons.days()
+TURNS = [(d["n"], t, tr) for d in DAYS for t, tr in enumerate(d["turns"], 1)]
+IDS = [f"{n}.{t}" for n, t, _ in TURNS]
+
+
+@pytest.fixture
+def on(monkeypatch):
+    monkeypatch.setenv("SKYLINE_ENABLED", "true")
+    monkeypatch.setenv("SKYLINE_TYPED", "true")
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
+def right(tr, tier=None):
+    return next(a for a in tr["answers"] if a["tier"] != lessons.WRONG and tier in (None, a["tier"]))["say"][0]
+
+
+def _names(tr):
+    x = lessons.idea(tr["idea"])
+    return [x.name.lower(), tr["idea"], x.meaning.lower(), '"family":', '"idea":', '"ideas":']
+
+
+# ---------- The content ----------
+
+def test_the_built_file_is_current(tmp_path, monkeypatch):
+    monkeypatch.setattr(build, "OUT", tmp_path / "out.json")
+    build.main()
+    assert json.loads((tmp_path / "out.json").read_text(encoding="utf-8")) == lessons.book()
+
+
+def test_three_days_of_five_different_ideas_from_eight_families_or_more():
+    assert [d["n"] for d in DAYS] == [4, 5, 6]
+    used = [tr["idea"] for _, _, tr in TURNS]
+    assert len(set(used)) == len(used) == 15  # no idea twice in 30 days
+    family = {k: x["family"] for k, x in lessons.book()["ideas"].items()}
+    for d in DAYS:
+        assert len({family[t["idea"]] for t in d["turns"]}) == 5
+    assert len({family[k] for k in used}) >= 8
+
+
+@pytest.mark.parametrize("n,t,tr", TURNS, ids=IDS)
+def test_a_question_is_short_with_60_right_answers_and_a_sourced_example(n, t, tr):
+    good = [a for a in tr["answers"] if a["tier"] != lessons.WRONG]
+    assert len(tr["question"].split()) <= 16 and len(good) >= 60 and {a["tier"] for a in good} == {0, 1, 2, 3}
+    x = lessons.idea(tr["idea"])
+    assert x.meaning.count(".") == 1 and x.example == tr["real"]["text"] and x.source.startswith("https://")
+    for text in [tr["question"], tr["title"], tr["hint"], x.meaning, x.example, *(a["why"] for a in tr["answers"])]:
+        assert not re.search("[\u2014\u2013!]", text), text
+
+
+@pytest.mark.parametrize("n,t,tr", TURNS, ids=IDS)
+def test_every_way_of_saying_an_answer_finds_that_answer(n, t, tr):
+    wrong = []
+    for a in tr["answers"]:
+        for s in a["say"]:
+            m, by_id = lessons.read(tr, s)
+            if m.answer != a["id"] or (m.status == "accepted") != (a["tier"] != lessons.WRONG):
+                wrong.append((s, a["say"][0], m.status, m.answer and by_id[m.answer]["say"][0]))
+    assert not wrong
+
+
+# ---------- The marking: answers written before the lists, then three fresh sets ----------
+
+@pytest.mark.parametrize("folder", ["day", "unseen", "last", "final"])
+def test_right_answers_are_accepted_and_wrong_ones_are_not(folder):
+    rows = [marks.check(n, t, folder) for n, t, _ in TURNS if (marks.TESTS / f"{folder}{n}" / f"q{t}.txt").exists()]
+    total = {k: sum(r[k] if isinstance(r[k], int) else len(r[k]) for r in rows) for k in ("right", "wrong", "missed", "let_in")}
+    assert total["right"] >= 150 and total["wrong"] >= 100
+    assert total["missed"] / total["right"] <= 0.05
+    assert total["let_in"] / total["wrong"] < 0.02
+
+
+def test_no_friends_is_not_friends():
+    tr = next(tr for _, _, tr in TURNS if tr["idea"] == "nonfinancial-motivation")
+    assert lessons.read(tr, "friends")[0].status == "accepted"
+    assert lessons.read(tr, "no friends")[0].status != "accepted"
+
+
+# ---------- Playing one ----------
+
+def test_the_idea_never_shows_before_the_question_is_over(client, on, conn):
+    for n, t, tr in TURNS:
+        seen = [client.get("/api/skyline/today").text, client.get(f"/api/skyline/days/{n}").text, client.get(f"/api/skyline/days/{n}/turns/{t}").text]
+        ready = client.post(f"/api/skyline/days/{n}/turns/{t}/ready", json={"clocked": True})
+        note = {"clock": ready.json()["clock"]}
+        seen.append(ready.text)
+        for a in tr["answers"]:
+            if a["tier"] == lessons.WRONG:
+                r = client.post(f"/api/skyline/days/{n}/turns/{t}/try", json=note | {"text": a["say"][0]})
+                assert r.json()["status"] == "real" and r.json()["why"] == a["why"] and r.json()["result"] is None
+                seen.append(r.text)
+        for text in ("qqqq zzzz", "the moon and the stars", "fuck", "idea", "answer"):
+            r = client.post(f"/api/skyline/days/{n}/turns/{t}/try", json=note | {"text": text})
+            if r.json()["result"] is None:
+                seen.append(r.text)
+        for name in _names(tr):
+            assert name not in "\n".join(seen).lower().replace('"format":"ideas"', ""), (n, t, name)
+        end = client.post(f"/api/skyline/days/{n}/turns/{t}/try", json=note | {"text": right(tr, 1)}).json()["result"]
+        x = lessons.idea(tr["idea"])
+        assert end["points"] == 85 and end["idea"]["name"] == x.name and end["idea"]["meaning"] == x.meaning
+        assert end["real"]["text"] == x.example and end["real"]["source"] == x.source  # nothing is covered on these days
+
+
+def test_time_up_scores_nothing_but_still_teaches(client, on, conn):
+    r = client.post("/api/skyline/days/4/turns/2/try", json={}).json()["result"]
+    assert r["tier"] == 4 and r["points"] == 0 and r["why"] == "No answer in time." and r["idea"]["name"] == "Fixed costs"
+
+
+def test_a_choice_is_scored_and_a_mistake_is_never_offered(client, on, conn):
+    tr = DAYS[0]["turns"][0]
+    good = next(a for a in tr["answers"] if a["tier"] == 0)
+    bad = next(a for a in tr["answers"] if a["tier"] == lessons.WRONG)
+    pick = {"pick": skyline.shown_id(4, 1, good["id"])}
+    assert client.post("/api/skyline/days/4/turns/1/try", json=pick).json()["result"]["points"] == 100
+    assert client.post("/api/skyline/days/4/turns/1/try", json={"pick": skyline.shown_id(4, 1, bad["id"])}).status_code == 422
+
+
+def test_the_finish_gives_the_five_ideas_and_the_answers_without_mistakes(client, on, conn):
+    sent = [{"t": t, "text": right(tr, 2)} for t, tr in enumerate(DAYS[1]["turns"], 1)]
+    out = client.post("/api/skyline/days/5/finish", json={"answers": sent}).json()
+    assert out["total"] == 250 and out["company"] == "" and out["building"] == "Store" and not out["saved"]
+    assert [i["name"] for i in out["ideas"]] == ["Complementary goods", "Sales promotion", "Non-financial motivation", "Negative externalities", "Assets"]
+    for q, tr in zip(out["best"], DAYS[1]["turns"]):
+        assert q["idea"]["id"] == tr["idea"] and q["answers"][q["mine"]]["tier"] == 2
+        assert {a["tier"] for a in q["answers"]} == {0, 1, 2, 3}
+    assert conn.execute("SELECT count(*) AS n FROM skyline_plays").fetchone()[0] == 0
+
+
+def test_a_preview_opens_on_a_day_of_ideas_and_the_company_days_still_work(client, on, conn):
+    today = client.get("/api/skyline/today").json()
+    assert today["preview_n"] == 4 and today["preview_days"] == [1, 2, 3, 4, 5, 6]
+    assert client.get("/api/skyline/days/4").json()["format"] == "ideas"
+    old = client.get("/api/skyline/days/1").json()
+    assert old["format"] == "company" and old["scene"]
+
+
+def test_your_ideas_fill_from_finished_days_and_are_yours_alone(client, on, admin_env, monkeypatch, conn):  # noqa: F811
+    assert client.get("/api/skyline/ideas").status_code == 401
+    admin = _signup(client, ADMIN)
+    _live_today(client, admin, monkeypatch, 4)
+    h = _signup(client, "ideas@example.com")
+    _profile(client, h, "idea_player")
+    assert client.get("/api/skyline/ideas", headers=h).json() == []
+    sent = [{"t": t, "text": right(tr)} for t, tr in enumerate(DAYS[0]["turns"], 1)]
+    assert client.post("/api/skyline/days/4/finish", json={"answers": sent}, headers=h).json()["saved"]
+    mine = client.get("/api/skyline/ideas", headers=h).json()
+    assert {i["id"] for i in mine} == {tr["idea"] for tr in DAYS[0]["turns"]} and all(i["meaning"] and i["example"] for i in mine)
+    kept = conn.execute("SELECT result::text AS r FROM skyline_plays").fetchone()[0]
+    assert "ideas" not in kept and right(DAYS[0]["turns"][0]) not in kept  # nothing new is stored, and never what was typed
+    again = client.get("/api/skyline/days/4", headers=h).json()["played"]
+    assert len(again["ideas"]) == 5 and again["best"][0]["idea"]["name"] == "Seasonal demand"
+    assert client.get("/api/skyline/street", headers=h).json()[0]["building"]
+    other = _signup(client, "other@example.com")
+    assert client.get("/api/skyline/ideas", headers=other).json() == []
+    assert len(client.get("/api/skyline/ideas?sample=true", headers=other).json()) == 15  # test databases only

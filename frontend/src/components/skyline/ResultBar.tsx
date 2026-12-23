@@ -7,6 +7,8 @@ import TierMark from "./TierMark";
 // own, what actually happened. The two are never compared: an answer is judged
 // on its merits. The score is our judgement; only what the company did is
 // fact, and the bar says so. DRAFT wording.
+// Phase 33: a day of ideas gives the idea behind the question (its name in
+// bold and one plain sentence), then one true example from real life.
 interface Props {
   result: SkylineResult;
   continueLabel: string;
@@ -43,8 +45,16 @@ export default function ResultBar({ result: r, continueLabel, onContinue, busy =
         </p>
       )}
       <p className="answer-bar-why">{r.why}</p>
+      {r.idea && (
+        <div className="sky-real sky-idea">
+          <p className="sky-result-label">The idea</p>
+          <p className="sky-idea-text">
+            <b>{r.idea.name}.</b> {r.idea.meaning}
+          </p>
+        </div>
+      )}
       <div className="sky-real">
-        <p className="sky-result-label">What actually happened</p>
+        <p className="sky-result-label">{r.idea ? "In real life" : "What actually happened"}</p>
         <p className="sky-real-text">{r.real.text}</p>
       </div>
       {typed && more && (
@@ -54,7 +64,7 @@ export default function ResultBar({ result: r, continueLabel, onContinue, busy =
               <span className="sky-result-label">Your answer</span> {r.plan}
             </p>
           )}
-          <p>Scores are our judgement. Sources come at the end.</p>
+          <p>{r.idea ? "The level is our estimate of how unusual your answer is." : "Scores are our judgement. Sources come at the end."}</p>
           {[r.real.source, ...(r.real.also ?? [])].filter((u): u is string => !!u).map((u, i) => (
             <a key={u} className="ripple-source" href={u} target="_blank" rel="noopener noreferrer">
               Source {i + 1}

@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+a helmet and lock | air pump | bell and light | tail light | bottle for water | elbow guards | tyre repair kit | bike basket | kids seat | chain lube | gloves | bike bag | side stand | phone mount | shorts for cycling | rain poncho | horn | carrier | spare wheel | cycling jersey
+# wrong
+bus | aeroplane | curtains | a cat | diesel | a cake | skateboard | washing machine | football boots | number of friends | books | parking ticket

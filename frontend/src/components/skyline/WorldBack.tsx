@@ -22,6 +22,8 @@ interface Props {
   frame: () => DOMRect | null;
   /** The day's trade: the company's colours, goods and signs. */
   trade?: string;
+  /** The sign says what the building is ("Store"), with nothing covered (phase 33: Home and days of ideas). */
+  named?: boolean;
   /** Home: nothing to tap, and it rests while it is out of view. */
   quiet?: boolean;
   asleep?: boolean;
@@ -31,8 +33,8 @@ interface Props {
 }
 
 /** A picture of a building's scene, by day or night (scripts/skyline/world-stills.mjs). */
-export function worldStill(type: number, night: boolean, tall: boolean, trade = "factory"): string {
-  return `/skyline/world/${trade === "factory" ? "" : `${trade}-`}b${type}-${night ? "night" : "day"}-${tall ? "tall" : "wide"}.webp`;
+export function worldStill(type: number, night: boolean, tall: boolean, trade = "factory", named = false): string {
+  return `/skyline/world/${named ? "own-" : trade === "factory" ? "" : `${trade}-`}b${type}-${night ? "night" : "day"}-${tall ? "tall" : "wide"}.webp`;
 }
 
 /** The first picture on its own, while the day is still on its way. */
@@ -43,13 +45,13 @@ export function FirstStill() {
   if (!shell) return null;
   return createPortal(
     <div className="world-back is-loading is-aside-left" aria-hidden="true">
-      <img className="world-still" src={worldStill(0, night, tall)} alt="" draggable={false} />
+      <img className="world-still" src={worldStill(0, night, tall, "factory", true)} alt="" draggable={false} />
     </div>,
     shell
   );
 }
 
-const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state, frame, trade = "factory", quiet, asleep = false, aside = "middle", onMode }, ref) {
+const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state, frame, trade = "factory", named = false, quiet, asleep = false, aside = "middle", onMode }, ref) {
   const [shell, setShell] = useState<HTMLElement | null>(null);
   const [mode, setMode] = useState<"loading" | "3d" | "stills">(forcedStills() ? "stills" : "loading");
   const host = useRef<HTMLDivElement>(null);
@@ -84,6 +86,7 @@ const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state,
           reduced: prefersReducedMotion(),
           frame: () => box.current(),
           trade,
+          named,
           quiet,
           level: latest.current.level,
           onSlow: () => {
@@ -106,14 +109,14 @@ const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state,
       engine.current = null;
       tellQuality(null);
     };
-  }, [mode === "stills", shell, trade]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mode === "stills", shell, trade, named]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => engine.current?.sleep(asleep), [asleep, mode]);
 
   if (!shell) return null;
   return createPortal(
     <div className={`world-back is-${mode} is-aside-${aside}`} aria-hidden="true">
-      <img className="world-still" src={worldStill(buildingFor(state.level), night, tall, trade)} alt="" draggable={false} />
+      <img className="world-still" src={worldStill(buildingFor(state.level), night, tall, trade, named)} alt="" draggable={false} />
       <div ref={host} className="world-host" />
     </div>,
     shell

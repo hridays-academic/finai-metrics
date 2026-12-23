@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { fetchSkylineDay, fetchSkylineStreet, fetchSkylineToday, type SkylineDay, type SkylineHouse } from "../../lib/api";
-import { LEVEL_MAX, playedHere, SKYLINE_LINE, stillUrl } from "../../lib/skyline";
+import { IDEAS_LINE, LEVEL_MAX, playedHere, SKYLINE_LINE, stillUrl } from "../../lib/skyline";
 import WorldBack from "./WorldBack";
 import type { WorldState } from "./Stage";
 import { useNight } from "../../lib/daylight";
@@ -44,11 +44,12 @@ export default function SkylineHome() {
           Skyline
         </h1>
         <p className="sky-home-lede">{SKYLINE_LINE}</p>
+        <p className="sky-home-small">{IDEAS_LINE}</p>
         <a className="btn btn-primary btn-play" href="#/skyline" data-main-action>
           {played ? "See your day" : "Play"}
         </a>
       </div>
-      <WorldBack state={FINISHED} quiet asleep={away} frame={homeFrame} />
+      <WorldBack state={FINISHED} named quiet asleep={away} frame={homeFrame} />
     </section>
   );
 }
@@ -82,10 +83,11 @@ export function SkylineStreet({ title, onLoaded }: { title: string; onLoaded?: (
       <ul className="sky-street">
         {houses.map((h) => {
           const grand = (h.tiers[4] ?? 4) <= 1;
+          const name = h.company || h.building || "Your building"; // a day of ideas has no company
           return (
             <li key={h.n} className="sky-street-house">
-              <img src={stillUrl(h.trade, 5, grand, night)} alt={`${h.company}, ${grand ? "a grand" : "a plain"} building`} width={148} height={148} loading="lazy" />
-              <p>{h.company}</p>
+              <img src={stillUrl(h.trade, 5, grand, night)} alt={`${name}, ${grand ? "a grand" : "a plain"} building`} width={148} height={148} loading="lazy" />
+              <p>{name}</p>
               <p className="tier-points">{h.total}</p>
               <p className="sky-when">{formatDay(h.date, false)}</p>
             </li>

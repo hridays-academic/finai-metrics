@@ -1,0 +1,4 @@
+# right: a fourth, fresh set
+bananas and mangoes | coffee powder | cocoa beans | spices like pepper | tea | coconuts | rubber | pineapple juice | cane sugar | cotton | limes | cashew
+# wrong
+apples | cheese | fish | potatoes | sledges | iron | onions | jackets

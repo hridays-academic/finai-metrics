@@ -907,20 +907,23 @@ export const adminSetRippleApproved = (n: number, approved: boolean) => leagueRe
 
 // ---------- Skyline (phase 22) ----------
 export type SkylineTrade = "shop" | "factory" | "tech";
+/** Phase 33: one idea from economics or business. It comes with a finished question, never before. */
+export interface SkylineIdea { id: string; family: string; name: string; meaning: string; example: string | null; source: string | null }
 export interface SkylinePlay {
   n: number; trade: SkylineTrade; tiers: number[]; points: number[]; total: number;
   company: string; became: string; background?: string[]; sources: string[]; turn_sources?: string[][]; levels?: number[]; building?: string | null; league_text: string | null; league_href: string | null;
   saved: boolean; archive: boolean; not_saved_reason: string | null; points_balance: number | null;
   best?: SkylineBest[];
+  ideas?: SkylineIdea[];
 }
 /** One question after the day: every answer, best first, and your answer's place (phase 30). */
 export interface SkylineBest {
-  t: number; title: string; question: string; answers: { text: string; tier: number; why: string }[]; mine: number | null;
+  t: number; title: string; question: string; answers: { text: string; tier: number; why: string }[]; mine: number | null; idea?: SkylineIdea | null;
   real: { text: string; source?: string | null; also?: string[] };
 }
 export interface SkylineDay {
   n: number; number: number | null; date: string | null; approved: boolean; archive: boolean; preview: boolean;
-  trade: SkylineTrade; start_year: number; scene: string; turns: number; kinds: SkylineKind[];
+  format?: "company" | "ideas"; trade: SkylineTrade; start_year: number; scene: string; turns: number; kinds: SkylineKind[];
   played: SkylinePlay | null;
 }
 export type SkylineKind = "move" | "call" | "typed";
@@ -938,9 +941,10 @@ export interface SkylineResult {
   t: number; kind: SkylineKind; tier: number; points: number; why: string; plan: string | null; rare: boolean | null;
   answer: string | null; real: { plan: string | null; text: string; source?: string | null; also?: string[] };
   level_move?: number;
+  idea?: SkylineIdea | null;
 }
 export interface SkylineToday { n: number | null; number?: number | null; preview_n?: number | null; preview_days?: number[]; archive?: RipplePastDay[]; test_tools?: boolean }
-export interface SkylineHouse { n: number; number: number | null; date: string; trade: SkylineTrade; tiers: number[]; total: number; company: string }
+export interface SkylineHouse { n: number; number: number | null; date: string; trade: SkylineTrade; tiers: number[]; total: number; company: string; building?: string | null }
 export interface SkylineFinishIn {
   answers: (SkylineAnswerIn & { t: number; timed_out?: boolean })[];
 }
@@ -954,12 +958,13 @@ export const skylineReady = (n: number, t: number, clocked: boolean) =>
 export const skylineAnswer = (n: number, t: number, body: SkylineAnswerIn) =>
   leagueRequest<SkylineResult>("POST", `/skyline/days/${n}/turns/${t}/answer`, body);
 // Phase 25: one typed try. "scored" ends the turn; "unsure" offers up to two choices; "unknown" means try again.
-export interface SkylineTry { status: "scored" | "unsure" | "unknown" | "real" | "blocked"; reason?: "rude" | "people" | null; corrected: string | null; choices: { id: string; text: string }[]; result: SkylineResult | null }
+export interface SkylineTry { status: "scored" | "unsure" | "unknown" | "real" | "blocked"; reason?: "rude" | "people" | null; corrected: string | null; why?: string | null; choices: { id: string; text: string }[]; result: SkylineResult | null }
 export const skylineTry = (n: number, t: number, body: SkylineAnswerIn) =>
   leagueRequest<SkylineTry>("POST", `/skyline/days/${n}/turns/${t}/try`, body);
 export const skylineFinish = (n: number, body: SkylineFinishIn) => leagueRequest<SkylinePlay>("POST", `/skyline/days/${n}/finish`, body);
 export const fetchSkylineStats = (n: number) => leagueRequest<{ players: number; average: number } | null>("GET", `/skyline/days/${n}/stats`);
 export const fetchSkylineStreet = () => leagueRequest<SkylineHouse[]>("GET", "/skyline/street");
+export const fetchMyIdeas = (sample = false) => leagueRequest<(SkylineIdea & { date: string })[]>("GET", `/skyline/ideas${sample ? "?sample=true" : ""}`);
 export interface SkylineAdminDay { n: number; number: number | null; date: string | null; locked: boolean; origin: string; company: string; approved: boolean; scene: string }
 export interface SkylineAdminState { start: string | null; today: string; days: SkylineAdminDay[] }
 export const adminSkylineDays = () => leagueRequest<SkylineAdminState>("GET", "/admin/skyline");

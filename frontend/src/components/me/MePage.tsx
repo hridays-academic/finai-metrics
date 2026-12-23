@@ -8,6 +8,7 @@ import SiteFooter from "../SiteFooter";
 import { HeroWaves } from "../league/CardArt";
 import SeasonMap from "./SeasonMap";
 import { GAMES_ENABLED, DAILY_GAME, SKYLINE_ENABLED } from "../../lib/features";
+import YourIdeas from "./YourIdeas";
 import { SkylineStreet } from "../skyline/SkylineHome";
 import { fetchMyPoints, type MePoints, type PointsRow } from "../../lib/api";
 
@@ -123,6 +124,7 @@ export default function MePage({ user, onOpenAuth }: { user: UserPublic | null; 
 
           {mine && <MeRipple mine={mine} />}
           {SKYLINE_ENABLED && <SkylineStreet title="Your street" />}
+          {SKYLINE_ENABLED && <YourIdeas />}
 
           {/* 7 Dec: the season map moves with cards, so it hides with the games. */}
           {GAMES_ENABLED && <SeasonMap userId={user!.id} />}

@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+movie director | the camera person | playing the hero | writing the story | editing | doing the make up | designing costumes | sound recording | lighting man | stunt person | composing music | making the set | casting | background actors | teaching the dance | visual effects | cooking for the actors | producer | dubbing voices | holding the microphone
+# wrong
+selling popcorn | movie ticket checker | film critic | watching tv | teacher | a big screen | footballer | the cinema owner | the film | youtube | farmer | bus conductor

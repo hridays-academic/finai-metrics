@@ -1,0 +1,109 @@
+# The subject map (phase 33): ideas from school economics and business, in our own words. DRAFT wording.
+# id | name | what it means, in one sentence | where it is taught
+# Syllabuses: IGCSE-E, IGCSE-B (Cambridge IGCSE Economics 0455, Business 0450), A-E, A-B (Cambridge A level 9708, 9609), IB-E, IB-B, CBSE-E, CBSE-B.
+# The marks come from what each course is known to cover. A teacher should check them before schools are told.
+
+[Demand and supply]
+demand | Demand | How much of something people want and can pay for at each price. | IGCSE-E A-E IB-E CBSE-E
+supply | Supply | How much of something sellers are ready to sell at each price. | IGCSE-E A-E IB-E CBSE-E
+market-price | Market price | The price where the amount people want matches the amount for sale. | IGCSE-E A-E IB-E CBSE-E
+seasonal-demand | Seasonal demand | People want more of something at certain times of the year. | IGCSE-B A-B IB-B CBSE-B
+complementary-goods | Complementary goods | Things that people buy to use together. | IGCSE-E A-E IB-E CBSE-E
+substitute-goods | Substitute goods | Things people can use in place of each other. | IGCSE-E A-E IB-E CBSE-E
+inelastic-demand | Price inelastic demand | When the price goes up and people still buy almost as much. | IGCSE-E A-E A-B IB-E CBSE-E
+elastic-demand | Price elastic demand | When a small rise in price makes many people stop buying. | IGCSE-E A-E A-B IB-E CBSE-E
+inferior-goods | Inferior goods | Things people buy more of when they have less money. | A-E IB-E CBSE-E
+normal-goods | Normal goods | Things people buy more of when they have more money. | A-E IB-E CBSE-E
+derived-demand | Derived demand | Wanting something only because it helps to make something else. | IGCSE-E A-E IB-E CBSE-E
+
+[Costs and revenue]
+fixed-costs | Fixed costs | Costs that stay the same however much you sell. | IGCSE-E IGCSE-B A-E A-B IB-E IB-B CBSE-E
+variable-costs | Variable costs | Costs that go up when you make or sell more, and down when you make less. | IGCSE-E IGCSE-B A-E A-B IB-E IB-B CBSE-E
+revenue | Revenue | All the money that comes in from selling. | IGCSE-E IGCSE-B A-E A-B IB-E IB-B CBSE-E
+profit | Profit | What is left from sales after every cost is paid. | IGCSE-E IGCSE-B A-E A-B IB-E IB-B CBSE-E CBSE-B
+break-even | Break-even point | The number you must sell before you stop losing money. | IGCSE-B A-B IB-B CBSE-E
+economies-of-scale | Economies of scale | Each item costs less to make when you make a lot. | IGCSE-E IGCSE-B A-E A-B IB-E IB-B
+diseconomies-of-scale | Diseconomies of scale | A business gets so big that each item starts to cost more. | IGCSE-E IGCSE-B A-E A-B IB-E IB-B
+opportunity-cost | Opportunity cost | The next best thing you give up when you choose. | IGCSE-E IGCSE-B A-E A-B IB-E IB-B CBSE-E
+
+[Markets and competition]
+competitive-advantage | Competitive advantage | Something a business does better than its rivals, so people choose it. | IGCSE-B A-B IB-B CBSE-B
+barriers-to-entry | Barriers to entry | Things that make it hard for a new business to join a market. | IGCSE-E A-E A-B IB-E CBSE-E
+monopoly | Monopoly | When one seller has a market almost to itself. | IGCSE-E A-E A-B IB-E CBSE-E
+competitive-market | Competitive market | Many sellers offer nearly the same thing, so none can charge much more. | IGCSE-E A-E IB-E CBSE-E
+oligopoly | Oligopoly | When a few big sellers share most of a market. | A-E IB-E CBSE-E
+niche-market | Niche market | A small group of buyers who want something special. | IGCSE-B A-B IB-B
+market-share | Market share | How much of all the sales in a market belong to one business. | IGCSE-B A-B IB-B CBSE-B
+merger | Merger | Two businesses join to become one. | IGCSE-E IGCSE-B A-E A-B IB-B
+
+[Marketing]
+sales-promotion | Sales promotion | A short-term reason to buy now, such as a gift or a lower price. | IGCSE-B A-B IB-B CBSE-B
+branding | Branding | A name, look and feeling that make people recognise a product. | IGCSE-B A-B IB-B CBSE-B
+market-research | Market research | Finding out what buyers want before you spend money. | IGCSE-B A-B IB-B CBSE-B
+market-segment | Market segment | A group of buyers who are alike in some way. | IGCSE-B A-B IB-B CBSE-B
+packaging | Packaging | The box or wrapper that protects a product and helps to sell it. | IGCSE-B A-B IB-B CBSE-B
+channel-of-distribution | Channel of distribution | The path a product takes from its maker to its buyer. | IGCSE-B A-B IB-B CBSE-B
+penetration-pricing | Penetration pricing | Starting with a low price to win buyers fast. | IGCSE-B A-B IB-B CBSE-B
+price-skimming | Price skimming | Starting with a high price for the people who want it first. | IGCSE-B A-B IB-B CBSE-B
+product-life-cycle | Product life cycle | A product is launched, grows, peaks and fades. | IGCSE-B A-B IB-B CBSE-B
+unique-selling-point | Unique selling point | The one thing your product has that others don't. | IGCSE-B A-B IB-B
+
+[People and work]
+nonfinancial-motivation | Non-financial motivation | Reasons to work well, and to stay, that aren't about pay. | IGCSE-B A-B IB-B CBSE-B
+financial-motivation | Financial motivation | Using pay and bonuses to make people want to work well. | IGCSE-B A-B IB-B CBSE-B
+delegation | Delegation | A manager gives someone else a task and the right to do it. | IGCSE-B A-B IB-B CBSE-B
+recruitment | Recruitment | Finding people for a job and getting them to apply. | IGCSE-B A-B IB-B CBSE-B
+training | Training | Teaching workers the skills their job needs. | IGCSE-B A-B IB-B CBSE-B
+trade-union | Trade union | Workers join together to ask for better pay and conditions. | IGCSE-E IGCSE-B A-E A-B IB-B CBSE-B
+labour-mobility | Mobility of labour | How easily workers can change jobs or move to where the work is. | IGCSE-E A-E
+
+[Money and finance]
+assets | Assets | Things of value that a business owns. | IGCSE-B A-B IB-B CBSE-B
+liabilities | Liabilities | Money that a business owes to others. | IGCSE-B A-B IB-B CBSE-B
+cash-flow | Cash flow | Money moving in and out of a business over time. | IGCSE-B A-B IB-B CBSE-B
+working-capital | Working capital | Money kept for everyday bills. | IGCSE-B A-B IB-B CBSE-B
+share-capital | Share capital | Money raised by selling small parts of the business. | IGCSE-B A-B IB-B CBSE-B
+trade-credit | Trade credit | Taking goods now and paying the supplier later. | IGCSE-B A-B IB-B CBSE-B
+interest | Interest | The price of borrowing money. | IGCSE-E IGCSE-B A-E A-B IB-E IB-B CBSE-E
+functions-of-money | Functions of money | Money lets us buy, save, compare prices and pay later. | IGCSE-E A-E CBSE-E
+retained-profit | Retained profit | Profit kept in the business and not paid out. | IGCSE-B A-B IB-B CBSE-B
+
+[Production]
+secondary-sector | Secondary sector | The part of the economy that turns raw materials into goods and buildings. | IGCSE-E IGCSE-B A-B IB-B CBSE-E CBSE-B
+primary-sector | Primary sector | The part of the economy that takes things from nature, such as farming and mining. | IGCSE-E IGCSE-B A-B IB-B CBSE-E CBSE-B
+tertiary-sector | Tertiary sector | The part of the economy that does things for people instead of making goods. | IGCSE-E IGCSE-B A-B IB-B CBSE-E CBSE-B
+division-of-labour | Division of labour | A big job is split into small ones, and each person does one part. | IGCSE-E IGCSE-B A-E CBSE-E CBSE-B
+factors-of-production | Factors of production | The land, people, tools and ideas needed to make anything. | IGCSE-E IGCSE-B A-E A-B IB-E CBSE-E
+productivity | Productivity | How much each worker or machine makes in a certain time. | IGCSE-E IGCSE-B A-E A-B IB-B CBSE-E
+batch-production | Batch production | Making a group of one kind, then switching to another. | IGCSE-B A-B IB-B
+flow-production | Flow production | Making the same thing without stopping, one step after another. | IGCSE-B A-B IB-B
+just-in-time | Just in time | Parts arrive just when they are needed, so little is stored. | IGCSE-B A-B IB-B
+quality-control | Quality control | Checking products so that bad ones don't reach buyers. | IGCSE-B A-B IB-B CBSE-B
+
+[Government]
+government-spending | Government spending | What a government pays for on everyone's behalf, mostly with taxes. | IGCSE-E A-E IB-E CBSE-E
+public-goods | Public goods | Things everyone can use, even people who didn't pay, without using them up. | IGCSE-E A-E IB-E CBSE-E
+direct-tax | Direct tax | A tax taken from what people or businesses earn. | IGCSE-E A-E IB-E CBSE-E
+indirect-tax | Indirect tax | A tax hidden in the price of what you buy. | IGCSE-E A-E IB-E CBSE-E
+subsidy | Subsidy | Money a government pays to keep a price low or help a maker. | IGCSE-E A-E IB-E CBSE-E
+minimum-wage | Minimum wage | The lowest pay the law allows. | IGCSE-E IGCSE-B A-E IB-E
+consumer-protection | Consumer protection | Laws that keep buyers safe from bad goods and false claims. | IGCSE-B A-B CBSE-B
+budget-deficit | Budget deficit | When a government spends more in a year than it collects. | IGCSE-E A-E IB-E CBSE-E
+
+[Trade]
+imports | Imports | Goods and services bought from other countries. | IGCSE-E IGCSE-B A-E A-B IB-E IB-B CBSE-E CBSE-B
+exports | Exports | Goods and services sold to other countries. | IGCSE-E IGCSE-B A-E A-B IB-E IB-B CBSE-E CBSE-B
+tariff | Tariff | A tax on goods that come in from another country. | IGCSE-E IGCSE-B A-E IB-E CBSE-E
+quota | Quota | A limit on how much of something can come into a country. | IGCSE-E IGCSE-B A-E IB-E CBSE-E
+exchange-rate | Exchange rate | How much of one country's money you get for another's. | IGCSE-E IGCSE-B A-E A-B IB-E IB-B CBSE-E
+specialisation | Specialisation | A person or a country does what it does best and trades for the rest. | IGCSE-E IGCSE-B A-E IB-E CBSE-E
+multinational | Multinational company | A business that makes or sells things in several countries. | IGCSE-E IGCSE-B A-E A-B IB-B CBSE-B
+
+[Growth and the environment]
+negative-externalities | Negative externalities | Harm to people who had no part in the buying or selling, and who aren't paid for it. | IGCSE-E A-E IB-E CBSE-E
+positive-externalities | Positive externalities | Good done to people who had no part in the buying or selling. | IGCSE-E A-E IB-E CBSE-E
+inflation | Inflation | Prices in general keep rising, so the same money buys less. | IGCSE-E IGCSE-B A-E A-B IB-E CBSE-E
+unemployment | Unemployment | People who want to work and are looking can't find a job. | IGCSE-E IGCSE-B A-E A-B IB-E CBSE-E
+economic-growth | Economic growth | A country makes more goods and services than it did before. | IGCSE-E IGCSE-B A-E A-B IB-E CBSE-E
+sustainability | Sustainability | Meeting today's needs without using up what people will need later. | IGCSE-B A-E A-B IB-E IB-B CBSE-E
+scarcity | Scarcity | People want more than there is to go round. | IGCSE-E IGCSE-B A-E A-B IB-E CBSE-E

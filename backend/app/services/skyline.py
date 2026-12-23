@@ -38,6 +38,10 @@ end, when it is revealed (it never reaches the browser before finish).
   has a tier and a reason. A miss costs nothing and the player tries again
   until the clock runs out; the list never reaches the browser. Misses are
   kept on dev and test databases only, with nothing about who typed them.
+- Days of ideas (phase 33, services/skyline_lessons.py): the daily game. Five
+  everyday questions, each about one idea from economics or business. No
+  company, no year, nothing covered: the idea's name comes with the result.
+  The three days about a company are kept as "Company days".
 """
 import hashlib
 import json
@@ -51,7 +55,7 @@ import psycopg
 from pydantic import BaseModel, Field, computed_field
 
 from app.config import get_settings
-from app.services import audit, db as db_service, progress, skyline_match, skyline_rules
+from app.services import audit, db as db_service, progress, skyline_lessons, skyline_match, skyline_rules
 from app.services.daily_queue import Queue
 from app.services.league_service import LeagueError
 
@@ -111,12 +115,21 @@ def _days(typed: bool) -> list[dict]:
     out = json.loads((DATA / "skyline_days.json").read_text(encoding="utf-8"))["days"]
     if typed:
         swap = {d["n"]: d for d in json.loads((DATA / "skyline_typed.json").read_text(encoding="utf-8"))["days"]}
-        out = [_as_typed(d, swap[d["n"]]) if d["n"] in swap else d for d in out]
+        out = [_as_typed(d, swap[d["n"]]) if d["n"] in swap else d for d in out] + skyline_lessons.days()
     return out
 
 
 def days() -> list[dict]:
     return _days(get_settings().skyline_typed)
+
+
+def is_ideas(d: dict) -> bool:
+    return d.get("format") == "ideas"
+
+
+def first_day() -> int:
+    """The day a preview opens on: a day of ideas, which is the daily game now."""
+    return next((d["n"] for d in days() if is_ideas(d)), days()[0]["n"])
 
 
 def day(n: int) -> dict:
@@ -344,6 +357,7 @@ class DayOut(BaseModel):
     approved: bool
     archive: bool = False
     preview: bool
+    format: Literal["company", "ideas"] = "company"
     trade: Literal["shop", "factory", "tech"]
     start_year: int
     scene: str
@@ -362,10 +376,10 @@ def day_out(conn: psycopg.Connection, n: int, user: Optional[dict]) -> DayOut:
         row = conn.execute("SELECT result FROM skyline_plays WHERE user_id = %s AND day_n = %s", (user["id"], n)).fetchone()
         if row:
             mine = PlayOut(**(json.loads(row["result"]) if isinstance(row["result"], str) else row["result"]))
-            mine.best = best_answers(n)
+            mine.best, mine.ideas = best_answers(n), ideas_of(d)
     return DayOut(n=n, number=queue.number_of(conn, n), date=when.isoformat() if when else None,
                   approved=n in queue.approved(conn), archive=old, preview=not (live or old),
-                  trade=d["trade"], start_year=d["start_year"], scene=d["scene"],
+                  format=d.get("format", "company"), trade=d["trade"], start_year=d["start_year"], scene=d["scene"],
                   turns=len(d["turns"]), kinds=[x["kind"] for x in d["turns"]], played=mine)
 
 
@@ -455,6 +469,7 @@ class TurnResult(BaseModel):
     plan: Optional[str] = None  # your plan, as one sentence
     rare: Optional[bool] = None
     answer: Optional[str] = None  # a call's true figure, as shown
+    idea: Optional[skyline_lessons.IdeaOut] = None  # days of ideas: named only once the turn is over
     real: RealOut
 
     @computed_field  # type: ignore[prop-decorator]
@@ -522,6 +537,8 @@ def typed_turns(n: int) -> list[dict]:
 
 def read_typed(tr: dict, text: str) -> tuple[skyline_match.Match, dict[str, dict]]:
     """What the player meant, and every answer it could be by id: the question's own list first, then the dictionary."""
+    if "idea" in tr:
+        return skyline_lessons.read(tr, text)
     rule, year = tr["rule"], tr["year"]
     more, twist = skyline_rules.ideas(rule, year), skyline_rules.twisted(rule, year)
     common, rest = skyline_rules.real_words()
@@ -548,7 +565,8 @@ def _answers_of(rule: str, year: int) -> dict[str, dict]:
 def _typed_answer(n: int, t: int, tr: dict, body: AnswerIn) -> tuple[Optional[dict], Optional[str]]:
     """The accepted answer for what was sent (a picked choice wins), and the player's way of saying it."""
     if body.pick:
-        found = next((a for a in [*_own_answers(tr), *_answers_of(tr["rule"], tr["year"]).values()] if _token(n, t, a["id"]) == body.pick), None)
+        every = skyline_lessons.right_answers(tr) if "idea" in tr else [*_own_answers(tr), *_answers_of(tr["rule"], tr["year"]).values()]
+        found = next((a for a in every if _token(n, t, a["id"]) == body.pick), None)
         if found is None:
             raise LeagueError(422, "no_such_choice", "That choice isn't part of this turn.")
         return found, None
@@ -566,12 +584,14 @@ def _real_answer(tr: dict) -> Optional[dict]:
 def score_typed(n: int, t: int, tr: dict, body: AnswerIn, late: bool) -> TurnResult:
     real = tr["real"]
     real_out = RealOut(text=real["text"], source=real["source"], also=real.get("also", []))
+    idea = skyline_lessons.idea(tr["idea"]) if "idea" in tr else None
     found, said = (None, None) if late else _typed_answer(n, t, tr, body)
     if found is None:
-        return TurnResult(t=t, kind="typed", tier=4, points=0, why="No answer in time. The story carries on.", real=real_out)
+        return TurnResult(t=t, kind="typed", tier=4, points=0, why="No answer in time." if idea else "No answer in time. The story carries on.",
+                          idea=idea, real=real_out)
     tier = found["tier"]
     return TurnResult(t=t, kind="typed", tier=tier, points=TIER_POINTS[tier], why=found["why"], plan=said or found["say"][0],
-                      rare=tier == 0, real=real_out)
+                      rare=tier == 0, idea=idea, real=real_out)
 
 
 class ChoiceOut(BaseModel):
@@ -585,6 +605,7 @@ class TryOut(BaseModel):
     status: Literal["scored", "unsure", "unknown", "real", "blocked"]
     reason: Optional[Literal["rude", "people"]] = None  # blocked only
     corrected: Optional[str] = None
+    why: Optional[str] = None  # days of ideas: why a common mistake doesn't fit
     choices: list[ChoiceOut] = []
     result: Optional[TurnResult] = None
 
@@ -600,8 +621,9 @@ def _still_in_time(conn: psycopg.Connection, clock: Optional[str], n: int, t: in
 
 
 def _covered(r: TurnResult) -> TurnResult:
-    """During play the company is covered, and source links often carry its name: they come with the finish."""
-    if r.real is not None:
+    """During play the company is covered, and source links often carry its name: they come with the finish.
+    A day of ideas has nothing to cover."""
+    if r.real is not None and r.idea is None:
         r.real = r.real.model_copy(update={"source": None, "also": []})
     return r
 
@@ -633,7 +655,7 @@ def _try_typed(conn: psycopg.Connection, n: int, t: int, body: AnswerIn) -> TryO
         return TryOut(status="unsure", choices=[ChoiceOut(id=_token(n, t, c), text=by_id[c]["say"][0]) for c in m.choices])
     if preview_allowed():
         conn.execute("INSERT INTO skyline_misses (day_n, turn, typed) VALUES (%s, %s, %s)", (n, t, (body.text or "")[:60]))
-    return TryOut(status="real" if m.status == "real" else "unknown")
+    return TryOut(status="real" if m.status == "real" else "unknown", why=skyline_lessons.why_not(m, by_id) if "idea" in tr else None)
 
 
 def answer(conn: psycopg.Connection, n: int, t: int, body: AnswerIn) -> TurnResult:
@@ -666,6 +688,7 @@ class BestQuestion(BaseModel):
     question: str
     answers: list[BestAnswer]
     mine: Optional[int] = None  # your answer's place in the list; None if the turn closed without one
+    idea: Optional[skyline_lessons.IdeaOut] = None  # days of ideas
     real: RealOut
 
 
@@ -689,11 +712,16 @@ class PlayOut(BaseModel):
     not_saved_reason: Optional[str] = None
     points_balance: Optional[int] = None
     best: list[BestQuestion] = []  # typed days; sent with the finished day, never stored
+    ideas: list[skyline_lessons.IdeaOut] = []  # days of ideas: the day's five, never stored
 
 
 class StatsOut(BaseModel):
     players: int
     average: float
+
+
+def ideas_of(d: dict) -> list[skyline_lessons.IdeaOut]:
+    return [skyline_lessons.idea(t["idea"]) for t in d["turns"]] if is_ideas(d) else []
 
 
 def best_answers(n: int, by_t: Optional[dict[int, FinishAnswer]] = None) -> list[BestQuestion]:
@@ -704,13 +732,14 @@ def best_answers(n: int, by_t: Optional[dict[int, FinishAnswer]] = None) -> list
             continue
         body = (by_t or {}).get(t)
         found, said = _typed_answer(n, t, tr, body) if body and not body.timed_out else (None, None)
-        shown = [a for a in tr["answers"] if not a.get("vague")]
+        shown = [a for a in tr["answers"] if not a.get("vague") and a["tier"] < len(TIER_POINTS)]
         if found is not None and all(a["id"] != found["id"] for a in shown):
             shown = [found, *shown]  # an idea from the dictionary takes its place among them
         shown = sorted(shown, key=lambda a: a["tier"])  # (stable: within a level, the order they were written in)
         mine = next((i for i, a in enumerate(shown) if found is not None and a["id"] == found["id"]), None)
         real = tr["real"]
         out.append(BestQuestion(t=t, title=tr["title"], question=tr["question"], mine=mine,
+                                idea=skyline_lessons.idea(tr["idea"]) if "idea" in tr else None,
                                 answers=[BestAnswer(text=said if i == mine and said else a["say"][0], tier=a["tier"], why=a["why"])
                                          for i, a in enumerate(shown)],
                                 real=RealOut(text=real["text"], source=real["source"], also=real.get("also", []))))
@@ -735,8 +764,8 @@ def finish(conn: psycopg.Connection, n: int, user: Optional[dict], body: FinishI
                   building=BUILDINGS[building_for(levels([r.tier for r in results])[-1])][1],
                   league_text=(end.get("league") or {}).get("text"),
                   league_href=(end.get("league") or {}).get("href"), saved=False, not_saved_reason=reason)
-    kept = out.model_dump()  # what is saved has no lists and no words of the player's
-    out.best = best_answers(n, by_t)
+    kept = out.model_dump(exclude={"best", "ideas"})  # what is saved has no lists and no words of the player's
+    out.best, out.ideas = best_answers(n, by_t), ideas_of(d)
     live = queue.today_number(conn) == n
     old = not live and queue.is_archive(conn, n)
     out.archive = old
@@ -789,7 +818,8 @@ class StreetHouse(BaseModel):
     trade: str
     tiers: list[int]
     total: int
-    company: str
+    company: str  # empty on a day of ideas
+    building: Optional[str] = None
 
 
 def street(conn: psycopg.Connection, user: dict) -> list[StreetHouse]:
@@ -800,8 +830,26 @@ def street(conn: psycopg.Connection, user: dict) -> list[StreetHouse]:
     for r in rows:
         res = json.loads(r["result"]) if isinstance(r["result"], str) else r["result"]
         out.append(StreetHouse(n=r["day_n"], number=queue.number_of(conn, r["day_n"]), date=r["d"].isoformat(),
-                               trade=res["trade"], tiers=res["tiers"], total=res["total"], company=res["company"]))
+                               trade=res["trade"], tiers=res["tiers"], total=res["total"], company=res["company"], building=res.get("building")))
     return out
+
+
+# ---------- Your ideas (#/me, phase 33) ----------
+
+class MetIdea(skyline_lessons.IdeaOut):
+    date: str
+
+
+def my_ideas(conn: psycopg.Connection, user: dict, sample: bool = False) -> list[MetIdea]:
+    """Every idea on the days this player has finished, by family. Read from the days they finished: nothing new is kept.
+    "sample" shows every idea in the days so far, on preview databases only (previews save nothing to show)."""
+    if sample and preview_allowed():
+        today = progress.today(conn).isoformat()
+        return [MetIdea(**i) for i in skyline_lessons.met([(d["n"], today) for d in skyline_lessons.days()])]
+    rows = conn.execute(
+        """SELECT day_n, (created_at AT TIME ZONE 'Asia/Kolkata')::date AS d FROM skyline_plays
+           WHERE user_id = %s ORDER BY created_at""", (user["id"],)).fetchall()
+    return [MetIdea(**i) for i in skyline_lessons.met([(r["day_n"], r["d"].isoformat()) for r in rows])]
 
 
 # ---------- Admin ----------
@@ -830,7 +878,7 @@ def admin_state(conn: psycopg.Connection) -> AdminSkylineOut:
     out = [AdminDayOut(n=d["n"], number=queue.number_of(conn, d["n"]),
                        date=sched[d["n"]].isoformat() if sched.get(d["n"]) else None,
                        locked=bool(sched.get(d["n"]) and sched[d["n"]] <= today), origin=d["origin"],
-                       company=d["company"], approved=d["n"] in sched, scene=d["scene"]) for d in days()]
+                       company=", ".join(i.name for i in ideas_of(d)) or d["company"], approved=d["n"] in sched, scene=d["scene"]) for d in days()]
     return AdminSkylineOut(start=start.isoformat() if start else None, today=today.isoformat(),
                            days=sorted(out, key=lambda x: (x.date is None, x.date or "", x.n)))
 

@@ -1,5 +1,66 @@
 # How to make a Skyline day
 
+Since phase 33 the daily game is a **day of ideas**: five everyday questions, each about one idea from school economics or
+business. That is the first half of this page. **Company days** (Nirma, Ferrero, Nintendo) are kept and work as before; the
+second half is theirs.
+
+# A day of ideas
+
+One text file, no code, no AI, no paid tools. Days 4 to 6 (`backend/scripts/skyline_lessons/day4.txt` to `day6.txt`) are the
+examples to copy.
+
+**How long it takes.** Days 4 to 6 took Claude about 50 minutes on 24 Dec 2026 (00:05 to 00:54), and that includes the subject
+map, the new marking and four rounds of test answers. The next days need only the steps below: expect about 15 minutes a day
+for Claude. Hriday's reading time isn't measured yet: a day has about 350 answers, so note it down the first time.
+
+## The steps
+
+1. **Pick five ideas** from `subject.txt` (85 ideas in 10 families), from five different families, none used in the last
+   30 days. The build stops if this is wrong. Easier ideas go first.
+2. **Write five questions.** A 13-year-old understands each in one reading. It never says the idea's name or a word from it.
+   There must be 60 right answers, and no politics, religion, tragedy or money advice.
+3. **Write 110 right and 40 wrong answers a question, before any list**, in `backend/tests/skyline_lessons/day<n>/q1.txt` to
+   `q5.txt` under `# right` and `# wrong`. Include bad spelling, long sentences and answers from other countries. Put an answer
+   two teachers would argue about under `# arguable`.
+4. **Write the day file** (format below).
+5. **Find one true example** for each idea and two good pages for its meaning, and add them to `examples.txt`. Open the page:
+   don't trust a number from a search result. If you can't check it, use another example or list it in `unsure.txt`.
+6. **Build and check** (commands below): 95% of the right answers accepted, under 2% of the wrong ones let in. Then read every
+   answer that didn't match word for word with `--grades`. A wrong answer marked right teaches something false.
+7. **Write a fresh set** in `final<n>/` without looking at the list, and report the accuracy on that one.
+8. **Write the approval note** and stop: a day goes live only when Hriday has approved it.
+
+## The day file
+
+```
+[1] idea-id | The turn's title
+question: One question. At most 16 words.
+hint: Type one thing
+answers:
+25 | Why it fits, in one short sentence. | the answer = another way of saying it ; a different answer = another way
+no | Why this common mistake doesn't fit. | a wrong answer = another way ; another wrong answer
+```
+
+- The number is how unusual the answer is, never how good: 25 most people say it, 50 many, 85 few, 100 hardly anyone. It is
+  our estimate, and players never see a percentage.
+- One reason serves every answer in its row, so it must be true of each. If it isn't, that answer needs its own row.
+- Optional lines before `answers:`. `facts:` then lines like `summer => 50 | why` accept everyday things from `things.txt` by
+  their facts. `makes: 50 | why | excluded words` accepts anything somebody can make. `lack: yes` allows "no runway".
+- A sentence with one listed word and one unknown word gets "Did you mean ...?" and never a score by itself.
+
+## The commands (from `backend/`)
+
+```
+.venv/bin/python scripts/skyline_lessons_build.py                    # stops at the first mistake and names it
+.venv/bin/python scripts/skyline_lessons_check.py --all              # what was missed or let in
+.venv/bin/python scripts/skyline_lessons_check.py 5.3 --grades       # one question, every answer with its score and reason
+.venv/bin/python scripts/skyline_lessons_check.py --final            # the last fresh set
+scripts/test_local.sh -q tests/test_skyline_lessons.py               # also: the idea never shows before the answer
+.venv/bin/python scripts/skyline_lessons_note.py "<the vault note>"
+```
+
+# A company day
+
 A day is one company, five typed questions and one text file. No code, no AI, no paid tools. Days 2 and 3
 (`backend/scripts/skyline_days/day2.txt`, `day3.txt`) are the examples to copy.
 

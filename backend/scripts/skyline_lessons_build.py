@@ -1,0 +1,138 @@
+"""Builds backend/data/skyline_lessons.json (phase 33; DRAFT wording). Run from backend/: python scripts/skyline_lessons_build.py
+
+A day of ideas is one text file, scripts/skyline_lessons/day<n>.txt: five everyday questions, each about one idea on the
+subject map (subject.txt), with true examples in examples.txt. things.txt is the shared dictionary of everyday things
+with facts; a question's "facts:" lines say what each fact means for it. The recipe: docs/claude/skyline-day-recipe.md.
+"""
+import json
+import re
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent / "skyline_lessons"
+OUT = Path(__file__).resolve().parent.parent / "data" / "skyline_lessons.json"
+LEVELS = {"100": 0, "85": 1, "50": 2, "25": 3, "no": 9}
+LEAST = 60  # right answers for each question
+BANNED = re.compile("[—–!]")
+SYLLABUSES = {"IGCSE-E", "IGCSE-B", "A-E", "A-B", "IB-E", "IB-B", "CBSE-E", "CBSE-B"}
+
+
+def lines(path: Path):
+    for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if line.strip() and not line.startswith("#"):
+            yield f"{path.name}:{no}", line.strip()
+
+
+def sentence(s: str, at: str, most: int = 32) -> str:
+    assert (s[0].isupper() or s.startswith("3M")) and s[-1] in ".?)" and len(s.split()) <= most and not BANNED.search(s), (at, s)
+    return s
+
+
+def subject() -> dict:
+    out, family = {}, None
+    for at, line in lines(HERE / "subject.txt"):
+        if line.startswith("["):
+            family = line[1:-1]
+            continue
+        key, name, meaning, taught = line.split(" | ")
+        assert family and key not in out and set(taught.split()) <= SYLLABUSES, at
+        out[key] = {"id": key, "family": family, "name": name, "meaning": sentence(meaning, at, 22), "taught": taught.split()}
+    return out
+
+
+def examples() -> dict:
+    out = {}
+    for at, line in lines(HERE / "examples.txt"):
+        said, checked = line.split(" || ")
+        key, text, source = said.split(" | ")
+        checked = checked.split()
+        assert len(checked) >= 2 and all(u.startswith("https://") for u in (source, *checked)), at
+        out[key] = {"text": sentence(text, at, 34), "source": source, "checked": checked}
+    return out
+
+
+def ways(cell: str) -> list[str]:
+    return list(dict.fromkeys(w.strip().lower() for w in cell.split(" = ")))
+
+
+def things() -> list[tuple[list[str], set[str]]]:
+    return [(ways(line.split(" | ")[0]), set(line.split(" | ")[1].split())) for _, line in lines(HERE / "things.txt")]
+
+
+def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
+    turns, part = [], None
+    for at, line in lines(path):
+        head = re.fullmatch(r"\[(\d)\] ([\w-]+) \| (.+)", line)
+        if head:
+            assert int(head[1]) == len(turns) + 1 and head[2] in ideas and head[2] in real, at
+            turns.append({"idea": head[2], "title": head[3], "facts": [], "answers": []})
+            part = None
+            continue
+        tr = turns[-1]
+        if line in ("facts:", "answers:"):
+            part = line[:-1]
+        elif part == "facts":
+            tag, _, rest = line.partition(" => ")
+            level, why = rest.split(" | ")
+            tr["facts"].append((tag, LEVELS[level], sentence(why, at)))
+        elif part == "answers":
+            level, why, cells = line.split(" | ")
+            sentence(why, at)
+            for cell in cells.split(" ; "):
+                tr["answers"].append({"id": f"a{len(tr['answers']) + 1:03d}", "tier": LEVELS[level], "why": why, "say": ways(cell)})
+        else:
+            key, _, value = line.partition(": ")
+            assert key in ("question", "hint", "lack", "makes") and value and not BANNED.search(value), at
+            tr[key] = value
+    assert len(turns) == 5, path.name
+    assert len({ideas[t["idea"]]["family"] for t in turns}) == 5, (path.name, "five different families")
+    out = []
+    for i, tr in enumerate(turns):
+        where = f"{path.name} [{i + 1}]"
+        idea = ideas[tr["idea"]]
+        assert len(tr["question"].split()) <= 16, where
+        said = " ".join([tr["title"], tr["question"], tr["hint"], *(a["why"] for a in tr["answers"] if a["tier"] == 9)]).lower()
+        assert idea["name"].lower() not in said, (where, "the idea is named before the answer")
+        seen: dict[str, str] = {}
+        for a in tr["answers"]:
+            for s in a["say"]:
+                assert seen.setdefault(s, a["id"]) == a["id"], (where, "twice", s)
+        more = []
+        for says, facts in book:
+            rule = next((r for r in tr["facts"] if r[0] in facts), None)
+            left = [s for s in says if s not in seen]
+            if rule and left:
+                more.append({"id": f"t{len(more) + 1:03d}", "tier": rule[1], "why": rule[2], "say": left})
+        right = [a for a in tr["answers"] if a["tier"] < 9]
+        assert len(right) >= LEAST, (where, len(right), "right answers")
+        out.append({"kind": "typed", "idea": tr["idea"], "title": tr["title"], "stage": i, "question": tr["question"], "hint": tr["hint"],
+                    "answers": tr["answers"], "more": more, **({"lack": True} if tr.get("lack") else {}), **({"makes": makes(tr["makes"])} if "makes" in tr else {}), "real": {k: real[tr["idea"]][k] for k in ("text", "source")}})
+    return {"turns": out}
+
+
+def makes(line: str) -> dict:
+    """"makes: 50 | why | not these": any "bottle maker" or "making bottles" fits, except the ones named."""
+    level, why, but = line.split(" | ")
+    return {"id": "m001", "tier": LEVELS[level], "why": sentence(why, line), "say": ["making something"], "but": but.split()}
+
+
+def main() -> None:
+    ideas, real, book = subject(), examples(), things()
+    days = [{"n": int(p.stem.removeprefix("day")), **read_day(p, ideas, real, book)} for p in sorted(HERE.glob("day*.txt"), key=lambda p: int(p.stem[3:]))]
+    last: dict[str, int] = {}
+    for d in days:
+        for t in d["turns"]:
+            assert d["n"] - last.get(t["idea"], -99) > 30, (d["n"], t["idea"], "came up less than 30 days ago")
+            last[t["idea"]] = d["n"]
+    for key, x in real.items():
+        ideas[key] |= {"example": x["text"], "source": x["source"], "checked": x["checked"]}
+    OUT.write_text(json.dumps({"note": "Built by scripts/skyline_lessons_build.py from scripts/skyline_lessons/. DRAFT wording.", "ideas": ideas, "days": days},
+                              ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(len(ideas), "ideas in", len({i["family"] for i in ideas.values()}), "families")
+    for d in days:
+        for t in d["turns"]:
+            n = [sum(a["tier"] == k for a in t["answers"]) for k in (0, 1, 2, 3, 9)]
+            print(d["n"], t["idea"].ljust(24), sum(n[:4]), "right, 100/85/50/25:", n[:4], "| mistakes", n[4], "| from the dictionary", len(t["more"]))
+
+
+if __name__ == "__main__":
+    main()
