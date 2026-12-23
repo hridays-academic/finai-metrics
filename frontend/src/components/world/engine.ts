@@ -19,7 +19,7 @@ import { SKY_SOUND } from "../../lib/skySound";
 import { LEVEL_MAX, LEVEL_MOVE } from "../../lib/skyline";
 import { MATS, S, piece, scrap, type Tap } from "./kit";
 import { LIGHT, Materials, WARM_LIGHTS } from "./materials";
-import { Mesher } from "./mesher";
+import { LOW, Mesher, loose } from "./mesher";
 import { Post } from "./post";
 import { Glows, Sky } from "./sky";
 import { COINS_FOR_TIER, CoinPile } from "./coins";
@@ -88,6 +88,9 @@ function guess(gl: WebGLRenderingContext | WebGL2RenderingContext): Quality {
   return small && (nav.hardwareConcurrency ?? 8) < 6 ? "medium" : "high";
 }
 
+/** Each building's radius, height and the camera's angle (degrees), so Low knows its distance before building. */
+const SIZES: readonly (readonly [number, number, number])[] = [[11, 7.8, 8], [12, 11, 8], [14, 15.4, 7.5], [17, 21.1, 7], [21, 22.6, 9], [22, 54.4, 5.5], [38, 32, 12], [36, 97, 5], [44, 97, 8]];
+
 export class WorldEngine {
   canvas: HTMLCanvasElement;
   private renderer: WebGLRenderer;
@@ -108,7 +111,7 @@ export class WorldEngine {
   private built: Built | null = null;
   private trim: Group | null = null;
   private featureRoot = new Group();
-  private made: { q: number; f: Feature }[] = [];
+  private made: { q: number; f: Feature; tier: number; dist: number }[] = [];
   private people: People;
   private coins: CoinPile;
   private show_: Show;
@@ -174,13 +177,16 @@ export class WorldEngine {
     this.auto = pref === "auto";
     this.quality = pref === "auto" ? guess(gl) : pref;
     const low = this.quality === "low";
+    this.lowMade = low;
     this.renderer.shadowMap.enabled = !low;
     this.renderer.shadowMap.type = this.quality === "high" ? PCFSoftShadowMap : BasicShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
 
     this.mats = new Materials(this.detail());
     MATS.current = this.mats;
+    LOW.on = false; // clouds are few and their round edges are what makes them clouds
     this.sky = new Sky(this.mats);
+    this.aimLow(0);
     this.people = new People(low ? 90 : 190);
     this.coins = new CoinPile(low);
     this.show_ = new Show(low);
@@ -235,6 +241,40 @@ export class WorldEngine {
     if (q === this.quality && this.post) return;
     this.quality = q;
     this.applyQuality();
+  }
+
+  /** Low's models are simpler: crossing into or out of Low builds everything again, once nothing is playing. */
+  private lowMade = false;
+  private remake() {
+    this.lowMade = this.quality === "low";
+    this.aimLow(this.builtType);
+    this.scene.remove(this.people.mesh, this.people.shade);
+    this.people.dispose();
+    this.people = new People(this.lowMade ? 90 : 190);
+    this.scene.add(this.people.mesh, this.people.shade);
+    this.coins.reshape(this.lowMade);
+    this.townType = -1;
+    for (const m of this.made) m.dist = 0;
+    this.place(this.level);
+  }
+
+  /** Tells the shape builder how big things will be on screen beside a building of this type. */
+  private aimLow(type: number) {
+    LOW.on = this.quality === "low";
+    LOW.eye = null;
+    if (!LOW.on) return;
+    const [radius, high, pitch] = SIZES[type];
+    const h = this.vh;
+    const portrait = h > this.vw;
+    const tan = Math.tan(((portrait ? 40 : 32) * DEG) / 2);
+    const r = this.opts.frame();
+    const box = r && r.width > 40 && r.height > 40 ? r : { width: this.vw, height: h * 0.62 };
+    LOW.far = this.fit(radius, high, box, tan, h);
+    const density = this.vw < 700 ? 0.8 : 0.5;
+    LOW.k = (h * density) / 2 / tan;
+    const az = (portrait ? 24 : 28) * DEG * (radius > 30 ? 0.62 : 1);
+    const beta = (pitch + (portrait ? 1.5 : 0)) * DEG;
+    LOW.eye = new Vector3(Math.sin(az) * Math.cos(beta) * LOW.far, high * 0.46 + Math.sin(beta) * LOW.far, Math.cos(az) * Math.cos(beta) * LOW.far);
   }
 
   private applyQuality() {
@@ -303,12 +343,22 @@ export class WorldEngine {
 
   // ---------- Size and framing ----------
 
+  /** While the share picture is taken, the world is drawn for its size instead of the window's. */
+  private photo: { w: number; h: number; density: number; box: DOMRect } | null = null;
+  private get vw() {
+    return this.photo?.w ?? window.innerWidth;
+  }
+  private get vh() {
+    return this.photo?.h ?? window.innerHeight;
+  }
+
   resize() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const w = this.vw;
+    const h = this.vh;
     const dpr = window.devicePixelRatio || 1;
-    const full = this.quality === "high" ? Math.min(dpr, 2) : this.quality === "medium" ? 1 : w < 700 ? 0.8 : 0.5;
-    this.density = full * this.cut;
+    // High is the screen's own sharpness, up to about four million pixels (60 a second on a MacBook Air).
+    const full = this.quality === "high" ? Math.min(dpr, 2, Math.max(1, Math.sqrt(4.1e6 / (w * h)))) : this.quality === "medium" ? 1 : w < 700 ? 0.8 : 0.5;
+    this.density = this.photo?.density ?? full * this.cut;
     const pw = Math.ceil(w * this.density);
     const ph = Math.ceil(h * this.density);
     this.renderer.setSize(pw, ph, false);
@@ -324,9 +374,9 @@ export class WorldEngine {
   }
 
   private framing() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const r = this.opts.frame();
+    const w = this.vw;
+    const h = this.vh;
+    const r = this.photo?.box ?? this.opts.frame();
     const want = r && r.width > 40 && r.height > 40 ? r : new DOMRect(0, h * 0.12, w, h * 0.62);
     // When the box moves (a panel steps aside, the keyboard opens), the view follows smoothly.
     const box = this.eased(want);
@@ -334,11 +384,15 @@ export class WorldEngine {
     const tan = Math.tan((this.camera.fov * DEG) / 2);
     const radius = b?.radius ?? 12;
     const high = b?.height ?? 10;
-    // Fit the width and the height, whichever needs more room.
+    this.dist = this.fit(radius, high, box, tan, h);
+    return { cx: box.left + box.width / 2, cy: box.top + box.height / 2, w, h };
+  }
+
+  /** Fit the width and the height, whichever needs more room. */
+  private fit(radius: number, high: number, box: { width: number; height: number }, tan: number, h: number) {
     const dW = (radius * 2 * h) / (2 * tan * box.width * 0.9);
     const dH = ((high * 1.06 + radius * 0.22) * h) / (2 * tan * box.height * 0.94);
-    this.dist = Math.max(dW, dH, 22);
-    return { cx: box.left + box.width / 2, cy: box.top + box.height / 2, w, h };
+    return Math.max(dW, dH, 22);
   }
 
   private boxAt: { left: number; top: number; width: number; height: number } | null = null;
@@ -346,7 +400,7 @@ export class WorldEngine {
   private boxDt = 0;
   private boxMoving = false;
   private eased(want: DOMRect) {
-    const size = `${window.innerWidth}x${window.innerHeight}`;
+    const size = `${this.vw}x${this.vh}`;
     const k = this.boxAt && size === this.boxSize && !this.reduced ? 1 - Math.exp(-this.boxDt * 5) : 1;
     const at = this.boxAt ?? { left: want.left, top: want.top, width: want.width, height: want.height };
     let far = 0;
@@ -376,7 +430,7 @@ export class WorldEngine {
   private asleep = false;
 
   private baseAz() {
-    return ((window.innerHeight > window.innerWidth ? 24 : 28) * DEG) * (this.built && this.built.radius > 30 ? 0.62 : 1);
+    return ((this.vh > this.vw ? 24 : 28) * DEG) * (this.built && this.built.radius > 30 ? 0.62 : 1);
   }
 
   private placeCamera() {
@@ -416,14 +470,14 @@ export class WorldEngine {
   /** Where the building's top centre is on screen. */
   screenPoint(): { x: number; y: number } {
     const v = new Vector3(0, (this.built?.height ?? 10) * 0.7, 0).project(this.camera);
-    return { x: ((v.x + 1) / 2) * window.innerWidth, y: ((1 - v.y) / 2) * window.innerHeight };
+    return { x: ((v.x + 1) / 2) * this.vw, y: ((1 - v.y) / 2) * this.vh };
   }
 
   // ---------- Daylight ----------
 
   private applyDaylight(d: Daylight) {
     this.sky.set(d, this.mats, this.baseAz(), this.skyUp, this.hf, this.dist);
-    this.sky.fit(this.camera.fov, this.density, window.innerHeight > window.innerWidth);
+    this.sky.fit(this.camera.fov, this.density, this.vh > this.vw);
     this.night = LIGHT.uNight.value;
     this.aimShadow();
     this.nightOnly();
@@ -505,6 +559,7 @@ export class WorldEngine {
       this.stage.remove(old.group);
       scrap(old.group);
     }
+    this.aimLow(type);
     const b = makeBuilding(type);
     this.built = b;
     this.builtType = type;
@@ -514,6 +569,7 @@ export class WorldEngine {
     this.quieten(b.group);
     this.setTown(type);
     this.placePile();
+    this.refit();
     this.placeFeatures();
     this.mend();
     this.gather();
@@ -633,12 +689,25 @@ export class WorldEngine {
   }
 
   private addFeature(q: number, tier: number): Feature | null {
-    const f = makeFeature(q, tier);
+    const f = loose(() => makeFeature(q, tier));
     if (!f) return null;
-    this.made.push({ q, f });
+    this.made.push({ q, f, tier, dist: LOW.far });
     this.featureRoot.add(f.group);
     this.quieten(f.group);
     return f;
+  }
+
+  /** On Low, upgrades made for a closer camera are made again for this one. */
+  private refit() {
+    for (const m of this.made) {
+      if (m.dist && (!LOW.on || (m.dist > LOW.far * 0.8 && m.dist < LOW.far * 1.25))) continue;
+      this.featureRoot.remove(m.f.group);
+      scrap(m.f.group);
+      m.f = loose(() => makeFeature(m.q, m.tier))!;
+      m.dist = LOW.far;
+      this.featureRoot.add(m.f.group);
+      this.quieten(m.f.group);
+    }
   }
 
   /** Everyone: the crowd (it grows with the building), the upgrades' own people and the town's. */
@@ -678,6 +747,7 @@ export class WorldEngine {
     for (const { f } of this.made) scrap(f.group);
     this.featureRoot.clear();
     this.made = [];
+    this.aimLow(buildingFor(this.level));
     this.features = [null, null, null, null, null];
     state.features.forEach((tier, i) => {
       if (tier === null || tier === undefined || tier > 3) return;
@@ -780,6 +850,7 @@ export class WorldEngine {
   /** Swap in the new building with everything hidden, ready to arrive piece by piece. */
   private ready(q: number, tier: number, to: number): Feature | null {
     this.features[q - 1] ??= tier;
+    this.aimLow(buildingFor(to));
     const f = this.made.some((m) => m.q === q) ? null : this.addFeature(q, tier);
     if (f) f.group.visible = false;
     this.level = to;
@@ -910,7 +981,7 @@ export class WorldEngine {
       const wide = b.radius > 30 ? 1.55 : 2.1;
       this.view.pull = 1 + (wide - 1) * out;
       // Low and wide: the city stands against the open sky, where the word is.
-      const tall = window.innerHeight > window.innerWidth;
+      const tall = this.vh > this.vw;
       this.view.rise = ((tall ? 5 : 5.5) - (b.pitch + (tall ? 1.5 : 0))) * DEG * out;
       this.view.turn = -0.34 * out;
       this.view.lift = Math.tan((this.camera.fov * DEG) / 2) * this.dist * wide * (tall ? 0.18 : 0.32) * out;
@@ -957,7 +1028,7 @@ export class WorldEngine {
       if (s > 1.75) jingle(34, 1800);
       this.placeCamera();
       const word = smooth(span(s, 2.0, 2.5)) * (1 - smooth(span(s, 4.15, 4.6)));
-      this.show_.sky(this.camera, word, window.innerHeight > window.innerWidth ? 0.96 : 0.78, window.innerHeight > window.innerWidth ? 0.56 : 0.7);
+      this.show_.sky(this.camera, word, this.vh > this.vw ? 0.96 : 0.78, this.vh > this.vw ? 0.56 : 0.7);
     });
     cm.opacity = 1;
     if (gm) gm.opacity = 0.35;
@@ -967,7 +1038,7 @@ export class WorldEngine {
   /** Reduced motion: one still picture of the whole place in the evening, with the word. A tap ends it. */
   private stillCity(): Promise<void> {
     const b = this.built!;
-    const tall = window.innerHeight > window.innerWidth;
+    const tall = this.vh > this.vw;
     const wide = b.radius > 30 ? 1.55 : 2.1;
     this.view.pull = wide;
     this.view.rise = ((tall ? 5 : 5.5) - (b.pitch + (tall ? 1.5 : 0))) * DEG;
@@ -1177,7 +1248,7 @@ export class WorldEngine {
     const left = this.made.find((m) => m.q === 2)?.f.group;
     if (left) left.visible = false;
     for (const t of types.slice().reverse()) {
-      const c = makeBuilding(t);
+      const c = loose(() => makeBuilding(t));
       const s = s0 * (0.8 + 0.08 * (8 - t) * 0.4);
       const w = (c.foot[2] - c.foot[0]) * s;
       c.group.scale.setScalar(s);
@@ -1285,8 +1356,8 @@ export class WorldEngine {
     this.inEffect++;
     this.focus.set(s.x, s.y + s.h / 2, s.z);
     // Close enough that the sign fills a good part of the building's space.
-    const box = this.boxAt ?? { width: window.innerWidth };
-    const near = (s.w / 0.62 / (box.width / window.innerHeight)) / (2 * Math.tan((this.camera.fov * DEG) / 2));
+    const box = this.boxAt ?? { width: this.vw };
+    const near = (s.w / 0.62 / (box.width / this.vh)) / (2 * Math.tan((this.camera.fov * DEG) / 2));
     this.lean = Math.max(0, Math.min(0.9, 1 - near / this.dist));
     await this.run(ms, (t) => {
       const k = smooth(t);
@@ -1379,7 +1450,7 @@ export class WorldEngine {
   }
 
   private aim(x: number, y: number) {
-    this.ray.setFromCamera(new Vector2((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1), this.camera);
+    this.ray.setFromCamera(new Vector2((x / this.vw) * 2 - 1, -(y / this.vh) * 2 + 1), this.camera);
     return this.ray.ray;
   }
 
@@ -1441,7 +1512,7 @@ export class WorldEngine {
       return;
     }
     if (e.pointerType !== "mouse") return;
-    if (!this.reduced) this.tiltTo.set((e.clientX / window.innerWidth - 0.5) * 0.03, (e.clientY / window.innerHeight - 0.5) * -0.012);
+    if (!this.reduced) this.tiltTo.set((e.clientX / this.vw - 0.5) * 0.03, (e.clientY / this.vh - 0.5) * -0.012);
     const now = performance.now();
     if (now - this.lastHover < 60) return;
     this.lastHover = now;
@@ -1667,7 +1738,7 @@ export class WorldEngine {
     this.raf = requestAnimationFrame(this.frame);
     const busy = this.anims.length > 0 || !!this.drag || this.ballV.lengthSq() > 0.01 || getDaylight().moving || this.boxMoving;
     // At rest the world still moves, at a gentler rate.
-    const gap = this.reduced ? 250 : this.quality === "low" ? 1000 / 15 : 1000 / 31;
+    const gap = this.reduced ? 250 : 27; // every second picture of a 60 Hz screen
     if (!busy && this.lastDraw && now - this.lastDraw < gap) {
       this.frames = [];
       return;
@@ -1705,10 +1776,12 @@ export class WorldEngine {
     this.show_.tick(this.clockReal);
     this.moveBall(dt);
     this.placeCamera();
+    if (this.cold?.length !== 0 && !this.reduced && !this.opts.quiet && !busy && !this.inEffect && !(this.shadowDirty && this.renderer.shadowMap.enabled) && now - this.builtAt > 1200) this.warm();
     this.draw();
     if (busy) this.watch(now);
     this.lastDraw = now;
     if (this.wantLower && !this.inEffect) this.lower();
+    if (this.lowMade !== (this.quality === "low") && !this.inEffect && !this.anims.length) this.remake();
   };
 
   private draw() {
@@ -1723,6 +1796,36 @@ export class WorldEngine {
     }
     if (this.post) this.post.render(this.renderer, this.scene, this.camera, this.offset);
     else this.renderer.render(this.scene, this.camera);
+  }
+
+  /**
+   * The pieces only a 100 or an 85 needs are drawn once, out of sight, while
+   * nothing is happening: a slow machine would otherwise stop for a moment
+   * the first time each one appears. One piece a picture.
+   */
+  private cold: Object3D[] | null = null;
+  private warm() {
+    this.cold ??= [...this.show_.root.children, this.wave, ...this.coins.warmers];
+    const o = this.cold.pop();
+    if (!o) return;
+    const layer = 5;
+    const was = o.visible;
+    const culled: Object3D[] = [];
+    o.visible = true;
+    o.traverse((c) => {
+      c.layers.enable(layer);
+      if (c.frustumCulled) culled.push(c);
+      c.frustumCulled = false;
+    });
+    this.sky.key.layers.enable(layer);
+    this.camera.layers.set(layer);
+    const count = (o as InstancedMesh).isInstancedMesh ? (o as InstancedMesh).count : -1;
+    if (count === 0) (o as InstancedMesh).count = 1;
+    this.draw(); // drawn over by the real picture straight after
+    if (count === 0) (o as InstancedMesh).count = 0;
+    this.camera.layers.set(0);
+    for (const c of culled) c.frustumCulled = true;
+    o.visible = was;
   }
 
   private moveBall(dt: number) {
@@ -1760,13 +1863,20 @@ export class WorldEngine {
     let extra: Group | null = null;
     if (plate) plate.visible = false;
     if (b && (!this.cloth || !this.cloth.visible)) extra = this.cloak(b);
+    // A tall picture with the building in its middle, whatever shape the window is.
+    this.photo = { w: 540, h: 960, density: 2, box: new DOMRect(0, 150, 540, 480) };
+    this.boxAt = null;
+    this.resize();
     this.draw();
-    const url = this.canvas.toDataURL("image/png");
+    const url = this.canvas.toDataURL("image/jpeg", 0.93);
+    this.photo = null;
+    this.boxAt = null;
     if (extra && b) {
       b.group.remove(extra);
       scrap(extra);
     }
     if (plate) plate.visible = true;
+    this.resize();
     this.draw();
     return url;
   }

@@ -83,17 +83,18 @@ const VERT = /* glsl */ `
 #include <shadowmap_pars_vertex>
 #endif
 attribute vec4 tint; attribute vec4 surf; attribute vec4 glow;
+#ifdef LOW
+varying vec3 vLit; varying vec4 vWin;
+${SKY_GLSL}
+uniform vec4 uWarmPos[${WARM_LIGHTS}]; uniform vec3 uWarmCol[${WARM_LIGHTS}]; uniform float uFogNear; uniform float uFogFar; uniform float uFogMax; uniform float uLitAll;
+#else
 varying vec3 vW; varying vec3 vN; varying vec4 vC; varying vec3 vS; varying vec4 vG; varying float vP; varying vec3 vO; varying vec3 vON;
+#endif
 uniform float uTimeV; uniform vec4 uRing;
 #ifdef PEOPLE
 attribute vec2 limb; // which part (0 body, 1 2 legs, 3 4 arms, 5 head) and which colour (0 shirt 1 trousers 2 skin 3 hair)
 attribute vec4 mood; // phase, walk, cheer, jump
 attribute vec3 cShirt; attribute vec3 cSkin; attribute vec3 cLegs;
-#endif
-#ifdef LOW
-varying vec3 vLit;
-${SKY_GLSL}
-uniform vec4 uWarmPos[${WARM_LIGHTS}]; uniform vec3 uWarmCol[${WARM_LIGHTS}];
 #endif
 mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
 mat3 rotZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0); }
@@ -112,7 +113,7 @@ void main() {
   p.y += mood.w * abs(sin(ph * 0.9)) * 0.9;
   col.rgb *= limb.y < 0.5 ? cShirt : limb.y < 1.5 ? cLegs : limb.y < 2.5 ? cSkin : vec3(1.0);
   #endif
-  vO = p; vON = n;
+  vec3 own = p; vec3 ownN = n;
   #ifdef USE_INSTANCING
   p = (instanceMatrix * vec4(p, 1.0)).xyz; n = mat3(instanceMatrix) * n;
   #endif
@@ -120,52 +121,59 @@ void main() {
   col.rgb *= instanceColor;
   #endif
   vec4 worldPosition = modelMatrix * vec4(p, 1.0);
-  vP = surf.z * 255.0;
-  if (uRing.w > 0.0 && (vP > 7.5 && vP < 8.5)) {
+  float pt = surf.z * 255.0;
+  if (uRing.w > 0.0 && (pt > 7.5 && pt < 8.5)) {
     vec2 d = worldPosition.xz - uRing.xy; float l = length(d);
     float w = exp(-pow((l - uRing.z) / 7.0, 2.0)) * uRing.w;
     worldPosition.xz += normalize(d + 0.001) * w * max(worldPosition.y, 0.0) * 0.22;
   }
   vec3 wn = normalize(mat3(modelMatrix) * n);
+  #ifndef LOW
   vec3 transformedNormal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);
   #ifndef FLAT
   #include <shadowmap_vertex>
   #endif
+  vO = own; vON = ownN; vP = pt;
   vW = worldPosition.xyz; vN = wn; vC = vec4(pow(col.rgb, vec3(2.2)), col.a); vS = vec3(surf.x, surf.y, surf.w); vG = vec4(pow(glow.rgb, vec3(2.2)), glow.a);
-  #ifdef LOW
+  #else
+  // Low: all of the light, haze and tone here, once per corner; a pixel only copies it.
+  vec3 at = worldPosition.xyz;
   float nl = max(dot(wn, uKeyDir), 0.0);
   float up = wn.y * 0.5 + 0.5;
   vec3 amb = mix(uGround, mix(uHor, uMid, 0.5), up) * uAmb;
-  float ao = vP > 3.5 && vP < 6.5 ? 1.0 : mix(0.62, 1.0, smoothstep(0.0, 2.4, vW.y));
+  float ao = pt > 3.5 && pt < 6.5 ? 1.0 : mix(0.62, 1.0, smoothstep(0.0, 2.4, at.y));
   vec3 lit = uKeyCol * nl * (0.75 + 0.25 * ao) + amb * ao;
-  for (int i = 0; i < ${WARM_LIGHTS}; i++) { vec3 d = uWarmPos[i].xyz - vW; float a = clamp(1.0 - dot(d, d) / (uWarmPos[i].w * uWarmPos[i].w), 0.0, 1.0); lit += uWarmCol[i] * a * a * (0.35 + 0.65 * max(dot(normalize(d), wn), 0.0)); }
-  vec3 vv = normalize(cameraPosition - vW);
+  if (uNight > 0.02) for (int i = 0; i < ${WARM_LIGHTS}; i++) { vec3 d = uWarmPos[i].xyz - at; float a = clamp(1.0 - dot(d, d) / (uWarmPos[i].w * uWarmPos[i].w), 0.0, 1.0); lit += uWarmCol[i] * a * a * (0.35 + 0.65 * max(dot(normalize(d), wn), 0.0)); }
+  vec3 vv = cameraPosition - at; float away = length(vv); vv /= away;
   vec3 rr = reflect(-vv, wn);
-  float fr = pow(1.0 - max(dot(wn, vv), 0.0), 4.0);
-  vec3 alb = vC.rgb;
-  vec3 spec = mix(vec3(0.04), alb, vS.y) + (1.0 - vS.x) * fr * 0.6;
-  vLit = alb * (1.0 - vS.y * 0.85) * lit + skyCol(max(rr.y, 0.0)) * spec * (1.15 - vS.x) * uAmb * 1.6;
-  vLit *= vC.a;
+  float fr = 1.0 - max(dot(wn, vv), 0.0); fr *= fr; fr *= fr;
+  vec3 alb = col.rgb * col.rgb * (0.8 + 0.2 * col.rgb);
+  vec3 spec = mix(vec3(0.04), alb, surf.y) + (1.0 - surf.x) * fr * 0.6;
+  vec3 sky = skyCol(max(rr.y, 0.0));
+  // Gold stays warm at any hour, as in the full picture.
+  if (surf.y > 0.5) sky = mix(sky, vec3(1.0, 0.82, 0.6) * (mix(0.9, 0.5, uNight) + 0.7 * smoothstep(-0.5, 0.7, rr.y)), 0.7);
+  vec3 c = alb * (1.0 - surf.y * 0.85) * lit + sky * spec * (1.15 - surf.x) * uAmb * 1.6;
+  c *= col.a;
+  if (pt > 5.5 && pt < 6.5) c = mix(c, uMid, 0.35); // water
+  float on = glow.a < 0.004 ? 1.0 : glow.a > 0.985 ? 0.0 : max(smoothstep(glow.a - 0.03, glow.a + 0.03, uNight), uLitAll * step(glow.a, 0.97));
+  c += glow.rgb * glow.rgb * on * 1.4;
+  float haze = smoothstep(uFogNear, uFogFar, away) * uFogMax;
+  c = mix(c, mix(uHor, uMid, 0.12), haze) * uDim;
+  vLit = toScreen(c);
+  // A wall of windows: where on it this is, which kind, and how clear of the haze.
+  float kind = abs(ownN.y) > 0.5 ? 0.0 : pt > ${PAT.office - 0.5} && pt < ${PAT.office + 0.5} ? 1.0 : pt > ${PAT.homes - 0.5} && pt < ${PAT.homes + 0.5} ? 2.0 : pt > ${PAT.curtain - 0.5} && pt < ${PAT.curtain + 0.5} ? 3.0 : 0.0;
+  vec2 cell = (kind < 1.5 ? vec2(2.1, 3.2) : kind < 2.5 ? vec2(2.9, 3.3) : vec2(1.7, 3.2)) * surf.w * 2.0;
+  vWin = vec4((abs(ownN.x) > abs(ownN.z) ? own.z : own.x) / max(cell.x, 0.01), own.y / max(cell.y, 0.01), kind, (1.0 - haze) * uDim * uExp);
   #endif
   gl_Position = projectionMatrix * viewMatrix * worldPosition;
 }
 `;
 
-const FRAG_HEAD = /* glsl */ `
-${SKY_GLSL}
-uniform float uFogNear; uniform float uFogFar; uniform float uFogMax; uniform float uLitAll; uniform vec3 uRimCol; uniform float uRimK;
-varying vec3 vW; varying vec3 vN; varying vec4 vC; varying vec3 vS; varying vec4 vG; varying float vP; varying vec3 vO; varying vec3 vON;
-float lineAA(float d, float w, float fw) { return 1.0 - smoothstep(w, w + max(fw, 0.0001) * 1.2, abs(d)); }
+const WINDOWS_GLSL = /* glsl */ `
 float inBox(vec2 f, vec2 lo, vec2 hi, vec2 fw) {
   vec2 a = smoothstep(lo - fw, lo + fw, f); vec2 b = 1.0 - smoothstep(hi - fw, hi + fw, f);
   return a.x * a.y * b.x * b.y;
 }
-float noise(vec3 p) {
-  vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
-             mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z);
-}
-bool pat(float id) { return abs(vP - id) < 0.5; }
 // Windows: a grid on a wall. Returns glass coverage; lit is how much each glows now.
 float windowGrid(vec2 uv, vec2 cell, vec2 lo, vec2 hi, out float lit, out vec2 id) {
   vec2 q = uv / cell; id = floor(q); vec2 f = fract(q); vec2 fw = fwidth(q);
@@ -178,6 +186,20 @@ float windowGrid(vec2 uv, vec2 cell, vec2 lo, vec2 hi, out float lit, out vec2 i
   return cov;
 }
 vec3 warmth(float h) { return mix(vec3(1.0, 0.62, 0.24), vec3(1.0, 0.86, 0.62), h); }
+`;
+
+const FRAG_HEAD = /* glsl */ `
+${SKY_GLSL}
+uniform float uFogNear; uniform float uFogFar; uniform float uFogMax; uniform float uLitAll; uniform vec3 uRimCol; uniform float uRimK;
+varying vec3 vW; varying vec3 vN; varying vec4 vC; varying vec3 vS; varying vec4 vG; varying float vP; varying vec3 vO; varying vec3 vON;
+float lineAA(float d, float w, float fw) { return 1.0 - smoothstep(w, w + max(fw, 0.0001) * 1.2, abs(d)); }
+float noise(vec3 p) {
+  vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+bool pat(float id) { return abs(vP - id) < 0.5; }
+${WINDOWS_GLSL}
 vec3 finish(vec3 c) {
   float d = length(vW - cameraPosition);
   float f = smoothstep(uFogNear, uFogFar, d) * uFogMax;
@@ -359,20 +381,18 @@ void main() {
 `;
 
 const FRAG_LOW = /* glsl */ `
-#include <common>
-${FRAG_HEAD}
-varying vec3 vLit;
+${SKY_GLSL}
+uniform float uLitAll;
+varying vec3 vLit; varying vec4 vWin;
+${WINDOWS_GLSL}
 void main() {
-  vec3 c = vLit; vec3 aN = abs(vON); float u = aN.x > aN.z ? vO.z : vO.x; float v = vO.y; float k = vS.z * 2.0;
-  bool of_ = pat(${PAT.office}.0); bool cu = pat(${PAT.curtain}.0); bool ho = pat(${PAT.homes}.0);
-  if ((of_ || cu || ho) && aN.y < 0.5) {
-    float lit; vec2 id; vec2 cell = (of_ ? vec2(2.1, 3.2) : cu ? vec2(1.7, 3.2) : vec2(2.9, 3.3)) * k;
-    float w = windowGrid(vec2(u, v), cell, ho ? vec2(0.27, 0.26) : vec2(0.12, 0.2), ho ? vec2(0.73, 0.78) : vec2(0.88, 0.84), lit, id);
-    c = mix(c, cu ? c * 0.8 + uMid * 0.18 : c * 0.3 + uMid * 0.12, w) + warmth(hash2(id)) * lit * w * 1.3;
-  } else if (pat(${PAT.water}.0)) c = mix(c, uMid, 0.35);
-  float on = vG.a < 0.004 ? 1.0 : vG.a > 0.985 ? 0.0 : max(smoothstep(vG.a - 0.03, vG.a + 0.03, uNight), uLitAll * step(vG.a, 0.97));
-  c += vG.rgb * on * 1.4;
-  gl_FragColor = vec4(finish(c), 1.0);
+  if (vWin.z < 0.5) { gl_FragColor = vec4(vLit, 1.0); return; }
+  bool ho = vWin.z > 1.5 && vWin.z < 2.5; bool cu = vWin.z > 2.5;
+  float lit; vec2 id;
+  float w = windowGrid(vWin.xy, vec2(1.0), ho ? vec2(0.27, 0.26) : vec2(0.12, 0.2), ho ? vec2(0.73, 0.78) : vec2(0.88, 0.84), lit, id);
+  vec3 c = vLit * vLit;
+  c = mix(c, c * (cu ? 0.8 : 0.3) + uMid * (cu ? 0.18 : 0.12) * vWin.w, w) + warmth(hash2(id)) * (lit * w * 1.3 * vWin.w);
+  gl_FragColor = vec4(sqrt(min(c, 1.0)), 1.0);
 }
 `;
 

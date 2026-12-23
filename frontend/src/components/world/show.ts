@@ -77,8 +77,9 @@ function wordMesh(text: string): Mesh {
 function dustMaterial(): ShaderMaterial {
   return new ShaderMaterial({
     uniforms: { ...LIGHT },
-    vertexShader: "varying vec2 vP; varying float vA; varying vec3 vL; uniform vec3 uKeyCol; uniform vec3 uMid; uniform float uAmb; void main(){ vP = position.xy; vA = instanceColor.r; vL = uKeyCol * 0.5 + uMid * uAmb * 0.7 + 0.12; vec4 c = viewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); float s = length(instanceMatrix[0].xyz); c.xy += position.xy * s; c.z += s * 0.6; gl_Position = projectionMatrix * c; }",
-    fragmentShader: `${SHARED_GLSL} varying vec2 vP; varying float vA; varying vec3 vL; void main(){ float d = length(vP); float a = smoothstep(1.0, 0.15, d) * vA; if (a < 0.004) discard; vec3 c = vec3(0.93, 0.87, 0.77) * vL * (0.86 + 0.22 * vP.y) * mix(0.6, 1.0, uDim); gl_FragColor = vec4(uPost > 0.5 ? c : toScreen(c), a); }`,
+    // The colour is worked out at the corners: many puffs overlap, so each pixel must be cheap.
+    vertexShader: `${SHARED_GLSL} varying vec2 vP; varying float vA; varying vec3 vL; void main(){ vP = position.xy; vA = instanceColor.r; vec3 c = vec3(0.93, 0.87, 0.77) * (uKeyCol * 0.5 + uMid * uAmb * 0.7 + 0.12) * (0.86 + 0.22 * vP.y) * mix(0.6, 1.0, uDim); vL = uPost > 0.5 ? c : toScreen(c); vec4 v = viewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); float s = length(instanceMatrix[0].xyz); v.xy += position.xy * s; v.z += s * 0.6; gl_Position = projectionMatrix * v; }`,
+    fragmentShader: "varying vec2 vP; varying float vA; varying vec3 vL; void main(){ float a = smoothstep(1.0, 0.15, length(vP)) * vA; if (a < 0.004) discard; gl_FragColor = vec4(vL, a); }",
     transparent: true,
     depthWrite: false,
   });

@@ -1,6 +1,7 @@
 import {
   AdditiveBlending,
   CanvasTexture,
+  DoubleSide,
   DynamicDrawUsage,
   Euler,
   Group,
@@ -14,7 +15,7 @@ import {
   Vector3,
 } from "three";
 import { MATS } from "./kit";
-import { Mesher } from "./mesher";
+import { LOW, Mesher } from "./mesher";
 
 // Phase 26, the coin pile: big pretend gold coins beside the building, the
 // score you can see. Coins are instanced; each lands on a fixed slot of a
@@ -39,11 +40,12 @@ const hash = (n: number) => {
 interface Slot {
   pos: Vector3;
   tilt: Euler;
+  p: number; // which nested cone it lies on
 }
 
 /** Slots on nested cones: filled in order, the heap keeps its shape as it grows. */
 export function slots(): Slot[] {
-  const out: (Slot & { p: number })[] = [];
+  const out: Slot[] = [];
   const layers = Math.round(H / (COIN_T * 1.25));
   for (let k = 0; k < layers; k++) {
     const y = k * COIN_T * 1.25 + COIN_T / 2;
@@ -67,6 +69,23 @@ export function coinShape(size: number, seg: number) {
   const r = COIN_R * size;
   const h = (COIN_T * size) / 2;
   m.use({ c: 0xffc23a, r: 0.24, m: 1 });
+  if (LOW.on) {
+    // A thick eight-sided disc: from the camera a coin is a few pixels.
+    const n = 8;
+    const at = (i: number) => (i / n) * Math.PI * 2;
+    const rims = [1, -1].map((s) => Array.from({ length: n }, (_, i) => m.vert(Math.cos(at(i)) * r, s * h, Math.sin(at(i)) * r, 0, s, 0)));
+    for (let i = 2; i < n; i++) {
+      m.tri(rims[0][0], rims[0][i], rims[0][i - 1]);
+      m.tri(rims[1][0], rims[1][i - 1], rims[1][i]);
+    }
+    const edge = Array.from({ length: n }, (_, i) => [1, -1].map((s) => m.vert(Math.cos(at(i)) * r, s * h, Math.sin(at(i)) * r, Math.cos(at(i)), 0, Math.sin(at(i)))));
+    edge.forEach(([a, b], i) => {
+      const [c, d] = edge[(i + 1) % n];
+      m.tri(a, c, d);
+      m.tri(a, d, b);
+    });
+    return m.build();
+  }
   const side = (s: 1 | -1): [number, number, number, number][] => [[r, s * h * 0.8, 1, 0], [r * 0.96, s * h, 0, s], [r * 0.82, s * h, 0, s], [r * 0.78, s * h * 0.6, 0, s], [0, s * h * 0.6, 0, s]];
   m.lathe(0, 0, 0, [...side(-1).reverse(), ...side(1)], seg);
   if (seg > 14)
@@ -97,6 +116,7 @@ export class CoinPile {
   /** Slow machines get half the coins per pour (the speed rule: cut coins first). */
   thin = false;
   private cracks: Mesh[] = [];
+  readonly warmers: Mesh[] = [];
 
   constructor(light: boolean) {
     this.mesh = new InstancedMesh(coinShape(1, light ? 12 : 22), MATS.current!.hero, MAX);
@@ -114,8 +134,23 @@ export class CoinPile {
         new MeshBasicMaterial({ map: dot, transparent: true, depthWrite: false, opacity: 0.01, ...(glow ? { blending: AdditiveBlending } : {}) })
       );
       warm.position.set(0, -40, 0);
+      this.warmers.push(warm);
       this.root.add(warm);
     }
+    // And a searchlight's.
+    const beam = new Mesh(new PlaneGeometry(0.01, 0.01), new MeshBasicMaterial({ transparent: true, opacity: 0.01, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }));
+    beam.position.set(0, -40, 0);
+    this.warmers.push(beam);
+    this.root.add(beam);
+  }
+
+  /** Simpler coins, or full ones, when the quality changes. */
+  reshape(light: boolean) {
+    this.mesh.geometry.dispose();
+    this.mesh.geometry = coinShape(1, light ? 12 : 22);
+    this.mesh.castShadow = !light;
+    this.thin = light;
+    this.set(this.shown);
   }
 
   get count() {
@@ -139,12 +174,26 @@ export class CoinPile {
     this.mesh.setMatrixAt(i, this.m);
   }
 
+  /** Which slot each drawn coin lies in. */
+  private ids: number[] = [];
+  /** The coins at rest. On Low, only those you could see: the outside of the heap, on your side. */
+  private lay(n: number) {
+    const top = this.slots[n - 1]?.p ?? 0;
+    this.ids = [];
+    for (let i = 0; i < n; i++) {
+      const s = this.slots[i];
+      if (this.thin && (s.p < top - 1.25 || s.pos.x * 0.47 + s.pos.z * 0.88 < -0.42 * Math.hypot(s.pos.x, s.pos.z) - 0.6)) continue;
+      this.place(this.ids.length, s.pos, s.tilt);
+      this.ids.push(i);
+    }
+  }
+
   /** Straight to a number of coins (a refresh, reduced motion, or skipping). */
   set(n: number) {
     const to = Math.min(this.slots.length, Math.max(0, n));
-    for (let i = 0; i < to; i++) this.place(i, this.slots[i].pos, this.slots[i].tilt);
+    this.lay(to);
     this.shown = to;
-    this.mesh.count = to;
+    this.mesh.count = this.ids.length;
     this.mesh.instanceMatrix.needsUpdate = true;
     this.mesh.computeBoundingSphere();
   }
@@ -156,7 +205,10 @@ export class CoinPile {
   pour(add: number, landslide: boolean): (t: number) => void {
     const from = this.shown;
     const to = Math.min(this.slots.length, from + (this.thin ? Math.ceil(add / 2) : add));
-    this.mesh.count = to;
+    this.lay(from);
+    const base = this.ids.length - from; // where coin i is drawn, less i
+    for (let i = from; i < to; i++) this.ids.push(i);
+    this.mesh.count = to + base;
     const fall = landslide ? 0.32 : 0.4;
     return (t: number) => {
       for (let i = from; i < to; i++) {
@@ -170,11 +222,11 @@ export class CoinPile {
         const e = k * k;
         const bounce = k >= 1 ? 0 : Math.max(0, Math.sin(Math.min(1, (k - 0.82) / 0.18) * Math.PI)) * 0.25;
         if (k >= 1 && t < 1) {
-          this.place(i, s.pos, s.tilt);
+          this.place(i + base, s.pos, s.tilt);
           continue;
         }
         this.v.set(sx + (s.pos.x - sx) * (landslide ? 1 - (1 - k) ** 2 : k), sy + (s.pos.y - sy) * e + bounce, s.pos.z);
-        this.place(i, k <= 0 ? this.hidden : this.v, s.tilt, (1 - k) * 9 * (h + 0.5));
+        this.place(i + base, k <= 0 ? this.hidden : this.v, s.tilt, (1 - k) * 9 * (h + 0.5));
       }
       this.mesh.instanceMatrix.needsUpdate = true;
       if (t >= 1) {
@@ -185,7 +237,7 @@ export class CoinPile {
 
   /** A tapped coin hops and spins, then settles back on its slot. */
   spin(i: number): (t: number) => void {
-    const s = this.slots[i];
+    const s = this.slots[this.ids[i]];
     if (!s) return () => {};
     return (t: number) => {
       const hop = Math.sin(Math.PI * t) * 0.9;

@@ -14,7 +14,7 @@ for (const size of sizes.split(",")) {
     const box = width < 700 ? "0,0.08,1,0.42" : "0.03,0.1,0.62,0.84";
     await p.goto(`http://127.0.0.1:5173/scripts/skyline/lab.html?level=${level}&q=${q}&feats=0,0,0,0,0&tiers=0,0,0,0&box=${box}&mode=${process.env.MODE ?? "light"}`);
     await p.waitForFunction(() => window.ready, null, { timeout: 60000 });
-    await p.waitForTimeout(2500);
+    await p.waitForTimeout(5000);
     const r = await p.evaluate(async (top) => {
       const w = window.world;
       const at = [];

@@ -3,16 +3,18 @@
 import { Color, Euler, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, Vector3, DynamicDrawUsage, type BufferGeometry } from "three";
 import { BufferAttribute } from "three";
 import { Kit, MATS, S, piece, type Tone } from "./kit";
-import { Mesher, PAT, type Surf } from "./mesher";
+import { LOW, Mesher, PAT, loose, type Surf } from "./mesher";
 
 export type P3 = [number, number, number];
 
 // ---------- People ----------
 
 let personGeo: BufferGeometry | null = null;
+let personLow = false;
 /** One figure, 3 units tall: shoes, legs, a rounded body, arms that swing, a head with hair and eyes. */
 function person(): BufferGeometry {
-  if (personGeo) return personGeo;
+  if (personGeo && personLow === LOW.on) return personGeo;
+  personLow = LOW.on;
   const m = new Mesher();
   const tags: [number, number, number][] = []; // up to vertex, limb, colour
   const part = (limb: number, colour: number, draw: () => void) => {
@@ -84,7 +86,7 @@ export class People {
   private lastJoy = -1;
 
   constructor(readonly max: number) {
-    const base = person();
+    const base = loose(person);
     const g = base.clone();
     const col = (from: number[], i: number, k: number) => new Color(from[(i * k + (i >> 2)) % from.length]);
     const shirt = new Float32Array(max * 3);

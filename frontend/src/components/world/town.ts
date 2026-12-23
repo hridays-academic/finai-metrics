@@ -8,7 +8,7 @@
 // building always gets the same town.
 import { Color, Group, InstancedMesh, Matrix4, Quaternion, Vector3, type BufferGeometry, Mesh } from "three";
 import { Kit, MATS, S, piece, type Tap } from "./kit";
-import { PAT } from "./mesher";
+import { PAT, loose } from "./mesher";
 import { farLand } from "./sky";
 import { bench, bush, carInto, CAR_COLOURS, tree, type P3, type TreeKind, type Walker } from "./props";
 import * as T from "./street";
@@ -743,11 +743,11 @@ export class Town {
   private traffic(a: number, b: number, z0: number, type: number, lean: boolean) {
     const n = Math.min(lean ? 6 : 14, 3 + type * 2);
     const shapes: BufferGeometry[] = [];
-    const taxi = new Kit(9);
-    carInto(taxi, 0xffffff, false);
-    shapes.push(geometry(taxi));
-    shapes.push(geometry(autoRickshaw()));
-    shapes.push(geometry(bus()));
+    loose(() => {
+      const taxi = new Kit(9);
+      carInto(taxi, 0xffffff, false);
+      shapes.push(geometry(taxi), geometry(autoRickshaw()), geometry(bus()));
+    });
     const tones = [CAR_COLOURS, [0xffffff], [0xffffff, 0xffb0a4, 0xbfd6ff]];
     const kinds = [0, 1, 0, 2, 0, 1, 0, 0, 1, 2, 0, 0, 1, 0].slice(0, n);
     shapes.forEach((g, s) => {

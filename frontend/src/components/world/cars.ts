@@ -4,7 +4,7 @@
 // that flash and wheels with real spokes and brakes.
 import { Box3, Group, Vector3, type Object3D } from "three";
 import { Kit, S, type Tone } from "./kit";
-import { PAT, type Surf } from "./mesher";
+import { PAT, loose, type Surf } from "./mesher";
 
 type P3 = [number, number, number];
 type Keys = [number, number][];
@@ -559,4 +559,4 @@ export function whiteTrack(): Supercar {
 }
 
 /** All four, side by side. */
-export const supercars = () => [redHybrid(), orangeWedge(), blackTourer(), whiteTrack()];
+export const supercars = () => loose(() => [redHybrid(), orangeWedge(), blackTourer(), whiteTrack()]);

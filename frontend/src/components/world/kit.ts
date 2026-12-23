@@ -7,7 +7,7 @@
 // A Kit writes into sections (floors, wings) so a building can arrive in
 // pieces. Each section is one mesh, however many bricks it has.
 import { Box3, Group, InstancedMesh, Matrix4, Mesh, Vector3, Color, type BufferGeometry, type Object3D } from "three";
-import { Mesher, PAT, type Surf } from "./mesher";
+import { Mesher, PAT, type Surf, LOW, loose } from "./mesher";
 import type { Materials } from "./materials";
 
 export const BRICK = 1.2;
@@ -185,6 +185,7 @@ export class Kit {
   // ---------- Bricks ----------
 
   studsOn(x: number, y: number, z: number, w: number, d: number, tone: Tone): this {
+    if (LOW.on) return this;
     const c = surf(tone).c;
     const nx = Math.floor(w + 0.001);
     const nz = Math.floor(d + 0.001);
@@ -199,6 +200,7 @@ export class Kit {
   }
 
   studAt(x: number, y: number, z: number, tone: Tone): this {
+    if (LOW.on) return this;
     const p = this.m.world(x, y, z);
     this.s.studs.push({ x: p.x, y: p.y, z: p.z, c: surf(tone).c });
     return this;
@@ -572,9 +574,11 @@ export class Kit {
 
 /** A small kit for one separate, moving piece (a flag, a van, a rotor). */
 export function piece(build: (k: Kit) => void, seed = 7): Group {
-  const k = new Kit(seed);
-  build(k);
-  return k.finish().group;
+  return loose(() => {
+    const k = new Kit(seed);
+    build(k);
+    return k.finish().group;
+  });
 }
 
 /** Free the meshes of something that has left the scene (shared shapes and materials stay). */

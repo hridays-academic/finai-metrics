@@ -114,6 +114,32 @@ const TPL: BoxTpl = (() => {
   return { s: Int8Array.from(s), f: Uint8Array.from(f), idx: Uint8Array.from(idx), flat: Uint8Array.from(flat) };
 })();
 
+// ---------- Low quality ----------
+
+/**
+ * On Low, a piece is drawn only as finely as the screen can show it from
+ * where the camera stands: hairs are dropped, round things get fewer sides,
+ * edges lose their bevels, and faces the camera can never reach (it turns 24
+ * degrees each way) are left out. `k` is pixels per unit at a distance of
+ * one. With an eye, sizes come from the piece's own place in the world;
+ * without one (parts made at the origin and moved later) from `far`.
+ */
+export const LOW = { on: false, eye: null as Vector3 | null, k: 0, far: 1 };
+
+/** Build something at the origin that will be moved or repeated: judged by size alone. */
+export function loose<T>(make: () => T): T {
+  const was = LOW.eye;
+  LOW.eye = null;
+  try {
+    return make();
+  } finally {
+    LOW.eye = was;
+  }
+}
+
+const HAIR = 0.5; // thinner than this many pixels: not there
+const SPECK = 1.2; // smaller than this all round: not there
+
 const byte = (v: number) => (v <= 0 ? 0 : v >= 1 ? 255 : Math.round(v * 255));
 
 export class Mesher {
@@ -129,6 +155,8 @@ export class Mesher {
   private m = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
   private stack: number[][] = [];
   private seed: number;
+  private low = LOW.on;
+  private eye = LOW.on ? LOW.eye : null;
   // The current surface, as bytes.
   private cr = 255;
   private cg = 255;
@@ -274,10 +302,70 @@ export class Mesher {
     this.idx[this.ni++] = c;
   }
 
+  // ---------- Low quality ----------
+
+  /** Pixels per local unit at a local point (0: behind the camera). */
+  private px(x: number, y: number, z: number): number {
+    const a = this.m;
+    const s = Math.sqrt(Math.max(a[0] * a[0] + a[1] * a[1] + a[2] * a[2], a[3] * a[3] + a[4] * a[4] + a[5] * a[5], a[6] * a[6] + a[7] * a[7] + a[8] * a[8]));
+    if (!this.eye) return (s * LOW.k) / LOW.far;
+    const wx = a[0] * x + a[3] * y + a[6] * z + a[9] - this.eye.x;
+    const wy = a[1] * x + a[4] * y + a[7] * z + a[10] - this.eye.y;
+    const wz = a[2] * x + a[5] * y + a[8] * z + a[11] - this.eye.z;
+    const away = Math.max(4, Math.sqrt(wx * wx + wy * wy + wz * wz));
+    // Well behind your building, details matter less.
+    return ((s * LOW.k) / away) * (away > LOW.far * 1.35 ? 0.62 : 1);
+  }
+  /** Can the camera ever see a face here, with this local normal? */
+  private seen(x: number, y: number, z: number, nx: number, ny: number, nz: number): boolean {
+    if (!this.eye) return true;
+    const a = this.m;
+    const wx = a[0] * nx + a[3] * ny + a[6] * nz;
+    const wy = a[1] * nx + a[4] * ny + a[7] * nz;
+    const wz = a[2] * nx + a[5] * ny + a[8] * nz;
+    const ex = this.eye.x - (a[0] * x + a[3] * y + a[6] * z + a[9]);
+    const ey = this.eye.y - (a[1] * x + a[4] * y + a[7] * z + a[10]);
+    const ez = this.eye.z - (a[2] * x + a[5] * y + a[8] * z + a[11]);
+    return wx * ex + wy * ey + wz * ez > -0.43 * Math.sqrt((wx * wx + wy * wy + wz * wz) * (ex * ex + ey * ey + ez * ez));
+  }
+  /** The visible faces of a box and no more. */
+  private plain(x: number, y: number, z: number, w: number, h: number, d: number): this {
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    const cz = z + d / 2;
+    const k = this.px(cx, cy, cz);
+    const [, mid, big] = [w * k, h * k, d * k].sort((p, q) => p - q);
+    if (big < SPECK || mid < HAIR) return this;
+    const X = x + w;
+    const Y = y + h;
+    const Z = z + d;
+    const f = (nx: number, ny: number, nz: number, a: V3, b: V3, c: V3, e: V3, u: number, v: number) => {
+      if (Math.min(u, v) * k < HAIR * 0.8 || !this.seen(cx + (nx * w) / 2, cy + (ny * h) / 2, cz + (nz * d) / 2, nx, ny, nz)) return;
+      const i = this.vert(a[0], a[1], a[2], nx, ny, nz);
+      this.vert(b[0], b[1], b[2], nx, ny, nz);
+      this.vert(c[0], c[1], c[2], nx, ny, nz);
+      this.vert(e[0], e[1], e[2], nx, ny, nz);
+      this.tri(i, i + 1, i + 2);
+      this.tri(i, i + 2, i + 3);
+    };
+    f(0, 0, 1, [x, y, Z], [X, y, Z], [X, Y, Z], [x, Y, Z], w, h);
+    f(0, 1, 0, [x, Y, Z], [X, Y, Z], [X, Y, z], [x, Y, z], w, d);
+    f(1, 0, 0, [X, y, Z], [X, y, z], [X, Y, z], [X, Y, Z], d, h);
+    f(-1, 0, 0, [x, y, z], [x, y, Z], [x, Y, Z], [x, Y, z], d, h);
+    f(0, 0, -1, [X, y, z], [x, y, z], [x, Y, z], [X, Y, z], w, h);
+    if (!this.eye || this.world(cx, y, cz).y > 1) f(0, -1, 0, [x, y, z], [X, y, z], [X, y, Z], [x, y, Z], w, d);
+    return this;
+  }
+  /** How many sides a circle of this many pixels needs. */
+  private sides(px: number, seg: number, least = 5): number {
+    return Math.max(Math.min(least, seg), Math.min(seg, Math.ceil(2.4 * Math.sqrt(px))));
+  }
+
   // ---------- Parts ----------
 
   /** A box from its low corner, with rounded edges (bev 0 for thin or far pieces). */
   box(x: number, y: number, z: number, w: number, h: number, d: number, bev?: number): this {
+    if (this.low) return this.plain(x, y, z, w, h, d);
     const min = Math.min(w, h, d);
     const b = bev ?? (min < 0.16 ? 0 : Math.min(0.09, min * 0.22));
     this.room(24, 132);
@@ -309,6 +397,7 @@ export class Mesher {
 
   /** A shape turned around the y axis. Profile points: radius, height, normal out, normal up. */
   lathe(cx: number, y: number, cz: number, profile: readonly (readonly [number, number, number, number])[], seg = 16, from = 0, to = Math.PI * 2): this {
+    if (this.low) return this.turned(cx, y, cz, profile, seg, from, to);
     const n = profile.length;
     this.room(n * (seg + 1), (n - 1) * seg * 6);
     const base = this.nv;
@@ -328,6 +417,53 @@ export class Mesher {
     return this;
   }
 
+  /** The same, on Low: fewer sides, and only those that can be seen. */
+  private turned(cx: number, y: number, cz: number, profile: readonly (readonly [number, number, number, number])[], seg: number, from: number, to: number): this {
+    let r = 0;
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (const p of profile) {
+      r = Math.max(r, p[0]);
+      lo = Math.min(lo, p[1]);
+      hi = Math.max(hi, p[1]);
+    }
+    const k = this.px(cx, y + (lo + hi) / 2, cz);
+    const tall = (hi - lo) * k;
+    if (Math.max(r * 2 * k, tall) < SPECK || (r * 2 * k < HAIR) || (tall < HAIR && r * 2 * k < 3)) return this;
+    const share = (to - from) / (Math.PI * 2);
+    const n = Math.max(2, Math.round(this.sides(r * k, Math.round(seg / share)) * share));
+    const P = profile.length;
+    for (let i = 0; i < n; i++) {
+      const a0 = from + ((to - from) * i) / n;
+      const a1 = from + ((to - from) * (i + 1)) / n;
+      const am = (a0 + a1) / 2;
+      const [c0, s0, c1, s1, cm, sm] = [Math.cos(a0), Math.sin(a0), Math.cos(a1), Math.sin(a1), Math.cos(am), Math.sin(am)];
+      let last = -1; // the pair written for the previous point, if it can be shared
+      for (let j = 0; j < P - 1; j++) {
+        const p = profile[j];
+        const q = profile[j + 1];
+        const far = Math.hypot(p[0] - q[0], p[1] - q[1]);
+        const rm = (p[0] + q[0]) / 2;
+        const nr = q[1] - p[1];
+        const ny = p[0] - q[0];
+        if (far * k < 0.25 || !this.seen(cx + cm * rm, y + (p[1] + q[1]) / 2, cz + sm * rm, cm * nr, ny, sm * nr)) {
+          last = -1;
+          continue;
+        }
+        if (last < 0) {
+          last = this.vert(cx + c0 * p[0], y + p[1], cz + s0 * p[0], c0 * p[2], p[3], s0 * p[2]);
+          this.vert(cx + c1 * p[0], y + p[1], cz + s1 * p[0], c1 * p[2], p[3], s1 * p[2]);
+        }
+        const v = this.vert(cx + c0 * q[0], y + q[1], cz + s0 * q[0], c0 * q[2], q[3], s0 * q[2]);
+        this.vert(cx + c1 * q[0], y + q[1], cz + s1 * q[0], c1 * q[2], q[3], s1 * q[2]);
+        if (q[0] > 1e-4) this.tri(last, v, v + 1);
+        if (p[0] > 1e-4) this.tri(last, v + 1, last + 1);
+        last = v;
+      }
+    }
+    return this;
+  }
+
   /** A round brick: a cylinder (or cone, with a second radius) with a softened rim. */
   cyl(cx: number, y: number, cz: number, r: number, h: number, seg = 16, top = r, cap = true): this {
     const b = Math.min(0.09, h * 0.3, Math.max(0.01, top * 0.3));
@@ -335,16 +471,35 @@ export class Mesher {
     const nr = Math.cos(slope);
     const ny = Math.sin(slope);
     const p: [number, number, number, number][] = [[r, 0, nr, ny]];
+    if (this.low && top >= 0.02) {
+      // No softened rim: the side, then the lid.
+      this.lathe(cx, y, cz, [p[0], [top, h, nr, ny]], seg);
+      return cap ? this.lid(cx, y + h, cz, top, seg) : this;
+    }
     if (top < 0.02) p.push([0, h, nr, ny]);
     else if (cap) p.push([top, h - b, nr, ny], [top - b, h, 0, 1], [0, h, 0, 1]);
     else p.push([top, h, nr, ny]);
     return this.lathe(cx, y, cz, p, seg);
   }
 
+  private lid(cx: number, y: number, cz: number, r: number, seg: number): this {
+    const k = this.px(cx, y, cz);
+    if (r * 2 * k < SPECK || !this.seen(cx, y, cz, 0, 1, 0)) return this;
+    const n = this.sides(r * k, seg);
+    const c = this.vert(cx + r, y, cz, 0, 1, 0);
+    for (let i = 1; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      this.vert(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r, 0, 1, 0);
+      if (i > 1) this.tri(c, c + i, c + i - 1);
+    }
+    return this;
+  }
+
   /** A ball, or a stretched one. */
   ball(cx: number, cy: number, cz: number, rx: number, ry = rx, rz = rx, seg = 14, rings = 9, from = -Math.PI / 2): this {
     this.stack.push(this.m.slice());
     this.mul([rx, 0, 0, 0, ry, 0, 0, 0, rz, cx, cy, cz]);
+    if (this.low) rings = Math.min(rings, Math.max(3, Math.ceil(1.3 * Math.sqrt(this.px(0, 0, 0)))));
     const p: [number, number, number, number][] = [];
     for (let i = 0; i <= rings; i++) {
       const a = from + ((Math.PI / 2 - from) * i) / rings;
@@ -364,6 +519,14 @@ export class Mesher {
     const u = Math.abs(d.y) > 0.95 ? new Vector3(1, 0, 0) : new Vector3(0, 1, 0);
     const s = u.clone().cross(d).normalize();
     const t = d.clone().cross(s);
+    let ends = true;
+    if (this.low) {
+      const k = this.px((va.x + vb.x) / 2, (va.y + vb.y) / 2, (va.z + vb.z) / 2);
+      const wide = Math.max(r, r2) * 2 * k;
+      if (wide < HAIR || Math.max(len * k, wide) < SPECK) return this;
+      seg = this.sides(wide / 2, seg, 3);
+      ends = wide > 4;
+    }
     this.room(seg * 4 + 4, seg * 12);
     const base = this.nv;
     for (let i = 0; i <= seg; i++) {
@@ -379,7 +542,7 @@ export class Mesher {
       this.tri(p, p + 2, p + 3);
       this.tri(p, p + 3, p + 1);
     }
-    for (const [v, r0, sg] of [[va, r, -1], [vb, r2, 1]] as const) {
+    if (ends) for (const [v, r0, sg] of [[va, r, -1], [vb, r2, 1]] as const) {
       const c = this.vert(v.x, v.y, v.z, d.x * sg, d.y * sg, d.z * sg);
       const ring: number[] = [];
       for (let i = 0; i <= seg; i++) {
@@ -395,6 +558,12 @@ export class Mesher {
 
   /** A ring (tyre) standing in the x-y plane. */
   torus(cx: number, cy: number, cz: number, r: number, t: number, seg = 24, tube = 8, flat = 1): this {
+    if (this.low) {
+      const k = this.px(cx, cy, cz);
+      if (r * 2 * k < SPECK) return this;
+      seg = this.sides(r * k, seg, 7);
+      tube = this.sides(t * k, tube, 4);
+    }
     const base = this.nv;
     for (let i = 0; i <= seg; i++) {
       const a = (i / seg) * Math.PI * 2;
@@ -424,15 +593,34 @@ export class Mesher {
       return v;
     });
     const all = [...outer, ...inner.flat()];
-    const faces = ShapeUtils.triangulateShape(outer, inner);
-    const f = this.nv;
-    for (const v of all) this.vert(v.x, v.y, z + d, 0, 0, 1);
-    const b = this.nv;
-    for (const v of all) this.vert(v.x, v.y, z, 0, 0, -1);
-    for (const [p, q, r] of faces) {
-      this.tri(f + p, f + q, f + r);
-      this.tri(b + p, b + r, b + q);
+    let sides = true;
+    let front = true;
+    let back = true;
+    let k = 0;
+    if (this.low) {
+      const xs = pts.map((p) => p[0]);
+      const ys = pts.map((p) => p[1]);
+      const mx = (Math.min(...xs) + Math.max(...xs)) / 2;
+      const my = (Math.min(...ys) + Math.max(...ys)) / 2;
+      k = this.px(mx, my, z + d / 2);
+      const [, mid, big] = [(Math.max(...xs) - Math.min(...xs)) * k, (Math.max(...ys) - Math.min(...ys)) * k, d * k].sort((p, q) => p - q);
+      if (big < SPECK || mid < HAIR) return this;
+      sides = d * k > HAIR;
+      front = this.seen(mx, my, z + d, 0, 0, 1);
+      back = this.seen(mx, my, z, 0, 0, -1);
     }
+    const faces = ShapeUtils.triangulateShape(outer, inner);
+    if (front) {
+      const f = this.nv;
+      for (const v of all) this.vert(v.x, v.y, z + d, 0, 0, 1);
+      for (const [p, q, r] of faces) this.tri(f + p, f + q, f + r);
+    }
+    if (back) {
+      const b = this.nv;
+      for (const v of all) this.vert(v.x, v.y, z, 0, 0, -1);
+      for (const [p, q, r] of faces) this.tri(b + p, b + r, b + q);
+    }
+    if (!sides) return this;
     for (const loop of [outer, ...inner])
       for (let i = 0; i < loop.length; i++) {
         const p = loop[i];
@@ -440,6 +628,7 @@ export class Mesher {
         const nx = q.y - p.y;
         const ny = p.x - q.x;
         const l = Math.hypot(nx, ny) || 1;
+        if (this.low && (l * k < 0.3 || !this.seen((p.x + q.x) / 2, (p.y + q.y) / 2, z + d / 2, nx, ny, 0))) continue;
         const a0 = this.vert(p.x, p.y, z + d, nx / l, ny / l, 0);
         const a1 = this.vert(p.x, p.y, z, nx / l, ny / l, 0);
         const b0 = this.vert(q.x, q.y, z + d, nx / l, ny / l, 0);
@@ -461,6 +650,7 @@ export class Mesher {
     const nx = uy * vz - uz * vy;
     const ny = uz * vx - ux * vz;
     const nz = ux * vy - uy * vx;
+    if (this.low && !this.seen((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2, nx, ny, nz)) return this;
     const i = this.vert(a[0], a[1], a[2], nx, ny, nz);
     this.vert(b[0], b[1], b[2], nx, ny, nz);
     this.vert(c[0], c[1], c[2], nx, ny, nz);
@@ -472,7 +662,18 @@ export class Mesher {
 
   /** A flat sheet on the ground. */
   ground(x0: number, z0: number, x1: number, z1: number, y: number): this {
-    return this.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]);
+    // On Low the haze is worked out at corners, so long ground needs a few more of them.
+    const nx = this.low ? Math.min(14, Math.ceil((x1 - x0) / 90)) : 1;
+    const nz = this.low ? Math.min(14, Math.ceil((z1 - z0) / 90)) : 1;
+    for (let i = 0; i < nx; i++)
+      for (let j = 0; j < nz; j++) {
+        const a = x0 + ((x1 - x0) * i) / nx;
+        const b = x0 + ((x1 - x0) * (i + 1)) / nx;
+        const c = z0 + ((z1 - z0) * j) / nz;
+        const d = z0 + ((z1 - z0) * (j + 1)) / nz;
+        this.quad([a, y, d], [b, y, d], [b, y, c], [a, y, c]);
+      }
+    return this;
   }
 
   /**
