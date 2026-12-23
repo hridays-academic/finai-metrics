@@ -1,0 +1,153 @@
+accouterment
+accouterments
+attire
+bandoleer
+bandoleers
+boater
+bolo
+bodice
+bodices
+cartridge belt
+gallus
+garb
+hip pad
+hip pads
+levis
+mackinaw
+mobcap
+mobcaps
+muff
+picture hat
+picture hats
+slicker
+soutane
+soutanes
+stetson
+laundry
+stretch pants
+weed
+weeds
+wrapper
+bush jacket
+afghan
+airplane mechanics
+auto mechanics
+boxcars
+bricklaying
+buckboard
+buckboards
+carpentry
+chuck wagon
+chuck wagons
+conestoga wagon
+craft
+electrical work
+funny wagon
+funny wagons
+hot rod
+laundry truck
+rolling stock
+sewing
+shoe repairing
+sulky
+teacart
+typography
+weapons carrier
+oxcart
+troika
+circuitry
+broiler
+receiver
+receivers
+receiving system
+television camera
+electronic equipment
+applejack
+bathtub gin
+bitters
+booze
+toddy
+vintage
+spirits
+vermouth
+daiquiri
+sherry
+chaise
+armoire
+escritoire
+fauteuil
+fauteuils
+flat bench
+marriage bed
+milking stool
+piano stool
+card table
+throne
+autoloader
+autoloaders
+bird shot
+carbine
+carbines
+cutlass
+gas gun
+icbm
+knuckle duster
+luger
+megaton bomb
+musket ball
+muzzle loader
+neutron bomb
+rifle ball
+scimitar
+space probe
+weapon system
+high explosive
+lance
+bartlett pear
+citron
+currant
+dish
+hardtack
+pemmican
+porkchop
+porterhouse
+premix
+rutabaga
+sirloin
+soup bowl
+sowbelly
+sugar bowl
+percolator
+percolators
+contrabass
+double bass
+percussive instrument
+home plate
+horizontal bar
+mound
+parallel bars
+second base
+third base
+glove
+stickpin
+primer
+utopia
+vocabulary
+biomedicine
+pharmacy
+psychotherapy
+medicine
+tack hammer
+tire tool
+triphammer
+instructions
+best seller
+school text
+beverage
+foodstuff
+stocking
+clothing
+bedding
+coffeepot
+headgear
+head covering

@@ -1,0 +1,41 @@
+# People. @ buys home|work|no  meet easy|hard  back|once  trust yes|no [rare] : what they do ("They ...")
+@ home easy back yes rare : They run a home and talk to every other home in the street
+aunties | aunty, auntie, aunt, aunts, my aunty, my nosy aunty, aunty next door, mausi, chachi, mami, bua, masi, kaki
+grandmothers | grandmother, grandma, granny, nani, dadi, my grandma, my grandmother, grandparents, grandfather, grandpa, dada, nana
+mothers-in-law | mother in law, my mother in law, in laws, saas, sasural, sister in law, bhabhi, father in law
+@ home easy once no : They already care about you, but there are only so many of them
+my mother | mother, my mother, my mom, mom, mum, my mum, mummy, maa, wife, my wife, husband, my wife's friends, my sister, sister, brother, my brother, sisters, brothers, parents, my parents, my family, uncle, my uncle
+classmates | classmate, classmates, schoolmates, old friends, batchmates
+landlords | landlord, landlady, my landlord, tenant, roommate, roommates, flatmates
+@ work easy back yes rare : They wash clothes in other people's homes every day
+housemaids | housemaid, maid, maids, kaamwali, kaam wali bai, bai, the bai, servants, servant, domestic help, house help, helpers, house helper, ayah, ayahs, nanny, nannies, cleaning lady, cleaning ladies, cleaner, cleaners, housekeeper, housekeepers
+@ work easy back no rare : They work in clothes that must be washed every night
+cooks | cook, cooks, chef, chefs, waiters, waiter, halwais, caterers, caterer, bakers, baker, butcher, butchers
+painters | painter, painters, plumber, plumbers, carpenter, carpenters, electrician, electricians, welder, welders, potter, potters, blacksmith, blacksmiths, sculptor, coolie, coolies, porters, porter, loaders
+drivers' families | rickshawala, rickshawwala, rickshaw wala, rickshaw pullers, rickshaw puller, rickshaw drivers, rickshaw driver, auto drivers, auto driver, auto wala, auto wale, auto walas, autowala, bus drivers, bus conductors, bus driver, conductor, tonga drivers, cart pullers, cab drivers, delivery boys, delivery boy
+sweepers | sweeper, sweepers, garbage collector, garbage collectors, safai karamchari, street cleaners, gardener, gardeners, mali, watchman, watchmen, chowkidar, guards, security guard, security guards
+fishermen | fisherman, fishermen, fisherwomen, fish sellers, boatmen, sailors, sailor, navy
+nurses | nurse, nurses, midwife, midwives, ward boys, compounder, dentist, dentists, vet, vets
+@ home easy back yes : They are known in the street, and people listen to them
+teachers | teacher, teachers, headmaster, principal, school teacher, professor, professors, tutor, tutors, school principal
+postmen | postman, postmen, mailman, postmaster
+priests | priest, priests, pandit, pandits, pujari, maulvi, imam, monk, monks, nun, nuns, sadhu, sadhus, guru, swami, baba, godman
+village elders | elders, elder, village elders, old people, elderly people, elderly, senior citizens, old man, old women, old lady, wise people, community leader, community leaders
+health workers | health worker, health workers, asha worker, social worker, social workers, volunteers, volunteer, ngo, ngos, charity workers
+beauticians | beautician, hair stylist
+bank clerks | clerk, clerks, bank manager, accountant, accountants, lawyer, lawyers, judge, judges, engineer, engineers, architect, scientists
+newspaper boys | newspaper boy, newspaper seller, newspaper wala, paperwala, news vendor
+midday hawkers | trader, traders, woman who sells bangles, street vendors, street vendor, vendors, vendor, sellers, street sellers, vegetable vendor, vegetable vendors, sabziwala, sabji wala, sabzi wala, egg wala, ice cream wala, ice cream seller, kulfi wala, balloon seller, balloon wala, toy seller, kabuliwala, peddler, pedlar, peddlers
+travelling salesmen | travelling salesman, travelling salesmen, sales girls, sales girl, salesgirls, saleswomen, saleswoman, sales lady, avon lady, sales agent, sales agents, agents, agents in every village, village agents, local women as sellers, women sellers, local sellers, partners, partner
+@ no easy once no : They're fun to talk to, but they don't buy things for a home
+tourists | foreigner, foreigners, foreign tourists, tourist, traveller, travellers, travelers, passengers, passenger, commuters, pilgrim, hikers, campers
+children | child, children, kid, kids, school kids, school children, students, student, boys, girls, teenagers, teenager, teens, young people, youth, toddlers, babies, baby, college students, schoolboys
+sportspeople | cricket team, cricketers, football team, footballers, sports team, sports teams, athletes, athlete, players, wrestlers, wrestler, boxers, swimmers, runners, gym goers, bodybuilders, sportsmen, team
+artists | artist, artists, musicians, musician, singer, singers, dancers, dancer, magician, clown, clowns, poets, poet, writers, writer, photographers, photographer, film makers, film crew, acrobats
+beggars | beggar, beggars, homeless people, homeless, thief, thieves, robber, robbers, dacoits, smugglers, gangsters, pirates, pirate, criminals, prisoners, prisoner
+@ no hard once no : They have staff who buy such things for them, and you'd never get past the gate
+kings | king, queen, maharaja, maharani, the king, the queen, prince, princess, royal family, royalty, nawab, emperor
+politicians | politician, politicians, prime minister, president, minister, ministers, mla, mp, mps, mayor, the mayor, chief minister, governor, collector, commissioner
+millionaires | millionaire, millionaires, billionaire, billionaires, businessmen, businessman, industrialist, ceo, boss, my boss, bosses, managers, manager, business owners, rich man, investors
+film crews | film stars, actors, stars, celebrities, models, model, directors, producer
+diplomats | ambassador, ambassadors, diplomat, soldiers, soldier, general, army officers, officers, police officers, policemen, policeman, cops, police man, spies, spy, astronauts, astronaut, pilots, pilot, air hostess, cabin crew

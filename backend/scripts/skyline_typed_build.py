@@ -23,7 +23,7 @@ def answers(rows):
     out = []
     for i, (checks, why, *says) in enumerate(rows, 1):
         assert checks == "GCK+" or "+" not in checks, says[0]
-        out.append({"id": f"a{i:02d}", "tier": tier(checks), "why": why, "say": list(dict.fromkeys(says))})
+        out.append({"id": f"a{i:02d}", "tier": tier(checks), "why": why, "say": list(dict.fromkeys(says)), **({"vague": True} if "?" in checks else {})})
     return out
 
 
@@ -32,7 +32,7 @@ BS_2016 = "https://www.business-standard.com/article/companies/can-nirma-repeat-
 
 TURNS = [
     {
-        "kind": "typed", "year": 1969, "title": "The first packets", "stage": 0,
+        "kind": "typed", "rule": "sell", "year": 1969, "title": "The first packets", "stage": 0,
         "story": "You make washing powder at home. It costs about a quarter of the big brand's. You have no shop and no money.",
         "question": "Where could you sell it first?",
         "hint": "Type a place",
@@ -45,7 +45,7 @@ TURNS = [
         },
     },
     {
-        "kind": "typed", "year": 1975, "title": "Beyond home", "stage": 1,
+        "kind": "typed", "rule": "win", "year": 1975, "title": "Beyond home", "stage": 1,
         "story": "People near home love it. Strangers don't trust a cheap powder they've never heard of.",
         "question": "How would you get strangers to try it?",
         "hint": "Type an idea",
@@ -57,7 +57,7 @@ TURNS = [
         },
     },
     {
-        "kind": "typed", "year": 1992, "title": "One more product", "stage": 2,
+        "kind": "typed", "rule": "monthly", "year": 1992, "title": "One more product", "stage": 2,
         "story": "Shops everywhere sell your powder. Your factory has room for one more product.",
         "question": "What else could it make that families buy every month?",
         "hint": "Type a product",
@@ -69,7 +69,7 @@ TURNS = [
         },
     },
     {
-        "kind": "typed", "year": 1997, "title": "The cheapest powder", "stage": 3,
+        "kind": "typed", "rule": "save", "year": 1997, "title": "The cheapest powder", "stage": 3,
         "story": "Big rivals now sell cheap powders of their own, to match yours.",
         "question": "How could you make your powder cheaper, but not worse?",
         "hint": "Type an idea",
@@ -82,7 +82,7 @@ TURNS = [
         },
     },
     {
-        "kind": "typed", "year": 2016, "title": "Beyond powder", "stage": 4,
+        "kind": "typed", "rule": "use", "year": 2016, "title": "Beyond powder", "stage": 4,
         "story": "Rivals are taking your powder's buyers. Your plants also make soda ash and salt, which other industries need.",
         "question": "What could you make or sell with them?",
         "hint": "Type a product or a buyer",

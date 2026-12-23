@@ -6,6 +6,12 @@ import { SKY_SOUND } from "../../lib/skySound";
 // typing (they would give answers away). A miss costs nothing: the box
 // shakes gently, the text stays selected, try again until time runs out.
 // Two close matches: "Did you mean ...?" with both.
+// DRAFT wording (phase 28): the lines that let the player try again, at no cost.
+export function againLine(r: Pick<SkylineTry, "status" | "reason">): string {
+  if (r.status === "blocked") return r.reason === "people" ? "Let's leave people's names out. Try another." : "Let's keep it friendly. Try another.";
+  return r.status === "real" ? "That's real, but it doesn't answer this one. Try another." : "We don't know that one. Try another.";
+}
+
 interface Props {
   question: string;
   left: number | null; // seconds left; null without the clock
@@ -48,8 +54,8 @@ export default function TypedAnswer({ question, left, seconds, hint, disabled, o
     const r = await onTry(typed);
     setBusy(false);
     if (!r) return;
-    if (r.status === "unknown") {
-      setNote("Not on our list. Try another.");
+    if (r.status === "unknown" || r.status === "real" || r.status === "blocked") {
+      setNote(againLine(r));
       SKY_SOUND.no();
       setMiss((m) => m + 1);
       window.requestAnimationFrame(() => box.current?.select());

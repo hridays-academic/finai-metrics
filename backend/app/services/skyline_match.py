@@ -1,19 +1,23 @@
 """
-Matching a typed Skyline answer against a turn's list (phase 25). No AI.
+Matching a typed Skyline answer (phases 25 and 28). No AI: word lists only.
+
+grade() looks for an answer in three places, in this order: the lines written
+by hand for this question, the shared dictionary with this question's rule
+(services/skyline_rules.py), then the hints (an action and a thing, such as
+"cut" + "packet").
 
 1. Normalise: lower case, punctuation to spaces, filler words dropped,
-   plurals folded, word order ignored.
-2. Exact: first the letters as typed ("at home" is not "homes"), then the
-   words without filler (or with the spaces taken out, for "freesamples").
-3. Contained: every word of one way of saying it appears in what was typed
-   ("sell at the weekly haat" -> haat). The longest such way wins; a tie
-   between two different answers is a question, never a guess. When more than
-   two tie, the two that score least are offered, so typing a list of guesses
-   gains nothing.
-4. Close: a bounded edit distance on the joined letters, scaled to length.
-   One clear winner is accepted and shown corrected; two answers equally
-   close become "Did you mean ...?" with both. Short words must be exact,
-   so one real word is never corrected into another.
+   plurals folded, word order ignored, Hindi and everyday spellings swapped.
+2. Exact, then with the spelling fixed word by word, by letters or by sound.
+   A real word is never corrected into another one.
+3. Contained: every word of one way of saying it is in what was typed
+   ("sell at the weekly haat" -> haat). The longest way wins.
+4. Hints, then close by letters. Two answers equally close become
+   "Did you mean ...?".
+5. The right kind of thing with no line of its own is graded low (25).
+
+The outcomes: accepted; unsure; real (a real thing that doesn't answer this
+question); unknown; blocked (rude words, or a real person's name).
 """
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -27,10 +31,6 @@ FILLER = frozenset("""a an the at in on to from my your our his her their some o
 
 # Words that must stay plural or end in s naturally.
 KEEP_S = frozenset("bus gas glass grass class mass press dress chess news series is was his this its us plus".split())
-
-
-# Real words one slip from something on a list: never "corrected" into it.
-REAL_WORDS = frozenset("money monkey cricket banana tiger house horse mouse beach peach bread broad phone stone".split())
 
 
 def _fold(word: str) -> str:
@@ -87,13 +87,9 @@ def allowed(n: int) -> int:
     return 0 if n <= 4 else 1 if n <= 7 else 2 if n <= 10 else 3
 
 
-# A sentence longer than this isn't searched for an answer inside it.
-MOST_WORDS = 9
-
-
 @dataclass
 class Match:
-    status: Literal["accepted", "unsure", "unknown"]
+    status: Literal["accepted", "unsure", "unknown", "real", "blocked"]
     answer: Optional[str] = None  # the answer's id when accepted
     corrected: Optional[str] = None  # shown when we fixed the spelling
     said: Optional[str] = None  # the way of saying it that matched, in the player's words
@@ -121,90 +117,321 @@ def index_key(answers: list[dict]) -> tuple:
     return tuple((a["id"], tuple(a["say"])) for a in answers)
 
 
-@lru_cache(maxsize=64)
-def _vocab(key: tuple) -> frozenset[str]:
-    return frozenset(word for x in _index(key) for word in x.words)
+# ---------- Grading ----------
+
+# The same thing in other words: Hindi and everyday spellings, before matching.
+SAME = {
+    "sabun": "soap", "saboon": "soap", "nahane": "bath", "kapda": "clothes", "kapde": "clothes", "kapdo": "clothes", "bartan": "utensil", "pani": "water",
+    "paani": "water", "dukan": "shop", "dukaan": "shop", "shoppe": "shop", "ghar": "home", "gaon": "village", "gao": "village", "sasta": "cheap", "chotu": "small",
+    "wale": "seller", "wala": "seller", "walla": "seller", "wali": "seller", "bai": "maid", "bacche": "children", "bachche": "children", "muft": "free",
+    "nd": "and", "thru": "through", "ppl": "people", "pple": "people", "frnds": "friends", "frnd": "friend", "nite": "night", "adverts": "ads",
+    "advert": "ad", "advertisement": "ad", "advertisements": "ads", "advertising": "ads", "packing": "packaging", "lorry": "truck", "lorries": "trucks",
+    "godown": "warehouse", "labor": "labour", "color": "colour", "coler": "colour", "colors": "colours", "neighbor": "neighbour", "neighbors": "neighbours",
+    "fertilizer": "fertiliser", "manufacture": "make", "manufacturing": "making", "produce": "make", "decrease": "reduce", "lessen": "reduce", "lower": "reduce",
+    "tv": "tv", "television": "tv", "telly": "tv", "washerman": "dhobi", "washermen": "dhobi", "vs": "with", "ki": "of", "ke": "of", "ka": "of", "se": "from", "mein": "in", "ko": "to",
+}
+# Someone with nothing to say yet: never an answer.
+SHRUG = frozenset("dont know|do not know|i dont know|i do not know|dunno|no idea|i have no idea|not sure|im not sure|no clue|nothing|pass|skip|help|help me|hint|give me a hint|i give up|give up|what|why|who cares|whatever|nope|no|yes|ok|okay|hi|hello".split("|"))
+NONSENSE = frozenset("blah bla lol lmao rofl idk dunno hmm umm test testing haha hehe yada".split())
+NOTHING = frozenset("ka ke ki se mein ko something anything stuff thing things kind kinds type types sort some any very really maybe think would like small big little good nice best new own less more no not stop fewer make use buy sell get have go take".split())
 
 
-def _fix_words(key: tuple, w: tuple[str, ...]) -> tuple[str, ...]:
-    """Each typed word not in the list's vocabulary becomes its one clear closest word, if there is one."""
-    vocab = _vocab(key)
-    out = []
-    for word in w:
-        cap = allowed(len(word))
-        if word in vocab or cap == 0 or word in REAL_WORDS:
-            out.append(word)
-            continue
-        # The shorter word sets how many slips count, so "banana" never becomes "bania".
-        near = sorted((distance(word, v, cap), v) for v in vocab if allowed(len(v)) > 0)
-        near = [x for x in near if x[0] <= min(cap, allowed(len(x[1])))]
-        out.append(near[0][1] if near and (len(near) == 1 or near[1][0] > near[0][0]) else word)
-    return tuple(sorted(out))
+@lru_cache(maxsize=20000)
+def sounds(s: str) -> str:
+    """Roughly how it sounds, so "skool" and "sope" find their word."""
+    s = raw_joined(s)
+    for a, b in (("eigh", "e"), ("igh", "i"), ("augh", "a"), ("ph", "f"), ("sch", "sk"), ("ck", "k"), ("tch", "ch"), ("sh", "S"), ("ch", "C"), ("th", "t"), ("dh", "d"), ("kh", "k"), ("gh", "g"), ("bh", "b"), ("wr", "r"), ("kn", "n"),
+                 ("ce", "s"), ("ci", "s"), ("cy", "s"), ("tion", "Sn"), ("sion", "Sn"), ("shun", "Sn"), ("q", "k"), ("c", "k"), ("x", "ks"), ("z", "s"), ("w", "v"), ("y", "i")):
+        s = s.replace(a, b)
+    first = "a" if s[:1] in "aeiou" else s[:1]
+    out = first
+    for ch in s[1:]:
+        if ch not in "aeiouh" and ch != out[-1:]:
+            out += ch
+    return out
 
 
-def _exact(ways, w, j, rj) -> set[str]:
-    return {x.answer for x in ways if (x.words and x.words == w) or (x.joined and x.joined == j) or raw_joined(x.text) == rj}
+def swap(s: str) -> str:
+    return " ".join(SAME.get(w, w) for w in _letters(s).split())
 
 
-def _said(ways, aid: str, w: tuple[str, ...]) -> str:
-    return next((x.text for x in ways if x.answer == aid and x.words == w), next(x.text for x in ways if x.answer == aid))
+@dataclass(frozen=True)
+class Shelf:
+    """A list of answers, ready to be searched."""
+    ways: tuple[_Way, ...]
+    by_words: dict
+    by_joined: dict
+    by_raw: dict
+    by_sound: dict
+    by_word: dict
+    vocab: frozenset
+    vague: frozenset
 
 
-def match(answers: list[dict], typed: str) -> Match:
-    key = index_key(answers)
+@lru_cache(maxsize=32)
+def _shelf_of(key: tuple, vague: frozenset) -> Shelf:
     ways = _index(key)
-    w, j, rj = words(typed), joined(typed), raw_joined(typed)
-    # 2. Exact.
-    as_typed = {x.answer for x in ways if raw_joined(x.text) == rj}
-    if len(as_typed) == 1:
-        aid = as_typed.pop()
-        return Match("accepted", answer=aid, said=next(x.text for x in ways if x.answer == aid and raw_joined(x.text) == rj))
-    if not j:
+    by_words, by_joined, by_raw, by_sound, by_word = {}, {}, {}, {}, {}
+    for w in ways:
+        if w.words:
+            by_words.setdefault(w.words, w)
+            by_sound.setdefault(sounds(w.joined), []).append(w)
+        if w.joined:
+            by_joined.setdefault(w.joined, w)
+        by_raw.setdefault(raw_joined(w.text), w)
+        for word in set(w.words):
+            by_word.setdefault(word, []).append(w)
+        # "toothpowder" is "tooth powder".
+        if len(w.words) == 2 and len(w.joined) > 6:
+            by_word.setdefault(w.joined, []).append(_Way(w.answer, w.text, (w.joined,), w.joined))
+    return Shelf(ways, by_words, by_joined, by_raw, by_sound, by_word, frozenset(by_word), vague)
+
+
+def shelf(answers) -> Shelf:
+    return _shelf_of(index_key(answers), frozenset(a["id"] for a in answers if a.get("vague")))
+
+
+def _closest(word: str, vocab: list[str], real: bool = False) -> Optional[str]:
+    cap = 0 if real else allowed(len(word))
+    best, tie = None, False
+    snd = sounds(word)
+    for v in vocab:
+        limit = min(cap, allowed(len(v)))
+        same = len(word) >= 4 and len(v) >= 4 and sounds(v) == snd
+        if same:
+            limit = max(limit, 4 if len(snd) >= 3 else 2)
+        if limit == 0 or abs(len(v) - len(word)) > limit:
+            continue
+        d = distance(word, v, limit)
+        if d > limit:
+            continue
+        d = (d * 0.3 if same else d) + (0 if v[0] == word[0] else 0.3)
+        if best is None or d < best[0]:
+            best, tie = (d, v), False
+        elif d == best[0]:
+            tie = True
+    return best[1] if best and not tie else None
+
+
+@lru_cache(maxsize=8)
+def _by_length(vocab: frozenset) -> dict:
+    out: dict[int, list[str]] = {}
+    for v in sorted(vocab):
+        out.setdefault(len(v), []).append(v)
+    return out
+
+
+def _spell(typed: list[str], vocab: frozenset, common: frozenset, rest: frozenset) -> list[str]:
+    """Each word nobody knows becomes the closest one on the lists. The order stays."""
+    lengths = _by_length(vocab)
+    out = []
+    for w in typed:
+        f = _fold(w)
+        if f in vocab or f in common or w in common or len(w) < 4:
+            out.append(f)
+            continue
+        near = [v for n in range(len(w) - 4, len(w) + 5) for v in lengths.get(n, ())]
+        real = is_real(w, common, rest)
+        out.append(_closest(w, near, real) or _closest(f, near, real) or f)
+    return out
+
+
+def _same(shelves, w, j, rj) -> Optional[tuple[_Way, Shelf]]:
+    for s in shelves:
+        hit = s.by_raw.get(rj) or s.by_words.get(w) or s.by_joined.get(j)
+        if hit:
+            return hit, s
+    return None
+
+
+def is_real(w: str, common: frozenset, rest: frozenset) -> bool:
+    """A word in the lists, or one with an everyday ending ("shouting", "nicer")."""
+    if w in common or w in rest or _fold(w) in common or _fold(w) in rest:
+        return True
+    for end in ("ing", "ed", "er", "est", "ly", "es", "ies", "ness"):
+        if w.endswith(end) and len(w) - len(end) >= 3:
+            stem = w[: -len(end)]
+            if any(x in common or x in rest for x in (stem, stem + "e", stem + "y", stem[:-1] if stem[-1] == stem[-2] else stem)):
+                return True
+    return False
+
+
+def _strength(x: _Way) -> int:
+    n = len([q for q in x.words if q not in NOTHING])
+    return max(n, 2) if len(x.words) == 1 and " " in x.text and len(x.joined) > 6 else n
+
+
+HOLLOW = frozenset("how much place places area areas people them inside by where when with".split())
+
+
+@lru_cache(maxsize=20000)
+def _hollow(text: str, kept: int) -> bool:
+    """"washing place" is only "washing" once its small words are gone: too little to find inside a sentence."""
+    return kept == 1 and bool(HOLLOW & set(_letters(text).split()))
+
+
+def _inside(shelves, w: tuple[str, ...], order: Optional[list[str]] = None, weak: frozenset = frozenset()) -> list[tuple[_Way, Shelf]]:
+    """Every way of saying something whose words are all in what was typed. First the most telling, then the first said."""
+    have = set(w)
+    order = order or []
+    found = []
+    for rank, s in enumerate(shelves):
+        for x in {x for word in have for x in s.by_word.get(word, ()) if set(x.words) <= have}:
+            if set(x.words) <= NOTHING or _hollow(x.text, len(x.words)) or any(x.words.count(q) > w.count(q) for q in x.words):
+                continue
+            at = min((order.index(q) for q in x.words if q in order), default=99)
+            found.append(((x.answer in s.vague or set(x.words) <= weak, -_strength(x), at, rank, -len(x.joined), x.answer), x, s))
+    found.sort(key=lambda f: f[0])
+    return [(x, s) for _, x, s in found]
+
+
+HEADS = {"monthly": ("for", "like", "to", "that"), "use": ()}
+WEAK = {"use": frozenset("salt soda ash sell selling export".split())}
+
+
+def _head(typed: str, rule: str) -> Optional[str]:
+    """What comes before "for" or "like" ("starch for cotton clothes"), when that part can stand alone."""
+    raw = _letters(typed).split()
+    at = next((i for i, x in enumerate(raw) if x in HEADS.get(rule, ()) and i), None)
+    return " ".join(raw[:at]) if at else None
+
+
+def grade(hand: list[dict], more, twist, typed: str, common: frozenset, rest: frozenset, blocked: dict, rule: str = "", hints: tuple = (), kinds: frozenset = frozenset()) -> Match:
+    """hand: this question's own answers. more: the dictionary's. twist: (words, answers) that change what is asked of an idea."""
+    raw = _letters(typed).split()
+    if not raw or " ".join(raw).replace("don t", "dont").replace("i m ", "im ") in SHRUG or set(raw) <= NONSENSE - {"test", "testing"}:
         return Match("unknown")
-    exact = _exact(ways, w, j, rj)
-    if len(exact) == 1:
-        aid = exact.pop()
-        return Match("accepted", answer=aid, said=_said(ways, aid, w))
-    if len(exact) > 1:
-        return Match("unsure", choices=sorted(exact)[:2])
-    # Spelling fixed word by word, then exact again.
-    fixed = _fix_words(key, w)
-    if fixed != w:
-        exact = _exact(ways, fixed, "".join(fixed), "")
-        if len(exact) == 1:
-            aid = exact.pop()
-            return Match("accepted", answer=aid, corrected=_said(ways, aid, fixed), said=_said(ways, aid, fixed))
+    for why in ("rude", "people"):
+        if any(x in blocked[why] for x in raw):
+            return Match("blocked", said=why)
+    own, wide = shelf(hand), shelf(more)
+    shelves = [own, wide]
+    # 1. Exactly one of the ways on file, letters first, then words.
+    for t in dict.fromkeys((typed, swap(typed))):
+        for s in shelves:
+            hit = s.by_raw.get(raw_joined(t))
+            if hit:
+                return Match("accepted", answer=hit.answer, said=hit.text)
+    for t in dict.fromkeys((typed, swap(typed))):
+        exact = {x.answer for x in own.ways if x.words and x.words == words(t)}
         if len(exact) > 1:
             return Match("unsure", choices=sorted(exact)[:2])
-    w = fixed
-    # 3. Contained.
-    if len(w) <= MOST_WORDS:
-        inside = [x for x in ways if x.words and set(x.words) <= set(w)]
-        if inside:
-            best = max(len(x.words) for x in inside)
-            top = sorted({x.answer for x in inside if len(x.words) == best})
-            if len(top) == 1:
-                said = next(x.text for x in inside if x.answer == top[0] and len(x.words) == best)
-                return Match("accepted", answer=top[0], said=said)
-            if len(top) > 2:
-                tier = {a["id"]: a["tier"] for a in answers}
-                top = sorted(top, key=lambda aid: (-tier[aid], aid))
-            return Match("unsure", choices=top[:2])
-    # 4. Close.
-    cap = allowed(len(j))
-    if cap == 0 or (len(w) == 1 and w[0] in REAL_WORDS):
-        return Match("unknown")
-    scored: dict[str, tuple[int, str]] = {}
-    for x in ways:
-        if allowed(len(x.joined)) == 0:
+        hit = _same(shelves, words(t), joined(t), "") if joined(t) else None
+        if hit:
+            return Match("accepted", answer=hit[0].answer, said=hit[0].text)
+    # 2. The same after spelling is mended, word by word.
+    text = swap(typed)
+    vocab = own.vocab | wide.vocab
+    order = [SAME.get(x, x) for x in _spell([x for x in _letters(text).split() if x not in FILLER], vocab, common, rest)]
+    w = tuple(sorted(order))
+    lost = [x for x in raw if x not in FILLER and len(x) > 3 and x not in SAME and _fold(x) not in vocab and not is_real(x, common, rest)]
+    fixed = w != words(text)
+    if order:
+        hit = _same(shelves, w, "".join(order), "")
+        if hit:
+            return Match("accepted", answer=hit[0].answer, corrected=hit[0].text if fixed else None, said=hit[0].text)
+    # 3. Something given away, or done without.
+    plain = _inside(shelves, w, order) if len(raw) <= 14 else []
+    if twist and twist[0] & (set(raw) | set(order)):
+        kept = tuple(x for x in w if x not in twist[0])
+        inside = _inside([shelf(twist[1])], kept, order) if kept else []
+        if inside and (not plain or _strength(plain[0][0]) <= _strength(inside[0][0]) and plain[0][0].answer in plain[0][1].vague):
+            return Match("accepted", answer=inside[0][0].answer, said=typed.strip().lower())
+    # 4. A known idea inside a longer sentence.
+    head = _head(typed, rule)
+    if head:
+        lead = [_fold(SAME.get(x, x)) for x in _spell([x for x in _letters(swap(head)).split() if x not in FILLER], vocab, common, rest)]
+        first = [f for f in _inside(shelves, tuple(sorted(lead)), lead) if f[0].answer not in f[1].vague]
+        if first:
+            plain = first
+    inside = _inside(shelves, w, order, WEAK.get(rule, frozenset())) if rule in WEAK and plain else plain
+    strong = [f for f in inside if f[0].answer not in f[1].vague and not set(f[0].words) <= WEAK.get(rule, frozenset())]
+    # 5. The whole thing misspelt in one go ("tooth past", "hare oil", "hand wach").
+    best_inside = _strength(strong[0][0]) if strong else 0
+    if len(order) <= 4 and (lost or not strong or len(order) == 2 > best_inside):
+        near = _near(shelves, joined(text), not lost) if lost or len(order) > 1 else []
+        near = [n for n in near if _strength(n[1]) > best_inside or not strong]
+        if near:
+            if len(near) > 1 and near[1][0] == near[0][0] and near[1][1].answer != near[0][1].answer:
+                return Match("unsure", choices=[near[0][1].answer, near[1][1].answer])
+            x = near[0][1]
+            return Match("accepted", answer=x.answer, corrected=x.text, said=x.text)
+    # 6. What is done to what ("reduce" + "managers").
+    hint, parts = _hint(hints, set(raw) | set(order) | {_fold(x) for x in raw}, shelves, best_inside)
+    if hint is not None and (parts > best_inside or not strong):
+        return Match("accepted", answer=hint, said=typed.strip().lower())
+    if inside:
+        found = strong or inside
+        best, home = found[0]
+        # Several different ideas, equally well named, from the question's own list: ask, never guess.
+        ids = [best.answer] + [x.answer for x, s in found if s is home and _strength(x) == _strength(best)]
+        ids = list(dict.fromkeys(ids))
+        tier = {a["id"]: a["tier"] for a in hand}
+        if home is own and len(ids) > 1 and len({tier[i] for i in ids}) > 1:
+            if len(ids) > 2:
+                ids = sorted(ids, key=lambda a: (-tier[a], a))
+            return Match("unsure", choices=ids[:2])
+        return Match("accepted", answer=best.answer, said=best.text)
+    known = [x for x in raw if x not in FILLER]
+    # 7. The right kind of thing with no line of its own, or a whole plan nobody foresaw: broad, so it scores low.
+    if any(x in kinds or _fold(x) in kinds for x in known) or (rule in ("win", "save") and len(raw) >= 3 and DOING & set(raw) and all(is_real(x, common, rest) or _fold(x) in vocab for x in known)):
+        return Match("accepted", answer=f"s-{rule}", said=typed.strip().lower())
+    if not known or sum(is_real(x, common, rest) or _fold(x) in vocab for x in known) * 2 > len(known):
+        return Match("real")
+    return Match("unknown")
+
+
+# What people write when they have a plan.
+DOING = frozenset("""use using let start make get put keep share move change sell buy pack ask give offer show tell take add try send bring hire build find work
+    do help go open run write play set pay teach check join stop turn have be become mix order plan spend hold call visit invite wear hand hang throw drop""".split())
+
+
+def _hint(hints: tuple, have: set[str], shelves, floor: int) -> tuple[Optional[str], int]:
+    last = None
+    for parts, target in hints:
+        used: set[str] = set()
+        fits = True
+        for p in parts:
+            hit = (have - used - FILLER - NOTHING) if "*" in p else (have & p) - used
+            if not hit:
+                fits = False
+                break
+            used.add(sorted(hit)[0]) if "*" not in p else None
+        if not fits:
             continue
-        d = distance(j, x.joined, cap)
-        if d <= min(cap, allowed(len(x.joined))) and (x.answer not in scored or d < scored[x.answer][0]):
-            scored[x.answer] = (d, x.text)
-    if not scored:
-        return Match("unknown")
-    ranked = sorted(scored.items(), key=lambda kv: (kv[1][0], kv[0]))
-    if len(ranked) > 1 and ranked[1][1][0] == ranked[0][1][0]:
-        return Match("unsure", choices=[ranked[0][0], ranked[1][0]])
-    aid, (_, text) = ranked[0]
-    return Match("accepted", answer=aid, corrected=text, said=text)
+        if target.startswith("..."):
+            last = last or target[3:]
+            continue
+        if last is None or len(parts) > 1:
+            return _target(target, shelves), len(parts)
+    if last is None:
+        return None, 0
+    if last.startswith("@"):
+        return f"s-{last[1:]}", 1
+    return _target(last.lstrip("?"), shelves), 1
+
+
+def _target(way: str, shelves) -> str:
+    return next(s.by_raw[raw_joined(way)].answer for s in shelves if raw_joined(way) in s.by_raw)
+
+
+def _near(shelves, typed: str, real: bool) -> list[tuple[float, _Way]]:
+    """Ways whose letters, taken together, are a slip or two away from what was typed; the closest first."""
+    cap = min(1, allowed(len(typed))) if real else allowed(len(typed))
+    key = sounds(typed)
+    near: dict[str, tuple[float, _Way]] = {}
+    for rank, s in enumerate(shelves):
+        for x in s.ways:
+            n = abs(len(x.joined) - len(typed))
+            if n > 3 or not x.joined:
+                continue
+            same = len(key) >= 3 and len(typed) >= 5 and sounds(x.joined) == key
+            limit = max(min(cap, allowed(len(x.joined))), (2 if real else 3) if same else 0)
+            if limit == 0 or n > limit:
+                continue
+            d = distance(typed, x.joined, limit)
+            if d <= limit:
+                d = d - (0.5 if same else 0) + rank * 0.1
+                if x.answer not in near or d < near[x.answer][0]:
+                    near[x.answer] = (d, x)
+    return sorted(near.values(), key=lambda v: (v[0], v[1].answer))

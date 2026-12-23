@@ -1,0 +1,179 @@
+# Places. A group's facts, then its ideas: name | other ways of saying it.
+# @ who (homes workers students farmers travellers guests offices sick kids rich crowd) back|pass open|closed free|low|high [since YEAR] [rare] : what happens there
+@ homes back open low rare : Families wait there while their grain is ground
+flour mills | atta chakki, chakki, flour mill, flour chakki, aata chakki
+rice mills | rice mill, rice huller
+oil presses | oil press, oil mill, ghani, kolhu
+spice grinders | masala mill, masala grinder, spice mill
+@ homes back open free rare : Mothers wait there every morning and talk to each other
+nursery school gates | anganwadi, anganwadi centre, balwadi, creche, creches, nursery, nursery school, kindergarten, playschool, play school, day care
+school gates at home time | school pick up, when mothers pick up children, parents outside school
+school bus stops | school bus stop
+@ homes back open free rare : Families wait there for something they need every single day
+milk collection centres | milk collection centre, milk collection, milk centre, milk society, milk union
+kerosene depots | kerosene depot, kerosene shop, kerosene queue, kerosene line
+water tankers | water tanker, water queue, water line, tanker
+gas agencies | gas agency, gas cylinder queue, gas depot
+coal depots | coal depot, coal shop, firewood depot, firewood shop
+@ homes back open free rare : Women wash and talk there almost every day
+washing stones by the river | washing stones, washing stone, washing place, clothes washing place, washing area, where clothes are washed
+step wells | stepwell, step well, vav, baoli, baori
+canal banks | canal, canals, canal bank, canal side, nala
+village tanks | village tank, temple tank, pukur, kund
+waterfalls | waterfall
+@ homes back open low rare : Women meet there every week to learn and share tips
+tailoring classes | tailoring class, sewing class, stitching class, sewing school, stitching centre, silai class
+cooking classes | cooking class, cookery class, cooking school
+knitting circles | knitting club, knitting circle, embroidery class, craft class
+literacy classes | night school, adult school, literacy class, adult education class
+savings groups | chit fund, chit fund meeting, savings group, bishi, committee meeting, kitty group
+prayer groups | prayer group, bhajan mandal, bhajan group, satsang, kirtan, prayer meeting
+@ homes back open low : Families shop there for small things they need all the time
+bangle shops | bangle shop, bangle seller, bangles shop, chudi shop
+sewing thread shops | thread shop, button shop, haberdashery, sewing shop
+pot shops | pot shop, clay pot shop, matka shop, kumhar shop
+bucket and tub shops | plastic shop, bucket shop, tub shop, household shop, home goods shop
+oil shops | oil shop, tel shop, cooking oil shop
+grain shops | grain shop, grain merchant, grain market, rice shop, wheat shop, anaj mandi, galla mandi, dal shop
+spice shops | spice shop, masala shop, masala market
+egg shops | egg shop, egg seller
+flower stalls | flower seller, flower shop, flower market, florist, phool wala, garland seller
+fruit stalls | banana seller, fruit seller, fruit shop, fruit stall, fruit cart, fruit vendor
+butter and ghee shops | ghee shop, butter shop
+second hand shops | second hand shop, thrift store, used goods shop, kabadi, kabadiwala, scrap shop, junk shop, raddi shop
+@ homes back open low : Families buy or mend the clothes they wash there
+cloth markets | cloth merchant, cloth merchants, cloth merchants shop, cloth market, fabric shop, fabric store, clothes market, cloth bazaar, kapda bazaar, kapda market, kapda shop
+dyers' shops | dyer, dyers, dyeing shop, rangrez
+school uniform shops | uniform shop, school uniform shop, uniform store
+hosiery shops | hosiery shop, vest shop, sock shop, baniyan shop
+mending shops | clothes mender, darning shop, rafugar, alteration shop, alterations
+@ homes back open free : People who live close together meet there every day
+village squares | village square, chowk, chauraha, chaupal, choupal, town square, square, the square, nukkad, crossroads, crossing, village centre, village center, junction
+banyan trees | banyan tree, banyan, big banyan, under tree, under a tree, big tree, peepal tree, tree, neem tree, under the banyan tree
+stairwells | stairs, lift, elevator, staircase, stairwell, lift lobby, building entrance, society gate, colony gate
+verandas | veranda, verandah, otla, porch, front step
+rooftops | rooftop, rooftops, terrace, chhat
+@ homes back open low in : Many families live close together there and wash by hand
+narrow lanes | lane, lanes, narrow lanes, gali, galli, gali gali, alley, alleys, by lanes, old city lanes, pol, pols, back streets
+old cities | old city, old town, walled city
+workers' colonies | workers colony, worker colony, workers quarters, staff quarters, servant quarters, quarters, labour camp, labour area, labour lines, mill colony, factory colony, where labour people live, housing for workers
+potters' colonies | potters colony, weavers colony, weavers, fishermens colony, fishing village, fisher village, fishing villages, sweeper colony, artisans colony, craftsmen colony
+refugee colonies | refugee colony, refugee camp
+government quarters | government quarters, police quarters, police lines, railway quarters, government colony, bank colony, teachers colony
+cantonments | cantonment, army cantonment, army quarters, army families, army colony, defence colony
+tribal villages | tribal village, tribal area, adivasi village, hamlets, hamlet
+hill villages | hill village, hill station, hills, mountain village, hilly areas
+island villages | island, islands, island village
+new housing estates | housing estate, new colony, new homes, residential area, residential areas, residential colony, suburbs, suburb, suburban homes, bungalows, bungalow, villas
+joint families | joint family, big families, large families, big family, large family, families with many children, families with kids, families with children
+rented rooms | rented room, rented rooms, tenants, bachelor rooms, bachelors, shared rooms, boarding house, boarding houses
+newlywed homes | newlyweds, newly married couples, newly married couple, newly weds, new couples, married couples, brides, bride, new brides
+homes with babies | new mother, new mothers, new mother, new mothers, families with babies, parents of babies, mothers with babies, new parents, parents
+@ workers back open free : Workers finish there at the same time every day, in dirty clothes
+shipyards | shipyard, shipyards, dock, docks, dockyard, harbour, harbor, dock workers, dockers, jetty
+railway workshops | railway workshop, loco shed, train yard, railway yard, railway workers
+coal mines | coal mine, coal mines, mine, mines, mining town, miners, coal miners
+stone quarries | quarry, quarries, stone quarry
+brick kilns | brick kiln, brick kilns, brick field, bhatta
+building sites | building site, construction site, construction sites, construction workers, builders, masons, site workers
+garages | mechanic shop, mechanics, mechanic, garages for cars, car garage, repair garage, auto garage, motor garage, workshop, workshops, car repair shop, bus garage, service station
+printing presses | printing press, press workers
+power stations | power station, power plant, power house
+diamond workshops | diamond workshop, diamond factory, diamond polishers, diamond cutting units
+steel plants | steel plant, steel factory, steel mill, iron works, foundry, foundries
+sugar mills | sugar mill, sugar mills, sugar factory
+salt pans | salt pan, salt pans, salt workers, salt farm
+industrial areas | industrial area, industrial estate, gidc, midc, industrial zone, industrial town
+@ farmers back open low rare : Farming families meet there again and again through the year
+seed shops | seed shop, seed store, fertiliser shop, fertilizer shop, farm shop, krishi kendra
+village cooperatives | village cooperative, farmers cooperative, milk cooperative, credit society
+tractor repair shops | tractor shop, tractor repair, tractor garage, pump repair shop
+crop markets | crop market, cotton market, cotton mandi, onion market, wholesale vegetable market, apmc, farmers market
+cattle sheds | cattle shed, cow shed, gaushala, goshala, dairy farm, dairy farms, poultry farm
+tea gardens | tea garden, tea estate, tea estates, plantation, plantations, coffee estate
+@ farmers pass open low : Farming families travel far to it, but it comes only once or twice a year
+cattle fairs | cattle fair, animal fair, camel fair, pushkar, pushkar fair, cattle market, animal market
+harvest fairs | harvest fair, harvest festival, farm fair, krishi mela
+@ homes pass open low : It brings a big crowd of families, but only for a day or two
+temple fairs | temple fair, temple festival, urs, chariot festival, rath yatra
+festival markets | diwali market, diwali mela, eid market, christmas market, holi market, festive market, pandal, pandals, durga puja, puja pandal, garba, garba ground, navratri, ganpati pandal, holi party, holi
+handicraft fairs | handicraft fair, craft fair, handloom fair, expo
+circuses | circus, circuses, in a circus, travelling circus
+village wrestling matches | wrestling match, wrestling, akhada, akhara, kushti, dangal, mud wrestling, mud wrestling match, kabaddi match
+kite festivals | kite festival, uttarayan
+@ workers back open low : Workers eat there every day and tell each other about good bargains
+workers' canteens | factory canteen, mill canteen, workers canteen, canteen workers
+lunch homes | lunch home, tiffin centre, tiffin center, tiffin service, mess, khanavali, eating house, food stall, food stalls, street food stall, food court
+@ homes back open free : People wait there with nothing to do but talk
+health centres | health centre, health center, primary health centre, dispensary, phc, public clinic, vaccination camp, health camp, medical camp, maternity home, maternity ward, maternity hospital
+panchayat offices | panchayat office, panchayat, gram panchayat, gram sabha, panchayat bhavan, village council, village meeting, town hall, community centre, community center, community hall
+electricity bill offices | bill office, bill counter, electricity office, water office, municipal office, municipality
+government offices | government office, collector office, tehsil office, court, courts, courthouse, ration office
+barber stands | nai, hairdresser
+@ travellers pass open free : People stop there for a few minutes and then travel on
+tolls and checkposts | toll booth, toll plaza, toll gate, checkpost, check post, octroi, border
+ferries | ferry, ferries, ferry ghat, boat, boats, on a boat, ferry boat, ship, ships, cruise
+level crossings | level crossing, railway crossing, traffic light, traffic lights, traffic signal, red light, signal, traffic jam
+rest houses | rest house, dharamshala, dharamsala, inn, inns, sarai, motel
+metro stations | metro station @1984, metro @1984, subway @1984
+petrol pumps | petrol bunk, gas station, fuel station
+tourist spots | tourist spot, tourist place, tourist places, tourists, monument, monuments, fort, forts, taj mahal, palace, museum, museums, statue, gateway of india, art gallery, planetarium, aquarium
+bridges | bridge, on a bridge, flyover
+@ students back open low in : Young people go there every day, but someone else buys the soap at home
+bookshops | bookshop, book shop, book store, stationery shop, stationary shop, stationery store
+tuition classes | tuition class, tuition, tuitions, coaching class, coaching centre
+toy shops | toy shop, toy store
+record shops | music shop, record shop, radio shop, tv shop, electronics shop, electronic shop, electrical shop
+cycle shops | cycle shop, bicycle shop, bicycle repair shop, cycle repair shop, puncture shop
+@ homes pass open low : Families go in only once in a while, for something big
+furniture shops | furniture shop, furniture store
+jewellery shops | jewellery shop, jewelry shop, jeweller, jewellers, sonar, gold shop
+shoe shops | shoe shop, shoe store, cobbler, mochi, chappal shop
+sewing machine shops | sewing machine shop, appliance shop, fridge shop, washing machine shop @1985
+mattress shops | mattress shop, bedding shop, quilt shop, razai shop, curtain shop, carpet shop
+gift shops | gift shop, card shop, souvenir shop
+car showrooms | car showroom, showroom, showrooms, scooter showroom, car shop, car dealer
+opticians | optician, spectacles shop, watch shop
+@ rich back closed high in : Wealthy homes buy the big brand there without looking at the price
+posh areas | posh area, rich houses, rich homes, big houses, posh areas, rich areas, rich area, rich peoples homes, rich people, rich neighbourhood, malabar hill, wealthy areas, high class areas
+five star hotels | five star hotel, 5 star hotel, luxury hotel, resort, resorts, taj hotel
+clubs | club, gymkhana, golf course, golf club, country club, tennis club, polo ground
+embassies | embassy, consulate, parliament, assembly, vidhan sabha, rashtrapati bhavan
+@ guests back closed low : They wash piles of sheets and uniforms, but they buy from sellers they've checked
+boarding schools | boarding school laundry, school laundry, residential school, gurukul
+orphanages | orphanage, orphanages, old age home, ashram, ashrams, shelter, shelters, monastery, convent
+hospital laundries | hospital laundry, hotel laundry, linen service
+railway laundries | railway laundry, train laundry
+training camps | training camp, ncc camp, scout camp, police academy, fire station, fire brigade, sports hostel
+@ crowd pass open free : Plenty of people pass, but nobody carries washing powder home from there
+night markets | night market, chowpatty, juhu beach, marine drive, promenade, sea face, seaside, seashore, waterfront, coast
+picnic spots | picnic spot, dam, dams, forest, jungle, hill top, mountain, mountains, on top of a mountain, top of a mountain, valley, hot springs
+political rallies | rally, political rally, political meeting, election rally, protest, march, parade, republic day parade, morcha, strike
+concerts | concert, music concert, dance show, theatre play, drama show, ramlila, ram leela, talent show
+funfairs | funfair, fun fair, amusement park, giant wheel, water park, fairground rides, skating rink, bowling alley
+race courses | race course, racecourse, horse race, race
+video parlours | video parlour @1983, arcade @1983, games arcade @1983, gaming zone @2000, cyber cafe @1996, internet cafe @1996
+bars | bar, bars, pub, pubs, liquor shop, wine shop, theka, nightclub, night club, casino, disco
+ice cream parlours | ice cream parlour, ice cream shop, juice shop, juice centre, sugarcane juice stall, soda shop, lassi shop, cold drink shop, snack shop, farsan shop, samosa shop, samosa stall, pani puri stall, vada pav stall, chai tapri, tapri, pan shop, cigarette shop
+burial grounds | cemetery, graveyard, cremation ground, funeral, funerals
+@ offices back closed low : People there are busy with work and don't shop for the house
+stock exchanges | stock exchange, stock market, dalal street, share market
+newspaper offices | newspaper office, press club, radio station, tv station, tv studio, film studio, studio
+insurance offices | insurance office, lic office, law firm, lawyers office, accountants office, chartered accountant, travel agency, employment exchange, it park @1991, call centre @1999, call center @1999
+laboratories | laboratory, lab, labs, research centre, isro, space centre, observatory
+training colleges | training college, engineering college, medical college, iit, iim, polytechnic, iti, art school, music school, dance class, dance school, driving school, language school
+@ homes back open low since 1995 : Families stop there every week now
+shopping apps | blinkit, zepto, instamart, swiggy, zomato, bigbasket, jiomart, dunzo, quick commerce, delivery app, food delivery app
+online marketplaces | ebay, olx, etsy, indiamart, myntra, nykaa, shopify, my own website, online marketplace, web, the web, google, telegram, email, blog, livestream, live stream, podcast, zoom, discord, reddit, twitter, x com
+@ homes back closed high since 1995 : Families shop there every week now
+chain stores | more supermarket, big basket store, spencers, star bazaar, vishal mega mart, reliance smart, lulu mall, ikea, costco, tesco, 7 eleven, convenience store, chain store, chain stores, franchise, franchises, decathlon, phoenix mall
+@ homes back open low : Shoppers go down the rows there and stop at whatever is a bargain
+co operative fairs | sale counter, clearance sale, exhibition sale, bargain market, cheap market, sasta bazaar, sasta bazar, sasta market, chor bazaar, chor bazar, thieves market, wholesale bazaar, main bazaar, main road, main street, high street, shopping street, shopping area, commercial area
+new market stalls | tent, tents, table, small table, table outside my house, kiosk, kiosks, booth, booths, counter, small counter, pop up shop, popup shop, vending machine @1995, gumti, galla, gallas
+@ nobody back closed high in : Nobody lives there, and the trip would cost far more than the powder
+the moon | on the moon, moon, mars, on mars, space, outer space, in space, space station, sun, the sun, another planet, planets, jupiter, galaxy
+the ends of the earth | cave, caves, inside a cave, himalayas, desert, deserts, north pole, the north pole, south pole, antarctica, arctic, mount everest, everest, top of everest, volcano, volcanoes, inside a volcano, sahara, sahara desert, amazon forest, desert island, deserted island
+the deep sea | bottom of the sea, bottom of the ocean, under the sea, underwater, ocean, the ocean, sea, the sea, in a submarine, submarine, submarines, atlantis
+haunted places | ghost house, haunted house, ghosts, ghost, to a ghost, haunted places, hell, heaven, narnia, hogwarts, wonderland, minecraft, roblox, fairyland, dreamland, in my dreams, dreams, future, the future, past, time machine
+@ nobody back open free : They'd be hard to find, and even harder to get coins from
+make-believe buyers | santa, santa claus, aliens, alien, zombies, zombie, vampires, vampire, dracula, witches, witch, superman, batman, spiderman, superheroes, superhero, fairies, mermaids, dragons, unicorns, robots, god, gods, dead people, nobody, no one, myself, me, my dog, my cat, snowmen

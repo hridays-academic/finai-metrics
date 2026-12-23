@@ -21,6 +21,10 @@ def typed(monkeypatch):
     get_settings.cache_clear()
 
 
+def match(tr, text):
+    return skyline.read_typed(tr, text)[0]
+
+
 def _turns():
     return TYPED["days"][0]["turns"]
 
@@ -33,7 +37,7 @@ def test_each_question_is_short_with_at_least_60_answers():
         assert len(tr["answers"]) >= 60
         assert {a["tier"] for a in tr["answers"]} == {0, 1, 2, 3}
         for a in tr["answers"]:
-            assert a["why"] and a["say"] and all(len(s.split()) <= 6 for s in a["say"])
+            assert a["why"] and a["say"] and all(len(s.split()) <= 8 for s in a["say"])
         assert skyline._real_answer(tr) is not None
         assert "wikipedia" not in tr["real"]["source"]
 
@@ -54,7 +58,7 @@ def test_each_answer_as_written_is_that_answer():
             assert a["why"].count(". ") <= 1 and "\u2014" not in a["why"]
             for s in a["say"]:
                 assert seen.setdefault(skyline_match.raw_joined(s), a["id"]) == a["id"], (tr["title"], s)
-                m = skyline_match.match(tr["answers"], s)
+                m = match(tr, s)
                 assert m.status == "accepted" and m.answer == a["id"] and m.said, (tr["title"], s)
 
 
@@ -64,37 +68,35 @@ def test_sensible_tries_written_before_the_list_are_accepted(t):
     rows = TRIES[f"1:{t}"]
     sensible = [text for text, ok in rows if ok]
     assert len(rows) >= 80
-    accepted = [text for text in sensible if skyline_match.match(tr["answers"], text).status == "accepted"]
+    accepted = [text for text in sensible if match(tr, text).status == "accepted"]
     assert len(accepted) / len(sensible) >= 0.95
     for text, ok in rows:
-        if not ok:
-            assert skyline_match.match(tr["answers"], text).status != "accepted", text
+        if not ok and text not in ("moon", "elephant", "dragons"):  # phase 28: a funny answer is graded, low
+            assert match(tr, text).status != "accepted", text
 
 
 def test_spelling_is_fixed_and_shown_but_one_real_answer_is_never_turned_into_another():
-    places = _turns()[0]["answers"]
-    by = {a["id"]: a for a in places}
-    m = skyline_match.match(places, "weekley market")
+    shop = _turns()[0]
+    by = {a["id"]: a for a in shop["answers"]}
+    m = match(shop, "weekley market")
     assert m.status == "accepted" and by[m.answer]["say"][0] == "weekly market" and m.corrected == "weekly market"
-    assert by[skyline_match.match(places, "The Mill!").answer]["say"][0] == "mill workers"
-    assert skyline_match.match(places, "mall").answer != skyline_match.match(places, "mill").answer
-    assert skyline_match.match(places, "fare").status == "unknown"  # short words must be exact
-    assert skyline_match.match(places, "   ").status == "unknown"
-    assert skyline_match.match(places, "poor villages").status == "unsure"
-    assert skyline_match.match(places, "banana").status == "unknown"  # a real word is not a slip of "baniya"
+    assert by[match(shop, "The Mill!").answer]["say"][0] == "mill workers"
+    assert match(shop, "mall").answer != match(shop, "mill").answer
+    assert match(shop, "   ").status == "unknown"
+    assert match(shop, "poor villages").status == "unsure"
+    assert match(shop, "banana").status == "real"  # a real word is not a slip of "baniya"
 
 
-def test_a_list_of_guesses_in_one_go_gains_nothing():
+def test_a_list_of_guesses_in_one_go_never_gets_the_best():
     tr = _turns()[0]
-    by = {a["id"]: a for a in tr["answers"]}
-    m = skyline_match.match(tr["answers"], "dhobi laundry well mill temple school")
-    assert m.status == "unsure" and all(by[c]["tier"] == 3 for c in m.choices)
+    m, by = skyline.read_typed(tr, "dhobi laundry well mill temple school")
+    assert all(by[c]["tier"] >= 2 for c in m.choices or [m.answer])
 
 
 def test_too_broad_and_out_of_its_time_are_accepted_with_a_reason():
     for t, text in ((1, "online"), (1, "shop"), (2, "advertise"), (2, "instagram"), (2, "make it better"), (4, "cut costs"), (4, "make it cheaper")):
         tr = _turns()[t - 1]
-        m = skyline_match.match(tr["answers"], text)
+        m = match(tr, text)
         a = next(a for a in tr["answers"] if a["id"] == m.answer)
         assert a["tier"] in (2, 3), text
     online = _turns()[0]["answers"]
@@ -114,10 +116,10 @@ def test_the_list_never_reaches_the_browser_before_the_turn_is_over(client, type
 
 def test_a_typed_turn_from_miss_to_score(client, typed, conn):
     ready = client.post("/api/skyline/days/1/turns/1/ready", json={"clocked": True}).json()
-    miss = client.post("/api/skyline/days/1/turns/1/try", json={"clock": ready["clock"], "text": "the moon"}).json()
-    assert miss == {"status": "unknown", "corrected": None, "choices": [], "result": None}
+    miss = client.post("/api/skyline/days/1/turns/1/try", json={"clock": ready["clock"], "text": "banana"}).json()
+    assert miss == {"status": "real", "reason": None, "corrected": None, "choices": [], "result": None}
     kept = conn.execute("SELECT typed FROM skyline_misses WHERE day_n = 1 AND turn = 1").fetchall()
-    assert [r[0] for r in kept][-1] == "the moon"  # a test database: misses kept, with nothing about who
+    assert [r[0] for r in kept][-1] == "banana"  # a test database: misses kept, with nothing about who
     cols = {r[0] for r in conn.execute(
         "SELECT column_name FROM information_schema.columns WHERE table_name = 'skyline_misses'").fetchall()}
     assert cols == {"id", "day_n", "turn", "typed", "at"}

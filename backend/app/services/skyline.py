@@ -51,7 +51,7 @@ import psycopg
 from pydantic import BaseModel, Field, computed_field
 
 from app.config import get_settings
-from app.services import audit, db as db_service, progress, skyline_match
+from app.services import audit, db as db_service, progress, skyline_match, skyline_rules
 from app.services.daily_queue import Queue
 from app.services.league_service import LeagueError
 
@@ -509,17 +509,35 @@ def score_turn(conn: Optional[psycopg.Connection], n: int, t: int, body: AnswerI
 
 # ---------- Typed turns (phase 25) ----------
 
+def typed_turns(n: int) -> list[dict]:
+    """A typed day's turns as they are on file, whatever the settings (tests and scripts)."""
+    return next(d for d in json.loads((DATA / "skyline_typed.json").read_text(encoding="utf-8"))["days"] if d["n"] == n)["turns"]
+
+
+def read_typed(tr: dict, text: str) -> tuple[skyline_match.Match, dict[str, dict]]:
+    """What the player meant, and every answer it could be by id: the question's own list first, then the dictionary."""
+    rule, year = tr["rule"], tr["year"]
+    more, twist = skyline_rules.ideas(rule, year), skyline_rules.twisted(rule, year)
+    common, rest = skyline_rules.real_words()
+    m = skyline_match.grade(tr["answers"], more, (skyline_rules.TWISTS[rule][0], twist) if twist else None, text, common, rest, skyline_rules.blocked(), rule, skyline_rules.hints(rule), skyline_rules.kinds(rule))
+    return m, _answers_of(rule, year) | {a["id"]: a for a in tr["answers"]}
+
+
+@lru_cache(maxsize=16)
+def _answers_of(rule: str, year: int) -> dict[str, dict]:
+    return {a["id"]: a for a in skyline_rules.ideas(rule, year) + skyline_rules.twisted(rule, year) + skyline_rules.shapes()}
+
+
 def _typed_answer(n: int, t: int, tr: dict, body: AnswerIn) -> tuple[Optional[dict], Optional[str]]:
     """The accepted answer for what was sent (a picked choice wins), and the player's way of saying it."""
-    by_id = {a["id"]: a for a in tr["answers"]}
     if body.pick:
-        found = next((a for a in tr["answers"] if _token(n, t, a["id"]) == body.pick), None)
+        found = next((a for a in [*tr["answers"], *_answers_of(tr["rule"], tr["year"]).values()] if _token(n, t, a["id"]) == body.pick), None)
         if found is None:
             raise LeagueError(422, "no_such_choice", "That choice isn't part of this turn.")
         return found, None
     if not body.text:
         return None, None
-    m = skyline_match.match(tr["answers"], body.text)
+    m, by_id = read_typed(tr, body.text)
     return (by_id[m.answer], m.said) if m.status == "accepted" else (None, None)
 
 
@@ -545,8 +563,10 @@ class ChoiceOut(BaseModel):
 
 
 class TryOut(BaseModel):
-    """One typed try: scored (the turn is over), unsure (pick one of up to two), or unknown (try again)."""
-    status: Literal["scored", "unsure", "unknown"]
+    """One typed try: scored (the turn is over); unsure (pick one of up to two); or try again, at no cost: real (it
+    doesn't answer this question), unknown, or blocked (rude words, or a real person's name)."""
+    status: Literal["scored", "unsure", "unknown", "real", "blocked"]
+    reason: Optional[Literal["rude", "people"]] = None  # blocked only
     corrected: Optional[str] = None
     choices: list[ChoiceOut] = []
     result: Optional[TurnResult] = None
@@ -586,16 +606,17 @@ def _try_typed(conn: psycopg.Connection, n: int, t: int, body: AnswerIn) -> TryO
     if body.pick:
         _clock_late(conn, body.clock, n, t)
         return TryOut(status="scored", result=score_typed(n, t, tr, body, late=False))
-    m = skyline_match.match(tr["answers"], body.text or "")
+    m, by_id = read_typed(tr, body.text or "")
+    if m.status == "blocked":
+        return TryOut(status="blocked", reason="rude" if m.said == "rude" else "people")
     if m.status == "accepted":
         _clock_late(conn, body.clock, n, t)
         return TryOut(status="scored", corrected=m.corrected, result=score_typed(n, t, tr, body, late=False))
     if m.status == "unsure":
-        by_id = {a["id"]: a for a in tr["answers"]}
         return TryOut(status="unsure", choices=[ChoiceOut(id=_token(n, t, c), text=by_id[c]["say"][0]) for c in m.choices])
     if preview_allowed():
         conn.execute("INSERT INTO skyline_misses (day_n, turn, typed) VALUES (%s, %s, %s)", (n, t, (body.text or "")[:60]))
-    return TryOut(status="unknown")
+    return TryOut(status="real" if m.status == "real" else "unknown")
 
 
 def answer(conn: psycopg.Connection, n: int, t: int, body: AnswerIn) -> TurnResult:

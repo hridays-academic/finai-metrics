@@ -948,7 +948,7 @@ export const skylineReady = (n: number, t: number, clocked: boolean) =>
 export const skylineAnswer = (n: number, t: number, body: SkylineAnswerIn) =>
   leagueRequest<SkylineResult>("POST", `/skyline/days/${n}/turns/${t}/answer`, body);
 // Phase 25: one typed try. "scored" ends the turn; "unsure" offers up to two choices; "unknown" means try again.
-export interface SkylineTry { status: "scored" | "unsure" | "unknown"; corrected: string | null; choices: { id: string; text: string }[]; result: SkylineResult | null }
+export interface SkylineTry { status: "scored" | "unsure" | "unknown" | "real" | "blocked"; reason?: "rude" | "people" | null; corrected: string | null; choices: { id: string; text: string }[]; result: SkylineResult | null }
 export const skylineTry = (n: number, t: number, body: SkylineAnswerIn) =>
   leagueRequest<SkylineTry>("POST", `/skyline/days/${n}/turns/${t}/try`, body);
 export const skylineFinish = (n: number, body: SkylineFinishIn) => leagueRequest<SkylinePlay>("POST", `/skyline/days/${n}/finish`, body);

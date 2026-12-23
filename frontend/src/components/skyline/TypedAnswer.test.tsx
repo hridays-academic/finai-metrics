@@ -31,7 +31,7 @@ describe("Typed answers (phase 25)", () => {
       fireEvent.click(screen.getByRole("button", { name: "Send" }));
     });
     expect(onTry).toHaveBeenCalledWith("the moon");
-    expect(screen.getByText("Not on our list. Try another.")).toBeTruthy();
+    expect(screen.getByText("We don't know that one. Try another.")).toBeTruthy();
     expect(box.value).toBe("the moon");
   });
 

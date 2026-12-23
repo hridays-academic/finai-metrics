@@ -6,6 +6,7 @@
       "turns": [
         {
           "kind": "typed",
+          "rule": "sell",
           "year": 1969,
           "title": "The first packets",
           "stage": 0,
@@ -15,6 +16,89 @@
           "answers": [
             {
               "id": "a01",
+              "tier": 2,
+              "why": "It would get you to buyers, but it costs far more than you have.",
+              "say": [
+                "scooter",
+                "motorbike",
+                "motorcycle",
+                "car",
+                "by car",
+                "van",
+                "auto rickshaw",
+                "jeep"
+              ]
+            },
+            {
+              "id": "a02",
+              "tier": 3,
+              "why": "The Moon has no clothes to wash, and the bus there hasn't been built.",
+              "say": [
+                "the moon",
+                "on the moon",
+                "moon"
+              ]
+            },
+            {
+              "id": "a03",
+              "tier": 3,
+              "why": "Elephants bathe often, but they've never paid for soap.",
+              "say": [
+                "elephants",
+                "elephant",
+                "to elephants"
+              ]
+            },
+            {
+              "id": "a04",
+              "tier": 3,
+              "why": "Ghosts wear white sheets, but nobody has seen one buying powder.",
+              "say": [
+                "ghosts",
+                "ghost",
+                "ghost house",
+                "haunted house"
+              ]
+            },
+            {
+              "id": "a05",
+              "tier": 3,
+              "why": "Santa's red suit gets sooty, but the North Pole is a long cycle ride from western India.",
+              "say": [
+                "santa",
+                "north pole",
+                "the north pole",
+                "santa claus"
+              ]
+            },
+            {
+              "id": "a06",
+              "tier": 3,
+              "why": "A palace has plenty of laundry, but the guards wouldn't let you in.",
+              "say": [
+                "king",
+                "kings",
+                "queen",
+                "palace",
+                "the king",
+                "the queen"
+              ]
+            },
+            {
+              "id": "a07",
+              "tier": 1,
+              "why": "Muddy clothes are everywhere there, so people would see at once what your powder can do.",
+              "say": [
+                "holi party",
+                "holi",
+                "mud wrestling match",
+                "where people get dirty",
+                "muddy place",
+                "where clothes get dirty"
+              ]
+            },
+            {
+              "id": "a08",
               "tier": 0,
               "why": "They wash clothes all day, so they'd be back for more every week.",
               "say": [
@@ -31,7 +115,7 @@
               ]
             },
             {
-              "id": "a02",
+              "id": "a09",
               "tier": 0,
               "why": "Families wash their clothes right there, so you can show it working on the spot.",
               "say": [
@@ -48,7 +132,7 @@
               ]
             },
             {
-              "id": "a03",
+              "id": "a10",
               "tier": 0,
               "why": "Women wash there every day, and they choose the powder.",
               "say": [
@@ -60,7 +144,7 @@
               ]
             },
             {
-              "id": "a04",
+              "id": "a11",
               "tier": 0,
               "why": "Families come every day for water, so they'd see you again and again.",
               "say": [
@@ -75,7 +159,7 @@
               ]
             },
             {
-              "id": "a05",
+              "id": "a12",
               "tier": 0,
               "why": "Workers on small wages pass at the same time every day, looking for a bargain.",
               "say": [
@@ -89,11 +173,14 @@
                 "outside factory",
                 "factory",
                 "labourers",
-                "labour colony"
+                "labour colony",
+                "where labour people live",
+                "where labour people are living",
+                "where workers live"
               ]
             },
             {
-              "id": "a06",
+              "id": "a13",
               "tier": 0,
               "why": "Families line up there every day, so a cheap packet is easy to add.",
               "say": [
@@ -106,7 +193,7 @@
               ]
             },
             {
-              "id": "a07",
+              "id": "a14",
               "tier": 0,
               "why": "They trust each other's tips, and one happy member tells the rest.",
               "say": [
@@ -120,7 +207,7 @@
               ]
             },
             {
-              "id": "a08",
+              "id": "a15",
               "tier": 0,
               "why": "Families counting every rupee wait in that queue each month.",
               "say": [
@@ -128,11 +215,13 @@
                 "ration store",
                 "fair price shop",
                 "ration",
-                "ration queue"
+                "ration queue",
+                "kerosene queue people",
+                "people in a queue"
               ]
             },
             {
-              "id": "a09",
+              "id": "a16",
               "tier": 1,
               "why": "They use powder every day and would order again.",
               "say": [
@@ -144,11 +233,13 @@
                 "dry cleaners",
                 "ironing shop",
                 "istriwala",
+                "the lady who irons clothes",
+                "people who iron clothes",
                 "presswala"
               ]
             },
             {
-              "id": "a10",
+              "id": "a17",
               "tier": 1,
               "why": "It costs nothing but your time, and you can come back each week.",
               "say": [
@@ -167,7 +258,7 @@
               ]
             },
             {
-              "id": "a11",
+              "id": "a18",
               "tier": 1,
               "why": "They know you already, and they'd tell their friends.",
               "say": [
@@ -183,7 +274,7 @@
               ]
             },
             {
-              "id": "a12",
+              "id": "a19",
               "tier": 1,
               "why": "Families shop there every week, and an owner might take a few packets to try.",
               "say": [
@@ -210,7 +301,7 @@
               ]
             },
             {
-              "id": "a13",
+              "id": "a20",
               "tier": 1,
               "why": "Whole villages shop there every week, and a spot on the ground costs little.",
               "say": [
@@ -226,7 +317,7 @@
               ]
             },
             {
-              "id": "a14",
+              "id": "a21",
               "tier": 1,
               "why": "The big brand costs too much there, so a cheap powder is welcome.",
               "say": [
@@ -240,7 +331,7 @@
               ]
             },
             {
-              "id": "a15",
+              "id": "a22",
               "tier": 1,
               "why": "Many families live close together and wash by hand, so a low price matters.",
               "say": [
@@ -259,7 +350,7 @@
               ]
             },
             {
-              "id": "a16",
+              "id": "a23",
               "tier": 1,
               "why": "One visit reaches dozens of homes, and you can return each week.",
               "say": [
@@ -278,7 +369,7 @@
               ]
             },
             {
-              "id": "a17",
+              "id": "a24",
               "tier": 1,
               "why": "Few brands reach small towns, and most families there wash by hand.",
               "say": [
@@ -291,7 +382,7 @@
               ]
             },
             {
-              "id": "a18",
+              "id": "a25",
               "tier": 1,
               "why": "The same families buy food there almost every day.",
               "say": [
@@ -305,7 +396,7 @@
               ]
             },
             {
-              "id": "a19",
+              "id": "a26",
               "tier": 1,
               "why": "You need no shop when you can ride to the buyers.",
               "say": [
@@ -317,7 +408,7 @@
               ]
             },
             {
-              "id": "a20",
+              "id": "a27",
               "tier": 1,
               "why": "A cart is a shop you can push to the next street.",
               "say": [
@@ -334,7 +425,7 @@
               ]
             },
             {
-              "id": "a21",
+              "id": "a28",
               "tier": 1,
               "why": "Members share the savings, so they look for cheap goods they can trust.",
               "say": [
@@ -347,7 +438,7 @@
               ]
             },
             {
-              "id": "a22",
+              "id": "a29",
               "tier": 2,
               "why": "Plenty of buyers, but older sellers have the best spots and louder voices.",
               "say": [
@@ -363,7 +454,7 @@
               ]
             },
             {
-              "id": "a23",
+              "id": "a30",
               "tier": 2,
               "why": "Shoppers do come, but they hurry home before the fish spoils.",
               "say": [
@@ -373,7 +464,7 @@
               ]
             },
             {
-              "id": "a24",
+              "id": "a31",
               "tier": 2,
               "why": "It's cheap to set up, but people walk past once and are gone.",
               "say": [
@@ -392,7 +483,7 @@
               ]
             },
             {
-              "id": "a25",
+              "id": "a32",
               "tier": 2,
               "why": "Huge crowds, but the fair packs up in a few days.",
               "say": [
@@ -409,7 +500,7 @@
               ]
             },
             {
-              "id": "a26",
+              "id": "a33",
               "tier": 2,
               "why": "They'll buy the first packet to be kind, but there are only so many of them.",
               "say": [
@@ -422,7 +513,7 @@
               ]
             },
             {
-              "id": "a27",
+              "id": "a34",
               "tier": 2,
               "why": "They might try it, but you have only a few of them.",
               "say": [
@@ -434,7 +525,7 @@
               ]
             },
             {
-              "id": "a28",
+              "id": "a35",
               "tier": 2,
               "why": "Students wash their own clothes, but they buy little and go home for the holidays.",
               "say": [
@@ -448,7 +539,7 @@
               ]
             },
             {
-              "id": "a29",
+              "id": "a36",
               "tier": 2,
               "why": "It costs nothing, but only people who already know you will come.",
               "say": [
@@ -469,7 +560,7 @@
               ]
             },
             {
-              "id": "a30",
+              "id": "a37",
               "tier": 2,
               "why": "The right buyers, but you still need to say where you'd meet them.",
               "say": [
@@ -484,7 +575,7 @@
               ]
             },
             {
-              "id": "a31",
+              "id": "a38",
               "tier": 2,
               "why": "A low price suits them well, but where would you find them?",
               "say": [
@@ -501,7 +592,7 @@
               ]
             },
             {
-              "id": "a32",
+              "id": "a39",
               "tier": 2,
               "why": "They move lots of powder, but they'd ask for more than you can make at home.",
               "say": [
@@ -515,7 +606,7 @@
               ]
             },
             {
-              "id": "a33",
+              "id": "a40",
               "tier": 2,
               "why": "Their buyers care about clothes, but they rarely come in.",
               "say": [
@@ -530,7 +621,7 @@
               ]
             },
             {
-              "id": "a34",
+              "id": "a41",
               "tier": 2,
               "why": "They wash sheets every day, but they need sacks of it on time, more than one person can make.",
               "say": [
@@ -541,7 +632,7 @@
               ]
             },
             {
-              "id": "a35",
+              "id": "a42",
               "tier": 2,
               "why": "Their clothes get very dirty, but cash is short until the harvest.",
               "say": [
@@ -553,7 +644,7 @@
               ]
             },
             {
-              "id": "a36",
+              "id": "a43",
               "tier": 2,
               "why": "Shoppers there want soap, but the seller already has favourites.",
               "say": [
@@ -567,7 +658,7 @@
               ]
             },
             {
-              "id": "a37",
+              "id": "a44",
               "tier": 2,
               "why": "Drivers' clothes get dirty, but few of them do the family wash.",
               "say": [
@@ -580,7 +671,7 @@
               ]
             },
             {
-              "id": "a38",
+              "id": "a45",
               "tier": 3,
               "why": "Which kind of shop? A big one would say no, and a small one might say yes.",
               "say": [
@@ -590,10 +681,11 @@
                 "stores",
                 "a shop",
                 "any shop"
-              ]
+              ],
+              "vague": true
             },
             {
-              "id": "a39",
+              "id": "a46",
               "tier": 3,
               "why": "Cities are huge, so you'd still need to pick one street to start on.",
               "say": [
@@ -607,10 +699,11 @@
                 "bombay",
                 "india",
                 "my city"
-              ]
+              ],
+              "vague": true
             },
             {
-              "id": "a40",
+              "id": "a47",
               "tier": 3,
               "why": "That could be anywhere. A good plan names one place.",
               "say": [
@@ -624,10 +717,11 @@
                 "where there are people",
                 "customers",
                 "outside"
-              ]
+              ],
+              "vague": true
             },
             {
-              "id": "a41",
+              "id": "a48",
               "tier": 3,
               "why": "Not in 1969! The internet reached Indian homes decades later.",
               "say": [
@@ -645,7 +739,7 @@
               ]
             },
             {
-              "id": "a42",
+              "id": "a49",
               "tier": 3,
               "why": "Not in 1969! Neighbours passed on news by talking, and that worked well.",
               "say": [
@@ -661,7 +755,7 @@
               ]
             },
             {
-              "id": "a43",
+              "id": "a50",
               "tier": 3,
               "why": "India had almost none in 1969, and a big shop wants a brand people know.",
               "say": [
@@ -681,7 +775,7 @@
               ]
             },
             {
-              "id": "a44",
+              "id": "a51",
               "tier": 3,
               "why": "India had no malls in 1969, and the rent would be far too high.",
               "say": [
@@ -693,7 +787,7 @@
               ]
             },
             {
-              "id": "a45",
+              "id": "a52",
               "tier": 3,
               "why": "Crowds pass through, but travellers don't want to carry powder.",
               "say": [
@@ -715,7 +809,7 @@
               ]
             },
             {
-              "id": "a46",
+              "id": "a53",
               "tier": 3,
               "why": "You could stand there, but people came to pray, not to shop.",
               "say": [
@@ -730,7 +824,7 @@
               ]
             },
             {
-              "id": "a47",
+              "id": "a54",
               "tier": 3,
               "why": "Children don't buy the washing powder at home.",
               "say": [
@@ -744,7 +838,7 @@
               ]
             },
             {
-              "id": "a48",
+              "id": "a55",
               "tier": 3,
               "why": "People came for a film, and won't want to hold a packet of powder.",
               "say": [
@@ -756,7 +850,7 @@
               ]
             },
             {
-              "id": "a49",
+              "id": "a56",
               "tier": 3,
               "why": "People go there to relax, not to buy things for the house.",
               "say": [
@@ -764,13 +858,17 @@
                 "garden",
                 "beach",
                 "playground",
+                "maidan",
+                "ground",
+                "kabaddi ground",
+                "football ground",
                 "zoo",
                 "swimming pool",
                 "library"
               ]
             },
             {
-              "id": "a50",
+              "id": "a57",
               "tier": 3,
               "why": "Office workers don't shop for the house at their desks.",
               "say": [
@@ -783,7 +881,7 @@
               ]
             },
             {
-              "id": "a51",
+              "id": "a58",
               "tier": 3,
               "why": "People stop for tea, and washing is far from their minds.",
               "say": [
@@ -792,12 +890,15 @@
                 "chai shop",
                 "tea shop",
                 "paan shop",
+                "panwala",
+                "paanwala",
+                "panwadi",
                 "coffee shop",
                 "cafe"
               ]
             },
             {
-              "id": "a52",
+              "id": "a59",
               "tier": 3,
               "why": "They wash a lot, but they buy from suppliers they've checked.",
               "say": [
@@ -808,7 +909,7 @@
               ]
             },
             {
-              "id": "a53",
+              "id": "a60",
               "tier": 3,
               "why": "They buy in bulk, but only after long paperwork.",
               "say": [
@@ -823,7 +924,7 @@
               ]
             },
             {
-              "id": "a54",
+              "id": "a61",
               "tier": 3,
               "why": "They wash plates more than clothes, and they buy in bulk.",
               "say": [
@@ -835,7 +936,7 @@
               ]
             },
             {
-              "id": "a55",
+              "id": "a62",
               "tier": 3,
               "why": "It's too far to send powder when nobody at home knows it yet.",
               "say": [
@@ -849,7 +950,7 @@
               ]
             },
             {
-              "id": "a56",
+              "id": "a63",
               "tier": 3,
               "why": "People go there for medicine and wouldn't look for powder.",
               "say": [
@@ -861,7 +962,7 @@
               ]
             },
             {
-              "id": "a57",
+              "id": "a64",
               "tier": 3,
               "why": "Guests come to celebrate, not to buy washing powder.",
               "say": [
@@ -872,7 +973,7 @@
               ]
             },
             {
-              "id": "a58",
+              "id": "a65",
               "tier": 3,
               "why": "Customers come for a haircut, so powder looks out of place.",
               "say": [
@@ -883,7 +984,7 @@
               ]
             },
             {
-              "id": "a59",
+              "id": "a66",
               "tier": 3,
               "why": "People come for something sweet, and soap smells wrong next to food.",
               "say": [
@@ -894,7 +995,7 @@
               ]
             },
             {
-              "id": "a60",
+              "id": "a67",
               "tier": 3,
               "why": "It sells tools and paint, so few would look for powder there.",
               "say": [
@@ -904,7 +1005,7 @@
               ]
             },
             {
-              "id": "a61",
+              "id": "a68",
               "tier": 3,
               "why": "Letters go everywhere, but nobody buys powder they haven't seen.",
               "say": [
@@ -915,7 +1016,7 @@
               ]
             },
             {
-              "id": "a62",
+              "id": "a69",
               "tier": 3,
               "why": "People go there to exercise, and few places like it existed then.",
               "say": [
@@ -928,7 +1029,7 @@
               ]
             },
             {
-              "id": "a63",
+              "id": "a70",
               "tier": 3,
               "why": "A shop of your own is a good dream, but you have no money for one yet.",
               "say": [
@@ -952,6 +1053,7 @@
         },
         {
           "kind": "typed",
+          "rule": "win",
           "year": 1975,
           "title": "Beyond home",
           "stage": 1,
@@ -961,6 +1063,169 @@
           "answers": [
             {
               "id": "a01",
+              "tier": 2,
+              "why": "A good picture makes people look twice, but it can't show that the powder works.",
+              "say": [
+                "picture on the packet",
+                "girl in white dress on pack",
+                "girl on the packet",
+                "photo on the packet",
+                "a picture on the pack"
+              ]
+            },
+            {
+              "id": "a02",
+              "tier": 1,
+              "why": "Many people worry about their hands, so showing yours answers a real doubt.",
+              "say": [
+                "gentle on hands",
+                "show my hands",
+                "show my hands are not hurt by it",
+                "safe for hands"
+              ]
+            },
+            {
+              "id": "a03",
+              "tier": 3,
+              "why": "It's kind, but it says nothing about washing.",
+              "say": [
+                "free hugs",
+                "hugs",
+                "free hugs with every packet"
+              ]
+            },
+            {
+              "id": "a04",
+              "tier": 3,
+              "why": "Many people would see the name, but a film costs far more than you have.",
+              "say": [
+                "films",
+                "put it in films",
+                "film",
+                "make a film",
+                "movie",
+                "in a movie"
+              ]
+            },
+            {
+              "id": "a05",
+              "tier": 2,
+              "why": "They can knock on more doors than you, but their pay adds to the cost.",
+              "say": [
+                "hire people to sell",
+                "hire girls to sell",
+                "sales girls",
+                "hire salesmen"
+              ]
+            },
+            {
+              "id": "a06",
+              "tier": 3,
+              "why": "A plain list is honest, but few people would know what the names mean.",
+              "say": [
+                "ingredients",
+                "print the ingredients",
+                "print the name of ingredients",
+                "list of ingredients"
+              ]
+            },
+            {
+              "id": "a07",
+              "tier": 2,
+              "why": "A family name shows you care, but it takes years for a new name to be trusted.",
+              "say": [
+                "name it after my daughter",
+                "name it after my family",
+                "family name",
+                "my daughters name"
+              ]
+            },
+            {
+              "id": "a08",
+              "tier": 2,
+              "why": "A crowd makes people curious, but they still leave without any proof.",
+              "say": [
+                "long queue",
+                "have long queue outside the shop",
+                "make a queue"
+              ]
+            },
+            {
+              "id": "a09",
+              "tier": 3,
+              "why": "Everyone can see it's cheap, but the low price is what made them doubt it.",
+              "say": [
+                "put the price in big letters",
+                "show the price",
+                "big price"
+              ]
+            },
+            {
+              "id": "a10",
+              "tier": 0,
+              "why": "People follow someone the whole village already trusts.",
+              "say": [
+                "sarpanch",
+                "village head",
+                "local leader",
+                "trusted person",
+                "ask the sarpanch",
+                "village chief",
+                "mukhiya"
+              ]
+            },
+            {
+              "id": "a11",
+              "tier": 3,
+              "why": "It would be the talk of the village, but people would remember the bubble and not the powder.",
+              "say": [
+                "dress up as a giant bubble",
+                "giant bubble",
+                "bubble costume"
+              ]
+            },
+            {
+              "id": "a12",
+              "tier": 3,
+              "why": "A cow in a clean shirt is hard to forget, but it's harder to keep the shirt clean.",
+              "say": [
+                "make a cow wear a white shirt",
+                "cow in a white shirt",
+                "cow"
+              ]
+            },
+            {
+              "id": "a13",
+              "tier": 3,
+              "why": "Strangers awake at 5 am are rarely in a mood to buy.",
+              "say": [
+                "sing outside their window",
+                "wake them up",
+                "shout at them"
+              ]
+            },
+            {
+              "id": "a14",
+              "tier": 3,
+              "why": "Weddings are a lovely way to meet people, but a slow way to sell powder.",
+              "say": [
+                "marry their daughter",
+                "marry them",
+                "marry the customer"
+              ]
+            },
+            {
+              "id": "a15",
+              "tier": 2,
+              "why": "They'd come for the samosas, and a few might stay for the powder.",
+              "say": [
+                "bribe them with samosas",
+                "samosas",
+                "free samosas"
+              ]
+            },
+            {
+              "id": "a16",
               "tier": 0,
               "why": "It takes away the risk: if they don't like it, they lose nothing.",
               "say": [
@@ -977,7 +1242,7 @@
               ]
             },
             {
-              "id": "a02",
+              "id": "a17",
               "tier": 0,
               "why": "If the person who washes clothes for a living uses it, people believe it.",
               "say": [
@@ -993,7 +1258,7 @@
               ]
             },
             {
-              "id": "a03",
+              "id": "a18",
               "tier": 0,
               "why": "It costs a coin or two, so a doubting buyer risks almost nothing.",
               "say": [
@@ -1014,11 +1279,16 @@
               ]
             },
             {
-              "id": "a04",
+              "id": "a19",
               "tier": 0,
               "why": "They pay only once it works, so there's nothing to fear.",
               "say": [
                 "pay later",
+                "pay me next week",
+                "pay next week",
+                "use then pay",
+                "first use then pay",
+                "use first pay later",
                 "pay after",
                 "pay after use",
                 "try first pay later",
@@ -1029,7 +1299,7 @@
               ]
             },
             {
-              "id": "a05",
+              "id": "a20",
               "tier": 0,
               "why": "Two shirts side by side prove it better than any promise.",
               "say": [
@@ -1045,7 +1315,7 @@
               ]
             },
             {
-              "id": "a06",
+              "id": "a21",
               "tier": 0,
               "why": "People trust a shopkeeper they've known for years more than a poster.",
               "say": [
@@ -1054,15 +1324,11 @@
                 "let shopkeepers recommend",
                 "shopkeeper recommend",
                 "trusted shopkeeper recommend",
-                "ask shopkeepers to recommend",
-                "local leader",
-                "village head",
-                "sarpanch",
-                "trusted person"
+                "ask shopkeepers to recommend"
               ]
             },
             {
-              "id": "a07",
+              "id": "a22",
               "tier": 0,
               "why": "A name and address show there's a real person to come back to.",
               "say": [
@@ -1079,7 +1345,7 @@
               ]
             },
             {
-              "id": "a08",
+              "id": "a23",
               "tier": 1,
               "why": "Seeing a dirty shirt come clean ends the doubt.",
               "say": [
@@ -1100,7 +1366,7 @@
               ]
             },
             {
-              "id": "a09",
+              "id": "a24",
               "tier": 1,
               "why": "People believe a friend sooner than an advert.",
               "say": [
@@ -1116,7 +1382,7 @@
               ]
             },
             {
-              "id": "a10",
+              "id": "a25",
               "tier": 1,
               "why": "A happy buyer's own words sound honest, and they cost you nothing.",
               "say": [
@@ -1130,7 +1396,7 @@
               ]
             },
             {
-              "id": "a11",
+              "id": "a26",
               "tier": 1,
               "why": "A reward for bringing a friend turns happy buyers into helpers.",
               "say": [
@@ -1142,7 +1408,7 @@
               ]
             },
             {
-              "id": "a12",
+              "id": "a27",
               "tier": 1,
               "why": "They meet you and ask questions, and you can call again next week.",
               "say": [
@@ -1159,7 +1425,7 @@
               ]
             },
             {
-              "id": "a13",
+              "id": "a28",
               "tier": 1,
               "why": "A tune makes a strange name feel familiar, and people hum it for years.",
               "say": [
@@ -1175,7 +1441,7 @@
               ]
             },
             {
-              "id": "a14",
+              "id": "a29",
               "tier": 1,
               "why": "Radio reaches homes everywhere, and a name you hear every day stops feeling strange.",
               "say": [
@@ -1188,7 +1454,7 @@
               ]
             },
             {
-              "id": "a15",
+              "id": "a30",
               "tier": 1,
               "why": "A paid wall stays up for years, so the name becomes part of the village.",
               "say": [
@@ -1202,7 +1468,7 @@
               ]
             },
             {
-              "id": "a16",
+              "id": "a31",
               "tier": 1,
               "why": "Hearing why it's cheap turns the low price from a worry into a reason.",
               "say": [
@@ -1219,7 +1485,7 @@
               ]
             },
             {
-              "id": "a17",
+              "id": "a32",
               "tier": 1,
               "why": "A test by someone else is proof a stranger can trust.",
               "say": [
@@ -1238,7 +1504,7 @@
               ]
             },
             {
-              "id": "a18",
+              "id": "a33",
               "tier": 1,
               "why": "The shopkeeper earns more by selling yours, so they talk about it.",
               "say": [
@@ -1253,7 +1519,7 @@
               ]
             },
             {
-              "id": "a19",
+              "id": "a34",
               "tier": 2,
               "why": "They cost you a lot, and rivals with more money can give away more.",
               "say": [
@@ -1274,7 +1540,7 @@
               ]
             },
             {
-              "id": "a20",
+              "id": "a35",
               "tier": 2,
               "why": "People notice it, but once the van leaves, the noise stops.",
               "say": [
@@ -1284,12 +1550,14 @@
                 "announcement van",
                 "megaphone",
                 "mic announcement",
+                "by mic",
+                "mic in rickshaw",
                 "rickshaw announcement",
                 "announcement"
               ]
             },
             {
-              "id": "a21",
+              "id": "a36",
               "tier": 2,
               "why": "People laugh and watch, but only a few hundred see each show.",
               "say": [
@@ -1301,7 +1569,7 @@
               ]
             },
             {
-              "id": "a22",
+              "id": "a37",
               "tier": 2,
               "why": "You meet thousands and can show it working, but only for a few days.",
               "say": [
@@ -1317,7 +1585,7 @@
               ]
             },
             {
-              "id": "a23",
+              "id": "a38",
               "tier": 2,
               "why": "People get rid of the old soap and try yours, but once is enough for most.",
               "say": [
@@ -1328,11 +1596,13 @@
               ]
             },
             {
-              "id": "a24",
+              "id": "a39",
               "tier": 2,
               "why": "Everyone sees it, but in 1975 few homes had a television and adverts cost a lot.",
               "say": [
                 "tv ad",
+                "show it on tv",
+                "on tv",
                 "tv advert",
                 "television",
                 "tv",
@@ -1344,7 +1614,7 @@
               ]
             },
             {
-              "id": "a25",
+              "id": "a40",
               "tier": 2,
               "why": "People trust a face they know, but a star costs more than you earn.",
               "say": [
@@ -1361,7 +1631,7 @@
               ]
             },
             {
-              "id": "a26",
+              "id": "a41",
               "tier": 2,
               "why": "People do trust a doctor, but a doctor has little to say about washing powder.",
               "say": [
@@ -1372,7 +1642,7 @@
               ]
             },
             {
-              "id": "a27",
+              "id": "a42",
               "tier": 2,
               "why": "A tidy packet looks more honest, but it can't prove the powder works.",
               "say": [
@@ -1389,7 +1659,7 @@
               ]
             },
             {
-              "id": "a28",
+              "id": "a43",
               "tier": 2,
               "why": "A friendly face is easy to remember, but it doesn't end the doubt.",
               "say": [
@@ -1401,7 +1671,7 @@
               ]
             },
             {
-              "id": "a29",
+              "id": "a44",
               "tier": 2,
               "why": "A good line helps people remember you, but it isn't proof.",
               "say": [
@@ -1416,7 +1686,7 @@
               ]
             },
             {
-              "id": "a30",
+              "id": "a45",
               "tier": 2,
               "why": "The powder must be good, but strangers can't know that until they try it.",
               "say": [
@@ -1430,7 +1700,7 @@
               ]
             },
             {
-              "id": "a31",
+              "id": "a46",
               "tier": 2,
               "why": "People at least see the name, but a poster can't answer their doubts.",
               "say": [
@@ -1450,11 +1720,12 @@
               ]
             },
             {
-              "id": "a32",
+              "id": "a47",
               "tier": 2,
               "why": "It reaches many readers, but washing is hard to prove in print.",
               "say": [
                 "newspaper ad",
+                "ad in newspaper",
                 "newspaper",
                 "newspapers",
                 "paper ad",
@@ -1463,7 +1734,7 @@
               ]
             },
             {
-              "id": "a33",
+              "id": "a48",
               "tier": 2,
               "why": "A try costs them less, but they may wait for the next offer.",
               "say": [
@@ -1482,11 +1753,14 @@
               ]
             },
             {
-              "id": "a34",
+              "id": "a49",
               "tier": 2,
               "why": "Two for one gets a first try, but you can't afford it for long.",
               "say": [
                 "buy one get one free",
+                "give one free one",
+                "one free one",
+                "one plus one free",
                 "buy one get one",
                 "bogo",
                 "buy 1 get 1 free",
@@ -1496,7 +1770,7 @@
               ]
             },
             {
-              "id": "a35",
+              "id": "a50",
               "tier": 2,
               "why": "A bucket gets them to try it, but anyone can copy the idea.",
               "say": [
@@ -1511,7 +1785,7 @@
               ]
             },
             {
-              "id": "a36",
+              "id": "a51",
               "tier": 2,
               "why": "A prize draws people in, but many come only for the prize.",
               "say": [
@@ -1527,11 +1801,14 @@
               ]
             },
             {
-              "id": "a37",
+              "id": "a52",
               "tier": 3,
               "why": "It's cheap already, and an even lower price would worry them more.",
               "say": [
                 "low price",
+                "less price",
+                "keep less price",
+                "sell it cheaper",
                 "cheap price",
                 "lower price",
                 "cheaper",
@@ -1544,7 +1821,7 @@
               ]
             },
             {
-              "id": "a38",
+              "id": "a53",
               "tier": 3,
               "why": "People see the name, but a huge board costs a lot and proves nothing.",
               "say": [
@@ -1556,23 +1833,24 @@
               ]
             },
             {
-              "id": "a39",
+              "id": "a54",
               "tier": 3,
               "why": "A film advert is seen by many, but it costs a lot and they can't touch the powder.",
               "say": [
                 "cinema ad",
+                "picture hall ad",
+                "advertisement in picture hall",
                 "cinema advert",
                 "ad in cinema",
                 "movie ad",
                 "theatre ad",
                 "film placement",
                 "product placement",
-                "in a movie",
                 "movie placement"
               ]
             },
             {
-              "id": "a40",
+              "id": "a55",
               "tier": 3,
               "why": "Your name gets in front of crowds, but it costs a lot and they came for the match.",
               "say": [
@@ -1585,7 +1863,7 @@
               ]
             },
             {
-              "id": "a41",
+              "id": "a56",
               "tier": 3,
               "why": "What would the advert say or show? That's the part that wins trust.",
               "say": [
@@ -1598,10 +1876,11 @@
                 "advertisment",
                 "adverts",
                 "commercials"
-              ]
+              ],
+              "vague": true
             },
             {
-              "id": "a42",
+              "id": "a57",
               "tier": 3,
               "why": "That's the whole job in one word. What would you do first?",
               "say": [
@@ -1611,10 +1890,11 @@
                 "publicity",
                 "campaign",
                 "promotions"
-              ]
+              ],
+              "vague": true
             },
             {
-              "id": "a43",
+              "id": "a58",
               "tier": 3,
               "why": "Trust is the goal. How would you earn it?",
               "say": [
@@ -1624,10 +1904,11 @@
                 "make them trust",
                 "convince them",
                 "persuade them"
-              ]
+              ],
+              "vague": true
             },
             {
-              "id": "a44",
+              "id": "a59",
               "tier": 3,
               "why": "Not in 1975! Friends told friends in person, and that worked well.",
               "say": [
@@ -1647,7 +1928,7 @@
               ]
             },
             {
-              "id": "a45",
+              "id": "a60",
               "tier": 3,
               "why": "Not in 1975! The internet was still about 20 years away in India.",
               "say": [
@@ -1666,7 +1947,7 @@
               ]
             },
             {
-              "id": "a46",
+              "id": "a61",
               "tier": 3,
               "why": "A logo is nice to have, but nobody buys powder for its logo.",
               "say": [
@@ -1677,7 +1958,7 @@
               ]
             },
             {
-              "id": "a47",
+              "id": "a62",
               "tier": 3,
               "why": "A good name is easy to say, but it doesn't show that the powder works.",
               "say": [
@@ -1694,7 +1975,7 @@
               ]
             },
             {
-              "id": "a48",
+              "id": "a63",
               "tier": 3,
               "why": "It might look finer, but it loses the one thing people like: the price.",
               "say": [
@@ -1710,7 +1991,7 @@
               ]
             },
             {
-              "id": "a49",
+              "id": "a64",
               "tier": 3,
               "why": "A nice smell is pleasant, but it doesn't prove clothes come out clean.",
               "say": [
@@ -1724,7 +2005,7 @@
               ]
             },
             {
-              "id": "a50",
+              "id": "a65",
               "tier": 3,
               "why": "A big pack asks a doubting buyer to risk more, not less.",
               "say": [
@@ -1736,7 +2017,7 @@
               ]
             },
             {
-              "id": "a51",
+              "id": "a66",
               "tier": 3,
               "why": "Pretending to be the big brand would lose trust for good.",
               "say": [
@@ -1751,7 +2032,7 @@
               ]
             },
             {
-              "id": "a52",
+              "id": "a67",
               "tier": 3,
               "why": "Everyone would try it, but you'd run out of money within weeks.",
               "say": [
@@ -1763,7 +2044,7 @@
               ]
             },
             {
-              "id": "a53",
+              "id": "a68",
               "tier": 3,
               "why": "It's kind, but people want proof, not a favour.",
               "say": [
@@ -1776,7 +2057,7 @@
               ]
             },
             {
-              "id": "a54",
+              "id": "a69",
               "tier": 3,
               "why": "A crowd looks up for a minute, and then forgets the name.",
               "say": [
@@ -1792,7 +2073,7 @@
               ]
             },
             {
-              "id": "a55",
+              "id": "a70",
               "tier": 3,
               "why": "Few homes had a phone in 1975, so you'd reach very few people.",
               "say": [
@@ -1804,7 +2085,7 @@
               ]
             },
             {
-              "id": "a56",
+              "id": "a71",
               "tier": 3,
               "why": "Bringing it home is handy, but only for people who already want it.",
               "say": [
@@ -1814,7 +2095,7 @@
               ]
             },
             {
-              "id": "a57",
+              "id": "a72",
               "tier": 3,
               "why": "It rewards people who buy often, not people who've never tried it.",
               "say": [
@@ -1826,7 +2107,7 @@
               ]
             },
             {
-              "id": "a58",
+              "id": "a73",
               "tier": 3,
               "why": "Few strangers would answer a letter about washing powder.",
               "say": [
@@ -1838,7 +2119,7 @@
               ]
             },
             {
-              "id": "a59",
+              "id": "a74",
               "tier": 3,
               "why": "It would be on the shelf, but a doubting buyer would still walk past it.",
               "say": [
@@ -1855,7 +2136,7 @@
               ]
             },
             {
-              "id": "a60",
+              "id": "a75",
               "tier": 3,
               "why": "Children enjoy a visit, but they don't choose the powder.",
               "say": [
@@ -1867,7 +2148,7 @@
               ]
             },
             {
-              "id": "a61",
+              "id": "a76",
               "tier": 3,
               "why": "Being known abroad wouldn't help strangers in the next town.",
               "say": [
@@ -1877,7 +2158,7 @@
               ]
             },
             {
-              "id": "a62",
+              "id": "a77",
               "tier": 3,
               "why": "Speaking badly of others makes people trust you less.",
               "say": [
@@ -1896,6 +2177,7 @@
         },
         {
           "kind": "typed",
+          "rule": "monthly",
           "year": 1992,
           "title": "One more product",
           "stage": 2,
@@ -1905,10 +2187,102 @@
           "answers": [
             {
               "id": "a01",
+              "tier": 3,
+              "why": "A tube lasts most homes for months, and strong old brands already made it.",
+              "say": [
+                "glue",
+                "fevicol",
+                "gum"
+              ]
+            },
+            {
+              "id": "a02",
+              "tier": 3,
+              "why": "Families love it in summer, but it needs freezers all the way to the shop.",
+              "say": [
+                "ice cream",
+                "kulfi",
+                "ice creams"
+              ]
+            },
+            {
+              "id": "a03",
+              "tier": 3,
+              "why": "Every home has some, but weaving cloth is nothing like mixing powder.",
+              "say": [
+                "towels",
+                "towel",
+                "kitchen towel",
+                "kitchen towels"
+              ]
+            },
+            {
+              "id": "a04",
+              "tier": 3,
+              "why": "Kitchens use it, but rolling thin metal needs machines you don't have.",
+              "say": [
+                "aluminium foil",
+                "aluminum foil",
+                "foil",
+                "silver foil"
+              ]
+            },
+            {
+              "id": "a05",
+              "tier": 3,
+              "why": "Many homes read one every day, but it needs reporters and a printing press.",
+              "say": [
+                "newspaper",
+                "newspapers",
+                "magazines",
+                "magazine"
+              ]
+            },
+            {
+              "id": "a06",
+              "tier": 2,
+              "why": "Your factory could mix it, but few Indian families bought it in 1992.",
+              "say": [
+                "hair remover",
+                "hair removal cream",
+                "hair removal"
+              ]
+            },
+            {
+              "id": "a07",
+              "tier": 3,
+              "why": "A clever idea, but shops would have trouble putting it on a shelf nobody can see it on.",
+              "say": [
+                "invisible soap"
+              ]
+            },
+            {
+              "id": "a08",
+              "tier": 3,
+              "why": "It would save a lot of washing, but nobody has worked out how to make it.",
+              "say": [
+                "self washing clothes",
+                "self washing socks",
+                "clothes that wash themselves"
+              ]
+            },
+            {
+              "id": "a09",
+              "tier": 3,
+              "why": "Soap you can eat would worry most parents.",
+              "say": [
+                "edible soap",
+                "soap you can eat"
+              ]
+            },
+            {
+              "id": "a10",
               "tier": 0,
               "why": "Every home scrubs pots each day, and it uses almost the same chemicals as your powder.",
               "say": [
                 "dishwash bar",
+                "bar for utensils",
+                "bar for washing utensils",
                 "dish wash",
                 "dishwash",
                 "dishwashing liquid",
@@ -1929,7 +2303,7 @@
               ]
             },
             {
-              "id": "a02",
+              "id": "a11",
               "tier": 0,
               "why": "Homes use it to scrub pots and floors, and your machines could make it.",
               "say": [
@@ -1940,7 +2314,7 @@
               ]
             },
             {
-              "id": "a03",
+              "id": "a12",
               "tier": 0,
               "why": "White clothes turn yellow, so homes that buy powder want this too.",
               "say": [
@@ -1956,7 +2330,7 @@
               ]
             },
             {
-              "id": "a04",
+              "id": "a13",
               "tier": 0,
               "why": "It fits the same factory, and dirty collars never go away.",
               "say": [
@@ -1967,7 +2341,7 @@
               ]
             },
             {
-              "id": "a05",
+              "id": "a14",
               "tier": 0,
               "why": "Your own chemicals can make it, and hard water spoils washing in many homes.",
               "say": [
@@ -1978,7 +2352,7 @@
               ]
             },
             {
-              "id": "a06",
+              "id": "a15",
               "tier": 1,
               "why": "It does the same job as your powder, and many families prefer a bar.",
               "say": [
@@ -1993,7 +2367,7 @@
               ]
             },
             {
-              "id": "a07",
+              "id": "a16",
               "tier": 1,
               "why": "Every family uses it daily, and it sells in the same shops as your powder.",
               "say": [
@@ -2012,11 +2386,12 @@
               ]
             },
             {
-              "id": "a08",
+              "id": "a17",
               "tier": 1,
               "why": "Your factory knows cleaning powder, and some families would pay for a stronger one.",
               "say": [
                 "better detergent",
+                "detergent",
                 "premium detergent",
                 "washing powder for machines",
                 "machine wash powder",
@@ -2028,12 +2403,17 @@
               ]
             },
             {
-              "id": "a09",
+              "id": "a18",
               "tier": 1,
               "why": "Floors need washing all year, and mixing it is simple for your factory.",
               "say": [
                 "floor cleaner",
                 "phenyl",
+                "fenyl",
+                "finyl",
+                "pocha liquid",
+                "liquid for pocha",
+                "liquid for mopping",
                 "phenyle",
                 "floor cleaning liquid",
                 "surface cleaner",
@@ -2041,7 +2421,7 @@
               ]
             },
             {
-              "id": "a10",
+              "id": "a19",
               "tier": 1,
               "why": "Homes need it all year, and your factory already mixes cleaning chemicals.",
               "say": [
@@ -2053,7 +2433,7 @@
               ]
             },
             {
-              "id": "a11",
+              "id": "a20",
               "tier": 1,
               "why": "It cleans clothes too, so the same families would buy it.",
               "say": [
@@ -2064,7 +2444,7 @@
               ]
             },
             {
-              "id": "a12",
+              "id": "a21",
               "tier": 1,
               "why": "Families wash their hair every week, and small packs sell well in small shops.",
               "say": [
@@ -2076,7 +2456,7 @@
               ]
             },
             {
-              "id": "a13",
+              "id": "a22",
               "tier": 1,
               "why": "It's a simple cleaning mix, and hands get dirty every day.",
               "say": [
@@ -2088,7 +2468,7 @@
               ]
             },
             {
-              "id": "a14",
+              "id": "a23",
               "tier": 2,
               "why": "Families do buy cleaners, but which one? Pots, floors and toilets each need their own.",
               "say": [
@@ -2104,7 +2484,7 @@
               ]
             },
             {
-              "id": "a15",
+              "id": "a24",
               "tier": 2,
               "why": "Families buy it every month, but it needs new machines, and old brands are strong.",
               "say": [
@@ -2113,17 +2493,19 @@
               ]
             },
             {
-              "id": "a16",
+              "id": "a25",
               "tier": 2,
               "why": "Homes used it daily, but families were already changing to toothpaste.",
               "say": [
                 "tooth powder",
                 "dant manjan",
+                "dantmanjan",
+                "colgate powder",
                 "manjan"
               ]
             },
             {
-              "id": "a17",
+              "id": "a26",
               "tier": 2,
               "why": "Your factory could make it, but in 1992 most families didn't use it.",
               "say": [
@@ -2135,7 +2517,7 @@
               ]
             },
             {
-              "id": "a18",
+              "id": "a27",
               "tier": 2,
               "why": "It kills germs well, but few homes bought one every month.",
               "say": [
@@ -2152,7 +2534,7 @@
               ]
             },
             {
-              "id": "a19",
+              "id": "a28",
               "tier": 2,
               "why": "It whitens clothes, but a bottle lasts most homes far longer than a month.",
               "say": [
@@ -2161,7 +2543,7 @@
               ]
             },
             {
-              "id": "a20",
+              "id": "a29",
               "tier": 2,
               "why": "Everyone buys it monthly, but it comes from the sea, not from a powder factory.",
               "say": [
@@ -2174,7 +2556,7 @@
               ]
             },
             {
-              "id": "a21",
+              "id": "a30",
               "tier": 2,
               "why": "Most families use it, but pressing oil needs a very different factory.",
               "say": [
@@ -2185,11 +2567,15 @@
               ]
             },
             {
-              "id": "a22",
+              "id": "a31",
               "tier": 2,
               "why": "Families buy it every month, but it's a farm product, far from your factory.",
               "say": [
                 "tea",
+                "chai",
+                "chai patti",
+                "chai powder",
+                "tea packet",
                 "tea powder",
                 "tea leaves",
                 "coffee",
@@ -2198,7 +2584,7 @@
               ]
             },
             {
-              "id": "a23",
+              "id": "a32",
               "tier": 2,
               "why": "Every family buys it, but it's a farm product, far from your factory.",
               "say": [
@@ -2213,7 +2599,7 @@
               ]
             },
             {
-              "id": "a24",
+              "id": "a33",
               "tier": 2,
               "why": "Every kitchen needs it, but food oil and soap need separate factories.",
               "say": [
@@ -2225,7 +2611,7 @@
               ]
             },
             {
-              "id": "a25",
+              "id": "a34",
               "tier": 2,
               "why": "Every kitchen uses them, but food can't share a factory with washing powder.",
               "say": [
@@ -2238,7 +2624,7 @@
               ]
             },
             {
-              "id": "a26",
+              "id": "a35",
               "tier": 2,
               "why": "Families eat them often, but food can't be made next to washing powder.",
               "say": [
@@ -2257,7 +2643,7 @@
               ]
             },
             {
-              "id": "a27",
+              "id": "a36",
               "tier": 2,
               "why": "Families buy it every day, but it spoils fast and needs cold trucks.",
               "say": [
@@ -2267,16 +2653,17 @@
                 "ghee",
                 "curd",
                 "paneer",
-                "milk powder",
-                "ice cream"
+                "milk powder"
               ]
             },
             {
-              "id": "a28",
+              "id": "a37",
               "tier": 2,
               "why": "They're cheap to buy each month, but anyone can make them.",
               "say": [
                 "matches",
+                "matchstick",
+                "matchsticks",
                 "matchbox",
                 "match box",
                 "matchboxes",
@@ -2285,7 +2672,7 @@
               ]
             },
             {
-              "id": "a29",
+              "id": "a38",
               "tier": 2,
               "why": "Many homes burn them daily, but they're rolled by hand, not mixed in a factory like yours.",
               "say": [
@@ -2296,11 +2683,16 @@
               ]
             },
             {
-              "id": "a30",
+              "id": "a39",
               "tier": 2,
               "why": "Homes need them in the warm months, but insect chemicals need special care.",
               "say": [
                 "mosquito coils",
+                "goodnight",
+                "goodnight coil",
+                "all out",
+                "mosquito coil packet",
+                "coil",
                 "mosquito coil",
                 "mosquito repellent",
                 "insect spray",
@@ -2312,7 +2704,7 @@
               ]
             },
             {
-              "id": "a31",
+              "id": "a40",
               "tier": 2,
               "why": "Shops sell them beside your powder, but anyone can copy a scrubber.",
               "say": [
@@ -2327,7 +2719,7 @@
               ]
             },
             {
-              "id": "a32",
+              "id": "a41",
               "tier": 2,
               "why": "Your factory could mix it, but in 1992 most families used one soap for everything.",
               "say": [
@@ -2339,7 +2731,7 @@
               ]
             },
             {
-              "id": "a33",
+              "id": "a42",
               "tier": 2,
               "why": "It's a simple powder, but many families bought it only in summer.",
               "say": [
@@ -2352,7 +2744,7 @@
               ]
             },
             {
-              "id": "a34",
+              "id": "a43",
               "tier": 2,
               "why": "Your factory could mix it, but few homes bought a cleaner just for glass.",
               "say": [
@@ -2365,7 +2757,7 @@
               ]
             },
             {
-              "id": "a35",
+              "id": "a44",
               "tier": 2,
               "why": "It's a powder like yours, but only a few families starch their clothes.",
               "say": [
@@ -2375,7 +2767,7 @@
               ]
             },
             {
-              "id": "a36",
+              "id": "a45",
               "tier": 2,
               "why": "Men buy it often, but strong old brands were hard to move.",
               "say": [
@@ -2389,11 +2781,12 @@
               ]
             },
             {
-              "id": "a37",
+              "id": "a46",
               "tier": 3,
               "why": "People buy it again, but creams need new machines, and few families bought one monthly.",
               "say": [
                 "face cream",
+                "hand cream",
                 "cream",
                 "skin cream",
                 "moisturiser",
@@ -2406,7 +2799,7 @@
               ]
             },
             {
-              "id": "a38",
+              "id": "a47",
               "tier": 3,
               "why": "Few families spent money on it every month, and it's nothing like powder.",
               "say": [
@@ -2422,7 +2815,7 @@
               ]
             },
             {
-              "id": "a39",
+              "id": "a48",
               "tier": 3,
               "why": "Only some people buy it, and it changes with fashion.",
               "say": [
@@ -2437,7 +2830,7 @@
               ]
             },
             {
-              "id": "a40",
+              "id": "a49",
               "tier": 3,
               "why": "Hair care sells, but in 1992 few families used a separate conditioner.",
               "say": [
@@ -2447,7 +2840,7 @@
               ]
             },
             {
-              "id": "a41",
+              "id": "a50",
               "tier": 3,
               "why": "Buyers stay with a colour they trust, and most families never buy one.",
               "say": [
@@ -2459,7 +2852,7 @@
               ]
             },
             {
-              "id": "a42",
+              "id": "a51",
               "tier": 3,
               "why": "They're used every month, but they need paper and cotton machines you don't have.",
               "say": [
@@ -2471,7 +2864,7 @@
               ]
             },
             {
-              "id": "a43",
+              "id": "a52",
               "tier": 3,
               "why": "Few Indian homes bought it in 1992, and it needs a paper mill.",
               "say": [
@@ -2487,7 +2880,7 @@
               ]
             },
             {
-              "id": "a44",
+              "id": "a53",
               "tier": 3,
               "why": "Everyone needs one, but it's moulded plastic and lasts for months.",
               "say": [
@@ -2497,7 +2890,7 @@
               ]
             },
             {
-              "id": "a45",
+              "id": "a54",
               "tier": 3,
               "why": "Homes need one, but it lasts for a year or more.",
               "say": [
@@ -2512,7 +2905,7 @@
               ]
             },
             {
-              "id": "a46",
+              "id": "a55",
               "tier": 3,
               "why": "It goes well with washing, but one bucket lasts for years.",
               "say": [
@@ -2527,7 +2920,7 @@
               ]
             },
             {
-              "id": "a47",
+              "id": "a56",
               "tier": 3,
               "why": "Homes wanted them, but they last for years and need a whole new factory.",
               "say": [
@@ -2543,7 +2936,7 @@
               ]
             },
             {
-              "id": "a48",
+              "id": "a57",
               "tier": 3,
               "why": "Everyone wears them, but sewing is nothing like mixing powder.",
               "say": [
@@ -2554,7 +2947,6 @@
                 "shoes",
                 "chappals",
                 "uniforms",
-                "towels",
                 "bedsheets",
                 "curtains",
                 "carpet",
@@ -2562,11 +2954,13 @@
               ]
             },
             {
-              "id": "a49",
+              "id": "a58",
               "tier": 3,
               "why": "Sick people need them, but they take licences and years of tests.",
               "say": [
                 "medicines",
+                "ointment",
+                "ointments",
                 "medicine",
                 "tablets",
                 "ayurvedic medicine",
@@ -2575,7 +2969,7 @@
               ]
             },
             {
-              "id": "a50",
+              "id": "a59",
               "tier": 3,
               "why": "Not in 1992! Mobile phones reached India three years later.",
               "say": [
@@ -2590,7 +2984,7 @@
               ]
             },
             {
-              "id": "a51",
+              "id": "a60",
               "tier": 3,
               "why": "Thirsty families buy them, but they need bottling machines, not powder mixers.",
               "say": [
@@ -2605,7 +2999,7 @@
               ]
             },
             {
-              "id": "a52",
+              "id": "a61",
               "tier": 3,
               "why": "Children need them, but they sell in other shops and need other machines.",
               "say": [
@@ -2615,13 +3009,11 @@
                 "school bags",
                 "stationery",
                 "books",
-                "newspaper",
-                "magazines",
                 "comics"
               ]
             },
             {
-              "id": "a53",
+              "id": "a62",
               "tier": 3,
               "why": "Children love them, but families don't buy them monthly and you know nothing of toys.",
               "say": [
@@ -2633,7 +3025,7 @@
               ]
             },
             {
-              "id": "a54",
+              "id": "a63",
               "tier": 3,
               "why": "A family buys one in many years, and it needs a huge new factory.",
               "say": [
@@ -2647,7 +3039,7 @@
               ]
             },
             {
-              "id": "a55",
+              "id": "a64",
               "tier": 3,
               "why": "They harm people, so Stackly won't give them a better score.",
               "say": [
@@ -2661,7 +3053,7 @@
               ]
             },
             {
-              "id": "a56",
+              "id": "a65",
               "tier": 3,
               "why": "It lasts for years, and making it is nothing like making powder.",
               "say": [
@@ -2679,7 +3071,7 @@
               ]
             },
             {
-              "id": "a57",
+              "id": "a66",
               "tier": 3,
               "why": "It's bought on special days, and it has nothing to do with powder.",
               "say": [
@@ -2691,7 +3083,7 @@
               ]
             },
             {
-              "id": "a58",
+              "id": "a67",
               "tier": 3,
               "why": "Homes need them, but making them takes an electrical factory.",
               "say": [
@@ -2703,19 +3095,18 @@
               ]
             },
             {
-              "id": "a59",
+              "id": "a68",
               "tier": 3,
               "why": "It's made of chemicals, but a home is painted once in several years.",
               "say": [
                 "paint",
                 "paints",
                 "wall paint",
-                "distemper",
-                "glue"
+                "distemper"
               ]
             },
             {
-              "id": "a60",
+              "id": "a69",
               "tier": 3,
               "why": "Farmers buy it, not the families who buy your powder.",
               "say": [
@@ -2727,7 +3118,7 @@
               ]
             },
             {
-              "id": "a61",
+              "id": "a70",
               "tier": 3,
               "why": "Families need it, but it takes licences, tanks and pipes.",
               "say": [
@@ -2740,7 +3131,7 @@
               ]
             },
             {
-              "id": "a62",
+              "id": "a71",
               "tier": 3,
               "why": "Few Indian families bought anything special for pets in 1992.",
               "say": [
@@ -2753,7 +3144,7 @@
               ]
             },
             {
-              "id": "a63",
+              "id": "a72",
               "tier": 3,
               "why": "Shops need them, but anyone can make them and the profit is tiny.",
               "say": [
@@ -2767,7 +3158,7 @@
               ]
             },
             {
-              "id": "a64",
+              "id": "a73",
               "tier": 3,
               "why": "They're made in kitchens, far from cleaning chemicals.",
               "say": [
@@ -2782,7 +3173,7 @@
               ]
             },
             {
-              "id": "a65",
+              "id": "a74",
               "tier": 3,
               "why": "It's used rarely, so a tin lasts for a year.",
               "say": [
@@ -2800,6 +3191,7 @@
         },
         {
           "kind": "typed",
+          "rule": "save",
           "year": 1997,
           "title": "The cheapest powder",
           "stage": 3,
@@ -2809,6 +3201,100 @@
           "answers": [
             {
               "id": "a01",
+              "tier": 3,
+              "why": "It's fair, and good workers stay, but it doesn't make the packet cheaper.",
+              "say": [
+                "pay staff on time",
+                "pay on time",
+                "pay workers on time"
+              ]
+            },
+            {
+              "id": "a02",
+              "tier": 2,
+              "why": "Another factory could make it, but it wants a profit of its own.",
+              "say": [
+                "another factory",
+                "give the job to another factory",
+                "outsource",
+                "outsourcing",
+                "contract factory"
+              ]
+            },
+            {
+              "id": "a03",
+              "tier": 2,
+              "why": "Clean water is worth saving, but it costs very little next to the chemicals.",
+              "say": [
+                "use less water",
+                "work with less water",
+                "save water",
+                "make it with half the water"
+              ]
+            },
+            {
+              "id": "a04",
+              "tier": 3,
+              "why": "Old machines cost less to buy, but they stop more often and waste more powder.",
+              "say": [
+                "old machines",
+                "use old machines",
+                "second hand machines",
+                "used machines"
+              ]
+            },
+            {
+              "id": "a05",
+              "tier": 2,
+              "why": "One big factory runs cheaply, but the packets then travel much further to the shops.",
+              "say": [
+                "one big factory",
+                "one big factory instead of many small",
+                "one large factory"
+              ]
+            },
+            {
+              "id": "a06",
+              "tier": 3,
+              "why": "Monkeys work for bananas, but they'd open more packets than they filled.",
+              "say": [
+                "let monkeys pack it",
+                "monkeys",
+                "trained monkeys"
+              ]
+            },
+            {
+              "id": "a07",
+              "tier": 3,
+              "why": "Sand is cheap, but it would scratch the clothes and lose every buyer.",
+              "say": [
+                "mix in sand",
+                "sand",
+                "add sand"
+              ]
+            },
+            {
+              "id": "a08",
+              "tier": 3,
+              "why": "There's no air on the Moon, no water, and a very long road to the shops.",
+              "say": [
+                "move to the moon",
+                "factory on the moon",
+                "moon"
+              ]
+            },
+            {
+              "id": "a09",
+              "tier": 2,
+              "why": "The bulbs would cost less, and so would very little else.",
+              "say": [
+                "turn off the lights",
+                "switch off the lights",
+                "work in the dark"
+              ]
+            },
+            {
+              "id": "a10",
               "tier": 0,
               "why": "It's one of the biggest things in the powder, and making it yourself keeps the supplier's profit.",
               "say": [
@@ -2821,7 +3307,7 @@
               ]
             },
             {
-              "id": "a02",
+              "id": "a11",
               "tier": 0,
               "why": "Sea salt is where soda ash begins, and it costs very little on your coast.",
               "say": [
@@ -2834,7 +3320,7 @@
               ]
             },
             {
-              "id": "a03",
+              "id": "a12",
               "tier": 0,
               "why": "Their profit becomes yours, and nobody can raise the price on you.",
               "say": [
@@ -2842,7 +3328,6 @@
                 "buy a supplier",
                 "take over supplier",
                 "merge with supplier",
-                "buy suppliers",
                 "acquire supplier",
                 "buy the chemical company",
                 "own the supplier",
@@ -2850,7 +3335,7 @@
               ]
             },
             {
-              "id": "a04",
+              "id": "a13",
               "tier": 0,
               "why": "Big plants use a lot of power, so making your own saves money every day.",
               "say": [
@@ -2865,11 +3350,14 @@
               ]
             },
             {
-              "id": "a05",
+              "id": "a14",
               "tier": 0,
               "why": "Moving heavy chemicals costs a lot, so a shorter trip saves money on every load.",
               "say": [
                 "factory near raw materials",
+                "factory closer to the salt",
+                "move the factory closer to the salt",
+                "closer to suppliers",
                 "factory near the sea",
                 "near the sea",
                 "near port",
@@ -2883,7 +3371,7 @@
               ]
             },
             {
-              "id": "a06",
+              "id": "a15",
               "tier": 0,
               "why": "Shops that pay at once save you the cost of borrowing.",
               "say": [
@@ -2897,7 +3385,7 @@
               ]
             },
             {
-              "id": "a07",
+              "id": "a16",
               "tier": 0,
               "why": "A stronger powder fills smaller packets, so you pack and move less for the same wash.",
               "say": [
@@ -2910,7 +3398,7 @@
               ]
             },
             {
-              "id": "a08",
+              "id": "a17",
               "tier": 0,
               "why": "Printing and filling your own packets keeps one more profit at home.",
               "say": [
@@ -2924,7 +3412,7 @@
               ]
             },
             {
-              "id": "a09",
+              "id": "a18",
               "tier": 1,
               "why": "You stop paying someone else's profit, and the powder stays the same.",
               "say": [
@@ -2947,7 +3435,7 @@
               ]
             },
             {
-              "id": "a10",
+              "id": "a19",
               "tier": 1,
               "why": "The cost of the machines is shared by more packets, so each one costs less.",
               "say": [
@@ -2968,7 +3456,7 @@
               ]
             },
             {
-              "id": "a11",
+              "id": "a20",
               "tier": 1,
               "why": "Suppliers charge less for a big order, and the powder stays the same.",
               "say": [
@@ -2984,7 +3472,7 @@
               ]
             },
             {
-              "id": "a12",
+              "id": "a21",
               "tier": 1,
               "why": "A plain packet costs less than a fancy one, and the powder inside is the same.",
               "say": [
@@ -3004,7 +3492,7 @@
               ]
             },
             {
-              "id": "a13",
+              "id": "a22",
               "tier": 1,
               "why": "Each seller in the chain takes a cut, so fewer of them means a cheaper packet.",
               "say": [
@@ -3027,7 +3515,7 @@
               ]
             },
             {
-              "id": "a14",
+              "id": "a23",
               "tier": 1,
               "why": "The machines cost the same whether they run or rest, so use them all day.",
               "say": [
@@ -3042,14 +3530,13 @@
               ]
             },
             {
-              "id": "a15",
+              "id": "a24",
               "tier": 1,
               "why": "Less spilled powder and less wasted heat means a lower cost for every packet.",
               "say": [
                 "reduce waste",
                 "less waste",
                 "no waste",
-                "save water",
                 "recycle water",
                 "recycling",
                 "recycle",
@@ -3059,7 +3546,7 @@
               ]
             },
             {
-              "id": "a16",
+              "id": "a25",
               "tier": 1,
               "why": "Machines fill packets faster, and the powder stays the same.",
               "say": [
@@ -3080,7 +3567,7 @@
               ]
             },
             {
-              "id": "a17",
+              "id": "a26",
               "tier": 1,
               "why": "A better mix can clean as well with less of the costly parts.",
               "say": [
@@ -3098,7 +3585,7 @@
               ]
             },
             {
-              "id": "a18",
+              "id": "a27",
               "tier": 1,
               "why": "Shorter trips save fuel on every packet you send out.",
               "say": [
@@ -3113,23 +3600,19 @@
               ]
             },
             {
-              "id": "a19",
+              "id": "a28",
               "tier": 2,
               "why": "It means fewer packets to buy, but shops and buyers would need tins of their own.",
               "say": [
                 "sell loose powder",
-                "refill packs",
-                "refill",
                 "loose powder",
-                "refills",
-                "reuse packets",
                 "bring your own container",
-                "reuse",
-                "refillable"
+                "no packets",
+                "loose"
               ]
             },
             {
-              "id": "a20",
+              "id": "a29",
               "tier": 2,
               "why": "It saves money now, but the supplier can raise the price next year.",
               "say": [
@@ -3146,7 +3629,7 @@
               ]
             },
             {
-              "id": "a21",
+              "id": "a30",
               "tier": 2,
               "why": "A new supplier may charge less today, but nothing stops them raising it later.",
               "say": [
@@ -3161,7 +3644,7 @@
               ]
             },
             {
-              "id": "a22",
+              "id": "a31",
               "tier": 2,
               "why": "The price stays fixed for a while, and then you have to bargain again.",
               "say": [
@@ -3178,7 +3661,7 @@
               ]
             },
             {
-              "id": "a23",
+              "id": "a32",
               "tier": 2,
               "why": "It's a good habit, but wages are a small part of what a packet costs.",
               "say": [
@@ -3192,7 +3675,7 @@
               ]
             },
             {
-              "id": "a24",
+              "id": "a33",
               "tier": 2,
               "why": "Your trucks save a little, but fuel and drivers still cost the same.",
               "say": [
@@ -3205,7 +3688,7 @@
               ]
             },
             {
-              "id": "a25",
+              "id": "a34",
               "tier": 2,
               "why": "It helps a little, but fuel prices go up for everyone.",
               "say": [
@@ -3224,7 +3707,7 @@
               ]
             },
             {
-              "id": "a26",
+              "id": "a35",
               "tier": 2,
               "why": "It saves a little rent, but chemicals cost far more than land.",
               "say": [
@@ -3240,7 +3723,7 @@
               ]
             },
             {
-              "id": "a27",
+              "id": "a36",
               "tier": 2,
               "why": "It's a sensible saving, but it's tiny next to the chemicals.",
               "say": [
@@ -3255,7 +3738,7 @@
               ]
             },
             {
-              "id": "a28",
+              "id": "a37",
               "tier": 2,
               "why": "It's cheaper for buyers today, but you earn less and the cost hasn't moved.",
               "say": [
@@ -3276,9 +3759,9 @@
               ]
             },
             {
-              "id": "a29",
+              "id": "a38",
               "tier": 2,
-              "why": "It saves on each packet, but import duty was high in 1995.",
+              "why": "It saves on each packet, but import duty was high in 1997.",
               "say": [
                 "import chemicals",
                 "import cheaper",
@@ -3291,7 +3774,7 @@
               ]
             },
             {
-              "id": "a30",
+              "id": "a39",
               "tier": 2,
               "why": "It saves a little on the bills, but the chemicals cost far more.",
               "say": [
@@ -3312,7 +3795,7 @@
               ]
             },
             {
-              "id": "a31",
+              "id": "a40",
               "tier": 2,
               "why": "Powder needs no perfume to clean, but there's very little in it to save.",
               "say": [
@@ -3328,7 +3811,7 @@
               ]
             },
             {
-              "id": "a32",
+              "id": "a41",
               "tier": 2,
               "why": "It's cheaper to make, but salt doesn't clean, so go easy with it.",
               "say": [
@@ -3339,7 +3822,7 @@
               ]
             },
             {
-              "id": "a33",
+              "id": "a42",
               "tier": 2,
               "why": "Your coins go further, but people soon see the packet is smaller.",
               "say": [
@@ -3357,7 +3840,7 @@
               ]
             },
             {
-              "id": "a34",
+              "id": "a43",
               "tier": 3,
               "why": "Yes, but how? Name the cost you'd cut.",
               "say": [
@@ -3371,10 +3854,11 @@
                 "make it cheaper",
                 "reduce cost",
                 "lower cost"
-              ]
+              ],
+              "vague": true
             },
             {
-              "id": "a35",
+              "id": "a44",
               "tier": 3,
               "why": "A good aim. Which part of the work would you make quicker?",
               "say": [
@@ -3385,10 +3869,11 @@
                 "work smarter",
                 "better management",
                 "planning"
-              ]
+              ],
+              "vague": true
             },
             {
-              "id": "a36",
+              "id": "a45",
               "tier": 3,
               "why": "It's cheaper, but the powder gets worse, and buyers notice in one wash.",
               "say": [
@@ -3407,7 +3892,7 @@
               ]
             },
             {
-              "id": "a37",
+              "id": "a46",
               "tier": 3,
               "why": "Plants sound kinder, but they cost more than chemicals and clean less.",
               "say": [
@@ -3420,24 +3905,28 @@
               ]
             },
             {
-              "id": "a38",
-              "tier": 3,
+              "id": "a47",
+              "tier": 2,
               "why": "It saves money at once, but people soon forget a brand they never see.",
               "say": [
                 "less advertising",
+                "dont spend on tv ads",
+                "less tv ads",
+                "no tv ads",
+                "give up tv ads",
+                "stop tv ads",
                 "cut advertising",
                 "fewer ads",
                 "no ads",
                 "stop advertising",
                 "no advertising",
                 "dont advertise",
-                "stop tv ads",
                 "spend less on ads",
                 "stop ads"
               ]
             },
             {
-              "id": "a39",
+              "id": "a48",
               "tier": 3,
               "why": "Good workers would leave, and it isn't fair to them.",
               "say": [
@@ -3454,7 +3943,7 @@
               ]
             },
             {
-              "id": "a40",
+              "id": "a49",
               "tier": 3,
               "why": "Fewer people can't run the same factory for long.",
               "say": [
@@ -3468,7 +3957,7 @@
               ]
             },
             {
-              "id": "a41",
+              "id": "a50",
               "tier": 3,
               "why": "A few relatives can't run a large factory, and work should be paid.",
               "say": [
@@ -3481,7 +3970,7 @@
               ]
             },
             {
-              "id": "a42",
+              "id": "a51",
               "tier": 3,
               "why": "It helps, but it's the government's choice, and it can end any year.",
               "say": [
@@ -3497,9 +3986,9 @@
               ]
             },
             {
-              "id": "a43",
+              "id": "a52",
               "tier": 3,
-              "why": "The sun is free, but solar panels cost far too much in 1995.",
+              "why": "The sun is free, but solar panels cost far too much in 1997.",
               "say": [
                 "solar power",
                 "solar",
@@ -3510,7 +3999,7 @@
               ]
             },
             {
-              "id": "a44",
+              "id": "a53",
               "tier": 3,
               "why": "You'd have to pay it back with interest, which adds a cost.",
               "say": [
@@ -3523,7 +4012,7 @@
               ]
             },
             {
-              "id": "a45",
+              "id": "a54",
               "tier": 3,
               "why": "It brings in money, but the powder costs the same to make.",
               "say": [
@@ -3539,7 +4028,7 @@
               ]
             },
             {
-              "id": "a46",
+              "id": "a55",
               "tier": 3,
               "why": "That does the opposite: the packet would cost people more.",
               "say": [
@@ -3551,7 +4040,7 @@
               ]
             },
             {
-              "id": "a47",
+              "id": "a56",
               "tier": 3,
               "why": "Smaller batches make each packet cost more, not less.",
               "say": [
@@ -3567,7 +4056,7 @@
               ]
             },
             {
-              "id": "a48",
+              "id": "a57",
               "tier": 3,
               "why": "It ends the price fight, but it costs a fortune and the law may not allow it.",
               "say": [
@@ -3586,7 +4075,7 @@
               ]
             },
             {
-              "id": "a49",
+              "id": "a58",
               "tier": 3,
               "why": "Shipping heavy powder back home would cost more than you'd save.",
               "say": [
@@ -3594,14 +4083,13 @@
                 "factory in china",
                 "move to china",
                 "make in china",
-                "outsource",
                 "make it abroad"
               ]
             },
             {
-              "id": "a50",
+              "id": "a59",
               "tier": 3,
-              "why": "Not in 1995! Almost no Indian homes were online.",
+              "why": "Not in 1997! Almost no Indian homes were online.",
               "say": [
                 "sell online",
                 "online",
@@ -3615,7 +4103,7 @@
               ]
             },
             {
-              "id": "a51",
+              "id": "a60",
               "tier": 3,
               "why": "It's quicker, but bad packets would slip through to buyers.",
               "say": [
@@ -3626,7 +4114,7 @@
               ]
             },
             {
-              "id": "a52",
+              "id": "a61",
               "tier": 3,
               "why": "The price drops, but your cost doesn't, so you lose money on each packet.",
               "say": [
@@ -3646,7 +4134,7 @@
               ]
             },
             {
-              "id": "a53",
+              "id": "a62",
               "tier": 3,
               "why": "Adverts bring buyers, but they add to the cost of each packet.",
               "say": [
@@ -3660,7 +4148,7 @@
               ]
             },
             {
-              "id": "a54",
+              "id": "a63",
               "tier": 3,
               "why": "It's slower by hand, so each packet would cost more.",
               "say": [
@@ -3673,7 +4161,7 @@
               ]
             },
             {
-              "id": "a55",
+              "id": "a64",
               "tier": 3,
               "why": "Card boxes are strong, but they cost more than a thin packet.",
               "say": [
@@ -3686,7 +4174,7 @@
               ]
             },
             {
-              "id": "a56",
+              "id": "a65",
               "tier": 3,
               "why": "That's against the law, so Stackly won't give it a better score.",
               "say": [
@@ -3700,7 +4188,7 @@
               ]
             },
             {
-              "id": "a57",
+              "id": "a66",
               "tier": 3,
               "why": "A bicycle costs little, but it can't carry powder across a country.",
               "say": [
@@ -3711,7 +4199,7 @@
               ]
             },
             {
-              "id": "a58",
+              "id": "a67",
               "tier": 3,
               "why": "It protects an idea, but it doesn't make a packet cheaper.",
               "say": [
@@ -3722,7 +4210,7 @@
               ]
             },
             {
-              "id": "a59",
+              "id": "a68",
               "tier": 3,
               "why": "A new look doesn't change what the powder costs to make.",
               "say": [
@@ -3734,7 +4222,7 @@
               ]
             },
             {
-              "id": "a60",
+              "id": "a69",
               "tier": 2,
               "why": "Members share the profit, but the chemicals cost the same.",
               "say": [
@@ -3745,7 +4233,7 @@
               ]
             },
             {
-              "id": "a61",
+              "id": "a70",
               "tier": 3,
               "why": "Hoping is free, but the chemical bill stays the same.",
               "say": [
@@ -3767,6 +4255,7 @@
         },
         {
           "kind": "typed",
+          "rule": "use",
           "year": 2016,
           "title": "Beyond powder",
           "stage": 4,
@@ -3776,6 +4265,110 @@
           "answers": [
             {
               "id": "a01",
+              "tier": 2,
+              "why": "It's mostly flour, salt and water, but only a few toy shops would buy it.",
+              "say": [
+                "play dough",
+                "playdough",
+                "play doh",
+                "modelling clay"
+              ]
+            },
+            {
+              "id": "a02",
+              "tier": 1,
+              "why": "Phone screens need clear glass, and soda ash is a main part of it.",
+              "say": [
+                "phone glass",
+                "glass for phones",
+                "phone screens"
+              ]
+            },
+            {
+              "id": "a03",
+              "tier": 2,
+              "why": "Making aluminium uses soda ash, but the metal itself needs ore and huge amounts of power.",
+              "say": [
+                "aluminium",
+                "aluminium foil",
+                "aluminum foil",
+                "foil"
+              ]
+            },
+            {
+              "id": "a04",
+              "tier": 2,
+              "why": "Cows need salt every day, but you'd have to reach farms one by one.",
+              "say": [
+                "farmers",
+                "cattle farmers",
+                "farmer",
+                "salt for farmers"
+              ]
+            },
+            {
+              "id": "a05",
+              "tier": 3,
+              "why": "Kitchens use salt daily, but each one needs only a small bag.",
+              "say": [
+                "restaurants",
+                "dhabas",
+                "dhaba",
+                "army",
+                "canteens",
+                "restaurant",
+                "hotel kitchens"
+              ]
+            },
+            {
+              "id": "a06",
+              "tier": 3,
+              "why": "Vampires are said to stay away from salt, so sales would be slow.",
+              "say": [
+                "dracula",
+                "vampires",
+                "vampire",
+                "sell to dracula"
+              ]
+            },
+            {
+              "id": "a07",
+              "tier": 3,
+              "why": "Snowmen and salt don't get on: it melts them.",
+              "say": [
+                "snowmen",
+                "snowman",
+                "sell it to snowmen"
+              ]
+            },
+            {
+              "id": "a08",
+              "tier": 2,
+              "why": "The sea has done it for free since the beginning, so buyers would be few.",
+              "say": [
+                "sea water",
+                "salt water",
+                "ocean in a box"
+              ]
+            },
+            {
+              "id": "a09",
+              "tier": 3,
+              "why": "Which business there? Name what they'd use it for.",
+              "say": [
+                "china",
+                "america",
+                "india",
+                "other countries people",
+                "everyone",
+                "people",
+                "homes",
+                "families"
+              ],
+              "vague": true
+            },
+            {
+              "id": "a10",
               "tier": 0,
               "why": "Homes and shops filter hard water, and salt is what keeps the filters working.",
               "say": [
@@ -3793,7 +4386,7 @@
               ]
             },
             {
-              "id": "a02",
+              "id": "a11",
               "tier": 0,
               "why": "Leather needs a lot of salt to keep it from rotting, so tanneries order all year.",
               "say": [
@@ -3806,7 +4399,7 @@
               ]
             },
             {
-              "id": "a03",
+              "id": "a12",
               "tier": 0,
               "why": "Cloth mills use both soda ash and salt to fix colours, so you'd sell them two things at once.",
               "say": [
@@ -3826,7 +4419,7 @@
               ]
             },
             {
-              "id": "a04",
+              "id": "a13",
               "tier": 0,
               "why": "It starts with salt and power, and paper, soap and cloth makers all need it.",
               "say": [
@@ -3837,7 +4430,7 @@
               ]
             },
             {
-              "id": "a05",
+              "id": "a14",
               "tier": 0,
               "why": "It comes from salt, and towns need it to make water safe.",
               "say": [
@@ -3851,7 +4444,7 @@
               ]
             },
             {
-              "id": "a06",
+              "id": "a15",
               "tier": 0,
               "why": "It's made with soda ash, and dishwashers were slowly reaching more homes.",
               "say": [
@@ -3862,7 +4455,7 @@
               ]
             },
             {
-              "id": "a07",
+              "id": "a16",
               "tier": 0,
               "why": "Cows need salt every day, and your plants already have plenty.",
               "say": [
@@ -3876,7 +4469,7 @@
               ]
             },
             {
-              "id": "a08",
+              "id": "a17",
               "tier": 2,
               "why": "Hospitals use it every day, but it needs licences and very clean rooms.",
               "say": [
@@ -3890,19 +4483,17 @@
               ]
             },
             {
-              "id": "a09",
+              "id": "a18",
               "tier": 0,
               "why": "Glass for solar panels needs plenty of soda ash, and more panels go up each year.",
               "say": [
                 "solar glass",
                 "glass for solar panels",
-                "solar panel glass",
-                "phone glass",
-                "glass for phones"
+                "solar panel glass"
               ]
             },
             {
-              "id": "a10",
+              "id": "a19",
               "tier": 1,
               "why": "Soda ash is a main part of glass, and glass is needed everywhere.",
               "say": [
@@ -3927,11 +4518,13 @@
               ]
             },
             {
-              "id": "a11",
+              "id": "a20",
               "tier": 1,
               "why": "It comes from soda ash, and bakers and kitchens never stop using it.",
               "say": [
                 "baking soda",
+                "baking",
+                "baking companies",
                 "sodium bicarbonate",
                 "baking powder",
                 "bicarbonate of soda",
@@ -3940,7 +4533,7 @@
               ]
             },
             {
-              "id": "a12",
+              "id": "a21",
               "tier": 1,
               "why": "Every kitchen needs it, and shops already know your name.",
               "say": [
@@ -3959,7 +4552,7 @@
               ]
             },
             {
-              "id": "a13",
+              "id": "a22",
               "tier": 1,
               "why": "Many factories need it, and you already know how to make it well.",
               "say": [
@@ -3973,7 +4566,7 @@
               ]
             },
             {
-              "id": "a14",
+              "id": "a23",
               "tier": 1,
               "why": "Other countries need soda ash too, so you'd have far more buyers.",
               "say": [
@@ -3992,7 +4585,7 @@
               ]
             },
             {
-              "id": "a15",
+              "id": "a24",
               "tier": 1,
               "why": "Many chemicals begin with salt or soda ash, and you already run the plants.",
               "say": [
@@ -4011,7 +4604,7 @@
               ]
             },
             {
-              "id": "a16",
+              "id": "a25",
               "tier": 1,
               "why": "Paper mills use soda ash to turn wood into pulp, so they'd order again and again.",
               "say": [
@@ -4023,7 +4616,7 @@
               ]
             },
             {
-              "id": "a17",
+              "id": "a26",
               "tier": 1,
               "why": "A foreign soda ash maker brings new buyers, and you already know the work.",
               "say": [
@@ -4038,7 +4631,7 @@
               ]
             },
             {
-              "id": "a18",
+              "id": "a27",
               "tier": 2,
               "why": "It uses both, but rivals are already taking those buyers.",
               "say": [
@@ -4051,7 +4644,7 @@
               ]
             },
             {
-              "id": "a19",
+              "id": "a28",
               "tier": 1,
               "why": "It uses soda ash or salt, you know the work, and homes buy it all year.",
               "say": [
@@ -4064,13 +4657,15 @@
                 "dish soap",
                 "dishwashing liquid",
                 "washing soda",
+                "sell soda to dhobi",
+                "soda for washing",
                 "cleaning",
                 "cleaner",
                 "stain remover"
               ]
             },
             {
-              "id": "a20",
+              "id": "a29",
               "tier": 2,
               "why": "Potters melt soda ash into the shiny coat, but the clay and ovens would be new to you.",
               "say": [
@@ -4086,7 +4681,7 @@
               ]
             },
             {
-              "id": "a21",
+              "id": "a30",
               "tier": 2,
               "why": "Salt melts ice, but few Indian roads ever freeze.",
               "say": [
@@ -4100,7 +4695,7 @@
               ]
             },
             {
-              "id": "a22",
+              "id": "a31",
               "tier": 2,
               "why": "Salt keeps fish for weeks, but more boats now use ice.",
               "say": [
@@ -4113,7 +4708,7 @@
               ]
             },
             {
-              "id": "a23",
+              "id": "a32",
               "tier": 2,
               "why": "Food makers need salt every day, but running a kitchen is a new skill for you.",
               "say": [
@@ -4138,7 +4733,7 @@
               ]
             },
             {
-              "id": "a24",
+              "id": "a33",
               "tier": 2,
               "why": "They use salt, but only a few people buy them.",
               "say": [
@@ -4152,7 +4747,7 @@
               ]
             },
             {
-              "id": "a25",
+              "id": "a34",
               "tier": 2,
               "why": "Salt makes the ice colder, but most homes have a fridge now.",
               "say": [
@@ -4163,7 +4758,7 @@
               ]
             },
             {
-              "id": "a26",
+              "id": "a35",
               "tier": 2,
               "why": "Batteries that use sodium could be big one day, but in 2016 they were still in the lab.",
               "say": [
@@ -4174,18 +4769,17 @@
               ]
             },
             {
-              "id": "a27",
+              "id": "a36",
               "tier": 2,
               "why": "Soda ash helps clean the ore, but a metal plant costs a fortune.",
               "say": [
-                "aluminium",
                 "aluminum",
                 "metals",
                 "alumina"
               ]
             },
             {
-              "id": "a28",
+              "id": "a37",
               "tier": 2,
               "why": "Some use soda ash, but medicines need licences and years of tests.",
               "say": [
@@ -4202,7 +4796,7 @@
               ]
             },
             {
-              "id": "a29",
+              "id": "a38",
               "tier": 2,
               "why": "It uses a little salt or soda, but old brands are hard to beat.",
               "say": [
@@ -4219,7 +4813,7 @@
               ]
             },
             {
-              "id": "a30",
+              "id": "a39",
               "tier": 2,
               "why": "Builders always need it and you can run big plants, but it uses no soda ash or salt.",
               "say": [
@@ -4233,7 +4827,7 @@
               ]
             },
             {
-              "id": "a31",
+              "id": "a40",
               "tier": 2,
               "why": "It begins with salt, but giant companies make it far more cheaply.",
               "say": [
@@ -4249,7 +4843,7 @@
               ]
             },
             {
-              "id": "a32",
+              "id": "a41",
               "tier": 2,
               "why": "Paper needs soda ash, but it also needs forests, water and a whole new mill.",
               "say": [
@@ -4263,7 +4857,7 @@
               ]
             },
             {
-              "id": "a33",
+              "id": "a42",
               "tier": 2,
               "why": "Farmers need it and it's made in plants like yours, but it uses little of your salt.",
               "say": [
@@ -4277,7 +4871,7 @@
               ]
             },
             {
-              "id": "a34",
+              "id": "a43",
               "tier": 2,
               "why": "It's a mix of chemicals, but it needs very little soda ash or salt.",
               "say": [
@@ -4292,7 +4886,7 @@
               ]
             },
             {
-              "id": "a35",
+              "id": "a44",
               "tier": 2,
               "why": "They do use soda ash or salt, but only a little each year.",
               "say": [
@@ -4303,7 +4897,7 @@
               ]
             },
             {
-              "id": "a36",
+              "id": "a45",
               "tier": 3,
               "why": "The fizz can start with baking soda, but drinks need new factories and a famous name.",
               "say": [
@@ -4322,7 +4916,7 @@
               ]
             },
             {
-              "id": "a37",
+              "id": "a46",
               "tier": 3,
               "why": "Good, but which industries? Glass, paper and cloth each want something different.",
               "say": [
@@ -4334,10 +4928,11 @@
                 "factories",
                 "supply other companies",
                 "industries"
-              ]
+              ],
+              "vague": true
             },
             {
-              "id": "a38",
+              "id": "a47",
               "tier": 3,
               "why": "Which company? It should be one that needs what you make.",
               "say": [
@@ -4348,10 +4943,11 @@
                 "acquisition",
                 "partnership",
                 "invest"
-              ]
+              ],
+              "vague": true
             },
             {
-              "id": "a39",
+              "id": "a48",
               "tier": 3,
               "why": "They're dangerous, so Stackly won't give them a better score.",
               "say": [
@@ -4366,7 +4962,7 @@
               ]
             },
             {
-              "id": "a40",
+              "id": "a49",
               "tier": 3,
               "why": "Builders need them, but they use none of your soda ash or salt.",
               "say": [
@@ -4382,7 +4978,7 @@
               ]
             },
             {
-              "id": "a41",
+              "id": "a50",
               "tier": 3,
               "why": "It's a giant trade, but it needs ore and huge furnaces, not soda ash.",
               "say": [
@@ -4393,7 +4989,7 @@
               ]
             },
             {
-              "id": "a42",
+              "id": "a51",
               "tier": 3,
               "why": "It has steady buyers, but nothing in it uses soda ash or salt.",
               "say": [
@@ -4406,7 +5002,7 @@
               ]
             },
             {
-              "id": "a43",
+              "id": "a52",
               "tier": 3,
               "why": "They're growing fast, but a soda ash plant can't make the panels themselves.",
               "say": [
@@ -4422,7 +5018,7 @@
               ]
             },
             {
-              "id": "a44",
+              "id": "a53",
               "tier": 3,
               "why": "They're growing, but these need lithium, not the salt you have.",
               "say": [
@@ -4438,7 +5034,7 @@
               ]
             },
             {
-              "id": "a45",
+              "id": "a54",
               "tier": 3,
               "why": "It needs a little salt, but drilling and refining are a different world.",
               "say": [
@@ -4453,7 +5049,7 @@
               ]
             },
             {
-              "id": "a46",
+              "id": "a55",
               "tier": 3,
               "why": "People always need homes, but that uses nothing your plants make.",
               "say": [
@@ -4471,7 +5067,7 @@
               ]
             },
             {
-              "id": "a47",
+              "id": "a56",
               "tier": 3,
               "why": "The clothes themselves are sewn, and your plants can't help with that.",
               "say": [
@@ -4486,7 +5082,7 @@
               ]
             },
             {
-              "id": "a48",
+              "id": "a57",
               "tier": 3,
               "why": "Other groups dig for a living, but it uses nothing your plants make.",
               "say": [
@@ -4499,7 +5095,7 @@
               ]
             },
             {
-              "id": "a49",
+              "id": "a58",
               "tier": 3,
               "why": "The bulb is glass, but the light inside is electronics you don't know.",
               "say": [
@@ -4511,7 +5107,7 @@
               ]
             },
             {
-              "id": "a50",
+              "id": "a59",
               "tier": 3,
               "why": "A car needs thousands of parts, and none of them is soda ash.",
               "say": [
@@ -4526,7 +5122,7 @@
               ]
             },
             {
-              "id": "a51",
+              "id": "a60",
               "tier": 3,
               "why": "Phones need electronics, and your plants make chemicals.",
               "say": [
@@ -4543,7 +5139,7 @@
               ]
             },
             {
-              "id": "a52",
+              "id": "a61",
               "tier": 3,
               "why": "Code needs programmers, not salt.",
               "say": [
@@ -4565,7 +5161,7 @@
               ]
             },
             {
-              "id": "a53",
+              "id": "a62",
               "tier": 3,
               "why": "Guests need rooms and food, and your plants can't help.",
               "say": [
@@ -4573,15 +5169,13 @@
                 "hotel",
                 "tourism",
                 "travel",
-                "restaurants",
-                "restaurant",
                 "resorts",
                 "cafe",
                 "fast food"
               ]
             },
             {
-              "id": "a54",
+              "id": "a63",
               "tier": 3,
               "why": "Hospitals do good work, but they need doctors, not soda ash.",
               "say": [
@@ -4593,7 +5187,7 @@
               ]
             },
             {
-              "id": "a55",
+              "id": "a64",
               "tier": 3,
               "why": "Teaching matters, but it doesn't use what your plants make.",
               "say": [
@@ -4608,7 +5202,7 @@
               ]
             },
             {
-              "id": "a56",
+              "id": "a65",
               "tier": 3,
               "why": "Selling other people's goods doesn't use your soda ash or salt.",
               "say": [
@@ -4625,7 +5219,7 @@
               ]
             },
             {
-              "id": "a57",
+              "id": "a66",
               "tier": 3,
               "why": "Money is a very different trade from chemicals.",
               "say": [
@@ -4642,7 +5236,7 @@
               ]
             },
             {
-              "id": "a58",
+              "id": "a67",
               "tier": 3,
               "why": "Films are a gamble, and they use nothing you make.",
               "say": [
@@ -4661,7 +5255,7 @@
               ]
             },
             {
-              "id": "a59",
+              "id": "a68",
               "tier": 3,
               "why": "Planes and rockets are a long way from soda ash.",
               "say": [
@@ -4678,7 +5272,7 @@
               ]
             },
             {
-              "id": "a60",
+              "id": "a69",
               "tier": 3,
               "why": "Phone networks cost billions and use nothing you make.",
               "say": [
@@ -4691,7 +5285,7 @@
               ]
             },
             {
-              "id": "a61",
+              "id": "a70",
               "tier": 3,
               "why": "Plants need soil without much salt, so your plants can't help a farm.",
               "say": [
@@ -4708,7 +5302,7 @@
               ]
             },
             {
-              "id": "a62",
+              "id": "a71",
               "tier": 3,
               "why": "People buy it daily, but it spoils fast and needs a new network.",
               "say": [
@@ -4719,7 +5313,7 @@
               ]
             },
             {
-              "id": "a63",
+              "id": "a72",
               "tier": 3,
               "why": "They harm people, so Stackly won't give them a better score.",
               "say": [
@@ -4732,7 +5326,7 @@
               ]
             },
             {
-              "id": "a64",
+              "id": "a73",
               "tier": 3,
               "why": "Wood and metal goods use nothing your plants make.",
               "say": [
@@ -4748,7 +5342,7 @@
               ]
             },
             {
-              "id": "a65",
+              "id": "a74",
               "tier": 3,
               "why": "Moving goods is a service, and it uses none of your soda ash.",
               "say": [
@@ -4762,7 +5356,7 @@
               ]
             },
             {
-              "id": "a66",
+              "id": "a75",
               "tier": 3,
               "why": "It's kind, but the question is what to make or sell.",
               "say": [
@@ -4771,7 +5365,8 @@
                 "donations",
                 "foundation",
                 "donate"
-              ]
+              ],
+              "vague": true
             }
           ],
           "real": {
