@@ -2,7 +2,7 @@
 // brings its walls, its rooms and two pictures of its light; this file gives
 // it the day's colours and goods, and says what moves, what opens and what
 // can be tapped. Until a model has arrived, buildings.ts stands in for it.
-import { Box3, CircleGeometry, Group, InstancedMesh, Mesh, PlaneGeometry, Vector3, Color, type Object3D } from "three";
+import { Box3, CircleGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3, Color, type Object3D } from "three";
 import type { Built } from "./buildings";
 import { Kit, S, type Tap } from "./kit";
 import type { Lux } from "./lux";
@@ -110,7 +110,37 @@ export function fillWater(all: Model["marks"], group: Group, pools: NonNullable<
   group.userData.wet = wet;
 }
 
+/** Middle, width, height, turn and lean of each window (models/windows.py). */
+type Pane = [number, number, number, number, number, number, number];
+const PANE = new PlaneGeometry(1, 1);
+const LIT = new MeshBasicMaterial({ color: new Color(1.5, 0.92, 0.4), transparent: true, opacity: 0.72, depthWrite: false });
+const OUT = new MeshBasicMaterial({ color: new Color(0.012, 0.02, 0.045), transparent: true, opacity: 0.86, depthWrite: false });
+
+/** A tap on a window: a light comes on in the room; by night the next tap puts it out. */
+function windowTaps(list: Pane[], group: Group): Tap[] {
+  return list.map(([x, y, z, w, h, ry, rx]) => {
+    const at = new Mesh(PANE, LIT);
+    at.position.set(x, y, z);
+    at.rotation.set(rx, ry, 0, "YXZ");
+    at.scale.set(w, h, 1);
+    at.updateMatrix();
+    at.userData.sharedGeo = true;
+    let state = 0;
+    return {
+      kind: "window",
+      box: new Box3(new Vector3(-0.5, -0.5, -0.15), new Vector3(0.5, 0.5, 0.15)).applyMatrix4(at.matrix),
+      flip: (night) => {
+        state = (state + 1) % (night ? 3 : 2);
+        at.material = state === 2 ? OUT : LIT;
+        if (state) group.add(at);
+        else at.removeFromParent();
+      },
+    };
+  });
+}
+
 export class Heroes {
+  private windows: Record<string, Pane[]> = {};
   private kept = new Map<string, Model>();
   private asked = new Map<string, Promise<boolean>>();
   /** Slow machines: the plain versions. */
@@ -137,6 +167,12 @@ export class Heroes {
   }
   private async bring(key: string, name: string, lean: boolean) {
     const b = this.base;
+    const panes =
+      this.windows.shed ??
+      fetch(`${b}windows.json`)
+        .then((r) => r.json())
+        .then((w: Record<string, Pane[]>) => Object.assign(this.windows, w))
+        .catch(() => undefined);
     const baked = lean ? null : await fetch(`${b}${name}.json`).then((r) => r.json() as Promise<{ max: number }>).then((i) => loadBaked(`${b}${name}`, i.max, this.lux.renderer, this.kept.size ? 20 : 0));
     if (HEROES.find((f) => f?.name === name)?.cars && !this.kept.has("supercars")) {
       const c = await loadModel(`${b}supercars${lean ? "-far" : ""}.glb`, this.lux);
@@ -146,6 +182,7 @@ export class Heroes {
     const m = await loadModel(`${b}${key}.glb`, this.lux, baked, !!HEROES.find((f) => f?.name === name)?.wet);
     dye(m.root);
     m.root.traverse((o) => (o.userData.sharedGeo = true));
+    await panes;
     this.kept.set(key, m);
     return true;
   }
@@ -250,6 +287,7 @@ export class Heroes {
     }
     const box = (b: Box) => new Box3(new Vector3(b[0], b[1], b[2]), new Vector3(b[3], b[4], b[5]));
     const taps: Tap[] = (f.taps ?? []).map(([kind, b, obj]) => ({ kind, box: box(b), obj: obj ? part(obj) : undefined }));
+    taps.push(...windowTaps(this.windows[f.name] ?? [], group));
     const pools: NonNullable<Built["pools"]> = [];
     if (f.wet) fillWater(m.marks, group, pools, moves);
     if (f.cars) taps.push(...this.park(group));

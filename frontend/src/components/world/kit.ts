@@ -93,6 +93,7 @@ export interface Tap {
   obj?: Object3D; // a separate piece that moves
   act?: (t: number) => void; // its own little show (the supercars)
   actMs?: number;
+  flip?: (night: boolean) => void; // a window whose light goes on or off
   pane?: { geo: BufferGeometry | null; from: number; to: number; at: number; on: boolean; off?: boolean }; // a window or lamp to switch
 }
 

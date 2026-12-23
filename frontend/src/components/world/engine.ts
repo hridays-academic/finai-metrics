@@ -1654,6 +1654,11 @@ export class WorldEngine {
 
   private react(hit: { kind: string; point: Vector3; tap?: Tap; coin?: number; i?: number }) {
     const { kind, tap, point } = hit;
+    if (tap?.flip) {
+      tap.flip(this.night > 0.5);
+      this.kick();
+      return;
+    }
     if ((kind === "window" || kind === "lamp") && tap?.pane?.geo) {
       const p = tap.pane;
       const now = p.on || (p.at < 0.98 && this.night > p.at && !p.off);
