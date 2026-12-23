@@ -473,7 +473,7 @@ export interface Model {
   gltf: GLTF;
 }
 
-export async function loadModel(url: string, light: { material(skin: Skin, baked: Baked | null, wear?: { rooms?: boolean }): Material }, baked: Baked | null = null): Promise<Model> {
+export async function loadModel(url: string, light: { material(skin: Skin, baked: Baked | null, wear?: { rooms?: boolean; pool?: boolean }): Material }, baked: Baked | null = null, pool = false): Promise<Model> {
   loader ??= new GLTFLoader().setMeshoptDecoder(Unpacker as never);
   const gltf = await loader.loadAsync(url);
   const made = new Map<string, Material>();
@@ -494,7 +494,7 @@ export async function loadModel(url: string, light: { material(skin: Skin, baked
     const k = `${skin}${lit ? 1 : 0}`;
     // ("room": painted glass, with rooms behind it drawn by the shader.)
     const rooms = (skin as string) === "room";
-    if (!made.has(k)) made.set(k, light.material(rooms ? "solid" : skin, lit, rooms ? { rooms } : undefined));
+    if (!made.has(k)) made.set(k, light.material(rooms ? "solid" : skin, lit, rooms ? { rooms } : pool ? { pool } : undefined));
     o.material = made.get(k)!;
     o.castShadow = skin !== "glass";
     o.receiveShadow = skin !== "glass";

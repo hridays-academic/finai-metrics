@@ -600,6 +600,39 @@ export function fountain(r: number, stone: Tone = S.marble, tiers = 1): { group:
   return { group, tick };
 }
 
+export interface Arc {
+  at: P3; // where the water leaves
+  way: number; // which way it goes, as an angle
+  reach: number;
+  rise: number;
+  drop: number; // how far below its start it lands
+  big?: number;
+}
+/** Water in the air: beads on arcs, always the same drops in the same places. */
+export function spray(arcs: Arc[], each = 8): { mesh: InstancedMesh; tick: (t: number) => void } {
+  const geo = new Mesher().use({ c: 0xd9f1ff, r: 0.08, g: 0x2a4a62, at: 0 }).ball(0, 0, 0, 1, 1, 1, 7, 5).build();
+  const mesh = new InstancedMesh(geo, MATS.current!.town, arcs.length * each);
+  mesh.frustumCulled = false;
+  const m = new Matrix4();
+  const q = new Quaternion();
+  const v = new Vector3();
+  const s = new Vector3();
+  const tick = (t: number) => {
+    arcs.forEach((a, i) => {
+      for (let j = 0; j < each; j++) {
+        const k = (t * 0.75 + j / each + i * 0.137) % 1;
+        const y = a.at[1] + a.rise * 4 * k * (1 - k) - a.drop * k * k;
+        const w = 0.075 * (a.big ?? 1) * (0.7 + 0.5 * (1 - k));
+        m.compose(v.set(a.at[0] + Math.cos(a.way) * a.reach * k, y, a.at[2] + Math.sin(a.way) * a.reach * k), q, s.set(w, w * 1.7, w));
+        mesh.setMatrixAt(i * each + j, m);
+      }
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+  tick(0);
+  return { mesh, tick };
+}
+
 /** A simple standing statue on a plinth. */
 export function statue(k: Kit, x: number, z: number, s = 1, tone: Tone = S.marble) {
   k.box(x - 0.75 * s, 0, z - 0.75 * s, 1.5 * s, 0.3 * s, 1.5 * s, tone);

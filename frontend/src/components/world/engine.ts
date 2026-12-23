@@ -697,6 +697,7 @@ export class WorldEngine {
       this.built = b;
       this.builtType = type;
       this.stage.add(b.group);
+      this.pour(b);
       this.cover(b);
       this.quieten(b.group);
     }
@@ -797,6 +798,15 @@ export class WorldEngine {
   private townSize(type: number, b: Built) {
     const { foot, door, radius, height } = b;
     return { type, foot, door, radius, height, dist: Math.max(radius * 3.1, height * 2.5), lean: this.quality === "low" };
+  }
+
+  /** Where the building's own water lies, for the light that dances on its bottom. The river has the middle place. */
+  private pour(b: Built) {
+    [0, 2].forEach((slot, i) => {
+      const p = b.pools?.[i];
+      LUX.uPool.value[slot].set(p?.x ?? 0, p?.z ?? 0, p?.w ?? 0, p?.d ?? 0);
+      LUX.uPoolY.value.setComponent(slot, p?.y ?? -99);
+    });
   }
 
   private quieten(g: Object3D) {

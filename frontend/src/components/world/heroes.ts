@@ -2,12 +2,13 @@
 // brings its walls, its rooms and two pictures of its light; this file gives
 // it the day's colours and goods, and says what moves, what opens and what
 // can be tapped. Until a model has arrived, buildings.ts stands in for it.
-import { Box3, Group, InstancedMesh, Mesh, Vector3, Color, type Object3D } from "three";
+import { Box3, CircleGeometry, Group, InstancedMesh, Mesh, PlaneGeometry, Vector3, Color, type Object3D } from "three";
 import type { Built } from "./buildings";
 import { Kit, S, type Tap } from "./kit";
 import type { Lux } from "./lux";
-import { Puffs, emblem, packet, type P3 } from "./props";
+import { Puffs, emblem, packet, spray, type Arc, type P3 } from "./props";
 import { loadBaked, loadModel, type Model } from "./real";
+import { Water } from "./water";
 
 type Box = [number, number, number, number, number, number];
 interface Facts {
@@ -23,6 +24,8 @@ interface Facts {
   strolls?: P3[][];
   ajar?: number; // how far the door already stands open
   still?: boolean; // no studs, no emblem
+  cars?: boolean; // the four supercars stand on its drive
+  wet?: boolean; // there is water in its grounds
 }
 
 const HEROES: (Facts | null)[] = [
@@ -32,8 +35,8 @@ const HEROES: (Facts | null)[] = [
   { name: "store", door: [0, 0, 4.8], foot: [-13.5, -10.5, 13.5, 6], height: 21.1, radius: 17, pitch: 7, roof: [3.4, 15, -5.5], taps: [["door", [-1.8, 0.4, 1, 1.8, 4.3, 2.2]], ["plant", [-4.9, 0, 3.4, -3.1, 3.7, 5.2]], ["plant", [3.1, 0, 3.4, 4.9, 3.7, 5.2]]] },
   { name: "factory", door: [8.4, 0, 6.4], foot: [-19.5, -14, 14.9, 6.6], height: 22.6, radius: 21, pitch: 9, roof: [-6, 12, -8.5], smoke: [[8.3, 21.6, -10.45], [3.9, 21.6, -10.45]], taps: [["door", [7.5, 0, 5.2, 9.3, 3.9, 6]], ["crate", [-13.2, 0.9, 1.2, -6.7, 3.4, 3]]] },
   { name: "tower", door: [0, 0, 6.4], foot: [-13.9, -13, 14.5, 7.6], height: 53, radius: 22, pitch: 5.5, roof: [-1.2, 50, -3], taps: [["door", [-1.9, 0.4, 2.4, 1.9, 4.4, 3.4]], ["car", [-14.4, 0, -3, -11.2, 2.8, 4], "car"], ["car", [11.5, 0, -3.4, 14.7, 2.8, 4.4], "car2"]] },
-  null,
-  { name: "spire", door: [0, 0, 18.1], foot: [-17.4, -15.4, 17.4, 19.4], height: 97, radius: 36, pitch: 5, roof: [0, 89.3, 0], taps: [["door", [-1.7, 0.45, 7.4, 1.7, 5, 11]]] },
+  { name: "mansion", door: [0, 0, 12.4], foot: [-36, -16, 36, 47], height: 32, radius: 38, pitch: 12, roof: [-9.6, 15.2, -4], cars: true, wet: true, taps: [["door", [-1.8, 1.6, 0, 1.8, 6, 1.4]], ["water", [-4, 0, 23, 4, 8, 31]], ["water", [18.8, 0, 17.5, 29.4, 0.8, 25.1]]] },
+  { name: "spire", door: [0, 0, 18.1], foot: [-17.4, -15.4, 17.4, 19.4], height: 97, radius: 36, pitch: 5, roof: [0, 89.3, 0], wet: true, taps: [["door", [-1.7, 0.45, 7.4, 1.7, 5, 11]]] },
   null,
 ];
 
@@ -90,7 +93,12 @@ export class Heroes {
   private async bring(key: string, name: string, lean: boolean) {
     const b = this.base;
     const baked = lean ? null : await fetch(`${b}${name}.json`).then((r) => r.json() as Promise<{ max: number }>).then((i) => loadBaked(`${b}${name}`, i.max, this.lux.renderer, this.kept.size ? 20 : 0));
-    const m = await loadModel(`${b}${key}.glb`, this.lux, baked);
+    if (HEROES.find((f) => f?.name === name)?.cars && !this.kept.has("supercars")) {
+      const c = await loadModel(`${b}supercars${lean ? "-far" : ""}.glb`, this.lux);
+      c.root.traverse((o) => (o.userData.sharedGeo = true));
+      this.kept.set("supercars", c);
+    }
+    const m = await loadModel(`${b}${key}.glb`, this.lux, baked, !!HEROES.find((f) => f?.name === name)?.wet);
     dye(m.root);
     m.root.traverse((o) => (o.userData.sharedGeo = true));
     this.kept.set(key, m);
@@ -170,14 +178,19 @@ export class Heroes {
         tail.rotation.z = (s > 0.01 ? t : t * 0.25) * 26;
       });
     }
+    const box = (b: Box) => new Box3(new Vector3(b[0], b[1], b[2]), new Vector3(b[3], b[4], b[5]));
+    const taps: Tap[] = (f.taps ?? []).map(([kind, b, obj]) => ({ kind, box: box(b), obj: obj ? part(obj) : undefined }));
+    const pools: NonNullable<Built["pools"]> = [];
+    if (f.wet) this.fill(m, group, pools, moves);
+    if (f.cars) taps.push(...this.park(group));
     const crooked = part("crooked");
     if (crooked) crooked.rotation.z = -0.12;
     const repairs = [0, 1, 2, 3, 4].map((i) => ({ good: part(`good${i}`), bad: part(`bad${i}`) }));
-    const box = (b: Box) => new Box3(new Vector3(b[0], b[1], b[2]), new Vector3(b[3], b[4], b[5]));
     return {
       group,
       sections: [],
-      taps: (f.taps ?? []).map(([kind, b, obj]) => ({ kind, box: box(b), obj: obj ? part(obj) : undefined })),
+      taps,
+      pools,
       lamps,
       door: new Vector3(...f.door),
       foot: f.foot,
@@ -192,6 +205,86 @@ export class Heroes {
       strolls: f.strolls,
       doorPivot: door,
     };
+  }
+
+  /** The water a model marks a place for: still pools, a fountain's basins, and what flies between them. */
+  private fill(m: Model, group: Group, pools: NonNullable<Built["pools"]>, moves: ((t: number) => void)[]) {
+    const wet: Object3D[] = [];
+    const arcs: Arc[] = [];
+    const lay = (w: Water, at: Vector3) => {
+      w.mesh.position.copy(at);
+      wet.push(w.mesh);
+      return w;
+    };
+    const p = m.marks.get("pool");
+    if (p) {
+      const [w, d] = [Number(p.extra.w), Number(p.extra.d)];
+      lay(new Water(new PlaneGeometry(w, d).rotateX(-Math.PI / 2), p.at.y, [0.07, 0.46, 0.54], 0.05), p.at);
+      pools.push({ x: p.at.x, z: p.at.z, w: w / 2, d: d / 2, y: p.at.y });
+    }
+    const basins = [0, 1, 2].map((i) => m.marks.get(`water${i}`));
+    basins.forEach((b, i) => {
+      if (!b) return;
+      const r = Number(b.extra.r);
+      const w = lay(new Water(new CircleGeometry(r, 48).rotateX(-Math.PI / 2), b.at.y, [0.1, 0.5, 0.55], 0.08), b.at);
+      w.uniforms.uDrop.value.set(b.at.x, b.at.z, 0.025, r);
+      if (i === 0) pools.push({ x: b.at.x, z: b.at.z, w: r + 0.04, d: 0, y: b.at.y });
+      // Each basin spills into the one below; the top one throws a plume.
+      const under = basins[i - 1];
+      if (!under) return;
+      const fall = b.at.y - under.at.y;
+      const n = i === 2 ? 8 : 16;
+      for (let q = 0; q < n; q++) {
+        const way = (q / n) * Math.PI * 2 + i * 0.3;
+        arcs.push({ at: [b.at.x + Math.cos(way) * r, b.at.y + 0.02, b.at.z + Math.sin(way) * r], way, reach: 0.34 + fall * 0.2, rise: 0.08, drop: fall });
+      }
+      if (i === 2) {
+        for (let q = 0; q < 6; q++) arcs.push({ at: [b.at.x, b.at.y, b.at.z], way: (q / 6) * Math.PI * 2, reach: 0.5, rise: 1.5, drop: 0, big: 1.1 });
+        for (let q = 0; q < 12; q++) arcs.push({ at: [b.at.x, b.at.y, b.at.z], way: (q / 12) * Math.PI * 2 + 0.2, reach: Number(basins[0]!.extra.r) * 0.78, rise: 0.9, drop: b.at.y - basins[0]!.at.y, big: 1.2 });
+      }
+    });
+    for (const [n, j] of m.marks) if (/^jet/.test(n)) for (const way of [0.4, 2.5, 4.6]) arcs.push({ at: [j.at.x, j.at.y - 0.4, j.at.z], way, reach: 0.22, rise: 1.9, drop: 0, big: 1.3 });
+    if (arcs.length) {
+      const s = spray(arcs, 7);
+      wet.push(s.mesh);
+      moves.push((t) => s.tick(t));
+    }
+    group.add(...wet);
+    group.userData.wet = wet;
+  }
+
+  /** Four cars in a line, noses out, turned a little towards you. Tap one: lamps flash, the engine shakes it, the doors go up. */
+  private park(group: Group): Tap[] {
+    const m = this.kept.get("supercars");
+    if (!m) return [];
+    const ease = (t: number) => {
+      const k = Math.min(1, Math.max(0, t));
+      return k * k * (3 - 2 * k);
+    };
+    // How far each one's doors go up, and how far they lean out.
+    const swings: [number, number][] = [[1.0, 0.62], [1.28, 0.06], [0.62, 0.5], [0.85, 0.55]];
+    return swings.map(([up, out], i) => {
+      const car = new Group();
+      const body = m.root.getObjectByName(`supercars-car${i}`)!.clone(true);
+      car.add(body);
+      car.position.set(-31.2 + i * 4.95, 0.07, 18.2);
+      car.rotation.order = "YXZ";
+      car.rotation.y = -Math.PI / 2 + 0.3;
+      car.updateMatrixWorld(true);
+      group.add(car);
+      const doors = (["l", "r"] as const).map((s) => ({ o: body.getObjectByName(`supercars-car${i}door${s}`), side: s === "l" ? 1 : -1 }));
+      const flash = body.getObjectByName(`supercars-car${i}flash`);
+      if (flash) flash.visible = false;
+      const act = (t: number) => {
+        const open = ease((t - 0.14) / 0.24) * (1 - ease((t - 0.78) / 0.2));
+        for (const d of doors) d.o?.rotation.set(d.side * out * open, 0, -up * open);
+        if (flash) flash.visible = (t > 0.02 && t < 0.09) || (t > 0.14 && t < 0.2) || (t > 0.42 && t < 0.72);
+        const rev = Math.max(0, Math.sin(Math.min(1, Math.max(0, (t - 0.42) / 0.3)) * Math.PI));
+        body.position.y = Math.sin(t * 420) * 0.016 * rev;
+        body.rotation.x = Math.sin(t * 300) * 0.004 * rev;
+      };
+      return { kind: "car", box: new Box3(new Vector3(-4, 0, -1.9), new Vector3(4, 2.4, 1.9)).applyMatrix4(car.matrixWorld), obj: car, act, actMs: 3600 };
+    });
   }
 
   dispose() {

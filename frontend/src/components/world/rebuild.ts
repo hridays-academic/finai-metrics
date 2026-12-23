@@ -85,6 +85,7 @@ interface Part {
   group: Object3D;
   height: number;
   was: Map<Mesh, ShaderMaterial>;
+  wet: Object3D[]; // water and spray: there only once the walls are
 }
 
 export class Rebuild {
@@ -122,7 +123,7 @@ export class Rebuild {
   }
 
   private part(group: Object3D, height: number, wash: { value: Vector4 }): Part {
-    const p: Part = { cut: wash === this.none ? this.oldCut : this.newCut, group, height, was: new Map() };
+    const p: Part = { cut: wash === this.none ? this.oldCut : this.newCut, group, height, was: new Map(), wet: (group.userData.wet as Object3D[]) ?? [] };
     p.cut.value.set(1e5, 1.6, this.size, height);
     group.traverse((o) => {
       if (!(o instanceof Mesh) || !(o.material instanceof ShaderMaterial) || !o.geometry.getAttribute("_mat")) return;
@@ -185,6 +186,7 @@ export class Rebuild {
   private ready = new Set<string>();
   readonly standIns = new Group();
   private restore(p: Part | null) {
+    for (const o of p?.wet ?? []) o.visible = true;
     p?.was.forEach((m, o) => {
       o.material = m;
       o.customDepthMaterial = undefined;
@@ -279,6 +281,7 @@ export class Rebuild {
       this.news!.cut.value.x = -2 + (h + 6) * raised;
     } else this.news!.cut.value.x = t < C ? h + 3 - (h + 3 - this.low) * down : this.low + (h + 5 - this.low) * raised;
     const edge = this.news!.cut.value.x;
+    for (const p of [this.olds, this.news]) for (const o of p?.wet ?? []) o.visible = p!.cut.value.x > 6;
     const wash = span(t, D - 0.02, 1);
     this.wash.value.w = wash > 0 && wash < 1 ? -h * 0.1 + h * 1.35 * wash : -999;
 
