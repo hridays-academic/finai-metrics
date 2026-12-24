@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Phase 27: the 3D world alone, for looking closely. Local dev server only.
-     /scripts/skyline/lab.html?level=22&feats=0,1,2,3,0&tiers=0,1,2&mode=light|dark&q=high|medium|low&box=x,y,w,h (fractions)&off=rough,bloom -->
+     /scripts/skyline/lab.html?level=22&feats=0,1,2,3,0&tiers=0,1,2&mode=light|dark&hour=18.4&q=high|medium|low&box=x,y,w,h (fractions)&off=rough,bloom -->
 <html data-mode="light">
   <head><meta charset="utf-8" /><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}.world-canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}.world-veil{position:fixed;inset:0;opacity:0;pointer-events:none;background:#f4f8fd}[data-mode="dark"] .world-veil{background:#27345c}</style></head>
   <body>
@@ -8,6 +8,8 @@
     <script type="module">
       const q = new URLSearchParams(location.search);
       document.documentElement.dataset.mode = q.get("mode") ?? "light";
+      // hour=18.4: the sky the clock would give then (sunset is 18 to 19, sunrise 6 to 7).
+      if (q.get("hour")) { const h = +q.get("hour"); Date.prototype.getHours = () => Math.floor(h); Date.prototype.getMinutes = () => Math.round((h % 1) * 60); document.documentElement.dataset.sky = "auto"; }
       if (q.get("q")) localStorage.setItem("stackly-graphics", q.get("q") === "medium" ? "high" : q.get("q"));
       else localStorage.removeItem("stackly-graphics");
       const { TECH } = await import("/src/components/world/lux.ts");

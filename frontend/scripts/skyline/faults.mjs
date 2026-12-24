@@ -16,7 +16,7 @@ const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args:
 const report = [];
 const p = await b.newPage({ viewport: { width: vw, height: vh }, deviceScaleFactor: dpr });
 p.on("pageerror", (x) => console.log("ERR", String(x).slice(0, 300)));
-await p.goto(`${process.env.BASE ?? "http://127.0.0.1:5173"}/scripts/skyline/lab.html?q=high&still=1&named=1&level=${levels[0]}&mode=${mode}`);
+await p.goto(`${process.env.BASE ?? "http://127.0.0.1:5173"}/scripts/skyline/lab.html?q=high&still=1&named=1&level=${levels[0]}&mode=${mode}${process.env.HOUR ? `&hour=${process.env.HOUR}` : ""}`);
 await p.waitForFunction(() => window.ready, null, { timeout: 60000 });
 await p.waitForFunction(() => Object.values(window.world.land.crowds).every((c) => c.parcel.sizes[0]) && window.world.upgrades.model && window.world.plane, null, { timeout: 90000 });
 await p.waitForTimeout(500);

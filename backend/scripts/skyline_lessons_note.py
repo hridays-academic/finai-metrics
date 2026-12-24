@@ -28,14 +28,14 @@ def main() -> None:
     pages = {r[0]: r[2].split("||")[1].split() for r in rows("examples.txt")}
     out = ["# Skyline questions (for approval)", "",
            "Everything here is DRAFT until Hriday approves it. It is written by `backend/scripts/skyline_lessons_note.py` from the same file the game uses, so what you read is what players get.", "",
-           "- [ ] Day 4 approved", "- [ ] Day 5 approved", "- [ ] Day 6 approved", "",
+           *(f"- [ ] Day {d['n']} approved" for d in L.days()), "",
+           "## Please check these first", "", "Things that are arguable, or that we couldn't read on the page itself.", "",
+           *(f"- **{w}**: {why}" for w, why in rows("unsure.txt")), "",
            "## The questions at a glance", "", "| | Question | Idea | What it means |", "|---|---|---|---|"]
     for d in L.days():
         for t, tr in enumerate(d["turns"], 1):
             x = L.idea(tr["idea"])
             out.append(f"| {d['n']}.{t} | {tr['question']} | **{x.name}** | {x.meaning} |")
-    out += ["", "## Please check these", "", "Things that are arguable, or that we couldn't read on the page itself.", ""]
-    out += [f"- **{w}**: {why}" for w, why in rows("unsure.txt")]
     for d in L.days():
         out += ["", f"## Day {d['n']}"]
         for t, tr in enumerate(d["turns"], 1):
