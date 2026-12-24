@@ -1,0 +1,4 @@
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+bricks and mortar | people to build | window glass | floor tiles | metal rods | nails and screws | wood planks | painters | lorries | door knobs | electric wires | cement mixers
+# wrong
+popcorn | violins | a dentist | shampoo | homework | cricket bats

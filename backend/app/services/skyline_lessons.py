@@ -138,6 +138,25 @@ def _same_roots(tr: dict, text: str) -> Optional[tuple[str, str]]:
 
 
 @lru_cache(maxsize=64)
+def _tells(day_n: int, t: int) -> dict[str, str]:
+    """Words that only one right answer uses, and no mistake does: "decorate" can only be the decorations."""
+    at: dict[str, set[str]] = {}
+    for roots, a, tier, _ in _by_roots(day_n, t):
+        for r in roots - SLIGHT if len(roots - SLIGHT) < 3 or tier == WRONG else ():
+            at.setdefault(r, set()).add("" if tier == WRONG else a)
+    return {r: next(iter(a)) for r, a in at.items() if len(a) == 1 and "" not in a and len(r) > 2}
+
+
+def _maybe(tr: dict, text: str) -> Optional[str]:
+    """"Look after our cat" when the list says "feed our cat": the one answer its words point to, to ask about."""
+    if (NOT | {"nothing"}) & set(_letters(text)):
+        return None
+    typed, tells = _roots(text) - SLIGHT, _tells(tr["day"], tr["stage"])
+    hit = {tells[r] for r in typed if r in tells}
+    return next(iter(hit)) if len(hit) == 1 and 2 * sum(r in tells for r in typed) >= len(typed) else None
+
+
+@lru_cache(maxsize=64)
 def _allowed(day_n: int, t: int) -> dict[str, frozenset[str]]:
     """Rude words and names, less the ones this question's own answers need ("killing fish")."""
     own = {w for a in days_by_n()[day_n]["turns"][t]["answers"] for s in a["say"] for w in _letters(s)}
@@ -168,6 +187,9 @@ def read(tr: dict, text: str) -> tuple[skyline_match.Match, dict[str, dict]]:
         return Match("real"), by_id
     if m.status == "unsure":
         return Match("unsure", choices=[c for c in m.choices if by_id[c]["tier"] != WRONG]), by_id
+    if m.status in ("real", "unknown"):
+        may = _maybe(tr, text)
+        return (Match("unsure", choices=[may]) if may else m), by_id
     if m.status != "accepted":
         return m, by_id
     if not tr.get("lack") and _denied(text, m.said or ""):

@@ -293,3 +293,28 @@ The roughness map is off (`TECH.rough`): no visible difference in seven scenes.
   most. The card is fixed at the bottom (above the keyboard while you type) and `Stage.aboveTheCard` frames the building in
   the space that is left, so nothing floats over it. In a turn and a result there is no bar and no tabs; in the air only the
   world and the name. Text is 16 px or more, except the preview line, which is said once a visit.
+
+## Phase 34: looking for faults (24 Dec 2026)
+
+**Two checks, run whenever a model, a place in `plan.ts` or a shader changes** (`npm run faults`, with `npx vite` up):
+
+- `scripts/skyline/faults.mjs <checks> [levels] [none|each|mix] [out] [light|dark]` measures. `flicker`: two surfaces in one
+  place. `backs`: a hole, or a face the wrong way round. `turn`: a slow half-degree turn, near and far, following each spot by
+  its depth, and `pop` for a model that changes too suddenly. `touch`: one thing inside another. `float`: a thing with nothing
+  under it. `people`: anyone walking through anyone or anything. `CROPS=1` saves close-ups with the spot marked.
+- `scripts/skyline/faults-look.mjs <out> [levels] [none|each|mix|01230] [modes]` takes pictures to read by eye.
+
+**What a clean run looks like.** Flicker under 100 px a view, all of it far away. Backs: lines one pixel wide under the roof
+edges of distant buildings (their simple models have no underside; the wall shows there, so nothing is seen). Turn: single
+sparkles on thin edges, no row of them in one place. Anything else is a fault.
+
+**How to mend one:** change the shape. Never use `polygonOffset`, `renderOrder` or a moved depth range to hide it.
+
+- Two flat things never share a plane. Leave 2 cm (0.03 units) or join them.
+- A roof stops at the moulding or the wall it meets. It doesn't run on inside.
+- `kit.quad(under=)` closes its own edges; an open tube or gutter needs a lid (`rim`).
+- A sign on a roof needs flat roof under both feet: its place is in `heroes.ts`, one for each building.
+- A wall that timber or piers cover needs `slab(cut=0.6)`: an upgrade's shade is kept in its corners, and a wall whose only
+  corners are buried comes out black. Inside a part, never call `m.into` with that part's own name: it moves its middle.
+- `far.mjs` can bend brick laid over many small corners. `KEEP=f31,f32` leaves such parts whole.
+- Near and plain models swap with a 0.4 s dissolve (`city.ts` `SWAP`, `iTint.a` holds the part), so nothing pops.

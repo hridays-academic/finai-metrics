@@ -1,0 +1,4 @@
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+ordering pizza | putting up balloons | making a playlist | being the photographer | handing out plates | writing the invites | opening the door for guests | planning games | picking the cake | buying cups | entertainer | carrying chairs
+# wrong
+getting older | a present | midnight | sleeping | a volcano | blue

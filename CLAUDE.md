@@ -157,6 +157,11 @@ it doesn't, and one that fits scores by how unusual it is (our estimate, never s
 meaning reach the browser only with a turn's result; nothing sent before may carry them (`tests/test_skyline_lessons.py`,
 `backend/scripts/skyline_leak.py <url>`). No company, year or cloth: the sign says what the building is (`named`). "Your ideas" on Me is read
 from finished days; nothing new is stored. Days 1 to 3 are kept as company days and work as before.
+**Phase 34 (fault checks, a week of questions; branch `skyline`, preview only):** after any change to a model, a place in `plan.ts`
+or a shader, run `npm run faults` in `frontend/` (with `npx vite` up; docs/claude/design-system.md, "Phase 34"): it finds surfaces
+that flicker, holes, things inside other things, things in the air and people walking through anything. Mend the shape, never the drawing
+order. The end card names the five ideas only; their meanings are in the score panel. Days 7 to 13 are drafts, one week with every family.
+A word that only one right answer uses gets "Did you mean ...?", never a score (`skyline_lessons._maybe`).
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

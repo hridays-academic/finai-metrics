@@ -1,0 +1,4 @@
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+donuts | burger buns | banana bread | vegetable pasties | tarts | a sponge cake | bread sticks | pizza bread | chocolate chip cookies | a fruit cake | roast potatoes | quiche
+# wrong
+smoothie | chips in oil | cold milk | rice in a cooker | popsicle | the baker

@@ -1,0 +1,4 @@
+# right: a fourth fresh set, written after "did you mean" learnt telling words, never used to change a list before its first run
+pasta | big bags of rice | second hand clothes | own brand biscuits | baked beans | bus tickets | potatoes | noodles | reduced food | eggs | frozen peas | used phones
+# wrong
+champagne | a holiday | fresh lobster | designer jeans | a new car | jewels

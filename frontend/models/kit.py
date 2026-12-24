@@ -328,6 +328,8 @@ class Model:
         if area(list(outline)) < 0:
             outline, r = list(outline)[::-1], r[::-1] if isinstance(r, (list, tuple)) else r
         holes = [list(h) if area(list(h)) > 0 else list(h)[::-1] for h in holes]
+        if cut:
+            outline, holes = _dots(outline, cut), [_dots(h, cut) for h in holes]
         loops = [rounded(outline, r, n)]
         for h in holes:
             p, q = rounded(h, r if hr is None else hr, n)
@@ -371,6 +373,8 @@ class Model:
         a, bb, c = flat[tri[:, 0]], flat[tri[:, 1]], flat[tri[:, 2]]
         area = (bb[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (bb[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
         tri[area < 0] = tri[area < 0][:, ::-1]
+        if cut:
+            flat, tri = _split(flat, tri, cut)
         for z, nz in ((z0 + depth, 1.0), (z0, -1.0))[: 2 if back else 1]:
             Ps.append(np.column_stack([flat, np.full(len(flat), z)]))
             Ns.append(np.tile([0, 0, nz], (len(flat), 1)))
@@ -767,6 +771,41 @@ class _Into:
 
 def to_b(p):
     return (float(p[0]), float(-p[2]), float(p[1]))
+
+
+def _dots(pts, most):
+    """More points along the straight sides of an outline, none further apart than `most`."""
+    pts = [np.asarray(p, float) for p in pts]
+    return [a + (b - a) * i / k for a, b in zip(pts, [*pts[1:], pts[0]]) for k in [max(1, math.ceil(np.linalg.norm(b - a) / most))] for i in range(k)]
+
+
+def _split(P, F, most):
+    """Cuts a flat shape's inside edges until none is longer than `most`. (Shade is kept in corners, so a wall needs some
+    away from its rim, where timber and roofs cover it. The rim has its own points already: _dots.)"""
+    P, F = [tuple(p) for p in P], [tuple(int(i) for i in f) for f in F]
+    while len(P) < 1200:
+        at = {}
+        for k, f in enumerate(F):
+            for i in range(3):
+                at.setdefault(tuple(sorted((f[i], f[(i + 1) % 3]))), []).append(k)
+        long = sorted(((math.dist(P[a], P[b]), a, b) for (a, b), t in at.items() if len(t) == 2), reverse=True)
+        cut, used = 0, set()
+        for far, a, b in long:  # (as many as don't share a triangle, longest first)
+            two = at[(a, b)]
+            if far <= most * 1.3 or used & set(two):
+                continue
+            used |= set(two)
+            cut += 1
+            P.append(tuple((x + y) / 2 for x, y in zip(P[a], P[b])))
+            for k in two:
+                f = F[k]
+                i = next(i for i in range(3) if {f[i], f[(i + 1) % 3]} == {a, b})
+                p, q, r = f[i], f[(i + 1) % 3], f[(i + 2) % 3]
+                F[k] = (p, len(P) - 1, r)
+                F.append((len(P) - 1, q, r))
+        if not cut:
+            break
+    return np.array(P), np.array(F, int)
 
 
 def _drop(P, F):

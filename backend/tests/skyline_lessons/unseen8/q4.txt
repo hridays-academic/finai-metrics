@@ -1,0 +1,4 @@
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+sushi from japan | swiss chocolate | cheese | spanish oranges | pizza | american burgers | bananas from ecuador | cars from germany | scottish kilts | rugs | watches | vodka
+# wrong
+gravity | air | sadness | weather | my bed | rain

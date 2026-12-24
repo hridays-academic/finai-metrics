@@ -1,0 +1,4 @@
+# right: a fourth fresh set, written after "did you mean" learnt telling words, never used to change a list before its first run
+belgian waffles | french wine | turkish carpets | japanese games | german beer | swiss knives | indian tea | mexican chillies | italian shoes | american jeans | korean pop music | egyptian cotton
+# wrong
+clouds | walking | laughing | rain | my bike | fresh air

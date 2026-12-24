@@ -1,0 +1,4 @@
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+carpets | spicy food | silk scarves | cocoa | sports cars | handmade jewellery | movies | cheese | leather bags | tea leaves | games | mango pickle
+# wrong
+litter | traffic jams | homework | bad weather | my neighbour | fog

@@ -1,0 +1,4 @@
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+nappies | diabetes medicine | cooking gas | a bus pass | bread | coffee | school uniform | toothpaste | potatoes | dog food | electricity | cigarettes
+# wrong
+a diamond ring | a cruise | posh chocolates | a third car | fur coat | a drone

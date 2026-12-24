@@ -1,0 +1,4 @@
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+aeroplane | movie theatre | the train | airport after security | a cricket stadium | a small island | the hospital | a theme park | at sea | the zoo | in the mountains | my school canteen
+# wrong
+a mall | my house | a big city | a food market | online | a bag of crisps

@@ -41,14 +41,14 @@ def test_the_built_file_is_current(tmp_path, monkeypatch):
     assert json.loads((tmp_path / "out.json").read_text(encoding="utf-8")) == lessons.book()
 
 
-def test_three_days_of_five_different_ideas_from_eight_families_or_more():
-    assert [d["n"] for d in DAYS] == [4, 5, 6]
+def test_every_day_has_five_different_ideas_and_the_week_has_every_family():
+    assert [d["n"] for d in DAYS] == list(range(4, 14))
     used = [tr["idea"] for _, _, tr in TURNS]
-    assert len(set(used)) == len(used) == 15  # no idea twice in 30 days
+    assert len(set(used)) == len(used) == 50  # no idea twice in 30 days
     family = {k: x["family"] for k, x in lessons.book()["ideas"].items()}
     for d in DAYS:
         assert len({family[t["idea"]] for t in d["turns"]}) == 5
-    assert len({family[k] for k in used}) >= 8
+    assert {family[t["idea"]] for d in DAYS if d["n"] >= 7 for t in d["turns"]} == set(family.values())
 
 
 @pytest.mark.parametrize("n,t,tr", TURNS, ids=IDS)
@@ -72,15 +72,22 @@ def test_every_way_of_saying_an_answer_finds_that_answer(n, t, tr):
     assert not wrong
 
 
-# ---------- The marking: answers written before the lists, then three fresh sets ----------
+# ---------- The marking: answers written before the lists, then the fresh sets ----------
 
-@pytest.mark.parametrize("folder", ["day", "unseen", "last", "final"])
+@pytest.mark.parametrize("folder", ["day", "unseen", "last", "final", "fresh"])
 def test_right_answers_are_accepted_and_wrong_ones_are_not(folder):
     rows = [marks.check(n, t, folder) for n, t, _ in TURNS if (marks.TESTS / f"{folder}{n}" / f"q{t}.txt").exists()]
     total = {k: sum(r[k] if isinstance(r[k], int) else len(r[k]) for r in rows) for k in ("right", "wrong", "missed", "let_in")}
     assert total["right"] >= 150 and total["wrong"] >= 100
     assert total["missed"] / total["right"] <= 0.05
     assert total["let_in"] / total["wrong"] < 0.02
+
+
+def test_a_telling_word_is_asked_about_and_never_scored():
+    tr = next(tr for _, _, tr in TURNS if tr["idea"] == "positive-externalities")
+    assert lessons.read(tr, "decorate the lamp posts")[0].status == "unsure"
+    assert lessons.read(tr, "never decorate anything")[0].status != "unsure"
+    assert lessons.read(tr, "nothing")[0].status not in ("unsure", "accepted")
 
 
 def test_no_friends_is_not_friends():
@@ -141,7 +148,7 @@ def test_the_finish_gives_the_five_ideas_and_the_answers_without_mistakes(client
 
 def test_a_preview_opens_on_a_day_of_ideas_and_the_company_days_still_work(client, on, conn):
     today = client.get("/api/skyline/today").json()
-    assert today["preview_n"] == 4 and today["preview_days"] == [1, 2, 3, 4, 5, 6]
+    assert today["preview_n"] == 4 and today["preview_days"] == list(range(1, 14))
     assert client.get("/api/skyline/days/4").json()["format"] == "ideas"
     old = client.get("/api/skyline/days/1").json()
     assert old["format"] == "company" and old["scene"]
@@ -165,4 +172,4 @@ def test_your_ideas_fill_from_finished_days_and_are_yours_alone(client, on, admi
     assert client.get("/api/skyline/street", headers=h).json()[0]["building"]
     other = _signup(client, "other@example.com")
     assert client.get("/api/skyline/ideas", headers=other).json() == []
-    assert len(client.get("/api/skyline/ideas?sample=true", headers=other).json()) == 15  # test databases only
+    assert len(client.get("/api/skyline/ideas?sample=true", headers=other).json()) == 50  # test databases only

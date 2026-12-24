@@ -1,0 +1,4 @@
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+name of the cereal | pictures of fruit | sugar content | a cartoon monkey | how much it weighs | the expiry date | a quiz | a barcode | made in india | a prize | allergy warnings | bright colours
+# wrong
+my pencil case | the ocean | a train | soup | a hat | the teacher

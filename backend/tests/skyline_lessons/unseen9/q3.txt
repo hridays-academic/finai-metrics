@@ -1,0 +1,4 @@
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+bread | flowers | goldfish | ice cream cones | pebbles from the beach | soap bubbles | paper anyone can make | apples | fire | a sofa | sticks | my dog
+# wrong
+gold bars | dollars | a debit card | coins | euros | silver

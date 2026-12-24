@@ -906,7 +906,7 @@ export class WorldEngine {
     const [q1, q2, q5] = [own(1), own(2), own(5)];
     const at = [
       new Vector3(b.door.x, 0, b.door.z + (STEP[this.builtType] ?? 0.4)), // (clear of the steps and the pots by the door)
-      new Vector3(f[0] - 0.6 - q2[2], 0, Math.min((f[1] + f[3]) / 2, 0, front + 0.3 - q2[3])),
+      new Vector3(f[0] - 0.6 - q2[2], 0, Math.min((f[1] + f[3]) / 2, 0, front - 0.6 - q2[3])),
       new Vector3(f[2] + 7.5, 0, Math.min(f[1] + 6, -2, f[3] - 5)),
       b.roof.clone(),
       new Vector3(Math.min(b.door.x + Math.min(q1[0], -4.9) - 0.4, grand ? -9 : 0) - q5[2], 0, front + 11.7 - q5[3]),

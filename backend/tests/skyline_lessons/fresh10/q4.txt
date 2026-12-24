@@ -1,0 +1,4 @@
+# right: a fourth fresh set, written after "did you mean" learnt telling words, never used to change a list before its first run
+milk and sugar | fresh bread | coffee | clean napkins | paper bags | eggs | vegetables for sandwiches | soap for dishes | cakes | gas | fizzy drinks | straws
+# wrong
+a dishwasher | a cash register | curtains | the walls | a bicycle | music

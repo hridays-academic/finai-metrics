@@ -1,0 +1,4 @@
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+marathon runners | babies learning to walk | people who play tennis | snow boarders | nurses who stand all day | cowboys | elderly | dancers | cricketers | people with big feet | divers | factory staff
+# wrong
+a cat with no legs that is a fish | tables | carrots | rivers | a lamp | the moon

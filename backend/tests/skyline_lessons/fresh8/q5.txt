@@ -1,0 +1,4 @@
+# right: a fourth fresh set, written after "did you mean" learnt telling words, never used to change a list before its first run
+a thermos | shopping bags | lunch boxes | a cloth nappy | coffee cup with lid | bamboo toothbrush | glass bottles | cloth serviettes | metal spoons | rechargeable torch | food containers | a sponge you can wash
+# wrong
+a used tissue | an apple | cling film | a match | a crisp packet | bin bag

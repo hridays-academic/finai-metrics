@@ -10,7 +10,9 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 const doc = await io.read(`public/models/${name}.glb`);
 await doc.transform(dequantize(), weld());
 let was = 0, now = 0;
-for (const m of doc.getRoot().listMeshes())
+// KEEP=f31,f32: parts left as they are (brick laid over many small corners bends when they go).
+const keep = new Set((process.env.KEEP ?? "").split(",").filter(Boolean).flatMap((k) => doc.getRoot().listNodes().filter((q) => q.getName().includes(k)).map((q) => q.getMesh())));
+for (const m of doc.getRoot().listMeshes().filter((m) => !keep.has(m)))
   for (const p of m.listPrimitives()) {
     const pos = p.getAttribute("POSITION"), idx = p.getIndices(), n = pos.getCount();
     const P = new Float32Array(n * 3), N = new Float32Array(n * 3), v = [];

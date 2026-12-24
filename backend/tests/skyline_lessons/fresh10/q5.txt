@@ -1,0 +1,4 @@
+# right: a fourth fresh set, written after "did you mean" learnt telling words, never used to change a list before its first run
+our food | fancy cheese | silk | sweets | spices | cars | wooden furniture | rugs | perfume | films | traditional dresses | tea
+# wrong
+our traffic | the snow | exams | my street | germs | noise

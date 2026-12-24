@@ -1,0 +1,4 @@
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+record players | horse carriages | cd roms | film cameras | telephone books | mp3 players | candles for light | handwritten letters | nokia phones | answering machines | bell bottoms | tape recorders
+# wrong
+tv | spoons | phones | soap | email | bicycles

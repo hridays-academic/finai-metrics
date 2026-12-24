@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const [out, lv = "all", feats = "none", modes = "light"] = process.argv.slice(2);
 const LOW = [0, 1, 3, 5, 8, 11, 14, 18, 22];
 const levels = lv === "all" ? LOW : lv.split(",").map(Number);
+if (levels.some(Number.isNaN)) throw new Error("levels are numbers: 0,1,3,5,8,11,14,18,22");
 const views = JSON.parse(process.env.VIEWS ?? "[[0,0,1]]");
 const [w, h] = (process.env.SIZE ?? "960x640").split("x").map(Number);
 mkdirSync(out, { recursive: true });

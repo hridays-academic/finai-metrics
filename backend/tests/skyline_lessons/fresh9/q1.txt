@@ -1,0 +1,4 @@
+# right: a fourth fresh set, written after "did you mean" learnt telling words, never used to change a list before its first run
+farmer | gold miner | lobster fisher | someone who picks fruit | person cutting trees | milkman on a farm | digging for diamonds | snail farmer | wood collector | fishing at sea | a shepherd boy | salt worker
+# wrong
+postman | hairdresser | footballer | a chef | car seller | nurse

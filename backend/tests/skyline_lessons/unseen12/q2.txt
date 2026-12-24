@@ -1,0 +1,4 @@
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+a supermarket chain | the local market | cake shops | restaurants | hotels | on a website | to the neighbours | a hospital | on the roadside | a food factory | schools | a wholesaler
+# wrong
+a shoe shop | a bank | the moon | a cinema | the ocean | a tree

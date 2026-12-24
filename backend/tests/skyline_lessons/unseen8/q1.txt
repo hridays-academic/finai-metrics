@@ -1,0 +1,4 @@
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+seafood | a trip abroad | designer clothes | eating out | good quality fruit | new shoes | gadgets | cinema tickets | books | a cleaner | bigger house | gifts for friends
+# wrong
+the cheapest bread | used clothes | old phones | bus because no car | nothing | instant soup

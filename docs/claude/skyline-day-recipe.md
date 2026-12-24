@@ -6,8 +6,8 @@ second half is theirs.
 
 # A day of ideas
 
-One text file, no code, no AI, no paid tools. Days 4 to 6 (`backend/scripts/skyline_lessons/day4.txt` to `day6.txt`) are the
-examples to copy.
+One text file, no code, no AI, no paid tools. Days 4 to 13 (`backend/scripts/skyline_lessons/day4.txt` to `day13.txt`) are the
+examples to copy; days 7 to 13 are one whole week, with every family of ideas in it.
 
 **How long it takes.** Days 4 to 6 took Claude about 50 minutes on 24 Dec 2026 (00:05 to 00:54), and that includes the subject
 map, the new marking and four rounds of test answers. The next days need only the steps below: expect about 15 minutes a day
@@ -27,7 +27,8 @@ for Claude. Hriday's reading time isn't measured yet: a day has about 350 answer
    don't trust a number from a search result. If you can't check it, use another example or list it in `unsure.txt`.
 6. **Build and check** (commands below): 95% of the right answers accepted, under 2% of the wrong ones let in. Then read every
    answer that didn't match word for word with `--grades`. A wrong answer marked right teaches something false.
-7. **Write a fresh set** in `final<n>/` without looking at the list, and report the accuracy on that one.
+7. **Write a fresh set** in `final<n>/` without looking at the list, and report the accuracy on that one. If you mend the list
+   after it, the next fresh set goes in a new folder (`last<n>/`, `unseen<n>/`, `fresh<n>/`): only a first run counts.
 8. **Write the approval note** and stop: a day goes live only when Hriday has approved it.
 
 ## The day file
@@ -47,6 +48,8 @@ no | Why this common mistake doesn't fit. | a wrong answer = another way ; anoth
 - Optional lines before `answers:`. `facts:` then lines like `summer => 50 | why` accept everyday things from `things.txt` by
   their facts. `makes: 50 | why | excluded words` accepts anything somebody can make. `lack: yes` allows "no runway".
 - A sentence with one listed word and one unknown word gets "Did you mean ...?" and never a score by itself.
+- A telling word, one that only one right answer uses and no mistake does, also gets "Did you mean ...?" ("look after our cat"
+  when the list says "feed our cat"). So write common mistakes under `no` too: that is what stops their words from telling.
 
 ## The commands (from `backend/`)
 
@@ -54,7 +57,7 @@ no | Why this common mistake doesn't fit. | a wrong answer = another way ; anoth
 .venv/bin/python scripts/skyline_lessons_build.py                    # stops at the first mistake and names it
 .venv/bin/python scripts/skyline_lessons_check.py --all              # what was missed or let in
 .venv/bin/python scripts/skyline_lessons_check.py 5.3 --grades       # one question, every answer with its score and reason
-.venv/bin/python scripts/skyline_lessons_check.py --final            # the last fresh set
+.venv/bin/python scripts/skyline_lessons_check.py --fresh            # a fresh set (also --final, --last, --unseen)
 scripts/test_local.sh -q tests/test_skyline_lessons.py               # also: the idea never shows before the answer
 .venv/bin/python scripts/skyline_lessons_note.py "<the vault note>"
 ```

@@ -1,19 +1,39 @@
-# What a person should check before these days go live (phase 33). day.question | what is unsure
+# What a person should check before these days go live (phases 33 and 34). day.question | what is unsure
 map | The syllabus marks come from what each course is known to cover, not from reading each syllabus. A teacher should check them.
 4.2 | Tax: a yearly business tax is a fixed cost, but a tax on sales isn't. We accept "tax" and turn down "tax on sales".
 4.2 | Wages and electricity: we count the part that is paid even on a day with no sales. Some of each changes with how much is baked.
-4.2 | Netflix: read in a search excerpt of its 2023 annual report, not on the page itself.
 4.3 | Cook, cobbler, sculptor and butcher: they turn materials into something, but some books put them in services.
 4.3 | Plumber and electrician: counted as construction, which is in the secondary sector.
-4.3 | LEGO's 230°C: from an excerpt of LEGO's own help page. The page itself didn't open.
-4.4 | GPS paid for by American taxpayers: from an excerpt of gps.gov.
-5.1 | Michelin 1900: from an excerpt of the Michelin Guide's own history page.
 5.2 | Hoover's flights: sources disagree on what they cost. We say "about £50 million".
 5.3 | Free food, a company car and health insurance: worth money, but not paid as money. Some books list them as fringe benefits, which are financial. We accept them.
-5.4 | Heathrow's noise charges: from excerpts, not the airport's price list.
 5.5 | British Airways' painting: "nearly 2.5 million dollars" is from one news report.
 6.2 | Pizza staff wages: we turn down "the chef", because a shop hires the same people on a quiet day. Paying by the hour would make it variable.
 6.3 | Ford: sources give slightly different times. We use the ones on History.com (12 hours, then about an hour and a half).
 6.4 | Cadbury: it has bought cocoa from Ghana for more than a century, but today it buys from other countries too.
 6.5 | Oman Air's 75 million dollars was reported by newspapers. The airline didn't confirm the price.
+sources | For days 7 to 13 every fact was read on a page that opened. 21 of the 35 are Wikipedia pages, which anybody can edit.
+4.2 | Netflix now uses Stranger Things 4: "about 30 million dollars an episode" is a newspaper's estimate, quoted by Wikipedia.
+5.1 | Michelin: Wikipedia says the guide was made to sell cars, and so tyres. Whether it did isn't shown.
+5.4 | London's charge replaces Heathrow's: the airport's own page didn't open. Nobody in it is named or blamed.
+7.1 | KitKat: the page says "limited-edition seasonal" flavours. That the factory makes one kind and then changes is our reading of it.
+7.2 | Bill Gates: Harvard later gave him an honorary degree. We only say that he left before finishing his own.
+7.4 | Petrol: a study of America, 2001 to 2006. People do cut back more when a price stays high for years.
+7.5 | Libraries, parks and roads can fill up or charge, so some books call them nearly public goods. We accept them.
+8.1 | Bread and rice: people buy more of the better kinds with more money, but less of the cheapest ones.
+9.1 | A farm vet, a baker and a miller are turned down. Some books put a sawmill with the primary sector.
+9.2 | Snacks: 20% of the money and 40% of the profit is from Stanford in 2009. The share is probably different now.
+9.3 | Yap's stones: some economists call them money, others call them gifts of great value.
+9.4 | Phones, computers, fridges and flights are cheaper than they were, once prices in general are counted. Fridges and flights are accepted, because their price tag is higher.
+9.5 | The stalls at a market sell nearly the same thing, but no real market is perfectly competitive.
+10.2 | Diabetes and other health needs: a real group for shoes, worded with care. Please read those lines.
+10.4 | Electricity and rent: a bill paid from working capital, but not a thing on the shelf. We accept electricity.
+10.5 | An answer depends on the player's country. We accept anything that some country is known to sell abroad.
+11.1 | A kindness between neighbours isn't always an externality in the strict sense: that needs a buyer and a seller. The question is wider than the textbook's idea.
+11.4 | We say nothing about whether borrowing is wise. A teacher may want a line about that.
+12.3 | One shop on a plane or in a cinema is a small monopoly. A textbook would mean a whole market.
+12.4 | Governments differ. An answer counts when some government has paid part of the price.
+12.5 | The Emirates: 89% are citizens of other countries, but some of them were born there.
+13.1 | Homework done in an hour stands in for goods made in an hour.
+13.2 | Whether a thing is bought more when money is tight differs between families. Nothing in the reasons calls anybody poor.
+13.5 | Penguin: the order for 63,000 books paid for the project. Low price and big order came together.
 levels | Every level (100, 85, 50 or 25) is our estimate of how many people would think of the answer. No players have been counted.

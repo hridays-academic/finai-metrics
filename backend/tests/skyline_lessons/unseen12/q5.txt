@@ -1,0 +1,4 @@
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+missing their family | high rent | it is too far away | kids are in school | don't speak the language | no money to move | they have a house here | love for their town | no friends | a sick parent | their wife has a job | scared of a new place
+# wrong
+more money | a promotion | nice weather there | a banana | free lunch | a cool office

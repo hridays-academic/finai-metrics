@@ -19935,7 +19935,9 @@
         "pitta bread",
         "pita bread",
         "roti",
-        "tandoori roti"
+        "tandoori roti",
+        "nan bread",
+        "nan"
        ]
       },
       {
@@ -20738,7 +20740,10 @@
         "assignments",
         "practise maths",
         "maths practice",
-        "practise spelling"
+        "practise spelling",
+        "finished my essay",
+        "essay",
+        "school project"
        ]
       },
       {
@@ -20766,7 +20771,6 @@
        "say": [
         "science project",
         "finish my science project",
-        "school project",
         "project"
        ]
       },
@@ -20885,7 +20889,11 @@
         "go to grandma's house",
         "visit family",
         "visit relatives",
-        "visit my cousins"
+        "visit my cousins",
+        "visited grandma",
+        "visit grandma",
+        "seen my grandparents",
+        "visit my aunt"
        ]
       },
       {
@@ -20949,7 +20957,9 @@
         "housework",
         "laundry",
         "do the laundry",
-        "wash the car"
+        "wash the car",
+        "sorted my wardrobe",
+        "tidied my wardrobe"
        ]
       },
       {
@@ -21260,7 +21270,9 @@
         "planted flowers",
         "plant flowers",
         "garden",
-        "grow vegetables"
+        "grow vegetables",
+        "planted seeds",
+        "plant seeds"
        ]
       },
       {
@@ -24401,7 +24413,11 @@
         "a festival parade",
         "street parade",
         "carnival",
-        "street festival"
+        "street festival",
+        "town festival",
+        "festival",
+        "festivals",
+        "fair"
        ]
       },
       {
@@ -24875,7 +24891,8 @@
         "diamonds",
         "rings",
         "necklace",
-        "silver"
+        "silver",
+        "jewels"
        ]
       },
       {
@@ -25822,7 +25839,8 @@
         "quantity",
         "weight in grams",
         "500g",
-        "amount"
+        "amount",
+        "how much it weighs"
        ]
       },
       {
@@ -26798,7 +26816,9 @@
         "clean",
         "tidying up",
         "tidy up",
-        "cleaner"
+        "cleaner",
+        "washing up",
+        "wash the dishes"
        ]
       },
       {
@@ -26809,7 +26829,6 @@
         "washing the dishes",
         "wash dishes",
         "dishes",
-        "washing up",
         "do the dishes"
        ]
       },
@@ -27184,7 +27203,12 @@
         "babysitting",
         "babysit",
         "childcare",
-        "watch the children"
+        "watch the children",
+        "looking after little kids",
+        "keeping the kids busy",
+        "keeping kids busy",
+        "entertaining the children",
+        "playing with the kids"
        ]
       },
       {
@@ -27254,7 +27278,8 @@
         "doing magic tricks",
         "magician",
         "do magic",
-        "magic show"
+        "magic show",
+        "entertainer"
        ]
       },
       {
@@ -27598,7 +27623,10 @@
         "saffron",
         "vanilla",
         "masala",
-        "cardamom"
+        "cardamom",
+        "mexican chillies",
+        "chillies",
+        "hot sauce"
        ]
       },
       {
@@ -29451,7 +29479,9 @@
         "tablet from the doctor",
         "paper tissue",
         "paper tissues",
-        "kitchen roll"
+        "kitchen roll",
+        "bin bag",
+        "bin bags"
        ]
       }
      ],
@@ -29521,7 +29551,28 @@
         "trawler captain",
         "fish catcher",
         "someone who catches fish",
-        "person who catches fish"
+        "person who catches fish",
+        "fish fisherman",
+        "fish fisher",
+        "fish fishing",
+        "tuna catcher",
+        "catches tuna",
+        "catching tuna",
+        "tuna fisherman",
+        "tuna fisher",
+        "tuna fishing",
+        "cod catcher",
+        "catches cod",
+        "catching cod",
+        "cod fisherman",
+        "cod fisher",
+        "cod fishing",
+        "deep sea fisher",
+        "angler",
+        "fishing with a net",
+        "fishing boat worker",
+        "someone who fishes",
+        "person who fishes"
        ]
       },
       {
@@ -29549,7 +29600,11 @@
         "coal miner",
         "coal mining",
         "cole miner",
-        "coal worker"
+        "coal worker",
+        "digs coal",
+        "mining coal",
+        "coal digger",
+        "finds coal"
        ]
       },
       {
@@ -29559,7 +29614,13 @@
        "say": [
         "rice farmer",
         "paddy farmer",
-        "rice grower"
+        "rice grower",
+        "growing rice",
+        "grows rice",
+        "picks rice",
+        "picking rice",
+        "rice picker",
+        "rice farming"
        ]
       },
       {
@@ -29570,7 +29631,48 @@
         "wheat farmer",
         "wheat grower",
         "growing wheat",
-        "crop farmer"
+        "crop farmer",
+        "grows wheat",
+        "picks wheat",
+        "picking wheat",
+        "wheat picker",
+        "wheat farming",
+        "growing corn",
+        "grows corn",
+        "picks corn",
+        "picking corn",
+        "corn picker",
+        "corn grower",
+        "corn farming",
+        "growing maize",
+        "grows maize",
+        "picks maize",
+        "picking maize",
+        "maize picker",
+        "maize grower",
+        "maize farming",
+        "growing barley",
+        "grows barley",
+        "picks barley",
+        "picking barley",
+        "barley picker",
+        "barley grower",
+        "barley farmer",
+        "barley farming",
+        "growing oats",
+        "grows oats",
+        "picks oats",
+        "picking oats",
+        "oat picker",
+        "oat grower",
+        "oat farmer",
+        "oat farming",
+        "grows crops",
+        "picks crops",
+        "picking crops",
+        "crop picker",
+        "crop grower",
+        "crop farming"
        ]
       },
       {
@@ -29592,7 +29694,66 @@
         "vegetable farmer",
         "carrot farmer",
         "tomato farmer",
-        "onion farmer"
+        "onion farmer",
+        "growing vegetables",
+        "grows vegetables",
+        "picks vegetables",
+        "picking vegetables",
+        "vegetable picker",
+        "vegetable farming",
+        "growing tomatoes",
+        "grows tomatoes",
+        "picks tomatoes",
+        "picking tomatoes",
+        "tomato picker",
+        "tomato grower",
+        "tomato farming",
+        "growing carrots",
+        "grows carrots",
+        "picks carrots",
+        "picking carrots",
+        "carrot picker",
+        "carrot grower",
+        "carrot farming",
+        "growing onions",
+        "grows onions",
+        "picks onions",
+        "picking onions",
+        "onion picker",
+        "onion grower",
+        "onion farming",
+        "growing cabbages",
+        "grows cabbages",
+        "picks cabbages",
+        "picking cabbages",
+        "cabbage picker",
+        "cabbage grower",
+        "cabbage farmer",
+        "cabbage farming",
+        "growing beans",
+        "grows beans",
+        "picks beans",
+        "picking beans",
+        "bean picker",
+        "bean grower",
+        "bean farmer",
+        "bean farming",
+        "growing peas",
+        "grows peas",
+        "picks peas",
+        "picking peas",
+        "pea picker",
+        "pea grower",
+        "pea farmer",
+        "pea farming",
+        "growing chillies",
+        "grows chillies",
+        "picks chillies",
+        "picking chillies",
+        "chilly picker",
+        "chilly grower",
+        "chilly farmer",
+        "chilly farming"
        ]
       },
       {
@@ -29603,7 +29764,13 @@
         "potato farmer",
         "potato picker",
         "someone digging potatoes",
-        "digging potatoes"
+        "digging potatoes",
+        "growing potatoes",
+        "grows potatoes",
+        "picks potatoes",
+        "picking potatoes",
+        "potato grower",
+        "potato farming"
        ]
       },
       {
@@ -29615,7 +29782,40 @@
         "banana grower",
         "orange grower",
         "banana farmer",
-        "orchard owner"
+        "orchard owner",
+        "growing bananas",
+        "grows bananas",
+        "picks bananas",
+        "picking bananas",
+        "banana picker",
+        "banana farming",
+        "growing oranges",
+        "grows oranges",
+        "picks oranges",
+        "picking oranges",
+        "orange farmer",
+        "orange farming",
+        "growing fruit",
+        "grows fruit",
+        "picks fruit",
+        "fruit grower",
+        "fruit farming",
+        "growing lemons",
+        "grows lemons",
+        "picks lemons",
+        "picking lemons",
+        "lemon picker",
+        "lemon grower",
+        "lemon farmer",
+        "lemon farming",
+        "growing pineapples",
+        "grows pineapples",
+        "picks pineapples",
+        "picking pineapples",
+        "pineapple picker",
+        "pineapple grower",
+        "pineapple farmer",
+        "pineapple farming"
        ]
       },
       {
@@ -29630,7 +29830,13 @@
         "gwala",
         "cow farmer",
         "milkmaid",
-        "milks cows"
+        "milks cows",
+        "milks goats",
+        "person who milks cows",
+        "milking animals",
+        "dairy worker",
+        "cow milker",
+        "goat milker"
        ]
       },
       {
@@ -29640,7 +29846,23 @@
        "say": [
         "poultry farmer",
         "egg farmer",
-        "chicken farmer"
+        "chicken farmer",
+        "chicken herder",
+        "chicken farming",
+        "keeps chickens",
+        "chicken keeper",
+        "duck herder",
+        "duck farmer",
+        "duck farming",
+        "keeps ducks",
+        "duck keeper",
+        "turkey herder",
+        "turkey farmer",
+        "turkey farming",
+        "keeps turkeys",
+        "turkey keeper",
+        "egg collector",
+        "collecting eggs"
        ]
       },
       {
@@ -29652,7 +29874,11 @@
         "shepard",
         "sheep farmer",
         "the one that cares the sheep",
-        "looks after sheep"
+        "looks after sheep",
+        "sheep herder",
+        "sheep farming",
+        "keeps sheep",
+        "sheep keeper"
        ]
       },
       {
@@ -29667,7 +29893,13 @@
         "cattle herder",
         "cow herder",
         "herder",
-        "herdsman"
+        "herdsman",
+        "cattle farming",
+        "keeps cattle",
+        "cattle keeper",
+        "cow farming",
+        "keeps cows",
+        "cow keeper"
        ]
       },
       {
@@ -29675,7 +29907,11 @@
        "tier": 2,
        "why": "The animals eat grass and the farmer takes the milk, eggs, meat or wool.",
        "say": [
-        "pig farmer"
+        "pig farmer",
+        "pig herder",
+        "pig farming",
+        "keeps pigs",
+        "pig keeper"
        ]
       },
       {
@@ -29685,7 +29921,10 @@
        "say": [
         "goatherd",
         "goat farmer",
-        "goat herder"
+        "goat herder",
+        "goat farming",
+        "keeps goats",
+        "goat keeper"
        ]
       },
       {
@@ -29708,7 +29947,14 @@
         "wood cutter",
         "someone who chops trees",
         "chopping wood",
-        "person who cuts trees"
+        "person who cuts trees",
+        "woodsman",
+        "woodman",
+        "timber worker",
+        "cuts wood",
+        "cutting wood",
+        "cuts trees",
+        "axeman"
        ]
       },
       {
@@ -29720,7 +29966,9 @@
         "forestry",
         "forest worker",
         "collects wood in the forest",
-        "firewood collector"
+        "firewood collector",
+        "wood collector",
+        "collecting wood"
        ]
       },
       {
@@ -29735,7 +29983,10 @@
         "person who takes out the oil",
         "drilling for oil",
         "oil drilling",
-        "oil man"
+        "oil man",
+        "getting oil from the sea",
+        "getting oil",
+        "oil digger"
        ]
       },
       {
@@ -29761,7 +30012,11 @@
         "gold panner",
         "panning for gold",
         "gold prospector",
-        "prospector"
+        "prospector",
+        "digging gold",
+        "digs gold",
+        "mining gold",
+        "finds gold"
        ]
       },
       {
@@ -29773,7 +30028,18 @@
         "treasure hunter for diamonds",
         "diamond mining",
         "gem miner",
-        "jewel miner"
+        "jewel miner",
+        "digging diamonds",
+        "digs diamonds",
+        "mining diamonds",
+        "diamond digger",
+        "finds diamonds",
+        "digging gems",
+        "digs gems",
+        "mining gems",
+        "gem digger",
+        "gem mining",
+        "finds gems"
        ]
       },
       {
@@ -29786,7 +30052,45 @@
         "apple picker",
         "mango picker",
         "orange picker",
-        "fruit picking"
+        "fruit picking",
+        "growing mangoes",
+        "grows mangoes",
+        "picks mangoes",
+        "picking mangoes",
+        "mango grower",
+        "mango farmer",
+        "mango farming",
+        "growing apples",
+        "grows apples",
+        "picks apples",
+        "picking apples",
+        "apple grower",
+        "apple farmer",
+        "apple farming",
+        "growing cherries",
+        "grows cherries",
+        "picks cherries",
+        "picking cherries",
+        "cherry picker",
+        "cherry grower",
+        "cherry farmer",
+        "cherry farming",
+        "growing peaches",
+        "grows peaches",
+        "picks peaches",
+        "picking peaches",
+        "peache picker",
+        "peache grower",
+        "peache farmer",
+        "peache farming",
+        "growing pears",
+        "grows pears",
+        "picks pears",
+        "picking pears",
+        "pear picker",
+        "pear grower",
+        "pear farmer",
+        "pear farming"
        ]
       },
       {
@@ -29796,7 +30100,36 @@
        "say": [
         "strawberry picker",
         "berry picker",
-        "picking berries"
+        "picking berries",
+        "growing strawberries",
+        "grows strawberries",
+        "picks strawberries",
+        "picking strawberries",
+        "strawberry grower",
+        "strawberry farmer",
+        "strawberry farming",
+        "growing berries",
+        "grows berries",
+        "picks berries",
+        "berry grower",
+        "berry farmer",
+        "berry farming",
+        "growing raspberries",
+        "grows raspberries",
+        "picks raspberries",
+        "picking raspberries",
+        "raspberry picker",
+        "raspberry grower",
+        "raspberry farmer",
+        "raspberry farming",
+        "growing blueberries",
+        "grows blueberries",
+        "picks blueberries",
+        "picking blueberries",
+        "blueberry picker",
+        "blueberry grower",
+        "blueberry farmer",
+        "blueberry farming"
        ]
       },
       {
@@ -29807,7 +30140,12 @@
         "grape picker",
         "vineyard worker",
         "grape farmer",
-        "grape grower"
+        "grape grower",
+        "growing grapes",
+        "grows grapes",
+        "picks grapes",
+        "picking grapes",
+        "grape farming"
        ]
       },
       {
@@ -29820,7 +30158,19 @@
         "tea garden worker",
         "tea farmer",
         "tea grower",
-        "tea plucker"
+        "tea plucker",
+        "growing tea",
+        "grows tea",
+        "picks tea",
+        "tea farming",
+        "growing tea leaves",
+        "grows tea leaves",
+        "picks tea leaves",
+        "picking tea leaves",
+        "tea leave picker",
+        "tea leave grower",
+        "tea leave farmer",
+        "tea leave farming"
        ]
       },
       {
@@ -29835,7 +30185,10 @@
         "honey farmer",
         "beekeeping",
         "collecting honey",
-        "bee farmer"
+        "bee farmer",
+        "honey maker",
+        "takes honey",
+        "honey gatherer"
        ]
       },
       {
@@ -29845,7 +30198,12 @@
        "say": [
         "cotton picker",
         "cotton farmer",
-        "cotton grower"
+        "cotton grower",
+        "growing cotton",
+        "grows cotton",
+        "picks cotton",
+        "picking cotton",
+        "cotton farming"
        ]
       },
       {
@@ -29855,7 +30213,14 @@
        "say": [
         "sugarcane farmer",
         "sugar farmer",
-        "sugar cane cutter"
+        "sugar cane cutter",
+        "growing sugarcane",
+        "grows sugarcane",
+        "picks sugarcane",
+        "picking sugarcane",
+        "sugarcane picker",
+        "sugarcane grower",
+        "sugarcane farming"
        ]
       },
       {
@@ -29867,7 +30232,19 @@
         "coffee farmer",
         "coffee picker",
         "coffee grower",
-        "cacao farmer"
+        "cacao farmer",
+        "growing cocoa",
+        "grows cocoa",
+        "picks cocoa",
+        "picking cocoa",
+        "cocoa picker",
+        "cocoa grower",
+        "cocoa farming",
+        "growing coffee",
+        "grows coffee",
+        "picks coffee",
+        "picking coffee",
+        "coffee farming"
        ]
       },
       {
@@ -29897,7 +30274,27 @@
         "flower grower",
         "flower farmer",
         "flower picker",
-        "rose grower"
+        "rose grower",
+        "growing flowers",
+        "grows flowers",
+        "picks flowers",
+        "picking flowers",
+        "flower farming",
+        "growing roses",
+        "grows roses",
+        "picks roses",
+        "picking roses",
+        "rose picker",
+        "rose farmer",
+        "rose farming",
+        "growing tulips",
+        "grows tulips",
+        "picks tulips",
+        "picking tulips",
+        "tulip picker",
+        "tulip grower",
+        "tulip farmer",
+        "tulip farming"
        ]
       },
       {
@@ -29919,7 +30316,31 @@
         "stone cutter in a quarry",
         "quarryman",
         "quarrying",
-        "stone miner"
+        "stone miner",
+        "digging stone",
+        "digs stone",
+        "mining stone",
+        "stone digger",
+        "stone mining",
+        "finds stone",
+        "digging stones",
+        "digs stones",
+        "mining stones",
+        "finds stones",
+        "digging marble",
+        "digs marble",
+        "mining marble",
+        "marble digger",
+        "marble miner",
+        "marble mining",
+        "finds marble",
+        "digging rocks",
+        "digs rocks",
+        "mining rocks",
+        "rock digger",
+        "rock miner",
+        "rock mining",
+        "finds rocks"
        ]
       },
       {
@@ -29927,7 +30348,31 @@
        "tier": 1,
        "why": "Stone, sand and metal for every building start here.",
        "say": [
-        "iron ore miner"
+        "iron ore miner",
+        "digging iron",
+        "digs iron",
+        "mining iron",
+        "iron digger",
+        "iron mining",
+        "finds iron",
+        "digging copper",
+        "digs copper",
+        "mining copper",
+        "copper digger",
+        "copper mining",
+        "finds copper",
+        "digging metal",
+        "digs metal",
+        "mining metal",
+        "metal digger",
+        "metal mining",
+        "finds metal",
+        "digging silver",
+        "digs silver",
+        "mining silver",
+        "silver digger",
+        "silver mining",
+        "finds silver"
        ]
       },
       {
@@ -29951,7 +30396,24 @@
         "sand digger",
         "sand miner",
         "clay digger",
-        "gravel digger"
+        "gravel digger",
+        "digging sand",
+        "digs sand",
+        "mining sand",
+        "sand mining",
+        "finds sand",
+        "digging clay",
+        "digs clay",
+        "mining clay",
+        "clay miner",
+        "clay mining",
+        "finds clay",
+        "digging gravel",
+        "digs gravel",
+        "mining gravel",
+        "gravel miner",
+        "gravel mining",
+        "finds gravel"
        ]
       },
       {
@@ -29963,7 +30425,10 @@
         "hunting",
         "deer hunter",
         "trapper",
-        "game hunter"
+        "game hunter",
+        "person who hunts",
+        "hunts animals",
+        "hunts deer"
        ]
       },
       {
@@ -29977,7 +30442,29 @@
         "foraging",
         "mushroom hunter",
         "mushroom farmer",
-        "nut collector"
+        "nut collector",
+        "growing mushrooms",
+        "grows mushrooms",
+        "picks mushrooms",
+        "picking mushrooms",
+        "mushroom grower",
+        "mushroom farming",
+        "growing herbs",
+        "grows herbs",
+        "picks herbs",
+        "picking herbs",
+        "herb picker",
+        "herb grower",
+        "herb farmer",
+        "herb farming",
+        "growing wild plants",
+        "grows wild plants",
+        "picks wild plants",
+        "picking wild plants",
+        "wild plant picker",
+        "wild plant grower",
+        "wild plant farmer",
+        "wild plant farming"
        ]
       },
       {
@@ -29987,7 +30474,10 @@
        "say": [
         "crab fisher",
         "crab fisherman",
-        "crab catcher"
+        "crab catcher",
+        "catches crab",
+        "catching crab",
+        "crab fishing"
        ]
       },
       {
@@ -30000,7 +30490,16 @@
         "prawn farmer",
         "shrimper",
         "shrimp catcher",
-        "prawn catcher"
+        "prawn catcher",
+        "catches shrimp",
+        "catching shrimp",
+        "shrimp fisherman",
+        "shrimp fishing",
+        "catches prawn",
+        "catching prawn",
+        "prawn fisherman",
+        "prawn fisher",
+        "prawn fishing"
        ]
       },
       {
@@ -30009,7 +30508,11 @@
        "why": "Each kind of sea creature has its own way of being caught.",
        "say": [
         "lobster fisherman",
-        "lobster catcher"
+        "lobster catcher",
+        "catches lobster",
+        "catching lobster",
+        "lobster fisher",
+        "lobster fishing"
        ]
       },
       {
@@ -30018,7 +30521,18 @@
        "why": "Each kind of sea creature has its own way of being caught.",
        "say": [
         "oyster farmer",
-        "oyster catcher"
+        "oyster catcher",
+        "catches oyster",
+        "catching oyster",
+        "oyster fisherman",
+        "oyster fisher",
+        "oyster fishing",
+        "mussel catcher",
+        "catches mussel",
+        "catching mussel",
+        "mussel fisherman",
+        "mussel fisher",
+        "mussel fishing"
        ]
       },
       {
@@ -30050,7 +30564,9 @@
         "pearl fisher",
         "sponge diver",
         "coral diver",
-        "abalone diver"
+        "abalone diver",
+        "pearl hunter",
+        "finds pearls"
        ]
       },
       {
@@ -30063,7 +30579,13 @@
         "salt miner",
         "salt collector",
         "salt worker",
-        "salt harvester"
+        "salt harvester",
+        "digging salt",
+        "digs salt",
+        "mining salt",
+        "salt digger",
+        "salt mining",
+        "finds salt"
        ]
       },
       {
@@ -30116,7 +30638,19 @@
        "say": [
         "coconut climber",
         "coconut picker",
-        "coconut farmer"
+        "coconut farmer",
+        "growing coconuts",
+        "grows coconuts",
+        "picks coconuts",
+        "picking coconuts",
+        "coconut grower",
+        "coconut farming",
+        "growing dates",
+        "grows dates",
+        "picks dates",
+        "picking dates",
+        "date grower",
+        "date farming"
        ]
       },
       {
@@ -30137,7 +30671,13 @@
         "seaweed farmer",
         "kelp farmer",
         "seaweed picker",
-        "seaweed diver"
+        "seaweed diver",
+        "growing seaweed",
+        "grows seaweed",
+        "picks seaweed",
+        "picking seaweed",
+        "seaweed grower",
+        "seaweed farming"
        ]
       },
       {
@@ -30168,7 +30708,19 @@
        "say": [
         "reindeer herder",
         "camel herder",
-        "yak herder"
+        "yak herder",
+        "reindeer farmer",
+        "reindeer farming",
+        "keeps reindeer",
+        "reindeer keeper",
+        "camel farmer",
+        "camel farming",
+        "keeps camels",
+        "camel keeper",
+        "yak farmer",
+        "yak farming",
+        "keeps yaks",
+        "yak keeper"
        ]
       },
       {
@@ -30242,7 +30794,48 @@
         "nut farmer",
         "almond farmer",
         "cashew farmer",
-        "avocado farmer"
+        "avocado farmer",
+        "growing olives",
+        "grows olives",
+        "picks olives",
+        "picking olives",
+        "olive farming",
+        "growing nuts",
+        "grows nuts",
+        "picks nuts",
+        "picking nuts",
+        "nut picker",
+        "nut grower",
+        "nut farming",
+        "growing almonds",
+        "grows almonds",
+        "picks almonds",
+        "picking almonds",
+        "almond picker",
+        "almond grower",
+        "almond farming",
+        "growing cashews",
+        "grows cashews",
+        "picks cashews",
+        "picking cashews",
+        "cashew picker",
+        "cashew grower",
+        "cashew farming",
+        "growing avocados",
+        "grows avocados",
+        "picks avocados",
+        "picking avocados",
+        "avocado picker",
+        "avocado grower",
+        "avocado farming",
+        "growing walnuts",
+        "grows walnuts",
+        "picks walnuts",
+        "picking walnuts",
+        "walnut picker",
+        "walnut grower",
+        "walnut farmer",
+        "walnut farming"
        ]
       },
       {
@@ -30405,7 +30998,9 @@
         "food for eat during the film",
         "snack",
         "things to eat",
-        "food court"
+        "food court",
+        "food and drink",
+        "snack packs"
        ]
       },
       {
@@ -30621,7 +31216,6 @@
        "why": "Fans want to take a piece of the film home.",
        "say": [
         "hoodies",
-        "t-shirts",
         "merchandise",
         "merch",
         "socks"
@@ -30647,7 +31241,9 @@
        "say": [
         "key rings",
         "keyrings",
-        "badges"
+        "badges",
+        "key chains",
+        "keychains"
        ]
       },
       {
@@ -30758,7 +31354,12 @@
         "parties",
         "rent the room for a party",
         "party room",
-        "party packages"
+        "party packages",
+        "private hire for birthdays",
+        "birthday bookings",
+        "party hire",
+        "a birthday package",
+        "birthday packages"
        ]
       },
       {
@@ -31637,7 +32238,11 @@
        "tier": 2,
        "why": "You couldn't carry enough of it to go shopping.",
        "say": [
-        "furniture"
+        "furniture",
+        "pillows",
+        "cushions",
+        "blankets",
+        "mattresses"
        ]
       },
       {
@@ -31711,7 +32316,8 @@
         "butterflies",
         "beetles",
         "bugs",
-        "ladybirds"
+        "ladybirds",
+        "goldfish"
        ]
       },
       {
@@ -32327,7 +32933,9 @@
         "loaf of bread",
         "a loaf of bread",
         "price of the bread",
-        "roti"
+        "roti",
+        "a loaf",
+        "loaf"
        ]
       },
       {
@@ -32647,7 +33255,10 @@
         "ticket of the bus",
         "bus fare",
         "auto fare",
-        "bus ticket"
+        "bus ticket",
+        "bus rides",
+        "bus ride",
+        "the bus"
        ]
       },
       {
@@ -33644,7 +34255,9 @@
         "cover for mobile",
         "phone covers",
         "mobile covers",
-        "phone case"
+        "phone case",
+        "phone accessories",
+        "phone things"
        ]
       },
       {
@@ -34275,7 +34888,13 @@
         "mistri",
         "staff",
         "construction workers",
-        "men"
+        "men",
+        "builders to help",
+        "more people",
+        "more builders",
+        "extra workers",
+        "people to build",
+        "people who build"
        ]
       },
       {
@@ -34524,7 +35143,10 @@
        "say": [
         "tools",
         "tool",
-        "tool boxes"
+        "tool boxes",
+        "power tools",
+        "electric drills",
+        "more tools"
        ]
       },
       {
@@ -34629,8 +35251,7 @@
         "plots",
         "plot",
         "space",
-        "building land",
-        "places to build"
+        "building land"
        ]
       },
       {
@@ -34653,7 +35274,9 @@
         "building materials",
         "material of construction",
         "supplies",
-        "raw materials"
+        "raw materials",
+        "stuff to build with",
+        "more materials"
        ]
       },
       {
@@ -35144,7 +35767,9 @@
         "footballars",
         "football players",
         "soccer players",
-        "footballer"
+        "footballer",
+        "people who play football",
+        "football team"
        ]
       },
       {
@@ -35166,7 +35791,9 @@
         "dancers",
         "dancars",
         "dancer",
-        "dance students"
+        "dance students",
+        "people who dance",
+        "girls who dance"
        ]
       },
       {
@@ -35193,7 +35820,10 @@
         "players",
         "sports players",
         "sportspeople",
-        "sportswomen"
+        "sportswomen",
+        "people who do sport",
+        "people who play sports",
+        "sporty people"
        ]
       },
       {
@@ -35241,7 +35871,8 @@
        "say": [
         "tennis players",
         "badminton players",
-        "squash players"
+        "squash players",
+        "people who play tennis"
        ]
       },
       {
@@ -35318,7 +35949,9 @@
         "construction workers",
         "bilders",
         "builder",
-        "bricklayers"
+        "bricklayers",
+        "people who build houses",
+        "people who work on building sites"
        ]
       },
       {
@@ -35330,7 +35963,9 @@
         "factory workers",
         "warehouse workers",
         "miners",
-        "dock workers"
+        "dock workers",
+        "factory staff",
+        "people who work in factories"
        ]
       },
       {
@@ -35371,7 +36006,8 @@
         "nurces",
         "nurse",
         "people who stand all day",
-        "hospital workers"
+        "hospital workers",
+        "people who work in hospitals"
        ]
       },
       {
@@ -35444,7 +36080,10 @@
         "trekkers",
         "walkers",
         "hiker",
-        "campers"
+        "campers",
+        "people who hike",
+        "people who walk a lot",
+        "people who go trekking"
        ]
       },
       {
@@ -35457,7 +36096,10 @@
         "mountain climbers",
         "rock climbers",
         "mountaineers",
-        "climber"
+        "climber",
+        "people who climb mountains",
+        "people who climb",
+        "rock climber"
        ]
       },
       {
@@ -35548,7 +36190,9 @@
         "swimmers",
         "divers",
         "scuba divers",
-        "swimmer"
+        "swimmer",
+        "people who swim",
+        "water sports people"
        ]
       },
       {
@@ -35611,7 +36255,9 @@
        "say": [
         "horse riders",
         "jockeys",
-        "horse rider"
+        "horse rider",
+        "cowboys",
+        "cowgirls"
        ]
       },
       {
@@ -36078,7 +36724,12 @@
         "smashed",
         "it came broken",
         "the lid is broken",
-        "the glass is broken"
+        "the glass is broken",
+        "it arrived broken",
+        "arrived broken",
+        "snapped",
+        "it snapped",
+        "it was already broken"
        ]
       },
       {
@@ -36095,7 +36746,8 @@
         "not functioning",
         "it won't turn on",
         "it wont start",
-        "the buttons don't work"
+        "the buttons don't work",
+        "doesn't turn on"
        ]
       },
       {
@@ -36146,7 +36798,10 @@
         "too small",
         "it's too small",
         "too tight",
-        "too short"
+        "too short",
+        "too tight on me",
+        "it's tight",
+        "too short for me"
        ]
       },
       {
@@ -36190,7 +36845,11 @@
         "moldy",
         "gone bad",
         "gone off",
-        "the milk is sour"
+        "the milk is sour",
+        "gone off food",
+        "the food is bad",
+        "bad food",
+        "it was rotten"
        ]
       },
       {
@@ -36559,7 +37218,11 @@
         "bad battery",
         "the battery dies fast",
         "charger not working",
-        "my robot is dead"
+        "my robot is dead",
+        "battery dies",
+        "battery dies quickly",
+        "battery runs out fast",
+        "dead battery"
        ]
       },
       {
@@ -37328,7 +37991,8 @@
         "tissus",
         "serviettes",
         "paper napkins",
-        "paper for clean the hands"
+        "paper for clean the hands",
+        "paper towels for tables"
        ]
       },
       {
@@ -37365,7 +38029,11 @@
         "cleaning products",
         "cleaning things",
         "bleach",
-        "disinfectant"
+        "disinfectant",
+        "cleaning stuff",
+        "cleaning liquid",
+        "floor cleaner",
+        "cleaning cloths"
        ]
       },
       {
@@ -37389,7 +38057,9 @@
         "bin bags",
         "rubbish bags",
         "garbage bags",
-        "trash bags"
+        "trash bags",
+        "bin liners",
+        "rubbish sacks"
        ]
       },
       {
@@ -39028,7 +39698,11 @@
         "roses",
         "he can put flowers in the balcony",
         "flower garden",
-        "plants"
+        "plants",
+        "grow a nice garden",
+        "water their flowers",
+        "give us flowers",
+        "bring flowers"
        ]
       },
       {
@@ -39070,7 +39744,10 @@
         "wave at me",
         "talk nicely",
         "ask how i am",
-        "say hello to me"
+        "say hello to me",
+        "say good evening",
+        "say good night",
+        "greet us"
        ]
       },
       {
@@ -39095,7 +39772,11 @@
         "swepe the road",
         "clean the lane",
         "clean the street",
-        "sweep the pavement"
+        "sweep the pavement",
+        "wash the pavement",
+        "clean the pavement",
+        "sweep our path",
+        "clean our street"
        ]
       },
       {
@@ -39144,7 +39825,11 @@
         "share food",
         "shere food",
         "food",
-        "cook for us"
+        "cook for us",
+        "give us dinner",
+        "bring us food",
+        "cook dinner for us",
+        "make us lunch"
        ]
       },
       {
@@ -39155,7 +39840,9 @@
         "bring soup when you're ill",
         "send biryani",
         "bring food",
-        "to cook something with good smell"
+        "to cook something with good smell",
+        "bring over soup",
+        "soup"
        ]
       },
       {
@@ -39168,7 +39855,15 @@
         "bake a cake for us",
         "cake",
         "bake cookies",
-        "bring cake"
+        "bring cake",
+        "bake bread for us",
+        "bake something",
+        "bake for us",
+        "give us cake",
+        "make us cookies",
+        "give me a cookie",
+        "give us biscuits",
+        "bring us cakes"
        ]
       },
       {
@@ -39230,7 +39925,13 @@
         "be quieter",
         "make less noise",
         "stay quiet",
-        "not be loud"
+        "not be loud",
+        "stop their dog barking",
+        "keep their dog quiet",
+        "turn off the music",
+        "play music quietly",
+        "walk quietly",
+        "close doors quietly"
        ]
       },
       {
@@ -39253,7 +39954,12 @@
         "help",
         "help us",
         "help me",
-        "help carry the shopping"
+        "help carry the shopping",
+        "help with the shopping",
+        "help me carry things",
+        "help my parents",
+        "help an old person",
+        "offer help"
        ]
       },
       {
@@ -39285,7 +39991,9 @@
         "feed our cat",
         "walk our dog",
         "look after our pets",
-        "feed our dog"
+        "feed our dog",
+        "look after our cat",
+        "look after my pet"
        ]
       },
       {
@@ -39344,7 +40052,10 @@
         "play football with us",
         "play with me",
         "play with us",
-        "let kids play in the garden"
+        "let kids play in the garden",
+        "play a game with me",
+        "play cricket with us",
+        "let me play at their house"
        ]
       },
       {
@@ -39413,7 +40124,10 @@
         "share their wifi",
         "wifi",
         "share wifi",
-        "internet"
+        "internet",
+        "give us wifi",
+        "share their internet",
+        "let us use their wifi"
        ]
       },
       {
@@ -39425,7 +40139,10 @@
         "lend tools",
         "lend me a book",
         "lend me things",
-        "lend me their bike"
+        "lend me their bike",
+        "lend me a football",
+        "lend me a ball",
+        "lend us their car"
        ]
       },
       {
@@ -39477,7 +40194,11 @@
         "let me play with the dog",
         "let me stroke the cat",
         "get a cat",
-        "walk the dog past us"
+        "walk the dog past us",
+        "let me walk their dog",
+        "bring their dog round",
+        "let me play with their cat",
+        "look after the dog"
        ]
       },
       {
@@ -39497,7 +40218,10 @@
        "say": [
         "paint a mural",
         "decorate the house",
-        "paint the fence"
+        "paint the fence",
+        "decorate for christmas",
+        "decorate",
+        "decorate their garden"
        ]
       },
       {
@@ -39530,7 +40254,10 @@
         "repair the fence",
         "mend the fence",
         "fix the wall",
-        "fix their roof"
+        "fix their roof",
+        "fix our gate",
+        "fix my bike",
+        "mend my bike"
        ]
       },
       {
@@ -39837,7 +40564,9 @@
         "be mean",
         "loud music",
         "smoke",
-        "steal"
+        "steal",
+        "throw eggs",
+        "throw stones"
        ]
       },
       {
@@ -39880,7 +40609,12 @@
         "cook",
         "pizza making",
         "making pizzas",
-        "baking"
+        "baking",
+        "how to bake",
+        "how to bake pizza",
+        "how to make the pizzas",
+        "how to make different pizzas",
+        "how to put a pizza together"
        ]
       },
       {
@@ -39935,7 +40669,10 @@
         "orders",
         "taking orderz",
         "take orders",
-        "writing orders"
+        "writing orders",
+        "how to write orders",
+        "writing down orders",
+        "listening to orders"
        ]
       },
       {
@@ -39959,7 +40696,13 @@
         "how to clean",
         "how to clean tables",
         "how to mop the floor",
-        "clean the kitchen"
+        "clean the kitchen",
+        "how to mop",
+        "mopping",
+        "how to wash up",
+        "sweeping",
+        "wiping tables",
+        "how to clean the oven"
        ]
       },
       {
@@ -40044,7 +40787,15 @@
         "to smile",
         "smiling",
         "speaking politely",
-        "greeting customers"
+        "greeting customers",
+        "greeting people",
+        "talking nicely",
+        "talking to people",
+        "how to speak to customers",
+        "being friendly",
+        "how to be nice to customers",
+        "being nice to customers",
+        "be nice"
        ]
       },
       {
@@ -40097,7 +40848,11 @@
         "how to use the billing machine",
         "the till",
         "cash register",
-        "how to use the cash register"
+        "how to use the cash register",
+        "how to use the computer till",
+        "handling money",
+        "how to take money",
+        "using the cash register"
        ]
       },
       {
@@ -40146,7 +40901,11 @@
         "to put the ingredients in the good order",
         "putting toppings on",
         "topping",
-        "ingredients"
+        "ingredients",
+        "putting on toppings",
+        "how to put toppings",
+        "what goes on each pizza",
+        "how to add toppings"
        ]
       },
       {
@@ -40690,7 +41449,12 @@
         "if it werks",
         "works",
         "does it work",
-        "working"
+        "working",
+        "that it turns on",
+        "does it turn on",
+        "if it functions",
+        "that it runs",
+        "working properly"
        ]
       },
       {
@@ -40707,7 +41471,12 @@
         "defects",
         "damage",
         "is it damaged",
-        "damaged"
+        "damaged",
+        "broken bits",
+        "broken parts",
+        "that it's not broken",
+        "anything broken",
+        "breaks"
        ]
       },
       {
@@ -40722,7 +41491,13 @@
         "safe",
         "that is not dangerous for the kids",
         "not dangerous",
-        "is it dangerous"
+        "is it dangerous",
+        "safe for children",
+        "safe for kids",
+        "is it safe for babies",
+        "child safety",
+        "it won't hurt anyone",
+        "can it hurt someone"
        ]
       },
       {
@@ -40749,7 +41524,14 @@
         "choking",
         "tiny parts",
         "loose parts",
-        "parts that come off"
+        "parts that come off",
+        "small pieces",
+        "if a baby can swallow it",
+        "swallow",
+        "choke",
+        "tiny pieces",
+        "small bits that come off",
+        "bits that come off"
        ]
       },
       {
@@ -40790,7 +41572,10 @@
         "sharp edges",
         "sharp edjes",
         "edges",
-        "that it's not sharp"
+        "that it's not sharp",
+        "no sharp bits",
+        "sharp corners",
+        "sharp bits"
        ]
       },
       {
@@ -41300,7 +42085,11 @@
         "the head",
         "it has both arms",
         "two arms",
-        "head stays on"
+        "head stays on",
+        "that the arms don't fall off",
+        "arms fall off",
+        "nothing falls off",
+        "bits falling off"
        ]
       },
       {
@@ -41555,7 +42344,11 @@
         "an apartment in the city",
         "a morgage",
         "mortgage",
-        "houses"
+        "houses",
+        "buy a house",
+        "a new house",
+        "a bigger house",
+        "a place to live"
        ]
       },
       {
@@ -41571,7 +42364,10 @@
         "a lamborghini",
         "sports car",
         "an electric car",
-        "used car"
+        "used car",
+        "buy a car",
+        "a family car",
+        "second hand car"
        ]
       },
       {
@@ -41583,7 +42379,11 @@
         "a business",
         "a bussiness",
         "start a business",
-        "company"
+        "company",
+        "their own business",
+        "a small business",
+        "to open a shop",
+        "a startup"
        ]
       },
       {
@@ -41663,7 +42463,10 @@
         "student loan",
         "degree",
         "tuition",
-        "studies"
+        "studies",
+        "uni fees",
+        "uni",
+        "going to uni"
        ]
       },
       {
@@ -42467,7 +43270,9 @@
         "stamps",
         "stamp collecting",
         "stamp collection",
-        "collect stamps"
+        "collect stamps",
+        "stamp collector",
+        "collect old stamps"
        ]
       },
       {
@@ -42633,7 +43438,8 @@
        "tier": 2,
        "why": "It costs little, so shops earn little from it.",
        "say": [
-        "train spotting"
+        "train spotting",
+        "trainspotting"
        ]
       },
       {
@@ -42642,7 +43448,6 @@
        "why": "It costs little, so shops earn little from it.",
        "say": [
         "plane spotting",
-        "trainspotting",
         "bus spotting"
        ]
       },
@@ -43256,7 +44061,9 @@
         "sand sculpture",
         "sandcastles",
         "sand sculpting",
-        "building sandcastles"
+        "building sandcastles",
+        "sand castles competition",
+        "building sand castles"
        ]
       },
       {
@@ -43533,7 +44340,10 @@
         "the bathroom in the morning",
         "toilet",
         "bathroom",
-        "public toilets"
+        "public toilets",
+        "the loo",
+        "loos",
+        "washroom"
        ]
       },
       {
@@ -43856,7 +44666,11 @@
         "school places",
         "a place in the school",
         "school admission",
-        "nursery places"
+        "nursery places",
+        "exam places",
+        "class places",
+        "places on a course",
+        "places at a good school"
        ]
       },
       {
@@ -44315,7 +45129,10 @@
         "walmart",
         "lidl",
         "to a chain of shops",
-        "aldi"
+        "aldi",
+        "big shops",
+        "superstore",
+        "hypermarket"
        ]
       },
       {
@@ -44348,7 +45165,12 @@
         "store",
         "to the shops of the village",
         "grocery store",
-        "shops"
+        "shops",
+        "shops in town",
+        "local shop",
+        "small shops",
+        "mini market",
+        "convenience store"
        ]
       },
       {
@@ -44384,7 +45206,9 @@
         "a hotel",
         "hotal",
         "hotels",
-        "a beach resort"
+        "a beach resort",
+        "hotels in the city",
+        "resorts"
        ]
       },
       {
@@ -44407,7 +45231,11 @@
         "a restaurant",
         "resturant",
         "a chinese restaurant",
-        "restaurants"
+        "restaurants",
+        "a pub",
+        "pubs",
+        "bar",
+        "diner"
        ]
       },
       {
@@ -44510,7 +45338,10 @@
         "with a truck in the street",
         "on the road",
         "farm shop",
-        "from the farm"
+        "from the farm",
+        "on the roadside",
+        "roadside",
+        "side of the road"
        ]
       },
       {
@@ -44690,7 +45521,10 @@
         "mayonnaise factory",
         "sauce factory",
         "food factory",
-        "a factory"
+        "a factory",
+        "a mayo company",
+        "mayo factory",
+        "mayo maker"
        ]
       },
       {
@@ -45010,7 +45844,10 @@
        "say": [
         "youtube cooking channel",
         "tv cooking show",
-        "film set"
+        "film set",
+        "a cooking show",
+        "tv chef",
+        "cookery show"
        ]
       },
       {
@@ -45142,7 +45979,12 @@
         "aeroplane",
         "airplane",
         "flight",
-        "on a flight"
+        "on a flight",
+        "in an aeroplane",
+        "in the air",
+        "in a plane",
+        "on a long flight",
+        "inside a plane"
        ]
       },
       {
@@ -45156,7 +45998,10 @@
         "pvr",
         "movie theatre",
         "the movies",
-        "cinemas"
+        "cinemas",
+        "in the cinema",
+        "watching a film",
+        "film theatre"
        ]
       },
       {
@@ -45169,7 +46014,10 @@
         "in the train in general coach",
         "a train",
         "trains",
-        "in a tunnel train"
+        "in a tunnel train",
+        "on a long train",
+        "on the train",
+        "sleeper train"
        ]
       },
       {
@@ -45196,7 +46044,11 @@
         "ipl match",
         "football match",
         "cricket match",
-        "at a tennis match"
+        "at a tennis match",
+        "at a match",
+        "a football ground",
+        "sports stadium",
+        "cricket ground"
        ]
       },
       {
@@ -45310,7 +46162,10 @@
         "boat",
         "ship",
         "on a boat with my uncle",
-        "cruise ship"
+        "cruise ship",
+        "at sea",
+        "on the sea",
+        "in the middle of the sea"
        ]
       },
       {
@@ -45978,7 +46833,8 @@
         "the car electric for less pollution",
         "electric car",
         "evs",
-        "cars that run on electricity"
+        "cars that run on electricity",
+        "electric vehicles"
        ]
       },
       {
@@ -46071,7 +46927,9 @@
         "solar pannels",
         "solar",
         "batteries for solar",
-        "solar power"
+        "solar power",
+        "solar heaters",
+        "solar lamps"
        ]
       },
       {
@@ -46101,7 +46959,10 @@
         "buses",
         "the transport public",
         "public transport",
-        "bus fares"
+        "bus fares",
+        "bus passes",
+        "cheaper buses",
+        "travel cards"
        ]
       },
       {
@@ -46508,9 +47369,7 @@
        "tier": 1,
        "why": "Nobody chooses to need it.",
        "say": [
-        "contraception",
-        "birth control",
-        "condoms"
+        "contraception"
        ]
       },
       {
@@ -46532,7 +47391,9 @@
        "say": [
         "led bulbs",
         "light bulbs",
-        "low energy lamps"
+        "low energy lamps",
+        "led lights",
+        "energy saving bulbs"
        ]
       },
       {
@@ -46797,7 +47658,12 @@
         "away from family",
         "leaving their family",
         "they'd miss their mum",
-        "leaving family behind"
+        "leaving family behind",
+        "leaving mum",
+        "they have a family",
+        "family won't move",
+        "wife doesn't want to move",
+        "their family doesn't want to"
        ]
       },
       {
@@ -46815,7 +47681,16 @@
         "high rent",
         "expensiv",
         "expensive",
-        "cost of living"
+        "cost of living",
+        "expensive rent",
+        "house price",
+        "flats cost too much",
+        "can't afford a house",
+        "can't afford to live there",
+        "too expensive",
+        "cost of houses",
+        "high prices",
+        "costly houses"
        ]
       },
       {
@@ -46834,7 +47709,11 @@
         "travel",
         "far",
         "it's far away",
-        "long way"
+        "long way",
+        "it's far",
+        "far from home",
+        "too much travelling",
+        "long drive"
        ]
       },
       {
@@ -46860,7 +47739,10 @@
         "loneliness",
         "lonely",
         "being alone",
-        "no friends there"
+        "no friends there",
+        "nobody they know there",
+        "no family there",
+        "have to make new friends"
        ]
       },
       {
@@ -46896,7 +47778,11 @@
        "say": [
         "bad schools",
         "no place for the kids in nursery",
-        "no schools"
+        "no schools",
+        "no nursery",
+        "no good schools",
+        "no school for the kids",
+        "worse schools"
        ]
       },
       {
@@ -47012,7 +47898,10 @@
         "the cost of moving",
         "no money for the moving",
         "moving costs",
-        "the company won't pay for moving"
+        "the company won't pay for moving",
+        "no money to move",
+        "can't afford to move",
+        "not enough money"
        ]
       },
       {
@@ -47065,7 +47954,10 @@
         "he has to care of his mother",
         "parents",
         "there parents",
-        "old parents"
+        "old parents",
+        "looking after grandma",
+        "caring for grandparents",
+        "looking after family"
        ]
       },
       {
@@ -47266,7 +48158,10 @@
         "she is attached to the village",
         "love their town",
         "roots",
-        "they love it here"
+        "they love it here",
+        "they like where they live",
+        "like it here",
+        "happy here"
        ]
       },
       {
@@ -47290,7 +48185,12 @@
         "fear",
         "scared",
         "change",
-        "scared of moving"
+        "scared of moving",
+        "they are scared",
+        "worried",
+        "afraid of moving",
+        "don't like change",
+        "not brave"
        ]
       },
       {
@@ -47612,7 +48512,8 @@
         "better schools there",
         "better schools",
         "better pay",
-        "higher salary"
+        "higher salary",
+        "a better salary"
        ]
       }
      ],
@@ -47648,7 +48549,11 @@
         "no noise",
         "peace",
         "peace and quiet",
-        "a quiet place"
+        "a quiet place",
+        "nobody talking",
+        "a silent room",
+        "a room alone",
+        "quiet place"
        ]
       },
       {
@@ -47662,7 +48567,12 @@
         "putting my phone in the fridge",
         "phone away",
         "phone off",
-        "hide my phone"
+        "hide my phone",
+        "turn my phone off",
+        "put my phone away",
+        "switching off my phone",
+        "no notifications",
+        "phone in another room"
        ]
       },
       {
@@ -47690,7 +48600,11 @@
         "concentration",
         "concentrating",
         "focusing",
-        "paying attention"
+        "paying attention",
+        "focussing",
+        "not daydreaming",
+        "a clear head",
+        "thinking hard"
        ]
       },
       {
@@ -47786,7 +48700,11 @@
         "didi helping",
         "my mum",
         "my dad",
-        "parents"
+        "parents",
+        "someone to help me",
+        "someone explaining",
+        "my sister helping",
+        "my brother helping"
        ]
       },
       {
@@ -47836,7 +48754,11 @@
         "snaks",
         "eat well before",
         "eating",
-        "fruit"
+        "fruit",
+        "lunch",
+        "dinner",
+        "breakfast",
+        "a good meal"
        ]
       },
       {
@@ -48245,7 +49167,10 @@
         "no little brothers",
         "no brother",
         "no sister",
-        "bribing my brother"
+        "bribing my brother",
+        "locking the door",
+        "shut the door",
+        "closed door"
        ]
       },
       {
@@ -48482,7 +49407,10 @@
         "cheaper food",
         "cheap stuff",
         "the cheapest food",
-        "cheap things"
+        "cheap things",
+        "food that is cheap",
+        "value food",
+        "budget food"
        ]
       },
       {
@@ -48645,7 +49573,10 @@
         "used clothes",
         "secand hand clothes",
         "clothes that somebody used before",
-        "charity shop clothes"
+        "charity shop clothes",
+        "clothes from charity shops",
+        "old clothes",
+        "hand me downs"
        ]
       },
       {
@@ -49018,7 +49949,9 @@
        "say": [
         "plastic toys",
         "cheap toys",
-        "second hand toys"
+        "second hand toys",
+        "old toys",
+        "used toys"
        ]
       },
       {
@@ -49247,7 +50180,13 @@
         "more products",
         "products",
         "more variety",
-        "new products"
+        "new products",
+        "more goods",
+        "new things to sell",
+        "more clothes",
+        "more food",
+        "more toys",
+        "more items"
        ]
       },
       {
@@ -49273,7 +50212,11 @@
         "to contract more people",
         "employees",
         "hire people",
-        "new staff"
+        "new staff",
+        "more people",
+        "extra staff",
+        "another worker",
+        "helpers"
        ]
       },
       {
@@ -49288,7 +50231,11 @@
         "ads",
         "posters",
         "marketing",
-        "advertisement"
+        "advertisement",
+        "more adverts",
+        "tv ads",
+        "leaflets",
+        "flyers"
        ]
       },
       {
@@ -49322,7 +50269,13 @@
         "bigger bilding",
         "bigger building",
         "expand",
-        "extension"
+        "extension",
+        "make the shop bigger",
+        "more space",
+        "make it bigger",
+        "more room",
+        "bigger store",
+        "expand the store"
        ]
       },
       {
@@ -49356,7 +50309,11 @@
         "a better decoration",
         "diwali lights",
         "decoration",
-        "nicer look"
+        "nicer look",
+        "make it look nice",
+        "make it prettier",
+        "new design",
+        "decorate"
        ]
       },
       {
@@ -49509,7 +50466,10 @@
         "traning",
         "training",
         "staff training",
-        "courses"
+        "courses",
+        "train the workers",
+        "train the staff",
+        "train staff"
        ]
       },
       {
@@ -49658,7 +50618,9 @@
         "a cafe inside",
         "a machine for coffee",
         "cafe",
-        "coffee machine"
+        "coffee machine",
+        "a coffee corner",
+        "coffee stand"
        ]
       },
       {
@@ -50022,7 +50984,13 @@
         "menue",
         "dishes",
         "the food",
-        "what it sells"
+        "what it sells",
+        "the dishes",
+        "the burgers",
+        "types of food",
+        "kind of food",
+        "the meals",
+        "different food"
        ]
       },
       {
@@ -50034,7 +51002,10 @@
         "the recipes",
         "resipes",
         "how it cooks",
-        "the recipe"
+        "the recipe",
+        "cooking style",
+        "how the food is cooked",
+        "way of cooking"
        ]
       },
       {
@@ -50073,7 +51044,10 @@
         "the flavour of the food",
         "flavours",
         "taste of the food",
-        "flavour"
+        "flavour",
+        "make it tastier for them",
+        "local taste",
+        "local food"
        ]
       },
       {
@@ -50254,7 +51228,11 @@
         "workers",
         "the staff",
         "employees",
-        "new staff"
+        "new staff",
+        "hire local people",
+        "local staff",
+        "the chefs",
+        "the cooks"
        ]
       },
       {
@@ -50673,7 +51651,8 @@
         "uniformes",
         "uniforms",
         "clothes",
-        "dress code"
+        "dress code",
+        "what the staff wear"
        ]
       },
       {
@@ -50833,7 +51812,11 @@
         "big ovens",
         "huge oven",
         "an expensive oven",
-        "oven"
+        "a huge oven",
+        "really big ovens",
+        "lots of ovens",
+        "many ovens",
+        "industrial ovens"
        ]
       },
       {
@@ -50898,7 +51881,12 @@
         "discounts",
         "bulk buying",
         "cheap ingredients",
-        "ingredients in bulk"
+        "ingredients in bulk",
+        "cheaper flour",
+        "cheap flour",
+        "cheaper materials",
+        "buying ingredients cheaply",
+        "big orders"
        ]
       },
       {
@@ -50921,7 +51909,13 @@
         "staff",
         "many people who work",
         "hundreds of workers",
-        "more staff"
+        "more staff",
+        "a big team",
+        "thousands of workers",
+        "employees",
+        "lots of people",
+        "lots of bakers",
+        "many bakers"
        ]
       },
       {
@@ -50932,7 +51926,10 @@
         "a night shift",
         "shifts",
         "baking all night",
-        "working day and night"
+        "working day and night",
+        "a night team",
+        "night workers",
+        "working at night"
        ]
       },
       {
@@ -51099,7 +52096,9 @@
         "branches",
         "many shops",
         "lots of shops",
-        "a chain of shops"
+        "a chain of shops",
+        "its own shops everywhere",
+        "shops everywhere"
        ]
       },
       {
@@ -51201,7 +52200,9 @@
         "a research lab",
         "scientists",
         "laboratory",
-        "food testing"
+        "food testing",
+        "a lab to test bread",
+        "test kitchen"
        ]
       },
       {
@@ -51592,7 +52593,9 @@
         "small oven",
         "recipe from grandma",
         "flour",
-        "bread"
+        "bread",
+        "one oven",
+        "an oven"
        ]
       },
       {

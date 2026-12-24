@@ -1,0 +1,4 @@
+# right: a fourth fresh set, written after "did you mean" learnt telling words, never used to change a list before its first run
+apple pie | cheese scones | a tray of biscuits | pitta | vegetable pizza | cinnamon swirl | cupcakes with icing | garlic rolls | muffin | spinach tart | nut cookies | macarons
+# wrong
+cola | a fish tank | butter | a bowl of cereal | chutney | the oven door

@@ -1,0 +1,4 @@
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+nacho chips | fizzy drinks | a birthday package | adverts | sweets | superhero toys | posters of the film | popcorn buckets | a restaurant next door | hot food | gift card | cushions
+# wrong
+the film ticket | a tractor | clouds | house | nails | homework

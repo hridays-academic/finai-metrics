@@ -464,12 +464,13 @@ def _beams(m, W, H, tone, z=0.06):
 def f32(m):
     """A workshop: half timber on a stone foot, a tiled roof, a chimney, a wide door that stands open."""
     a = Site(m, 0, 5)
-    a.trim = lambda: m.into("f32")  # (one piece, so it comes and goes with the rest)
+    a.trim = contextlib.nullcontext  # (one piece, so it comes and goes with the rest)
     m.box(-3.05, 0, -2.65, 6.1, 0.6, 5.1, STONE, b=0.05)
     for s, (ry, off, W) in enumerate(((0, 2.3, 5.8), (math.pi, 2.5, 5.8), (math.pi / 2, 2.9, 4.8), (-math.pi / 2, 2.9, 4.8))):
         with m.at(math.sin(ry) * off, 0.6, math.cos(ry) * off - (0.1 if s > 1 else 0), ry=ry):
             holes = [rect(-2.45, 0.02, -0.45, 2.85), rect(0.55, 1.0, 2.2, 2.7)] if s == 0 else [rect(-0.8, 1.0, 0.8, 2.6)] if s > 1 else []
-            m.slab(rect(-W / 2, 0, W / 2, 3.6), -0.22, 0.22, CREAMW, holes=holes, b=0.02, r=0.0, n=1, bn=1, back=s == 0)
+            # (Cut into small pieces: the timber covers the wall's own corners, and shade is kept in corners.)
+            m.slab(rect(-W / 2, 0, W / 2, 3.6), -0.22, 0.22, CREAMW, holes=holes, b=0.02, r=0.0, n=1, bn=1, cut=0.6)
             if s == 0:
                 for x in (-2.72, -0.44, 0.28, 2.22, 2.64):
                     m.box(x, 0, -0.05, 0.26, 3.6, 0.13, DARKW, b=0.025)
@@ -526,7 +527,7 @@ def f31(m):
                 gridwin(m, x - 0.82, 1.7, 1.64, 3.9, 3, 6, deep=0.25)
                 glazing(m, (x - 0.8, 1.72, -0.27), (x + 0.8, 1.72, -0.27), (x + 0.8, 5.58, -0.27), (x - 0.8, 5.58, -0.27), 1, 2, 0xffffff, "room", s * 5 + i)
                 with m.at(x, 5.62, 0.02):
-                    m.slab([(-1.0, 0), (1.0, 0), (1.1, 0.36), (-1.1, 0.36)], -0.05, 0.12, Tone(0xe9dcc3, "stone", 0.75), b=0.02, r=0.01, n=1)
+                    m.slab([(-1.0, 0), (1.0, 0), (1.1, 0.36), (-1.1, 0.36)], -0.05, 0.12, Tone(0xe9dcc3, "stone", 0.75), b=0.02, r=0.0, n=1, cut=0.5)  # (its ends are inside the piers)
             for i in range(n + 1):
                 x = -W / 2 + i * cw
                 m.cbox(x, 0.8, 0.06, 0.56 if 0 < i < n else 0.7, 5.8, 0.3, BRICKH, b=0.03)

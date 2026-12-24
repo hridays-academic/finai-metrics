@@ -8,6 +8,7 @@ const want = (c) => checks === "all" || checks.split(",").includes(c);
 const LOW = [0, 1, 3, 5, 8, 11, 14, 18, 22];
 const NAMES = ["shed", "stall", "shop", "store", "factory", "tower", "mansion", "spire", "skyline"];
 const levels = lv === "all" ? LOW : lv.split(",").map(Number);
+if (levels.some(Number.isNaN)) throw new Error("levels are numbers: 0,1,3,5,8,11,14,18,22");
 mkdirSync(out, { recursive: true });
 const [vw, vh, dpr] = (process.env.SIZE ?? "1440x900@1").match(/[\d.]+/g).map(Number);
 const views = JSON.parse(process.env.VIEWS ?? "[[0,0,1],[-24,0,1],[24,0,1],[-12,3,0.6],[12,14,1.5],[0,6,3.2]]");

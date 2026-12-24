@@ -1,0 +1,4 @@
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+the food | translate the menu | cheaper prices | less spicy food | its name | no pork | local workers | opening hours | smaller portions | adverts in the local language | the currency | the drinks
+# wrong
+the weather | the moon | the sea | a king | the flag | a volcano
