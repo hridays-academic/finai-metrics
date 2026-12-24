@@ -1,4 +1,4 @@
-# right: written after the first lists, before looking at them again
-bannana | pinapple | coffee beans | cocoa | mangos | tea | oranges | black pepper | rubber | coconuts | cinamon | sugar cane | rice | avocados | cashew nuts | cotton | papaya | lemons | dates | vanilla pods | bamboo | olives | palm oil | dragon fruit | cardamon | turmeric powder | exotic flowers | chocolate beans | watermelons | sweet potato | mahogany wood | passion fruit
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+a loaf | diesel | rice | a house in the city | bus rides | toys | cheese | tickets to football | vegetables | school | a bike | chocolate
 # wrong
-potatos | apples | wheat | snow | cars | petrol | ice | cheese | carrots | iphones | wool | penguins | milk | cabbage | gold | beef | sunshine
+long distance phone calls | a calculator | happiness | laptops | rain | dvds

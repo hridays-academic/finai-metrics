@@ -1,15 +1,15 @@
-# Name something that one country is famous for making.
+# What might someone borrow money from a bank to buy?
 # right: careful
-watches from switzerland | italian pizza | french cheese | german cars | japanese electronics | belgian chocolate | indian tea | scottish whisky | swedish furniture | persian carpets | dutch tulips | brazilian coffee | american films | chinese porcelain | silk | swiss chocolate | french wine | italian shoes | korean phones | indian spices | cuban cigars | turkish delight | greek yoghurt | spanish olive oil | danish butter | german beer | swiss knives | japanese knives | italian sports cars | french perfume | sri lankan tea | russian dolls | finnish saunas | mexican tequila | canadian maple syrup | thai silk | kashmir shawls | irish butter
+a house | a car | a laptop | a farm | a motorbike | a boat | a shop | furniture | a wedding | university | land | a tractor | a phone | a fridge | a holiday | a van | a new kitchen | machines for a factory | a flat | an engagement ring | solar panels | a restaurant | a washing machine | a bicycle | a plane | a caravan | a taxi | seeds | stock for a shop | a horse | a piano | medical treatment | a new roof | a swimming pool | a truck | an office | cows | a food truck | a camera | a hotel
 # right: lazy
-cheese | watches | cars | chocolate | tea | pizza | wine | coffee | anime | sushi | pasta | carpets | tulips
+house | car | land | business | bike | education | home | phone | boat | wedding | flat
 # right: young, funny
-lego from denmark | anime from japan | kpop | nintendo games | croissants | pokemon | cuckoo clocks | toyota cars | kimchi | samurai swords | bollywood films
+a castle | a private jet | an island | a gaming pc | a football club | a rocket | a lamborghini | a zoo
 # right: india
-sarees | yoga | basmati rice | darjeeling tea | bangles | pashmina | cricket bats | software
+an auto rickshaw | a scooty | gold | a tractor | a buffalo | daughters wedding | a plot | college fees | a sewing machine
 # right: spelling
-swis watches | choclate | porcelin | parfume | spagetti | carpits | whiskey | sushy | cheeze | electronicks
+a hous | a carr | a morgage | furnitur | a moterbike | a bussiness | a labtop | a resturant | a wasing machine | collage
 # right: non-native, long
-the clocks of switzerland | cars of germany like bmw | the perfumes of france | the coffee of colombia | the fashion of italy | the phones of korea | bananas from ecuador | cocoa of ivory coast | diamonds from south africa | roses from kenya | toys from china | lace | boomerangs | didgeridoos | ukuleles | bagpipes | kilts | tapas | steel | wooden shoes | tacos | poutine | paper lanterns | origami paper | rum | vodka | saunas | cork | ceramic tiles | olive oil | batik | leather bags | computers chips from taiwan | bicycles | guitars | glass from venice | cashmere | robots
+an apartment in the city | the studies of the son | a machine to work | a car for go to work | a new bathroom | an operation | building material | tools | a television | a bakery | a garage | animals for the farm | a fishing boat | a lorry | a cinema | shares | jewellery | a sofa | a bed | a shed | a computer | instruments | a greenhouse | an oven for a bakery | a gym | a school | a factory | a bus | windows | heating | a well | a holiday home | a coffee machine | a second house | tuition | braces for teeth | a harvester | an electric car | a shop building | a dress for the wedding
 # wrong
-air | water | sand | the moon | happiness | everything | nothing | homework | idk | rain | money | countries | flags | people | sleep | my school | mountains | the sea | snow | dogs | yes | no | clouds | weather | the sun | love | trees | dust | stones | shadows | oxygen | time | language | grass | babies | a volcano | monday | my mum | walking | history
+a sweet | a banana | an apple | a pencil | chewing gum | a bus ticket | bread | milk | nothing | idk | love | the moon | happiness | a sticker | friends | a rubber | air | time | yes | no | a cup of tea | an egg | a newspaper | the sun | a balloon | a comic | a brother | a stamp | crisps | a biscuit | a paperclip | a chocolate bar | money | a tomato | a lollipop | a straw | a spoon | luck | sleep | a candle

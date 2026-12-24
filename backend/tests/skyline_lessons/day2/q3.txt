@@ -1,0 +1,19 @@
+# Name something, besides more pay, that makes people want to stay in a job.
+# right: careful
+nice colleagues | a good boss | flexible hours | working from home | being thanked | promotion chances | training | interesting work | feeling useful | job security | respect | more holidays | responsibility | a short commute | a comfortable office | being trusted | learning new skills | friendly team | recognition | work life balance | clear goals | variety of tasks | free lunch | having a say in decisions | praise from the manager | helping people | employee of the month award | safe workplace | being listened to | a better job title
+# right: lazy
+friends | nice boss | holidays | fun | respect | free food | flexible | training | promotion | praise | short hours | freedom | team | kindness | easy work
+# right: young, funny
+free snacks | bringing your dog to work | a slide in the office | table tennis | no mondays | pizza fridays | nap room | naps | cool uniform | a big chair | not getting shouted at | office cat | birthday off | playing games at lunch | your own parking space | good coffee | christmas party
+# right: india
+respect from seniors | good canteen | company bus | crèche for children | leave for festivals | work near home | five day week | company picnic | free chai | izzat | provident fund security | permanent job | medical leave | support from boss
+# right: spelling
+freindly people | respekt | flexable hours | promoshun | trainning | holidayes | nice bos | recogniton | responsability | apreciation | team wurk | interresting work
+# right: non-native, long
+when the chief says thank you | to have good friends at the work | the possibility to grow in the company | time for the family | the work is not boring | feel that you are important | can choose the own hours | gym in the office | child care | doing something you believe in | proud of the company | less stress | creative freedom | travel to other countries | long lunch breaks | being part of a team | own office | nice view | equal treatment | clean toilets
+# wrong
+higher salary | more money | a bonus | a pay rise | overtime pay | shouting | being bullied | longer hours | boring work | no breaks | a rude boss | less holiday | dangerous machines | a long commute | being ignored | broken chairs | cold office | unfair rules | commission | getting fired | dirty kitchen | no friends | wages | too much work | a bad smell | higher wages
+# wrong: nonsense
+asdf | seven | blue | the moon | qwerty | nothing | bananas | dragons | hmm | gravity | rain | zzz | tuesday
+# arguable: moved here after the first run, because two teachers would argue about them
+# company car | discounts on products | health care | housing from company

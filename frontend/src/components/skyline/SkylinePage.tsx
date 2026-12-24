@@ -739,7 +739,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay }: { day: SkylineDay;
         )}
 
         {step === "result" && result && (
-          <ResultBar result={result} continueLabel={t < turns ? (typed ? "Next" : "Grow the business") : typed ? "Finish" : "See who it was"} onContinue={next} busy={busy} />
+          <ResultBar result={result} answer={result.tier < 4 ? answers.current.find((a) => a.t === t)?.text || result.plan : null} continueLabel={t < turns ? (typed ? "Next" : "Grow the business") : typed ? "Finish" : "See who it was"} onContinue={next} busy={busy} />
         )}
         {step === "finishing" && <div className="sky-turn-skeleton" aria-busy="true" aria-label="Saving your day" />}
 
@@ -799,6 +799,7 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
       stage.current?.place?.("whole");
       const card = () => {
         if (!alive.current) return;
+        if (ideas) stage.current?.place?.("beside");
         onPhase("card");
         say(ideas ? `${IDEAS_TITLE}. ${ideas.map((i) => `${i.name}. ${i.meaning}`).join(" ")}` : `Company: ${play.company}. ${background(play).join(" ")}`);
       };
@@ -813,11 +814,12 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The card in the middle: the panel itself, moved there from its place at the side.
+  // A company's card in the middle: the panel itself, moved there from its place at the side.
   useLayoutEffect(() => {
     const el = panel();
     // (On a phone or a narrow window it stays at the bottom, with the building and the coins above it.)
-    if (phase !== "card" || !el || window.innerWidth < 1024) return;
+    // (The five ideas stay at the side on a computer, so the finished building is never covered: phase 36.)
+    if (phase !== "card" || ideas || !el || window.innerWidth < 1024) return;
     const r = el.getBoundingClientRect();
     el.style.translate = `${window.innerWidth / 2 - r.left - r.width / 2}px ${window.innerHeight / 2 - r.top - r.height / 2}px`;
     return () => {

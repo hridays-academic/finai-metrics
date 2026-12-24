@@ -1,0 +1,23 @@
+# Name a cost a bakery pays even if it sells nothing.
+# right: careful
+rent | insurance | the baker's salary | loan repayments | business rates | property tax | security alarm | internet bill | licence fee | the lease on the oven | manager's wages | cleaning contract | accountant's fees | equipment repayments | phone line | shop rent | interest on the bank loan | fire insurance | website hosting | burglar alarm contract | depreciation of the ovens | pest control contract | waste collection contract | salaries of permanent staff | rent for the building
+# right: lazy
+rent | wages | insurence | salary | loan | wifi | mortgage | lease | internet | security | licence | phone bill | interest | staff
+# right: young, funny
+the rent obviously | paying the landlord | the scary man who wants rent | paying workers who just stand there | wifi for the bored baker | netflix for the staff room no wait insurance | the shop itself | the building | the sign outside rent | cctv | the oven on hire | the guard at the door | money back to the bank | the alarm company | spotify for the shop music
+# right: india
+shop rent every month | fssai licence | watchman salary | emi on the oven | emi | kiraya | dukan ka kiraya | staff salary | municipal tax | bank emi | trade licence | society maintenance | chowkidar | loan ki emi
+# right: spelling
+insurance polisy | rennt | sallary | morgage | lisence | insurrance | intrest | sallaries | wagees | leese | secruity | acountant
+# right: non-native, long
+the money for the house of the shop | to pay the owner of the building each month | payment of the credit | pay for people who work there every month | the fee of the bank account | the subscription for the till software | card machine rental | fridge running all night | electricity for the lights and fridge | standing charge for electricity | the price for having telephone | the cost of the shop to stay open | parking space rent | van lease | uniform laundry contract | van insurance
+# wrong
+flour | sugar | eggs | butter | paper bags | cake boxes | yeast | milk | chocolate chips | napkins | delivery per order | card fees on each sale | packaging | ingredients | the bread | cream | icing | fruit for the cakes | sales commission | salt | extra gas for more baking | overtime for busy days | carrier bags | sprinkles | maida | profit | customers
+# wrong: nonsense
+asdf | a unicorn | seven | happiness | football | sleeping | my homework | zzz | blue | the moon | jumping | cats | qwerty | nothing | yes
+# right: more
+rent of the shop | council tax | software subscription | monthly payment for the machine | wages of the baker | security guard
+# wrong: more
+cheese for the rolls | nuts | birthday candles | food colouring
+# arguable: moved here after the first run, because two teachers would argue about them
+# tax | gst registration fee

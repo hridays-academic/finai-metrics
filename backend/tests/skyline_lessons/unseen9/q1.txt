@@ -1,4 +1,4 @@
 # right: a third fresh set, written after the lists were widened, never used to change one before its first run
-someone who fishes | coal mine worker | person who cuts down trees | orange picker | cow milker | vegetable farmer | person that collects honey | hunting deer | digging for gold | a tea farm worker | getting oil from the sea | egg collector
+tickets for a concert | new phones | the loo | rides at the fair | free ice cream | doctors appointments | a seat on the train | petrol | sale items | visas | a vaccine | front seats
 # wrong
-waiter | tailor | shop assistant | mechanic | singer | bank manager
+the sky | air | dust | sadness | a test | sand

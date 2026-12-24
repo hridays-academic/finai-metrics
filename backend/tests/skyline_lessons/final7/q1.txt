@@ -1,4 +1,4 @@
 # right: written from the question alone, never used to change a list before its first run
-rolls | a pizza | cinnamon buns | muffins | lasagne | cookies | apple crumble | garlic bread | pretzels | baked potatoes | croisants | a birthday cake | scones | sausage rolls | macaroons | jacket potato | cheese straws | roast chicken | naan khatai | a big cake for a wedding
+bricks | cement | wood | workers | nails | windows | paint | steel | plumbers | tiles | sand | cranes | electricians | doors | roof tiles | pipes | bulldozers | hard hats | land to build | toilets
 # wrong
-juice | ice cream | a sandwich in the fridge | coffee | a bicycle | noodles in a pot | lemonade | a salad | my hands | boiled egg
+icecream | school bags | cakes | a violin | perfume | bananas | football boots | cartoons | goldfish | a rocket

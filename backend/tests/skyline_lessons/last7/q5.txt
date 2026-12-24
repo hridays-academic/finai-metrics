@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-playground | bridges | the army | clean river | bins in the street | sirens | the town clock | vaccination campaigns | parks | sewers | road signs | flood defences
+olive oil | watches | perfume | carved wooden toys | cricket bats | sweets | fish | football shirts | noodles | computers | honey | video games
 # wrong
-my house | a taxi | private school | popcorn | a restaurant | a phone
+dust | my brother | power cuts | the weather | dirty rivers | exams

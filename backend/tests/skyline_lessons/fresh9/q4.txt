@@ -1,4 +1,4 @@
 # right: a fourth fresh set, written after "did you mean" learnt telling words, never used to change a list before its first run
-petrol | a pint of milk | houses | cinema trips | chips from the shop | train rides | fruit | the bus | gold jewellery | electricity bills | school trips | a newspaper
+solar panels | electric cars | medicines | rice and wheat | a home | bus fares | school meals | glasses for children | farm seeds | cooking gas | bikes | insulation for homes
 # wrong
-a phone call to america | calculators | computers | a smile | the moonlight | camcorders
+champagne | a speedboat | a crown | cigarettes | a sports car | poker chips

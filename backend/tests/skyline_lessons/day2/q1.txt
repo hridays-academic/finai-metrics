@@ -1,0 +1,17 @@
+# Name something else people buy when they buy a bicycle.
+# right: careful
+helmet | lock | pump | lights | bell | puncture repair kit | water bottle | mudguards | basket | reflective jacket | cycling gloves | spare inner tube | chain oil | panniers | kickstand | bottle holder | bike rack | child seat | cycling shorts | tyres | reflectors | bike cover | multi tool | stabilisers | mirror | phone holder | saddle bag | insurance | cycling shoes | knee pads
+# right: lazy
+helmet | lock | pump | bell | light | oil | gloves | bottle | bag | basket | stand | tubes | tyre | chain | seat
+# right: young, funny
+streamers for the handlebars | a horn | stickers | spokey dokeys | flashing wheel lights | plasters | a little trailer for my dog | elbow pads | go pro | training wheels | a cool jacket | padded shorts for a sore bum | a flag so cars see me | speaker for music | unicorn helmet
+# right: india
+cycle lock | carrier | side stand | air pump | cycle bell | seat cover | puncture solution | raincoat | dynamo light | tiffin bag | cycle cover | tyre tube | oil for the chain | number lock | cycle stand
+# right: spelling
+helmit | hemlet | bycicle lock | pumpe | puntcure kit | gluves | reflecters | mudgard | baskit | lites | watter bottle | helment
+# right: non-native, long
+the hat for protect the head | something to close the bike so nobody steal it | thing for put air in wheels | lamp for the night | clothes for cycling | bag to put behind on the bike | a map of cycle paths | sunglasses | speedometer | repair tools | spanner | brake pads | cleaning spray | backpack | cycling jersey | pedals | saddle | gps computer | rain jacket | cycling lessons | tool kit | servicing
+# wrong
+petrol | a car | another bicycle | skateboard | football | fridge | pizza | sofa | driving licence | a horse | shampoo | television | roller skates | bus ticket | scooter | bread | car tyres | diesel | rice | toothbrush | a boat | motorbike | milk | piano | washing powder | train ticket | swimming goggles
+# wrong: nonsense
+asdf | seven | blue | my dog | the moon | homework | qwerty | nothing | monday | dragons | hmm | gravity | love | jumping

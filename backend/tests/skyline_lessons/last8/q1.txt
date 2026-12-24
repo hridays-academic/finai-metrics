@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-fish | nice cheese | train trips | sports equipment | flowers | better phones | art classes | lego | trainers | presents | fresh juice | spa days
+give me sweets | plant trees | stop their dog barking | bake bread for us | share their internet | water our plants | babysit my sister | give me a lift | play football with me | tidy the front garden | recycle | teach me piano
 # wrong
-cheapest noodles | second hand coats | homework | nothing | air | stale bread
+smoke | honk at night | break our fence | sell me a phone | yell | the moon

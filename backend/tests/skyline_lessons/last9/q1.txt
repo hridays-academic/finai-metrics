@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-cow farmer | diamond digger | deep sea fisher | person who picks grapes | woodsman | sugar cane farmer | chicken farmer | pearl hunter | oil man | stone quarry worker | growing rice | goat herder
+the ferry | festival toilets | pokemon cards | a parking space | train tickets | houses | a restaurant table | new trainers | bread | gold coins | a haircut | exam places
 # wrong
-lawyer | chef | cashier | plumber | a computer programmer | actor
+rain | leaves | noise | homework | wind | a cold

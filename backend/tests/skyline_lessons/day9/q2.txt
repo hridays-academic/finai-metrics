@@ -1,15 +1,15 @@
-# Besides tickets, what else could a cinema sell to make money?
+# Where could a farmer sell a thousand eggs?
 # right: careful
-popcorn | drinks | sweets | hot dogs | nachos | ice cream | posters | toys from the film | 3d glasses | birthday parties | adverts before the film | gift cards | t-shirts | coffee | snacks | private screenings | better seats | membership cards | advertising space | parking | soundtrack | action figures | mugs | blankets | meal deals | hall hire | pizza | chocolate | crisps | cushions | magazines | arcade games | film costumes | dvds | booster seats | burgers | fries | beer for adults | school trips | cups with superheroes
+a supermarket | a farmers market | a bakery | a hotel | a restaurant | online | from a stall by the road | a cafe | a school kitchen | a hospital | the army | a wholesaler | a cake factory | the corner shop | a cruise ship | at the farm gate | other countries | a factory that makes mayonnaise | an egg box delivery service | a food festival | a village shop | a pancake house | an airline | a zoo | a vending machine | a cooperative | a university canteen | a prison | a pasta factory | neighbours | an ice cream maker | a fast food chain | a cooking school | a butcher | a food bank | a sports team | door to door | a biscuit company | a railway station | a noodle maker
 # right: lazy
-popcorn | food | drinks | candy | snacks | coke | ice cream | toys | posters | water | ads
+market | shop | supermarket | online | restaurant | bakery | hotel | store | town | city | school
 # right: young, funny
-giant popcorn | a slushie | earplugs for the loud bits | selfies with a cardboard spiderman | pyjamas | tissues for sad films | teddy bears | glow sticks | a nap in the big seats | pick and mix
+to a giant omelette contest | an easter egg hunt | to gaston | on ebay | a protein gym | a kid's egg and spoon race | youtube cooking channel | to a snake owner
 # right: india
-samosa | chai | cold drinks | vada pav | caramel popcorn | masala corn | combo offer | sweet corn | thums up
+sabzi mandi | kirana store | anda bhurji stall | big bazaar | mid day meal kitchen | sweet shop | dhaba | blinkit | hostel mess
 # right: spelling
-pop corn | nachoes | cofee | choclate | poster of film | tshirts | ice creem | hotdogs | sweats | burgurs
+supermarkit | resturant | bakry | markit | hotal | groosery store | skool | on line | wholesailer | hospitel
 # right: non-native, long
-food for eat during the film | sell the drink and the popcorn together | rent the room for a party | publicity before the movie | games machines in the hall | posters of the actors | show football matches on the big screen | show advertisements | rent the hall for companies | books of the film | key rings | hats | bags | candy floss | cookies | a cafe | a restaurant | gaming on the big screen | wedding proposals | live concerts on screen | sofa seats | baby sitting | phone charging | photo booth | stickers | film festivals | yearly pass | vip lounge | juice | sandwiches | fruit | souvenir cups | old seats | film making classes
+in the big market of the city | to the shops of the village | with a truck in the street | to the company who makes cakes | on the internet | to the people of the town | to a chain of shops | lidl | walmart | tesco | amazon | a grocery | to a trader | a middleman | by whatsapp | a mall | in the port | a church fair | a wedding caterer | a chinese restaurant | a sandwich shop | a bed and breakfast | an old people's home | the petrol station | a milkman | an auction | a street food seller | a hatchery | the festival | a warehouse | an egg packing company | a shampoo factory | a vaccine lab | a beach resort | a breakfast club | an exporter | a pet food maker | a subscription box | a food truck
 # wrong
-tickets | movie tickets | the moon | cars | houses | homework | rain | nothing | cinema ticket | my brother | elephants | a mountain | love | idk | happiness | tyres | cement | a school | the staff | fridges | medicine | petrol | air | insurance | a bus | washing machines | farm animals | tractors | sadness | time | trees | yes | shoes for horses | a hospital | bricks | guns | the sea | friendship | seven | banana republic
+the moon | a car garage | in the sea | a bank | nothing | idk | a cinema screen | a library | the desert | a mountain top | a phone shop | a shoe shop | a swimming pool | nowhere | banana | a post box | yes | no | a police station | a dentist | under the bed | a football pitch | a forest | a graveyard | in a cave | to the chickens | to a cow | mars | a bus stop | the sky | a bike shop | an art gallery | a toy box | a hairdresser | a clothes shop | in space | a book shop | a jewellery shop | a wardrobe | the river

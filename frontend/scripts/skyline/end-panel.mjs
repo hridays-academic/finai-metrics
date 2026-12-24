@@ -14,7 +14,7 @@ await Promise.all(modes.split(",").map(async (mode) => {
   p.on("pageerror", (e) => (bad++, console.log("ERR", e.message)));
   await p.goto(`${base}/#/skyline?day=1`);
   await p.click(".sky-intro .btn-play");
-  for (const a of (process.env.ANSWERS ?? "scooter|money back guarantee||machines|leather").split("|")) {
+  for (const a of (process.env.ANSWERS ?? "ice cream|cleaner||street lights|shop cat").split("|")) {
     await p.waitForSelector(".sky-turn .btn-play"); await p.click(".sky-turn .btn-play"); await p.waitForSelector(".sky-answer");
     if (a) { await p.fill(".sky-answer", a); await p.keyboard.press("Enter"); }
     else { await p.evaluate(() => { const n = Date.now(); Date.now = () => n + 40000; }); }

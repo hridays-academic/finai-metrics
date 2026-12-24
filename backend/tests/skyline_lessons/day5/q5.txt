@@ -1,17 +1,15 @@
-# Name something a business owns that it could sell if it needed cash.
+# What can you use again and again instead of throwing it away after one use?
 # right: careful
-delivery van | building | land | machinery | computers | stock | office furniture | shares in another company | patents | brand name | warehouse | tools | vehicles | equipment | raw materials | shop fittings | trademark | gold | company car | factory | printers | spare parts | cash register | ovens | forklift | copyright | website domain | finished goods | tractors | bonds
+a metal water bottle | cloth shopping bags | lunch box | rechargeable batteries | cloth napkins | glass jars | metal straw | coffee cup | cloth nappies | handkerchief | steel plates | real cutlery | towels | fountain pen | food containers | washable masks | razor with new blades | beeswax wraps | cloth wipes | dishcloth | gift bags | school bag | reusable pads | menstrual cup | cotton pads you can wash | chopsticks | mugs | baking mats | egg boxes | envelopes | cardboard boxes | wrapping paper | tins | plastic boxes | lighter you can refill | ceramic plates | printer cartridges you refill | printed on both sides paper | sponge | soap dispenser
 # right: lazy
-van | car | building | land | machines | computers | desks | stock | chairs | shop | trucks | phones | tables | factory | office
+bottle | bag | cup | box | jar | plate | spoon | straw | towel | clothes | batteries | basket
 # right: young, funny
-the boss's fancy chair | coffee machine | the office plant | the big sign | the ping pong table | company jet | the vending machine | the ceo's yacht | old laptops | the secret recipe | the mascot costume | pool table | lego in the waiting room | paintings on the wall | robots | the fish tank | gold taps in the toilet
+my superhero lunchbox | socks | a sword | water balloons you can refill | a rubber | a book | toys | lego | my brother's old jumper | ice cream tub for paint
 # right: india
-godown | plot of land | tempo | delivery scooters | generator | sewing machines | ac units | old scrap | shutters and shelves | showroom | autorickshaw | gold jewellery stock | weighing machine | flour mill machine | fridge
+tiffin box | steel tumbler | cloth bag | jute bag | steel bottle | matka | dabba | clay cup | steel lunch box
 # right: spelling
-bilding | computors | machinary | furnicher | vehicals | delivary truck | equiptment | wharehouse | pattent | stok | laptopps | fridgge
+bottel | lunch bocks | reuseable bag | rechargable batterys | tiffen | metel straw | cloth bagg | handkercheif
 # right: non-native, long
-the machines that are not used | the house where the shop is | the products in the store | a piece of ground | one of its shops | the lorries for transport | the licence for its invention | shelves | trailers | cameras | servers | kitchen equipment | solar panels | cement mixer | cows for a farm | an app it made | clothes that are not sold | ships | aeroplanes | crane | parking lot | screens | tills | boats | software it made | motorbikes | display cabinets
+the bag of fabric for shopping | the bottle of glass | box for the lunch | the cup from home for coffee | the battery that you charge | a cotton bag | cloth for cleaning instead of paper | knife and fork | glasses to drink | shopping trolley | thermos flask | nets for fruit | paper bag | hand towel | fabric napkins | sheets | pencil case | clipboard | whiteboard | kindle | led bulb | bucket | an umbrella | water filter jug | safety razor | soda bottles you return | milk bottles | hangers | rags from old t shirts | shoe boxes | tupperware
 # wrong
-its workers | employees | customers | loans | debts | the boss | rent | bills | taxes | the bank | wages | overdraft | its competitors | the government | the street outside | a rented shop | electricity bill | mortgage | staff | the ceo | insurance bill | its neighbours | borrowed money
-# wrong: nonsense
-asdf | seven | blue | the moon | homework | qwerty | nothing | monday | dragons | hmm | gravity | love | sleep | zzz | jumping | the weather
+toilet paper | a used tissue | a match | a banana | petrol | a plaster | firewood | food | a cigarette | wet wipes | chewing gum | a candle that burned | fireworks | medicine | a sandwich | toothpaste | bread | a popped balloon | coal | a stamp | ice cream | a movie ticket | an egg | nothing | idk | soap that is finished | paper towel | cotton bud | gas | milk | a tablet from the doctor | cling film | a used plaster | shampoo | cake | bubbles | a firework | salt | a sticker | glue

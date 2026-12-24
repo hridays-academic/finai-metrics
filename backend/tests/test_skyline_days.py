@@ -21,6 +21,7 @@ EACH = [(n, q) for n in DAYS for q in range(1, 6)]
 def typed(monkeypatch):
     monkeypatch.setenv("SKYLINE_ENABLED", "true")
     monkeypatch.setenv("SKYLINE_TYPED", "true")
+    monkeypatch.setenv("SKYLINE_COMPANY_DAYS", "true")
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()

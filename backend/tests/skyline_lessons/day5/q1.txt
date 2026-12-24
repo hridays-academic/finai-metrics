@@ -1,17 +1,15 @@
-# Name something else people buy when they buy a bicycle.
+# If your family suddenly had more money, what would you buy more of?
 # right: careful
-helmet | lock | pump | lights | bell | puncture repair kit | water bottle | mudguards | basket | reflective jacket | cycling gloves | spare inner tube | chain oil | panniers | kickstand | bottle holder | bike rack | child seat | cycling shorts | tyres | reflectors | bike cover | multi tool | stabilisers | mirror | phone holder | saddle bag | insurance | cycling shoes | knee pads
+holidays | new clothes | meals in restaurants | books | toys | a bigger house | a car | jewellery | fresh fruit | meat | better shoes | cinema tickets | electronics | furniture | organic food | plane tickets | video games | chocolates | a new phone | music lessons | presents for friends | gym membership | taxis | perfume | sports equipment | concert tickets | flowers | cakes | fish | cheese | paintings | a laptop | theme park trips | haircuts | coffee from a cafe | pets | a bigger tv | jewelry | trainers | makeup
 # right: lazy
-helmet | lock | pump | bell | light | oil | gloves | bottle | bag | basket | stand | tubes | tyre | chain | seat
+clothes | food | shoes | car | games | sweets | house | phone | holidays | gold | pizza | toys
 # right: young, funny
-streamers for the handlebars | a horn | stickers | spokey dokeys | flashing wheel lights | plasters | a little trailer for my dog | elbow pads | go pro | training wheels | a cool jacket | padded shorts for a sore bum | a flag so cars see me | speaker for music | unicorn helmet
+a swimming pool | lego | ice cream | a pony | sushi every day | roblox robux | a llama | gaming pc | a rollercoaster | seven dogs | football stickers | nice cheese
 # right: india
-cycle lock | carrier | side stand | air pump | cycle bell | seat cover | puncture solution | raincoat | dynamo light | tiffin bag | cycle cover | tyre tube | oil for the chain | number lock | cycle stand
+sarees | mithai | biryani | ghee | paneer | gold jewellery | dry fruits | a scooter | mangoes | ac
 # right: spelling
-helmit | hemlet | bycicle lock | pumpe | puntcure kit | gluves | reflecters | mudgard | baskit | lites | watter bottle | helment
+cloths | holidayes | choclates | jewelery | resturant food | vidio games | toyes | shoos | labtop | furnitur
 # right: non-native, long
-the hat for protect the head | something to close the bike so nobody steal it | thing for put air in wheels | lamp for the night | clothes for cycling | bag to put behind on the bike | a map of cycle paths | sunglasses | speedometer | repair tools | spanner | brake pads | cleaning spray | backpack | cycling jersey | pedals | saddle | gps computer | rain jacket | cycling lessons | tool kit | servicing
+travels to other countries | dinner in the restaurant | good quality meat | clothes of brand | tickets for football match | more fruits and vegetables | private lessons | a house with a garden | a washing machine | camera | bicycles | fancy pens | books and comics | ski trips | boat | wine | steak | designer bags | a cleaner | babysitter | insurance | solar panels | hotel nights | headphones | board games | plants | a piano | watches | netflix and other streaming | spa days
 # wrong
-petrol | a car | another bicycle | skateboard | football | fridge | pizza | sofa | driving licence | a horse | shampoo | television | roller skates | bus ticket | scooter | bread | car tyres | diesel | rice | toothbrush | a boat | motorbike | milk | piano | washing powder | train ticket | swimming goggles
-# wrong: nonsense
-asdf | seven | blue | my dog | the moon | homework | qwerty | nothing | monday | dragons | hmm | gravity | love | jumping
+instant noodles | second hand clothes | bus tickets | cheap bread | air | happiness | love | money | nothing | friends | time | the cheapest rice | old shoes from my cousin | sleep | homework | debt | supermarket own brand beans | rain | sunshine | a loan | my brother | idk | patched trousers | stale bread | free samples | poor quality shoes | a smile | luck | health | peace | leftover food | noodles in a packet | second hand books | repairs for my old shoes | cheap plastic shoes | yes | the sky | gravity | taxes | bills

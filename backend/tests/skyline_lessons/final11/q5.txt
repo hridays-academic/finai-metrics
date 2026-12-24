@@ -1,4 +1,0 @@
-# right: written from the question alone, never used to change a list before its first run
-falconry | beekeeping | stamp collecting | kite flying | juggling | bird watching | magic | metal detecting | collecting coins | origami | unicycling | train spotting | fossil hunting | keeping snakes | lock picking | ghost hunting | soap carving | archery | ice sculpture | yo yo
-# wrong
-football | reading | cooking | swimming | video games | sleeping | shopping | tennis | running | watching tv

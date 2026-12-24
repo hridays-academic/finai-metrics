@@ -234,6 +234,8 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial,
           const H = window.innerHeight;
           const desk = W >= 1024;
           if (desk && where.current === "whole") return new DOMRect(0, H * 0.1, W, H * 0.86);
+          // While a result plays, the card is out of the way: the building stands in the middle of the whole screen (phase 36).
+          if (!desk && H > W && document.querySelector(".sky-game.is-aside")) return new DOMRect(W * 0.03, H * 0.33, W * 0.94, H * 0.5);
           if (W <= 760 || (!desk && document.querySelector(".sky-game:is(.end-card, .end-open)"))) return aboveTheCard(W, H);
           // (Clear of the header: a tall roof isn't tucked behind it.)
           const r = scene.current?.getBoundingClientRect();

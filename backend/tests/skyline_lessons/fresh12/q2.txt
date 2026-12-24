@@ -1,4 +1,0 @@
-# right: a fourth fresh set, written after "did you mean" learnt telling words, never used to change a list before its first run
-supermarkets | a street market | bakers | a hotel kitchen | a restaurant | over the internet | small shops | a school kitchen | his own farm shop | to his neighbours | a noodle factory | an army base
-# wrong
-a garage | the zebra | a phone shop | a desert | a ski slope | jupiter

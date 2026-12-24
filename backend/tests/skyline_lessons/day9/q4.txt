@@ -1,15 +1,15 @@
-# What costs more now than when your grandparents were young?
+# Which thing might a government help pay for so that more people can buy it?
 # right: careful
-bread | milk | petrol | houses | cinema tickets | ice cream | chocolate | bus tickets | eggs | rent | rice | sugar | coffee | newspapers | haircuts | school fees | electricity | meat | gold | land | stamps | shoes | clothes | train tickets | cars | potatoes | butter | tea | vegetables | weddings | medicine | university | football tickets | sweets | bicycles | cigarettes | beer | cheese | a loaf of bread | books
+electric cars | bread | medicine | solar panels | bus tickets | school books | rice | houses | cooking gas | milk | bicycles | train tickets | fertiliser | glasses | insulation | university | seeds | water | tractors | childcare | vaccines | electricity | theatre tickets | wheelchairs | heat pumps | petrol | school meals | laptops for students | internet | sanitary pads | hearing aids | gym classes | fruit and vegetables | mosquito nets | toilets at home | farm machines | baby milk | insurance | museum tickets | sports clubs
 # right: lazy
-food | milk | houses | everything | petrol | gold | bread | sweets | fuel | toys | fruit | cars
+food | medicine | houses | electric cars | school | bread | buses | solar | gas | books | health
 # right: young, funny
-a packet of crisps | pocket money | a mars bar | my school shoes | lollies | bubblegum | comics | fish and chips | pizza | disneyland tickets
+football boots for poor kids | free lunch | scooters that don't smoke | toothbrushes | nappies | braces | a trip to the museum
 # right: india
-samosa | gold | auto fare | dal | onions | tomatoes | vada pav | chai | lpg cylinder | cinema ticket | ghee | a plot of land
+lpg cylinder | wheat from ration shop | electric scooty | kerosene | sugar | tractor | school uniform | mid day meal | urea
 # right: spelling
-bred | pertol | choclate | icecream | potatos | vegtables | hous | sinema ticket | milc | news paper
+electrik cars | medisin | solar pannels | bisycles | fertilizer | elecricity | insulasion | vacine | bred | skool books
 # right: non-native, long
-the flat in the city | the price of the bread | the gas for the car | go to the restaurant | the school of the children | ticket of the bus | a coffee in the bar | holidays | water | fish | flour | a hospital visit | the doctor | shampoo | furniture | wood | oil | farm land | a cup of tea | soap | a kilo of sugar | dentist | parking | taxis | jewellery | hotel rooms | flowers | theatre tickets | concert tickets | hiring a plumber | wages | insurance | tuition | spices | salt | matches | wine | dresses | silver
+the transport public | the car electric for less pollution | the medicaments | the rent of the poor people | the food for the babies | the studies | the gas for heating | windows that keep heat | cheap flats | led bulbs | care homes | dentist | hospital treatment | contraception | eggs | flour | lentils | cooking oil | computers | wood stoves | rainwater tanks | fishing boats | films made in the country | music lessons | swimming lessons | nursery | training courses | cancer drugs | insulin | tampons | prams | smoke alarms | charging points | batteries for solar | trees | farm insurance | ferry tickets | flights to islands | newspapers | hiv medicine
 # wrong
-computers | calculators | phone calls | televisions | cd players | digital cameras | international calls | air | nothing | love | sunshine | happiness | calling abroad | emails | idk | time | friends | the internet | rain | the moon | black and white tv | yes | no | a hug | wikipedia | memory cards | tv | a colour television | long distance calls | laptops | video recorders | sleep | seven | blue | gravity | smiles | trunk calls | dvd players | fresh air | pocket calculator
+cigarettes | a yacht | diamonds | gold rings | sweets | a private jet | nothing | idk | a sports car | beer | a banana costume | the moon | whisky | designer bags | yes | no | a palace | lottery tickets | perfume | champagne | a mansion | guns | drugs | a swimming pool at home | a helicopter | a rolex | caviar | gambling | vapes | love | a gold phone | chewing gum | a throne | a rocket | a zoo of my own | fireworks | jewellery | luxury holidays | a diamond necklace | a ferrari

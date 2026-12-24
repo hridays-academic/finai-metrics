@@ -1,4 +1,0 @@
-# right: a third fresh set, written after the lists were widened, never used to change one before its first run
-electric vehicles | bread and milk | cancer medicine | solar energy | cheap houses | train tickets | school uniforms | gas cylinders | bicycles | clean water | college | fertilisers
-# wrong
-a private plane | cigars | diamond rings | whisky | a sports car | a palace

@@ -1,21 +1,15 @@
-# Name something that makes it hard to start a new airline.
+# At a street market, what do lots of stalls sell that is almost the same?
 # right: careful
-planes are expensive | getting a licence | safety rules | hiring pilots | airport landing slots | fuel costs | competition from big airlines | insurance | training crew | winning people's trust | needing huge loans | maintenance costs | buying aircraft | government permission | nobody knows your name | airport fees | booking system | finding enough passengers | years of losses | getting investors | air traffic rules | safety checks | loyalty schemes of rivals | rivals can cut their prices | engineers are hard to find | hangar space
+tomatoes | potatoes | onions | apples | bananas | t-shirts | phone cases | eggs | carrots | sunglasses | socks | fish | flowers | jeans | cheap jewellery | bread | cheese | oranges | scarves | bags | shoes | spices | rice | toys | hats | chicken | belts | umbrellas | herbs | lettuce | souvenirs | keyrings | postcards | nuts | juice | grapes | garlic | phone chargers | plates | hot dogs
 # right: lazy
-money | planes | pilots | licence | fuel | competition | cost | safety | trust | airports | rules | insurance | rivals | staff | permission
+fruit | vegetables | clothes | fish | meat | bags | food | toys | shoes | flowers | jewellery | snacks
 # right: young, funny
-you need an actual plane | planes cost like a billion | people are scared you will crash | nobody trusts a new plane company | the big airlines will crush you | learning to fly | pilots want loads of money | where do you park a plane | free peanuts cost money | paperwork forever | cabin crew uniforms | you cant practise in your garden | no runway | emirates exists | jet fuel is pricey
+slime | fake football shirts | i love london t shirts | fidget toys | candy floss | light up toys | balloons | bubble guns | cheap sunglasses | hair clips
 # right: india
-dgca approval | indigo is too big | parking charges at airport | aircraft lease | price war | fuel tax | trained pilots shortage | bank wont give loan | crores of rupees needed | getting slots at mumbai airport | clearance from government | licence raj | heavy investment | spare parts | brand trust
+bhindi | pani puri | bangles | chaat | kurtis | mangoes | coriander | dupattas | chappals | momos | samosas | lemons | green chillies
 # right: spelling
-expencive planes | lisense | pilotts | compitition | insurence | saftey rules | feul | airoplanes cost a lot | goverment rules | maintanance | airprot slots | investers
+tomatos | potatoe | bannanas | vegtables | sun glasses | jewelery | onyons | tshirts | umbrelas | chargors
 # right: non-native, long
-the avions are very expensive | to have the permission for fly | people don't know the company | to find the good pilots | the other companies are strong | must pay before you earn | need many workers | take long time to be allowed | the banks do not want give money | no space at airports | high fixed costs | need mechanics | security checks | big companies have loyalty points | you need routes | environmental rules | noise rules | the price of the ticket must be low | noone will fly with unknown company | huge start up costs
+fruits and vegetables | cover for mobile | shirts of football teams | fresh fishes | small gifts for tourists | magnets for the fridge | handbags | cucumbers | watermelons | strawberries | cabbages | peppers | underwear | gloves | watches | perfume | caps | earrings | bracelets | wallets | batteries | cables | headphones | towels | kitchen things | baskets | plants | honey | coffee | street food | noodles | kebabs | crepes | corn on the cob | olives | mushrooms | avocados | leather belts
 # wrong
-birds | the seats are blue | clouds | people like holidays | too many customers | pizza | free wifi | windows | the colour of the plane | suitcases | cheap tickets make people happy | the sea | passengers have legs | summer | trains are nice | shops at the airport | music | kites | postcards | easy money | a nice logo | everyone wants to fly
-# wrong: nonsense
-asdf | seven | my dog | homework | qwerty | nothing | monday | dragons | hmm | bananas | love | zzz | purple | sleeping
-# right: more
-building a brand | rent for check in desks | not enough passengers at first | the crash fear | computers for booking | pilots strike | ground staff
-# wrong: more
-dogs | rainbows | football | swimming pools
+a yacht | a house | planes | a famous painting | the moon | a rocket | swimming pools | love | a train | nothing | idk | elephants | a bridge | happiness | a submarine | the mona lisa | insurance | a hospital | cinema | air | dinosaurs | a castle | electricity | a school | roads | a country | diamonds as big as eggs | lions | a lighthouse | a factory | homework | rain | trains | a space ship | my brother | a stadium | football players | the sun | yes | no

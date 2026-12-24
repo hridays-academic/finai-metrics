@@ -29,16 +29,6 @@ while files-seen:
         for q in d["turns"]:
             if q["question"] in t: bad.append((q["question"],f))
 print(len(seen),"files",total//1024,"KB of code read")
-for D in (1,2,3):
-    out=[get(U+"/api/skyline/today"),get(f"{U}/api/skyline/days/{D}")]
-    for t in range(1,6):
-        out.append(get(f"{U}/api/skyline/days/{D}/turns/{t}")); out.append(get(f"{U}/api/skyline/days/{D}/turns/{t}/ready",{"clocked":True}))
-        for x in ("banana","qqqq zzzz","the moon","glass"): out.append(get(f"{U}/api/skyline/days/{D}/turns/{t}/try",{"text":x}))
-    for o in out:
-        if NAME.search(o): bad.append(("name before the end",D,o[:200]))
-        if '"best"' in o: bad.append(("list before the end",D,o[:200]))
-    r=json.loads(get(f"{U}/api/skyline/days/{D}/finish",{"answers":[{"t":t,"timed_out":True} for t in range(1,6)]}))
-    print("finish:",D,r["company"],r["background"],len(r["best"]),"lists;",len(out),"answers read;",sum('"scored"' in o for o in out),"scored")
 for d in BOOK["days"]:
     D=d["n"]; read=0
     for t,q in enumerate(d["turns"],1):

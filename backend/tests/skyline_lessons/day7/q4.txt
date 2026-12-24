@@ -1,15 +1,15 @@
-# What would people still buy, even if the price doubled?
+# What does a cafe have to buy again and again?
 # right: careful
-medicine | petrol | salt | water | bread | milk | electricity | rice | toothpaste | soap | insulin | toilet paper | baby milk | school books | gas for cooking | sugar | cooking oil | flour | eggs | vegetables | nappies | glasses | bus tickets to work | diesel | sanitary pads | coffee | cigarettes | rent | internet | phone data | shampoo | potatoes | school uniforms | shoes for school | plasters | heating | tampons | pet food | light bulbs | washing powder
+milk | coffee beans | sugar | cups | napkins | bread | tea bags | cakes | butter | eggs | straws | cleaning spray | water | cheese | lids | flour | fruit | chocolate | soap | toilet paper | ice | paper bags | spoons made of wood | receipt rolls | vegetables | ham | cream | syrup | oil | washing up liquid | sponges | electricity | salt | juice | biscuits | oat milk | jam | gas | bin bags | flowers for the tables
 # right: lazy
-food | water | salt | medicine | petrol | gas | milk | rice | bread | fuel | soap | electricity | wheat
+coffee | milk | tea | sugar | food | cups | bread | water | cake | ingredients | drinks
 # right: young, funny
-toilet roll | phone charger | my mum's coffee | pads | dog food for my dog | wifi | pens for exams | cat food | the last medicine for a sick person | loo roll
+marshmallows | sprinkles | whipped cream | hot chocolate powder | a new mop | cookies | ice cream | bananas for smoothies | pens because people steal them
 # right: india
-atta | dal | lpg cylinder | cooking gas | onions | tomatoes | chai | milk packets | mobile recharge | masala | roti | ors | haldi | ghee
+samosas | chai patti | paneer | elaichi | paper cups | gas cylinder | biscuit | maggi | ginger | sauce sachets
 # right: spelling
-medisin | pertol | tolet paper | electrisity | sault | vegtables | diapers | medecine | tooth paste | watter | suger | tomatos | insuline
+cofee | shugar | mlik | napkinns | brede | choclate | tee | straus | buter | tissus
 # right: non-native, long
-the medicines for the heart | things what you need every day | fuel for the car | water for drink | tickets of the train for go to work | milk for the baby | soap to wash | gas for the kitchen | basic foods | pills from the doctor | contact lenses | asthma inhaler | hearing aid batteries | an operation | dentist visit | tyres for a lorry | school fees | wheelchair | a funeral | salt and sugar | blood pressure tablets | cheap things like matches | matches | toothbrush | tea | electricity bill | tap water | painkillers | antibiotics | vaccines | first aid kit | tissues
+the grains of coffee | paper for clean the hands | the bread for the sandwiches | soap for wash the plates | the milk for the cappuccino | cinnamon | honey | ketchup | mustard | tomatoes | lettuce | avocados | croissants | muffins | cocoa powder | vanilla | lemons | takeaway boxes | paper plates | wooden stirrers | coffee filters | aprons | gloves | ink for the printer | light bulbs | yoghurt | nuts | bacon | potatoes | pasta | soft drinks | bottled water | ice cubes | plasters | stickers for the cups | hand towels | detergent | newspapers | sausages | onions
 # wrong
-sports car | yacht | diamond ring | holidays | designer bag | cinema tickets | video games | gold watch | ice cream | concert tickets | toys | perfume | a second phone | restaurant meals | private jet | jewellery | crisps | luxury clothes | cake | a bigger tv | chocolates | swimming pool | stickers | balloons | trainers from a famous brand | expensive shoes | a castle | theme park tickets | headphones | fizzy drinks | idk | happiness | air | love | nothing | a holiday in dubai | sweets | sunglasses | makeup | painting
+a building | a coffee machine | a sofa | an oven | a car | the moon | tables | chairs | a sign | a fridge | a piano | nothing | idk | a door | windows | a swimming pool | homework | the floor | a roof | love | customers | an elephant | a tv | a house | diamonds | shoes for a horse | a boat | a helicopter | a wall | paintings | a dishwasher | a phone box | sunshine | friends | a football | an air conditioner | a toaster | happiness | books for school | yes

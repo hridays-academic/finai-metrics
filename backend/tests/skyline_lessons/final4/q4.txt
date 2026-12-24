@@ -1,4 +1,4 @@
-# right: a fourth, fresh set
-national highways | government school teachers | free medicine for the poor | street lamp | police station | army planes | fixing roads | public parks | clean drinking water | space rockets | firemen | train stations
+# right: written from the question alone, never used to change a list before its first run
+bread | insulin | petrol | water | salt | medicine for my dad | milk | rice | electricity | toilet paper | baby food | school books | cigarettes | nappies | eggs | gas for cooking | train ticket to work | soap | glases | cat food
 # wrong
-sweets | my shoes | lipstick | a lamborghini | restaurants | headphones | a mall | birthday cake
+a yacht | a gold watch | third holiday of the year | diamonds | a second tv | designer sunglasses | a banana costume | lottery | swimming pool | sports car

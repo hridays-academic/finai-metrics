@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-played football | visited grandma | learned to swim | baked something | went to a museum | walked the dog | did my science project | made a new friend | helped in the shop | built lego | exercise | washed the car
+joggers | firefighters | people who climb mountains | ice skaters | kids | cyclists | doctors | farmers | basket ballers | sailors | people with diabetes | tall people
 # wrong
-watched youtube | snapchat | nothing | charged my phone | my phone | purple
+a chair | milk | sharks | the sun | a phone | a window

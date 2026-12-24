@@ -1,0 +1,17 @@
+# Name something a business owns that it could sell if it needed cash.
+# right: careful
+delivery van | building | land | machinery | computers | stock | office furniture | shares in another company | patents | brand name | warehouse | tools | vehicles | equipment | raw materials | shop fittings | trademark | gold | company car | factory | printers | spare parts | cash register | ovens | forklift | copyright | website domain | finished goods | tractors | bonds
+# right: lazy
+van | car | building | land | machines | computers | desks | stock | chairs | shop | trucks | phones | tables | factory | office
+# right: young, funny
+the boss's fancy chair | coffee machine | the office plant | the big sign | the ping pong table | company jet | the vending machine | the ceo's yacht | old laptops | the secret recipe | the mascot costume | pool table | lego in the waiting room | paintings on the wall | robots | the fish tank | gold taps in the toilet
+# right: india
+godown | plot of land | tempo | delivery scooters | generator | sewing machines | ac units | old scrap | shutters and shelves | showroom | autorickshaw | gold jewellery stock | weighing machine | flour mill machine | fridge
+# right: spelling
+bilding | computors | machinary | furnicher | vehicals | delivary truck | equiptment | wharehouse | pattent | stok | laptopps | fridgge
+# right: non-native, long
+the machines that are not used | the house where the shop is | the products in the store | a piece of ground | one of its shops | the lorries for transport | the licence for its invention | shelves | trailers | cameras | servers | kitchen equipment | solar panels | cement mixer | cows for a farm | an app it made | clothes that are not sold | ships | aeroplanes | crane | parking lot | screens | tills | boats | software it made | motorbikes | display cabinets
+# wrong
+its workers | employees | customers | loans | debts | the boss | rent | bills | taxes | the bank | wages | overdraft | its competitors | the government | the street outside | a rented shop | electricity bill | mortgage | staff | the ceo | insurance bill | its neighbours | borrowed money
+# wrong: nonsense
+asdf | seven | blue | the moon | homework | qwerty | nothing | monday | dragons | hmm | gravity | love | sleep | zzz | jumping | the weather

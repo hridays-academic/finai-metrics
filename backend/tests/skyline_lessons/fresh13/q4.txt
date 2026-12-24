@@ -1,4 +1,0 @@
-# right: a fourth fresh set, written after "did you mean" learnt telling words, never used to change a list before its first run
-the menu | spicy food | the language | the prices | no beef | the name | local staff | opening times | size of meals | the advert | drinks | what the staff wear
-# wrong
-the moon | the weather | rivers | the mountains | the king | a donkey

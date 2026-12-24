@@ -1,4 +1,0 @@
-# right: the last fresh set, never used to change a list before its first run
-a train station | a boat | a farm | the swimming pool | a castle | space | a prison | the library | a ski slope | a golf club | a concert | on a coach
-# wrong
-paris | a street of restaurants | my house | a sandwich | a mall | high street

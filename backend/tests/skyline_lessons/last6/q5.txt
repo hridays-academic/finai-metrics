@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-planes are very expensive | not enough pilots | government rules | too many other airlines | price of fuel | no space at airports | a lot of money is needed | people dont know your airline | safety inspections | finding cabin crew | getting a licence | repair costs | insurance cost | getting permission to land | big companies are too strong | takes time | need to pay before selling tickets | needs experts | airport fees | people trust older airlines
+carrots | hats | belts | mangoes | watches | oranges | keyrings | kebabs | cheap jeans | eggs | umbrellas | necklaces
 # wrong
-hungry passengers | long queues | cheap flights | turbulence | blue sky | bad coffee | sleepy pilots | kites | happy customers | small windows | fear of heights | no wifi
+a lighthouse | a bank | a tank | happiness | a football stadium | the moon

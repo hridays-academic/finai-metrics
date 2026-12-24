@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-free hospitals | highway | soldiers salary | police cars | making parks | school books | street cleaners | fire station | old people pension | bus service | public swimming pool | sending rockets to space | judges salary | building dams | traffic lights | vaccines for babies | city library | statues | border police | garbage collectors
+flour | cooking oil | blood pressure pills | bus fare | onions | sanitary towels | tea | vegetables | internet | heating | inhaler | sugar
 # wrong
-my lunch | ice cream | concert tickets | my bike | a wedding | toys | sofa | instagram | perfume | hotel room | diamond ring | crisps
+cruise | caviar | jet ski | a hot tub | a necklace | theme park ticket

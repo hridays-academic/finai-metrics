@@ -4,19 +4,19 @@ import { chromium } from "playwright-core";
 const [base, out] = process.argv.slice(2);
 const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args: ["--use-angle=metal"] });
 let bad = 0;
-const ANSWERS = ["helmet", "sale", "nice colleagues", "noise", "stock"]; // day 5
+const ANSWERS = ["helmet", "sale", "nice colleagues", "noise", "stock"]; // day 2
 const check = (ok, what) => { if (!ok) bad++; console.log(ok ? "ok  " : "BAD ", what); };
 for (const [w, h] of [[810, 998], [1280, 720], [390, 844]]) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: w < 500, isMobile: w < 500, reducedMotion: "reduce" });
   const p = await ctx.newPage();
   const at = `${w}x${h}`;
   const inside = (sel) => p.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return "missing"; const r = e.getBoundingClientRect(); const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight + 0.5 && r.right <= innerWidth + 0.5 && (e.contains(top) || top?.contains(e)) ? "" : JSON.stringify([r.top, r.bottom, innerHeight, r.left, r.right, top?.className]); }, sel);
-  await p.goto(`${base}/#/skyline?day=7`);
+  await p.goto(`${base}/#/skyline?day=4`);
   await p.waitForSelector(".sky-tools-toggle");
   await p.waitForSelector(".sky-intro .btn-play");
   await p.waitForTimeout(2500);
   await p.click(".sky-tools-toggle");
-  await p.waitForSelector(".sky-day-list li:nth-child(13)");
+  await p.waitForSelector(".sky-day-list li:nth-child(10)");
   for (const s of [".sky-tools-panel", ".sky-tools-top .btn"]) { const r = await inside(s); check(!r, `${at} ${s} inside the window ${r}`); }
   await p.screenshot({ path: `${out}/tools-${w}.png` });
   await p.evaluate(() => document.querySelectorAll(".sky-tools-part").forEach((d) => (d.open = true)));
@@ -25,7 +25,7 @@ for (const [w, h] of [[810, 998], [1280, 720], [390, 844]]) {
   check(fits, `${at} the last section can be scrolled to, nothing wider than the panel`);
   await p.screenshot({ path: `${out}/tools-${w}-all.png` });
   // Play to the end; then ask for the same day again.
-  await p.evaluate(() => [...document.querySelectorAll(".sky-day-list a")][4].click());
+  await p.evaluate(() => [...document.querySelectorAll(".sky-day-list a")][1].click());
   await p.waitForSelector(".sky-intro .btn-play");
   await p.waitForTimeout(700);
   await p.click(".sky-intro .btn-play");
@@ -45,7 +45,7 @@ for (const [w, h] of [[810, 998], [1280, 720], [390, 844]]) {
   check(!!(await p.$(".sky-card")), `${at} the card waits`);
   await p.click(".sky-card .btn"); await p.waitForSelector(".sky-end"); await p.waitForTimeout(3000);
   await p.screenshot({ path: `${out}/end-${w}.png` });
-  await p.goto(`${base}/#/days`); await p.waitForSelector(".sky-days li:nth-child(13)"); await p.waitForTimeout(400);
+  await p.goto(`${base}/#/days`); await p.waitForSelector(".sky-days li:nth-child(10)"); await p.waitForTimeout(400);
   await p.screenshot({ path: `${out}/days-${w}.png` });
   await p.click(".sky-days li:nth-child(5) a"); await p.waitForSelector(".sky-intro .btn-play");
   check(true, `${at} #/days opens a day at its intro`);

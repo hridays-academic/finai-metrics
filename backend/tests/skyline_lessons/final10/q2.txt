@@ -1,4 +1,4 @@
 # right: written from the question alone, never used to change a list before its first run
-runners | ballerinas | babies | football players | nurses | hikers | firemen | skiers | people with flat feet | old ladies | builders | golf players | clowns | soldiers | tap dancers | brides | astronauts | horse riders | cooks | toddlers
+rice | potatoes | pasta | instant noodles | second hand clothes | beans | bread | bus tickets | tinned food | eggs | own brand food | frozen veg | cheap meat | lentils | things on sale | old furniture | porridge | soup | cheap shoes | onions
 # wrong
-fish | a table | trees | snakes | the moon | cars | a book | worms | clouds | pizza
+steak | a new car | holidays | gold | designer bags | lobster | a yacht | hotels | restaurant dinners | a pool

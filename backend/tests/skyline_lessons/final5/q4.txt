@@ -1,4 +1,4 @@
-# right: a fourth, fresh set
-black smoke | noise all night | dumping waste in a lake | a terrible smell | dust in houses | trucks everywhere | bright light at night | chemicals in the soil | making children sick | blocking the view | killing trees | litter in the street
+# right: written from the question alone, never used to change a list before its first run
+swiss watches | italian pasta | japanese cars | french cheese | german beer | belgian chocolate | persian carpets | indian spices | cuban cigars | scottish whisky | chinese silk | colombian coffee | korean phones | dutch tulips | turkish baths | greek yoghurt | thai food | brazilian footballers | kimono | darjeeling tea
 # wrong
-new jobs | cheap toys | a free park | better wages | selling bread | a fire | hiring people | cheaper prices
+air | homework | rain | the sea | nothing | my school | walking | sleep | dirt | friends

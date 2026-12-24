@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-a picture of milk | logo | sugar amount | a mascot | slogan | use by date | a maze game | the word new | health claims | website | a coupon | where its made
+how to bake | customer service | hygiene | toppings | the oven temperature | using the card machine | names of pizzas | fire exits | serving customers | chopping onions | delivery routes | how to mop
 # wrong
-a lion that is real | a sofa | my dog | petrol | a bus | the moon
+how to ski | poetry | driving a train | banana | chess | history

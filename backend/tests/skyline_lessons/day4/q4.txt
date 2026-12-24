@@ -1,21 +1,15 @@
-# Name something a government pays for with people's taxes.
+# What would people still buy, even if the price doubled?
 # right: careful
-schools | hospitals | roads | police | the army | street lights | public parks | fire brigade | courts | prisons | pensions | public libraries | bridges | rubbish collection | teachers' salaries | flood defences | public transport | the navy | museums | sewers | unemployment benefits | scientific research | embassies | vaccinations | elections | national parks | the air force | judges | weather forecasting
+medicine | petrol | salt | water | bread | milk | electricity | rice | toothpaste | soap | insulin | toilet paper | baby milk | school books | gas for cooking | sugar | cooking oil | flour | eggs | vegetables | nappies | glasses | bus tickets to work | diesel | sanitary pads | coffee | cigarettes | rent | internet | phone data | shampoo | potatoes | school uniforms | shoes for school | plasters | heating | tampons | pet food | light bulbs | washing powder
 # right: lazy
-school | road | police | army | hospital | parks | bins | teachers | lights | buses | doctors | trains | nurses | benefits | library
+food | water | salt | medicine | petrol | gas | milk | rice | bread | fuel | soap | electricity | wheat
 # right: young, funny
-speed bumps | potholes well fixing them | tanks | submarines | playgrounds | statues | the kings castle | traffic lights | the president's house | politicians wages | spies | fireworks on national day | space rockets | zebra crossings | bus stops | road signs | lollipop ladies | free school lunches
+toilet roll | phone charger | my mum's coffee | pads | dog food for my dog | wifi | pens for exams | cat food | the last medicine for a sick person | loo roll
 # right: india
-midday meals | railways | ration shops | metro | government schools | isro | highways | mgnrega | primary health centres | anganwadi | flyovers | borewells in villages | aadhaar | subsidies for farmers | sarkari school | border security force
+atta | dal | lpg cylinder | cooking gas | onions | tomatoes | chai | milk packets | mobile recharge | masala | roti | ors | haldi | ghee
 # right: spelling
-hospitels | skools | polise | libarys | rodes | goverment schools | millitary | firemen | hospittals | street lites | parcs | bridjes
+medisin | pertol | tolet paper | electrisity | sault | vegtables | diapers | medecine | tooth paste | watter | suger | tomatos | insuline
 # right: non-native, long
-the lamps on the street | the soldiers for protect the country | the school where children go free | water pipes for the city | to clean the streets | the ones who put out fire | help for poor people | houses for people who have no money | repairing the roads after winter | the salary of the ministers | medicine for old people | public toilets | dams | airports | cycle paths | coast guard
+the medicines for the heart | things what you need every day | fuel for the car | water for drink | tickets of the train for go to work | milk for the baby | soap to wash | gas for the kitchen | basic foods | pills from the doctor | contact lenses | asthma inhaler | hearing aid batteries | an operation | dentist visit | tyres for a lorry | school fees | wheelchair | a funeral | salt and sugar | blood pressure tablets | cheap things like matches | matches | toothbrush | tea | electricity bill | tap water | painkillers | antibiotics | vaccines | first aid kit | tissues
 # wrong
-my new phone | cinema tickets | mcdonalds | ice cream | video games | your holiday | netflix | birthday presents | designer clothes | sweets | supermarkets | private jets for rich people | restaurants | shoes | makeup | pizza | football stickers | toys | jewellery | concert tickets | trainers | nightclubs | amazon | apple | coca cola | hotels
-# wrong: nonsense
-asdf | seven | my dog | love | blue | jumping | the moon | hmm | qwerty | nothing | bananas | dragons | tuesday | sleep
-# right: more
-ambulances | tax office workers | passports office
-# wrong: more
-lipstick | burgers | trips to disneyland | a new playstation
+sports car | yacht | diamond ring | holidays | designer bag | cinema tickets | video games | gold watch | ice cream | concert tickets | toys | perfume | a second phone | restaurant meals | private jet | jewellery | crisps | luxury clothes | cake | a bigger tv | chocolates | swimming pool | stickers | balloons | trainers from a famous brand | expensive shoes | a castle | theme park tickets | headphones | fizzy drinks | idk | happiness | air | love | nothing | a holiday in dubai | sweets | sunglasses | makeup | painting

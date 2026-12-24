@@ -1,4 +1,4 @@
 # right: a third fresh set, written after the lists were widened, never used to change one before its first run
-a loaf | diesel | rice | a house in the city | bus rides | toys | cheese | tickets to football | vegetables | school | a bike | chocolate
+electric vehicles | bread and milk | cancer medicine | solar energy | cheap houses | train tickets | school uniforms | gas cylinders | bicycles | clean water | college | fertilisers
 # wrong
-long distance phone calls | a calculator | happiness | laptops | rain | dvds
+a private plane | cigars | diamond rings | whisky | a sports car | a palace

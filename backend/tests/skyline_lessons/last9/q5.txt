@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-carrots | hats | belts | mangoes | watches | oranges | keyrings | kebabs | cheap jeans | eggs | umbrellas | necklaces
+a mortgage | they are scared | girlfriend | sick mum | bad weather there | no friends there | cost of travel | a farm | they're too old | religion | no nursery | noise
 # wrong
-a lighthouse | a bank | a tank | happiness | a football stadium | the moon
+a better salary | bigger office | carrots | sunny weather there | seven | free car

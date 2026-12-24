@@ -3,7 +3,7 @@
 //   node scripts/skyline/ideas-play.mjs <base> <out dir> <WxH> <light|dark> [day] [answer|answer|...]
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
-const [base, out, size, mode, day = "4", said = "ice cream|tax on sales>rent|blacksmith|street lights|shop cat"] = process.argv.slice(2);
+const [base, out, size, mode, day = "1", said = "ice cream|tax on sales>rent|blacksmith|street lights|shop cat"] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const [width, height] = size.split("x").map(Number);
 const phone = width < 700;

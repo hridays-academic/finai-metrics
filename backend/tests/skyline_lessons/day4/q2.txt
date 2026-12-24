@@ -1,23 +1,15 @@
-# Name a cost a bakery pays even if it sells nothing.
+# You spend all Saturday on your phone. What could you have done with that day instead?
 # right: careful
-rent | insurance | the baker's salary | loan repayments | business rates | property tax | security alarm | internet bill | licence fee | the lease on the oven | manager's wages | cleaning contract | accountant's fees | equipment repayments | phone line | shop rent | interest on the bank loan | fire insurance | website hosting | burglar alarm contract | depreciation of the ovens | pest control contract | waste collection contract | salaries of permanent staff | rent for the building
+played football | read a book | gone swimming | done my homework | visited my grandparents | gone for a walk | learned to cook | tidied my room | met my friends | gone to the park | practised the guitar | painted a picture | gone to the cinema | helped my parents | ridden my bike | baked a cake | slept | studied for a test | watched a match | gone shopping | played chess | gone to the beach | worked a part time job | learned a language | planted flowers | gone hiking | written a story | cleaned the house | played board games | gone to a museum
 # right: lazy
-rent | wages | insurence | salary | loan | wifi | mortgage | lease | internet | security | licence | phone bill | interest | staff
+sleep | study | read | play | homework | walk | cricket | swim | cook | gym | sports | draw | clean | dance | run
 # right: young, funny
-the rent obviously | paying the landlord | the scary man who wants rent | paying workers who just stand there | wifi for the bored baker | netflix for the staff room no wait insurance | the shop itself | the building | the sign outside rent | cctv | the oven on hire | the guard at the door | money back to the bank | the alarm company | spotify for the shop music
+built a pillow fort | taught my dog to sit | annoyed my brother | eaten a hundred pancakes | become a ninja | built a lego castle | climbed a tree | made slime | had a water fight | invented something | gone to the moon | made a robot | played hide and seek | flown a kite
 # right: india
-shop rent every month | fssai licence | watchman salary | emi on the oven | emi | kiraya | dukan ka kiraya | staff salary | municipal tax | bank emi | trade licence | society maintenance | chowkidar | loan ki emi
+played gully cricket | gone to nani's house | gone to tuition | helped mummy in the kitchen | gone to the temple | played carrom | played kabaddi | gone to the mela | learned classical dance | gone to the market with papa
 # right: spelling
-insurance polisy | rennt | sallary | morgage | lisence | insurrance | intrest | sallaries | wagees | leese | secruity | acountant
+readed a book | swiming | fotball | playd outside | studdied | homwork | visted my granny | gone to the libary | exersise | praktised piano
 # right: non-native, long
-the money for the house of the shop | to pay the owner of the building each month | payment of the credit | pay for people who work there every month | the fee of the bank account | the subscription for the till software | card machine rental | fridge running all night | electricity for the lights and fridge | standing charge for electricity | the price for having telephone | the cost of the shop to stay open | parking space rent | van lease | uniform laundry contract | van insurance
+to make sport with my friends | go out and play in the nature | spend time with my family | do my school works | help my father in the shop | to learn to swim | going in the forest | play the violin | earn some money by washing cars | finish my science project | go to a birthday party | do yoga | take care of my little sister | volunteer at the animal shelter | go fishing | go skating | sing in a choir | make jewellery | learn to code | do gardening | go bowling | watch a film | meditate | go to a concert | take photos of birds
 # wrong
-flour | sugar | eggs | butter | paper bags | cake boxes | yeast | milk | chocolate chips | napkins | delivery per order | card fees on each sale | packaging | ingredients | the bread | cream | icing | fruit for the cakes | sales commission | salt | extra gas for more baking | overtime for busy days | carrier bags | sprinkles | maida | profit | customers
-# wrong: nonsense
-asdf | a unicorn | seven | happiness | football | sleeping | my homework | zzz | blue | the moon | jumping | cats | qwerty | nothing | yes
-# right: more
-rent of the shop | council tax | software subscription | monthly payment for the machine | wages of the baker | security guard
-# wrong: more
-cheese for the rolls | nuts | birthday candles | food colouring
-# arguable: moved here after the first run, because two teachers would argue about them
-# tax | gst registration fee
+be on my phone | scroll instagram | charge the phone | a cat | blue | banana | my phone | nothing | idk | table | the moon | pizza | seven | yes | no | rain | a car | scroll more | use my phone | tiktok | watch reels | text my friends all day | phone games | on my phone again | a chair | happiness | shoes | a tree | saturday | sunday | money | battery | wifi | screen | a new phone | apple | xyz | green | my mum | the government

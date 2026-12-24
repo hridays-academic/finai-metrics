@@ -1,15 +1,15 @@
-# What does a cafe have to buy again and again?
+# What might a restaurant chain need to change when it opens in a new country?
 # right: careful
-milk | coffee beans | sugar | cups | napkins | bread | tea bags | cakes | butter | eggs | straws | cleaning spray | water | cheese | lids | flour | fruit | chocolate | soap | toilet paper | ice | paper bags | spoons made of wood | receipt rolls | vegetables | ham | cream | syrup | oil | washing up liquid | sponges | electricity | salt | juice | biscuits | oat milk | jam | gas | bin bags | flowers for the tables
+the menu | the language on the menu | prices | spices | the meat it uses | opening hours | the name | the size of portions | the uniforms | the music | the ingredients | how it pays staff | the currency | the adverts | the suppliers | forks to chopsticks | the drinks | halal food | the logo | how spicy it is | the decorations | the website | the laws it follows | food safety rules | the packaging | the seating | the colours | the way staff greet people | the desserts | vegetarian dishes | delivery by scooter | tax | the plugs | the holidays it closes on | the recipes | the staff | breakfast food | tipping | the slogan | alcohol
 # right: lazy
-coffee | milk | tea | sugar | food | cups | bread | water | cake | ingredients | drinks
+food | menu | language | prices | money | name | staff | taste | workers | recipes | rules
 # right: young, funny
-marshmallows | sprinkles | whipped cream | hot chocolate powder | a new mop | cookies | ice cream | bananas for smoothies | pens because people steal them
+no beef burgers | how loud the music is | the mascot | the toys in the kids meal | the toilets | which side the drive through is on | sauce | pineapple on pizza
 # right: india
-samosas | chai patti | paneer | elaichi | paper cups | gas cylinder | biscuit | maggi | ginger | sauce sachets
+more veg options | no beef | paneer instead of beef | eating with hands | masala | jain food | rupees | festival offers
 # right: spelling
-cofee | shugar | mlik | napkinns | brede | choclate | tee | straus | buter | tissus
+langage | menue | prizes of food | spises | resipes | advertisment | uniformes | currancy | portoins | suplyers
 # right: non-native, long
-the grains of coffee | paper for clean the hands | the bread for the sandwiches | soap for wash the plates | the milk for the cappuccino | cinnamon | honey | ketchup | mustard | tomatoes | lettuce | avocados | croissants | muffins | cocoa powder | vanilla | lemons | takeaway boxes | paper plates | wooden stirrers | coffee filters | aprons | gloves | ink for the printer | light bulbs | yoghurt | nuts | bacon | potatoes | pasta | soft drinks | bottled water | ice cubes | plasters | stickers for the cups | hand towels | detergent | newspapers | sausages | onions
+the flavour of the food | to speak the language of the country | the hours of dinner | the type of the bread | the quantity of sugar | the publicity | the salaries | to use local products | the coins | the religion rules | how the people pay | the size of the tables | the plates | the temperature of drinks | allergy labels | measurements | the wifi rules | the managers | the kitchen machines | no pork | the cooking oil | the building style | the rent | the chairs | the culture | the way to order | the queue system | smoking areas | the recipe of the sauce | the type of rice | working hours | the contracts | training | the customs papers | the season dishes | ice in drinks | the photos on the menu | the signs | the app | the cups
 # wrong
-a building | a coffee machine | a sofa | an oven | a car | the moon | tables | chairs | a sign | a fridge | a piano | nothing | idk | a door | windows | a swimming pool | homework | the floor | a roof | love | customers | an elephant | a tv | a house | diamonds | shoes for a horse | a boat | a helicopter | a wall | paintings | a dishwasher | a phone box | sunshine | friends | a football | an air conditioner | a toaster | happiness | books for school | yes
+nothing | the moon | idk | a banana | yes | no | the weather | the planet | gravity | the people of the country | the king | the flag of the country | the sea | the capital city | the alphabet | my homework | the mountains | the time of sunrise | the country's history | dinosaurs | the rivers | love | the sun | seven | the airport | the roads | the schools | the president | the football team | the trees | the national anthem | a cat | the climate | stars | the borders | the traffic | mars | oxygen | the hospitals | the stadium

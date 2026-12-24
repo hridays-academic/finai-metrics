@@ -1,4 +1,0 @@
-# right: written from the question alone, never used to change a list before its first run
-family | friends | expensive houses | too far | children's school | language | no car | their husband's job | old parents | they love their home | rent | moving costs | no visa | fear | the weather | not enough pay | their pets | crime | they don't know anybody | they don't have the skills
-# wrong
-higher pay | a nice boss | better schools there | nothing | a banana | a promotion | the moon | free house | more holidays | sunshine

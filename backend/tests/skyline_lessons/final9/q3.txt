@@ -1,4 +1,4 @@
 # right: written from the question alone, never used to change a list before its first run
-ice cream | bananas | sand | elephants | water | leaves | eggs | snowballs | bricks | flowers | cheese | live fish | jelly | toilet paper | feathers | soap | rotten apples | my little brother | cars | butterflies
+on a plane | cinema | train | airport | football stadium | school | a hospital | an island | theme park | the beach | zoo | petrol station | top of a mountain | on a ship | museum | a small village | camping | theatre | motorway | a desert
 # wrong
-gold | coins | silver bars | dollar notes | credit cards | bitcoin | rupee notes | euros | bank transfers | cash
+at home | a shopping mall | new york | a supermarket | big city | food court | my kitchen | chips | a market | online

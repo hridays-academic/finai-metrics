@@ -645,6 +645,8 @@ export class WorldEngine {
   private eased(want: DOMRect) {
     const size = `${this.vw}x${this.vh}`;
     const k = this.boxAt && size === this.boxSize && !this.reduced ? 1 - Math.exp(-this.boxDt * 5) : 1;
+    const over = this.inEffect && !this.photo ? 1 : 0;
+    this.over = Math.abs(over - this.over) < 0.002 ? over : this.over + (over - this.over) * k;
     const at = this.boxAt ?? { left: want.left, top: want.top, width: want.width, height: want.height };
     let far = 0;
     for (const key of ["left", "top", "width", "height"] as const) {
@@ -656,7 +658,7 @@ export class WorldEngine {
     this.boxAt = at;
     this.boxSize = size;
     this.boxDt = 0;
-    this.boxMoving = far > 0.5;
+    this.boxMoving = far > 0.5 || (this.over !== over && this.vh > this.vw);
     return at;
   }
 
@@ -683,7 +685,7 @@ export class WorldEngine {
     const v = this.view;
     const F = this.framedWas;
     const k = this.framed;
-    const beta = ((F ? F.pitch + ((b?.pitch ?? 8) - F.pitch) * k : b?.pitch ?? 8) + (portrait ? 1.5 : 0)) * DEG + this.tilt.y + v.rise;
+    const beta = ((F ? F.pitch + ((b?.pitch ?? 8) - F.pitch) * k : b?.pitch ?? 8) + (portrait ? 1.5 + 7 * this.over : 0)) * DEG + this.tilt.y + v.rise;
     const az = this.baseAz() + this.yaw + this.tilt.x + v.turn;
     const A = this.aside;
     const now = this.dist * A.far;
@@ -714,6 +716,8 @@ export class WorldEngine {
     this.offset = { x: (cx / w) * -2 + 1, y: (cy / h) * 2 - 1 };
   }
   private haze = 0;
+  /** On a tall screen a result is watched from a little higher, so the town fills it and not the park (0 to 1). */
+  private over = 0;
   private offset = { x: 0, y: 0 };
   /** How the last building was framed, and how far the camera has moved to the new one's framing (0 to 1). */
   private framedWas: { dist: number; pitch: number; height: number; radius: number; x: number; y: number } | null = null;

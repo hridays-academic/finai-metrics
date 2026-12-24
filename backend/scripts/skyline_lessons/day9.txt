@@ -1,202 +1,237 @@
 # Day 9.
 
-[1] primary-sector | Straight from nature
-question: Which job takes something straight from nature?
-hint: Type a job
-answers:
-25 | The soil and the rain do the growing. The farmer gathers it. | farmer = farming = farmer in a field = farm = farmar = kisan = agriculture = farm worker = who works in the field = works on a farm = person who grows food = growing food = someone who grows vegetables = growing crops ; tractor driver on a farm = farmers = farmhand
-25 | The sea is full of food that nobody had to make. | fisherman = fishing = fishermen = fisher = catching fish = person who takes the fish of the sea = catches fish = fisherwoman = trawler captain = fish catcher = someone who catches fish = person who catches fish = fish fisherman = fish fisher = fish fishing = tuna catcher = catches tuna = catching tuna = tuna fisherman = tuna fisher = tuna fishing = cod catcher = catches cod = catching cod = cod fisherman = cod fisher = cod fishing = deep sea fisher = angler = fishing with a net = fishing boat worker = someone who fishes = person who fishes
-25 | It has been under the ground for millions of years, and somebody has to dig it out. | miner = mining = minor in a mine = miners = mine worker = works in a mine = digging in a mine = person who digs coal = someone who digs for coal = digging coal ; coal miner = coal mining = cole miner = coal worker = digs coal = mining coal = coal digger = finds coal
-25 | A whole meal can start with this one crop. | rice farmer = paddy farmer = rice grower = growing rice = grows rice = picks rice = picking rice = rice picker = rice farming ; wheat farmer = wheat grower = growing wheat = crop farmer = grows wheat = picks wheat = picking wheat = wheat picker = wheat farming = growing corn = grows corn = picks corn = picking corn = corn picker = corn grower = corn farming = growing maize = grows maize = picks maize = picking maize = maize picker = maize grower = maize farming = growing barley = grows barley = picks barley = picking barley = barley picker = barley grower = barley farmer = barley farming = growing oats = grows oats = picks oats = picking oats = oat picker = oat grower = oat farmer = oat farming = grows crops = picks crops = picking crops = crop picker = crop grower = crop farming ; corn farmer = maize farmer = grain farmer ; vegetable grower = vegetable farmer = carrot farmer = tomato farmer = onion farmer = growing vegetables = grows vegetables = picks vegetables = picking vegetables = vegetable picker = vegetable farming = growing tomatoes = grows tomatoes = picks tomatoes = picking tomatoes = tomato picker = tomato grower = tomato farming = growing carrots = grows carrots = picks carrots = picking carrots = carrot picker = carrot grower = carrot farming = growing onions = grows onions = picks onions = picking onions = onion picker = onion grower = onion farming = growing cabbages = grows cabbages = picks cabbages = picking cabbages = cabbage picker = cabbage grower = cabbage farmer = cabbage farming = growing beans = grows beans = picks beans = picking beans = bean picker = bean grower = bean farmer = bean farming = growing peas = grows peas = picks peas = picking peas = pea picker = pea grower = pea farmer = pea farming = growing chillies = grows chillies = picks chillies = picking chillies = chilly picker = chilly grower = chilly farmer = chilly farming ; fruit farmer = banana grower = orange grower = banana farmer = orchard owner = growing bananas = grows bananas = picks bananas = picking bananas = banana picker = banana farming = growing oranges = grows oranges = picks oranges = picking oranges = orange farmer = orange farming = growing fruit = grows fruit = picks fruit = fruit grower = fruit farming = growing lemons = grows lemons = picks lemons = picking lemons = lemon picker = lemon grower = lemon farmer = lemon farming = growing pineapples = grows pineapples = picks pineapples = picking pineapples = pineapple picker = pineapple grower = pineapple farmer = pineapple farming
-50 | A whole meal can start with this one crop. | potato farmer = potato picker = someone digging potatoes = digging potatoes = growing potatoes = grows potatoes = picks potatoes = picking potatoes = potato grower = potato farming
-25 | The animals eat grass and the farmer takes the milk, eggs, meat or wool. | dairy farmer = milkman who milks the cows = man who milks the cows = milking cows = gwala = cow farmer = milkmaid = milks cows = milks goats = person who milks cows = milking animals = dairy worker = cow milker = goat milker ; poultry farmer = egg farmer = chicken farmer = chicken herder = chicken farming = keeps chickens = chicken keeper = duck herder = duck farmer = duck farming = keeps ducks = duck keeper = turkey herder = turkey farmer = turkey farming = keeps turkeys = turkey keeper = egg collector = collecting eggs ; shepherd = shepard = sheep farmer = the one that cares the sheep = looks after sheep = sheep herder = sheep farming = keeps sheep = sheep keeper ; cattle rancher = rancher = cowboy = cattle farmer = cattle herder = cow herder = herder = herdsman = cattle farming = keeps cattle = cattle keeper = cow farming = keeps cows = cow keeper
-50 | The animals eat grass and the farmer takes the milk, eggs, meat or wool. | pig farmer = pig herder = pig farming = keeps pigs = pig keeper ; goatherd = goat farmer = goat herder = goat farming = keeps goats = goat keeper
-25 | Trees took years to grow, and this job turns them into logs. | lumberjack = lumber jack = woodcutter = wood cuter = logger = man who cuts the trees = tree cutter = logging = cutting trees = cuts down trees = a person who cut wood = person who cuts wood = wood cutter = someone who chops trees = chopping wood = person who cuts trees = woodsman = woodman = timber worker = cuts wood = cutting wood = cuts trees = axeman
-50 | Trees took years to grow, and this job turns them into logs. | forester = forestry = forest worker = collects wood in the forest = firewood collector = wood collector = collecting wood
-25 | It comes up from deep under the land or the sea. | oil driller = oil driler = oil worker = oil rig worker = person who takes out the oil = drilling for oil = oil drilling = oil man = getting oil from the sea = getting oil = oil digger
-50 | It comes up from deep under the land or the sea. | gas driller = gas worker = gas drilling = fracking
-25 | Rare things are worth digging deep for. | gold miner = gold digger = worker in the gold mine = gold mining = gold panner = panning for gold = gold prospector = prospector = digging gold = digs gold = mining gold = finds gold ; diamond miner = treasure hunter for diamonds = diamond mining = gem miner = jewel miner = digging diamonds = digs diamonds = mining diamonds = diamond digger = finds diamonds = digging gems = digs gems = mining gems = gem digger = gem mining = finds gems
-25 | Ripe fruit won't wait, so hands are needed fast. | fruit picker = picking fruit = apple picker = mango picker = orange picker = fruit picking = growing mangoes = grows mangoes = picks mangoes = picking mangoes = mango grower = mango farmer = mango farming = growing apples = grows apples = picks apples = picking apples = apple grower = apple farmer = apple farming = growing cherries = grows cherries = picks cherries = picking cherries = cherry picker = cherry grower = cherry farmer = cherry farming = growing peaches = grows peaches = picks peaches = picking peaches = peache picker = peache grower = peache farmer = peache farming = growing pears = grows pears = picks pears = picking pears = pear picker = pear grower = pear farmer = pear farming
-50 | Ripe fruit won't wait, so hands are needed fast. | strawberry picker = berry picker = picking berries = growing strawberries = grows strawberries = picks strawberries = picking strawberries = strawberry grower = strawberry farmer = strawberry farming = growing berries = grows berries = picks berries = berry grower = berry farmer = berry farming = growing raspberries = grows raspberries = picks raspberries = picking raspberries = raspberry picker = raspberry grower = raspberry farmer = raspberry farming = growing blueberries = grows blueberries = picks blueberries = picking blueberries = blueberry picker = blueberry grower = blueberry farmer = blueberry farming ; grape picker = vineyard worker = grape farmer = grape grower = growing grapes = grows grapes = picks grapes = picking grapes = grape farming
-50 | The leaves are picked by hand, a few at a time. | tea picker = picking tea = tea garden worker = tea farmer = tea grower = tea plucker = growing tea = grows tea = picks tea = tea farming = growing tea leaves = grows tea leaves = picks tea leaves = picking tea leaves = tea leave picker = tea leave grower = tea leave farmer = tea leave farming
-50 | The bees do the work, and somebody collects the honey. | beekeeper = bee keeper = honey collector = someone who collects honey = honey farmer = beekeeping = collecting honey = bee farmer = honey maker = takes honey = honey gatherer
-50 | It grows on a plant, and a factory needs it next. | cotton picker = cotton farmer = cotton grower = growing cotton = grows cotton = picks cotton = picking cotton = cotton farming ; sugarcane farmer = sugar farmer = sugar cane cutter = growing sugarcane = grows sugarcane = picks sugarcane = picking sugarcane = sugarcane picker = sugarcane grower = sugarcane farming ; cocoa farmer = coffee farmer = coffee picker = coffee grower = cacao farmer = growing cocoa = grows cocoa = picks cocoa = picking cocoa = cocoa picker = cocoa grower = cocoa farming = growing coffee = grows coffee = picks coffee = picking coffee = coffee farming ; flower grower = flower farmer = flower picker = rose grower = growing flowers = grows flowers = picks flowers = picking flowers = flower farming = growing roses = grows roses = picks roses = picking roses = rose picker = rose farmer = rose farming = growing tulips = grows tulips = picks tulips = picking tulips = tulip picker = tulip grower = tulip farmer = tulip farming ; tobacco farmer = jute farmer = hemp farmer
-85 | It grows on a plant, and a factory needs it next. | rubber tapper = rubber farmer = rubber collector ; silkworm farmer = silk farmer
-25 | Stone, sand and metal for every building start here. | sand digger = sand miner = clay digger = gravel digger = digging sand = digs sand = mining sand = sand mining = finds sand = digging clay = digs clay = mining clay = clay miner = clay mining = finds clay = digging gravel = digs gravel = mining gravel = gravel miner = gravel mining = finds gravel
-50 | Stone, sand and metal for every building start here. | quarry worker = stone cutter in a quarry = quarryman = quarrying = stone miner = digging stone = digs stone = mining stone = stone digger = stone mining = finds stone = digging stones = digs stones = mining stones = finds stones = digging marble = digs marble = mining marble = marble digger = marble miner = marble mining = finds marble = digging rocks = digs rocks = mining rocks = rock digger = rock miner = rock mining = finds rocks ; iron ore miner = digging iron = digs iron = mining iron = iron digger = iron mining = finds iron = digging copper = digs copper = mining copper = copper digger = copper mining = finds copper = digging metal = digs metal = mining metal = metal digger = metal mining = finds metal = digging silver = digs silver = mining silver = silver digger = silver mining = finds silver ; copper miner = metal miner = iron miner = silver miner = cobalt miner = lithium miner
-50 | People have found food this way since before farms. | hunter = hunting = deer hunter = trapper = game hunter = person who hunts = hunts animals = hunts deer ; mushroom picker = forager = herb collector = foraging = mushroom hunter = mushroom farmer = nut collector = growing mushrooms = grows mushrooms = picks mushrooms = picking mushrooms = mushroom grower = mushroom farming = growing herbs = grows herbs = picks herbs = picking herbs = herb picker = herb grower = herb farmer = herb farming = growing wild plants = grows wild plants = picks wild plants = picking wild plants = wild plant picker = wild plant grower = wild plant farmer = wild plant farming
-50 | Each kind of sea creature has its own way of being caught. | crab fisher = crab fisherman = crab catcher = catches crab = catching crab = crab fishing ; shrimp fisher = shrimp farmer = prawn farmer = shrimper = shrimp catcher = prawn catcher = catches shrimp = catching shrimp = shrimp fisherman = shrimp fishing = catches prawn = catching prawn = prawn fisherman = prawn fisher = prawn fishing ; lobster fisherman = lobster catcher = catches lobster = catching lobster = lobster fisher = lobster fishing ; fish farmer = salmon farmer = fish farming
-85 | Each kind of sea creature has its own way of being caught. | oyster farmer = oyster catcher = catches oyster = catching oyster = oyster fisherman = oyster fisher = oyster fishing = mussel catcher = catches mussel = catching mussel = mussel fisherman = mussel fisher = mussel fishing ; mussel farmer = clam digger
-85 | People hold their breath for it. | pearl diver = diving for pearls = pearl fisher = sponge diver = coral diver = abalone diver = pearl hunter = finds pearls
-50 | The sun dries the sea and leaves this behind. | salt maker = salt farmer = salt miner = salt collector = salt worker = salt harvester = digging salt = digs salt = mining salt = salt digger = salt mining = finds salt
-100 | It needs a good nose, usually an animal's. | truffle hunter = truffle hunter with a pig = truffle picker = truffle farmer
-25 | The tree is tapped, not cut, so it gives again next year. | toddy tapper = palm sap collector = birch sap collector
-85 | The tree is tapped, not cut, so it gives again next year. | coconut climber = coconut picker = coconut farmer = growing coconuts = grows coconuts = picks coconuts = picking coconuts = coconut grower = coconut farming = growing dates = grows dates = picks dates = picking dates = date grower = date farming ; date picker = date farmer
-100 | The tree is tapped, not cut, so it gives again next year. | maple syrup tapper = maple syrup maker = maple farmer = maple syrup farmer ; cork harvester = cork cutter = cork farmer = resin collector
-85 | It grows in the sea without any soil. | seaweed collector = seaweed farmer = kelp farmer = seaweed picker = seaweed diver = growing seaweed = grows seaweed = picks seaweed = picking seaweed = seaweed grower = seaweed farming
-25 | Few people do this now, but whole towns once did. | whaler = whaling = whale hunter ; reindeer herder = camel herder = yak herder = reindeer farmer = reindeer farming = keeps reindeer = reindeer keeper = camel farmer = camel farming = keeps camels = camel keeper = yak farmer = yak farming = keeps yaks = yak keeper ; snail collector = snail farmer = frog catcher ; fossil hunter = horse breeder ; ostrich farmer
-85 | Few people do this now, but whole towns once did. | worm farmer = worm digger
-100 | Few people do this now, but whole towns once did. | ice cutter = ice harvester = peat cutter = peat digger ; bird's nest collector = eider down collector = amber collector = guano collector
-85 | Water comes from nature too, once somebody finds it. | well digger = water collector = borewell driller = well driller = water bottler = spring water collector
-50 | It comes off a tree, ready for the kitchen. | olive picker = olive farmer = olive grower = nut farmer = almond farmer = cashew farmer = avocado farmer = growing olives = grows olives = picks olives = picking olives = olive farming = growing nuts = grows nuts = picks nuts = picking nuts = nut picker = nut grower = nut farming = growing almonds = grows almonds = picks almonds = picking almonds = almond picker = almond grower = almond farming = growing cashews = grows cashews = picks cashews = picking cashews = cashew picker = cashew grower = cashew farming = growing avocados = grows avocados = picks avocados = picking avocados = avocado picker = avocado grower = avocado farming = growing walnuts = grows walnuts = picks walnuts = picking walnuts = walnut picker = walnut grower = walnut farmer = walnut farming
-no | That job makes something out of a material that somebody else got from nature. | baker = carpenter = tailor = builder = car factory worker = factory worker = blacksmith = weaver = potter = cook = chef = jeweller = goldsmith = butcher
-no | That job helps people or sells to them. It doesn't take anything from nature. | teacher = doctor = shopkeeper = driver = nurse = banker = lawyer = pilot = programmer = police officer = hairdresser = waiter = actor = footballer = singer = cleaner = youtuber = dentist = postman = accountant = plumber = cashier = painter = soldier = journalist = president = taxi driver = librarian = shop assistant = police = engineer
-no | Close, but that job looks after nature or animals. What does somebody take from it? | vet = zookeeper = park ranger = gardener = florist = scientist = dog walker = biologist = geologist = weather forecaster
-no | That's the thing itself. Who gets it? | tree = gold = coal = oil = fish = wood = water
-
-[2] revenue | More than the film
-question: Besides tickets, what else could a cinema sell to make money?
+[1] scarcity | The end of the queue
+question: What do people queue for because there isn't enough for everyone?
 hint: Type one thing
 answers:
-25 | It costs little to make and people pay a lot for it. Cinemas love it. | popcorn = pop corn = giant popcorn = caramel popcorn = pop corns = salted popcorn = cheese popcorn = popcorn buckets = corn
-25 | Salty snacks make people thirsty, so the two sell together. | drinks = cold drinks = coke = cola = soft drinks = drink = thums up = soda = fizzy drinks = pepsi = beverages = sprite ; water = bottled water = water bottles
-25 | A long film makes people hungry. | snacks = food = food for eat during the film = snack = things to eat = food court = food and drink = snack packs ; sweets = candy = sweats = pick and mix = gummy bears = lollipops ; chocolate = choclate = chocolates = chocolate bars ; ice cream = ice creem = ice creams = ice lollies
-25 | Hot food turns a film into an evening out. | hot dogs = hotdogs = hot dog = sausages ; nachos = nachoes = tortilla chips ; pizza = pizzas ; burgers = burger = burgurs ; wraps ; fries = chips = french fries = crisps = wafers ; sushi = noodles = pasta = meals
-50 | Hot food turns a film into an evening out. | sandwiches = sandwich ; samosa = samosas = vada pav = momos = spring rolls = puffs ; masala corn = sweet corn = corn on the cob = cookies = cake = cupcakes = doughnuts = donuts
-25 | A family that sees one price for everything buys more. | meal deals = combo offer = combo = combos = meal deal = sell the drink and the popcorn together = family pack
-50 | A family that sees one price for everything buys more. | buckets you can refill = free refills = large size = refills
-50 | Fans want to take a piece of the film home. | toys from the film = toys = film toys = action figures = figures = lego sets = dolls = movie toys ; posters = poster = poster of film = posters of the actors = movie posters = pictures of actors ; t shirts = tshirts = clothes = film t shirts ; hoodies = merchandise = merch = socks ; souvenir cups = cups with superheroes = mugs = cups = mug = special cups ; key rings = keyrings = badges = key chains = keychains ; stickers = magnets = souvenirs = pins ; teddy bears = soft toys = plushies = teddies
-25 | People who like it warm or wide awake pay a bit extra. | coffee = cofee = tea = chai = hot chocolate = hot drinks ; slushie = slush = slushies = milkshakes = milkshake = smoothies = bubble tea ; juice = juices = lemonade = fresh juice = iced tea
-25 | Companies pay to be seen by a full room that can't look away. | trailers = adverts on the screen = ad space ; posters for shops = posters on the walls = adverts on cups = logo on popcorn box
-50 | Companies pay to be seen by a full room that can't look away. | adverts before the film = adverts = ads = advertising = advertisements = advertising space = publicity before the movie = show advertisements = commercials
-50 | The room stands empty in the morning, so it may as well earn something. | birthday parties = birthday party = parties = rent the room for a party = party room = party packages = private hire for birthdays = birthday bookings = party hire = a birthday package = birthday packages ; hall hire = rent the hall for companies = rent the hall = room hire = meetings = business meetings = conferences = renting the room = rent rooms
-85 | The room stands empty in the morning, so it may as well earn something. | private screenings = private shows = private screening = hire the whole cinema = rent a screen ; school trips = school shows = school screenings
-25 | Some people pay more to be comfortable. | vip lounge = lounge = waiter service = food brought to your seat
-50 | Some people pay more to be comfortable. | better seats = vip seats = sofa seats = sofas = reclining seats = premium seats = seat upgrades = beds = recliners = front seats = comfy seats = comfortable seats = nicer seats ; blankets = blanket = cushions = pillows = cushion
-85 | Some people pay more to be comfortable. | booster seats = foot rests = footstools = massage chairs
-50 | People pay now and come back later. | gift cards = gift card = vouchers = gift vouchers = coupons ; membership cards = membership = yearly pass = memberships = loyalty cards = monthly pass = club card = season pass = film club
-85 | People pay now and come back later. | booking fees = online booking fee = booking fee
-50 | It makes the film feel different, for a small charge. | 3d glasses = 3d = glasses = 3d glases = imax = 4d seats
-85 | The big screen can show more than films. | show football matches on the big screen = football matches = live sport = cricket matches = sports matches = world cup matches = live sports ; live concerts on screen = concerts = theatre shows = opera = concert films = plays ; gaming on the big screen = video games on the big screen = gaming = esports = game nights ; film festivals = festivals = quiz nights = comedy shows ; karaoke = comedy nights
-25 | People arrive early and have ten minutes to spend. | beer for adults = beer = wine = cocktails = alcohol
-50 | People arrive early and have ten minutes to spend. | arcade games = games machines in the hall = arcade = games = game machines = claw machine = pinball = video games ; cafe = a cafe = restaurant = a restaurant = bar = snack bar
-85 | People arrive early and have ten minutes to spend. | photo booth = photos = selfies with a cardboard spiderman = pictures with characters = photo with a superhero
-25 | A film's story lives on in other shapes. | soundtrack = music = cds = film music = songs from the film = music from the film ; books = books of the film = comics = magazines = book = magazine = film books = programmes
-50 | A film's story lives on in other shapes. | dvds = dvd = blu ray = blu rays
-50 | Drivers pay to leave the car close to the door. | parking = car park = parking spaces = parking tickets = valet parking
-25 | Someone always forgets one. | phone charging = chargers = phone chargers = charging = power banks = wifi
-50 | Someone always forgets one. | glow sticks = pyjamas = slippers = hats = caps = bags = tote bags = film costumes = costumes = masks
-100 | Someone always forgets one. | earplugs for the loud bits = earplugs = ear plugs ; tissues for sad films = tissues = umbrellas = umbrella
-100 | It's worth more to a fan than to the cinema. | old seats = old cinema seats = old film reels = used posters = film reels = old posters = props = signed photos = autographs = film props
-100 | People will pay for a memory. | wedding proposals = proposals = weddings = wedding = messages on the screen = birthday messages on the screen = name on the screen = meet the actors = meet and greet ; a nap in the big seats = naps = sleepovers = sleepover
-25 | It knows about films, so it can teach. | film making classes = film classes = acting lessons = classes = workshops = film making lessons = acting classes = tours = cinema tour = behind the scenes tour
-25 | Parents would come more often if somebody watched the baby. | baby sitting = babysitting = creche = childcare = kids club = play area = baby shows
-25 | A big roof and a big wall can both earn money. | solar power = roof space = electricity from solar panels = space on the roof = outside wall adverts
-25 | It's cheap to make and nobody expects it. | fruit = salad = candy floss = cotton candy = dried fruit = nuts = roasted nuts = peanuts
-no | That's what it sells already. What else could it sell? | tickets = movie tickets = cinema ticket = ticket = film tickets = cinema tickets = movies = films = seats
-no | Nobody goes to a cinema to buy that. | cars = houses = tyres = cement = fridges = medicine = petrol = insurance = bus = washing machines = tractors = bricks = guns = elephants = farm animals = shoes for horses = hospital = school
+25 | The hall has only so many seats, and thousands of people want one. | concert tickets = tickets = concert = concrt tikets = consert tickets = taylor swift tickets = tickets for a concert = ticket = gig tickets
+25 | The factory makes a certain number each week, and the first buyers get them. | a new phone = phones = iphone = iphon = the new model of the phone = phone = new iphone
+25 | Free things run out first. | food = free food = free samples = free lunch = the free t-shirts = free things = donuts on opening day = free gifts
+25 | One match, one stadium, and millions of fans. | a football final = the final = football tickets = match tickets = ipl tickets = tickets for the olympics = world cup tickets = cricket tickets = the entry to the stadium
+25 | Everybody needs one at half-time, and there are never enough. | toilets = the toilet at a festival = toilits = the bathroom in the morning = toilet = bathroom = public toilets = the loo = loos = washroom
+50 | Everybody needs one at half-time, and there are never enough. | the shower = showers = the changing room = changing rooms
+25 | It holds a few people at a time, so everyone else waits. | rides = the best ride at a theme park = rolercoaster = rollercoaster = rides at a theme park = ride
+50 | It holds a few people at a time, so everyone else waits. | the ice rink = swimming pool places = ski lift ; tennis courts ; water slides ; the elevator = the lift = lift = escalator
+25 | The bus comes with the same seats, however many people are waiting. | train seats = train tickets for diwali = the metro = train = train tickets = trains
+50 | The bus comes with the same seats, however many people are waiting. | a seat on the bus = buses = the bus in the rush hour = bus = bus seats ; the ferry = a boat trip = ferry = boat tickets ; taxis when it rains = taxi = taxis = rickshaw
+25 | A shop puts out a few cheap ones to bring in a crowd. | cheap tvs
+50 | A shop puts out a few cheap ones to bring in a crowd. | sales on black friday = the sale of the big shop = sales = black friday = discounts
+25 | The shop makes fewer than people want, on purpose. | limited edition trainers = trainers = traners = sneakers = new shoes = shoes = limited edition shoes ; a new games console = playstation = games = a new video game = xbox = nintendo = console ; toys
+50 | The shop makes fewer than people want, on purpose. | rare trading cards = pokemon cards = trading cards = football cards = collectable toys
+25 | A doctor can see only one person at a time. | a doctor's appointment = the doctor = doctar = doctor = doctors ; vaccines = vacine = vaccine = vaccination = blood tests = the vaccine ; the medicines = medicine = masks in the pandemic = masks
+50 | A doctor can see only one person at a time. | hand sanitiser
+25 | It's a daily need, so a shortage means a long line. | petrol when it's running out = petrol = petral = fuel ; gas = diesel
+50 | It's a daily need, so a shortage means a long line. | water in a drought = water = water tanker = drinking water = the water fountain ; bread in a war = bread = ration shop = rations = rice ; sugar ; lpg cylinder = gas cylinder = cooking gas = kerosene
+25 | Good food, few chairs. | pizza ; burgers
+50 | Good food, few chairs. | a table at a popular restaurant = resturant table = restaurant = a table = lunch in the canteen = restaurant table
+50 | There are more people who want one than there are places. | school places = a place in the school = school admission = nursery places = exam places = class places = places on a course = places at a good school ; a job = jobs = job interviews = work
+85 | There are more people who want one than there are places. | university places = college admission = university = college places
+25 | Building new ones takes years. | hotel rooms
+50 | Building new ones takes years. | houses to rent = a house = flats = houses = apartments = a flat = cheap flats ; a parking space = parking = charging points = parking spaces = car park
+85 | Building new ones takes years. | a room in a hostel ; camping places = a hostel bed
+25 | A film or a famous picture draws more people than the room can hold. | to enter in the club ; nightclub = club = a party
+85 | A film or a famous picture draws more people than the room can hold. | cinema tickets on the first night = cinema tickets = movie tickets = a new film = cinema ; a museum with a famous painting = museums = museum tickets ; the mona lisa = museum ; darshan at the temple = temple = blessings = a place at the front
+50 | One famous person has only two hands. | autographs = signed books = selfie with a celebrity = meeting a celebrity = meeting santa = a photo with a player = meeting a famous person
+50 | An office can print only so many in a day. | a passport = visas = visa = aadhaar card = passports = documents = id cards
+85 | An office can print only so many in a day. | driving licence
+25 | When people hear it's running low, they all come at once. | flour = eggs
+50 | When people hear it's running low, they all come at once. | toilet paper = tissue paper
+85 | When people hear it's running low, they all come at once. | the cash machine = bank notes = cash = money = atm ; gold when the price drops = gold = silver coins
+25 | It's hot, and there's one van. | ice cream on a hot day = ice cream ; cold drinks = lemonade = slushies ; the last cakes = the last slice of pizza = cakes = cake = fresh bread = doughnuts = last biscuit
+25 | Only so many people can stand near the stage. | front row places = front row = good seats = best seats = seats = backstage passes
+25 | For this, waiting can be a matter of life and death. | an operation = a new heart
+50 | For this, waiting can be a matter of life and death. | a hospital bed = hospital = hospital beds = a kidney = organ transplants
+25 | Everybody wants the good spot, and the beach is only so long. | bouncy castle = trampoline
+50 | Everybody wants the good spot, and the beach is only so long. | the swing in the park = a slide in the playground = a go on the trampoline = slide = swings
+100 | Everybody wants the good spot, and the beach is only so long. | sunbeds = a spot on the beach = umbrellas on the beach = shade
+100 | One machine, forty people. | the photocopier = free wifi computer in the library = library computers = printer ; library books = the washing machine = the microwave = the kettle = the iron
+25 | Some queues last all night. | wimbledon tickets = royal events = a new shop opening = seeing the queen = a place on a famous stage = tv talent show auditions = auditions
+25 | One barber, one chair, and Saturday morning. | tattoo = nail salon
+100 | One barber, one chair, and Saturday morning. | a haircut on saturday = haircut = barber = hairdresser
+25 | The check takes a minute each, and the hall is full. | airport security = passport control = check in = the gate = the till = the checkout = checkout
+no | There's plenty of that for everybody. Nobody needs to wait. | air = sunshine = sand at the beach = rain = love = clouds = grass = alphabet = gravity = snow in the arctic = mud = wind = sea water = dirt = leaves = dust = noise = numbers = stars = words = weeds = darkness = rubbish
+no | People don't want that, so they don't queue for it. | homework = being ill = mondays = exams = bedtime = a cold = spiders = bills = punishment = detention = dentist's drill
 
-[3] functions-of-money | Silly money
-question: What would be a terrible thing to use as money?
+[2] channel-of-distribution | A thousand eggs
+question: Where could a farmer sell a thousand eggs?
+hint: Type one place
+answers:
+25 | It sells to thousands of families, so it can take every egg in one go. | supermarket = a supermarket = supermarkit = supermarkets = big bazaar = tesco = walmart = lidl = to a chain of shops = aldi = big shops = superstore = hypermarket
+25 | The farmer meets the buyers, so there's nobody else to pay. | market = farmers market = markit = a farmers market = in the big market of the city = the market = sabzi mandi = mandi = food market
+25 | A small shop buys fewer eggs, but it needs them every week. | shop = the corner shop = a village shop = kirana store = a grocery = groosery store = store = to the shops of the village = grocery store = shops = shops in town = local shop = small shops = mini market = convenience store
+25 | One cake can use four eggs, and it makes hundreds. | bakery = a bakery = bakry = bakeries = cake shop
+50 | One cake can use four eggs, and it makes hundreds. | a cake factory = to the company who makes cakes = a biscuit company = biscuit factory = cookie factory
+25 | Breakfast for two hundred people starts with eggs. | hotel = a hotel = hotal = hotels = a beach resort = hotels in the city = resorts
+50 | Breakfast for two hundred people starts with eggs. | a bed and breakfast = guest house = a hostel = hostel mess
+25 | The cook wants the same eggs at the same time every day. | restaurant = a restaurant = resturant = a chinese restaurant = restaurants = a pub = pubs = bar = diner ; a cafe = cafe = a sandwich shop = coffee shop = breakfast club
+50 | The cook wants the same eggs at the same time every day. | a pancake house = pancake shop = waffle house ; a fast food chain = mcdonalds = burger chain ; dhaba = anda bhurji stall = a street food seller = a food truck = omelette stall = food stall
+25 | An app or a website can find buyers miles away. | online = on line = on the internet = website = internet
+50 | An app or a website can find buyers miles away. | amazon = blinkit = on ebay = ebay = online shop = an app ; by whatsapp ; facebook = instagram = social media
+25 | A sign and a small table are enough to start. | houses = friends = his neighbours = family
+50 | A sign and a small table are enough to start. | from a stall by the road = roadside stall = at the farm gate = stall = with a truck in the street = on the road = farm shop = from the farm = on the roadside = roadside = side of the road ; neighbours = door to door = to the people of the town
+25 | A busy place full of people is a good start. | town = city = village = the city
+50 | A busy place full of people is a good start. | a mall = mall = shopping centre
+50 | One buyer takes everything, then sells it to many shops. | a wholesaler = wholesailer = wholesale market = wholesale = cash and carry ; a middleman = to a trader = trader = dealer = distributor = agent ; a cooperative = farmers cooperative = co-op = egg cooperative
+50 | Hundreds of lunches a day need a lot of eggs. | school = a school kitchen = skool = mid day meal kitchen = school canteen ; a university canteen = college canteen = university = office canteen ; canteen ; a hospital = hospitel = hospital = an old people's home ; the army = army = navy = army camp = soldiers
+85 | Hundreds of lunches a day need a lot of eggs. | care home ; a prison = prison ; jail
+50 | The egg is only a part of what this buyer makes. | a pasta factory = a noodle maker = noodle factory = pasta maker ; a factory that makes mayonnaise = mayonnaise factory = sauce factory = food factory = a factory = a mayo company = mayo factory = mayo maker ; sweet shop = chocolate factory = dessert shop
+85 | The egg is only a part of what this buyer makes. | an ice cream maker = ice cream factory = ice cream shop
+25 | People on a journey still want breakfast. | a railway station = train station ; the petrol station = service station = motorway cafe
+85 | People on a journey still want breakfast. | a cruise ship ; a ship = cruise = in the port ; an airline = airport = airlines = the plane kitchen
+50 | It buys for one day, but it's a very big day. | a food festival = the festival = festival = a church fair = fair = village fair
+85 | It buys for one day, but it's a very big day. | a wedding caterer = weddings = caterer = catering company = wedding ; an easter egg hunt = easter = easter fair = easter egg painting
+25 | Some customers want eggs brought to them every week. | an egg box delivery service = a subscription box = delivery service = veg box = egg delivery ; a milkman = milk round
+50 | Some customers want eggs brought to them every week. | dairy = the dairy
+25 | Another country may have too few eggs of its own. | other countries = an exporter = abroad = export = another country
+85 | Another country may have too few eggs of its own. | an egg packing company = a warehouse = egg company = packing station = packing company
+25 | The shop already sells food that goes with eggs. | cheese shop ; health food shop = deli = fishmonger = organic shop = bread shop
+50 | The shop already sells food that goes with eggs. | a butcher = butcher
+25 | Eggs aren't only for eating. | a hatchery ; chicken farm = other farmers = a chick farm
+100 | Eggs aren't only for eating. | a vaccine lab = vaccine company ; laboratory = medicine company = a lab ; a shampoo factory = cosmetics company = soap maker = makeup company ; paint maker
+25 | Some animals love eggs even more than we do. | a zoo = zoo = to a snake owner = animal shelter = wildlife park ; a pet food maker = pet shop = dog food company = pet food factory
+25 | People in training eat a lot of eggs. | a protein gym = gym = a sports team = football club = bodybuilders = to gaston = boxing club = body builders
+25 | It works while the farmer sleeps. | a vending machine = egg vending machine = vending machines ; honesty box
+25 | Somebody has to break a lot of eggs to learn, or to win. | a cooking school = cookery school = cooking class = chef school ; youtube cooking channel = tv cooking show = film set = a cooking show = tv chef = cookery show ; theatre ; school fair
+100 | Somebody has to break a lot of eggs to learn, or to win. | to a giant omelette contest = a kid's egg and spoon race = egg throwing contest = record breakers = world record attempt
+25 | A charity buys food too, and one sale can feed many families. | a food bank = charity = food bank = temple kitchen ; refugee camp = soup kitchen
+25 | The highest bid takes the lot. | an auction = auction = farm auction = egg auction
+no | Nobody there buys eggs. Who cooks, sells or eats a lot of them? | moon = car garage = in the sea = bank = cinema screen = library = desert = mountain top = phone shop = shoe shop = swimming pool = nowhere = post box = police station = dentist = under the bed = football pitch = forest = graveyard = cave = to the chickens = cow = mars = bus stop = sky = bike shop = art gallery = toy box = hairdresser = clothes shop = in space = book shop = jewellery shop = wardrobe = river
+
+[3] monopoly | The only snack for miles
+question: Where can you be stuck with just one place to buy a snack?
+hint: Type a place
+answers:
+25 | You can't step out to another shop, so the seller picks the price. | plane = on a plane = on a plain = in the fly to london = in the plane during the travel = aeroplane = airplane = flight = on a flight = in an aeroplane = in the air = in a plane = on a long flight = inside a plane
+25 | There's one counter, and outside food often isn't allowed. | cinema = at the cinema = sinema = pvr = movie theatre = the movies = cinemas = in the cinema = watching a film = film theatre
+25 | There's one trolley, and the next stop is an hour away. | train = on a train = in the train in general coach = a train = trains = in a tunnel train = on a long train = on the train = sleeper train
+25 | You've already gone through the gates. | airport = at an airport = airpot = the airport = airports ; stadium = at a football stadium = stadeum = at the match of football = ipl match = football match = cricket match = at a tennis match = at a match = a football ground = sports stadium = cricket ground
+50 | You've already gone through the gates. | at a race track
+25 | Nobody leaves lesson time to go shopping. | school = at school = skool = in an exam centre = my school = the canteen = school canteen
+50 | Nobody leaves lesson time to go shopping. | in a university = college = university ; hostel
+25 | You came for the day, and it's a long walk back to the gate. | a theme park = at a theme park = teme park = at an amusement park = in a fairground = theme park = at a water park = disneyland ; zoo = at a zoo = the zoo = an aquarium = on a safari = safari park ; museum = at a museum = musuem = at a science centre
+50 | You came for the day, and it's a long walk back to the gate. | art gallery
+25 | Water all round means no second shop. | island = on an island = iland = small island = desert island ; ferry = on a ferry = on a cruise ship = in the boat = boat = ship = on a boat with my uncle = cruise ship = at sea = on the sea = in the middle of the sea
+50 | It's miles to the next one, and everybody's hungry. | at a petrol station = petrol station = gas station ; at a motorway stop = on the highway = at a rest stop = at a dhaba on the highway = motorway services = motorway ; on a coach trip = on a tour bus = on a night bus = bus = coach ; school trip
+25 | Visitors wait for hours, and there's one small shop. | hospital = in a hospital = hospitle = when you wait in the hospital = hospitals
+50 | Visitors wait for hours, and there's one small shop. | in a waiting room = waiting room = doctor's waiting room = at the vet
+25 | One van can have a mile of sand to itself. | beach = at the beach = the seaside = seaside ; park = the park = a park
+50 | One van can have a mile of sand to itself. | playground = in a national park = national park
+50 | The village has one shop, and everyone knows its owner. | a village with one shop = in a small village = village = grandma's village = small town = at night in a small town = temple town ; in the countryside = on a farm = countryside = farm = in the middle of nowhere
+50 | Someone had to carry every snack up there. | on a mountain = in the mountain refuge = mountain = top of a mountain = on a hill station = mountains ; at a ski resort = ski resort = ski slope = ski lift
+25 | The show has one short break and one small bar. | ballet
+50 | The show has one short break and one small bar. | at a theatre = theatre = in the opera = opera ; at a concert = concert = concerts ; concert hall ; at a festival = festival = music festival = at the circus
+85 | The show has one short break and one small bar. | circus
+50 | You paid to get in, so you stay, and you buy what's there. | at a swimming pool = swimming pool = pool = leisure centre = at a sports centre = sports centre ; at an ice rink = ice rink = at a bowling alley = bowling alley = at a trampoline park = trampoline park ; at a golf course = golf course = golf club
+85 | You paid to get in, so you stay, and you buy what's there. | gym ; soft play
+25 | It's late, and only one kiosk still has its light on. | in the metro = metro = underground ; subway
+50 | It's late, and only one kiosk still has its light on. | railway platform at night = train station = platform = at a bus station = bus station = bus stop
+25 | The little fridge in the room knows you won't get dressed. | hotel room = resort = holiday resort
+50 | The little fridge in the room knows you won't get dressed. | in a hotel = hotel
+50 | Tents don't come with a shop. | at a campsite = camp sight = campsite = camping = at summer camp = summer camp
+85 | Tents don't come with a shop. | scout camp
+85 | It's a working place, with one machine in the corridor. | at an office = my dad's boring office = office = dad's work ; in a factory = factory = warehouse ; building site = mine
+25 | It's a quiet place with one small cafe by the door. | in a library with a cafe = library = at a lighthouse = lighthouse
+50 | It's a quiet place with one small cafe by the door. | at a castle = castle = in a palace = palace = old ruins
+85 | It's a quiet place with one small cafe by the door. | garden centre ; botanical garden ; at the top of a tower = eiffel tower = tower = top of a skyscraper
+25 | People there can't leave, so the shop has no rival at all. | in the army = army = army camp = army base ; barracks
+100 | People there can't leave, so the shop has no rival at all. | in a prison = prison = jail ; on an oil rig = oil rig = on a submarine = submarine ; navy ship
+25 | The nearest other shop could be a day away. | in the desert = desert = in the jungle = in the forest ; jungle ; forest = rainforest
+100 | The nearest other shop could be a day away. | in antarctica = antarctica = north pole = the arctic = south pole = research station
+25 | The nearest other shop is on another planet. | in space = space = space station = the moon = spaceship ; mars
+25 | You couldn't leave, even if you wanted to. | at the top of a rollercoaster ; stuck in a lift = in a traffic jam = traffic jam = at the border = border ; at a wedding hall ; wedding = conference = trade fair ; a car park at night = car park = a haunted house = haunted house ; graveyard ; escape room
+no | There are lots of places to buy a snack there, so sellers have to compete. | big city = shopping mall = supermarket = food court = new york = street market = busy high street = bakery = london = mumbai = online = food festival = downtown = town full of shops = grocery store = tokyo = times square = row of cafes = street full of restaurants = paris = market = the internet = amazon = city = mall = high street
+no | Those snacks are yours already. Where would you have to buy one? | in my kitchen = in my bed = in my house = at home = fridge = home = my room
+no | That's a snack. Where are you when there's only one shop? | crisps = chocolate = popcorn = sandwich = a snack = hot dog
+
+[4] subsidy | A bit cheaper for everyone
+question: Which thing might a government help pay for so that more people can buy it?
 hint: Type one thing
 answers:
-25 | It melts, so your savings would run away. | ice cream = ise cream = icecream = ice lolly = ice gola = kulfi ; ice = ice cubes = ice cube ; snow = sno = snowballs = snowman ; butter = a thing that melts = something that melts
-25 | Everybody could pick some up for nothing, so it wouldn't be worth anything. | leaves = leafs = leaf = leaves of the trees because everybody can take ; sand = sand of the beach = sandcastles ; stones = rocks = stone = pebbles = rock ; grass ; sticks = sticks from the garden = twigs = dirt = mud = dust = soil
-25 | It would go bad before you could spend it. | food = fruit = food because it goes bad = fresh food ; bananas = banana = bannana ; milk = milk because it goes sour = curd = yoghurt = cream ; eggs = egg ; bread = sandwiches = toast
-25 | You'd lose it as soon as you opened your hand. | water = wotter = sea water ; rain = rain water ; air = wind = oxygen = gas
-25 | It rots, so nobody could save it for next year. | tomatoes = tomatos = vegetables = salad = lettuce = potatoes ; mangoes ; apples = oranges = strawberries = grapes = apple = pumpkins = watermelon ; cheese = smelly cheese ; fish ; meat = chicken = sausages = dead fish ; cake = cakes = biscuits = cookies ; pizza = samosas = idli = pasta = doughnuts = burger ; flowers = flowers that die = roses = plants
-25 | You couldn't carry enough of it to go shopping. | piano = pianos = a piano
-50 | You couldn't carry enough of it to go shopping. | elephants = elephant = elefant = whale = a whale = hippo ; giraffe ; cars = car = something too heavy like a car = trucks = auto rickshaw = bus = trains = tractor = planes ; houses = house = buildings ; big rocks = heavy things = boulders = bricks = brick ; mountains = statues ; furniture = pillows = cushions = blankets = mattresses ; sofa = my grandma's sofa = fridge = table = bed = chairs = washing machine
-25 | It would run away, or need feeding. | cats = cat = cats because they run away ; dogs = dog = kittens = hamsters
-50 | It would run away, or need feeding. | live chickens = chickens = hens = animals = animals because they die = animal ; cows = cow = buffalo = goats = sheep = pigs = horses ; insects = butterflies = beetles = bugs = ladybirds = goldfish ; spiders = worms = ants = bees = flies = spider ; snakes = mice = snails
-25 | It grows by itself, so there'd be far too much of it. | hair = toenails = fingernails = nails
-50 | It grows by itself, so there'd be far too much of it. | trees = tree = wood = logs = seeds = weeds
-50 | It breaks, and then you're poor. | glass = glasses = plates = mirrors ; balloons = baloons = balloon ; bubbles = soap bubbles
-85 | It breaks, and then you're poor. | light bulbs = china cups
-25 | Anyone could make as much as they liked at home. | napkins ; plastic bags = plastic = bottle caps = string = paper clips
-50 | Anyone could make as much as they liked at home. | paper anyone can print = paper = drawings = photos = printed paper = pictures = stickers ; old newspapers = newspapers = newspaper ; toilet paper = toilet roll = tissues
-25 | It disappears when you use it. | shampoo = toothpaste = glue = paint = ink = perfume ; chocolate = choclate = sweets = candy
-50 | It disappears when you use it. | candles = candle = matches = match = fireworks = petrol = fire = smoke ; jelly = honey = chewing gum = chewed gum
-85 | It disappears when you use it. | firewood ; soap
-25 | One is never quite like another, so nobody could agree on a price. | socks = shoes = clothes = old clothes = shirts = hats = underwear ; toys ; teddy bears = games = lego = dolls = books = pencils = pens = homework ; computer = phones = computers ; phone = tv = laptop ; paintings = art
-25 | It blows away in the first breeze. | flour = sugar = salt = rice = powder = confetti = cotton wool
-50 | It blows away in the first breeze. | feathers = fethers = feather
-85 | It blows away in the first breeze. | glitter
-50 | It would spill in your pocket. | soup = juice = tea = coffee = oil = lemonade = blood = cola
-50 | You can see it, but you can't hand it over. | clouds = cloud = shadows = shadow = sunlight = sunshine
-85 | You can see it, but you can't hand it over. | rainbows = light = the sun = stars = sun = moon = the moon = planet = a planet = sky ; the sea = sea = ocean = land
-85 | You can't put it in a purse, and nobody can count it. | tears = jokes = love = kisses = smiles = promises = dreams = happiness = friendship = thoughts = music = songs = sleep
-100 | You can't put it in a purse, and nobody can count it. | hugs ; time = ideas = secrets = words
-25 | Nobody would want to take it from you. | poo = gobar = cow dung = snot = rubbish = garbage = trash = spit = vomit = pee = ear wax = boogers = bogeys ; babies = husbands = teachers
-100 | Nobody would want to take it from you. | my brother = my sister = people = children
-25 | There aren't any left, so nobody could ever pay. | unicorns = dodos = dragons = mammoths
-85 | There aren't any left, so nobody could ever pay. | dinosaurs = dinosaur = dinosaur eggs
-25 | It's dangerous to keep under the bed. | lions = tigers = crocodiles = sharks = uranium = nuclear waste
-85 | It's dangerous to keep under the bed. | dynamite = bombs = poison = acid = knives ; lava
-no | That works well. It lasts, it's easy to carry, and there isn't too much of it. | gold = silver = coins = gold coins = silver coins = platinum = copper coins = bronze coins = pennies = cents = copper = diamonds = jewels = bronze
-no | That's money already. What would be silly to pay with? | bank notes = money = cash = dollars = rupees = euros = notes = pounds = dollar bills = yen = cheque = five pound note = pound notes = dollar
-no | People pay with that every day, and it works. | credit card = debit card = bank card = google pay = upi = paypal = paytm = prepaid card = bank transfer = bitcoin = gift vouchers = casino chips = tokens = card = apple pay = crypto = gift card
-no | People really did use that as money, and it worked for hundreds of years. | shells = cowrie shells = seashells = sea shells = beads = cocoa beans
+25 | More people switch when the price drops, and the air gets cleaner for everybody. | electric cars = electrik cars = the car electric for less pollution = electric car = evs = cars that run on electricity = electric vehicles
+25 | People need it to stay well, whatever they earn. | medicine = medisin = medicines = the medicaments = health = healthcare = drugs from the doctor
+25 | Everyone has to eat, so some governments keep basic food cheap. | food = basic food = groceries = food for poor people ; bread = bred = loaf of bread ; rice = wheat from ration shop = flour ; wheat = grain = lentils = dal
+25 | People need somewhere to live before they can do anything else. | houses = cheap flats = the rent of the poor people = homes = house = flats = rent = housing
+50 | People need somewhere to live before they can do anything else. | toilets at home = toilets = bathrooms
+25 | The sun is free. The panels aren't. | solar panels = solar pannels = solar = batteries for solar = solar power = solar heaters = solar lamps
+50 | The sun is free. The panels aren't. | heat pumps ; wind turbines = heat pump = clean energy
+25 | A full bus takes forty cars off the road. | bus tickets = buses = the transport public = public transport = bus fares = bus passes = cheaper buses = travel cards
+50 | A full bus takes forty cars off the road. | train tickets = trains = metro tickets = train fares ; ferry tickets = flights to islands = ferries = boats to islands
+25 | Children who can read and count help the whole country later. | school = education = the studies = schools = school fees ; school books = skool books = books = textbooks = notebooks
+50 | Children who can read and count help the whole country later. | university = college = degrees = student fees ; training courses ; school uniform = uniforms = school bags = school shoes
+25 | A cold home makes people ill. | electricity = elecricity = power = electric bills ; cooking gas = gas = lpg cylinder = the gas for heating = heating = gas cylinder ; petrol = kerosene = fuel = diesel
+25 | A better harvest means more food for everybody. | fertiliser = fertilizer = urea = seeds = seed
+50 | A better harvest means more food for everybody. | tractors = tractor = farm machines = water pumps ; farm insurance = insurance = crop insurance = health insurance
+25 | A child who has eaten learns better. | milk = eggs ; cheese = school milk ; sugar = cooking oil = oil = salt
+50 | A child who has eaten learns better. | school meals = free lunch = mid day meal = school lunches = lunch ; fruit and vegetables = vegetables = fruit = healthy food
+25 | Parents can go to work when somebody looks after the little ones. | nappies = prams = baby things
+50 | Parents can go to work when somebody looks after the little ones. | childcare = nursery = babysitting = kindergarten = day care ; baby milk = the food for the babies ; baby food = cots
+50 | It keeps cars and bad air off the streets. | bicycles = bisycles = bikes = cycles = bicycle ; electric scooty = scooters that don't smoke = electric bikes = electric scooters = electric buses
+25 | Everyone needs clean water, and pipes cost a lot. | water = clean water = water filters = drinking water = rainwater tanks = taps
+50 | When most people have one, a disease finds it hard to spread. | vaccines = vacine = vaccinations = flu jabs = vaccine
+85 | When most people have one, a disease finds it hard to spread. | mosquito nets = nets = malaria nets = hiv medicine = masks
+50 | Without it, somebody can't work, see or go out. | glasses = eye tests = spectacles ; wheelchairs = wheelchair = crutches = ramps = walking sticks ; hearing aids = hearing aid = false legs
+85 | Without it, somebody can't work, see or go out. | dentist ; braces = toothbrushes = false teeth = toothpaste
+25 | Nobody chooses to need it. | hospital treatment = operations = hospital ; ambulances ; care homes = care for old people = carers = home nurses
+50 | Nobody chooses to need it. | insulin = cancer drugs = cancer treatment
+85 | Nobody chooses to need it. | sanitary pads = tampons = pads = period products ; contraception
+50 | Heat that stays in doesn't have to be paid for twice. | insulation = insulasion = windows that keep heat = double glazing = loft insulation ; led bulbs = light bulbs = low energy lamps = led lights = energy saving bulbs
+85 | Heat that stays in doesn't have to be paid for twice. | wood stoves = clean stoves = cookers = efficient fridges
+25 | A pupil without it can't do the same homework as the others. | tablets = computer
+50 | A pupil without it can't do the same homework as the others. | laptops for students = computers = laptops
+85 | A pupil without it can't do the same homework as the others. | internet = wifi = broadband = internet in villages = phones
+25 | It costs less than treating sick people later. | sports clubs = gym classes = gym = sports lessons = football boots for poor kids = sports equipment
+85 | It costs less than treating sick people later. | swimming lessons = swimming pools = swimming ; music lessons = instruments
+25 | A country's stories cost money to tell. | libraries ; newspapers = local news = magazines = local radio
+100 | A country's stories cost money to tell. | theatre tickets = opera tickets = theatre = concerts = cinema tickets ; museum tickets = a trip to the museum = museums = art galleries ; films made in the country = films = movies = local films
+85 | It's a small thing that saves lives. | helmets = bike helmets = life jackets = fire extinguishers = seat belts
+100 | It's a small thing that saves lives. | smoke alarms = car seats for babies
+25 | Not many people think of asking the government for this. | trees = tree planting = bees = compost bins = water butts ; charging points = chargers for electric cars = charging stations = hydrogen cars
+100 | Not many people think of asking the government for this. | fishing boats = nets for fishermen = boats
+no | Governments often tax that, because it harms people. | cigarettes = beer = whisky = lottery tickets = champagne = guns = drugs = gambling = vapes = alcohol = wine = tobacco
+no | Only a few people want that, and they can pay for it. What does everyone need? | yacht = diamonds = gold rings = private jet = sports car = designer bags = palace = perfume = mansion = swimming pool at home = helicopter = rolex = caviar = gold phone = throne = rocket = jewellery = luxury holidays = diamond necklace = ferrari = zoo of my own = gold = banana costume = fireworks = sweets = chewing gum
 
-[4] inflation | When Grandma was young
-question: What costs more now than when your grandparents were young?
-hint: Type one thing
+[5] labour-mobility | A job far away
+question: What could stop someone taking a job in another city?
+hint: Type one reason
 answers:
-25 | Almost everything does. The same coin buys less each year. | everything = all things = most things = food = groceries = everything you buy = almost everything = everything in shops
-25 | It's still the same loaf, but the price has gone up many times. | bread = bred = loaf of bread = a loaf of bread = price of the bread = roti = a loaf = loaf ; milk = milc = pint of milk = bottle of milk
-25 | A house that cost one year's pay then can cost many years' pay now. | houses = house = hous = homes = buying a house = home = flat in the city = flats = apartments = flat ; rent = renting a house = house rent ; land = plot of land = a plot of land = farm land = property
-25 | Oil prices have risen a long way since then. | petrol = pertol = fuel = gas for the car = the gas for the car = diesel = gas = gasoline = filling the car
-25 | A treat that cost a coin now costs a note. | sweets = candy = lollies = toffees = bubblegum = penny sweets ; chocolate = choclate = mars bar = a mars bar = chocolate bar = chocolate bars ; biscuits = snacks
-50 | A treat that cost a coin now costs a note. | ice cream = icecream = ice lolly = ice creams ; crisps = packet of crisps = chips
-25 | Farms, trucks and shops all pay more now, so shoppers do too. | eggs = egg ; rice = flour = wheat = atta = pasta ; sugar = kilo of sugar = a kilo of sugar = salt = spices ; vegetables = vegtables ; potatoes = potatos = onions = tomatoes = carrots ; fruit = apples = bananas = mangoes = oranges ; meat = chicken = mutton ; fish = beef ; butter ; cheese = ghee = oil ; cooking oil = dal = yoghurt
-50 | Someone has to be paid to make it for you, and pay has gone up. | restaurant meals = go to the restaurant = eating out = pizza = restaurants = lunch = dinner ; fish and chips = samosa = vada pav = burgers = street food = hot dogs ; coffee = coffee in the bar = a coffee in the bar = cup of coffee ; tea = cup of tea = a cup of tea = chai ; haircuts = haircut = barber = hairdresser
-25 | Tickets go up a little every few years, and it adds up. | bus tickets = ticket of the bus = bus fare = auto fare = bus ticket = bus rides = bus ride = the bus
-50 | Tickets go up a little every few years, and it adds up. | cinema tickets = cinema ticket = sinema ticket = movie tickets = the cinema = movies ; taxis = taxi fare ; train tickets = train ticket = train fare = trains = tram tickets ; football tickets ; concert tickets = theatre tickets = match tickets = sports tickets = cricket tickets
-25 | Newer ones do more, and prices in general have risen as well. | cars = car = new car = motorbike
-50 | Newer ones do more, and prices in general have risen as well. | scooter ; bicycles = bicycle = bike = bikes ; fridge = washing machine = fridges ; furniture = sofa = wood = beds = tables
-25 | It used to take a few coins, and now it takes a card. | toys = toy = dolls = marbles = games
-50 | It used to take a few coins, and now it takes a card. | newspapers = newspaper = news paper = magazines ; comics = books = book = comic ; stamps = stamp = postage = sending a letter = posting a letter = postcards
-25 | Investors want it when prices rise, so its price rises too. | gold = gold jewellery = jewellery = silver = gold ring = diamonds
-25 | Prices of the things that make it have gone up. | clothes = dresses = shirts = saris = jeans = dress = suits = uniforms ; shoes = my school shoes = school shoes = boots = trainers ; shampoo = toothpaste = washing powder
-50 | Prices of the things that make it have gone up. | soap
-50 | The bill for keeping a home running grows too. | electricity = electricity bill = heating = coal = lpg cylinder = gas cylinder = light bill = firewood
-85 | The bill for keeping a home running grows too. | water = water bill = bottled water ; insurance = car insurance
-25 | Skilled people are paid more than they were. | medicine = medicines = tablets
-50 | Skilled people are paid more than they were. | school fees = school = the school of the children = education = tuition ; university = college = college fees = degree = university fees ; doctor = the doctor = hospital visit = a hospital visit = dentist = hospital = operations = healthcare
-85 | Skilled people are paid more than they were. | plumber = hiring a plumber = builder = electrician = repairs = cleaner
-25 | A big day has always been dear, and it's dearer now. | flowers = roses = bouquet = presents = christmas trees
-85 | A big day has always been dear, and it's dearer now. | weddings = wedding = getting married = a wedding = wedding dress ; funerals = funeral = birthday party = parties
-25 | A week away costs far more than it did. | holidays = holiday = hotel rooms = hotel = hotels = hotel room
-85 | A week away costs far more than it did. | flights = plane tickets = air tickets ; disneyland tickets = theme park tickets = zoo tickets = fairground rides = museum tickets = circus tickets ; parking = parking ticket = parking fine = toll roads = fines
-25 | Taxes and makers' costs have both pushed it up. | beer = wine = whisky = alcohol = pint of beer
-50 | Taxes and makers' costs have both pushed it up. | cigarettes = tobacco = cigars
-100 | It's so small that few people notice it creeping up. | matches = box of matches = candles = pencils = needles = buttons = string = nails ; public toilets = phone box call = shoe shine = plastic bags = carrier bags
-25 | Pay is a price as well: the price of somebody's time. | wages = salary = salaries = pay = hiring people = workers = a day's work = maid
-100 | Pay is a price as well: the price of somebody's time. | pocket money = tooth fairy money ; tips
-25 | There's only so much of it, and more people want it each year. | beach house = land by the sea = parking space = farm = burial plot = grave ; ivory ; saffron = vanilla = caviar = lobster = oysters
-85 | There's only so much of it, and more people want it each year. | paintings = art = stamps for collectors = old cars = classic cars ; antiques = old coins
-no | That's cheaper now. Better machines cut the price. | computers = calculators = phone calls = televisions = tv = tvs = laptops = digital cameras = international calls = calling abroad = memory cards = long distance calls = colour television = a colour television = dvd players = cd players = video recorders = trunk calls = black and white tv = pocket calculator = radio = emails = the internet = computer = calculator = solar panels = phones = mobile phones
-no | That was free then, and it's free now. | air = love = sunshine = happiness = rain = hug = a hug = smiles = fresh air = friends = time = sleep = gravity = wikipedia = nothing
-
-[5] competitive-market | Stall after stall
-question: At a street market, what do many stalls sell that's almost the same?
-hint: Type one thing
-answers:
-25 | One seller's is as good as the next, so a high price sends you to the next stall. | vegetables = vegtables = veg = fruits and vegetables = fresh vegetables = fruit and veg ; fruit = fruits = fresh fruit ; tomatoes = tomatos = tomato ; potatoes = potatoe = potato ; onions = onyons = onion ; apples = apple ; bananas = bannanas = banana
-25 | Shoppers can compare ten of them in two minutes. | clothes = cheap clothes = clothing = shirts = kurtis = dresses = tops = trousers ; t shirts = t-shirts = tshirts = i love london t shirts = tourist t shirts
-25 | It's fresh this morning and worth nothing tonight, so nobody can wait for a high price. | fish = fresh fishes = fresh fish = seafood = prawns ; meat = chicken = beef = sausages = mutton ; flowers = roses = flower = garlands = bunches of flowers
-50 | It's fresh this morning and worth nothing tonight, so nobody can wait for a high price. | eggs = egg ; bread = cakes = loaves = rolls ; strawberries = grapes = berries = mangoes = cherries = peaches ; lettuce = spinach = salad = cabbages = cabbage = coriander = herbs = mint = fresh herbs
-25 | They grow in many fields, so many farmers bring them. | carrots = carrot ; oranges ; peas
-50 | They grow in many fields, so many farmers bring them. | lemons = limes = orange ; cucumbers = peppers = bhindi = okra = beans = aubergines = pumpkins = cauliflower ; garlic = ginger = green chillies = chillies ; watermelons = melons = pineapples ; coconuts = papaya ; mushrooms = avocados = corn = sweet potatoes
-25 | They all buy from the same few factories. | socks = underwear = sock = tights ; shoes = slippers = sandals = chappals = flip flops = trainers ; bags = handbags ; purses = wallets = backpacks = leather bags ; hats = caps = scarves ; coats ; toys = light up toys = bubble guns = fidget toys = plastic toys = dolls ; slime = balloons
-50 | They all buy from the same few factories. | gloves = dupattas = woolly hats = shawls ; belts = leather belts = ties ; jeans = jackets = hoodies
-25 | It looks the same on every stall, so the cheapest one wins. | phone cases = cover for mobile = phone covers = mobile covers = phone case = phone accessories = phone things ; jewellery = jewelery = cheap jewellery = earrings
-50 | It looks the same on every stall, so the cheapest one wins. | sunglasses = cheap sunglasses = sun glasses = glasses ; phone chargers = chargors = chargers = cables = charging cables = usb cables = batteries = headphones ; earphones ; bracelets = necklaces = rings = bangles = jewelry ; watches = watch = fake watches ; umbrellas = umbrelas = umbrella = raincoats
-50 | Tourists see the same one at every stall. | souvenirs = small gifts for tourists = gifts = souvenir ; keyrings = key rings = keychains ; postcards = magnets = magnets for the fridge = fridge magnets = snow globes = mini eiffel towers
-25 | The recipes are nearly the same, so sellers watch each other's prices. | street food = food = snacks = hot food ; hot dogs = burgers = kebabs = kebab = chips = pizza ; pani puri = chaat = samosas = momos = vada pav = golgappa = bhel puri ; juice = fresh juice = tea = coffee = chai = lemonade = sugarcane juice = drinks = water bottles ; sweets = ice cream = popcorn = candy = cotton candy = doughnuts
-50 | The recipes are nearly the same, so sellers watch each other's prices. | noodles = crepes = pancakes = waffles = corn on the cob = tacos = dumplings ; candy floss
-25 | It keeps for months, so buyers can take their time and look around. | rice = lentils = flour = dal = wheat = grains ; nuts = cashews = dried fruit = dates = almonds = peanuts ; cheese = butter = cheeses
-50 | It keeps for months, so buyers can take their time and look around. | spices = masala = pepper = turmeric = saffron
-85 | It keeps for months, so buyers can take their time and look around. | honey = jam ; pickles = tea leaves = coffee beans = olive oil = olives
-25 | Every kitchen needs one, and one is much like another. | plates = cups ; mugs = bowls = kitchen things = pots = pans = pots and pans = spoons = knives = cutlery ; towels = bed sheets = blankets = tea towels = tablecloths = cushions
-85 | Every kitchen needs one, and one is much like another. | rugs = carpets ; baskets = brooms = buckets = plastic boxes = brushes
-85 | The shirt is the same. Only the number on the back changes. | football shirts = shirts of football teams = fake football shirts = football scarves = team shirts = jerseys = cricket shirts
-85 | It's cheap to stock, so new sellers join all the time. | hair clips = hair bands = hair ties = scrunchies = ribbons = combs ; perfume = makeup = nail polish = lipstick = soap = fake perfume = incense ; candles ; plants = seeds = pot plants = house plants = seedlings
-25 | Second-hand things come from everywhere, but one table looks like the next. | second hand clothes = old clothes = vintage clothes = dvds = cds = records = old toys = video games
-85 | Second-hand things come from everywhere, but one table looks like the next. | books = old books = second hand books = comics
-25 | People buy it without asking who made it. | pens = notebooks = pencils = stickers ; stationery = greeting cards
-100 | People buy it without asking who made it. | lighters = tissues = sponges = safety pins = needles = shoelaces = thread = buttons = padlocks = locks = torches = scissors = plugs = screen protectors = selfie sticks
-100 | It's only there for a few weeks, and then every stall has it. | christmas decorations = christmas trees = lanterns = diyas = holi colours ; kites = halloween masks = fireworks = rakhis = flags = christmas lights = masks
-25 | Every fishing or farming town has its own version. | seaweed = oysters = crabs = shrimp = dried fish ; live chickens = goats = chicks = goldfish
-100 | Every fishing or farming town has its own version. | snails = mussels ; pet food = hay = tofu = tempeh
-no | You won't find a row of stalls selling that. Think of small, everyday things. | yacht = house = planes = famous painting = rocket = swimming pools = train = bridge = submarine = mona lisa = insurance = hospital = cinema = castle = electricity = school = roads = lighthouse = factory = trains = space ship = stadium = cars = car = diamonds as big as eggs = lions = elephants
+25 | Leaving the people you love is a real cost, even though nobody sends a bill. | family = familly = they'd miss their family = joint family = their family = missing family = away from family = leaving their family = they'd miss their mum = leaving family behind = leaving mum = they have a family = family won't move = wife doesn't want to move = their family doesn't want to
+25 | A better wage doesn't help if rent takes all of it. | houses are too expensive there = rent = house prices = hous prices = the prices of the flats = rent in mumbai = expensive houses = high rent = expensiv = expensive = cost of living = expensive rent = house price = flats cost too much = can't afford a house = can't afford to live there = too expensive = cost of houses = high prices = costly houses
+25 | Two hours each way, every day, is too much for most people. | distance = the distence = it's too far = too far = a long journey = far away = the time of travel = long commute = travel = far = it's far away = long way = it's far = far from home = too much travelling = long drive
+25 | A new city means starting again with people. | friends = freinds = their friends = missing friends = leaving their friends = leaving friends = they'd miss their friends
+50 | A new city means starting again with people. | they don't know anyone = loneliness = lonely = being alone = no friends there = nobody they know there = no family there = have to make new friends ; their girlfriend = a boyfriend = boyfriend = girlfriend = relationship
+25 | A move changes a child's life too. | kids = their children's school = children = skool of the kids = the kids don't want to change school = school = kids school
+50 | A move changes a child's life too. | bad schools = no place for the kids in nursery = no schools = no nursery = no good schools = no school for the kids = worse schools ; no childcare ; a new baby = baby = they're pregnant = pregnant = having a baby
+50 | One new job can cost the family another one. | their partner's job = the husband has a job here = wife's job = husband's work = their wife works here = their husband's job = her husband's job = his wife's job = their wife's job = partner's job = spouse's job ; marriage = wedding soon = getting married ; a divorce = husband says no = wife says no = custody of children
+25 | Selling a home takes months. | they own a house here = house = home = it's difficult to sell the house = selling the house
+50 | Selling a home takes months. | a mortgage = mortgage = house loan ; a rental contract = lease = contract with landlord ; nowhere to live = no hostel = no house there = no flat there = nowhere to stay
+25 | Moving costs money before the first pay arrives. | money = mony = the cost of moving = no money for the moving = moving costs = the company won't pay for moving = no money to move = can't afford to move = not enough money
+50 | Moving costs money before the first pay arrives. | he has debts = debt = debts = loans = no savings
+50 | If the pay is no better, why go? | the pay isn't high enough = not enough salary = a small salary = low pay = salary = bad pay = not enough pay = low salary = the pay is low = pay too low ; the contract is short = short contract = the job isn't safe = temporary job = the job might not last
+25 | Someone at home needs them every day. | ill grandmother = sick mother = sick parents
+50 | Someone at home needs them every day. | looking after old parents = he has to care of his mother = parents = there parents = old parents = looking after grandma = caring for grandparents = looking after family ; a sick relative = grandparents ; parents won't allow = their mum says no = parents say no = mum = strict parents
+25 | It's hard to do a job when you can't talk to the people around you. | language = they don't speak the language = langwage = language problem = different language = can't speak the language
+50 | A job is no use if you can't reach it. | no transport = transpot = transport = no buses = no train ; they can't drive = he doesn't have a car = no car = no driving licence ; the train is too expensive = flight costs = travel costs = petrol costs = ticket prices ; traffic = the traffic = traffic jams = busy roads
+25 | Skills don't always match what the other city needs. | lack of experience = no experience = not enough experience
+50 | Skills don't always match what the other city needs. | they don't have the right skills = no diploma = lack of skills = not qualified = wrong skills = no degree = they don't have the skills = not enough skills = no skills = no training
+85 | Skills don't always match what the other city needs. | a different licence is needed = licence = permit = different rules = exam for the licence
+25 | People can't apply for a job that they've never heard of. | no internet
+85 | People can't apply for a job that they've never heard of. | they don't know about the job = not enough information = never heard about it = didn't see the advert
+25 | Papers can take longer than the job offer lasts. | visa = documents = work permit = passport = papers = immigration rules
+50 | Papers can take longer than the job offer lasts. | a visa = no visa = visa problems = no work permit
+50 | A pet can't choose, so its owner has to. | pets = a pet = their cat hates cars = cat = dog = their dog = their goldfish = goldfish = horse
+25 | People stay where they feel at home. | they like their home = hometown love = she is attached to the village = love their town = roots = they love it here = they like where they live = like it here = happy here ; they're homesick = homesickness = homesick = missing home
+25 | A new start can feel scary, even when it's a good one. | anxiety ; age = too old = about to retire ; too lazy to pack = lazy = too lazy = packing = moving is hard work
+50 | A new start can feel scary, even when it's a good one. | fear of change = he is afraid = fear = scared = change = scared of moving = they are scared = worried = afraid of moving = don't like change = not brave
+85 | A new start can feel scary, even when it's a good one. | lack of confidence = shy = nervous = worry ; too old to move
+25 | The city itself can put people off. | pollution = noise = dirty air = bad air = noisy
+85 | The city itself can put people off. | crime = crime there = not safe there = dangerous city = violence ; they hate big cities ; crowds = too many people = big city = too busy
+25 | Doctors who know you are hard to replace. | a disability = disability = wheelchair access = can't climb stairs
+85 | Doctors who know you are hard to replace. | health problems = medical treatment here = illness = health = being ill = hospital here
+25 | They've already got work that they can't put in a box. | they have a business here = business = their shop = own company = a job here already = current job ; they're studying = studies = college ; exams = night school
+85 | They've already got work that they can't put in a box. | a farm to look after = farm = their farm = land here = animals to look after
+25 | Being treated unfairly keeps good people away. | discrimination = racism = people are unfriendly = being a woman = caste ; cultural differences ; culture
+85 | Being treated unfairly keeps good people away. | religion = no temple there = no mosque there = traditions
+25 | Snow for six months isn't for everyone. | the weather = weather = the climate is bad = climate = too cold = too hot = rain ; earthquakes = floods
+25 | Small things can keep people in one place for years. | hobbies = their band = sports team = choir ; the food = no good pizza there = different food = favourite restaurant ; they get lost easily = they're scared of pigeons
+100 | Small things can keep people in one place for years. | they love their garden = garden = their football team = football team ; they volunteer here = volunteering = church = club ; scared of flying = no beach there = missing the sea ; time zone
+no | That's a reason to go. What might make them stay? | higher pay = great job = love the city = free house there = friends who live there = pay rise = more holidays = shorter journey = big office = company car = promotion = good schools there = cheap houses there = nice boss = better weather there = nice view = more money = better job = better schools there = better schools = better pay = higher salary = a better salary

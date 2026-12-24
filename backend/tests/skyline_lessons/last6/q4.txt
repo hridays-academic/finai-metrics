@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-ripe bananas | coffee | tropical fruits | cocoa for chocolate | spices | mango pulp | tea leaves | natural rubber | raw cotton | cashews | pineapples | coconut oil | basmati rice | sugar | black pepper | oranges | teak wood | avocado | cinnamon sticks | papaya
+butter | flats | bus tickets | ice cream | electricity | clothes | sweets | a cup of tea | meat | a car | going to university | cinema
 # wrong
-apples | potatoes | cheese | cars | snowboards | reindeer | oil | coal | wheat flour | milk powder | carrots | heaters
+pocket calculators | love | colour tvs | fresh air | emailing | digital cameras

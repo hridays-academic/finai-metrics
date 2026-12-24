@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+black coffee | cold water | hot milk | orange juice | hot cocoa | ginger water | cola | buttermilk | tomato juice | lime soda | horlicks | soup | tulsi tea | energy drinks | oat milk | coffee with milk | mint water | barley water | cold coffee | fruit smoothie
+# wrong
+assam tea | lemon tea | rusk | cooking oil | pasta | milk tea | glue | tea with sugar | ice tea | noodles | toothpaste | a teapot

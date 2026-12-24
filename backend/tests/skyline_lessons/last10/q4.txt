@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-tea bags | ice | vegetables | paper cups | water | jam | coffee | tomato sauce | gas | chocolate powder | biscuits | bin liners
+flavours | currency | how spicy | the packaging | signs | cooking style | prices on the menu | vegetarian food | the workers | holidays | the sauces | breakfast
 # wrong
-a fridge | tables | a sign | the roof | a statue | customers
+the sun | the president | the roads | dinosaurs | the rivers | a cat

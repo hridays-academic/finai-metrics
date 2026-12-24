@@ -1,0 +1,4 @@
+# right: a fourth, fresh set
+extra cheese | pizza dough | sauce and toppings | cardboard pizza boxes | fresh mushrooms | oil | gas | tissue papers | oregano | bottles of cola | chicken sausage | tomato puree
+# wrong
+bigger oven | shop rent | a new manager | tables | scooter | a poster | knives | insurance

@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+the office building | its lorries | old machines | land | laptops | desks and chairs | unsold products | patents | paintings | the shop building | company van | gold bars | kitchen equipment | shares in another company | brand name | raw materials | a private jet | trees | films it made | the vending machine
+# wrong
+the workers | its boss | loans | unpaid bills | customers | friendship | a rented flat | sunlight | salary | luck | the city | love

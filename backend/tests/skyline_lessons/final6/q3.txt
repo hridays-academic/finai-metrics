@@ -1,4 +1,4 @@
-# right: a fourth, fresh set
-film director | cameraman | main actress | script writing | costume designing | makeup girl | light man | background music | stunt double | set painting | video editing | crowd actors
+# right: written from the question alone, never used to change a list before its first run
+ice cream | bananas | sand | elephants | water | leaves | eggs | snowballs | bricks | flowers | cheese | live fish | jelly | toilet paper | feathers | soap | rotten apples | my little brother | cars | butterflies
 # wrong
-ticket collector | film fan | popcorn boy | doctor | the screen | tv | chips | postman
+gold | coins | silver bars | dollar notes | credit cards | bitcoin | rupee notes | euros | bank transfers | cash

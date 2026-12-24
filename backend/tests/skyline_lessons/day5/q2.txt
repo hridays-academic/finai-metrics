@@ -1,21 +1,15 @@
-# Name a way a shop can get people to buy today, not next week.
+# Look at a cereal box. What can you find on it?
 # right: careful
-one day sale | discount that ends tonight | buy one get one free | limited stock | free gift today | coupon that expires | flash sale | free delivery today only | early bird discount | half price until midnight | countdown to the end of sale | first 50 customers get a prize | double loyalty points today | cash back today | bundle offer | money off voucher | last few left sign | launch day offer | happy hour | student discount day | free samples | competition entry with every purchase | festival offer | weekend only prices | clearance sale | seasonal offer
+the name | the brand logo | a cartoon character | the price | the ingredients | a bar code | the best before date | nutrition facts | a picture of the cereal | a recipe | a game or puzzle | the weight | allergy warning | recycling symbol | the maker's address | a prize offer | a slogan | bright colours | a picture of milk | serving size | website | customer service number | calories | vitamins | how to open it | qr code | country it was made in | a competition | health claims | sugar content | batch number | a photo of fruit | instructions | a coupon | storage advice
 # right: lazy
-sale | discount | free gift | bogo | offer | coupons | lower price | deals | half price | voucher | cheaper | free stuff | promotion | free sample | limited time
+name | logo | price | picture | barcode | ingredients | colours | words | date | cartoon | weight | sugar | mascot
 # right: young, funny
-say it's the last one | free sweets if you come today | spin the wheel for a prize | mystery gift | a guy in a chicken suit with vouchers | scratch card | shout everything half price | free balloon | lucky draw | free toy with it | sell cookies warm so you cant resist | only 3 left | price goes up tomorrow | free face painting today | raffle
+a tiger | a maze | a monkey | a mask to cut out | jokes | a word search | a free toy inside sign | a bowl | a rabbit | a spoon | a smiling sun | fun facts
 # right: india
-diwali sale | exchange offer today only | buy 2 get 1 | festival discount | free steel bowl with every pack | cashback on upi | no cost emi today | lucky draw coupon | combo offer | scratch card with the bill | price is increasing tomorrow | mega sale sunday | 50 percent off | free home delivery today | old phone exchange
+green dot for veg | mrp | fssai number | expiry date | manufacturing date | net weight | toll free number | made in india
 # right: spelling
-discont | sail today only | by one get one free | cupon | limitted offer | vouchure | free sampels | half prise | flash sail | disscount | promoshun | limited stok
+ingrediants | nutrishun | bar kode | expirey date | calorys | vitamens | recepie | adress | picher of the cereal | alergy info | slogen
 # right: non-native, long
-to make the price low only for one day | give a present if you buy now | tell people there is not many left | reduction for the first clients | tickets to win a car | send a message with a code that finish tonight | sell two for the price of one | three for two | pay later but take it now | give points | free wrapping today | trade in your old one today | event with music and special price | sale sign in the window | midnight opening with offers | end of season sale | refund the tax today | put it near the till with a special price | text them a code | price match today
+the date until you can eat it | the list of what is inside | photo of the flakes | how many grams | the quantity of sugar | the telephone of the company | tables with numbers of energy | the symbol for recycle | trade mark | a famous sports person | halal sign | the size | the flavour | a new recipe sign | gluten free | fibre | protein | salt | a drawing | a tear line | a big letter K | 20% extra free | small print | social media names | the type of cereal | a map | sell by date | a safety warning | quiz | patent number
 # wrong
-close the shop | raise the price today | hide the products | be rude | tell them to come back later | open next week | sell broken things | lock the door | say it will be cheaper tomorrow | turn off the lights | paint the walls | hire an accountant | pay the rent | count the money | make people wait | force them to buy | lock them in | steal their wallet | do nothing | take a holiday | charge people to enter
-# wrong: nonsense
-asdf | seven | blue | my dog | the moon | homework | qwerty | nothing | monday | dragons | hmm | gravity | bananas | jumping | zzz
-# right: more
-sell it at a loss for one day | gift with purchase | last chance sign | buy now and save | a discount for new customers | sale ends sunday | two for one tickets
-# wrong: more
-clean the floor | sell it next month | take the shop sign down | count the stock
+a car engine | my homework | an elephant that is alive | water | the moon | shoes | a phone | my mum | a table | sand | petrol | a football match | rain | music | a window that opens onto the garden | a bed | electricity | trousers | nothing | idk | love | a real dog | a tree | a hospital | glass | a swimming pool | the internet | a lock | a train | snow | a teacher | metal | air conditioning | a key | money | a bank | wood | yes | the sea | a battery

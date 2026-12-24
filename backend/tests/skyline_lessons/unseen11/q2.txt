@@ -1,4 +1,0 @@
-# right: a third fresh set, written after the lists were widened, never used to change one before its first run
-how to roll dough | how to be nice to customers | how to clean the kitchen | the types of pizza | how hot the oven should be | how to count change | wash your hands often | taking phone orders | how to slice pizza | safety rules | how to wear the uniform | spreading cheese
-# wrong
-how to swim | opera | a banana | how to drive a bus to paris | geometry | the moon

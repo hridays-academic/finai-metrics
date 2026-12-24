@@ -1,0 +1,17 @@
+# Name something cold countries buy from hot ones, because it doesn't grow well at home.
+# right: careful
+bananas | coffee | mangoes | cocoa beans | tea | pineapples | rice | coconuts | rubber | cotton | sugar cane | oranges | avocados | cinnamon | black pepper | vanilla | papaya | dates | palm oil | cashew nuts | lemons | ginger | turmeric | limes | passion fruit | olives | cloves | cardamom | peanuts | nutmeg | sweet potatoes
+# right: lazy
+bananas | coffee | tea | mango | spices | fruit | chocolate | rice | sugar | cotton | oranges | pepper | nuts | coconut | cocoa
+# right: young, funny
+dragon fruit | the stuff chocolate is made of | pineapples for pizza | coconuts like in the movies | guacamole fruit | star fruit | lychees | chillies that burn your face | the smelly durian | bubble tea balls plant | bamboo for pandas | kiwis | prickly pears | vanilla for ice cream | peanut butter nuts
+# right: india
+basmati rice | alphonso mango | masala | haldi | elaichi | jackfruit | jute | tamarind | curry leaves | guava | litchi | darjeeling tea | chikoo | sugarcane | sesame seeds
+# right: spelling
+bannanas | cofee | manggos | coco beans | pinapple | avacado | cinamon | coconutes | vannila | oranjes | papya | suger cane
+# right: non-native, long
+the yellow fruit banana | beans for make coffee | the plant for chocolate | fruits of the tropic | the wood teak | the thing for tyres rubber | cotton for the clothes | exotic flowers | orchids | melons | watermelon | figs | pomegranate | grapefruit | saffron | okra | chickpeas | cassava | yams | plantain | brazil nuts | hibiscus | aloe vera | shea butter | mahogany | hot peppers | star anise | macadamia nuts | tobacco | grapes in winter | tomatoes in winter
+# wrong
+snow | potatoes | cars | apples | phones | wool | salmon | ice | christmas trees | reindeer | computers | milk | watches | wheat | carrots | skis | cabbage | turnips | oats | furs | iron | sweaters | aeroplanes | barley | medicine | beetroot
+# wrong: nonsense
+asdf | seven | blue | my dog | the moon | homework | qwerty | nothing | monday | dragons | hmm | gravity | love | zzz

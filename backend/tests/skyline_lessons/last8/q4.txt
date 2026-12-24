@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-chocolate from switzerland | german cars | irish butter | leather from italy | american films | champagne | canadian maple syrup | perfume from france | russian dolls | danish lego | ceylon tea | swedish furniture
+an apartment | a lorry | college | a cow | gold | tv | a shop to rent | medicine | swimming pool | sewing machine | a fridge | a motorcycle
 # wrong
-water | mud | friends | clouds | my homework | breathing
+gum | crisps | a pen | friendship | an apple | the sun

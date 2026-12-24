@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-butter | flats | bus tickets | ice cream | electricity | clothes | sweets | a cup of tea | meat | a car | going to university | cinema
+insulin | electric bikes | baby milk | school lunch | toilets | theatre tickets | wind turbines | led lights | hearing aids | seeds | public transport | computers for schools
 # wrong
-pocket calculators | love | colour tvs | fresh air | emailing | digital cameras
+vodka | a ferrari | a mansion | jewels | a gun | perfume

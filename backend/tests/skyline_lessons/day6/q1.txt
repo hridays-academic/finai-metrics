@@ -1,17 +1,15 @@
-# Name something people could drink instead of tea.
+# Name a job that takes something straight from nature.
 # right: careful
-coffee | hot chocolate | water | orange juice | milk | lemonade | cola | green juice | apple juice | smoothie | iced coffee | hot water with lemon | coconut water | sparkling water | milkshake | energy drink | squash | cappuccino | malted milk | soup in a cup | ginger ale | espresso | mango juice | almond milk | soya milk | warm milk with honey | tomato juice | latte | decaf coffee | hot blackcurrant
+farmer | miner | fisherman | beekeeper | lumberjack | oil driller | shepherd | fruit picker | gold miner | coal miner | dairy farmer | hunter | pearl diver | quarry worker | tea picker | logger | rice farmer | mushroom picker | salt maker | diamond miner | cotton picker | forester | crab fisher | rubber tapper | gas driller | cattle rancher | poultry farmer | vegetable grower | wheat farmer | seaweed collector | goatherd | grape picker | honey collector | egg farmer | sheep farmer | oyster farmer | silkworm farmer | apple picker | maple syrup tapper | well digger
 # right: lazy
-coffee | water | juice | milk | coke | cocoa | soda | lemonade | pepsi | fanta | sprite | beer | wine | smoothie | milkshake
+farming | fishing | mining | farmer | hunter | fisher | woodcutter | milking cows | picking tea | shepherd
 # right: young, funny
-hot chocolate with marshmallows | slushie | bubble gum milkshake | ribena | capri sun | babyccino | pickle juice | red bull | banana milk | monster energy | chocolate milk | melted ice cream | unicorn frappuccino | tap water because its free | gatorade
+someone who collects honey | gold digger | the man who milks the cows | truffle hunter with a pig | treasure hunter for diamonds | pirate no fisherman | cowboy | snail collector | berry picker | strawberry picker
 # right: india
-lassi | nimbu pani | haldi doodh | badam milk | buttermilk | filter coffee | rooh afza | horlicks | bournvita | sugarcane juice | jaljeera | aam panna | thandai | nariyal pani | boost | chaas | sharbat | kahwa
+kisan | machhli pakadne wala fisherman | tea garden worker | sugarcane farmer | coconut climber | toddy tapper | mango picker | gwala | paddy farmer
 # right: spelling
-cofee | koffee | hot choclate | orenge juice | lemonaid | mlik | cappucino | smoothy | wotter | expresso | cocnut water | milk shake
+farmar | fishermen | minor in a mine | lumber jack | bee keeper | shepard | cole miner | fisherman | oil driler | wood cuter
 # right: non-native, long
-the black drink of the morning coffee | juice of the orange | hot milk | water with lemon | hot water | the drink with bubbles | kvass | kefir | fruit juice | mineral water | vegetable juice | hot cider | horchata | mate | iced water | oat milk | grape juice | pineapple juice | cranberry juice | root beer | turmeric latte | drinking yoghurt | fizzy drinks | protein shake | chicory coffee
+the person who takes the fish of the sea | man who cuts the trees | worker in the gold mine | who works in the field | person who takes out the oil | collects wood in the forest | stone cutter in a quarry | the one that cares the sheep | cocoa farmer | banana grower | shrimp fisher | lobster fisherman | trapper | horse breeder | sand digger | iron ore miner | coffee farmer | potato farmer | pig farmer | olive picker | flower grower | herb collector | whaler | reindeer herder | water collector | ice cutter | clam digger | tractor driver on a farm | farm worker | cork harvester
 # wrong
-tea bags | biscuits | a teapot | sugar | petrol | shampoo | bread | black tea | paint | mud | cup | a kettle | sandwich | cake | samosa | washing up liquid | rice | a spoon | sea water | bleach | ice cream cone | crisps | pizza | apples | ink | perfume | sand
-# wrong: nonsense
-asdf | seven | blue | my dog | the moon | homework | qwerty | nothing | monday | dragons | hmm | gravity | love
+teacher | doctor | shopkeeper | baker | carpenter | driver | nurse | chef | banker | lawyer | pilot | tailor | builder | programmer | police officer | hairdresser | waiter | actor | footballer | car factory worker | singer | cleaner | youtuber | dentist | postman | accountant | plumber | cashier | painter | soldier | journalist | president | taxi driver | idk | a tree | gold | nothing | banana | vet | librarian

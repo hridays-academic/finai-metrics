@@ -1,4 +1,0 @@
-# right: a third fresh set, written after the lists were widened, never used to change one before its first run
-a flat | new car | uni fees | a van for work | a shop | a wedding | farm animals | a boat | house repairs | a computer | gold | a factory
-# wrong
-a chocolate | a balloon | a spoon | the sky | a comic | luck

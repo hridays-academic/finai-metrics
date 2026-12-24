@@ -1,17 +1,15 @@
-# Name something cold countries buy from hot ones, because it doesn't grow well at home.
+# What costs more now than when your grandparents were young?
 # right: careful
-bananas | coffee | mangoes | cocoa beans | tea | pineapples | rice | coconuts | rubber | cotton | sugar cane | oranges | avocados | cinnamon | black pepper | vanilla | papaya | dates | palm oil | cashew nuts | lemons | ginger | turmeric | limes | passion fruit | olives | cloves | cardamom | peanuts | nutmeg | sweet potatoes
+bread | milk | petrol | houses | cinema tickets | ice cream | chocolate | bus tickets | eggs | rent | rice | sugar | coffee | newspapers | haircuts | school fees | electricity | meat | gold | land | stamps | shoes | clothes | train tickets | cars | potatoes | butter | tea | vegetables | weddings | medicine | university | football tickets | sweets | bicycles | cigarettes | beer | cheese | a loaf of bread | books
 # right: lazy
-bananas | coffee | tea | mango | spices | fruit | chocolate | rice | sugar | cotton | oranges | pepper | nuts | coconut | cocoa
+food | milk | houses | everything | petrol | gold | bread | sweets | fuel | toys | fruit | cars
 # right: young, funny
-dragon fruit | the stuff chocolate is made of | pineapples for pizza | coconuts like in the movies | guacamole fruit | star fruit | lychees | chillies that burn your face | the smelly durian | bubble tea balls plant | bamboo for pandas | kiwis | prickly pears | vanilla for ice cream | peanut butter nuts
+a packet of crisps | pocket money | a mars bar | my school shoes | lollies | bubblegum | comics | fish and chips | pizza | disneyland tickets
 # right: india
-basmati rice | alphonso mango | masala | haldi | elaichi | jackfruit | jute | tamarind | curry leaves | guava | litchi | darjeeling tea | chikoo | sugarcane | sesame seeds
+samosa | gold | auto fare | dal | onions | tomatoes | vada pav | chai | lpg cylinder | cinema ticket | ghee | a plot of land
 # right: spelling
-bannanas | cofee | manggos | coco beans | pinapple | avacado | cinamon | coconutes | vannila | oranjes | papya | suger cane
+bred | pertol | choclate | icecream | potatos | vegtables | hous | sinema ticket | milc | news paper
 # right: non-native, long
-the yellow fruit banana | beans for make coffee | the plant for chocolate | fruits of the tropic | the wood teak | the thing for tyres rubber | cotton for the clothes | exotic flowers | orchids | melons | watermelon | figs | pomegranate | grapefruit | saffron | okra | chickpeas | cassava | yams | plantain | brazil nuts | hibiscus | aloe vera | shea butter | mahogany | hot peppers | star anise | macadamia nuts | tobacco | grapes in winter | tomatoes in winter
+the flat in the city | the price of the bread | the gas for the car | go to the restaurant | the school of the children | ticket of the bus | a coffee in the bar | holidays | water | fish | flour | a hospital visit | the doctor | shampoo | furniture | wood | oil | farm land | a cup of tea | soap | a kilo of sugar | dentist | parking | taxis | jewellery | hotel rooms | flowers | theatre tickets | concert tickets | hiring a plumber | wages | insurance | tuition | spices | salt | matches | wine | dresses | silver
 # wrong
-snow | potatoes | cars | apples | phones | wool | salmon | ice | christmas trees | reindeer | computers | milk | watches | wheat | carrots | skis | cabbage | turnips | oats | furs | iron | sweaters | aeroplanes | barley | medicine | beetroot
-# wrong: nonsense
-asdf | seven | blue | my dog | the moon | homework | qwerty | nothing | monday | dragons | hmm | gravity | love | zzz
+computers | calculators | phone calls | televisions | cd players | digital cameras | international calls | air | nothing | love | sunshine | happiness | calling abroad | emails | idk | time | friends | the internet | rain | the moon | black and white tv | yes | no | a hug | wikipedia | memory cards | tv | a colour television | long distance calls | laptops | video recorders | sleep | seven | blue | gravity | smiles | trunk calls | dvd players | fresh air | pocket calculator

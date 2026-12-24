@@ -1,4 +1,4 @@
 # right: a third fresh set, written after the lists were widened, never used to change one before its first run
-nacho chips | fizzy drinks | a birthday package | adverts | sweets | superhero toys | posters of the film | popcorn buckets | a restaurant next door | hot food | gift card | cushions
+a supermarket chain | the local market | cake shops | restaurants | hotels | on a website | to the neighbours | a hospital | on the roadside | a food factory | schools | a wholesaler
 # wrong
-the film ticket | a tractor | clouds | house | nails | homework
+a shoe shop | a bank | the moon | a cinema | the ocean | a tree

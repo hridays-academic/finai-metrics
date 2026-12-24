@@ -1,4 +1,4 @@
-# right: a fourth, fresh set
-a big building | an old truck | computers | office furniture | factory machines | some land | leftover stock | its logo | shares | a painting | a patent | delivery bikes
+# right: written from the question alone, never used to change a list before its first run
+a water bottle | cloth bags | glass jars | lunch box | metal straw | rechargeable batteries | towels | a coffee cup | handkerchief | plates | cloth nappies | razor | tupperware | a fountain pen | old jam jars | wooden spoon | cotton napkins | clothes | toolbox | an umbrella
 # wrong
-employees | its debts | rent | customers | the ceo | fresh air | a hired car | smiles
+paper tissue | a banana | toilet roll | a used match | plaster | a burnt candle | chewing gum | an egg | a firework | food

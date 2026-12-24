@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-cd players | telephone booths | slide projector | candle light | blackberry phone | postcards | carbon paper | chimney sweeps | steam trains | black and white tvs | dial up internet | ink wells
+battery dies | torn | stale | it doesn't fit | not real gold | the buttons are stuck | it makes a weird noise | a bug in the food | it arrived broken | colour faded | the box was empty | it gave me a shock
 # wrong
-fridges | pencils | chairs | laptops | trousers | google
+beautiful | the shop was nice | a tree | it's exactly right | yes | good price

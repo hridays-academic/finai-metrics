@@ -1,4 +1,4 @@
-# right: written after the first lists, before looking at them again
-carpanter | making shoes | steel worker | a man who makes pots | furniture making | dress maker | person who builds houses | brick layer | working in a car factory | goldsmith | weaving cloth | glass blowing | someone who makes chocolate | flour mill | a tailer | cheese making | printing books | welding | cement factory worker | making toys | biscuit factory | iron smith | cake baker | someone who sews clothes | tyre factory | soap maker | boat builder | guitar maker | plastic factory worker | leather bag maker | making paper | brewer
+# right: a third fresh set, written after the lists were widened, never used to change one before its first run
+record players | horse carriages | cd roms | film cameras | telephone books | mp3 players | candles for light | handwritten letters | nokia phones | answering machines | bell bottoms | tape recorders
 # wrong
-a farmer growing wheat | digging coal | fishing | teacher | software developer | nurse | shop keeper | bus driver | a singer | catching fish | police officer | selling cars | babysitter | milking cows | cricketer | cutting trees | youtuber
+tv | spoons | phones | soap | email | bicycles

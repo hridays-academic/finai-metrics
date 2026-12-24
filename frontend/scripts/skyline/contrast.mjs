@@ -4,7 +4,7 @@
 // Reports page errors, failed calls, sideways overflow, text under 4.5:1 (3:1 for large text) and panels whose text touches the edge.
 import { chromium } from "playwright";
 const base = process.argv[2] ?? "http://127.0.0.1:5173";
-const [DAY, WORDS] = process.env.DAY === "1" ? [1, ["dhobi", "jingle", "sugar", "the moon", "glass"]] : [4, ["ice cream", "cleaner", "blacksmith", "street lights", "shop cat"]]; // DAY=1: a company day
+const [DAY, WORDS] = [1, ["ice cream", "cleaner", "blacksmith", "street lights", "shop cat"]];
 const PAGES = ["skyline", `skyline?day=${DAY}`, "practice", "league", "research", "boards", "me", "learn", "sounds", "privacy", "terms", "nothing"];
 const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args: ["--use-gl=angle", "--use-angle=metal", "--ignore-gpu-blocklist"] });
 const audit = () => {

@@ -138,6 +138,10 @@ class Settings(BaseSettings):
     # Phase 25: typed answers (one question, a typed answer, a server-side
     # list). Off: the phase 22 What + How and number turns. Day 1 only so far.
     skyline_typed: bool = False
+    # Phase 36: the three days about a company (Nirma, Ferrero, Nintendo) are
+    # kept but switched off: every day is five questions. On, for tests: those
+    # three are the only days, numbered 1 to 3 as before.
+    skyline_company_days: bool = False
 
     # Secret key for hashing client IPs before the rate limiter stores them
     # (rate_limit.py). Set in Vercel; without it each process makes up its

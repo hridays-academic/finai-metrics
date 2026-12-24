@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+good friends at work | a kind manager | more holidays | enjoying what they do | flexible work timings | working from home | getting an award | learning skills | chance to be a manager | office near home | feeling respected | safe place to work | helping the community | less stress | good canteen food | fun colleagues | freedom to choose | a permanent job | time for family | nice building
+# wrong
+double salary | low salary | rude manager | no weekends | a million dollars | shouting | working at night | cold office | extra cash | bad food | bullying | getting fired

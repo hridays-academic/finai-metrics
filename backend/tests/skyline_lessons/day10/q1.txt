@@ -1,15 +1,15 @@
-# Suddenly everyone wants a new house. What do builders need more of?
+# What helps you get more homework done in an hour?
 # right: careful
-bricks | cement | wood | workers | nails | glass | paint | pipes | tiles | sand | steel | electricians | plumbers | doors | windows | roof tiles | concrete | tools | cranes | diggers | wires | screws | land | architects | trucks | hammers | carpenters | ladders | plaster | bathtubs | light bulbs | stones | insulation | sinks | helmets | drills | kitchen cupboards | gravel | taps | toilets
+a quiet room | turning off my phone | a computer | a cup of tea | a good night's sleep | a tidy desk | a to do list | a calculator | a friend to help | music without words | a sharp pencil | snacks | breaks | doing the hard one first | a parent who explains | a dictionary | good light | a comfortable chair | listening in class | notes from the lesson | fast typing | a timer | water | a reward at the end | a plan | headphones | a tutor | practice | starting early | the internet | fresh air | the right books | no little brothers | reading the question twice | a library | knowing my times tables | exercise before | faster wifi | a second screen | highlighters
 # right: lazy
-bricks | wood | cement | people | tools | sand | money | glass | metal | paint | land
+quiet | focus | no phone | help | sleep | food | music | silence | computer | friends | google | breaks
 # right: young, funny
-lego no real bricks | hard hats | big yellow diggers | tea for the builders | sandwiches for the workers | door bells | lots of strong people | wheelbarrows
+locking my sister out | chocolate | my cat on my lap | mum standing behind me | bribing my brother | putting my phone in the fridge | being scared of my teacher | robots
 # right: india
-cement bags | iron rods | marble | mistri | labour | jcb | bamboo for scaffolding | whitewash | bajri
+tuition teacher | chai | no tv | study table | didi helping | switching off the tv | group study | revision
 # right: spelling
-briks | ciment | windos | electrision | plummers | stell | hamers | conkrete | tyles | woood
+quite room | calculater | concentrashun | no fone | intenet | tidey desk | sleap | snaks | a tuter | laptob
 # right: non-native, long
-the material of construction | the persons who build | the tubes for the water | the machines that lift | cables for electricity | the men who paint | wood for the floor | glue | varnish | scaffolding | mixers for the cement | planks | locks | carpets | radiators | solar panels | gutters | safety boots | gloves | tape measures | saws | rope | water | electricity | petrol for the machines | bulldozers | door handles | sockets | engineers | roofers | bricklayers | planning permission | timber | slate | aluminium | plasterboard | mortar | chimneys | fences
+to be concentrated | without noise | to have all the materials near | eat well before | the help of my father | to write the tasks in a list | a good pen | to do it in the morning | work with a friend | videos that explain | a clean table | not be tired | to understand the lesson | write faster | erase the games | a lamp | ask the teacher | a warm room | motivation | goals | sit alone | study with a group | a ruler | flashcards | examples in the book | a deadline | glasses | a whiteboard | door closed | past answers | good handwriting | a routine | a folder | less homework to copy | a printer | patience | open windows | earplugs | not watching youtube | a translator
 # wrong
-ice cream | shoes for babies | school books | fish | a football | tickets | perfume | bananas | flowers | toys | lipstick | nothing | idk | songs | movies | a violin | cows | medicine | chocolate | video games | a swimming teacher | love | the moon | pencils for school | cakes | a plane | dentists | a cat | crisps | watches | jewellery | yes | no | trousers | poems | a submarine | tennis balls | shampoo | sushi | rockets
+the tv on | playing games | nothing | idk | a banana costume | my phone buzzing | noise | tiktok | sleeping during homework | yes | no | the moon | being tired | loud party | fighting with my brother | a broken pencil | chatting on whatsapp | watching youtube | instagram | a power cut | netflix | being hungry | a headache | distractions | video games | shouting | crying | an earthquake | being bored | football outside | dinosaurs | seven | purple | a volcano | forgetting my books | a barking dog | scrolling | my noisy sister | a messy desk | tuesday

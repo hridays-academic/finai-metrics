@@ -1,21 +1,15 @@
-# Name a way a small shop can beat a big supermarket.
+# What helps everybody in a town, even people who never paid for it?
 # right: careful
-friendlier service | know customers by name | open later | sell local products | home delivery | be closer to people's homes | fresher food | shorter queues | specialise in one thing | give credit to regulars | personal advice | unusual products | handmade goods | open on holidays | order things in for customers | better quality | loyalty card | local fruit from nearby farms | give free samples | repair what they sell | remember what people like | expert knowledge | sell single items | cosy atmosphere | sell food from other countries | support local events | quick service
+street lights | police | clean air | traffic lights | roads | fire brigade | parks | flood wall | lighthouse | army | street cleaning | road signs | bridges | fireworks display | weather forecast | public library | rubbish collection | drains | trees on the street | public clock | defence | statues | benches | pavements | clean river | fountains | gps | radio | emergency siren | law courts | zebra crossings | beaches | dam | mosquito spraying | pest control | public toilets | street art | playground | sewers | earthquake warning
 # right: lazy
-be nice | service | open late | delivery | closer | fresh food | quality | no queues | be friendly | local | good service | loyalty | nearer | faster | samples
+lights | roads | police | park | air | army | trees | bridge | signs | firemen
 # right: young, funny
-have a cat in the shop | give kids a free sweet | talk to people | know everyones gossip | smell of fresh bread | play good music | sell weird snacks | let dogs in | do gift wrapping | a bench to sit on | funny signs outside | sell sweets from jars | make it look cute | throw parties for customers | be open at midnight
+a rainbow machine no wait street lights | fireworks | christmas lights | the town clock | a superhero | a giant statue | street music | the ice cream van song no the park | a mural | the lollipop lady
 # right: india
-give udhaar | khata for regular customers | whatsapp orders | deliver to home in ten minutes | sell loose items | give free dhaniya | know every family | small packets | open at 6 in the morning | speak the local language | no minimum order | keep local brands | take order on phone
+street light | traffic police | public park | sadak | nala cleaning | flyover | garden | india gate | tsunami warning | swachh bharat cleaning | temple bell
 # right: spelling
-frendly service | delivry | beter quality | oppen late | custmer service | fresh vegtables | loyelty card | quik service | specalise | persnal service
+steet lights | trafic lights | polise | foutain | libary | lite house | sreet lamps | pavment | fire bridgade
 # right: non-native, long
-to be more kind with the clients | the person knows what you want | sell things that supermarket don't have | open when the big one is closed | carry the bags to the car of old people | bring the shopping to house | make the products by hand | give advice how to cook it | cheaper on one or two things | match their prices on milk and bread | be near the school | easy parking | work with other small shops | let people pay later | ask customers what they want | keep the shop clean and pretty | sell hot food made there | accept returns without questions
+the lamps in the street | the soldiers who protect the country | the police that catch thieves | clean streets | a wall against the sea | the lights of traffic | fresh air | a park where all can go | the signals on road | the people who put out fires | warning of storm | vaccination | free wifi in the square | scientific knowledge | wikipedia | open source software | street sweepers | cctv cameras | speed bumps | city walls | the coast guard | snow ploughs | streetlamps | noise rules | ozone layer | a festival parade | public holidays | flowers on roundabouts | footpaths | buoys | peace
 # wrong
-burn down the supermarket | sell more products than them | buy in bigger bulk | be bigger | have more tills | steal their customers' cars | lie about them | have a huge car park | close early | be rude | sell rotten food | raise all the prices | sell nothing | spread rumours | give everything away free forever | national tv adverts | hire a thousand people | open hundreds of branches | do nothing | give up | copy them exactly | rob the supermarket | threaten them | charge more for the same thing
-# wrong: nonsense
-asdf | seven | blue | my dog | the moon | homework | qwerty | nothing | monday | dragons | hmm | gravity | bananas in space
-# right: more
-home made food | smile at people | offer things the supermarket doesn't sell | children can walk there alone | know the names of customers | free coffee while you wait | cut keys and fix shoes too
-# wrong: more
-shout at customers | build a bigger building | close on weekends | be more expensive | sell fake brands | break their windows | sell only air | lock the doors
+cinema | a private club | my phone | restaurant | a taxi | pizza | clothes | netflix | gym membership | an ice cream | a car | swimming pool with tickets | sweets | shoes | a hotel | private school | theme park | a concert with tickets | computer | burger | a house | hairdresser | idk | shop | supermarket | toys | bus with a ticket | plane | football match tickets | jewellery | a watch | banana | bank account | a cat | money for me | a bike | cafe | parking ticket | toll road | cake

@@ -1,4 +1,4 @@
-# right: a fourth, fresh set
-chair making | person who stitches shirts | bread maker | iron smith | makes toys from plastic | builder of houses | someone who makes jewellery | cotton weaver | works in a biscuit factory | candle making | bag maker | making cement
+# right: written from the question alone, never used to change a list before its first run
+cassettes | typewriters | vhs tapes | floppy disks | telegrams | walkman | phone boxes | horse carts | paper maps | oil lamps | dvd players | pagers | ink pots | washboards | fax machine | gramophone | landline phone | casette player | coal irons | video rental shops
 # wrong
-a farmer | dentist | shop owner | film maker | dog walker | making friends | waiter | coal miner
+smartphones | water | shoes | bread | the internet | cars | toothbrush | beds | whatsapp | doors

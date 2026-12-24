@@ -12,12 +12,14 @@ import TierMark from "./TierMark";
 // bold and one plain sentence), then one true example from real life.
 interface Props {
   result: SkylineResult;
+  /** What the player typed, first on the card (phase 36). */
+  answer?: string | null;
   continueLabel: string;
   onContinue: () => void;
   busy?: boolean;
 }
 
-export default function ResultBar({ result: r, continueLabel, onContinue, busy = false }: Props) {
+export default function ResultBar({ result: r, answer, continueLabel, onContinue, busy = false }: Props) {
   const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     btn.current?.focus({ preventScroll: true });
@@ -27,6 +29,12 @@ export default function ResultBar({ result: r, continueLabel, onContinue, busy =
   const typed = r.kind === "typed";
   return (
     <div className={`answer-bar sky-result glass-layer tier-${r.tier}`} role="region" aria-label="Your turn's result">
+      {typed && answer && (
+        <p className="sky-yours">
+          <span className="visually-hidden">Your answer: </span>
+          {asWritten(answer)}
+        </p>
+      )}
       <div className="answer-bar-head">
         <p className="answer-bar-title" aria-live="polite">
           <TierMark tier={r.tier} />
@@ -60,11 +68,6 @@ export default function ResultBar({ result: r, continueLabel, onContinue, busy =
       </div>
       {typed && more && (
         <div className="sky-details" id="sky-details">
-          {r.plan && (
-            <p>
-              <span className="sky-result-label">Your answer</span> {asWritten(r.plan)}
-            </p>
-          )}
           <p>{r.idea ? "The level is our estimate of how unusual your answer is." : "Scores are our judgement. Sources come at the end."}</p>
           {[r.real.source, ...(r.real.also ?? [])].filter((u): u is string => !!u).map((u, i) => (
             <a key={u} className="ripple-source" href={u} target="_blank" rel="noopener noreferrer">

@@ -1,15 +1,15 @@
-# What from your country would people in other countries love to buy?
+# What can a huge bakery afford that a tiny one can't?
 # right: careful
-tea | cheese | cars | spices | carpets | chocolate | wine | silk | phones | films | rice | fruit | clothes | jewellery | olive oil | toys | furniture | beer | coffee | watches | perfume | leather bags | honey | video games | music | football shirts | pottery | pasta | books | biscuits | whisky | flowers | medicine | fish | sweets | machines | wool | wood | dates | sauces
+giant ovens | a fleet of vans | tv adverts | flour by the truck | robots | a packing machine | a warehouse | lots of workers | a famous chef | a big factory | cheaper ingredients | a night shift | mixing machines | scientists to test recipes | lorries | a website designer | its own farm | solar panels | shops in many cities | a slicing machine | lawyers | a big fridge | celebrity adverts | bread at lower prices | its own flour mill | a delivery app | training school | a football team sponsorship | conveyor belts | security guards | an office building | accountants | a cleaning team | big storage | selling to other countries | a research lab | staff canteen | designers for the packets | mistakes | a new product every month
 # right: lazy
-food | clothes | cars | tea | sweets | music | gold | oil | fruit | coffee | art | shoes
+machines | ovens | trucks | workers | adverts | more flour | robots | big oven | space | staff
 # right: young, funny
-crisps in weird flavours | our football team shirts | my grandma's cookies | anime | hot sauce | boomerangs | instant noodles | dance videos | snacks
+a swimming pool of dough | a helicopter for cakes | a chocolate fountain | a mascot | its own theme park | the world's biggest cake | a cookie robot | a dough mixer as big as a car
 # right: india
-mangoes | basmati rice | sarees | masala | darjeeling tea | bollywood movies | kashmiri shawls | bangles | mithai | agarbatti | handicrafts | yoga classes | pickles
+sponsoring an ipl team | tempo fleet | shah rukh khan advert | generator | imported machines | wheat in bulk | cold storage
 # right: spelling
-choclate | jewelery | spises | perfum | carpits | cofee | sarris | buiscuits | chees | handcrafts
+big ovans | mashines | advertisments | robotts | werehouse | lorrys | convayer belt | big mixxer | factorey | flower in bulk
 # right: non-native, long
-the wine of my region | things made by hand | our traditional clothes | the leather shoes | the meat from argentina | copper from chile | diamonds | bananas | cocoa | electric cars | software | robots | tractors | gas | iron | cotton | sugar | wheat | maple syrup | kimchi | sushi | noodles | ceramic plates | wooden toys | guitars | paintings | dolls | hats | knives | glass | salt | seafood | beef | butter | planes | computers | bicycles | cosmetics | tiles | drums
+to buy a lot of flour in one time | publicity in the television | big machines that make 1000 breads | a truck for the bread | many people who work | to have more shops | computers for control | a big place | cars for deliver | an expensive oven | the machine for cut the bread | to sell more cheap | a marketing team | big discounts from the farmers | a manager for each shop | automatic doors | a boss who doesn't bake | wrapping machines | many kinds of bread | a call centre | billboards | its own brand of butter | cake decorators | uniforms for everyone | rent in the centre | a silo | trains | bakers from france | a big sign | electric vans | gas in bulk | an engineer | insurance | tasting panels | ovens that never stop | metal detectors | a loan at a low rate | a bread museum | special yeast | software
 # wrong
-air | the weather | my homework | nothing | rain | our school | my brother | roads | the police | rubbish | mosquitoes | traffic | dust | the sea | idk | mud | a volcano | noise | pollution | snow | the president | yes | no | the river | our mountains | monday | gravity | old bus stops | broken phones | dirty water | potholes | love | time | rats | power cuts | exams | taxes | the moon | sand in my shoes | flies
+love | a smile | nothing | idk | a rolling pin | the moon | salt | a spoon | yes | no | an apron | a bowl | kindness | water | one bag of flour | an egg | a small table | a banana | a friendly chat | air | a recipe from grandma | a chair | a broom | a pencil | dinosaurs | a tea towel | fresh air | seven | a mixing spoon | a cup | the sun | a bread knife | homework | a door | happiness | sunlight | a calendar | one loaf | a sponge | a small oven

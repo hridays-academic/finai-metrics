@@ -61,11 +61,11 @@ describe("Typed answers (phase 25)", () => {
       t: 1, kind: "typed", tier: 0, points: 100, why: "They wash clothes all day.", plan: "dhobi", rare: true, answer: null,
       real: { plan: null, text: "He cycled door to door.", source: "https://example.org/a", also: ["https://example.org/b"] },
     };
-    render(<ResultBar result={r} continueLabel="Grow the business" onContinue={vi.fn()} />);
-    // Phase 32: the small print, your answer included, is behind Details.
-    expect(screen.queryByText("Dhobi")).toBeNull();
+    render(<ResultBar result={r} answer="dhobi" continueLabel="Grow the business" onContinue={vi.fn()} />);
+    // Phase 36: what you typed comes first; the small print is behind Details.
+    expect(document.querySelector(".sky-result")?.firstElementChild?.textContent).toBe("Your answer: Dhobi");
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Details" }));
-    expect(screen.getByText("Dhobi")).toBeTruthy();
     expect(screen.getByText("Rare")).toBeTruthy();
     expect(screen.getByText("What actually happened")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/really happened|scored as well|We score/); // never compared

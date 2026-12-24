@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-cola cans | an air conditioner | sleeveless tops | sunscreen lotion | kulfi stick | sunblock spray | cotton dresses | a water slide | goggles | ice cream cone | lemon ice tea | beach slippers | a big fan | tan lotion | garden hose pipe | frozen lollies | cricket balls | picnic mats | bucket and spade | mosquito coils
+bagels | egg tarts | flapjacks | puff pastry | potato wedges | focaccia | meringues | pies | nan bread | gingerbread men | cup cakes | biscits
 # wrong
-hot coffee | duvet | christmas tree | umbrellas | textbooks | heater | toothpaste | ear muffs | candles | winter boots | sunshine | hot chocolate powder
+milk | a lollipop | fried eggs | soup | jam | a knife

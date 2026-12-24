@@ -1,15 +1,15 @@
-# Who might need their own special kind of shoes?
+# What might a family buy more of when money is tight?
 # right: careful
-runners | ballet dancers | footballers | babies | nurses | builders | hikers | swimmers | cyclists | soldiers | firefighters | tap dancers | basketball players | skiers | ice skaters | brides | old people | farmers | chefs | cricketers | golfers | children | astronauts | divers | climbers | doctors | people with big feet | pregnant women | wheelchair users | school pupils | models | tennis players | horse riders | surgeons | police officers | gymnasts | bowlers | electricians | factory workers | mountain climbers
+rice | potatoes | pasta | instant noodles | own brand cereal | second hand clothes | bus tickets | beans | bread | lentils | tinned food | eggs | cheap cuts of meat | frozen vegetables | flour to bake at home | thread for mending clothes | discount cards | tea instead of coffee | porridge oats | cabbage | seeds to grow vegetables | used furniture | home hair dye | board games instead of trips | tap water filter | candles | big bags of food | things on sale | repair kits | cheap shoes | soup | margarine | powdered milk | fake brands | phone cards | chicken legs | value toilet paper | onions | peanut butter | food near its date
 # right: lazy
-athletes | dancers | kids | workers | runners | babies | sports people | old people | soldiers | hikers
+rice | noodles | bread | potatoes | cheap food | beans | pasta | used clothes | cheap stuff | eggs | tins
 # right: young, funny
-clowns | giants | horses | my dog | people with six toes | spies | cinderella | elves | tall people who want flat shoes | robots | bigfoot
+beans on toast | glue to fix my toys | socks with patches | cup noodles | jumpers instead of heating | lottery tickets
 # right: india
-kabaddi players | kathak dancers | bride | cricket players | postman | construction workers | trekkers | rice farmers
+dal | atta | local brand biscuits | onions | loose tea | maggi | sachets of shampoo | old textbooks | roti
 # right: spelling
-footballars | balerinas | dancars | nurces | astranauts | cyclers | fire fighter | bilders | runers | climers
+potatos | noodels | secand hand clothes | lentles | patatoes | sardins | bred | cheep food | sossages | marjarine
 # right: non-native, long
-the people who run | persons with pain in the feet | women who walk in heels | the persons who work in the snow | people who stand all day | the workers with electricity | someone with one leg longer | diabetics | fishermen | skateboarders | sailors | motorcyclists | wedding guests | people with flat feet | toddlers learning to walk | rugby players | boxers | volleyball players | fencers | snowboarders | waiters | cleaners | actors | businessmen | teachers who stand | miners | butchers | gardeners | people who live in rainy places | beach goers | hockey players | jockeys | people with wide feet | blind people | referees | dog walkers | marathon runners | ghosts who dance
+clothes that somebody used before | the products of white brand | food in cans | the cheapest bread | corn flour | things in offer | ticket of bus in place of petrol | vegetables of the season | food for cook at home | sardines in tin | cooked at home pizza | bananas | oats | cheap sausages | bones for soup | old phones | used books | used cars | blankets | multipacks | coupons | yesterday's bread | store brand milk | rice in big sacks | chickpeas | carrots | wool to knit | paint to fix the house | tools for repairs | plastic toys | reusable bottles | refurbished laptop | a bicycle for going to work | instant coffee | canned tuna | spam | cassava | porridge | ramen | home brand soap
 # wrong
-snakes | fish | a table | cars | trees | the moon | bananas | a book | water | nothing | idk | clouds | worms | whales | stones | a phone | computers | pizza | yes | no | a house | the sun | rain | homework | a sofa | a sandwich | a river | jellyfish | money | love | a chair | music | cheese | a train | bricks | grass | a box | windows | milk | a door
+a yacht | diamonds | designer bags | a new car | holidays abroad | steak | lobster | nothing | idk | a private jet | restaurant meals | gold | a bigger house | yes | no | the moon | expensive shoes | caviar | a swimming pool | luxury perfume | a new iphone | champagne | concert tickets | first class flights | love | jewellery | a sports car | a helicopter | hotels | taxis | a castle | designer clothes | silk sheets | a horse | five star hotel | a rolex | saffron | organic salmon | a mansion | oysters

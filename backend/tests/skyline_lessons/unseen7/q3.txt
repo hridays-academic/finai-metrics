@@ -1,4 +1,4 @@
 # right: a third fresh set, written after the lists were widened, never used to change one before its first run
-record players | horse carriages | cd roms | film cameras | telephone books | mp3 players | candles for light | handwritten letters | nokia phones | answering machines | bell bottoms | tape recorders
+it is broken | holes | wrong product | it's expired | it has a crack | it is a fake | doesn't turn on | too big for me | it fell apart | colour is different | the food is mouldy | it's missing a leg
 # wrong
-tv | spoons | phones | soap | email | bicycles
+it's lovely | cheap | i like it | the bus was late | yellow | nothing

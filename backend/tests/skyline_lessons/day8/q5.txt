@@ -1,15 +1,15 @@
-# What can you use again and again instead of throwing it away after one use?
+# Name a hobby so unusual that most towns have no shop for it.
 # right: careful
-a metal water bottle | cloth shopping bags | lunch box | rechargeable batteries | cloth napkins | glass jars | metal straw | coffee cup | cloth nappies | handkerchief | steel plates | real cutlery | towels | fountain pen | food containers | washable masks | razor with new blades | beeswax wraps | cloth wipes | dishcloth | gift bags | school bag | reusable pads | menstrual cup | cotton pads you can wash | chopsticks | mugs | baking mats | egg boxes | envelopes | cardboard boxes | wrapping paper | tins | plastic boxes | lighter you can refill | ceramic plates | printer cartridges you refill | printed on both sides paper | sponge | soap dispenser
+beekeeping | falconry | collecting stamps | birdwatching | magic tricks | juggling | fossil hunting | kite making | model trains | origami | metal detecting | unicycling | archery | ice sculpting | keeping snakes | whittling wood | soap making | geocaching | bonsai | train spotting | lock picking | calligraphy | sword fighting | fencing | puppet making | extreme ironing | storm chasing | collecting coins | ghost hunting | yo-yo tricks | caving | stone skipping | building robots | playing the harp | ham radio | taxidermy | drone racing | competitive eating | cloud watching | glass blowing
 # right: lazy
-bottle | bag | cup | box | jar | plate | spoon | straw | towel | clothes | batteries | basket
+bees | stamps | coins | magic | kites | snakes | bird watching | trains | rocks | insects | archery
 # right: young, funny
-my superhero lunchbox | socks | a sword | water balloons you can refill | a rubber | a book | toys | lego | my brother's old jumper | ice cream tub for paint
+toe wrestling | collecting belly button fluff | racing snails | cheese rolling | hobby horse riding | duck herding | quidditch | collecting traffic cones | slime making | sock puppets
 # right: india
-tiffin box | steel tumbler | cloth bag | jute bag | steel bottle | matka | dabba | clay cup | steel lunch box
+kabootar baazi | kite fighting | rangoli | mehndi art | mallakhamb | collecting matchboxes | puppetry | bullock cart racing
 # right: spelling
-bottel | lunch bocks | reuseable bag | rechargable batterys | tiffen | metel straw | cloth bagg | handkercheif
+beekeping | faulconry | jugling | orrigami | bonzai | calligrafy | arcery | fosil hunting | unicicling | magik
 # right: non-native, long
-the bag of fabric for shopping | the bottle of glass | box for the lunch | the cup from home for coffee | the battery that you charge | a cotton bag | cloth for cleaning instead of paper | knife and fork | glasses to drink | shopping trolley | thermos flask | nets for fruit | paper bag | hand towel | fabric napkins | sheets | pencil case | clipboard | whiteboard | kindle | led bulb | bucket | an umbrella | water filter jug | safety razor | soda bottles you return | milk bottles | hangers | rags from old t shirts | shoe boxes | tupperware
+to collect old coins | to watch the birds | to fly with the falcon | sculpture with ice | make candles | model planes | pigeon racing | collecting keyrings | sand sculpture | bagpipes | curling | parkour | stargazing | mushroom hunting | ant farms | collecting bottle caps | building ships in bottles | ventriloquism | medieval battles | making your own cheese | dog dancing | axe throwing | mermaid swimming | stacking cups | speed cubing | keeping spiders | basket weaving | marble racing | rock balancing | underwater hockey | mirror collecting | collecting feathers | playing the accordion | cosplay | sledging with dogs | paper planes | collecting bugs | knife making | pottery | tornado chasing
 # wrong
-toilet paper | a used tissue | a match | a banana | petrol | a plaster | firewood | food | a cigarette | wet wipes | chewing gum | a candle that burned | fireworks | medicine | a sandwich | toothpaste | bread | a popped balloon | coal | a stamp | ice cream | a movie ticket | an egg | nothing | idk | soap that is finished | paper towel | cotton bud | gas | milk | a tablet from the doctor | cling film | a used plaster | shampoo | cake | bubbles | a firework | salt | a sticker | glue
+football | reading | watching tv | cooking | swimming | video games | shopping | basketball | sleeping | running | cricket | cycling | nothing | idk | a banana | work | homework | the moon | yes | no | tennis | drawing | dancing | listening to music | fishing | a dog | eating | school | hockey | golf | painting | gaming | badminton | walking | yoga | gym | music | movies | singing | baking

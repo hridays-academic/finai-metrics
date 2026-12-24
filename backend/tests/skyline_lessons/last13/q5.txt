@@ -1,4 +1,0 @@
-# right: the last fresh set, never used to change a list before its first run
-industrial ovens | delivery vans | hundreds of workers | billboards | a bread slicing machine | a big warehouse | cheaper flour | accountants | a night team | a website | exporting bread | security guards
-# wrong
-a wooden spoon | water | an apron | happiness | one oven | a chair

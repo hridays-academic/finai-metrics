@@ -1,4 +1,4 @@
 # right: a fourth fresh set, written after "did you mean" learnt telling words, never used to change a list before its first run
-popcorn and coke | candy | cinema t shirts | birthday party package | adverts on the screen | hot dogs | renting the screens | ice lollies | toy figures | vip seats | posters | coffee
+supermarkets | a street market | bakers | a hotel kitchen | a restaurant | over the internet | small shops | a school kitchen | his own farm shop | to his neighbours | a noodle factory | an army base
 # wrong
-ticket | lorries | a dog walker | paint | garden gnomes | a mountain
+a garage | the zebra | a phone shop | a desert | a ski slope | jupiter

@@ -64,7 +64,7 @@ addEventListener("error", (e) => say({ error: String(e.message) }));
   for (let n = 0; n < jobs.length; n++) { const j = jobs[n]; let covered = false; const see = () => document.hidden && (covered = true);
     document.addEventListener("visibilitychange", see); while (document.hidden) await wait(300); // (another window covers this one: browsers stop drawing then)
     const f = document.createElement("iframe"); f.width = j.w; f.height = j.h; document.body.append(f);
-    const hash = j.what.startsWith("page:") ? j.what.slice(5) : "/skyline?day=7";
+    const hash = j.what.startsWith("page:") ? j.what.slice(5) : "/skyline?day=4";
     f.contentWindow.location.replace("/?t=" + Math.random() + "#" + hash);
     const W = () => f.contentWindow, q = (s) => f.contentDocument.querySelector(s);
     if (j.what.startsWith("page:")) { await wait(3000); await say({ ...j, ...sum(await gapsOf(W(), (t) => t > j.s * 1000)) }); f.remove(); continue; }

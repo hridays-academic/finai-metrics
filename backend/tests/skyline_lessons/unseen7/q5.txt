@@ -1,4 +1,4 @@
 # right: a third fresh set, written after the lists were widened, never used to change one before its first run
-a public park | street lamps | clean air | the fire station | roads with no holes | a big wall against the sea | public toilets | police patrols | town festival | the bridge | bus shelters | snow ploughs
+carpets | spicy food | silk scarves | cocoa | sports cars | handmade jewellery | movies | cheese | leather bags | tea leaves | games | mango pickle
 # wrong
-a private gym | my laptop | a ticket | hotel | a burger | my garden
+litter | traffic jams | homework | bad weather | my neighbour | fog

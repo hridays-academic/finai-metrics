@@ -1,4 +1,0 @@
-# right: a third fresh set, written after the lists were widened, never used to change one before its first run
-bags of rice | potatoes | noodles | used clothes | supermarket brand food | beans | cheap bread | the bus | canned food | onions | eggs | old toys
-# wrong
-holidays | gold rings | steak | new car | lobster | perfume

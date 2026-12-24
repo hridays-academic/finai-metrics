@@ -41,7 +41,8 @@ end, when it is revealed (it never reaches the browser before finish).
 - Days of ideas (phase 33, services/skyline_lessons.py): the daily game. Five
   everyday questions, each about one idea from economics or business. No
   company, no year, nothing covered: the idea's name comes with the result.
-  The three days about a company are kept as "Company days".
+  Every day is one of these, numbered from 1 (phase 36). The three days about a
+  company are kept, switched off (SKYLINE_COMPANY_DAYS).
 """
 import hashlib
 import json
@@ -110,17 +111,20 @@ def _as_typed(d: dict, t: dict) -> dict:
     return d | {"turns": t["turns"], "start_year": t["turns"][0]["year"], "scene": t.get("scene", d["scene"]), "ending": ending}
 
 
-@lru_cache(maxsize=2)
-def _days(typed: bool) -> list[dict]:
+@lru_cache(maxsize=4)
+def _days(typed: bool, company: bool) -> list[dict]:
+    if typed and not company:
+        return skyline_lessons.days()
     out = json.loads((DATA / "skyline_days.json").read_text(encoding="utf-8"))["days"]
     if typed:
         swap = {d["n"]: d for d in json.loads((DATA / "skyline_typed.json").read_text(encoding="utf-8"))["days"]}
-        out = [_as_typed(d, swap[d["n"]]) if d["n"] in swap else d for d in out] + skyline_lessons.days()
+        out = [_as_typed(d, swap[d["n"]]) if d["n"] in swap else d for d in out]
     return out
 
 
 def days() -> list[dict]:
-    return _days(get_settings().skyline_typed)
+    s = get_settings()
+    return _days(s.skyline_typed, s.skyline_company_days)
 
 
 def is_ideas(d: dict) -> bool:

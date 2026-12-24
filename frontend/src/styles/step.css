@@ -1223,6 +1223,13 @@
   font-size: 17px;
   line-height: 1.45;
 }
+/* What you typed, first on the result (phase 36). */
+.sky-yours {
+  margin: 0 0 10px;
+  color: var(--g-text);
+  font: 400 30px/1.05 var(--font-head);
+  overflow-wrap: anywhere;
+}
 /* The first card: the five ideas with their meanings, and Continue. On a short screen the list scrolls, never the button. */
 .sky-card.is-ideas {
   display: flex;

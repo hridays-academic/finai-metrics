@@ -1,23 +1,15 @@
-# Name a job that turns raw materials into something new.
+# What did almost everyone use once that hardly anyone uses now?
 # right: careful
-baker | carpenter | steelworker | potter | tailor | builder | blacksmith | weaver | car factory worker | shipbuilder | jeweller | glassblower | brewer | cheesemaker | bricklayer | shoemaker | paper mill worker | welder | furniture maker | brick maker | miller | oil refinery worker | textile worker | cement worker | chocolate maker | printer | food processing worker
+fax machine | vhs tapes | cassette tapes | cds | dvds | typewriter | landline phone | phone box | floppy disk | pager | walkman | film camera | encyclopedias | paper maps | phone book | record player | ipod | black and white tv | horse and cart | oil lamps | quill pens | telegram | video recorder | dial up internet | mp3 player | blackberry phone | nokia phones | ink pots | washboard | steam trains | slide rule | abacus | cheque books | handwritten letters | overhead projector | chalk boards | answering machine | calculators | postcards | candles for light
 # right: lazy
-builder | baking | carpentry | factory worker | tailor | welding | making cars | sewing | pottery | construction | manufacturing | knitting | plumber
+cds | cassettes | typewriter | fax | radio | dvd | tapes | landline | telegrams | letters | walkman | pager
 # right: young, funny
-the person who makes lego | sweet maker | someone who makes swords | willy wonka chocolate maker | candle maker | ice cream maker | toy maker | guitar maker | person who turns trees into chairs | whoever makes crisps | robot builder | soap maker | wand maker like in harry potter | lipstick maker | the guy who makes pizza ovens
+flip phones | tamagotchi | fidget spinners | those phones with a curly wire | my grandad's huge tv | dvds from the video shop | myspace | a phone with buttons | orkut | dinosaurs of computers | game boy | yoyos | wigs with powder | top hats
 # right: india
-halwai | goldsmith | sari weaver | kumhar | lohar | darzi | sweet shop cook making mithai | brick kiln worker | carpet weaver | silversmith | bidi maker | pickle maker | papad maker | shawl weaver | handloom worker
+trunk calls | std booth | pco | bajaj scooter | ambassador car | doordarshan antenna | trunk call | inland letter | transistor radio | black and white television | hand pump | bullock cart | coal stove | chulha
 # right: spelling
-carpentor | taylor | blacksmth | poter | wever | juweller | bakker | weldar | shoe makker | cheese makr | brick layer | steel wurker
+typewritter | cassete | floppy disc | fax mashine | walk man | landlines | cds and dvds | recored player | telegrame | vcr tapes | land line telephone | pagers | nokia fone
 # right: non-native, long
-man who makes tables of wood | the one who makes bread from flour | working in factory of clothes | woman who sews the dresses | person that makes glass from sand | to make iron into tools | worker who puts cars together | make jam from fruits | who makes paper from the tree | building houses | instrument maker | leather worker | boat builder | electronics factory worker | phone assembler
+the telephone with the cable | machine for write letters | the big box televisions | cassette player | the camera with film | horse carriage | gas lamps | video cassette | telephone box in the street | cinema with no sound | the disk for computer | internet explorer | msn messenger | windows xp | photo albums | sewing machine at home | typewriters in the office | hand fans | wood stoves | pocket watch | alarm clock | travel agents | newspapers | paper tickets
 # wrong
-farmer | fisherman | miner | teacher | doctor | shop assistant | bank clerk | nurse | lawyer | taxi driver | lumberjack | hairdresser | police officer | waiter | footballer | singer | accountant | postman | pilot | lorry driver | shopkeeper | cleaner | youtuber | firefighter | fruit picker | oil driller | estate agent | actor
-# wrong: nonsense
-asdf | banana | seven | sleeping | my mum | blue | the sun | homework | qwerty | nothing | a dragon | running | hmm | monday
-# right: more
-joiner | butcher making sausages | mason | bookbinder | plastic toy maker | perfume maker
-# wrong: more
-gardener | dentist | cashier
-# arguable: moved here after the first run, because two teachers would argue about them
-# cobbler | cook | chef | sculptor
+phone | smartphone | shoes | water | food | internet | youtube | whatsapp | electricity | toothbrush | cars | instagram | bed | books | houses | tiktok | bread | soap | a dinosaur | netflix | laptop | wifi | rice | clothes | google | socks | chairs | air | bags | ai | electric cars | robots | people | tablets | pizza | gravity | idk | school | milk | umbrella

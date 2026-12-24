@@ -28,7 +28,7 @@ await p.addInitScript((warm) => {
   let last = 0; const go = (now) => { if (last) t.gaps.push([now, now - last]); last = now; if (!t.live && document.querySelector(".world-back.is-3d")) t.live = Math.round(now); requestAnimationFrame(go); }; requestAnimationFrame(go);
 }, !!process.env.WARM);
 p.on("pageerror", (e) => console.log("ERROR", e.message.slice(0, 200)));
-await p.goto(base + "/#/skyline?day=7"); await p.waitForTimeout(secs * 1000);
+await p.goto(base + "/#/skyline?day=4"); await p.waitForTimeout(secs * 1000);
 const t = await p.evaluate(() => window.__cold); await b.close();
 if (process.env.LINKS) console.log(t.names.filter(([at]) => process.env.LINKS === "all" || at > t.live - 300).map(([at, n]) => `${at} ${n}`).join("\n"));
 const by = {}; for (const [at, g] of t.gaps) { const s = Math.floor(at / 1000); (by[s] ??= []).push(g); }

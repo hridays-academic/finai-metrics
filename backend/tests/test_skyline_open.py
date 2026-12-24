@@ -17,6 +17,7 @@ TURNS = skyline.typed_turns(1)
 def typed(monkeypatch):
     monkeypatch.setenv("SKYLINE_ENABLED", "true")
     monkeypatch.setenv("SKYLINE_TYPED", "true")
+    monkeypatch.setenv("SKYLINE_COMPANY_DAYS", "true")
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()

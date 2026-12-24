@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+grated mozzarella | wheat flour | tomatoes | boxes for pizza | chicken and paneer | herbs | napkins and plates | gas | dough balls | pepperoni slices | black olives | jalapenos | soft drinks | fuel for scooters | sauce | corn | dry yeast | garlic sauce | paper bags | basil leaves
+# wrong
+an oven | rent | furniture | the owner | neon sign | delivery bikes | menu design | a cash machine | paint | staff uniforms | a bigger kitchen | parking space

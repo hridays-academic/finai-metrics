@@ -1,4 +1,4 @@
 # right: a fourth fresh set, written after "did you mean" learnt telling words, never used to change a list before its first run
-a banana | ice | leaves from trees | pillows | sand | soup | live animals | eggs | rocks | paper | a car | cakes
+on a flight | the cinema | a long train ride | hospital | sports stadium | on an island | school | the zoo | a ferry | the top of a hill | a theme park | petrol station
 # wrong
-banknotes | gold | visa card | copper coins | pounds | cheques
+in town | my bedroom | a huge mall | a supermarket | los angeles | a cake

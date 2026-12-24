@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-discount for one day only | get a free toy | last day of the sale | coupons which expire | say stock is ending | buy one and get another free | prize for buying today | 30 percent off | festival discount | free samples at the door | tell them price will rise | loyalty points | gift for the first customers | cashback offer | special offer | midnight sale | free home delivery today | exchange old for new | combo offers | a big timer
+a picture of milk | logo | sugar amount | a mascot | slogan | use by date | a maze game | the word new | health claims | website | a coupon | where its made
 # wrong
-more adverts | a bigger shop | kind staff | paint the shop | sell bad things | better parking | new uniforms | close the shop | tasty food | open a website | clean windows | double the price
+a lion that is real | a sofa | my dog | petrol | a bus | the moon

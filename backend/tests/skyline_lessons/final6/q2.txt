@@ -1,4 +1,4 @@
-# right: a fourth, fresh set
-extra cheese | pizza dough | sauce and toppings | cardboard pizza boxes | fresh mushrooms | oil | gas | tissue papers | oregano | bottles of cola | chicken sausage | tomato puree
+# right: written from the question alone, never used to change a list before its first run
+popcorn | cola | sweets | ice cream | posters | film toys | hot chocolate | adverts | birthday party rooms | tshirts | nachos | comfy seats | 3d glasses | gift vouchers | parking spaces | arcade machines | slushies | a meal deal | hot dog | renting the hall to schools
 # wrong
-bigger oven | shop rent | a new manager | tables | scooter | a poster | knives | insurance
+tickets | a car | horses | toothache | homework | the moon | cement bags | a plane | petrol | my cat

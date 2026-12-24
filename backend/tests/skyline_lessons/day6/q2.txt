@@ -1,17 +1,15 @@
-# Name something a pizza shop has to buy more of when it sells more pizzas.
+# Besides tickets, what else could a cinema sell to make money?
 # right: careful
-flour | cheese | tomato sauce | pizza boxes | yeast | pepperoni | mushrooms | olive oil | mozzarella | peppers | onions | napkins | ham | olives | basil | dough | salt | delivery fuel | tomatoes | chicken | sweetcorn | gas for the oven | packaging | sausage | garlic | chilli flakes | sauce pots | pineapple | bacon | anchovies | spinach | bags for delivery
+popcorn | drinks | sweets | hot dogs | nachos | ice cream | posters | toys from the film | 3d glasses | birthday parties | adverts before the film | gift cards | t-shirts | coffee | snacks | private screenings | better seats | membership cards | advertising space | parking | soundtrack | action figures | mugs | blankets | meal deals | hall hire | pizza | chocolate | crisps | cushions | magazines | arcade games | film costumes | dvds | booster seats | burgers | fries | beer for adults | school trips | cups with superheroes
 # right: lazy
-cheese | flour | boxes | toppings | tomatoes | sauce | dough | meat | ingredients | veg | oil | ham | salami | herbs | food
+popcorn | food | drinks | candy | snacks | coke | ice cream | toys | posters | water | ads
 # right: young, funny
-pineapple even though its gross | those tiny plastic tables in the box | extra extra cheese | ketchup | dips | garlic dip | pepperonis | stretchy cheese | little sachets of chilli | hot sauce | cola to go with them | vegan cheese | tuna | pickles | paper plates
+giant popcorn | a slushie | earplugs for the loud bits | selfies with a cardboard spiderman | pyjamas | tissues for sad films | teddy bears | glow sticks | a nap in the big seats | pick and mix
 # right: india
-paneer | capsicum | maida | oregano sachets | jalapenos | petrol for delivery bikes | corn | chilli flakes packets | tomato puree | tandoori chicken | tissue paper | amul cheese | gas cylinders | onion | tomato ketchup
+samosa | chai | cold drinks | vada pav | caramel popcorn | masala corn | combo offer | sweet corn | thums up
 # right: spelling
-chese | tomatos | flower | mozarella | peperoni | mushrums | boxs | yeest | olivs | tomatoe sorce | chiken | pinapple
+pop corn | nachoes | cofee | choclate | poster of film | tshirts | ice creem | hotdogs | sweats | burgurs
 # right: non-native, long
-the paper box for take away | the white powder for make the dough | the thing you put on top | meat for the pizza | vegetables | the carton boxes | cheese of buffalo | wood for the fire oven | electricity for the ovens | stickers to close the box | minced beef | rocket | feta | artichokes | eggs | sugar | water | parmesan | bbq sauce | prawns | aubergine | paper bags | fresh basil | cooking gas | semolina | salami
+food for eat during the film | sell the drink and the popcorn together | rent the room for a party | publicity before the movie | games machines in the hall | posters of the actors | show football matches on the big screen | show advertisements | rent the hall for companies | books of the film | key rings | hats | bags | candy floss | cookies | a cafe | a restaurant | gaming on the big screen | wedding proposals | live concerts on screen | sofa seats | baby sitting | phone charging | photo booth | stickers | film festivals | yearly pass | vip lounge | juice | sandwiches | fruit | souvenir cups | old seats | film making classes
 # wrong
-rent | insurance | the oven | a sign | chairs | the shop | a website | the cash register | loan repayments | the manager's salary | a television | paint for the walls | a licence | tables | the menu board | a new door | rolling pin | burglar alarm | music system | wifi | council tax | pizza cutter | shoes | books | air conditioner
-# wrong: nonsense
-asdf | seven | blue | my dog | the moon | homework | qwerty | nothing | monday | dragons | hmm | gravity | love | zzz
+tickets | movie tickets | the moon | cars | houses | homework | rain | nothing | cinema ticket | my brother | elephants | a mountain | love | idk | happiness | tyres | cement | a school | the staff | fridges | medicine | petrol | air | insurance | a bus | washing machines | farm animals | tractors | sadness | time | trees | yes | shoes for horses | a hospital | bricks | guns | the sea | friendship | seven | banana republic

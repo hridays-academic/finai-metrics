@@ -1,4 +1,4 @@
 # right: a third fresh set, written after the lists were widened, never used to change one before its first run
-nappies | diabetes medicine | cooking gas | a bus pass | bread | coffee | school uniform | toothpaste | potatoes | dog food | electricity | cigarettes
+milk | coffee powder | cake ingredients | napkins | dish soap | bread rolls | takeaway cups | fruits | sugar sachets | ice cubes | paper towels | butter
 # wrong
-a diamond ring | a cruise | posh chocolates | a third car | fur coat | a drone
+an oven | the building | chairs and tables | a door | a coffee maker | love

@@ -1,4 +1,4 @@
 # right: written from the question alone, never used to change a list before its first run
-bread | insulin | petrol | water | salt | medicine for my dad | milk | rice | electricity | toilet paper | baby food | school books | cigarettes | nappies | eggs | gas for cooking | train ticket to work | soap | glases | cat food
+milk | coffee beans | sugar | napkins | cups | bread | tea | cakes | eggs | butter | soap | straws | cheese | electricity | toilet rolls | fruit | flour | cleaning products | syrup | lids
 # wrong
-a yacht | a gold watch | third holiday of the year | diamonds | a second tv | designer sunglasses | a banana costume | lottery | swimming pool | sports car
+a coffee machine | chairs | a building | oven | sofas | the door | a car | a piano | windows | love

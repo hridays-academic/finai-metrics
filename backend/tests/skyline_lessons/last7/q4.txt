@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-flour | cooking oil | blood pressure pills | bus fare | onions | sanitary towels | tea | vegetables | internet | heating | inhaler | sugar
+tea bags | ice | vegetables | paper cups | water | jam | coffee | tomato sauce | gas | chocolate powder | biscuits | bin liners
 # wrong
-cruise | caviar | jet ski | a hot tub | a necklace | theme park ticket
+a fridge | tables | a sign | the roof | a statue | customers

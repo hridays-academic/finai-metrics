@@ -1,4 +1,4 @@
 # right: written from the question alone, never used to change a list before its first run
-cassettes | typewriters | vhs tapes | floppy disks | telegrams | walkman | phone boxes | horse carts | paper maps | oil lamps | dvd players | pagers | ink pots | washboards | fax machine | gramophone | landline phone | casette player | coal irons | video rental shops
+it's broken | wrong size | it has a hole | doesn't work | out of date | fake | the wrong colour | missing pieces | the screen is cracked | it smells | it leaks | too small | it was used | dangerous for kids | it stopped after one day | scratched | not the same as the photo | bad quality | the zip broke | it's dirty
 # wrong
-smartphones | water | shoes | bread | the internet | cars | toothbrush | beds | whatsapp | doors
+i love it | perfect | banana | it's new | nothing | it was cheap | my mum | the moon | great colour | it works

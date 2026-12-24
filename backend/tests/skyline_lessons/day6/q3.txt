@@ -1,17 +1,15 @@
-# Name one job in making a film.
+# What would be a terrible thing to use as money?
 # right: careful
-director | actor | camera operator | producer | scriptwriter | editor | costume designer | makeup artist | sound engineer | stunt performer | lighting technician | set designer | composer | casting director | special effects artist | cinematographer | location scout | extra | animator | hairdresser | props master | boom operator | choreographer | assistant director | voice actor | caterer | carpenter | runner | storyboard artist | colourist
+ice cream | leaves | sand | bananas | water | elephants | stones | ice cubes | eggs | milk | grass | flowers | bread | snow | fish | cars | houses | feathers | paper anyone can print | balloons | mud | live chickens | glass | tomatoes | pianos | air | toilet paper | sticks | bubbles | cheese | cake | fire | trees | cows | sandcastles | fruit | insects | furniture | clouds | dust
 # right: lazy
-actor | director | camera man | editor | writer | stunts | makeup | music | costumes | producer | sound | lights | actress | singer | dancer
+water | food | sand | ice | leaves | rocks | air | trees | fruit | eggs | dirt
 # right: young, funny
-the person with the clapper thing | the one who shouts action | tom cruise jumping off things | stunt double | person who makes fake blood | dinosaur designer | explosion guy | the villain | popcorn seller no wait cameraman | person inside the monster suit | dog trainer | the person who holds the fluffy microphone | snack person | cgi person | the hero
+my brother | poo | socks | dinosaurs | homework | spiders | a whale | snot | my grandma's sofa | smelly cheese | toenails | jelly | chewed gum | cats because they run away | tears | hugs
 # right: india
-hero | heroine | playback singer | dance master | background dancer | fight master | spot boy | dialogue writer | lyricist | music director | item song dancer | dubbing artist | light man | costume dada | drone operator
+mangoes | samosas | gobar | an auto rickshaw | curd | ice gola | rice | idli | buffalo
 # right: spelling
-directer | cammera man | acter | produser | make up artest | edditor | sound enginer | stuntmen | script writter | costum designer | anamator | cinamatographer
+bannana | ise cream | elefant | baloons | leafs | tomatos | choclate | sno | fethers | wotter
 # right: non-native, long
-who writes the history | person that holds the camera | the one that puts the music | man who makes the lights | person who cuts the film together | who make the clothes for the actors | driver | electrician | painter for the set | translator for subtitles | accountant | security guard | poster designer | marketing person | photographer | wig maker | cook for the crew | armourer | pyrotechnician | focus puller | grip | gaffer | costume maker | dialect coach | musician
+a thing that melts | something too heavy like a car | the leaves of the trees because everybody can take | food because it goes bad | big rocks | animals because they die | hair | a fridge | flowers that die | sea water | sand of the beach | drawings | pencils | old newspapers | soap | candles | meat | paint | shadows | butter | milk because it goes sour | salad | wood | nails | plastic bags | bricks | computer | shoes | fireworks | smoke | a planet | pumpkins | jokes | sticks from the garden | soup | worms
 # wrong
-popcorn | cinema seats | the screen | a ticket | farmer | a camera | the oscars | goalkeeper | fisherman | dentist | miner | red carpet | netflix | a trailer | referee | postman | watching it | the audience | baker of wedding cakes | beekeeper | tax inspector | lifeguard | hollywood | the plot
-# wrong: nonsense
-asdf | seven | blue | the moon | homework | qwerty | nothing | monday | hmm | gravity | bananas | zzz | purple | jumping
+coins | gold | bank notes | silver | dollars | rupees | euros | a credit card | cash | bitcoin | cheque | money | gold coins | silver coins | a bank card | notes | pounds | shells no gold | dollar bills | debit card | google pay | upi | paypal | yen | copper coins | platinum | gift vouchers | casino chips | tokens | bronze coins | pennies | cents | paytm | prepaid card | a five pound note | bank transfer | idk | yes | no | xyz

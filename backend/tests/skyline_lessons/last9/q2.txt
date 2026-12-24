@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-crisps | bottled water | movie merchandise | candy floss | private hire for birthdays | a yearly membership | vip sofas | beer | pizza slices | advertising on screen | key chains | coffee and cake
+farmers market | a cooking show | airline | biscuit factory | a big shop | breakfast cafe | amazon | a school canteen | a mayo company | the village | a pub | gym
 # wrong
-film tickets | bicycles | wood | snow | cement | a dog
+the sky | a car park | a cinema | a forest | a toy shop | under a tree
