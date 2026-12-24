@@ -33,6 +33,7 @@ import type { Goer } from "./folk";
 import { lightAt, type HourLight } from "./hours";
 import { Heroes } from "./heroes";
 import { Land, fetchLand, type Ready } from "./land";
+import { FRONT, NEAR_SIDE, groundAt, stroll } from "./plan";
 import { wearHour, worldHour } from "./light";
 import { LAMPS, LUX, Lux, type Skin } from "./lux";
 import { Cones } from "./mist";
@@ -115,6 +116,9 @@ function isStrong(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
 
 /** Which way something is looking. */
 const ahead = (q: Quaternion, out: Vector3) => out.set(0, 0, -1).applyQuaternion(q);
+
+/** How far before the door question 1's upgrade begins, where that isn't the usual 0.4. */
+const STEP: Record<number, number> = { 0: 1.4, 4: 1.1, 5: 1.8, 7: 1.4 };
 
 /** Each building's radius, height and the camera's angle (degrees), so Low knows its distance before building. */
 const SIZES: readonly (readonly [number, number, number])[] = [[11, 7.8, 8], [12, 11, 8], [14, 15.4, 7.5], [17, 21.1, 7], [21, 22.6, 9], [22, 54.4, 5.5], [38, 32, 12], [36, 97, 5], [44, 97, 8]];
@@ -892,23 +896,45 @@ export class WorldEngine {
   private placeFeatures() {
     const b = this.built;
     if (!b) return;
-    if (this.land.setTables(this.features[2] == null)) this.lux.stillOld = this.farOld = true;
     const f = b.foot;
+    // Each has ground of its own (plan.ts keeps it free): question 2 beside the building, no further forward than its front,
+    // question 5 in front of that, left of the door and short of the pavement.
+    const front = Math.max(f[3], b.door.z);
+    const grand = this.builtType === 6 || this.builtType === 8;
+    for (const { f: x } of this.made) x.fit?.(front - f[1] + 9.5);
+    const own = (q: number) => this.made.find((m) => m.q === q)?.f.size ?? [0, 0, 0, 0];
+    const [q1, q2, q5] = [own(1), own(2), own(5)];
     const at = [
-      new Vector3(b.door.x, 0, b.door.z + 0.4),
-      new Vector3(f[0] - 5.5, 0, Math.min((f[1] + f[3]) / 2, 0)),
-      new Vector3(f[2] + 7.5, 0, Math.min(f[1] + 6, -2)),
+      new Vector3(b.door.x, 0, b.door.z + (STEP[this.builtType] ?? 0.4)), // (clear of the steps and the pots by the door)
+      new Vector3(f[0] - 0.6 - q2[2], 0, Math.min((f[1] + f[3]) / 2, 0, front + 0.3 - q2[3])),
+      new Vector3(f[2] + 7.5, 0, Math.min(f[1] + 6, -2, f[3] - 5)),
       b.roof.clone(),
-      this.builtType === 6 || this.builtType === 8 ? new Vector3(f[2] + 7, 0, f[3] - 0.6) : new Vector3(Math.max(f[0], -26) - 4, 0, f[3] + 4.6),
+      new Vector3(Math.min(b.door.x + Math.min(q1[0], -4.9) - 0.4, grand ? -9 : 0) - q5[2], 0, front + 11.7 - q5[3]),
     ];
     for (const { q, f: x } of this.made) {
       x.group.position.copy(at[q - 1]);
       // On the shed a 25 is the repair itself, nothing more.
       if (this.builtType === 0 && this.features[q - 1] === 3) x.group.visible = false;
-      if (q === 4 && b.radius > 30) x.group.scale.setScalar(1.5);
+      // (On the mansion's roof a sign has only the room beside the dome.)
+      const sign = this.features[3] === 1 || this.features[3] === 2;
+      if (q === 4 && b.radius > 30) x.group.scale.setScalar(this.builtType === 6 && sign ? 0.85 : 1.5);
       else x.group.scale.setScalar(1);
       x.group.updateMatrixWorld(true);
     }
+    // The helicopter makes way for what stands on the roof, and the ball rolls clear of the garden.
+    for (const n of ["heli", "rotor", "tailrotor"]) {
+      const o = b.group.getObjectByName(`spire-${n}`);
+      if (o) o.visible = this.features[3] == null;
+    }
+    if (this.features[4] != null) this.ball.position.set(this.coins.root.position.x + 7, 0.62, this.coins.root.position.z + 3.4);
+    // What grew where something now stands goes.
+    const taken = this.made.filter((m) => m.f.group.visible).flatMap(({ f: x }) => (x.ground ?? []).map((g) => [g[0] + x.group.position.x, g[1] + x.group.position.z, g[2] + x.group.position.x, g[3] + x.group.position.z]));
+    if (this.coins.count) {
+      const [c, r] = [this.coins.root.position, this.coins.size * 0.85];
+      taken.push([c.x - r, c.z - r, c.x + r, c.z + r]);
+    }
+    if (this.features[4] != null) taken.push([this.ball.position.x - 0.6, this.ball.position.z - 0.6, this.ball.position.x + 0.6, this.ball.position.z + 0.6]);
+    if (this.land.clear(taken, this.features[2] == null)) this.lux.stillOld = this.farOld = true;
     // Any answer on the first question straightens the shed's crooked sign.
     if (b.crooked && this.features[0] != null) b.crooked.rotation.z = 0;
   }
@@ -925,6 +951,8 @@ export class WorldEngine {
   private addFeature(q: number, tier: number): Feature | null {
     const f = this.upgrades.make(q, tier, () => {
       if (this.disposed || !this.made.some((m) => m.f === f)) return;
+      this.placeFeatures();
+      this.gather();
       this.nightOnly();
       this.lights();
       this.shadowDirty = true;
@@ -944,16 +972,10 @@ export class WorldEngine {
     const list: Goer[] = [];
     const n = Math.min(26, 1 + this.level);
     // They keep to the pavement by the road, off the flower beds and the coins (plan.ts sets where it runs).
-    const z = Math.max(b.door.z, b.foot[3]) + (b.radius > 30 ? 15 : 10.5) - 2.2;
-    const w = Math.max(9, Math.min(26, b.radius * 0.95));
-    const loops: P3[][] = b.strolls ?? [
-      [[-w, 0, z], [w, 0, z], [w, 0, z + 0.8], [-w, 0, z + 0.8]],
-      [[-w * 1.5, 0, z + 1], [w * 1.4, 0, z + 1], [w * 1.4, 0, z + 1.8], [-w * 1.5, 0, z + 1.8]],
-    ];
-    for (let i = 0; i < n; i++) {
-      const loop = loops[i % loops.length];
-      list.push({ path: i % 2 ? loop : loop.slice().reverse(), speed: 1.5 + (i % 4) * 0.22, start: (i * 0.381) % 1 });
-    }
+    const z = Math.max(b.door.z, b.foot[3]) + FRONT;
+    const w = Math.max(9, Math.min(26, b.radius * 0.95)) * 1.4;
+    const [x0, x1] = [Math.max(-w, b.foot[0] - 12), Math.min(w, b.foot[2] + 13)];
+    for (let i = 0; i < n; i++) list.push(stroll(x0, x1, z + NEAR_SIDE[0], z + NEAR_SIDE[1], i, n, 1.5));
     const v = new Vector3();
     for (const { f } of this.made) {
       const m = f.group.matrix.compose(f.group.position, f.group.quaternion, new Vector3(1, 1, 1));
@@ -964,6 +986,15 @@ export class WorldEngine {
       for (const p of f.people ?? []) list.push({ ...p, at: p.at && move(p.at), path: p.path?.map(move) });
     }
     list.push(...this.land.goers());
+    // Nobody's shoes are in the paving.
+    const plan = this.land.now?.plan;
+    if (plan) {
+      const up = (p: P3): P3 => (p[1] < 0.05 ? [p[0], groundAt(plan.ground, p[0], p[2]), p[2]] : p);
+      for (const g of list) {
+        if (g.at) g.at = up(g.at);
+        if (g.path) g.path = g.path.map(up);
+      }
+    }
     this.land.folk.set(list);
   }
 
@@ -1962,7 +1993,7 @@ export class WorldEngine {
     const px = (this.bare ? h : Math.max(h, this.vh * 1.5)) / (2 * Math.tan((this.camera.fov * DEG) / 2));
     const { land, camera } = this;
     if (land.root.visible) {
-      land.see(camera, this.thrift.moving && this.bare ? px * 0.2 : px);
+      land.see(camera, this.thrift.moving && this.bare ? px * 0.2 : px, this.step);
       land.folk.tick(this.clock, this.step, camera, false, px);
       this.step = 0;
     }

@@ -111,7 +111,7 @@ attribute vec2 uv1; varying vec2 vLight;
 ${BONES_GLSL}
 #endif
 #ifdef TINTED
-attribute vec4 iTint;
+attribute vec4 iTint; varying float vPart;
 #endif
 #ifdef SWAY
 uniform float uTime; uniform vec4 uRing;
@@ -146,7 +146,7 @@ void main() {
   vSkin = _mat; vTile = (uv - 0.5) * 64.0;
   #ifdef TINTED
   // Painted parts (models/kit.py marks them) take this one's own colour.
-  vCol.rgb = _mat.y > 0.9995 ? iTint.rgb * vCol.rgb : vCol.rgb; vSeed = iTint.a;
+  vCol.rgb = _mat.y > 0.9995 ? iTint.rgb * vCol.rgb : vCol.rgb; vPart = floor(iTint.a * 0.5); vSeed = iTint.a - vPart * 2.0;
   #endif
   #ifdef BAKED
   vLight = uv1;
@@ -159,6 +159,9 @@ precision highp float; precision highp sampler2DArray; precision highp sampler2D
 ${SCREEN_GLSL}
 uniform float uPost; uniform float uExp; uniform vec4 uMist;
 varying vec3 vAt; varying vec3 vN; varying vec4 vCol; varying vec4 vSkin; varying vec2 vTile; varying float vSeed;
+#ifdef TINTED
+varying float vPart;
+#endif
 uniform sampler2DArray uSheet; uniform sampler2DArray uFine; uniform sampler2D uNoise; uniform float uThru[64];
 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform samplerCube uSky; uniform float uSkyK; uniform samplerCube uEnv;
 uniform sampler2DShadow uShadow; uniform highp sampler2D uShadowD; uniform mat4 uShadowM; uniform vec4 uShadowAt;
@@ -275,6 +278,10 @@ void main() {
   N = normalize(vN); // both sides of a leaf are lit as the crown is
   #endif
   vec3 V = normalize(cameraPosition - vAt); float away = length(cameraPosition - vAt);
+  #ifdef TINTED
+  // A near and a plainer version change places by a short dissolve (city.ts): the dots one of them leaves out, the other draws.
+  if (vPart > 0.5) { float g = grain(floor(gl_FragCoord.xy)); if (vPart < 32.5 ? g > vPart / 32.0 : g <= (vPart - 32.0) / 32.0) discard; }
+  #endif
   #ifdef CUT
   // The rebuild (rebuild.ts): brick by brick, this far up and no further.
   #ifdef ONE_SIDE

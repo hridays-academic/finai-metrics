@@ -194,7 +194,7 @@ def shop(m):
     m.box(x0, 0.3, z0, W, 0.14, D, CONC, b=0.02, skip="y")
     shows = [(x0 + 0.95, -2.15), (2.15, x1 - 0.95)]
     with m.at(0, 0, z1):
-        m.slab(rect(x0, g, x1, H), -0.55, 0.55, BRICK, b=0.035, r=0.012, n=1, back=False,
+        m.slab(rect(x0, g, x1, H), -0.55, 0.55, BRICK, b=0.035, r=0.012, n=1,
                holes=[rect(-1.4, g + 0.02, 1.4, 5.0)] + [rect(a, 1.55, b, 5.2) for a, b in shows] + [rect(wx, 8.0, wx + 2.0, 10.15) for wx in (-5.4, -1.0, 3.4)])
         for wx in (-5.4, -1.0, 3.4):
             ST.window(m, wx, 8.0, 2.0, 2.15)
@@ -204,13 +204,13 @@ def shop(m):
         with side(m, sg, x1 if sg > 0 else x0, z1, z0, D):
             ups = [rect(1.2 + i * 3.8, 8.0, 3.1 + i * 3.8, 10.15) for i in range(2)]
             low = [rect(D - 3.6, 2.0, D - 1.4, 4.4)]
-            m.slab(rect(0.05, g, D - 0.05, H), -0.55, 0.55, BRICK, holes=ups + low if sg > 0 else ups[:1], b=0.035, r=0.012, n=1, back=False)
+            m.slab(rect(0.05, g, D - 0.05, H), -0.55, 0.55, BRICK, holes=ups + low if sg > 0 else ups[:1], b=0.035, r=0.012, n=1)
             for h in (ups + low if sg > 0 else ups[:1]):
                 ST.window(m, h[0][0], h[0][1], h[1][0] - h[0][0], h[2][1] - h[0][1])
                 m.box(h[0][0] - 0.1, h[0][1] - 0.1, -0.85, h[1][0] - h[0][0] + 0.2, h[2][1] - h[0][1] + 0.2, 0.02, Tone(0x4a443c, "canvas", 0.9), b=0.004)
                 ST.curtain(m, h[0][0] + 0.05, h[0][1] + 0.05, 0.85, h[2][1] - h[0][1] - 0.1, -0.68, 0xe9dcc0)
     with m.at(0, 0, z0, ry=math.pi):
-        m.slab(rect(x0, g, x1, H), -0.55, 0.55, BRICK, b=0.035, r=0.012, n=1, back=False, holes=[rect(-4.6, g, -2.8, 3.8), rect(1.4, 2.0, 3.4, 4.0), rect(-4.7, 7.8, -2.7, 9.9), rect(1.4, 7.8, 3.4, 9.9)])
+        m.slab(rect(x0, g, x1, H), -0.55, 0.55, BRICK, b=0.035, r=0.012, n=1, holes=[rect(-4.6, g, -2.8, 3.8), rect(1.4, 2.0, 3.4, 4.0), rect(-4.7, 7.8, -2.7, 9.9), rect(1.4, 7.8, 3.4, 9.9)])
         with m.at(-4.6, g, -0.3):
             panelled(m, 1.8, 3.36, Tone(0x5d6f4a, "wood", 0.5), 0.35)
         for a, b in ((1.4, 2.0), (-4.7, 7.8), (1.4, 7.8)):
@@ -380,7 +380,7 @@ def factory(m):
     small = [rect(x, 6.2, x + wide, 7.6) for x in bx[:3]]
     tall = [rect(x, 2.0, x + wide, 7.5) for x in bx[3:]]
     with m.at(0, 0, z1):
-        m.slab(rect(x0, g, x1, H), -0.5, 0.5, BRICK, holes=doors + small + tall, b=0.035, r=0.012, n=1, back=False)
+        m.slab(rect(x0, g, x1, H), -0.5, 0.5, BRICK, holes=doors + small + tall, b=0.035, r=0.012, n=1)
         for i in range(bays + 1):
             px = min(max(x0 + i * bw, x0 + 0.36), x1 - 0.36)
             m.cbox(px, g, 0.08, 0.74, H - g - 0.5, 0.34, BRICKH, b=0.04)
@@ -400,18 +400,18 @@ def factory(m):
                 m.cbox(x + wide / 2 + q * (wide / 2 + 0.1), g + 0.15, 0.2, 0.2, 0.75, 0.2, RUBBER, b=0.04)
         for x in bx[3:]:
             gridwin(m, x, 2.0, wide, 5.5, 4, 7)
-            m.slab([(x - 0.12, 7.49), (x + wide + 0.12, 7.49), (x + wide + 0.22, 7.86), (x - 0.22, 7.86)], -0.05, 0.12, STONE, b=0.025, r=0.015, n=1, back=False)
+            m.slab([(x - 0.12, 7.45), (x + wide + 0.12, 7.45), (x + wide + 0.22, 7.86), (x - 0.22, 7.86)], -0.05, 0.12, STONE, b=0.025, r=0.015, n=1, back=False)
     for sg in (1, -1):
         with side(m, sg, x1 if sg > 0 else x0, z1, z0, D):
             hs = [rect(1.1 + i * 3.3, 2.0, 3.3 + i * 3.3, 7.3) for i in range(4)]
-            m.slab(rect(0.05, g, D - 0.05, H), -0.5, 0.5, BRICK, holes=hs, b=0.035, r=0.012, n=1, back=False)
+            m.slab(rect(0.05, g, D - 0.05, H), -0.5, 0.5, BRICK, holes=hs, b=0.035, r=0.012, n=1)
             for h in hs:
                 gridwin(m, h[0][0], 2.0, 2.2, 5.3, 4, 7)
             for q in range(5):
                 m.cbox(min(max(0.55 + q * 3.3, 0.36), D - 0.36), g, 0.08, 0.6, H - g - 0.5, 0.3, BRICKH, b=0.04)
     with m.at(0, 0, z0, ry=math.pi):
         hs = [rect(-11.6 + i * 4.8, 4.2, -8.4 + i * 4.8, 7.4) for i in range(5)] + [rect(-2.2, g, 1.2, 3.9)]
-        m.slab(rect(x0, g, x1, H), -0.5, 0.5, BRICK, holes=hs, b=0.035, r=0.012, n=1, back=False)
+        m.slab(rect(x0, g, x1, H), -0.5, 0.5, BRICK, holes=hs, b=0.035, r=0.012, n=1)
         for h in hs[:5]:
             gridwin(m, h[0][0], 4.2, 3.2, 3.2, 5, 4)
         m.box(-2.2, g, -0.4, 3.4, 3.0, 0.12, NAVY, b=0.03)
@@ -458,6 +458,10 @@ def factory(m):
     teeth = 5
     tw = W / teeth
     y0, rise = H + 0.36, 3.0
+    for z in (z1 - 0.5, z0):  # the wall goes on up to the glass
+        m.box(x0, H, z, W, y0 - H, 0.5, BRICK, b=0.0, n=0)
+    for x in (x0, x1 - 0.5):
+        m.box(x, H, z0 + 0.5, 0.5, y0 - H, D - 1.0, BRICK, b=0.0, n=0)
     for i in range(teeth):
         tx = x0 + i * tw
         for z in (z1 - 0.4, z0):
@@ -516,14 +520,14 @@ def factory(m):
     m.box(ox - 0.2, 0.1, z1 - 0.2, 8.6, 0.36, 4.8, Tone(0xb3ab9c, "stone", 0.85), b=0.05)
     with m.at(0, 0, oz):
         hs = [rect(ox + 0.6, 1.5, ox + 2.7, 4.1), rect(ox + 5.5, 1.5, ox + 7.6, 4.1), rect(ox + 3.1, 0.44, ox + 5.1, 4.0)]
-        m.slab(rect(ox, 0.44, ox + 8.2, 5.3), -0.4, 0.4, STONE, holes=hs, b=0.035, r=0.012, n=1, back=False)
+        m.slab(rect(ox, 0.44, ox + 8.2, 5.3), -0.4, 0.4, STONE, holes=hs, b=0.035, r=0.012, n=1)
         for h in hs[:2]:
             ST.window(m, h[0][0], 1.5, 2.1, 2.6)
         m.slab(rect(ox + 3.1, 0.44, ox + 5.1, 4.0), -0.36, 0.24, WHITE, b=0.03, r=0.02, n=1, back=False, holes=[rect(ox + 3.26, 0.45, ox + 4.94, 3.84)])
     for sg in (1, -1):
         with m.at(ox + 8.2 if sg > 0 else ox, 0, oz if sg > 0 else z1, ry=math.pi / 2 * sg):
             h = rect(1.2, 1.5, 3.3, 4.1)
-            m.slab(rect(0.05, 0.44, 4.4, 5.3), -0.4, 0.4, STONE, holes=[h], b=0.035, r=0.012, n=1, back=False)
+            m.slab(rect(0.05, 0.44, 4.4, 5.3), -0.4, 0.4, STONE, holes=[h], b=0.035, r=0.012, n=1)
             ST.window(m, 1.2, 1.5, 2.1, 2.6)
     m.box(ox + 0.3, 0.44, z1 + 0.1, 7.6, 0.06, 4.0, FLOORT, b=0.01)
     m.box(ox + 0.3, 0.44, z1 + 0.12, 7.6, 4.7, 0.08, Tone(0xe9d7b4, "paper", 0.9), b=0.01)
@@ -562,7 +566,7 @@ def factory(m):
         fy = y0 + 0.5 + rise * 0.45
         m.cyl(fx, fy - 1.0, fz, 0.7, 1.7, STEEL, seg=26)
         with m.at(fx, fy + 0.78, fz):
-            m.lathe([(0.7, -0.08), (0.95, 0.0), (0.95, 0.1), (0.7, 0.16)], STEEL, r=0.03, seg=26)
+            m.lathe([(0.7, -0.08), (0.95, 0.0), (0.95, 0.1), (0.7, 0.16), (0, 0.16)], STEEL, r=0.03, seg=26)
             with m.into(f"spiny{q}"):
                 for b in range(14):
                     a = b / 14 * TAU

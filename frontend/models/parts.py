@@ -295,7 +295,7 @@ def bicycle(m, x, z, ry=0.0):
         for wx in (0, 4.5):
             with m.at(wx, r, 0, rx=math.pi / 2):
                 m.torus(0, 0, 0, r - 0.1, 0.105, RUBBER, seg=44, tube=9)
-                m.lathe([(r - 0.26, -0.05), (r - 0.18, -0.07), (r - 0.18, 0.07), (r - 0.26, 0.05)], STEEL, r=0.015, n=1, seg=44)
+                m.lathe([(r - 0.26, -0.05), (r - 0.18, -0.07), (r - 0.18, 0.07), (r - 0.26, 0.05), (r - 0.262, -0.049)], STEEL, r=0.015, n=1, seg=44)
                 m.cyl(0, -0.14, 0, 0.1, 0.28, STEEL, b=0.02, seg=14)
             for q in range(18):
                 a = q / 18 * TAU

@@ -6,7 +6,7 @@
 // Phase 31: they are models (models/upgrades.py). This file gives them the day's
 // colours and goods, their people, and what moves. Until the file has arrived an
 // upgrade is an empty place, and fills itself.
-import { AdditiveBlending, ConeGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Vector3, type Object3D } from "three";
+import { AdditiveBlending, Box3, ConeGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Vector3, type Object3D } from "three";
 import { dye, fillWater } from "./heroes";
 import { Kit, piece } from "./kit";
 import type { Lux } from "./lux";
@@ -23,39 +23,76 @@ export interface Feature {
   people?: Walker[];
   /** What never stands still, so its shadow is drawn anew in every picture. */
   movers?: Object3D[];
+  /** The ground it covers (x0, z0, x1, z1), piece by piece and altogether, people included. */
+  ground?: number[][];
+  size?: number[];
+  /** Told how deep the plot is, it takes no more than that. */
+  fit?: (depth: number) => void;
 }
 
 /** Who comes with each one. */
 const cheer: Walker[] = Array.from({ length: 12 }, (_, i) => {
-  const z = 3.4 + (i >> 1) * 1.3;
   const right = i % 2 === 1; // (they open like a fan, so the front stays in view)
-  return { at: [right ? 5.2 + z * 0.62 + (i % 3) * 0.7 : -3.7 - (i % 3) * 1.1, 0, z], face: right ? -1.9 : 1.4, cheer: 1, jump: 0.45 };
+  const row = (i >> 1) % 3; // two deep on each side of the ropes
+  return { at: [(right ? 1 : -1) * (3.3 + (i > 5 ? 1.15 : 0)), 0, 3.4 + row * 2 + (i > 5 ? 0.9 : 0)], face: right ? -1.9 : 1.9, cheer: 1, jump: 0.45 };
 });
 const PEOPLE: Record<string, Walker[]> = {
   f13: [{ at: [-2.4, 0, 2.6], face: 2.6 }],
-  f12: [{ at: [-5.9, 0, 3.9], face: 1.2 }, { at: [-2.6, 0, 3.8], face: -1.6 }, { at: [1.0, 0, 4.4], face: 3.0 }],
-  f11: Array.from({ length: 7 }, (_, i) => ({ at: [1.9 + (i % 2) * 0.25, 0, 2.2 + i * 1.35], face: Math.PI })),
+  f12: [{ at: [-6.4, 0, 4.9], face: 2.6 }, { at: [-2.5, 0, 4.7], face: -2.5 }, { at: [1.0, 0, 4.4], face: 3.0 }],
+  f11: Array.from({ length: 6 }, (_, i) => ({ at: [1.8 + (i % 2) * 0.2, 0, 2.2 + i], face: Math.PI })),
   f10: cheer,
   f22: [{ at: [3.9, 0, 3.0], face: -1.9 }],
-  f21: [{ at: [-1.6, 1.2, 0.6], face: 0 }, { at: [5.6, 1.2, 0.4], face: 0.5 }],
+  f21: [{ at: [-0.6, 1.2, 0.8], face: 0 }, { at: [0.9, 1.2, 1.7], face: 0.5 }],
   f20: [{ at: [2.9, 0.98, -0.6], face: -1.57 }, { at: [2.8, 0.98, 6.2], face: -1.4 }, { at: [3.2, 0.98, 7.8], face: -1.9 }],
   f30: [{ at: [0.2, 0.46, 2.6], face: Math.PI }],
   f52: [{ at: [-3.3, 0.06, 1.4], face: 1.9 }],
-  f51: [{ path: [[-0.2, 0.06, 5.4], [2.0, 0.06, 0.4], [0.6, 0.06, -4.4], [-0.6, 0.06, -4.2], [-2.0, 0.06, 0.6]], speed: 0.9 }],
-  f50: [{ at: [-1.6, 0, 7.4], face: 3.0 }, { at: [1.4, 0, 7.8], face: 3.3 }],
+  f51: [{ path: [[-0.35, 0.06, 4.9], [0.35, 0.06, 4.9], [0.35, 0.06, 2.1], [-0.35, 0.06, 2.1]], speed: 0.9 }],
+  f50: [{ at: [-1.2, 0.06, -2.6], face: 0.5 }, { at: [1.3, 0.06, 0.6], face: -0.3 }],
 };
 
 type Moves = ((t: number) => void)[];
 
+const box = new Box3();
+const one = new Box3();
+const back = new Matrix4();
+/** The ground a feature covers, from its meshes (what hangs in the air doesn't count) and its people. */
+function measure(f: Feature, name: string) {
+  if (name[1] === "4") return;
+  f.group.updateMatrixWorld(true);
+  back.copy(f.group.matrixWorld).invert();
+  f.ground = [];
+  f.group.traverseVisible((o) => {
+    if (!(o instanceof Mesh) || o instanceof InstancedMesh || o.material.transparent) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    one.copy(o.geometry.boundingBox!).applyMatrix4(o.matrixWorld).applyMatrix4(back);
+    if (one.min.y < 1.2 && !one.isEmpty()) f.ground!.push([one.min.x, one.min.z, one.max.x, one.max.z]);
+  });
+  for (const p of f.people ?? []) for (const [x, , z] of p.path ?? [p.at!]) f.ground.push([x - 0.5, z - 0.5, x + 0.5, z + 0.5]);
+  box.makeEmpty();
+  for (const g of f.ground) box.expandByPoint(new Vector3(g[0], 0, g[1])).expandByPoint(new Vector3(g[2], 0, g[3]));
+  f.size = [box.min.x, box.min.z, box.max.x, box.max.z];
+}
+
 /** What moves in each, and what only the game can draw. */
-const LIFE: Record<string, (g: Group, part: (n: string) => Object3D | undefined, moves: Moves, m: Model, movers: Object3D[]) => void> = {
-  f20(_, part, moves, _m, movers) {
+const LIFE: Record<string, (g: Group, part: (n: string) => Object3D | undefined, moves: Moves, m: Model, movers: Object3D[], f: Feature) => void> = {
+  f20(_, part, moves, _m, movers, f) {
     const train = part("train")!;
     movers.push(train);
+    const [r1, r2, w1, w2] = ["r1", "r2", "w1", "w2"].map((n) => part(n)!);
+    let [mid, far] = [-1.5, 3.3];
+    f.fit = (depth) => {
+      r1.visible = w1.visible = depth > 28.5;
+      r2.visible = w2.visible = depth > 41;
+      // (From the buffers at one end of the line to the last wagon at the other.)
+      const [z0, tail] = r2.visible ? [-31, 16.9] : r1.visible ? [-19, 12] : [-9, 7.2];
+      const [a, b] = [z0 + 4.4, 8.8 - tail];
+      [mid, far] = [(a + b) / 2, (b - a) / 2];
+      measure(f, "f20");
+    };
     const smoke = new Puffs(8, [[0, 5.0, -2.8]], 3.8, 0.7, 1.6, 0xf1f3f6, 0.35);
     train.add(smoke.mesh);
     moves.push((t) => {
-      train.position.z = Math.sin(t * 0.22) * 7 - 5;
+      train.position.z = mid + Math.sin(t * 0.22) * far;
       smoke.tick(t);
     });
   },
@@ -186,8 +223,9 @@ export class Upgrades {
       }
     }
     if (goods) f.group.add(k.finish({ shadow: true }).group);
-    LIFE[name]?.(f.group, (n) => body.getObjectByName(`upgrades-${name}${n}`), moves, m, (f.movers = []));
+    LIFE[name]?.(f.group, (n) => body.getObjectByName(`upgrades-${name}${n}`), moves, m, (f.movers = []), f);
     if (moves.length) f.tick = (t) => moves.forEach((go) => go(t));
+    measure(f, name);
   }
 
   dispose() {

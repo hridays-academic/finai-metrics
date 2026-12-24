@@ -3,6 +3,7 @@ The 20 upgrades: one for every question (1 to 5) and every score (0 = 100, 1 = 8
 Each stands on its own spot, far from the others so none shades another; features.ts takes the one it needs
 and moves the pieces named f<question><score><piece>. Built through heroes.py, like the buildings.
 """
+import contextlib
 import math
 
 import numpy as np
@@ -130,10 +131,10 @@ def f11(m):
     """A queue between ropes, up to a welcome board with bulbs."""
     for x in (0.7, 3.1):
         for i in range(5):
-            post(m, x, 1.6 + i * 2.1)
+            post(m, x, 1.6 + i * 1.45)
             if i < 4:
-                m.rod(bend((x, 1.36, 1.68 + i * 2.1), (x, 1.36, 1.6 + (i + 1) * 2.1 - 0.08), 0.42), 0.062, ROPE, seg=9)
-                for z in (1.72 + i * 2.1, 1.6 + (i + 1) * 2.1 - 0.12):
+                m.rod(bend((x, 1.36, 1.68 + i * 1.45), (x, 1.36, 1.6 + (i + 1) * 1.45 - 0.08), 0.34), 0.062, ROPE, seg=9)
+                for z in (1.72 + i * 1.45, 1.6 + (i + 1) * 1.45 - 0.12):
                     m.ball(x, 1.35, z, 0.085, BRASS, seg=10, rings=7)
     # The board: a moulded frame, three pictures of the goods, bulbs all round.
     for x in (-4.0, -1.5):
@@ -157,9 +158,9 @@ def f11(m):
 
 def f10(m):
     """A red carpet with a gold edge, a lit gold arch, ropes on both sides."""
-    m.box(-1.5, 0, 0.3, 3.0, 0.08, 9.5, CARPET, b=0.025, cut=1.2)
+    m.box(-1.5, 0, 0.3, 3.0, 0.08, 7.6, CARPET, b=0.025, cut=1.2)
     for x in (-1.56, 1.38):
-        m.box(x, 0.012, 0.3, 0.18, 0.09, 9.5, Tone(0xe0ab3e, "weave", 0.6, 0.4), b=0.02)
+        m.box(x, 0.012, 0.3, 0.18, 0.09, 7.6, Tone(0xe0ab3e, "weave", 0.6, 0.4), b=0.02)
     for s in (-1, 1):
         with m.at(s * 2.1, 0, 0.7):
             m.cbox(0, 0, 0, 0.9, 0.16, 0.9, M, b=0.04)
@@ -169,9 +170,9 @@ def f10(m):
             m.cbox(0, 3.6, 0, 0.8, 0.16, 0.8, GOLD, b=0.04)
             m.cbox(0, 3.76, 0, 0.62, 0.12, 0.62, M, b=0.03)
         for i in range(4):
-            post(m, s * 2.25, 2.6 + i * 2.2, GOLD, 1.4)
+            post(m, s * 2.25, 2.6 + i * 1.7, GOLD, 1.4)
             if i < 3:
-                m.rod(bend((s * 2.25, 1.28, 2.68 + i * 2.2), (s * 2.25, 1.28, 4.72 + i * 2.2), 0.36), 0.062, ROPE, seg=9)
+                m.rod(bend((s * 2.25, 1.28, 2.68 + i * 1.7), (s * 2.25, 1.28, 4.22 + i * 1.7), 0.33), 0.062, ROPE, seg=9)
         big_pot(m, s * 3.35, 0.9, 0, 0.9, Tone(0xfdfcf9, "clean", 0.3))
     a = np.linspace(0, math.pi, 25)
     for r, w in ((2.1, 0.17), (1.74, 0.07)):
@@ -251,7 +252,7 @@ def f21(m):
                     m.rod([(0, 0, 0), (0, 0.15, 0.35), (0, 0.02, 0.6)], 0.035, IRON, seg=7)
                     with m.at(0, 0, 0.62):
                         m.lathe([(0.3, -0.24), (0.31, -0.22), (0.13, -0.03), (0.05, 0.06), (0, 0.07)], NAVY, r=0.01, n=1, seg=20)
-                        m.lathe([(0, -0.05), (0.12, -0.06), (0.29, -0.23)], WHITE, r=0.01, n=1, seg=20)
+                        m.lathe([(0, -0.05), (0.12, -0.06), (0.29, -0.23)], WHITE, r=0.01, n=1, seg=20, lining=True)
                         m.ball(0, -0.15, 0, 0.1, BULB, seg=10, rings=7)
                 # Rubber buffers under each door.
                 for g in (-1, 1):
@@ -351,15 +352,24 @@ def _engine(m):
         m.rod([(s * 1.2, 1.0, -2.5), (s * 1.2, 0.82, -0.75)], 0.04, RAIL, seg=7)
 
 
-def f20(m):
-    """A small railway: sleepers in gravel, rails in chairs, a stone platform with a lamp, a steam engine with three wagons."""
-    m.slab([(-2.1, -0.02), (2.1, -0.02), (1.6, 0.16), (-1.6, 0.16)], -20, 40, Tone(0x9a948c, "gravel", 0.95), b=0.02, r=0.02, n=1)
-    for i, z in enumerate(np.arange(-19.5, 20, 1.15)):
+def _line(m, z0, long):
+    m.slab([(-2.1, -0.02), (2.1, -0.02), (1.6, 0.16), (-1.6, 0.16)], z0, long, Tone(0x9a948c, "gravel", 0.95), b=0.02, r=0.02, n=1)
+    k = round(long / 1.15)
+    for i in range(k):
+        z = z0 + (i + 0.5) * long / k - 0.23
         m.box(-1.45, 0.12, z, 2.9, 0.15, 0.46, DARKH.but(c=[0x5f4128, 0x6b4a30, 0x553a24][i % 3]), b=0.025)
         for x in (-0.95, 0.95):
             m.box(x - 0.16, 0.26, z + 0.06, 0.32, 0.05, 0.34, IRON, b=0.01, n=0)
     for x in (-0.95, 0.95):  # rails with a foot, a web and a head
-        m.slab([(x - 0.12, 0.29), (x + 0.12, 0.29), (x + 0.03, 0.34), (x + 0.03, 0.42), (x + 0.075, 0.44), (x + 0.075, 0.52), (x - 0.075, 0.52), (x - 0.075, 0.44), (x - 0.03, 0.42), (x - 0.03, 0.34)], -20, 40, RAIL, b=0.0, r=0.008, n=1, bn=1)
+        m.slab([(x - 0.12, 0.29), (x + 0.12, 0.29), (x + 0.03, 0.34), (x + 0.03, 0.42), (x + 0.075, 0.44), (x + 0.075, 0.52), (x - 0.075, 0.52), (x - 0.075, 0.44), (x - 0.03, 0.42), (x - 0.03, 0.34)], z0, long, RAIL, b=0.0, r=0.008, n=1, bn=1)
+
+
+def f20(m):
+    """A small railway: sleepers in gravel, rails in chairs, a stone platform with a lamp, a steam engine with three wagons."""
+    # (Three lengths of line: features.ts shows as many as the plot has room for, and as many wagons.)
+    for name, z0, long in (("", -9, 18), ("f20r1", -19, 10), ("f20r2", -31, 12)):
+        with m.into(name, parent="f20") if name else contextlib.nullcontext():
+            _line(m, z0, long)
     m.box(2.0, 0, -4, 2.3, 0.86, 13, Tone(0xcfc4b0, "stone", 0.8), b=0.03, cut=3)
     m.box(1.9, 0.86, -4.08, 2.48, 0.12, 13.16, Tone(0xe0d6c2, "paving", 0.8), b=0.03, cut=3)
     m.box(1.98, 0.975, -4, 0.22, 0.012, 13, Tone(0xf5c93a, "clean", 0.6), n=0)
@@ -374,7 +384,7 @@ def f20(m):
         with m.at(0, 0.24, 0):
             _engine(m)
             for i in range(3):
-                with m.at(0, 0, 4.5 + i * 4.9):
+                with m.at(0, 0, 4.5 + i * 4.9), m.into(f"f20w{i}", parent="f20train") if i else contextlib.nullcontext():
                     c = Tone([0x2f7fe6, 0x3a8a5a, 0xe0a52e][i], "planks", 0.55)
                     m.box(-1.12, 0.86, -2.1, 2.24, 0.26, 4.2, BLACK, b=0.03)
                     m.rod([(0, 0.95, -2.75), (0, 0.95, -2.05)], 0.06, STEEL, seg=8)
@@ -790,7 +800,7 @@ def f51(m):
 
 def f50(m):
     """Palace gates standing open, clipped trees in marble tubs, two carpets of flowers."""
-    m.box(-2.7, 0, -5, 5.4, 0.06, 12, GRAVEL, b=0.02, cut=2)
+    m.box(-2.7, 0, -4.6, 5.4, 0.06, 11.2, GRAVEL, b=0.02, cut=2)
     for s in (-1, 1):
         with m.at(s * 4.2, 0, 5):
             m.cbox(0, 0, 0, 2.0, 0.45, 2.0, MB, b=0.06)

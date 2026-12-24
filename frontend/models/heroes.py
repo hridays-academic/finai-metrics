@@ -29,9 +29,9 @@ class Game(kit.Model):
         small = sorted((w, h, d))[1] < s.tiny
         super().box(x, y, z, w, h, d, tone, b=0 if small else b, n=0 if small else min(n, 1), cut=cut, skip=skip, rows=rows)
 
-    def lathe(s, prof, tone, r=0.04, n=2, seg=24, smooth=None, a0=0.0, a1=TAU, bump=None):
+    def lathe(s, prof, tone, r=0.04, n=2, seg=24, smooth=None, a0=0.0, a1=TAU, bump=None, lining=False):
         big = max(p[0] for p in (prof if smooth is None else smooth)) > 0.6
-        super().lathe(prof, tone, r=r, n=n if big else 1, seg=seg if big or seg <= 6 else max(6, int(seg * 0.6)), smooth=smooth, a0=a0, a1=a1, bump=bump)
+        super().lathe(prof, tone, r=r, n=n if big else 1, seg=seg if big or seg <= 6 else max(6, int(seg * 0.6)), smooth=smooth, a0=a0, a1=a1, bump=bump, lining=lining)
 
     def ball(s, cx, cy, cz, r, tone, sy=1.0, sz=1.0, sx=1.0, seg=20, rings=12):
         k = 1 if r > 0.3 else 0.6
@@ -57,10 +57,10 @@ class Lean(kit.Model):
     def box(s, x, y, z, w, h, d, tone, b=0.045, n=1, cut=0.0, skip="", rows=()):
         super().box(x, y, z, w, h, d, tone, b=0, n=0, cut=0, skip=skip)
 
-    def lathe(s, prof, tone, r=0.04, n=2, seg=24, smooth=None, a0=0.0, a1=TAU, bump=None):
+    def lathe(s, prof, tone, r=0.04, n=2, seg=24, smooth=None, a0=0.0, a1=TAU, bump=None, lining=False):
         if seg != 4 and seg != 6:
             seg = max(6, int(seg * 0.36))
-        super().lathe(prof, tone, r=r, n=1, seg=seg, smooth=smooth, a0=a0, a1=a1, bump=bump if seg > 30 else None)
+        super().lathe(prof, tone, r=r, n=1, seg=seg, smooth=smooth, a0=a0, a1=a1, bump=bump if seg > 30 else None, lining=lining)
 
     def ball(s, cx, cy, cz, r, tone, sy=1.0, sz=1.0, sx=1.0, seg=20, rings=12):
         if r < 0.06:
@@ -194,10 +194,11 @@ def shed(m):
                 m.box(-0.012, -0.12, -0.045, 0.03, 0.24, 0.09, RUBBER, b=0.01)
     # A gutter tied up with wire, and its pipe into the barrel.
     a = np.linspace(math.pi, TAU, 9)
-    sec = [(math.cos(v) * 0.15, math.sin(v) * 0.13) for v in a] + [(math.cos(v) * 0.115, math.sin(v) * 0.095) for v in a[::-1]]
+    out, in_ = [(math.cos(v) * 0.15, math.sin(v) * 0.13) for v in a], [(math.cos(v) * 0.115, math.sin(v) * 0.095) for v in a[::-1]]
+    sec = out + [out[-1], in_[0]] + in_ + [in_[-1], out[0]]  # (the doubled points are the two rims)
     gz, gy = z1 + 1.0, roof(z1 + 0.85) - 0.0
     rust = Tone(0xa0583a, "concrete", 0.7, 0.2)
-    m.sweep([(x1 + 0.5, gy + 0.05, gz), (0.2, gy, gz), (x0 - 0.9, gy - 0.1, gz)], sec, rust, sn=np.array([(math.cos(v), math.sin(v)) for v in a] + [(-math.cos(v), -math.sin(v)) for v in a[::-1]]), fixed=True)
+    m.sweep([(x1 + 0.5, gy + 0.05, gz), (0.2, gy, gz), (x0 - 0.9, gy - 0.1, gz)], sec, rust, sn=np.array([(math.cos(v), math.sin(v)) for v in a] + [(0, 1)] * 2 + [(-math.cos(v), -math.sin(v)) for v in a[::-1]] + [(0, 1)] * 2), fixed=True)
     for q in range(5):
         gx = x0 + 0.1 + q * 2.1
         m.rod([(gx, gy + 0.2, gz - 0.32), (gx, gy + 0.03, gz + 0.17), (gx, gy - 0.14, gz + 0.03), (gx, gy - 0.05, gz - 0.2)], 0.018, IRON, seg=5)

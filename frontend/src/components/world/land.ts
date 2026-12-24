@@ -203,7 +203,7 @@ export class Land {
       WIDE
     );
     yield;
-    const home = [x0 - 14, z0 - 12, x1 + 14, z1 + 34];
+    const home = [x0 - 26, z0 - 12, x1 + 16, z1 + 38];
     return { type: o.type, home, plan, ground, banks, water, level, hill, shade };
   }
   /** All at once: the first town, or one nobody saw coming. */
@@ -238,7 +238,6 @@ export class Land {
     LUX.uPool.value[1].set(0, w.z + w.w / 2, w.b, w.w / 2 + w.bend + 1);
     LUX.uPoolY.value.y = r.level;
     this.crowds.town.set(plan.build);
-    this.crowds.green.set(plan.green);
     this.dress();
     // Cars: parked, then driving, each with its own four wheels.
     const drive = plan.drive.map((d) => ({ kind: d.kind, x: 0, z: 0, tint: d.tint }));
@@ -274,14 +273,29 @@ export class Land {
     this.tick(this.t);
   }
 
+  private taken: number[][] = [];
   private dress() {
     if (!this.now) return;
-    const { things, spare } = this.now.plan;
-    this.crowds.things.set(this.tables ? [...things, ...spare] : things);
+    const { things, spare, green } = this.now.plan;
+    const half = (p: Piece): [number, number] => {
+      const s = p.s ?? 1;
+      if (p.kind === "hedge") return Math.abs(Math.sin(p.ry ?? 0)) > 0.7 ? [0.8 * s, 2.1 * s] : [2.1 * s, 0.8 * s];
+      const r = { round: 2.3, birch: 1.9, pine: 1.9, blossom: 2.3, bush: 0.8, table: 1.6, pump: 1.2, topiary: 0.8 }[p.kind] ?? 1;
+      return [r * s, r * s];
+    };
+    const free = (p: Piece) => {
+      const [w, d] = half(p);
+      return !this.taken.some((b) => p.x + w > b[0] && p.x - w < b[2] && p.z + d > b[1] && p.z - d < b[3]);
+    };
+    const near = (l: Piece[]) => (this.taken.length ? l.filter(free) : l);
+    this.crowds.things.set(near(this.tables ? [...things, ...spare] : things));
+    this.crowds.green.set(near(green));
   }
-  setTables(on: boolean) {
-    if (on === this.tables) return false;
-    this.tables = on;
+  /** Where the answers' upgrades stand (x0, z0, x1, z1): the hedges, beds and trees there go, and the tables with the third one. */
+  clear(taken: number[][], tables: boolean) {
+    if (tables === this.tables && taken.length === this.taken.length && taken.every((b, i) => b.every((v, k) => Math.abs(v - this.taken[i][k]) < 0.01))) return false;
+    this.taken = taken;
+    this.tables = tables;
     this.dress();
     return true;
   }
@@ -349,8 +363,8 @@ export class Land {
   }
 
   /** Before each picture: which copies are in sight, and how large they look. px: pixels for one unit, one unit away. */
-  see(camera: Camera, px: number) {
-    for (const c of Object.values(this.crowds)) c.see(camera, px);
+  see(camera: Camera, px: number, dt = 0) {
+    for (const c of Object.values(this.crowds)) c.see(camera, px, dt);
   }
 
   /** One of everything the town is painted with (city.ts samples). */

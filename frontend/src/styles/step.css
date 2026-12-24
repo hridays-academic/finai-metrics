@@ -1213,6 +1213,28 @@
   font-size: 17px;
   line-height: 1.45;
 }
+/* The first card: five names and nothing else, big enough to read at arm's length. */
+.sky-card.is-ideas {
+  gap: 14px;
+}
+.sky-card.is-ideas .sky-card-title {
+  color: var(--g-text-2);
+  font-size: 24px;
+}
+.sky-idea-names {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 34px/1.1 var(--font-head);
+}
+@media (max-width: 1023px) {
+  .sky-idea-names {
+    gap: 5px;
+    font-size: 27px;
+  }
+}
 .sky-ideas {
   display: grid;
   gap: 10px;

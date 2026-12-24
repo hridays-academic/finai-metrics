@@ -82,7 +82,7 @@ def letters(m, text, x, y, z, size, tone, depth=0.08, bevel=0.012, spread=1.0):
 def window(m, x, y, w, h, frame=WHITE, bars=1, rows=1, deep=0.3, sill=True, head="key", arch=0.0):
     """In a hole of a wall whose face is z = 0: a frame, two sashes, bars, glass, a sill on brackets, a head."""
     t = 0.13
-    m.slab(rect(x, y, x + w, y + h), -deep - 0.14, 0.2, frame, holes=[rect(x + t, y + t, x + w - t, y + h - t)], b=0.025, r=0.01, n=1, back=False)
+    m.slab(rect(x, y, x + w, y + h), -deep - 0.14, 0.2, frame, holes=[rect(x + t, y + t, x + w - t, y + h - t)], b=0.025, r=0.01, n=1)
     half = h * 0.52
     for (a, b, z) in ((y + t, y + half + 0.05, -deep - 0.02), (y + half - 0.05, y + h - t, -deep - 0.12)):
         m.slab(rect(x + t, a, x + w - t, b), z - 0.08, 0.1, frame, holes=[rect(x + t + 0.1, a + 0.1, x + w - t - 0.1, b - 0.1)], b=0.02, r=0.01, n=1, back=False)
@@ -200,7 +200,7 @@ def sign_lamp(m, x, y, z, out=0.95):
     m.rod(p, 0.032, IRON, seg=8)
     with m.at(x, y + 0.13, z + out, rx=0.35):
         m.lathe([(0.24, -0.26), (0.255, -0.255), (0.235, -0.2), (0.12, -0.08), (0.06, 0.0), (0.05, 0.06), (0, 0.07)], Tone(0x2f7fe6, "plain", 0.25), r=0.01, n=1, seg=20)
-        m.lathe([(0, -0.07), (0.11, -0.09), (0.225, -0.2), (0.24, -0.26)], Tone(0xf6f3ea, "plain", 0.4), r=0.01, n=1, seg=20)
+        m.lathe([(0, -0.07), (0.11, -0.09), (0.225, -0.2), (0.24, -0.26)], Tone(0xf6f3ea, "plain", 0.4), r=0.01, n=1, seg=20, lining=True)
         m.bulb(0, -0.17, 0, 0.08, 26)
     q = np.array([x, y - 0.1, z + out + 0.08])
     m.mark(f"lamp{round(x * 10)}", *q)
@@ -244,7 +244,7 @@ def build(m: Model):
     sw, s0, s1 = 3.5, G0 + 0.75, G0 + 3.95
     hole = [rect(x, s0, x + sw, s1) for x in shows] + [rect(-1.85, G0 + 0.02, 1.85, G0 + 4.1)]
     with m.at(0, 0, Z1):
-        m.slab(rect(X0, G0, X1, G0 + 5.0), -0.62, 0.62, STONE, holes=hole, b=0.035, r=0.012, n=1, bn=2, back=False)
+        m.slab(rect(X0, G0, X1, G0 + 5.0), -0.62, 0.62, STONE, holes=hole, b=0.035, r=0.012, n=1, bn=2)
     # Pilasters with bases and caps.
     for px in (X0 + 0.42, X0 + 4.6, X1 - 4.6, X1 - 0.42):
         m.cbox(px, G0, Z1 + 0.06, 0.62, 4.75, 0.2, WHITE, b=0.04)
@@ -256,12 +256,12 @@ def build(m: Model):
     side_holes = [rect(1.2 + i * 3.45, G0 + 1.0, 3.5 + i * 3.45, G0 + 3.7) for i in range(3)]
     for sgn in (1, -1):
         with m.at(X1 if sgn > 0 else X0, 0, Z1 if sgn > 0 else Z0, ry=math.pi / 2 * sgn):
-            m.slab(rect(0.05, G0, D - 0.05, G0 + 5.0), -0.62, 0.62, STONE, holes=side_holes if sgn > 0 else side_holes[:0], b=0.035, r=0.012, n=1, back=False)
+            m.slab(rect(0.05, G0, D - 0.05, G0 + 5.0), -0.62, 0.62, STONE, holes=side_holes if sgn > 0 else side_holes[:0], b=0.035, r=0.012, n=1)
             if sgn > 0:
                 for i in range(3):
                     window(m, 1.2 + i * 3.45, G0 + 1.0, 2.3, 2.7, NAVY, bars=1, head="key")
     with m.at(0, 0, Z0, ry=math.pi):
-        m.slab(rect(X0, G0, X1, TOP), -0.6, 0.6, BRICK, b=0.035, r=0.012, n=1, back=False, holes=[rect(-6, G0, -4, G0 + 3.4)])
+        m.slab(rect(X0, G0, X1, TOP), -0.6, 0.6, BRICK, b=0.035, r=0.012, n=1, holes=[rect(-6, G0, -4, G0 + 3.4)])
         m.box(-6, G0, -0.5, 2, 3.4, 0.12, NAVY, b=0.03)
         m.ball(-4.3, G0 + 1.7, -0.3, 0.08, BRASS)
     # Inside: a wooden floor, shelves along the back, a counter, lamps.
@@ -362,12 +362,12 @@ def build(m: Model):
     ws = [X0 + 1.0 + i * ((W - 1.9) / n) + 0.32 for i in range(n)]
     ups = [[rect(x, G0 + 5 + f * FH + 0.95, x + 2.4, G0 + 5 + f * FH + 3.8) for x in ws] for f in range(2)]
     with m.at(0, 0, Z1):
-        m.slab(rect(X0, G0 + 5, X1, TOP), -0.6, 0.6, BRICK, holes=ups[0] + ups[1], b=0.035, r=0.012, n=1, back=False)
+        m.slab(rect(X0, G0 + 5, X1, TOP), -0.6, 0.6, BRICK, holes=ups[0] + ups[1], b=0.035, r=0.012, n=1)
     sup = [[rect(1.2 + i * 3.45, G0 + 5 + f * FH + 0.95, 3.5 + i * 3.45, G0 + 5 + f * FH + 3.8) for i in range(3)] for f in range(2)]
     for sgn in (1, -1):
         with m.at(X1 if sgn > 0 else X0, 0, Z1 if sgn > 0 else Z0, ry=math.pi / 2 * sgn):
             hs = sup[0] + sup[1] if sgn > 0 else [sup[0][1], sup[1][1]]
-            m.slab(rect(0.05, G0 + 5, D - 0.05, TOP), -0.6, 0.6, BRICK, holes=hs, b=0.035, r=0.012, n=1, back=False)
+            m.slab(rect(0.05, G0 + 5, D - 0.05, TOP), -0.6, 0.6, BRICK, holes=hs, b=0.035, r=0.012, n=1)
             for h in hs:
                 window(m, h[0][0], h[0][1], 2.3, 2.85)
                 m.box(h[0][0] - 0.1, h[0][1] - 0.1, -0.75, 2.5, 3.05, 0.02, Tone(0x3a3f4a, "canvas", 0.9), b=0.004)

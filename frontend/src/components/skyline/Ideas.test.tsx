@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SkylineIdea, SkylineResult } from "../../lib/api";
 import { IDEAS_LINE, shareText } from "../../lib/skyline";
 import BestAnswers from "./BestAnswers";
-import IdeasCard, { IDEAS_MS } from "./IdeasCard";
+import IdeasCard, { IDEAS_MS, IdeasList } from "./IdeasCard";
 import ResultBar from "./ResultBar";
 import { againLine } from "./TypedAnswer";
 
@@ -42,13 +42,18 @@ describe("A day of ideas (phase 33)", () => {
     const done = vi.fn();
     render(<IdeasCard ideas={[fixed, imports]} onDone={done} />);
     expect(screen.getByRole("heading").textContent).toBe("Today's five ideas");
-    expect(screen.getAllByRole("listitem")[1].textContent).toBe("Imports. Goods bought from another country.");
+    expect(screen.getAllByRole("listitem").map((l) => l.textContent)).toEqual(["Fixed costs", "Imports"]); // names only
     act(() => void vi.advanceTimersByTime(IDEAS_MS - 10));
     expect(done).not.toHaveBeenCalled();
     act(() => void vi.advanceTimersByTime(20));
     fireEvent.click(document.body);
     expect(done).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
+  });
+
+  it("explains each idea in the score panel's list", () => {
+    render(<IdeasList ideas={[fixed, imports]} />);
+    expect(screen.getAllByRole("listitem")[1].textContent).toBe("Imports. Goods bought from another country.");
   });
 
   it("puts the idea at the top of its best answers", () => {

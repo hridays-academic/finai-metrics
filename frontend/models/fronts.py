@@ -60,7 +60,7 @@ def houseB(s):
                     s.box(a - 0.05, 0.2, 0.86, 0.1, 1.05, 0.08, WHITE, n=0)
             for k in (-1, 1):
                 q = [(k * 1.0, 1.25, 1.05), (0, 2.0, 1.05), (0, 2.0, -0.62), (k * 1.0, 1.25, 0.12)]
-                s.quad(*(q if k < 0 else [q[1], q[0], q[3], q[2]]), SLATE)
+                s.quad(*(q if k < 0 else [q[1], q[0], q[3], q[2]]), SLATE, under=WHITE)
             P = np.array([[-0.85, 1.33, 0.9], [0.85, 1.33, 0.9], [0, 1.98, 0.9]], float)
             s.add(P, np.tile([0, 0, 1.0], (3, 1)), P[:, :2] * 0.5, np.array([[0, 1, 2]]), WHITE)
         if s.q == 0:
@@ -250,6 +250,8 @@ def flatsC(s):
     w2, d2 = w - 4.4, d - 4
     s.body(w2, d2, top + 0.3, 1, 3.0, 4, 3, CREAM, style=RIBBON)
     s.ledge(w2, d2, top + 3.3, 0.3, 0.6, WHITE)
+    if s.q == 2:
+        s.quad((-w2 / 2, top + 3.3, d2 / 2), (w2 / 2, top + 3.3, d2 / 2), (w2 / 2, top + 3.3, -d2 / 2), (-w2 / 2, top + 3.3, -d2 / 2), WHITE)
     s.clutter(w2, d2, top + 3.6, vents=1, stair=False)
     s.clutter(w * 1.5, d, top + 0.3, tank=False, vents=0, stair=False, plant=0)
     s.lay(w, d, top + 4)
@@ -488,7 +490,7 @@ def barn(s):
     for z in (1, -1):
         for (a, b) in zip(prof[:-1], prof[1:]):
             p = [(-w / 2 - 0.4, a[1], z * a[0]), (w / 2 + 0.4, a[1], z * a[0]), (w / 2 + 0.4, b[1], z * b[0]), (-w / 2 - 0.4, b[1], z * b[0])]
-            s.quad(*(p if z > 0 else [p[1], p[0], p[3], p[2]]), Tone(0x6f7680, "seam", 0.5, 0.5), cut=3 if s.q == 0 else 1)
+            s.quad(*(p if z > 0 else [p[1], p[0], p[3], p[2]]), Tone(0x6f7680, "seam", 0.5, 0.5), cut=3 if s.q == 0 else 1, under=WHITE)
             if s.q < 2:
                 for x in (-w / 2 - 0.4, w / 2 + 0.4):
                     s.rod([(x, a[1], z * a[0]), (x, b[1], z * b[0])], 0.1, WHITE, seg=5)

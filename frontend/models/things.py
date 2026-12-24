@@ -96,8 +96,7 @@ def stall(s):
         t = Tone(0xffffff, "canvas", 1.0) if i % 2 == 0 else CANVAS
         s.quad((a, 2.5, 1.65), (b, 2.5, 1.65), (b, 3.25, -1.3), (a, 3.25, -1.3), t)
         s.quad((a, 2.22, 1.65), (b, 2.22, 1.65), (b, 2.5, 1.65), (a, 2.5, 1.65), t)
-        if s.q < 2:
-            s.quad((b, 2.47, 1.63), (a, 2.47, 1.63), (a, 3.22, -1.3), (b, 3.22, -1.3), Tone(0xb9ad98, "canvas", 0.9))
+        s.quad((b, 2.47, 1.63), (a, 2.47, 1.63), (a, 3.22, -1.3), (b, 3.22, -1.3), Tone(0xb9ad98, "canvas", 0.9))
     cs = [0xe8542f, 0xf2b93a, 0x7dbb3c, 0xc7463a, 0xf08a3c]
     for i in range(5 if s.q < 2 else 1):
         x = -1.36 + i * 0.68
@@ -488,7 +487,7 @@ def boat(s):
     for sg in (-1, 1):
         for i in range(k):
             a = [(x[i], top[i], sg * hw[i]), (x[i + 1], top[i + 1], sg * hw[i + 1]), (x[i + 1], -0.3, sg * hw[i + 1] * 0.7), (x[i], -0.3, sg * hw[i] * 0.7)]
-            s.quad(*(a if sg < 0 else a[::-1]), P_)
+            s.quad(*(a if sg < 0 else a[::-1]), P_, under=BOARD if s.q < 2 else None)
         s.rod(np.stack([x, top, sg * hw], -1), 0.07, WHITE, seg=5 if s.q == 0 else 3)
     s.quad((-2.7, -0.3, -hw[0] * 0.7), (-2.7, -0.3, hw[0] * 0.7), (-2.7, top[0], hw[0]), (-2.7, top[0], -hw[0]), P_)
     for i in range(k):
@@ -610,7 +609,7 @@ def station(s):
     for z0, z1, y0, y1 in ((0.2, 2.7, 5.15, 4.75), (2.7, 5.2, 4.75, 5.15)):
         s.quad((-w / 2 + 0.4, y1, z1), (w / 2 - 0.4, y1, z1), (w / 2 - 0.4, y0, z0), (-w / 2 + 0.4, y0, z0), Tone(0x9fb3b8, "seam", 0.4, 0.3), cut=3 if s.q == 0 else 1)
         if s.q < 2:
-            s.quad((w / 2 - 0.4, y1 - 0.12, z1), (-w / 2 + 0.4, y1 - 0.12, z1), (-w / 2 + 0.4, y0 - 0.12, z0), (w / 2 - 0.4, y0 - 0.12, z0), WHITE)
+            s.quad((w / 2 - 0.4, y1 - 0.03, z1), (-w / 2 + 0.4, y1 - 0.03, z1), (-w / 2 + 0.4, y0 - 0.03, z0), (w / 2 - 0.4, y0 - 0.03, z0), WHITE)
     s.box(-w / 2 + 0.4, 4.85, 0.15, w - 0.8, 0.35, 0.1, GREEN, n=0)
     B = Tone(0xb8634a, "brick", 0.85)
     with s.at(0, 0, 8.0):

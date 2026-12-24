@@ -40,7 +40,7 @@ void main() {
   vCol *= instanceColor;
   #endif
   #ifdef TINTED
-  vCol = _mat.y > 0.9995 ? iTint.rgb * vCol : vCol; seed = iTint.a;
+  vCol = _mat.y > 0.9995 ? iTint.rgb * vCol : vCol; seed = mod(iTint.a, 2.0);
   #endif
   if (rough > 0.9995) rough = 0.55;
   vTile = vec3((uv - 0.5) * 64.0, layer);

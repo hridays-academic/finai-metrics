@@ -44,6 +44,7 @@ export interface Parcel {
 
 const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const UP = new Vector3(0, 1, 0);
+const SWAP = 0.4; // seconds
 
 /** The meshes called `name` in a model, in real sizes and back in the middle (they are baked standing in a row). */
 export function partsOf(m: Model, name: string): Part[] {
@@ -81,7 +82,7 @@ export class Crowd {
   /** The same things, plainer, seen only by the sun and the moon. */
   readonly shade = new Group();
   private kinds = new Map<string, Kind>();
-  private list: { k: Kind; m: Matrix4; c: Vector3; r: number; size: number; tint: [number, number, number, number]; tall: number }[] = [];
+  private list: { k: Kind; m: Matrix4; c: Vector3; r: number; size: number; tint: [number, number, number, number]; tall: number; from: number; part: number; seen: number }[] = [];
   private frustum = new Frustum();
   private m4 = new Matrix4();
   private ball = new Sphere();
@@ -187,7 +188,7 @@ export class Crowd {
       const s = p.s ?? 1;
       const m = new Matrix4().compose(new Vector3(p.x, p.y ?? 0, p.z), q.setFromAxisAngle(UP, p.ry ?? 0), new Vector3(s, s, s));
       const t = p.tint ?? 0xffffff;
-      this.list.push({ k, m, c: new Vector3(p.x, (p.y ?? 0) + k.mid * s, p.z), r: k.r * s, size: 1, tint: [lin(((t >> 16) & 255) / 255), lin(((t >> 8) & 255) / 255), lin((t & 255) / 255), (i * 0.618034 + 0.31) % 1], tall: s });
+      this.list.push({ k, m, c: new Vector3(p.x, (p.y ?? 0) + k.mid * s, p.z), r: k.r * s, size: 1, tint: [lin(((t >> 16) & 255) / 255), lin(((t >> 8) & 255) / 255), lin((t & 255) / 255), (i * 0.618034 + 0.31) % 1], tall: s, from: -1, part: 1, seen: -1 });
     });
     this.old = true;
     if (this.casts === "still") this.cast();
@@ -221,8 +222,12 @@ export class Crowd {
   private last = new Matrix4();
   private lastPx = 0;
   private old = true;
-  /** px: how many pixels tall something one unit high is, one unit away. */
-  see(camera: Camera, px: number) {
+  private look = 0;
+  /**
+   * px: how many pixels tall something one unit high is, one unit away. dt: seconds since the last picture. A nearer or
+   * plainer version takes over by a short dissolve while you watch, and at once where nothing moves (dt 0) or it wasn't in sight.
+   */
+  see(camera: Camera, px: number, dt = 0) {
     this.m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     if (!this.old && this.lastPx === px && this.m4.equals(this.last)) return;
     this.last.copy(this.m4);
@@ -230,6 +235,8 @@ export class Crowd {
     this.frustum.setFromProjectionMatrix(this.m4);
     for (const k of this.kinds.values()) for (const s of k.sets) for (const x of s) x.n = 0; // (sizes may share one)
     this.drawn = [0, 0, 0];
+    const look = ++this.look;
+    let busy = false;
     const eye = camera.position;
     this.list.forEach((o, i) => {
       this.ball.set(o.c, o.r);
@@ -242,18 +249,37 @@ export class Crowd {
       const home = o.c.x > this.home[0] && o.c.x < this.home[2] && o.c.z > this.home[1] && o.c.z < this.home[3];
       const a = this.px[0] * (o.size === 0 ? 0.92 : 1.04) * (home ? 0.4 : 1);
       const b = this.px[1] * (o.size === 2 ? 1.04 : 0.92);
-      o.size = one > a && !this.plain ? 0 : one > b ? 1 : 2;
+      const size = one > a && !this.plain ? 0 : one > b ? 1 : 2;
+      if (size !== o.size) {
+        // (Turned round half way: carry on from there.)
+        o.part = o.from === size && o.part < 1 ? 1 - o.part : 0;
+        o.from = o.size;
+        o.size = size;
+      }
+      if (o.seen !== look - 1 || !dt || this.plain) o.part = 1;
+      else if (o.part < 1) o.part += dt / SWAP;
+      o.seen = look;
       this.drawn[o.size]++;
-      for (const x of o.k.sets[o.size]) this.add(x, o, i);
+      if (o.part >= 1 || o.k.sets[o.from] === o.k.sets[o.size]) {
+        o.part = 1;
+        o.from = -1;
+        for (const x of o.k.sets[o.size]) this.add(x, o, i, 0);
+        return;
+      }
+      busy = true;
+      const n = Math.min(31, Math.max(1, Math.round(o.part * 32)));
+      for (const x of o.k.sets[o.size]) this.add(x, o, i, n);
+      for (const x of o.k.sets[o.from]) this.add(x, o, i, 32 + n);
     });
     for (const k of this.kinds.values()) for (const s of k.sets) for (const x of s) this.close(x);
-    this.old = false;
+    this.old = busy;
   }
-  private add(x: Set_, o: (typeof this.list)[number], i: number) {
+  private add(x: Set_, o: (typeof this.list)[number], i: number, part: number) {
     if (x.n >= this.max) return;
     x.ids[x.n] = i;
     o.m.toArray(x.mesh.instanceMatrix.array, x.n * 16);
     x.tint.array.set(o.tint, x.n * 4);
+    x.tint.array[x.n * 4 + 3] += part * 2; // (lux.ts reads it back)
     x.n++;
   }
   private close(x: Set_) {

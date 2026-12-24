@@ -1,11 +1,11 @@
 import type { SkylineIdea } from "../../lib/api";
 import { useMoveOn } from "./CompanyCard";
 
-// Phase 33, where the company card was: the day's five ideas, each with its
-// one-line meaning. It moves the same way (after a while, or at a tap or a
-// key), and the list stays in the score panel, so nobody has to rush.
+// Where the company card was: the day's five ideas, by name only (phase 34).
+// It moves the same way (after a while, or at a tap or a key). What each one
+// means is in the score panel, below the score and the five results.
 // Every line here is DRAFT.
-export const IDEAS_MS = 9000;
+export const IDEAS_MS = 6000;
 export const IDEAS_TITLE = "Today's five ideas";
 
 export function IdeasList({ ideas }: { ideas: SkylineIdea[] }) {
@@ -27,7 +27,11 @@ export default function IdeasCard({ ideas, onDone }: { ideas: SkylineIdea[]; onD
       <h2 className="sky-card-title" id="sky-card-title">
         {IDEAS_TITLE}
       </h2>
-      <IdeasList ideas={ideas} />
+      <ul className="sky-idea-names">
+        {ideas.map((i) => (
+          <li key={i.id}>{i.name}</li>
+        ))}
+      </ul>
     </section>
   );
 }

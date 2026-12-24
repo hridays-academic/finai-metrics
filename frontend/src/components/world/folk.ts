@@ -22,6 +22,7 @@ export interface Goer {
   at?: P3;
   face?: number;
   speed?: number;
+  drift?: number;
   start?: number; // how far round the path they begin, 0 to 1
   cheer?: number;
   jump?: number;
@@ -126,6 +127,7 @@ interface One {
   look: number;
   h: number;
   seed: number;
+  drift: number;
   way: Way | null;
   go: Goer;
   gone: number;
@@ -308,7 +310,7 @@ export class Folk {
       const look = (go.look ?? (i * 7 + (i / n) * 3) | 0) % n;
       const way = go.path && go.path.length > 1 ? new Way(go.path) : null;
       const foot = (): Foot => ({ x: 0, z: 0, y: 0, turn: 0, toe: 0, fx: 0, fz: 0, ft: 0, up: false, t: 1 });
-      const o: One = { look, h: this.info.looks[look][1], seed: (i * 0.618034 + 0.137) % 1, way, go, gone: (go.start ?? 0) * (way?.length ?? 0), x: go.at?.[0] ?? 0, y: go.at?.[1] ?? 0, z: go.at?.[2] ?? 0, dir: go.face ?? 0, speed: 0, k: way ? 1 : 0, cheer: go.cheer ?? 0, wave: 0, sit: go.sit ? 1 : 0, feet: [foot(), foot()], fresh: true };
+      const o: One = { look, h: this.info.looks[look][1], seed: (i * 0.618034 + 0.137) % 1, way, go, gone: (go.start ?? 0) * (way?.length ?? 0), x: go.at?.[0] ?? 0, y: go.at?.[1] ?? 0, z: go.at?.[2] ?? 0, dir: go.face ?? 0, speed: 0, drift: 0, k: way ? 1 : 0, cheer: go.cheer ?? 0, wave: 0, sit: go.sit ? 1 : 0, feet: [foot(), foot()], fresh: true };
       return o;
     });
     this.tick(0, 0, null, true);
@@ -335,9 +337,12 @@ export class Folk {
     let sn = 0;
     this.list.forEach((o, i) => {
       if (o.way) {
-        const s = (o.go.speed ?? 1.6) * (0.55 + 0.45 * o.h) * (1 - this.joy);
-        o.speed = s;
-        o.gone += s * dt;
+        // Everyone on the same way round goes at the same pace, a little faster and slower by turns.
+        const w = 0.23 + 0.11 * o.seed;
+        const at = (o.go.drift ?? 0) * Math.sin(t * w + o.seed * 40);
+        o.speed = ((o.go.speed ?? 1.6) * 0.93 + (o.go.drift ?? 0) * w * Math.cos(t * w + o.seed * 40)) * (1 - this.joy);
+        o.gone += (o.go.speed ?? 1.6) * 0.93 * (1 - this.joy) * dt + at - o.drift;
+        o.drift = at;
         this.spot.dir = o.dir;
         o.way.at(o.gone, this.spot);
         o.x = this.spot.x;

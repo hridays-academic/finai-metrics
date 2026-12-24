@@ -35,7 +35,6 @@ export interface Built {
   /** The shed only: what each question's answer mends (shown), and what it replaces (hidden). */
   repairs?: { good: Object3D; bad?: Object3D }[];
   /** Where people walk, if not just along the front. */
-  strolls?: P3[][];
   doorPivot?: Group;
   /** Real water in its grounds: the middle, half its width and depth (depth 0: a round one) and how high it lies. */
   pools?: { x: number; z: number; w: number; d: number; y: number }[];

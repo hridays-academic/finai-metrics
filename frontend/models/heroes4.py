@@ -92,7 +92,7 @@ def column(m, x, y, z, h, r, seg=40, flutes=20):
         for s in (-1, 1):  # the scrolls, front and back
             for q in (-1, 1):
                 with m.at(s * r * 1.12, hh + r * 0.42, q * r * 0.98, rx=math.pi / 2 * q):
-                    m.lathe([(0, r * 0.12), (r * 0.12, r * 0.14), (r * 0.16, r * 0.06), (r * 0.24, r * 0.1), (r * 0.3, r * 0.02), (r * 0.42, r * 0.08), (r * 0.46, -r * 0.1)], M, r=r * 0.03, n=1, seg=16)
+                    m.lathe([(0, r * 0.12), (r * 0.12, r * 0.14), (r * 0.16, r * 0.06), (r * 0.24, r * 0.1), (r * 0.3, r * 0.02), (r * 0.42, r * 0.08), (r * 0.46, -r * 0.1), (0, -r * 0.1)], M, r=r * 0.03, n=1, seg=16)
         m.cbox(0, hh + r * 0.66, 0, r * 2.6, r * 0.3, r * 2.1, M, b=0.03)
         m.cbox(0, hh + r * 0.95, 0, r * 2.75, r * 0.65, r * 2.75, M, b=0.05)
 
@@ -223,7 +223,7 @@ def house(m):
                 m.cbox(w0 + px, TOPY - 1.55, 0.18, 1.2, 0.6, 0.5, M, b=0.06)
                 for q in (-1, 1):
                     with m.at(w0 + px + q * 0.46, TOPY - 1.3, 0.42, rx=math.pi / 2):
-                        m.lathe([(0, 0.08), (0.08, 0.08), (0.12, 0.04), (0.2, 0.07), (0.24, -0.06)], M, r=0.02, n=1, seg=14)
+                        m.lathe([(0, 0.08), (0.08, 0.08), (0.12, 0.04), (0.2, 0.07), (0.24, -0.06), (0, -0.06)], M, r=0.02, n=1, seg=14)
         for sg in (1, -1):
             with m.at(w1 if sg > 0 else w0, 0, WZ if sg > 0 else -D + 0.5, ry=math.pi / 2 * sg):
                 out = sg == s
@@ -253,7 +253,7 @@ def house(m):
         for q in range(12):
             a = q / 12 * TAU
             m.rod([(w0 + WW / 2 + math.cos(a) * 0.86, gy + 0.95 + math.sin(a) * 0.86 * 0.6, WZ + 0.04), (w0 + WW / 2 + math.cos(a) * 1.35, gy + 0.95 + math.sin(a) * 1.35 * 0.5, WZ + 0.04)], 0.06, GOLD, seg=5)
-        a0, a1, b0, b1, rh = w0 + 0.2, w1 - 0.2, -D + 0.7, WZ - 0.4, 3.6
+        a0, a1, b0, b1, rh = w0 - 0.05, w1 + 0.05, -D + 0.45, WZ - 0.4, 3.6  # (its foot reaches the moulding all round)
         cx, in_ = (a0 + a1) / 2, 5.0
         rp = [(a0, gy, b1), (a1, gy, b1), (a1, gy, b0), (a0, gy, b0), (cx, gy + rh, b1 - in_ + 3.4), (cx, gy + rh, b0 + in_)]
         m.quad(rp[1], rp[2], rp[5], rp[4], LEAD, cut=5)
@@ -294,7 +294,7 @@ def house(m):
         for i in range(15):
             w = 1.05 if i % 2 else 0.72
             m.box(-MW / 2 - 0.06 if s < 0 else MW / 2 + 0.06 - w, P + 0.05 + i * 0.86, -0.6, w, 0.8, 0.68, M, b=0.05)
-    m.box(-MW / 2 + 0.4, top, -D + 0.4, MW - 0.8, 0.12, D - 0.8, Tone(0xb9b3a4, "paving", 0.85), b=0.02)
+    m.box(-MW / 2 - 0.02, top, -D - 0.02, MW + 0.04, 0.12, D + 0.04, Tone(0xb9b3a4, "paving", 0.85), b=0.02)
     balustrade(m, -MW / 2, top + 0.1, 0.2, MW / 2 - 8.6)
     balustrade(m, 8.6, top + 0.1, 0.2, MW / 2 - 8.6)
     balustrade(m, MW / 2 + 0.2, top + 0.1, 0.2, D, math.pi / 2)
@@ -479,7 +479,7 @@ def grounds(m):
         # (The ground is flat here, so the pool stands a little proud and its floor is close under the water.)
         m.quad((x0, 0.06, z1), (x1, 0.06, z1), (x1, 0.06, z0), (x0, 0.06, z0), TILE, cut=8)
         for a, b in (((x0, z0), (x1, z0)), ((x1, z0), (x1, z1)), ((x1, z1), (x0, z1)), ((x0, z1), (x0, z0))):
-            m.quad((b[0], 0.06, b[1]), (a[0], 0.06, a[1]), (a[0], 0.5, a[1]), (b[0], 0.5, b[1]), Tone(0x2b7fa6, "panel", 0.2))
+            m.quad((a[0], 0.06, a[1]), (b[0], 0.06, b[1]), (b[0], 0.22, b[1]), (a[0], 0.22, a[1]), Tone(0x2b7fa6, "panel", 0.2))
         for i in range(3):
             m.box(x0, 0.06, z0 + 0.4, 0.7 * (3 - i), 0.1 * (i + 1), 2.4, TILE, b=0.02)
         for q in range(2):

@@ -246,9 +246,13 @@ class Model:
     def cbox(s, cx, y, cz, w, h, d, tone, **k):
         s.box(cx - w / 2, y, cz - d / 2, w, h, d, tone, **k)
 
-    def lathe(s, prof, tone, r=0.04, n=2, seg=24, smooth=None, a0=0.0, a1=TAU, bump=None):
+    def lathe(s, prof, tone, r=0.04, n=2, seg=24, smooth=None, a0=0.0, a1=TAU, bump=None, lining=False):
         """Turned on a lathe: prof is (radius, height) from the bottom up the outside. Corners are rounded by r."""
         if smooth is None:
+            # A button or a cap written from its middle down to its rim is the same solid: turned round, so it faces outwards.
+            # (A lining is the inside of something: it stays as it is.)
+            if not lining and prof[0][0] < 0.4 * max(p[0] for p in prof) and prof[0][1] > prof[-1][1] - 1e-9 and prof[0][1] > min(p[1] for p in prof) + 1e-6:
+                prof = prof[::-1]
             P2, N2 = rounded(prof, r, n, closed=False)
         else:
             P2 = np.asarray(smooth, float)
@@ -319,6 +323,11 @@ class Model:
 
     def slab(s, outline, z0, depth, tone, holes=(), b=0.04, r=0.05, n=3, bn=2, back=True, cut=0.0, hr=None):
         """A flat shape (x, y) with thickness along z, every edge rounded: walls with openings, brackets, plates."""
+        # (An outline listed clockwise would have its edges facing in.)
+        area = lambda pts: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, [*pts[1:], pts[0]]))
+        if area(list(outline)) < 0:
+            outline, r = list(outline)[::-1], r[::-1] if isinstance(r, (list, tuple)) else r
+        holes = [list(h) if area(list(h)) > 0 else list(h)[::-1] for h in holes]
         loops = [rounded(outline, r, n)]
         for h in holes:
             p, q = rounded(h, r if hr is None else hr, n)
@@ -430,8 +439,8 @@ class Model:
         with s.at(x, y, z):
             s.lathe([(r, -0.02), (r, h), (0, h)], tone, r=0.045, n=3, seg=seg)
 
-    def quad(s, a, b, c, d, tone, cut=1):
-        """A flat, one-sided patch, corners anticlockwise from the front."""
+    def quad(s, a, b, c, d, tone, cut=1, under=None):
+        """A flat, one-sided patch, corners anticlockwise from the front. under: a thin one's other side, in this colour."""
         a, b, c, d = (np.asarray(v, float) for v in (a, b, c, d))
         n = np.cross(b - a, d - a)
         n /= np.linalg.norm(n)
@@ -441,6 +450,13 @@ class Model:
         idx = np.arange((cut + 1) ** 2).reshape(cut + 1, cut + 1)
         f = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1).reshape(-1, 4)
         s.add(P, np.tile(n, (len(P), 1)), U, np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]), tone)
+        if under is not None:
+            q = [p - n * 0.03 for p in (a, b, c, d)]
+            s.quad(q[1], q[0], q[3], q[2], under)
+            for i, p in enumerate((a, b, c, d)):  # and its edges
+                o = (b, c, d, a)[i]
+                if np.linalg.norm(o - p) > 1e-6:
+                    s.quad(q[i], q[(i + 1) % 4], o, p, under)
 
     def sheet(s, fn, nu, nv, tone, double=0.0, C=None, edges="abcd"):
         """A soft surface: fn(u, v) gives points for u, v in 0..1 (arrays). `double` gives it a thickness."""
@@ -449,6 +465,9 @@ class Model:
         du, dv = np.gradient(P, axis=0), np.gradient(P, axis=1)
         N = np.cross(du, dv)
         N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9)
+        if double < 0:  # (thickness on the other side: the outside is still the outside)
+            double = -double
+            P = P + N * double
         lu = np.concatenate([np.zeros((1, nv + 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=-1), 0)])
         lv = np.concatenate([np.zeros((nu + 1, 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=-1), 1)], 1)
         UV = np.stack([lu.mean(1, keepdims=True).repeat(nv + 1, 1), lv.mean(0, keepdims=True).repeat(nu + 1, 0)], -1).reshape(-1, 2) * PX
@@ -459,11 +478,14 @@ class Model:
         s.add(P.reshape(-1, 3), N.reshape(-1, 3), UV, F, tone, C=c)
         if double:
             s.add((P - N * double).reshape(-1, 3), -N.reshape(-1, 3), UV, F[:, ::-1], tone, C=c)
-            for e in [v for k, v in zip("abcd", (idx[0], idx[-1][::-1], idx[:, 0][::-1], idx[:, -1])) if k in edges]:
+            inner = dict(zip("abcd", (idx[1], idx[-2][::-1], idx[:, 1][::-1], idx[:, -2])))
+            for k_, e in [(k, v) for k, v in zip("abcd", (idx[0], idx[-1][::-1], idx[:, 0][::-1], idx[:, -1])) if k in edges]:
                 p = P.reshape(-1, 3)[e]
                 q = (P - N * double).reshape(-1, 3)[e]
                 t = np.gradient(p, axis=0)
                 nn = np.cross(t, N.reshape(-1, 3)[e])
+                if (nn * (p - P.reshape(-1, 3)[inner[k_]])).sum() < 0:
+                    nn = -nn
                 k = len(e)
                 Fe = np.array([[i, i + 1, k + i + 1] for i in range(k - 1)] + [[i, k + i + 1, k + i] for i in range(k - 1)])
                 PP, NN = np.vstack([p, q]), np.vstack([nn, nn])
@@ -535,6 +557,8 @@ class Model:
 
     def objects(s, name):
         """One Blender object for each node, with a material slot for each skin."""
+        if not s.bones:
+            settle([p for parts in s.nodes.values() for p in parts], name)
         out = {}
         for node, parts in s.nodes.items():
             if not parts:
@@ -569,6 +593,146 @@ class Model:
             bpy.context.scene.collection.objects.link(e)
             e.parent = root
         return out
+
+
+GAP = 0.02  # about a centimetre: closer than this, two faces fight for the same place and flicker
+
+
+def facets(parts):
+    """The flat faces of every part: which part, which triangles, the way it faces, how far out it lies, its size."""
+    out = []
+    for i, p in enumerate(parts):
+        if p["skin"] == "leaf" or not len(p["F"]):
+            continue
+        P, F = p["P"], p["F"]
+        a = P[F[:, 0]]
+        c = np.cross(P[F[:, 1]] - a, P[F[:, 2]] - a)
+        L = np.linalg.norm(c, axis=1)
+        ok = L > 1e-7
+        if not ok.any():
+            continue
+        n = c / np.maximum(L, 1e-12)[:, None]
+        d = (n * a).sum(1)
+        key = np.column_stack([np.round(n * 100), np.round(d * 400)]).astype(np.int64)
+        u, inv = np.unique(key[ok], axis=0, return_inverse=True)
+        idx = np.flatnonzero(ok)
+        inv = inv.reshape(-1)
+        area = np.bincount(inv, L[ok] / 2)
+        for k in np.flatnonzero(area > 0.012):
+            t = idx[inv == k]
+            m = t[np.argmax(L[t])]
+            out.append((i, t, n[m], float(np.median(d[t])), float(area[k])))
+    return out
+
+
+def _flat(n):
+    """Two directions across a face."""
+    k = int(np.argmin(np.abs(n)))
+    u = np.cross(n, np.eye(3)[k])
+    u /= np.linalg.norm(u)
+    return np.stack([u, np.cross(n, u)])
+
+
+_W = np.array([[1 / 3, 1 / 3, 1 / 3], [0.94, 0.03, 0.03], [0.03, 0.94, 0.03], [0.03, 0.03, 0.94], [0.485, 0.485, 0.03], [0.485, 0.03, 0.485], [0.03, 0.485, 0.485], [0.6, 0.2, 0.2], [0.2, 0.6, 0.2], [0.2, 0.2, 0.6]])
+
+
+def _covers(A, B):
+    """How much of the flat triangles A lies on the flat triangles B (an estimate, from points spread over A)."""
+    lo, hi = B.reshape(-1, 2).min(0), B.reshape(-1, 2).max(0)
+    area = np.abs((A[:, 1, 0] - A[:, 0, 0]) * (A[:, 2, 1] - A[:, 0, 1]) - (A[:, 1, 1] - A[:, 0, 1]) * (A[:, 2, 0] - A[:, 0, 0])) / 2
+    W = _W
+    if area.max() > 1.0:
+        k = 14
+        W = np.array([[i, j, k - i - j] for i in range(k + 1) for j in range(k + 1 - i)], float) * 0.97 / k + 0.01
+    Q = np.einsum("wk,tkc->twc", W, A)
+    w = np.repeat(area / len(W), len(W))
+    Q = Q.reshape(-1, 2)
+    ok = ((Q > lo) & (Q < hi)).all(1)
+    Q, w = Q[ok], w[ok]
+    if not len(Q):
+        return 0.0
+    hit = np.zeros(len(Q), bool)
+    for b in B:
+        e = b[1] - b[0], b[2] - b[0]
+        det = e[0][0] * e[1][1] - e[0][1] * e[1][0]
+        if abs(det) < 1e-9:
+            continue
+        q = Q - b[0]
+        s_ = (q[:, 0] * e[1][1] - q[:, 1] * e[1][0]) / det
+        t_ = (q[:, 1] * e[0][0] - q[:, 0] * e[0][1]) / det
+        hit |= (s_ > 1e-3) & (t_ > 1e-3) & (s_ + t_ < 1 - 1e-3)
+    return float(w[hit].sum())
+
+
+def clashes(parts, reach):
+    """Pairs of faces of different parts that look the same way, lie over one another and are nearer than `reach`."""
+    fs = facets(parts)
+    by = {}
+    for k, f in enumerate(fs):
+        by.setdefault(tuple(np.round(f[2] * 50).astype(int)), []).append(k)
+    pairs = []
+    for ks in by.values():
+        if len(ks) < 2:
+            continue
+        ks = sorted(ks, key=lambda k: fs[k][3])
+        ax = _flat(fs[ks[0]][2])
+        T = [parts[fs[k][0]]["P"][parts[fs[k][0]]["F"][fs[k][1]]] @ ax.T for k in ks]
+        lo = np.array([t.reshape(-1, 2).min(0) for t in T])
+        hi = np.array([t.reshape(-1, 2).max(0) for t in T])
+        d = np.array([fs[k][3] for k in ks])
+        for i in range(len(ks)):
+            j1 = np.searchsorted(d, d[i] + reach)
+            if j1 <= i + 1:
+                continue
+            q = slice(i + 1, j1)
+            wide = np.minimum(hi[i], hi[q]) - np.maximum(lo[i], lo[q])
+            for j in np.flatnonzero((wide > 0.012).all(1)) + i + 1:
+                if fs[ks[i]][0] == fs[ks[j]][0]:
+                    continue
+                a, b = (i, j) if fs[ks[i]][4] < fs[ks[j]][4] else (j, i)
+                over = _covers(T[a], T[b]) or _covers(T[b], T[a])
+                if over > 0.002:
+                    pairs.append((ks[i], ks[j], over))
+    return fs, pairs
+
+
+def settle(parts, name=""):
+    """
+    Two faces in the same place flicker: which one is drawn changes with every step you take. So wherever two parts have
+    faces that lie over one another nearer than GAP, the outer one (or the smaller, if they are level) is moved out until
+    there is a real gap. Only that face of the part moves, with the edges that meet it.
+    """
+    for go in range(5):
+        if not _apart(parts, name):
+            break
+
+
+def _apart(parts, name):
+    fs, pairs = clashes(parts, 0.12)
+    order = sorted(range(len(fs)), key=lambda k: (round(fs[k][3] / 6e-4), -fs[k][4], k))
+    rank = {k: i for i, k in enumerate(order)}
+    under = {}
+    for a, b, _ in pairs:
+        lo, hi = (a, b) if rank[a] < rank[b] else (b, a)
+        under.setdefault(hi, []).append(lo)
+    off = np.zeros(len(fs))
+    for k in order:
+        for u in under.get(k, ()):
+            off[k] = max(off[k], fs[u][3] + off[u] + GAP - fs[k][3])
+    off[off < 1e-6] = 0
+    moved = np.flatnonzero(off)
+    for k in moved:
+        i, t, n, _, _ = fs[k]
+        p = parts[i]
+        P0 = p.setdefault("P0", p["P"].copy())
+        q = np.round(P0 * 5000).astype(np.int64)
+        mine = {tuple(v) for v in q[np.unique(p["F"][t])]}
+        w = np.fromiter((tuple(v) in mine for v in q), bool, len(q))
+        p["P"][w] += n * off[k]
+    near = sum(1 for a, b, _ in pairs if abs(fs[a][3] - fs[b][3]) < GAP - 1e-6)
+    if len(moved):
+        print(f"== {name}: {near} pairs of faces were in one place; {len(moved)} moved out, at most {off.max():.3f}", flush=True)
+    return len(moved)
 
 
 class _At:
