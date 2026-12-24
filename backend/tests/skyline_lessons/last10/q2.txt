@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+joggers | firefighters | people who climb mountains | ice skaters | kids | cyclists | doctors | farmers | basket ballers | sailors | people with diabetes | tall people
+# wrong
+a chair | milk | sharks | the sun | a phone | a window

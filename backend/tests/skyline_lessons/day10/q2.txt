@@ -1,0 +1,15 @@
+# Who might need their own special kind of shoes?
+# right: careful
+runners | ballet dancers | footballers | babies | nurses | builders | hikers | swimmers | cyclists | soldiers | firefighters | tap dancers | basketball players | skiers | ice skaters | brides | old people | farmers | chefs | cricketers | golfers | children | astronauts | divers | climbers | doctors | people with big feet | pregnant women | wheelchair users | school pupils | models | tennis players | horse riders | surgeons | police officers | gymnasts | bowlers | electricians | factory workers | mountain climbers
+# right: lazy
+athletes | dancers | kids | workers | runners | babies | sports people | old people | soldiers | hikers
+# right: young, funny
+clowns | giants | horses | my dog | people with six toes | spies | cinderella | elves | tall people who want flat shoes | robots | bigfoot
+# right: india
+kabaddi players | kathak dancers | bride | cricket players | postman | construction workers | trekkers | rice farmers
+# right: spelling
+footballars | balerinas | dancars | nurces | astranauts | cyclers | fire fighter | bilders | runers | climers
+# right: non-native, long
+the people who run | persons with pain in the feet | women who walk in heels | the persons who work in the snow | people who stand all day | the workers with electricity | someone with one leg longer | diabetics | fishermen | skateboarders | sailors | motorcyclists | wedding guests | people with flat feet | toddlers learning to walk | rugby players | boxers | volleyball players | fencers | snowboarders | waiters | cleaners | actors | businessmen | teachers who stand | miners | butchers | gardeners | people who live in rainy places | beach goers | hockey players | jockeys | people with wide feet | blind people | referees | dog walkers | marathon runners | ghosts who dance
+# wrong
+snakes | fish | a table | cars | trees | the moon | bananas | a book | water | nothing | idk | clouds | worms | whales | stones | a phone | computers | pizza | yes | no | a house | the sun | rain | homework | a sofa | a sandwich | a river | jellyfish | money | love | a chair | music | cheese | a train | bricks | grass | a box | windows | milk | a door

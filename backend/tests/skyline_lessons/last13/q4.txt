@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+flavours | currency | how spicy | the packaging | signs | cooking style | prices on the menu | vegetarian food | the workers | holidays | the sauces | breakfast
+# wrong
+the sun | the president | the roads | dinosaurs | the rivers | a cat

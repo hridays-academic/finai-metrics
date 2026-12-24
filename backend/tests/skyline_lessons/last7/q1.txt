@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+bagels | egg tarts | flapjacks | puff pastry | potato wedges | focaccia | meringues | pies | nan bread | gingerbread men | cup cakes | biscits
+# wrong
+milk | a lollipop | fried eggs | soup | jam | a knife

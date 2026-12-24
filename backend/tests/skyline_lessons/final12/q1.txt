@@ -1,0 +1,4 @@
+# right: written from the question alone, never used to change a list before its first run
+concert tickets | a new iphone | toilets | roller coasters | free food | a doctor | the bus | petrol | vaccines | football tickets | taxis | limited trainers | a job | school admission | the playstation 5 | hospital beds | cinema seats | water in a dry summer | black friday deals | autographs
+# wrong
+air | sunshine | homework | sand | love | grass | being sick | exams | clouds | nothing

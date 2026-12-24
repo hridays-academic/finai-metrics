@@ -1,0 +1,15 @@
+# Look at a cereal box. What can you find on it?
+# right: careful
+the name | the brand logo | a cartoon character | the price | the ingredients | a bar code | the best before date | nutrition facts | a picture of the cereal | a recipe | a game or puzzle | the weight | allergy warning | recycling symbol | the maker's address | a prize offer | a slogan | bright colours | a picture of milk | serving size | website | customer service number | calories | vitamins | how to open it | qr code | country it was made in | a competition | health claims | sugar content | batch number | a photo of fruit | instructions | a coupon | storage advice
+# right: lazy
+name | logo | price | picture | barcode | ingredients | colours | words | date | cartoon | weight | sugar | mascot
+# right: young, funny
+a tiger | a maze | a monkey | a mask to cut out | jokes | a word search | a free toy inside sign | a bowl | a rabbit | a spoon | a smiling sun | fun facts
+# right: india
+green dot for veg | mrp | fssai number | expiry date | manufacturing date | net weight | toll free number | made in india
+# right: spelling
+ingrediants | nutrishun | bar kode | expirey date | calorys | vitamens | recepie | adress | picher of the cereal | alergy info | slogen
+# right: non-native, long
+the date until you can eat it | the list of what is inside | photo of the flakes | how many grams | the quantity of sugar | the telephone of the company | tables with numbers of energy | the symbol for recycle | trade mark | a famous sports person | halal sign | the size | the flavour | a new recipe sign | gluten free | fibre | protein | salt | a drawing | a tear line | a big letter K | 20% extra free | small print | social media names | the type of cereal | a map | sell by date | a safety warning | quiz | patent number
+# wrong
+a car engine | my homework | an elephant that is alive | water | the moon | shoes | a phone | my mum | a table | sand | petrol | a football match | rain | music | a window that opens onto the garden | a bed | electricity | trousers | nothing | idk | love | a real dog | a tree | a hospital | glass | a swimming pool | the internet | a lock | a train | snow | a teacher | metal | air conditioning | a key | money | a bank | wood | yes | the sea | a battery

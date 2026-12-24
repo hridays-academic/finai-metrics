@@ -1,0 +1,4 @@
+# right: written from the question alone, never used to change a list before its first run
+supermarket | the market | a bakery | restaurants | hotels | online | cafes | corner shop | a school | a cake factory | hospital | by the road | wholesaler | neighbours | the army | a cruise ship | burger shop | food festival | petrol station | a village shop
+# wrong
+the moon | a bank | library | a shoe shop | in the sea | a dentist | bus stop | a phone shop | mars | the chickens

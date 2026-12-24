@@ -1,0 +1,4 @@
+# right: written from the question alone, never used to change a list before its first run
+electric cars | bread | medicine | solar panels | bus tickets | houses | school books | rice | gas | milk | bikes | university | water | wheelchairs | fertiliser | glasses | childcare | vaccines | train travel | heating
+# wrong
+cigarettes | a yacht | diamonds | beer | a private jet | sweets | lottery tickets | a palace | gold chains | a sports car

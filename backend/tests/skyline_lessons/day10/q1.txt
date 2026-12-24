@@ -1,0 +1,15 @@
+# Suddenly everyone wants a new house. What do builders need more of?
+# right: careful
+bricks | cement | wood | workers | nails | glass | paint | pipes | tiles | sand | steel | electricians | plumbers | doors | windows | roof tiles | concrete | tools | cranes | diggers | wires | screws | land | architects | trucks | hammers | carpenters | ladders | plaster | bathtubs | light bulbs | stones | insulation | sinks | helmets | drills | kitchen cupboards | gravel | taps | toilets
+# right: lazy
+bricks | wood | cement | people | tools | sand | money | glass | metal | paint | land
+# right: young, funny
+lego no real bricks | hard hats | big yellow diggers | tea for the builders | sandwiches for the workers | door bells | lots of strong people | wheelbarrows
+# right: india
+cement bags | iron rods | marble | mistri | labour | jcb | bamboo for scaffolding | whitewash | bajri
+# right: spelling
+briks | ciment | windos | electrision | plummers | stell | hamers | conkrete | tyles | woood
+# right: non-native, long
+the material of construction | the persons who build | the tubes for the water | the machines that lift | cables for electricity | the men who paint | wood for the floor | glue | varnish | scaffolding | mixers for the cement | planks | locks | carpets | radiators | solar panels | gutters | safety boots | gloves | tape measures | saws | rope | water | electricity | petrol for the machines | bulldozers | door handles | sockets | engineers | roofers | bricklayers | planning permission | timber | slate | aluminium | plasterboard | mortar | chimneys | fences
+# wrong
+ice cream | shoes for babies | school books | fish | a football | tickets | perfume | bananas | flowers | toys | lipstick | nothing | idk | songs | movies | a violin | cows | medicine | chocolate | video games | a swimming teacher | love | the moon | pencils for school | cakes | a plane | dentists | a cat | crisps | watches | jewellery | yes | no | trousers | poems | a submarine | tennis balls | shampoo | sushi | rockets

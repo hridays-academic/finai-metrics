@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+timber | roofers | glass | wires | hammers | concrete | doors and windows | diggers | architects | bathtubs | insulation | taps
+# wrong
+lipstick | a swimming coach | novels | pears | tennis rackets | a doctor

@@ -1,0 +1,4 @@
+# right: written from the question alone, never used to change a list before its first run
+plant flowers | play nice music | share cookies | clean the street | say hello | cut the hedge | lend us tools | give us apples | walk my dog | put up pretty lights | be quieter | smile at me | help carry bags | let us use the pool | paint the fence | feed my cat | clear snow | tell funny jokes | mow the grass | invite us over
+# wrong
+shout at us | play drums at night | throw rubbish | block our gate | steal my ball | burn leaves near us | nothing | a banana | charge me rent | be rude

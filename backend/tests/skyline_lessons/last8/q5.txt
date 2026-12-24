@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+flask | shopping bag | containers | dishcloth | batteries that charge | glass bottle | cutlery | a mug | hankies | reusable straws | cloth masks | school bag
+# wrong
+ice cream | paper cup | a stamp | tissue | a cookie | fuel

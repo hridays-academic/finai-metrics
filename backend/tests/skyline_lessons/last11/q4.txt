@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+an apartment | a lorry | college | a cow | gold | tv | a shop to rent | medicine | swimming pool | sewing machine | a fridge | a motorcycle
+# wrong
+gum | crisps | a pen | friendship | an apple | the sun

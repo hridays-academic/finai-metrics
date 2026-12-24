@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+fish | nice cheese | train trips | sports equipment | flowers | better phones | art classes | lego | trainers | presents | fresh juice | spa days
+# wrong
+cheapest noodles | second hand coats | homework | nothing | air | stale bread

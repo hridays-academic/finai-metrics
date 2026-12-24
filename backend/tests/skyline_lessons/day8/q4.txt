@@ -1,0 +1,15 @@
+# Name something that one country is famous for making.
+# right: careful
+watches from switzerland | italian pizza | french cheese | german cars | japanese electronics | belgian chocolate | indian tea | scottish whisky | swedish furniture | persian carpets | dutch tulips | brazilian coffee | american films | chinese porcelain | silk | swiss chocolate | french wine | italian shoes | korean phones | indian spices | cuban cigars | turkish delight | greek yoghurt | spanish olive oil | danish butter | german beer | swiss knives | japanese knives | italian sports cars | french perfume | sri lankan tea | russian dolls | finnish saunas | mexican tequila | canadian maple syrup | thai silk | kashmir shawls | irish butter
+# right: lazy
+cheese | watches | cars | chocolate | tea | pizza | wine | coffee | anime | sushi | pasta | carpets | tulips
+# right: young, funny
+lego from denmark | anime from japan | kpop | nintendo games | croissants | pokemon | cuckoo clocks | toyota cars | kimchi | samurai swords | bollywood films
+# right: india
+sarees | yoga | basmati rice | darjeeling tea | bangles | pashmina | cricket bats | software
+# right: spelling
+swis watches | choclate | porcelin | parfume | spagetti | carpits | whiskey | sushy | cheeze | electronicks
+# right: non-native, long
+the clocks of switzerland | cars of germany like bmw | the perfumes of france | the coffee of colombia | the fashion of italy | the phones of korea | bananas from ecuador | cocoa of ivory coast | diamonds from south africa | roses from kenya | toys from china | lace | boomerangs | didgeridoos | ukuleles | bagpipes | kilts | tapas | steel | wooden shoes | tacos | poutine | paper lanterns | origami paper | rum | vodka | saunas | cork | ceramic tiles | olive oil | batik | leather bags | computers chips from taiwan | bicycles | guitars | glass from venice | cashmere | robots
+# wrong
+air | water | sand | the moon | happiness | everything | nothing | homework | idk | rain | money | countries | flags | people | sleep | my school | mountains | the sea | snow | dogs | yes | no | clouds | weather | the sun | love | trees | dust | stones | shadows | oxygen | time | language | grass | babies | a volcano | monday | my mum | walking | history

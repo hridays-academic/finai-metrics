@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+a picture of milk | logo | sugar amount | a mascot | slogan | use by date | a maze game | the word new | health claims | website | a coupon | where its made
+# wrong
+a lion that is real | a sofa | my dog | petrol | a bus | the moon

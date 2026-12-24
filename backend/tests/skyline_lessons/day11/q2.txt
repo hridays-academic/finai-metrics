@@ -1,0 +1,15 @@
+# What does a new pizza shop worker need to learn in the first week?
+# right: careful
+how to make the dough | how to use the oven | the menu | washing hands | how to take orders | how to use the till | how to cut pizza | food safety | how to clean tables | how to talk to customers | how much cheese to put | how to fold boxes | the prices | allergies | how to spread the sauce | how to answer the phone | how long to bake | fire safety | how to throw the dough | where things are kept | opening and closing the shop | how to use a knife safely | the delivery routes | the uniform rules | how to deal with complaints | names of the staff | how to store food | how to give change | teamwork | the recipes | how to mop the floor | how to use the card machine | portion sizes | working fast | how to load the dishwasher | first aid | how to chop vegetables | the computer system | their shifts | how to lift heavy bags
+# right: lazy
+making pizza | cooking | cleaning | the menu | recipes | toppings | orders | dough | safety | manners | the oven
+# right: young, funny
+not to eat all the pizza | how to spin the dough on one finger | not to put pineapple on everything | how not to burn it | how not to drop pizza | to smile
+# right: india
+how to use the billing machine | speaking hindi with customers | veg and non veg separate | riding the scooter | hygiene | upi payments | home delivery
+# right: spelling
+how to make doh | the recepies | clening | hygene | the menue | how to use the ovin | taking orderz | custamer service | saftey | cuting pizza
+# right: non-native, long
+to put the ingredients in the good order | the time of cooking | how to be polite with the clients | to receive the money | to wash the plates | to serve the tables | how to turn on the oven | the hours of work | the sizes of the pizzas | how to prepare the salad | which topping goes on which pizza | be on time | put on gloves | how to use the machines | slicing | kneading | the phone number | making drinks | carrying plates | tying the apron | to work under pressure | following the rules | packing orders | the wifi password | how to say sorry | grating cheese | checking dates on food | what to do in a fire | rubbish and recycling | stretching the base | where the toilet is | listening | upselling | discounts | special offers | counting money | the bosses name | how to use the fridge | patience | how to close the shop
+# wrong
+how to fly a plane | brain surgery | swimming | french history | how to play the violin | nothing | idk | to drive a train | algebra | a banana | the moon | how to build a house | ballet | shakespeare | milking cows | how to sew | chess | yes | no | pizza is yummy | how to buy a car | painting portraits | skiing | rocket science | how to cut hair | football | how to fix a car | capital cities | gardening | poetry | singing | knitting | photosynthesis | fishing | dinosaurs | mountain climbing | latin | how to train a dog | geography | karate

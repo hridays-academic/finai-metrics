@@ -1,0 +1,15 @@
+# Where can you be stuck with just one place to buy a snack?
+# right: careful
+on a plane | at the cinema | on a train | at a football stadium | at an airport | on an island | in a hospital | at school | at a theme park | at a petrol station | at a museum | on a ferry | at a zoo | on a mountain | at a concert | in a small village | at a motorway stop | at the beach | on a cruise ship | in a hotel | at a campsite | at a swimming pool | at a theatre | at a ski resort | at a bus station | in the desert | at a festival | in a prison | at an office | in a national park | at a castle | at a golf course | at the circus | in a library with a cafe | at an ice rink | on a coach trip | in the countryside | in the army | at a race track | at night in a small town
+# right: lazy
+plane | cinema | train | school | airport | stadium | island | hospital | zoo | beach | park
+# right: young, funny
+in space | grandma's village | on a boat with my uncle | at the top of a rollercoaster | in the middle of nowhere | my dad's boring office | in antarctica | a haunted house
+# right: india
+railway platform at night | on a hill station | ipl match | in the train in general coach | at a dhaba on the highway | hostel | temple town | pvr
+# right: spelling
+on a plain | sinema | airpot | stadeum | iland | hospitle | teme park | musuem | camp sight | skool
+# right: non-native, long
+in the fly to london | in the plane during the travel | when you wait in the hospital | on the highway | in the mountain refuge | at the match of football | in the boat | a village with one shop | on a farm | in the forest | in a fairground | at a water park | in a waiting room | at a lighthouse | in the metro | on a submarine | in an exam centre | at a tennis match | at a wedding hall | in a factory | on an oil rig | at a science centre | in the opera | at a bowling alley | at a trampoline park | at summer camp | in a tunnel train | a car park at night | on a tour bus | at a rest stop | at a sports centre | in the jungle | on a safari | in a palace | at the top of a tower | on a night bus | at the border | in a university | an aquarium | at an amusement park
+# wrong
+in a big city | at a shopping mall | in a supermarket | at a food court | in new york | nothing | idk | a banana | at a street market | yes | no | on a busy high street | crisps | in a bakery | chocolate | in london | in mumbai | online | popcorn | a food festival | downtown | in a town full of shops | in a grocery store | in tokyo | in my kitchen | in my bed | in my house | at home | the fridge | amazon | times square | a sandwich | in a row of cafes | in a street full of restaurants | a snack | paris | my mum | a hot dog | a market | the internet

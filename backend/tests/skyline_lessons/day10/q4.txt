@@ -1,0 +1,15 @@
+# What does a cafe have to buy again and again?
+# right: careful
+milk | coffee beans | sugar | cups | napkins | bread | tea bags | cakes | butter | eggs | straws | cleaning spray | water | cheese | lids | flour | fruit | chocolate | soap | toilet paper | ice | paper bags | spoons made of wood | receipt rolls | vegetables | ham | cream | syrup | oil | washing up liquid | sponges | electricity | salt | juice | biscuits | oat milk | jam | gas | bin bags | flowers for the tables
+# right: lazy
+coffee | milk | tea | sugar | food | cups | bread | water | cake | ingredients | drinks
+# right: young, funny
+marshmallows | sprinkles | whipped cream | hot chocolate powder | a new mop | cookies | ice cream | bananas for smoothies | pens because people steal them
+# right: india
+samosas | chai patti | paneer | elaichi | paper cups | gas cylinder | biscuit | maggi | ginger | sauce sachets
+# right: spelling
+cofee | shugar | mlik | napkinns | brede | choclate | tee | straus | buter | tissus
+# right: non-native, long
+the grains of coffee | paper for clean the hands | the bread for the sandwiches | soap for wash the plates | the milk for the cappuccino | cinnamon | honey | ketchup | mustard | tomatoes | lettuce | avocados | croissants | muffins | cocoa powder | vanilla | lemons | takeaway boxes | paper plates | wooden stirrers | coffee filters | aprons | gloves | ink for the printer | light bulbs | yoghurt | nuts | bacon | potatoes | pasta | soft drinks | bottled water | ice cubes | plasters | stickers for the cups | hand towels | detergent | newspapers | sausages | onions
+# wrong
+a building | a coffee machine | a sofa | an oven | a car | the moon | tables | chairs | a sign | a fridge | a piano | nothing | idk | a door | windows | a swimming pool | homework | the floor | a roof | love | customers | an elephant | a tv | a house | diamonds | shoes for a horse | a boat | a helicopter | a wall | paintings | a dishwasher | a phone box | sunshine | friends | a football | an air conditioner | a toaster | happiness | books for school | yes

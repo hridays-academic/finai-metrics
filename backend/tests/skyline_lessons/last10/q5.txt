@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+olive oil | watches | perfume | carved wooden toys | cricket bats | sweets | fish | football shirts | noodles | computers | honey | video games
+# wrong
+dust | my brother | power cuts | the weather | dirty rivers | exams

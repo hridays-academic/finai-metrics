@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+battery dies | torn | stale | it doesn't fit | not real gold | the buttons are stuck | it makes a weird noise | a bug in the food | it arrived broken | colour faded | the box was empty | it gave me a shock
+# wrong
+beautiful | the shop was nice | a tree | it's exactly right | yes | good price

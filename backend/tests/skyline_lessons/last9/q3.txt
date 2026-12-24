@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+mud | a piano | clouds | chocolate | grass | spiders | tomatoes | ice | rocks | a cow | soup | balloons
+# wrong
+pound coins | a cheque | silver | paypal | notes | gold bars

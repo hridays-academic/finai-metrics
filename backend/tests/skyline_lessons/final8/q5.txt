@@ -1,0 +1,4 @@
+# right: written from the question alone, never used to change a list before its first run
+a water bottle | cloth bags | glass jars | lunch box | metal straw | rechargeable batteries | towels | a coffee cup | handkerchief | plates | cloth nappies | razor | tupperware | a fountain pen | old jam jars | wooden spoon | cotton napkins | clothes | toolbox | an umbrella
+# wrong
+paper tissue | a banana | toilet roll | a used match | plaster | a burnt candle | chewing gum | an egg | a firework | food

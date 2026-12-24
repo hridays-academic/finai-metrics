@@ -1,0 +1,15 @@
+# If your family suddenly had more money, what would you buy more of?
+# right: careful
+holidays | new clothes | meals in restaurants | books | toys | a bigger house | a car | jewellery | fresh fruit | meat | better shoes | cinema tickets | electronics | furniture | organic food | plane tickets | video games | chocolates | a new phone | music lessons | presents for friends | gym membership | taxis | perfume | sports equipment | concert tickets | flowers | cakes | fish | cheese | paintings | a laptop | theme park trips | haircuts | coffee from a cafe | pets | a bigger tv | jewelry | trainers | makeup
+# right: lazy
+clothes | food | shoes | car | games | sweets | house | phone | holidays | gold | pizza | toys
+# right: young, funny
+a swimming pool | lego | ice cream | a pony | sushi every day | roblox robux | a llama | gaming pc | a rollercoaster | seven dogs | football stickers | nice cheese
+# right: india
+sarees | mithai | biryani | ghee | paneer | gold jewellery | dry fruits | a scooter | mangoes | ac
+# right: spelling
+cloths | holidayes | choclates | jewelery | resturant food | vidio games | toyes | shoos | labtop | furnitur
+# right: non-native, long
+travels to other countries | dinner in the restaurant | good quality meat | clothes of brand | tickets for football match | more fruits and vegetables | private lessons | a house with a garden | a washing machine | camera | bicycles | fancy pens | books and comics | ski trips | boat | wine | steak | designer bags | a cleaner | babysitter | insurance | solar panels | hotel nights | headphones | board games | plants | a piano | watches | netflix and other streaming | spa days
+# wrong
+instant noodles | second hand clothes | bus tickets | cheap bread | air | happiness | love | money | nothing | friends | time | the cheapest rice | old shoes from my cousin | sleep | homework | debt | supermarket own brand beans | rain | sunshine | a loan | my brother | idk | patched trousers | stale bread | free samples | poor quality shoes | a smile | luck | health | peace | leftover food | noodles in a packet | second hand books | repairs for my old shoes | cheap plastic shoes | yes | the sky | gravity | taxes | bills

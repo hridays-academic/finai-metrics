@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+a mortgage | they are scared | girlfriend | sick mum | bad weather there | no friends there | cost of travel | a farm | they're too old | religion | no nursery | noise
+# wrong
+a better salary | bigger office | carrots | sunny weather there | seven | free car

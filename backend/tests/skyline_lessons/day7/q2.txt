@@ -1,0 +1,15 @@
+# You spend all Saturday on your phone. What could you have done with that day instead?
+# right: careful
+played football | read a book | gone swimming | done my homework | visited my grandparents | gone for a walk | learned to cook | tidied my room | met my friends | gone to the park | practised the guitar | painted a picture | gone to the cinema | helped my parents | ridden my bike | baked a cake | slept | studied for a test | watched a match | gone shopping | played chess | gone to the beach | worked a part time job | learned a language | planted flowers | gone hiking | written a story | cleaned the house | played board games | gone to a museum
+# right: lazy
+sleep | study | read | play | homework | walk | cricket | swim | cook | gym | sports | draw | clean | dance | run
+# right: young, funny
+built a pillow fort | taught my dog to sit | annoyed my brother | eaten a hundred pancakes | become a ninja | built a lego castle | climbed a tree | made slime | had a water fight | invented something | gone to the moon | made a robot | played hide and seek | flown a kite
+# right: india
+played gully cricket | gone to nani's house | gone to tuition | helped mummy in the kitchen | gone to the temple | played carrom | played kabaddi | gone to the mela | learned classical dance | gone to the market with papa
+# right: spelling
+readed a book | swiming | fotball | playd outside | studdied | homwork | visted my granny | gone to the libary | exersise | praktised piano
+# right: non-native, long
+to make sport with my friends | go out and play in the nature | spend time with my family | do my school works | help my father in the shop | to learn to swim | going in the forest | play the violin | earn some money by washing cars | finish my science project | go to a birthday party | do yoga | take care of my little sister | volunteer at the animal shelter | go fishing | go skating | sing in a choir | make jewellery | learn to code | do gardening | go bowling | watch a film | meditate | go to a concert | take photos of birds
+# wrong
+be on my phone | scroll instagram | charge the phone | a cat | blue | banana | my phone | nothing | idk | table | the moon | pizza | seven | yes | no | rain | a car | scroll more | use my phone | tiktok | watch reels | text my friends all day | phone games | on my phone again | a chair | happiness | shoes | a tree | saturday | sunday | money | battery | wifi | screen | a new phone | apple | xyz | green | my mum | the government

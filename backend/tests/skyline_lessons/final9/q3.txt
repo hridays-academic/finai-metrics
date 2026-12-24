@@ -1,0 +1,4 @@
+# right: written from the question alone, never used to change a list before its first run
+ice cream | bananas | sand | elephants | water | leaves | eggs | snowballs | bricks | flowers | cheese | live fish | jelly | toilet paper | feathers | soap | rotten apples | my little brother | cars | butterflies
+# wrong
+gold | coins | silver bars | dollar notes | credit cards | bitcoin | rupee notes | euros | bank transfers | cash

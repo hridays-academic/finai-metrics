@@ -1,0 +1,4 @@
+# right: written from the question alone, never used to change a list before its first run
+meat | holidays | new clothes | eating at restaurants | better shoes | toys | a bigger tv | fruit | cinema trips | organic food | jewellery | games | taxis | perfume | books | chocolates | concert tickets | a new sofa | branded bags | steak
+# wrong
+old bread | instant noodles because they are cheap | second hand socks | bus rides because cheaper | cheap rice | nothing | homework | used furniture | the moon | water from the tap

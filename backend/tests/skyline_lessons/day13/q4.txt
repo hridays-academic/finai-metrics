@@ -1,0 +1,15 @@
+# What might a restaurant chain need to change when it opens in a new country?
+# right: careful
+the menu | the language on the menu | prices | spices | the meat it uses | opening hours | the name | the size of portions | the uniforms | the music | the ingredients | how it pays staff | the currency | the adverts | the suppliers | forks to chopsticks | the drinks | halal food | the logo | how spicy it is | the decorations | the website | the laws it follows | food safety rules | the packaging | the seating | the colours | the way staff greet people | the desserts | vegetarian dishes | delivery by scooter | tax | the plugs | the holidays it closes on | the recipes | the staff | breakfast food | tipping | the slogan | alcohol
+# right: lazy
+food | menu | language | prices | money | name | staff | taste | workers | recipes | rules
+# right: young, funny
+no beef burgers | how loud the music is | the mascot | the toys in the kids meal | the toilets | which side the drive through is on | sauce | pineapple on pizza
+# right: india
+more veg options | no beef | paneer instead of beef | eating with hands | masala | jain food | rupees | festival offers
+# right: spelling
+langage | menue | prizes of food | spises | resipes | advertisment | uniformes | currancy | portoins | suplyers
+# right: non-native, long
+the flavour of the food | to speak the language of the country | the hours of dinner | the type of the bread | the quantity of sugar | the publicity | the salaries | to use local products | the coins | the religion rules | how the people pay | the size of the tables | the plates | the temperature of drinks | allergy labels | measurements | the wifi rules | the managers | the kitchen machines | no pork | the cooking oil | the building style | the rent | the chairs | the culture | the way to order | the queue system | smoking areas | the recipe of the sauce | the type of rice | working hours | the contracts | training | the customs papers | the season dishes | ice in drinks | the photos on the menu | the signs | the app | the cups
+# wrong
+nothing | the moon | idk | a banana | yes | no | the weather | the planet | gravity | the people of the country | the king | the flag of the country | the sea | the capital city | the alphabet | my homework | the mountains | the time of sunrise | the country's history | dinosaurs | the rivers | love | the sun | seven | the airport | the roads | the schools | the president | the football team | the trees | the national anthem | a cat | the climate | stars | the borders | the traffic | mars | oxygen | the hospitals | the stadium

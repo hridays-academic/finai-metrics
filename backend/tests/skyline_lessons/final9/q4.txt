@@ -1,0 +1,4 @@
+# right: written from the question alone, never used to change a list before its first run
+bread | houses | a cinema ticket | petrol | chocolate bars | school fees | gold | milk | bus fare | rent | a haircut | shoes | eggs | newspaper | train tickets | coffee | land | vegtables | toys | a wedding
+# wrong
+calculators | phone calls abroad | air | computers | hugs | televisions | sunshine | sleep | dvd players | rain

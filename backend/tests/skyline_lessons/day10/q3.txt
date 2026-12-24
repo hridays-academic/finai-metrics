@@ -1,0 +1,15 @@
+# You buy something and want your money back. What could be wrong with it?
+# right: careful
+it's broken | wrong size | it doesn't work | it's out of date | it's fake | there's a hole in it | a part is missing | it's dirty | it's the wrong colour | it's dangerous | it's been used before | it's scratched | it smells bad | it isn't what the picture showed | it arrived late | it's the wrong item | it stopped working after a day | it's mouldy | it's too small | the zip is stuck | the battery is dead | it leaks | it's torn | it makes a strange noise | the screen is cracked | it has a stain | it gives electric shocks | it's empty | the lid is broken | it has sharp edges | it's bad quality | the label lied | it's rotten | the colour washes out | instructions are missing | the buttons don't work | it overheats | it's not real leather | it tastes bad | someone opened it already
+# right: lazy
+broken | too small | too big | damaged | fake | expired | wrong size | not working | dirty | old | hole | torn
+# right: young, funny
+there is a spider in it | it bites | half eaten | the head fell off my toy | it exploded | it smells like feet | only one shoe in the box | my robot is dead | glitter everywhere
+# right: india
+duplicate product | stale sweets | expiry date is over | charger not working | stitching is open | colour is going | defective piece
+# right: spelling
+brokken | dosnt work | expird | dammaged | scrached | craked | wrong sise | ripd | smely | broked
+# right: non-native, long
+it is not functioning | the thing is not like in the photo | they sent me another color | it has a defect | it doesn't fit me | the product is from bad quality | it is missing one piece | it was opened before | the food had a hair | it turns off alone | it burns my skin | the glass is broken | it has bugs | it's allergic to me | the sound is bad | it shrinks | the wheel fell off | it's the wrong model | the sole came off | it's melted | the milk is sour | it's plastic not gold | the warranty is false | the plug doesn't fit | it's too loud | the seal is broken | the paint comes off | it's not safe for babies | weighs less than it says | it's stolen | the book has missing pages | faulty | wrong flavour | bent | it was tested on animals no it is fake
+# wrong
+nothing | the sky | my mum | banana | idk | yes | no | it's perfect | i love it | it works great | it's beautiful | the moon | football | homework | a tree | it's good quality | tuesday | blue | rain | it is new | my dog | pizza | water | it's cheap | music | it fits well | happy | a car | school | seven | it's the right size | it's clean | it is safe | good smell | the shop is near | sunshine | a sandwich | my birthday | money | the queue was short

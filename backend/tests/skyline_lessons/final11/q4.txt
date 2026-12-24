@@ -1,0 +1,4 @@
+# right: written from the question alone, never used to change a list before its first run
+a house | a car | a farm | university | a boat | a shop | a motorbike | a tractor | a wedding | a laptop | land | solar panels | a new kitchen | a taxi | furniture | an operation | a restaurant | a phone | a holiday | machines
+# wrong
+a sweet | a banana | a pencil | love | bread | a sticker | a cup of tea | air | happiness | an egg

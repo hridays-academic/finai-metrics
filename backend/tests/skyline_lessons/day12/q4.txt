@@ -1,0 +1,15 @@
+# Which thing might a government help pay for so that more people can buy it?
+# right: careful
+electric cars | bread | medicine | solar panels | bus tickets | school books | rice | houses | cooking gas | milk | bicycles | train tickets | fertiliser | glasses | insulation | university | seeds | water | tractors | childcare | vaccines | electricity | theatre tickets | wheelchairs | heat pumps | petrol | school meals | laptops for students | internet | sanitary pads | hearing aids | gym classes | fruit and vegetables | mosquito nets | toilets at home | farm machines | baby milk | insurance | museum tickets | sports clubs
+# right: lazy
+food | medicine | houses | electric cars | school | bread | buses | solar | gas | books | health
+# right: young, funny
+football boots for poor kids | free lunch | scooters that don't smoke | toothbrushes | nappies | braces | a trip to the museum
+# right: india
+lpg cylinder | wheat from ration shop | electric scooty | kerosene | sugar | tractor | school uniform | mid day meal | urea
+# right: spelling
+electrik cars | medisin | solar pannels | bisycles | fertilizer | elecricity | insulasion | vacine | bred | skool books
+# right: non-native, long
+the transport public | the car electric for less pollution | the medicaments | the rent of the poor people | the food for the babies | the studies | the gas for heating | windows that keep heat | cheap flats | led bulbs | care homes | dentist | hospital treatment | contraception | eggs | flour | lentils | cooking oil | computers | wood stoves | rainwater tanks | fishing boats | films made in the country | music lessons | swimming lessons | nursery | training courses | cancer drugs | insulin | tampons | prams | smoke alarms | charging points | batteries for solar | trees | farm insurance | ferry tickets | flights to islands | newspapers | hiv medicine
+# wrong
+cigarettes | a yacht | diamonds | gold rings | sweets | a private jet | nothing | idk | a sports car | beer | a banana costume | the moon | whisky | designer bags | yes | no | a palace | lottery tickets | perfume | champagne | a mansion | guns | drugs | a swimming pool at home | a helicopter | a rolex | caviar | gambling | vapes | love | a gold phone | chewing gum | a throne | a rocket | a zoo of my own | fireworks | jewellery | luxury holidays | a diamond necklace | a ferrari

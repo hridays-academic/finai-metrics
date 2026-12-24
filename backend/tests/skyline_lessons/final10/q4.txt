@@ -1,0 +1,4 @@
+# right: written from the question alone, never used to change a list before its first run
+milk | coffee beans | sugar | napkins | cups | bread | tea | cakes | eggs | butter | soap | straws | cheese | electricity | toilet rolls | fruit | flour | cleaning products | syrup | lids
+# wrong
+a coffee machine | chairs | a building | oven | sofas | the door | a car | a piano | windows | love

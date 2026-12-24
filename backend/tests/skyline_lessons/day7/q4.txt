@@ -1,0 +1,15 @@
+# What would people still buy, even if the price doubled?
+# right: careful
+medicine | petrol | salt | water | bread | milk | electricity | rice | toothpaste | soap | insulin | toilet paper | baby milk | school books | gas for cooking | sugar | cooking oil | flour | eggs | vegetables | nappies | glasses | bus tickets to work | diesel | sanitary pads | coffee | cigarettes | rent | internet | phone data | shampoo | potatoes | school uniforms | shoes for school | plasters | heating | tampons | pet food | light bulbs | washing powder
+# right: lazy
+food | water | salt | medicine | petrol | gas | milk | rice | bread | fuel | soap | electricity | wheat
+# right: young, funny
+toilet roll | phone charger | my mum's coffee | pads | dog food for my dog | wifi | pens for exams | cat food | the last medicine for a sick person | loo roll
+# right: india
+atta | dal | lpg cylinder | cooking gas | onions | tomatoes | chai | milk packets | mobile recharge | masala | roti | ors | haldi | ghee
+# right: spelling
+medisin | pertol | tolet paper | electrisity | sault | vegtables | diapers | medecine | tooth paste | watter | suger | tomatos | insuline
+# right: non-native, long
+the medicines for the heart | things what you need every day | fuel for the car | water for drink | tickets of the train for go to work | milk for the baby | soap to wash | gas for the kitchen | basic foods | pills from the doctor | contact lenses | asthma inhaler | hearing aid batteries | an operation | dentist visit | tyres for a lorry | school fees | wheelchair | a funeral | salt and sugar | blood pressure tablets | cheap things like matches | matches | toothbrush | tea | electricity bill | tap water | painkillers | antibiotics | vaccines | first aid kit | tissues
+# wrong
+sports car | yacht | diamond ring | holidays | designer bag | cinema tickets | video games | gold watch | ice cream | concert tickets | toys | perfume | a second phone | restaurant meals | private jet | jewellery | crisps | luxury clothes | cake | a bigger tv | chocolates | swimming pool | stickers | balloons | trainers from a famous brand | expensive shoes | a castle | theme park tickets | headphones | fizzy drinks | idk | happiness | air | love | nothing | a holiday in dubai | sweets | sunglasses | makeup | painting

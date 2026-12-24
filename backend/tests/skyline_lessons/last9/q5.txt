@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+carrots | hats | belts | mangoes | watches | oranges | keyrings | kebabs | cheap jeans | eggs | umbrellas | necklaces
+# wrong
+a lighthouse | a bank | a tank | happiness | a football stadium | the moon

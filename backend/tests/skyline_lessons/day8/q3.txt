@@ -1,0 +1,15 @@
+# You're planning a huge birthday party. Which job could you give to a friend?
+# right: careful
+blowing up balloons | making the cake | sending invitations | choosing the music | putting up decorations | taking photos | buying drinks | cooking food | cleaning up | planning the games | buying snacks | welcoming guests | setting the table | wrapping presents | making a guest list | lighting the candles | booking the hall | being the dj | serving food | washing the dishes | parking cars | buying paper plates | making a playlist | writing the thank you cards | bringing chairs | looking after the coats | hanging the banner | making party bags | collecting the cake | choosing a theme | making a speech | keeping it a secret | ordering pizza | counting guests | borrowing speakers
+# right: lazy
+cake | music | food | games | balloons | photos | cleaning | drinks | decorations | invites | snacks | dj
+# right: young, funny
+keeping my brother away from the cake | being the clown | guarding the presents | testing the cake | the piñata | doing magic tricks | distracting me for the surprise | popping balloons afterwards | dance leader | face painting | karaoke boss
+# right: india
+bringing samosas | lighting the diyas | stringing lights | arranging chairs | distributing return gifts | mehendi | booking the dhol
+# right: spelling
+baloons | decorashuns | invitasions | cleening | foto taking | musik | buying snaks | the kake | candels | geust list
+# right: non-native, long
+to inflate the balloons | to search the place | prepare the sandwiches | make the pictures | to put the music | go to buy the drinks | to say to the people the time | organise the games for kids | help to clean after | cut the cake | pour the juice | filming a video | bring ice | open the door | make a poster | rent a bouncy castle | choose the movie | giving directions | sweeping the floor | taking out the rubbish | lead the singing | watch the little kids | buy candles | send messages to everyone | set up the projector | barbecue | make cupcakes | make a quiz | make place cards
+# wrong
+being born | my homework | going to school | flying to mars | a tree | sleeping at home | banana | nothing | blue | brushing my teeth | getting older | the president | rain | my friend | idk | maths | driving a train | fishing | a doctor | building a house | shoes | farming | swimming | mining | yes | no | the moon | having the birthday | turning twelve | a dentist | reading a book | eating breakfast | ironing my shirt for monday | money | phone | seven | winter | a car engine | bank robber | my cat

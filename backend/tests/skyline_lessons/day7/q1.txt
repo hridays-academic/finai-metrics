@@ -1,0 +1,15 @@
+# A bakery's oven has just finished the bread. What else could it bake in there next?
+# right: careful
+cakes | cupcakes | cookies | biscuits | croissants | muffins | pies | doughnuts | brownies | scones | pastries | buns | bread rolls | baguettes | pizza | apple pie | cheesecake | cinnamon rolls | focaccia | bagels | tarts | sausage rolls | quiche | gingerbread | macarons | meringues | garlic bread | pretzels | danish pastries | birthday cake | sponge cake | banana bread | shortbread | flapjacks | eclairs
+# right: lazy
+cake | buns | pie | rolls | tart | naan | pastry | cookie | muffin | biscuit
+# right: young, funny
+a giant cookie | dinosaur biscuits | chocolate cake with sprinkles | a gingerbread house | my birthday cake | rainbow cupcakes | dog biscuits | a pizza with everything | cookies shaped like cats | a wedding cake
+# right: india
+pav | nankhatai | khari | puffs | veg puff | egg puff | rusk | cream rolls | plum cake | naan | kulcha | jeera biscuits | paneer patties | samosa baked | fruit cake | butter biscuits
+# right: spelling
+crossiants | cup cakes | bisuits | brownys | muffens | choclate cake | donuts | bagles | pitza | pastrys | cinamon rolls | cokies
+# right: non-native, long
+small sweet cakes for tea | the round bread for burger | burger buns | hot dog rolls | a cake for a wedding | sweet bread with raisins | raisin bread | chocolate chip cookies | potato pie | meat pie | chicken pie | lasagne | roast potatoes | brioche | panettone | stollen | baklava | empanadas | pão de queijo | soda bread | mince pies | hot cross buns | granola | crackers | breadsticks | sourdough
+# wrong
+bread | ice cream | salad | juice | tea | coffee | milk | a car | shoes | sandwiches in the fridge | soup in a pan | chips in oil | water | lemonade | flour | sugar | nothing | the baker | a phone | rice | noodles | sushi | milkshake | grapes | table | money | a cat | yes | idk | boiled eggs | pancakes in a pan | jelly | cold drinks | football | happiness | customers | an oven | butter | curd | cereal

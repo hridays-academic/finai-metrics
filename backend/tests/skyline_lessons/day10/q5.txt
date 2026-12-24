@@ -1,0 +1,15 @@
+# What from your country would people in other countries love to buy?
+# right: careful
+tea | cheese | cars | spices | carpets | chocolate | wine | silk | phones | films | rice | fruit | clothes | jewellery | olive oil | toys | furniture | beer | coffee | watches | perfume | leather bags | honey | video games | music | football shirts | pottery | pasta | books | biscuits | whisky | flowers | medicine | fish | sweets | machines | wool | wood | dates | sauces
+# right: lazy
+food | clothes | cars | tea | sweets | music | gold | oil | fruit | coffee | art | shoes
+# right: young, funny
+crisps in weird flavours | our football team shirts | my grandma's cookies | anime | hot sauce | boomerangs | instant noodles | dance videos | snacks
+# right: india
+mangoes | basmati rice | sarees | masala | darjeeling tea | bollywood movies | kashmiri shawls | bangles | mithai | agarbatti | handicrafts | yoga classes | pickles
+# right: spelling
+choclate | jewelery | spises | perfum | carpits | cofee | sarris | buiscuits | chees | handcrafts
+# right: non-native, long
+the wine of my region | things made by hand | our traditional clothes | the leather shoes | the meat from argentina | copper from chile | diamonds | bananas | cocoa | electric cars | software | robots | tractors | gas | iron | cotton | sugar | wheat | maple syrup | kimchi | sushi | noodles | ceramic plates | wooden toys | guitars | paintings | dolls | hats | knives | glass | salt | seafood | beef | butter | planes | computers | bicycles | cosmetics | tiles | drums
+# wrong
+air | the weather | my homework | nothing | rain | our school | my brother | roads | the police | rubbish | mosquitoes | traffic | dust | the sea | idk | mud | a volcano | noise | pollution | snow | the president | yes | no | the river | our mountains | monday | gravity | old bus stops | broken phones | dirty water | potholes | love | time | rats | power cuts | exams | taxes | the moon | sand in my shoes | flies

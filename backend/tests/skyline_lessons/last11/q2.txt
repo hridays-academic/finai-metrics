@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+how to bake | customer service | hygiene | toppings | the oven temperature | using the card machine | names of pizzas | fire exits | serving customers | chopping onions | delivery routes | how to mop
+# wrong
+how to ski | poetry | driving a train | banana | chess | history

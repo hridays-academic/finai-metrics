@@ -1,0 +1,15 @@
+# What do people queue for because there isn't enough for everyone?
+# right: careful
+concert tickets | a new phone | the toilet at a festival | free food | a seat on the bus | a football final | a doctor's appointment | the best ride at a theme park | sales on black friday | water in a drought | petrol when it's running out | limited edition trainers | a table at a popular restaurant | taxis when it rains | school places | vaccines | a new games console | bread in a war | a job | tickets for the olympics | free samples | houses to rent | a parking space | the last cakes | swimming pool places | visas | autographs | train seats | cinema tickets on the first night | rare trading cards | the shower | a museum with a famous painting | charging points | a hospital bed | ice cream on a hot day | front row places | signed books | university places | a slide in the playground | gold when the price drops
+# right: lazy
+tickets | food | toilets | phones | rides | water | trainers | games | petrol | concert | jobs | buses
+# right: young, funny
+the swing in the park | taylor swift tickets | the last slice of pizza | the bathroom in the morning | meeting santa | pokemon cards | a go on the trampoline | selfie with a celebrity
+# right: india
+train tickets for diwali | ration shop | darshan at the temple | lpg cylinder | ipl tickets | college admission | aadhaar card | water tanker
+# right: spelling
+concrt tikets | iphon | toilits | resturant table | rolercoaster | vacine | traners | petral | doctar | consert tickets
+# right: non-native, long
+the entry to the stadium | to enter in the club | the new model of the phone | a place in the school | the medicines | the free t-shirts | the elevator | the bus in the rush hour | blood tests | a haircut on saturday | the sale of the big shop | donuts on opening day | a passport | the cash machine | a room in a hostel | free wifi computer in the library | new shoes | the water fountain | the ferry | airport security | masks in the pandemic | toilet paper | bank notes | ski lift | camping places | a kidney | playstation | the changing room | lunch in the canteen | the ice rink | sunbeds | tennis courts | the photocopier | the doctor | a boat trip | a house | a new video game | the final | visa | the metro
+# wrong
+air | sunshine | sand at the beach | rain | homework | love | nothing | idk | a banana | the moon | yes | no | clouds | grass | the alphabet | gravity | snow in the arctic | mud | wind | sea water | dirt | leaves | being ill | mondays | exams | bedtime | a cold | spiders | rubbish | dust | noise | numbers | stars | words | bills | a punishment | detention | the dentist's drill | weeds | darkness

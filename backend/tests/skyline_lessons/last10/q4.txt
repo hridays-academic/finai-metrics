@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+tea bags | ice | vegetables | paper cups | water | jam | coffee | tomato sauce | gas | chocolate powder | biscuits | bin liners
+# wrong
+a fridge | tables | a sign | the roof | a statue | customers

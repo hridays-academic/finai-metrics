@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+cd players | telephone booths | slide projector | candle light | blackberry phone | postcards | carbon paper | chimney sweeps | steam trains | black and white tvs | dial up internet | ink wells
+# wrong
+fridges | pencils | chairs | laptops | trousers | google

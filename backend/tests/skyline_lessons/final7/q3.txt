@@ -1,0 +1,4 @@
+# right: written from the question alone, never used to change a list before its first run
+cassettes | typewriters | vhs tapes | floppy disks | telegrams | walkman | phone boxes | horse carts | paper maps | oil lamps | dvd players | pagers | ink pots | washboards | fax machine | gramophone | landline phone | casette player | coal irons | video rental shops
+# wrong
+smartphones | water | shoes | bread | the internet | cars | toothbrush | beds | whatsapp | doors

@@ -1,0 +1,4 @@
+# right: written from the question alone, never used to change a list before its first run
+tea | spices | cheese | carpets | cars | chocolate | clothes | silk | mangoes | movies | wine | phones | rice | gold | toys | leather shoes | coffee | music | jewelry | handmade pots
+# wrong
+rain | traffic | homework | my school | the air | potholes | the police | mosquitos | noise | mondays

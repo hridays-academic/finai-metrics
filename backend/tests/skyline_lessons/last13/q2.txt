@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+chicken legs | cabbage | used books | coupons | margarine | cup noodles | canned beans | flour | bicycles | charity shop clothes | big packs | value bread
+# wrong
+oysters | a cruise | new iphone | taxis | a mansion | champagne

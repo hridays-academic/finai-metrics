@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+the ferry | festival toilets | pokemon cards | a parking space | train tickets | houses | a restaurant table | new trainers | bread | gold coins | a haircut | exam places
+# wrong
+rain | leaves | noise | homework | wind | a cold

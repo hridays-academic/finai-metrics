@@ -1,0 +1,4 @@
+# right: written from the question alone, never used to change a list before its first run
+bricks | cement | wood | workers | nails | windows | paint | steel | plumbers | tiles | sand | cranes | electricians | doors | roof tiles | pipes | bulldozers | hard hats | land to build | toilets
+# wrong
+icecream | school bags | cakes | a violin | perfume | bananas | football boots | cartoons | goldfish | a rocket

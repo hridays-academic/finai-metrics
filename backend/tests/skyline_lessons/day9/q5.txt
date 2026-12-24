@@ -1,0 +1,15 @@
+# At a street market, what do lots of stalls sell that is almost the same?
+# right: careful
+tomatoes | potatoes | onions | apples | bananas | t-shirts | phone cases | eggs | carrots | sunglasses | socks | fish | flowers | jeans | cheap jewellery | bread | cheese | oranges | scarves | bags | shoes | spices | rice | toys | hats | chicken | belts | umbrellas | herbs | lettuce | souvenirs | keyrings | postcards | nuts | juice | grapes | garlic | phone chargers | plates | hot dogs
+# right: lazy
+fruit | vegetables | clothes | fish | meat | bags | food | toys | shoes | flowers | jewellery | snacks
+# right: young, funny
+slime | fake football shirts | i love london t shirts | fidget toys | candy floss | light up toys | balloons | bubble guns | cheap sunglasses | hair clips
+# right: india
+bhindi | pani puri | bangles | chaat | kurtis | mangoes | coriander | dupattas | chappals | momos | samosas | lemons | green chillies
+# right: spelling
+tomatos | potatoe | bannanas | vegtables | sun glasses | jewelery | onyons | tshirts | umbrelas | chargors
+# right: non-native, long
+fruits and vegetables | cover for mobile | shirts of football teams | fresh fishes | small gifts for tourists | magnets for the fridge | handbags | cucumbers | watermelons | strawberries | cabbages | peppers | underwear | gloves | watches | perfume | caps | earrings | bracelets | wallets | batteries | cables | headphones | towels | kitchen things | baskets | plants | honey | coffee | street food | noodles | kebabs | crepes | corn on the cob | olives | mushrooms | avocados | leather belts
+# wrong
+a yacht | a house | planes | a famous painting | the moon | a rocket | swimming pools | love | a train | nothing | idk | elephants | a bridge | happiness | a submarine | the mona lisa | insurance | a hospital | cinema | air | dinosaurs | a castle | electricity | a school | roads | a country | diamonds as big as eggs | lions | a lighthouse | a factory | homework | rain | trains | a space ship | my brother | a stadium | football players | the sun | yes | no

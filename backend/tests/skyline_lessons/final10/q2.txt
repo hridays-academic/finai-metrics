@@ -1,0 +1,4 @@
+# right: written from the question alone, never used to change a list before its first run
+runners | ballerinas | babies | football players | nurses | hikers | firemen | skiers | people with flat feet | old ladies | builders | golf players | clowns | soldiers | tap dancers | brides | astronauts | horse riders | cooks | toddlers
+# wrong
+fish | a table | trees | snakes | the moon | cars | a book | worms | clouds | pizza

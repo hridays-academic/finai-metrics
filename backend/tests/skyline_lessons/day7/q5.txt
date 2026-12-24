@@ -1,0 +1,15 @@
+# What helps everybody in a town, even people who never paid for it?
+# right: careful
+street lights | police | clean air | traffic lights | roads | fire brigade | parks | flood wall | lighthouse | army | street cleaning | road signs | bridges | fireworks display | weather forecast | public library | rubbish collection | drains | trees on the street | public clock | defence | statues | benches | pavements | clean river | fountains | gps | radio | emergency siren | law courts | zebra crossings | beaches | dam | mosquito spraying | pest control | public toilets | street art | playground | sewers | earthquake warning
+# right: lazy
+lights | roads | police | park | air | army | trees | bridge | signs | firemen
+# right: young, funny
+a rainbow machine no wait street lights | fireworks | christmas lights | the town clock | a superhero | a giant statue | street music | the ice cream van song no the park | a mural | the lollipop lady
+# right: india
+street light | traffic police | public park | sadak | nala cleaning | flyover | garden | india gate | tsunami warning | swachh bharat cleaning | temple bell
+# right: spelling
+steet lights | trafic lights | polise | foutain | libary | lite house | sreet lamps | pavment | fire bridgade
+# right: non-native, long
+the lamps in the street | the soldiers who protect the country | the police that catch thieves | clean streets | a wall against the sea | the lights of traffic | fresh air | a park where all can go | the signals on road | the people who put out fires | warning of storm | vaccination | free wifi in the square | scientific knowledge | wikipedia | open source software | street sweepers | cctv cameras | speed bumps | city walls | the coast guard | snow ploughs | streetlamps | noise rules | ozone layer | a festival parade | public holidays | flowers on roundabouts | footpaths | buoys | peace
+# wrong
+cinema | a private club | my phone | restaurant | a taxi | pizza | clothes | netflix | gym membership | an ice cream | a car | swimming pool with tickets | sweets | shoes | a hotel | private school | theme park | a concert with tickets | computer | burger | a house | hairdresser | idk | shop | supermarket | toys | bus with a ticket | plane | football match tickets | jewellery | a watch | banana | bank account | a cat | money for me | a bike | cafe | parking ticket | toll road | cake

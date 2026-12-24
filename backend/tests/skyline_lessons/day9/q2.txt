@@ -1,0 +1,15 @@
+# Besides tickets, what else could a cinema sell to make money?
+# right: careful
+popcorn | drinks | sweets | hot dogs | nachos | ice cream | posters | toys from the film | 3d glasses | birthday parties | adverts before the film | gift cards | t-shirts | coffee | snacks | private screenings | better seats | membership cards | advertising space | parking | soundtrack | action figures | mugs | blankets | meal deals | hall hire | pizza | chocolate | crisps | cushions | magazines | arcade games | film costumes | dvds | booster seats | burgers | fries | beer for adults | school trips | cups with superheroes
+# right: lazy
+popcorn | food | drinks | candy | snacks | coke | ice cream | toys | posters | water | ads
+# right: young, funny
+giant popcorn | a slushie | earplugs for the loud bits | selfies with a cardboard spiderman | pyjamas | tissues for sad films | teddy bears | glow sticks | a nap in the big seats | pick and mix
+# right: india
+samosa | chai | cold drinks | vada pav | caramel popcorn | masala corn | combo offer | sweet corn | thums up
+# right: spelling
+pop corn | nachoes | cofee | choclate | poster of film | tshirts | ice creem | hotdogs | sweats | burgurs
+# right: non-native, long
+food for eat during the film | sell the drink and the popcorn together | rent the room for a party | publicity before the movie | games machines in the hall | posters of the actors | show football matches on the big screen | show advertisements | rent the hall for companies | books of the film | key rings | hats | bags | candy floss | cookies | a cafe | a restaurant | gaming on the big screen | wedding proposals | live concerts on screen | sofa seats | baby sitting | phone charging | photo booth | stickers | film festivals | yearly pass | vip lounge | juice | sandwiches | fruit | souvenir cups | old seats | film making classes
+# wrong
+tickets | movie tickets | the moon | cars | houses | homework | rain | nothing | cinema ticket | my brother | elephants | a mountain | love | idk | happiness | tyres | cement | a school | the staff | fridges | medicine | petrol | air | insurance | a bus | washing machines | farm animals | tractors | sadness | time | trees | yes | shoes for horses | a hospital | bricks | guns | the sea | friendship | seven | banana republic

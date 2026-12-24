@@ -1,0 +1,4 @@
+# right: the last fresh set, never used to change a list before its first run
+silence | lunch | asking the teacher | a lamp | doing easy ones first | locking the door | glasses | a pen that works | good wifi | practice | a list | motivation
+# wrong
+netflix | a power cut | my phone ringing | hunger | fighting | games

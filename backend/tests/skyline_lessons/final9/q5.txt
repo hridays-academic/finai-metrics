@@ -1,0 +1,4 @@
+# right: written from the question alone, never used to change a list before its first run
+tomatoes | phone covers | t shirts | apples | sunglasses | onions | socks | fresh fish | jewellery | handbags | bananas | souvenir magnets | flowers | spices | street noodles | potatos | scarves | chargers | cheap toys | bread
+# wrong
+a castle | aeroplanes | a swimming pool | electricity | the ocean | insurance | a hospital | love | a rocket | trains
