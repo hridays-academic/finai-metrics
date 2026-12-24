@@ -1,7 +1,7 @@
 // Phase 30: the little plane. Its propeller spins up and winds down like a
 // real one, its tail and wing flaps answer the way it turns, and the wheels
 // give a little on their springs.
-import { BufferAttribute, Color, DoubleSide, Group, Matrix4, Mesh, RingGeometry, ShaderMaterial, Vector3, type BufferGeometry, type Object3D } from "three";
+import { Box3, BufferAttribute, Color, DoubleSide, Group, Matrix4, Mesh, RingGeometry, ShaderMaterial, Vector3, type BufferGeometry, type Object3D } from "three";
 import { contactShade } from "./drive";
 import type { Model } from "./real";
 
@@ -90,6 +90,20 @@ export class Plane {
     if (near !== this.isFar) return;
     this.isFar = !near;
     for (const s of this.swap) s.mesh.geometry = near ? s.near : s.far;
+  }
+
+  /** Its size, before it is placed or turned. */
+  bounds(): Box3 {
+    this.root.updateMatrixWorld(true);
+    const back = this.root.matrixWorld.clone().invert();
+    const box = new Box3();
+    this.body.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      const g = o.geometry as BufferGeometry;
+      if (!g.boundingBox) g.computeBoundingBox();
+      box.union(g.boundingBox!.clone().applyMatrix4(back.clone().multiply(o.matrixWorld)));
+    });
+    return box.expandByScalar(0.1);
   }
 
   part(n: string) {

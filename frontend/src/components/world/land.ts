@@ -112,9 +112,9 @@ export class Land {
   readonly water = new Water(new PlaneGeometry(0.001, 0.001), 0);
   /** The tables on your plot: gone once an upgrade stands there. */
   tables = true;
-  private pads = new Pads(40);
+  readonly pads = new Pads(40);
   private floor: Mesh;
-  private banks: Mesh;
+  readonly banks: Mesh;
   private hill: Mesh;
   private hills: Group;
   private cars: Piece[] = [];

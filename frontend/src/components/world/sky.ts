@@ -248,6 +248,10 @@ export class Sky {
     this.root.add(this.key, this.key.target);
   }
 
+  /** What moves up there, all but the sky itself. */
+  get loose(): Object3D[] {
+    return this.root.children.filter((o) => o !== this.dome && o !== this.key && o !== this.key.target);
+  }
   get cloudMaterial() {
     return this.cloudMat;
   }

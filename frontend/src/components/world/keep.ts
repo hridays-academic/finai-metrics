@@ -15,12 +15,58 @@ const REST = 20; // pictures without a change before something counts as standin
 const ASIDE = [[0, 0], [0.5, 0.5], [0.5, 0], [0, 0.5]];
 const CALM = 8; // and this many without news before the kept picture is drawn again
 
+/** Tells what moves from what stands still, by looking at everything each picture (rest.ts uses it too). */
+export class Watch {
+  private seen = new WeakMap<Object3D, Seen>();
+  private sum(o: Mesh): number {
+    let s = (o.material as Material).version ?? 0;
+    const g = o.geometry as BufferGeometry;
+    for (const k in g.attributes) s += (g.attributes[k] as BufferAttribute).version ?? 0;
+    s += g.drawRange.count === Infinity ? 0 : g.drawRange.count;
+    const i = o as unknown as InstancedMesh;
+    if (i.isInstancedMesh) s += i.count * 7 + i.instanceMatrix.version + (i.instanceColor?.version ?? 0);
+    return s;
+  }
+
+  /** Sorts everything drawn into what moves and what doesn't. True: something that stood still has changed. */
+  sort(scene: Scene, movers: Object3D[], loose: Object3D[]): boolean {
+    let broken = false;
+    const always = new Set<Object3D>();
+    for (const m of loose) m.traverse((o) => always.add(o));
+    movers.length = 0;
+    const walk = (o: Object3D, shown: boolean) => {
+      const on = shown && o.visible;
+      const m = o as Mesh;
+      if (m.geometry && o.layers.mask & 1) {
+        let s = this.seen.get(o);
+        if (!s) this.seen.set(o, (s = { m: new Matrix4(), sum: -1, still: REST, shown: false }));
+        if (on || s.shown) {
+          const sum = on ? this.sum(m) : s.sum;
+          const same = s.shown === on && s.sum === sum && (always.has(o) || s.m.equals(o.matrixWorld));
+          if (!same) {
+            if (s.still >= REST) broken = true;
+            s.still = 0;
+            s.sum = sum;
+            s.shown = on;
+            s.m.copy(o.matrixWorld);
+          } else if (s.still < REST && ++s.still === REST) broken = true;
+          if (always.has(o)) s.still = 0;
+          if (on && s.still < REST) movers.push(o);
+        }
+      }
+      for (const c of o.children) walk(c, on);
+    };
+    walk(scene, true);
+    return broken;
+  }
+}
+
 export class Keep {
+  private watch = new Watch();
   private kept: WebGLRenderTarget | null = null;
   private live: WebGLRenderTarget | null = null;
   private more: WebGLRenderTarget | null = null;
   private looks = 0; // how many pictures the kept one is made of
-  private seen = new WeakMap<Object3D, Seen>();
   private cam = new Matrix4();
   private lens = new Matrix4();
   private rest = 0; // pictures since the camera moved
@@ -63,47 +109,6 @@ export class Keep {
     this.good = false;
   }
 
-  private sum(o: Mesh): number {
-    let s = (o.material as Material).version ?? 0;
-    const g = o.geometry as BufferGeometry;
-    for (const k in g.attributes) s += (g.attributes[k] as BufferAttribute).version ?? 0;
-    s += g.drawRange.count === Infinity ? 0 : g.drawRange.count;
-    const i = o as unknown as InstancedMesh;
-    if (i.isInstancedMesh) s += i.count * 7 + i.instanceMatrix.version + (i.instanceColor?.version ?? 0);
-    return s;
-  }
-
-  /** Sorts everything drawn into what moves and what doesn't. True: something that stood still has changed. */
-  private sort(scene: Scene, movers: Object3D[], loose: Object3D[]): boolean {
-    let broken = false;
-    const always = new Set<Object3D>();
-    for (const m of loose) m.traverse((o) => always.add(o));
-    movers.length = 0;
-    const walk = (o: Object3D, shown: boolean) => {
-      const on = shown && o.visible;
-      const m = o as Mesh;
-      if (m.geometry && o.layers.mask & 1) {
-        let s = this.seen.get(o);
-        if (!s) this.seen.set(o, (s = { m: new Matrix4(), sum: -1, still: REST, shown: false }));
-        if (on || s.shown) {
-          const sum = on ? this.sum(m) : s.sum;
-          const same = s.shown === on && s.sum === sum && (always.has(o) || s.m.equals(o.matrixWorld));
-          if (!same) {
-            if (s.still >= REST) broken = true;
-            s.still = 0;
-            s.sum = sum;
-            s.shown = on;
-            s.m.copy(o.matrixWorld);
-          } else if (s.still < REST && ++s.still === REST) broken = true;
-          if (always.has(o)) s.still = 0;
-          if (on && s.still < REST) movers.push(o);
-        }
-      }
-      for (const c of o.children) walk(c, on);
-    };
-    walk(scene, true);
-    return broken;
-  }
   private movers: Object3D[] = [];
 
   draw(r: WebGLRenderer, scene: Scene, camera: Camera, loose: Object3D[]) {
@@ -112,7 +117,7 @@ export class Keep {
     const moved = !this.cam.equals(camera.matrixWorld) || !this.lens.equals(camera.projectionMatrix);
     this.cam.copy(camera.matrixWorld);
     this.lens.copy(camera.projectionMatrix);
-    const broken = this.sort(scene, this.movers, loose);
+    const broken = this.watch.sort(scene, this.movers, loose);
     if (broken) this.spoil();
     this.calm++;
     this.rest = moved ? 0 : this.rest + 1;

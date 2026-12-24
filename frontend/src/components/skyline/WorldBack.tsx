@@ -1,3 +1,4 @@
+import { ON_PREVIEW_HOST } from "../../lib/features";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { WorldEngine } from "../world/engine";
@@ -94,6 +95,7 @@ const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state,
             setMode("stills");
           },
         });
+        if (ON_PREVIEW_HOST) (window as { sky?: WorldEngine }).sky = made; // (for scripts/skyline/real-browser.mjs)
         // The picture stays until the town's models are here.
         await made.ready;
         if (cancelled) return;

@@ -22,6 +22,8 @@ import { setTrade } from "./trade";
 import { LIGHT, Materials, SPACE_DIP } from "./materials";
 import { FIT, Mesher, PAT, WEAR } from "./mesher";
 import { Post } from "./post";
+import { Rest } from "./rest";
+import type { Rider } from "./steady";
 import { Keep } from "./keep";
 import { Pace, steps } from "./pace";
 import { Glows, Pools, Sky } from "./sky";
@@ -161,6 +163,7 @@ export class WorldEngine {
   private post: Post | null = null;
   private quality: Quality = "high";
   private density = 1; // canvas pixels per CSS pixel
+  private fine = 1; // the moving picture's pixels per CSS pixel: at most the canvas's
 
   private townType = -1;
   private stage = new Group();
@@ -261,6 +264,7 @@ export class WorldEngine {
     this.sea.traverse((o) => o instanceof Mesh && (o.material = this.sky.cloudMaterial));
     WEAR.lux = true;
     this.lux = new Lux(this.renderer, this.sky.key, this.shadowPx(), this.quality);
+    this.resting = new Rest(this.lux);
     this.mats.wear(this.lux);
     this.heroes = new Heroes(this.lux);
     this.heroes.lean = this.bare;
@@ -422,9 +426,21 @@ export class WorldEngine {
 
   private watch(now: number) {
     // The first seconds include loading; judge after that. (A step waiting for a quiet moment is judged once it is taken.)
-    if (this.newStep || now - this.builtAt < 2500) return this.pace.forget();
-    this.newStep = this.pace.drew(now);
+    this.bornAt ||= now;
+    if (this.newStep || now - this.bornAt < 5000 || now - this.builtAt < 700) return this.pace.forget();
+    this.newStep = this.quality === "high" && this.resting.still >= 2 ? this.pace.rested(now) : this.pace.drew(now);
+    // Fewer or more pixels for moving pictures: at once, nobody sees it. Another quality waits for a quiet moment.
+    if (this.newStep && this.pace.step.quality === "high" && this.quality === "high") this.refine();
     if (this.pace.spent) this.opts.onSlow?.();
+  }
+
+  private bornAt = 0;
+  private refine() {
+    this.newStep = false;
+    if (this.photo) return;
+    this.fine = this.pace.step.density;
+    this.post?.size(Math.ceil(this.vw * this.fine), Math.ceil(this.vh * this.fine), this.fine, { w: this.canvas.width, h: this.canvas.height });
+    this.dots(this.fine);
   }
 
   /** What this device was given, in one line (Test tools). */
@@ -433,7 +449,7 @@ export class WorldEngine {
     const dpr = window.devicePixelRatio || 1;
     const sizes = this.land ? this.land.drawn() : [0, 0, 0];
     const hz = Math.round(1000 / this.pace.last);
-    return `${this.bare ? "No graphics card, " : ""}${this.quality} ${this.pace.at + 1} of ${this.pace.list.length} · drawn ${c.width}x${c.height}, screen ${Math.round(window.innerWidth * dpr)}x${Math.round(window.innerHeight * dpr)} · near ${sizes[0]}, middle ${sizes[1]}, far ${sizes[2]} · light picture ${this.heroes.lightSize(this.builtType)}, shadows ${this.shadowPx()} · ${hz} a second · change: ${this.pace.why}`;
+    return `${this.bare ? "No graphics card, " : ""}${this.quality} ${this.pace.at + 1} of ${this.pace.list.length} · drawn ${c.width}x${c.height}, moving ${Math.round(this.vw * this.fine)}x${Math.round(this.vh * this.fine)}, screen ${Math.round(window.innerWidth * dpr)}x${Math.round(window.innerHeight * dpr)} · near ${sizes[0]}, middle ${sizes[1]}, far ${sizes[2]} · light picture ${this.heroes.lightSize(this.builtType)}, shadows ${this.shadowPx()} · ${hz} a second · change: ${this.pace.why}`;
   }
 
   // ---------- Size and framing ----------
@@ -450,19 +466,28 @@ export class WorldEngine {
   resize() {
     const w = this.vw;
     const h = this.vh;
-    this.density = this.photo?.density ?? this.pace.step.density;
+    // On High the page always has its own fineness: what changes with the pace is how finely the world is drawn while it moves (rest.ts).
+    this.fine = this.photo?.density ?? this.pace.step.density;
+    this.density = this.photo || this.quality !== "high" ? this.fine : Math.max(this.fine, Math.min(2, window.devicePixelRatio || 1));
     const pw = Math.ceil(w * this.density);
     const ph = Math.ceil(h * this.density);
     this.renderer.setSize(pw, ph, false);
     if (this.quality !== "low") {
-      if (this.post) this.post.size(pw, ph);
-      else this.post = new Post(pw, ph, 4, true, this.quality === "high", true);
+      const fw = Math.ceil(w * this.fine);
+      const fh = Math.ceil(h * this.fine);
+      this.post ??= new Post(fw, fh, 4, true, this.quality === "high", true);
+      this.post.size(fw, fh, this.fine, this.quality === "high" && !this.photo ? { w: pw, h: ph } : null);
     }
     this.camera.fov = h > w ? 40 : 32;
     this.camera.aspect = w / h;
     this.placeCamera();
     this.applyDaylight(getDaylight());
-    this.glows.fit(ph, this.camera.fov, this.quality === "high" ? 0.32 : 0.7);
+    this.dots(this.fine);
+  }
+  /** Lights and stars are drawn as dots: how large, in a picture this fine. */
+  private dots(k: number) {
+    this.glows.fit(Math.ceil(this.vh * k), this.camera.fov, this.quality === "high" ? 0.32 : 0.7);
+    this.sky.fit(this.camera.fov, k, this.vh > this.vw);
   }
 
   private framing() {
@@ -575,9 +600,9 @@ export class WorldEngine {
   // ---------- Daylight ----------
 
   private applyDaylight(d: Daylight) {
-    this.thrift.spoil();
+    this.spoil();
     this.sky.set(d, this.mats, this.baseAz(), this.skyUp, this.hf, this.dist);
-    this.sky.fit(this.camera.fov, this.density, this.vh > this.vw);
+    this.dots(this.fine);
     this.night = LIGHT.uNight.value;
     const h = (this.hour = lightAt(worldHour(d)));
     wearHour(h, this.sky, this.post);
@@ -631,6 +656,7 @@ export class WorldEngine {
       lux.farShadows(busy ? [land.shade] : [land.shade, this.stage], this.hour.key, new Vector3(0, 0, -70), 330, 110);
     }
     if (lux.stillOld) {
+      this.resting.spoil();
       lux.casters = [];
       this.scene.traverseVisible((o) => {
         if (o.castShadow && o !== lux.key) lux.casters.push(o);
@@ -659,7 +685,7 @@ export class WorldEngine {
 
   /** Lamps: soft glows on all of them, and real light from the few nearest the door. */
   private lights() {
-    this.thrift.spoil();
+    this.spoil();
     const b = this.built;
     if (!b) return;
     const own = b.lamps.map((l) => l.clone().applyMatrix4(b.group.matrixWorld));
@@ -1914,7 +1940,8 @@ export class WorldEngine {
   private frame = (now: number) => {
     if (this.disposed || this.asleep) return;
     this.raf = requestAnimationFrame(this.frame);
-    const busy = this.anims.length > 0 || !!this.drag || this.ballV.lengthSq() > 0.01 || getDaylight().moving || this.boxMoving || (!this.reduced && this.tilt.distanceToSquared(this.tiltTo) > 1e-7);
+    const busy = this.anims.length > 0 || !!this.drag || this.ballV.lengthSq() > 0.01 || getDaylight().moving || this.boxMoving || (!this.reduced && !this.tilt.equals(this.tiltTo));
+    this.quiet = !busy && !this.inEffect;
     // Reduced motion: a picture now and then is enough.
     if (this.reduced && !busy && this.lastDraw && now - this.lastDraw < 250) return;
     // A slow computer finishes one picture before it is asked for the next: a queue would hold up typing and taps.
@@ -1946,10 +1973,12 @@ export class WorldEngine {
       this.built?.tick?.(t);
       for (const { f } of this.made) f.tick?.(t);
       LUX.uTime.value = t;
-      LUX.uMist.value.x = t * 0.004;
+      if (!this.resting.on) LUX.uMist.value.x += dt * this.timeScale * 0.004; // (too slow to see, and the kept picture has one mist)
       this.land.tick(t);
       if (this.plane?.tick(t, dt * this.timeScale, this.planeMove.bank, this.planeMove.climb, this.planeMove.roll)) this.shadowDirty = true;
-      this.tilt.lerp(this.tiltTo, 1 - Math.exp(-dt * 5));
+      // (It arrives, instead of coming closer for ever: only then does the camera rest.)
+      const left = this.tilt.distanceTo(this.tiltTo);
+      if (left > 0) this.tilt.lerp(this.tiltTo, Math.min(1, Math.max(1 - Math.exp(-dt * 5), (dt * 0.003) / left)));
       this.sky.tick(this.camera, this.quality === "low" ? 0 : dt * this.timeScale, false); // (on Low the clouds stay put, so the kept picture stays right)
     } else this.sky.tick(this.camera, 0, true);
     this.moveBall(dt);
@@ -1986,9 +2015,11 @@ export class WorldEngine {
     }
     return false;
   }
+  private odd = false;
+  private wet = false; // the water had its mirror in the last picture
   private step = 0; // seconds since the last picture, for people's feet
   private draw() {
-    const h = this.renderer.domElement.height;
+    const h = this.vh * this.fine;
     // How large things look decides which version of them is drawn: by the page's size, never by how sharp the canvas is.
     const px = (this.bare ? h : Math.max(h, this.vh * 1.5)) / (2 * Math.tan((this.camera.fov * DEG) / 2));
     const { land, camera } = this;
@@ -2003,12 +2034,18 @@ export class WorldEngine {
     const alone = [this.glows.points, this.pools.mesh, this.cones.mesh];
     if (this.stale > 0 && land.root.visible) {
       this.stale--;
+      this.resting.spoil();
       const b = this.built!;
       // (On Low the sky alone: the whole town six times over would stop a slow computer.)
       this.lux.reflect(this.scene, new Vector3(b.door.x, 6, b.door.z + 20), this.quality === "low" ? this.scene.children.filter((o) => o.visible && o !== this.sky.root) : alone);
     }
-    if (land.root.visible) land.mirror(this.renderer, this.scene, camera, this.renderer.domElement.width, h, this.quality === "high" && this.nearWater() ? 0.42 : 0, this.plane && !this.inEffect ? [...alone, this.plane.root] : alone);
-    this.paint();
+    if (land.root.visible) {
+      this.near = this.quality === "high" && this.nearWater();
+      // (Every other picture is enough for what the waves break up anyway.)
+      if (!this.near || !this.wet || (this.odd = !this.odd)) land.mirror(this.renderer, this.scene, camera, this.vw * this.fine, this.vh * this.fine, this.near ? 0.42 : 0, this.plane && !this.inEffect ? [...alone, this.plane.root] : alone);
+    }
+    this.wet = this.near;
+    this.picture();
   }
   /** The river is mirrored only while it is close and in the picture. */
   private nearWater() {
@@ -2030,8 +2067,52 @@ export class WorldEngine {
   private eyeM = new Matrix4();
   private bank = new Box3();
   private thrift = new Keep();
+  private resting: Rest;
+  /** What stands still, or its light, is not what it was. */
+  private spoil() {
+    this.thrift.spoil();
+    this.resting.spoil();
+  }
+  /** What moves whenever it is in sight, and what lies over everything. */
+  private loose(): Object3D[] {
+    const { land, sky } = this;
+    const c = land.crowds;
+    const out: Object3D[] = [...sky.loose, land.folk.root, c.cars.root, c.wheels.root, c.moving.root, c.green.root, land.pads.mesh, land.water.mesh, this.ball, this.glows.points, this.pools.mesh, this.cones.mesh];
+    if (this.near) out.push(land.banks);
+    if (this.plane) out.push(this.plane.root);
+    for (const { f } of this.made) if (f.movers) out.push(...f.movers);
+    return out;
+  }
+  private near = false; // the river, close and in the picture
+  private quiet = false; // nothing is happening that changes the whole picture
+
+  /** The picture for this moment. Everything, or, while the camera rests, the kept picture and what moves. */
+  private picture() {
+    const { post, resting, renderer, scene, camera } = this;
+    if (!post || this.quality !== "high" || this.photo) return this.paint();
+    const was = resting.on;
+    this.lens.copy(resting.lens);
+    this.gaze.copy(resting.gaze);
+    if (resting.ready(scene, camera, this.loose(), this.quiet)) {
+      this.dots(this.density);
+      resting.draw(renderer, scene, camera, this.offset, post);
+      this.dots(this.fine);
+    } else {
+      if (was) post.carryOn(renderer, this.lens, this.gaze);
+      if (!resting.own) this.paint();
+      resting.prepare(renderer, scene, camera);
+    }
+  }
+  private lens = new Matrix4();
+  private gaze = new Matrix4();
+  /** The plane flies along with the camera (steady.ts). */
+  private rider(): Rider | null {
+    if (!this.plane) return null;
+    return (this.riding ??= { root: this.plane.root, box: this.plane.bounds() });
+  }
+  private riding: Rider | null = null;
   private paint() {
-    if (this.post) this.post.render(this.renderer, this.scene, this.camera, this.offset);
+    if (this.post) this.post.render(this.renderer, this.scene, this.camera, this.offset, this.rider());
     else if (this.quality === "low" && !this.photo) this.thrift.draw(this.renderer, this.scene, this.camera, [this.land.folk.root]);
     else this.renderer.render(this.scene, this.camera);
   }
@@ -2104,7 +2185,9 @@ export class WorldEngine {
     // (Drawn over by the real picture straight after.)
     if (this.quality === "low") this.thrift.warm(this.renderer, this.scene, this.camera);
     else {
-      this.paint();
+      this.renderer.setRenderTarget(this.post!.target);
+      this.renderer.render(this.scene, this.camera);
+      this.renderer.setRenderTarget(null);
       this.lux.warmMirror(this.scene, this.camera);
     }
     if (this.renderer.shadowMap.enabled) this.lux.warmShade(o);
@@ -2198,6 +2281,7 @@ export class WorldEngine {
     this.pools.dispose();
     scrap(this.scene);
     this.thrift.dispose();
+    this.resting.dispose();
     this.mats.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();

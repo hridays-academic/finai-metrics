@@ -31,6 +31,7 @@ import {
   ShaderMaterial,
   Texture,
   UnsignedIntType,
+  Vector2,
   Vector3,
   Vector4,
   WebGLCubeRenderTarget,
@@ -81,6 +82,7 @@ export const LUX = {
   uHazeAt: { value: new Vector4(70, 460, 0.6, 0) }, // from, to, most, and how much lies low
   uPool: { value: Array.from({ length: 3 }, () => new Vector4(0, 0, 0, 0)) }, // the middle, and half its width and depth (depth 0: a round one)
   uPoolY: { value: new Vector3(-99, -99, -99) }, // how high its water lies
+  uStir: { value: new Vector2(0, 99) }, // moving pictures that build on each other (steady.ts): a new pattern each time, and fewer looks at a soft shadow
   uMist: { value: new Vector4(0, 0, 0.12, 0.012) }, // how far it has drifted, how fast it thins with height and grows with distance
   uBase: { value: null as Texture | null }, // shade on the ground round whatever stands on it (ground.ts)
   uBaseAt: { value: new Vector4(0, 0, 0, 0) },
@@ -157,7 +159,7 @@ void main() {
 const FRAG = /* glsl */ `
 precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow;
 ${SCREEN_GLSL}
-uniform float uPost; uniform float uExp; uniform vec4 uMist;
+uniform float uPost; uniform float uExp; uniform vec4 uMist; uniform vec2 uStir;
 varying vec3 vAt; varying vec3 vN; varying vec4 vCol; varying vec4 vSkin; varying vec2 vTile; varying float vSeed;
 #ifdef TINTED
 varying float vPart;
@@ -214,9 +216,9 @@ float shade(vec3 n, float nl, float away) {
   if (k > 5.5) return mix(0.0, far, out1);
   float r = max(clamp(sum / k * uShadowAt.y * 0.045, 0.018, 0.42) / perPx, 1.5);
   // Each pixel turns the pattern a little, so a wide edge fades without steps.
-  float turn = 6.2832 * grain(gl_FragCoord.xy); float s = 0.0;
-  for (int i = 0; i < SHADOW_TAPS; i++) { float a = float(i) * 2.39996 + turn; float h = sqrt((float(i) + 0.5) / float(SHADOW_TAPS)); s += texture(uShadow, vec3(q.xy + vec2(cos(a), sin(a)) * h * r * px, q.z)); }
-  s /= float(SHADOW_TAPS);
+  float turn = 6.2832 * grain(gl_FragCoord.xy + uStir.x); float s = 0.0, all = min(float(SHADOW_TAPS), uStir.y);
+  for (int i = 0; i < SHADOW_TAPS; i++) { if (float(i) >= all) break; float a = float(i) * 2.39996 + turn; float h = sqrt((float(i) + 0.5) / all); s += texture(uShadow, vec3(q.xy + vec2(cos(a), sin(a)) * h * r * px, q.z)); }
+  s /= all;
   #else
   float s = 0.0; for (int i = 0; i < 4; i++) s += texture(uShadow, vec3(q.xy + (vec2(i & 1, i >> 1) * 1.6 - 0.8) * px, q.z)); s *= 0.25;
   #endif
@@ -548,11 +550,11 @@ export class Lux {
     this.key.shadow.map?.depthTexture?.dispose();
     this.key.shadow.map?.dispose();
     this.key.shadow.map = null;
-    for (const t of [this.still, this.plain]) {
+    for (const t of [this.still, this.plain, this.stillPlain]) {
       t?.depthTexture?.dispose();
       t?.dispose();
     }
-    this.still = this.plain = null;
+    this.still = this.plain = this.stillPlain = null;
     this.stillOld = true;
     this.shadowSize = size;
     const key = this.key;
@@ -710,7 +712,8 @@ export class Lux {
     if (!this.still) {
       this.still = map.clone();
       const d = new DepthTexture(map.width, map.height, UnsignedIntType);
-      d.minFilter = d.magFilter = NearestFilter;
+      d.compareFunction = LessEqualCompare;
+      d.minFilter = d.magFilter = LinearFilter;
       this.still.depthTexture = d;
       for (const t of [this.still, map, this.plain]) r.initRenderTarget(t);
     }
@@ -719,6 +722,7 @@ export class Lux {
       for (const m of movers) m.visible = false;
       this.cast(scene);
       this.blit(map, this.still);
+      this.plainOld = true;
       movers.forEach((m, i) => (m.visible = was[i]));
       this.stillOld = false;
       moved = true;
@@ -736,6 +740,31 @@ export class Lux {
     for (const o of cast) o.castShadow = true;
     this.blit(map, this.plain);
   }
+  /** Shadows of only what stands still, while the kept picture is drawn (rest.ts); then everybody's again. */
+  before(on: boolean) {
+    if (!this.still || !this.plain || !this.key.shadow.map) return;
+    LUX.uShadow.value = on ? this.still.depthTexture : this.key.shadow.map.depthTexture;
+    if (on) {
+      this.stillPlain ??= this.plainOf(this.plain.width);
+      if (this.plainOld) this.blit(this.still, this.stillPlain);
+      this.plainOld = false;
+    }
+    LUX.uShadowD.value = on ? this.stillPlain!.depthTexture : this.plain.depthTexture;
+  }
+  get beforeMap(): Texture | null {
+    return this.still?.depthTexture ?? null;
+  }
+  private stillPlain: WebGLRenderTarget | null = null;
+  private plainOld = true;
+  private plainOf(n: number) {
+    const t = new WebGLRenderTarget(n, n, { minFilter: NearestFilter, magFilter: NearestFilter });
+    const d = new DepthTexture(n, n, UnsignedIntType);
+    d.minFilter = d.magFilter = NearestFilter;
+    t.depthTexture = d;
+    this.renderer.initRenderTarget(t);
+    return t;
+  }
+
   private blit(from: WebGLRenderTarget, to: WebGLRenderTarget) {
     const r = this.renderer;
     const gl = r.getContext() as WebGL2RenderingContext;
@@ -924,7 +953,7 @@ export class Lux {
       this.soft.to.dispose();
       this.soft.mat.dispose();
     }
-    for (const t of [this.still, this.plain, this.none, this.farMap, this.key.shadow.map]) {
+    for (const t of [this.still, this.plain, this.stillPlain, this.none, this.farMap, this.key.shadow.map]) {
       t?.depthTexture?.dispose();
       t?.dispose();
     }

@@ -32,8 +32,33 @@ describe("how finely the world is drawn", () => {
   it("one slow moment changes nothing", () => {
     const p = new Pace(steps(mac));
     run(p, () => 16.7, 5);
-    run(p, () => 90, 4);
+    run(p, () => 90, 2);
     run(p, () => 16.7, 5);
     expect(p.at).toBe(0);
+  });
+  it("gives moving pictures fewer pixels within a few seconds when that helps, and takes them back as soon as there is time", () => {
+    const p = new Pace(steps(mac));
+    run(p, () => 16.7, 5);
+    run(p, (q) => (q.at < 1 ? 20 : 16.7), 6);
+    expect(p.at).toBe(1);
+    expect(p.step.quality).toBe("high");
+    run(p, () => 16.7, 20);
+    expect(p.at).toBe(0);
+  });
+  it("doesn't take low power mode for a slow computer: every pixel stays", () => {
+    const p = new Pace(steps(mac));
+    run(p, () => 33.3, 200);
+    expect(p.at).toBe(0);
+  });
+  it("a long stop in an otherwise steady second isn't a slow spell", () => {
+    const p = new Pace(steps(mac));
+    let t = 0;
+    for (let i = 0; i < 400; i++) p.drew((t += i % 25 === 7 ? 180 : 16.7));
+    expect(p.at).toBe(0);
+  });
+  it("a computer that can't keep up even while the camera rests gets another quality, not fewer pixels; a strong one never does", () => {
+    const go = (p: Pace) => { let t = 0; for (let i = 0; i < 600; i++) p.rested((t += 40)); return p.step.quality; };
+    expect(go(new Pace(steps({ ...mac, strong: false })))).toBe("medium");
+    expect(go(new Pace(steps(mac)))).toBe("high");
   });
 });
