@@ -658,6 +658,9 @@
   & .sky-timer-n {
     font-size: 24px;
   }
+  & .sky-typed-note:empty {
+    display: none;
+  }
   & .sky-typed-note {
     min-height: 20px;
     font-size: 15px;
@@ -1427,7 +1430,30 @@
   padding: 24px 6px 20px;
   overflow: hidden;
 }
+/* Your own words on each row: one line each. */
+.end-open .sky-row {
+  gap: 14px;
+}
+.end-open .sky-row-label {
+  min-width: 0;
+  font-size: 16px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.end-open .sky-row .tier-mark {
+  flex: none;
+}
+@media (min-width: 1024px) {
+  :root[data-style="step"][data-look="black"] .end-open .sky-end :is(.sky-reveal, .sky-total-value) {
+    font-size: 34px;
+  }
+}
 @media (max-width: 1023px) {
+  /* The answers need the room more than the city does. */
+  .sky-game.is-typed.end-open:has(#sky-tab-best[aria-selected="true"]) {
+    --city: 0px !important;
+  }
   .sky-game.is-typed.end-open {
     --gap: clamp(8px, 1.6svh, 24px);
     --city: clamp(0px, calc((100svh - 620px) * 0.95), 38svh);
@@ -1813,9 +1839,6 @@
     & .sky-game.is-typed .sky-kicker,
     & .sky-result :is(.sky-result-label) {
       font-size: 16px;
-    }
-    & .sky-game.is-typed .sky-typed-note:empty {
-      display: none;
     }
     & .answer-bar-foot {
       display: flex;

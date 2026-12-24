@@ -1036,7 +1036,8 @@ export class WorldEngine {
     }
     if (this.features[4] != null) {
       const p = this.pileSpot(this.pileAim);
-      this.ball.position.set(p.x - p.wide * 0.85 - 1.6, 0.62, p.z + p.front * 0.8);
+      // (Straight to its left: the coins that roll away go further forward.)
+      this.ball.position.set(p.x - p.wide - 1.5, 0.62, Math.max(p.z - 0.4, f[3] + 1.4));
     }
     // What grew where something now stands goes.
     const taken = this.made.filter((m) => m.f.group.visible).flatMap(({ f: x }) => (x.ground ?? []).map((g) => [g[0] + x.group.position.x, g[1] + x.group.position.z, g[2] + x.group.position.x, g[3] + x.group.position.z]));

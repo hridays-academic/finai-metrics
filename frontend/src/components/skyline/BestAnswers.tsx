@@ -1,3 +1,4 @@
+import { asWritten } from "../../lib/properNames";
 import { useId, useState } from "react";
 import type { SkylineBest } from "../../lib/api";
 import { TIER_NAMES } from "../../lib/skyline";
@@ -6,7 +7,6 @@ import { TIER_NAMES } from "../../lib/skyline";
 // that would have counted, best first. It arrives with the finished day and
 // never before. Tapping an answer shows its one-line reason.
 const FIRST = 10;
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function Row({ text, why, mine }: { text: string; why: string; mine: boolean }) {
   const [open, setOpen] = useState(false);
@@ -14,7 +14,7 @@ function Row({ text, why, mine }: { text: string; why: string; mine: boolean }) 
   return (
     <li className={`best-row ${mine ? "is-mine" : ""}`}>
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
-        <span>{cap(text)}</span>
+        <span>{asWritten(text)}</span>
         {mine && <span className="best-yours">Yours</span>}
         <svg className="best-more" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
           <path d={open ? "M1 5h10v2H1z" : "M1 5h4V1h2v4h4v2H7v4H5V7H1z"} fill="currentColor" />

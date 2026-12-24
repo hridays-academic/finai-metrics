@@ -276,7 +276,7 @@ The roughness map is off (`TECH.rough`): no visible difference in seven scenes.
 ## Phase 32: slow flights, a clean phone, one quality for strong devices (24 Dec 2026)
 
 - **Flights** (`lib/rise.ts`, `world/flight.ts`): out, top, back and rebuild in seconds: 100 is 3.8 + 2 + 2 + 3, 85 is
-  2.8 + 1.2 + 1.6 + 2.4, 50 is 2 + 0.6 + 1.2 + 2, 25 is 1.2 + 0.5 + 0.8 + 1.5, 0 is 2. Slow and steady: a better answer goes
+  2.8 + 1.2 + 1.6 + 2.4, 50 is 2 + 0.6 + 1.2 + 2, 25 is 1.2 + 0.5 + 0.8 + 1.5, 0 is 2 (phase 35 changed the last part: below). Slow and steady: a better answer goes
   further, never faster. An 85 and a 100 fly almost straight ahead; above the clouds, where nothing shows where you are, the
   plane is moved behind you, so the way home needs no turning round. A 50 and a 25 are watched from home. Where the camera
   looks is mixed, not how it is turned, so the horizon stays level. `flight.test.ts` holds the calm (no sudden speeding up,
@@ -318,3 +318,28 @@ sparkles on thin edges, no row of them in one place. Anything else is a fault.
   corners are buried comes out black. Inside a part, never call `m.into` with that part's own name: it moves its middle.
 - `far.mjs` can bend brick laid over many small corners. `KEEP=f31,f32` leaves such parts whole.
 - Near and plain models swap with a 0.4 s dissolve (`city.ts` `SWAP`, `iTint.a` holds the part), so nothing pops.
+
+## Phase 35: sharp, smooth, big coins (24 Dec 2026)
+
+- **Two ways to draw, High only.** While the camera rests, what stands still is drawn once with every pixel of the page and
+  kept (`world/rest.ts`); each picture is a copy of it, the shadows of what moves, and what moves. While the camera moves,
+  each picture has fewer pixels (`pace.ts` says how many, 1.5 at most) and gathers more from the ones before it
+  (`world/steady.ts`). A material with `uFade = -1` is marked "quick": it takes nothing from old pictures (the coins).
+  Anything new that stands still but can change must say so (`lux.stillOld = true`), or the kept picture stays old.
+- **Measuring:** `scripts/skyline/real-browser.mjs` opens the built game in the Chrome or Safari already on this Mac and
+  reports every late picture. `bare<n>` measures the browser alone. Safari on this Mac shows an almost empty canvas of
+  1440 x 900 at 2x at 57 pictures a second, so 57 is its ceiling, not the game's.
+- **The pile** (`world/coins.ts`): `pileSize(score)` holds the sizes, `lieOf(i, score)` every coin's place, `POUR` the pours.
+  All of it comes from numbers, never from chance. `engine.pileSpot` says where it stands and `withPile` makes the camera
+  leave room for it. From 440 an open chest and six bars look out; `clearings` keeps coins off them. `plan.ts` leaves the
+  room on the right (`px1`). Tap: coins jump. Drag: a groove, which fills in about 7 seconds.
+- **Times** (`lib/rise.ts`): the pour comes after the building is finished. Whole results: 100 is 14.4 s, 85 is 10.9, 50 is
+  7.9, 25 is 5.4, 0 is 2.
+- **Nothing starts, stops or turns at once.** The follow camera and the plane look at an average of the way flown, the rebuild
+  is one wave from the ground up, people stop, look at the pour and walk on (`folk.ts` `gaze`). Panels, rows and numbers share
+  `--glide` (`hooks/useGlide.ts` for one that changes size).
+- **The haze starts behind the building** however far back the camera stands (`engine.haze`): a small space for the picture no
+  longer means a pale city.
+- **The end on narrow windows (under 1024 px):** the score panel stands at the bottom and leaves room above for the building and
+  the pile (`--city` in step.css). "Best answers" takes the whole height. On wider ones the panel stays beside the city with the
+  same space above and below. `scripts/skyline/end-panel.mjs` checks both. Rows show the player's own answers.

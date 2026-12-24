@@ -1,3 +1,4 @@
+import { asWritten } from "../../lib/properNames";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ApiError,
@@ -824,6 +825,12 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
     };
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** What the player said on a turn. */
+  const mine = (i: number) => {
+    const q = best?.[i];
+    return q && q.mine !== null ? asWritten(q.answers[q.mine]?.text ?? "") || undefined : undefined;
+  };
+
   function grow() {
     from.current = panel()?.getBoundingClientRect() ?? null;
     stage.current?.place?.("beside");
@@ -900,7 +907,7 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
             <ol className="sky-rows">
               {play.tiers.map((tier, i) => (
                 <li key={i} className={`sky-row ${step >= i + 1 ? "is-in" : ""}`}>
-                  <span className="sky-row-label">Turn {i + 1}</span>
+                  <span className="sky-row-label">{mine(i) ?? `Turn ${i + 1}`}</span>
                   <TierMark tier={tier} />
                 </li>
               ))}

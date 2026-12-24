@@ -162,6 +162,10 @@ or a shader, run `npm run faults` in `frontend/` (with `npx vite` up; docs/claud
 that flicker, holes, things inside other things, things in the air and people walking through anything. Mend the shape, never the drawing
 order. The end card names the five ideas only; their meanings are in the score panel. Days 7 to 13 are drafts, one week with every family.
 A word that only one right answer uses gets "Did you mean ...?", never a score (`skyline_lessons._maybe`).
+**Phase 35 (sharp, smooth, big coins; branch `skyline`, preview only):** on High a resting picture has every pixel and is kept
+(`world/rest.ts`); a moving one gathers from the ones before (`steady.ts`). Something still that changes must set `lux.stillOld`.
+Test speed in the real browsers (`scripts/skyline/real-browser.mjs`), not only the hidden one. The coin pile, its place and its pour:
+`world/coins.ts`, `engine.pileSpot`. Limits on how many 100s and 85s a question may have stop the build. `#/days` (previews) lists every day.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

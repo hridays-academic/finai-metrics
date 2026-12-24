@@ -63,9 +63,9 @@ describe("Typed answers (phase 25)", () => {
     };
     render(<ResultBar result={r} continueLabel="Grow the business" onContinue={vi.fn()} />);
     // Phase 32: the small print, your answer included, is behind Details.
-    expect(screen.queryByText("dhobi")).toBeNull();
+    expect(screen.queryByText("Dhobi")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Details" }));
-    expect(screen.getByText("dhobi")).toBeTruthy();
+    expect(screen.getByText("Dhobi")).toBeTruthy();
     expect(screen.getByText("Rare")).toBeTruthy();
     expect(screen.getByText("What actually happened")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/really happened|scored as well|We score/); // never compared

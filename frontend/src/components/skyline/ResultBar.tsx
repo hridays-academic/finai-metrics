@@ -1,3 +1,4 @@
+import { asWritten } from "../../lib/properNames";
 import { useEffect, useRef, useState } from "react";
 import type { SkylineResult } from "../../lib/api";
 import TierMark from "./TierMark";
@@ -61,7 +62,7 @@ export default function ResultBar({ result: r, continueLabel, onContinue, busy =
         <div className="sky-details" id="sky-details">
           {r.plan && (
             <p>
-              <span className="sky-result-label">Your answer</span> {r.plan}
+              <span className="sky-result-label">Your answer</span> {asWritten(r.plan)}
             </p>
           )}
           <p>{r.idea ? "The level is our estimate of how unusual your answer is." : "Scores are our judgement. Sources come at the end."}</p>
