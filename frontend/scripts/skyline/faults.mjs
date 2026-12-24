@@ -28,7 +28,7 @@ const scenes = [];
 // Meant to be so (phase 36): wings on their bird, boats in the water and tied to their pier, a pier's piles in the sea bed.
 const MEANT = {
   touch: /gull.*gullwing|own:(trawler|dory|yacht)\S* \| town:(jetty|crates)|town:(jetty|crates)\S* \| own:(trawler|dory|yacht)|jetty\S* \| town:(jetty|crates)|crates\S* \| town:jetty/,
-  float: /town:jetty|own:(trawler|dory|yacht|ferry|gull)|(shed|stall)-|"Mesh"|cars:/,
+  float: /town:jetty|own:(trawler|dory|yacht|ferry|gull|kite|shikara|camelleg)|town:shikara|(shed|stall)-|"Mesh"|cars:/,
 };
 for (const level of levels) {
   if (feats === "none") scenes.push([level, [], []]);

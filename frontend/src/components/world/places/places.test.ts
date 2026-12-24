@@ -35,7 +35,8 @@ describe.each(PLACES)("%s", (id) => {
       const p = townPlan(size(t), place.plan);
       const [x0, z0, x1, z1] = p.plot;
       expect(p.build.filter((b) => b.x > x0 && b.x < x1 && b.z > z0 && b.z < z1).map((b) => b.kind), `size ${t}`).toEqual([]);
-      expect([...p.build, ...p.green, ...p.things].filter((g) => g.z > p.road[0] && g.z < p.road[0] + ROAD).map((g) => g.kind), `size ${t}`).toEqual([]);
+      // (A string of lamps hangs over the road, from a post on each side.)
+      expect([...p.build, ...p.green, ...p.things].filter((g) => g.kind !== "garland" && g.z > p.road[0] && g.z < p.road[0] + ROAD).map((g) => g.kind), `size ${t}`).toEqual([]);
     }
   });
 
