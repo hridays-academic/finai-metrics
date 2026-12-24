@@ -38,7 +38,7 @@ PLACES: dict[str, tuple[str, str]] = {
     "canyon": ("the red canyon", "dry"),
     "moon": ("the moon base", "moon"),
 }
-MADE = ("village", "harbour", "snow")
+MADE = ("village", "harbour", "snow", "desert")
 HOME = "village"
 # Day by day: 1 asks about seasons, 2 about offers and bargains, 6 about jobs that take from nature, 9 about having too little.
 PLAN = ("snow", "bazaar", "village", "autumn", "savannah", "harbour", "tea", "blossom", "desert", "bay",

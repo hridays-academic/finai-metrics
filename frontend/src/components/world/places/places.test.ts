@@ -44,7 +44,7 @@ describe.each(PLACES)("%s", (id) => {
     for (let t = 0; t < 9; t++) {
       const p = townPlan(size(t), place.plan);
       const wet = (x: { x: number; z: number }) => p.pools.some(([x0, z0, x1, z1]) => x.x > x0 + 0.5 && x.x < x1 - 0.5 && x.z > z0 + 0.5 && x.z < z1 - 0.5);
-      expect([...p.build, ...p.green, ...p.things].filter((x) => x.kind !== "jetty" && x.kind !== "lighthouse" && (x.y ?? 0) < 1 && wet(x) && x.kind !== "crates").map((x) => x.kind), `size ${t}`).toEqual([]);
+      expect([...p.build, ...p.green, ...p.things].filter((x) => !["jetty", "reeds"].includes(x.kind) && x.kind !== "lighthouse" && (x.y ?? 0) < 1 && wet(x) && x.kind !== "crates").map((x) => x.kind), `size ${t}`).toEqual([]);
     }
   });
 

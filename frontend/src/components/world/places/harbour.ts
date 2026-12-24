@@ -3,12 +3,13 @@
 // with its quay, jetties and boats, open to the sea. The lighthouse stands on a
 // rocky head across it. Grown, it is a port city: warehouses, tall gabled rows,
 // cranes, a ferry, towers like sails.
-import { Euler, Matrix4, Quaternion, Vector3 } from "three";
+import { Matrix4 } from "three";
 import type { Kit } from "../kit";
 import { S } from "../kit";
 import { Sheet } from "../ground";
 import { PAT } from "../mesher";
 import { BLOCK_D, chance, LANE, Plan, stroll, type TownPlan, type TownSize } from "../plan";
+import { pose } from "./moves";
 import type { Place } from "./place";
 
 const PAINT = [0xc8432f, 0xe3a53a, 0xf4efe2, 0x3f7fae, 0x3f9a8c, 0xd9dcc8, 0x9c3a32, 0x7fb0c8];
@@ -318,15 +319,6 @@ class Harbour extends Plan {
   }
 }
 const LEAN = new Matrix4();
-const Q = new Quaternion();
-const E = new Euler();
-const ONE = new Vector3(1, 1, 1);
-const V = new Vector3();
-/** Where a boat or a bird is: turned to `ry`, rolling and dipping a little. */
-function pose(m: Matrix4, x: number, y: number, z: number, ry: number, roll = 0, dip = 0) {
-  m.compose(V.set(x, y, z), Q.setFromEuler(E.set(roll, ry, dip, "YXZ")), ONE);
-}
-
 /** The head: its middle, left of your building and across the water; and how high its top lies. */
 function headAt(o: TownSize, az = (o.radius > 30 ? 17 : 28) * (Math.PI / 180)) {
   const a = az + (o.radius > 20 ? 0.3 : 0.25);

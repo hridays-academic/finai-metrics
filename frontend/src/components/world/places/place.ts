@@ -44,6 +44,7 @@ export interface Place {
 const ALL: Record<string, () => Promise<{ place: Place }>> = {
   harbour: () => import("./harbour"),
   snow: () => import("./snow"),
+  desert: () => import("./desert"),
 };
 /** Every place with scenery of its own. */
 export const PLACES = Object.keys(ALL);

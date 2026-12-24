@@ -85,9 +85,8 @@ export class Sheet {
   private C: number[] = [];
   private M: number[] = [];
   private I: number[] = [];
-  quad(a: number[], b: number[], c: number[], d: number[], tone: Tone, colour?: number, flat = true, ns?: number[][]) {
+  quad(a: number[], b: number[], c: number[], d: number[], tone: Tone, colour?: number | number[], flat = true, ns?: number[][]) {
     const [layer, col0, rough] = LAY[tone];
-    const h = colour ?? col0;
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
     const v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
     const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
@@ -96,6 +95,7 @@ export class Sheet {
     [a, b, c, d].forEach((p, i) => {
       this.P.push(...p);
       this.N.push(...(ns ? ns[i] : n.map((q) => q / l)));
+      const h = (typeof colour === "object" ? colour[i] : colour) ?? col0;
       this.U.push(p[0] / 128 + 0.5, (flat ? -p[2] : p[1] - p[2]) / 128 + 0.5);
       this.C.push(lin(((h >> 16) & 255) / 255), lin(((h >> 8) & 255) / 255), lin((h & 255) / 255), 1);
       this.M.push((layer + 0.5) / 64, rough, 0, 0);
@@ -227,7 +227,7 @@ export function* shadeOf(pieces: { p: Piece; w: number; d: number; k: number }[]
 }
 
 /** Land that isn't flat: `high` gives how high it is at x, z. Squares of `step` from x0, z0 to x1, z1; where `tone` says nothing, there is none. */
-export function layLand(x0: number, z0: number, x1: number, z1: number, step: number, high: (x: number, z: number) => number, tone: (x: number, z: number, y: number, steep: number) => [Tone, number?] | null): BufferGeometry {
+export function layLand(x0: number, z0: number, x1: number, z1: number, step: number, high: (x: number, z: number) => number, tone: (x: number, z: number, y: number, steep: number) => [Tone, number?] | null, corner?: (x: number, z: number) => number): BufferGeometry {
   const s = new Sheet();
   const nx = Math.round((x1 - x0) / step);
   const nz = Math.round((z1 - z0) / step);
@@ -241,11 +241,12 @@ export function layLand(x0: number, z0: number, x1: number, z1: number, step: nu
     const l = Math.hypot(a, 1, b);
     return [a / l, 1 / l, b / l];
   };
+  const C = (i: number, j: number) => corner!(x0 + i * step, z0 + j * step);
   for (let j = 0; j < nz; j++)
     for (let i = 0; i < nx; i++) {
       const m = n(i, j);
       const own = tone(x0 + (i + 0.5) * step, z0 + (j + 0.5) * step, (at(i, j) + at(i + 1, j + 1)) / 2, 1 - m[1]);
-      if (own) s.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), own[0], own[1], true, [n(i, j + 1), n(i + 1, j + 1), n(i + 1, j), n(i, j)]);
+      if (own) s.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), own[0], corner ? [C(i, j + 1), C(i + 1, j + 1), C(i + 1, j), C(i, j)] : own[1], true, [n(i, j + 1), n(i + 1, j + 1), n(i + 1, j), n(i, j)]);
     }
   return s.build();
 }
