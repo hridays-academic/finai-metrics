@@ -91,7 +91,7 @@ const run = async (mode, width, height) => {
     await p.evaluate(() => document.querySelector(".answer-bar-continue").click());
     if (i < 4) await p.waitForSelector(".sky-turn .btn-play");
   }
-  for (const s of [".sky-card", ".sky-end"]) { at = s; await p.waitForSelector(s, { timeout: 15000 }); await p.waitForTimeout(s === ".sky-end" ? 1200 : 100); for (const x of await p.evaluate(audit)) say(x); }
+  for (const s of [".sky-card", ".sky-end"]) { at = s; await p.waitForSelector(s, { timeout: 15000 }); await p.waitForTimeout(s === ".sky-end" ? 1200 : 100); for (const x of await p.evaluate(audit)) say(x); await p.evaluate(() => document.querySelector(".sky-card .btn")?.click()); }
   await ctx.close();
 };
 for (const [w, h] of [[1440, 900], [390, 844]]) await Promise.all(["light", "dark"].map((m) => run(m, w, h)));

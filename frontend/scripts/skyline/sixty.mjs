@@ -78,6 +78,8 @@ for (const [i, a] of (all ? ["the moon", "jingle", null, "make the workers happy
   await p.evaluate(() => document.querySelector(".answer-bar-continue").click());
 }
 for (let k = 0; k < 900 && !(await p.$(".sky-card")); k++) await step(17, undefined, true);
+await step(3400, undefined, true);
+await p.evaluate(() => document.querySelector(".sky-card .btn")?.click());
 for (let k = 0; k < 400 && !(await p.$(".sky-end")); k++) await step(17, undefined, true);
 await step(3200, undefined, true);
 await b.close();

@@ -1,4 +1,3 @@
-import { getFlightSpeed, getSeat, setFlightSpeed, setSeat } from "../../lib/rise";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ApiError,
@@ -25,13 +24,13 @@ import {
 } from "../../lib/api";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import { ON_PREVIEW_HOST } from "../../lib/features";
-import { BUILDING_LOW, BUILDING_NAMES, buildingFor, clockLeft, LEVEL_MAX, markPlayedHere, MAX_DAY, setForcedStills, shareText, stillUrl, useNoClock, forcedStills } from "../../lib/skyline";
+import { BUILDING_NAMES, buildingFor, clockLeft, forcedStills, forgetRun, LEVEL_MAX, markPlayedHere, MAX_DAY, runKey, shareText, stillUrl, useNoClock } from "../../lib/skyline";
 import { formatDay } from "../../lib/leagueFormat";
-import { getMotion, getSound, setMotion, setSound } from "../../lib/prefs";
+import { getSound, setSound } from "../../lib/prefs";
 import { toast } from "../../lib/toast";
 import { SOUND } from "../../lib/chip";
 import { SKY_SOUND } from "../../lib/skySound";
-import { CLOCK_EVENT, clockText, setClockOverride, setTurnLive } from "../../lib/skyClock";
+import { CLOCK_EVENT, clockText, setTurnLive } from "../../lib/skyClock";
 import type { UserPublic } from "../../lib/types";
 import RangeSlab from "../RangeSlab";
 import ErrorState from "../ErrorState";
@@ -46,6 +45,7 @@ import BestAnswers from "./BestAnswers";
 import CompanyCard from "./CompanyCard";
 import IdeasCard, { IDEAS_TITLE, IdeasList } from "./IdeasCard";
 import RiseWord from "./RiseWord";
+import TestTools from "./TestTools";
 import TypedAnswer from "./TypedAnswer";
 import TierMark from "./TierMark";
 import YearRoll from "./YearRoll";
@@ -122,6 +122,14 @@ export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | n
   }, [user?.id, hash]);
 
   const tools = !!today?.test_tools && ON_PREVIEW_HOST;
+  // The test tools open any day from its intro, played or not.
+  const [fresh, setFresh] = useState(0);
+  const openDay = (n: number) => {
+    forgetRun(n);
+    setFresh(n);
+    if (n === day?.n) setRound((r) => r + 1);
+    else window.location.hash = `#/skyline?day=${n}`;
+  };
   return (
     <div className="page sky-page">
       {error && <ErrorState message={error} />}
@@ -140,7 +148,7 @@ export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | n
           </div>
         </div>
       )}
-      {day && <SkylineGame key={`${day.n}:${round}`} day={day} user={user} onOpenAuth={onOpenAuth} tools={tools} onReplay={() => setRound((r) => r + 1)} days={today?.preview_days ?? []} />}
+      {day && <SkylineGame key={`${day.n}:${round}`} day={fresh === day.n ? { ...day, played: null } : day} user={user} onOpenAuth={onOpenAuth} tools={tools} onDay={openDay} />}
       {(day || none || error) && <SiteFooter />}
     </div>
   );
@@ -157,7 +165,7 @@ interface LiveTurn {
 /** The ending: the camera settles and the cloth drops, the company card, then the score. */
 type EndPhase = "show" | "card" | "open";
 
-function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: SkylineDay; user: UserPublic | null; onOpenAuth: () => void; tools: boolean; onReplay: () => void; days: number[] }) {
+function SkylineGame({ day, user, onOpenAuth, tools, onDay }: { day: SkylineDay; user: UserPublic | null; onOpenAuth: () => void; tools: boolean; onDay: (n: number) => void }) {
   const stage = useRef<StageHandle>(null);
   const noClock = useNoClock();
   // Phase 25: typed days (one question, a typed answer) live in the 3D world.
@@ -203,14 +211,13 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
 
   // Phase 26: a refresh mid-game keeps the day (this tab only, on this device; nothing is sent).
   // Phase 27: and the turn in play with its clock, so a refresh gives no extra time.
-  const runKey = `stackly-skyline-run-${day.n}`;
   const inPlay = useRef<LiveTurn | null>(null);
   const kept = useRef<{ results: SkylineResult[]; grown: number }>({ results: [], grown: 0 });
   const keep = (rs: SkylineResult[], level: number) => {
     if (!typed) return;
     kept.current = { results: rs, grown: level };
     try {
-      sessionStorage.setItem(runKey, JSON.stringify({ results: rs, answers: answers.current, grown: level, live: inPlay.current }));
+      sessionStorage.setItem(runKey(day.n), JSON.stringify({ results: rs, answers: answers.current, grown: level, live: inPlay.current }));
     } catch {
       // no storage here: a refresh starts the day again
     }
@@ -223,7 +230,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
     if (!typed || day.played) return;
     let saved: { results: SkylineResult[]; answers: Answer[]; grown: number; live?: LiveTurn | null } | null = null;
     try {
-      saved = JSON.parse(sessionStorage.getItem(runKey) ?? "null");
+      saved = JSON.parse(sessionStorage.getItem(runKey(day.n)) ?? "null");
     } catch {
       saved = null;
     }
@@ -550,7 +557,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
       setPlay(out);
       setStep("end");
       try {
-        sessionStorage.removeItem(runKey);
+        forgetRun(day.n);
       } catch {
         // nothing kept
       }
@@ -737,7 +744,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onReplay, days }: { day: Sk
         {step === "end" && play && <SkylineEnd day={day} play={play} user={user} onOpenAuth={onOpenAuth} stage={stage} mode={mode} phase={ending} onPhase={setEnding} say={say} />}
       </div>
 
-      {tools && <TestTools day={day} days={days} onReplay={onReplay} onJump={jumpTo} stage={typed ? stage : null} onLevel={setGrown} onPlay={(tier, play) => {
+      {tools && <TestTools day={day} onDay={onDay} onJump={jumpTo} stage={typed ? stage : null} onLevel={setGrown} onPlay={(tier, play) => {
         setEffect({ tier, key: Date.now() });
         void Promise.resolve(play(quiet)).finally(() => setEffect(null));
       }} />}
@@ -1063,10 +1070,6 @@ function SoundIcon() {
   );
 }
 
-// ---------- Test tools (previews only, never production) ----------
-
-const TOOL_HOURS: [number, string][] = [[3, "3:00"], [6.25, "6:15"], [6.5, "6:30"], [6.75, "6:45"], [10, "10:00"], [14, "14:00"], [18.25, "18:15"], [18.5, "18:30"], [18.75, "18:45"], [21, "21:00"]];
-
 /** This device's time, in a corner (phase 26). Read here, never sent or stored. */
 function SkyClock() {
   const [text, setText] = useState(() => clockText());
@@ -1083,189 +1086,5 @@ function SkyClock() {
     <time className="sky-time glass-layer is-clear" aria-label={`Time on this device: ${text}`}>
       {text}
     </time>
-  );
-}
-
-/** What this device was given: a screenshot of this line says why a picture looks as it does. */
-function Report({ of }: { of: () => string }) {
-  const [line, setLine] = useState(of);
-  useEffect(() => {
-    const id = window.setInterval(() => setLine(of()), 1000);
-    return () => window.clearInterval(id);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return <p className="sky-tools-report">{line}</p>;
-}
-
-function TestTools({ day, days, onReplay, onJump, stage, onLevel, onPlay }: { day: SkylineDay; days: number[]; onReplay: () => void; onJump: (stage: number, right: boolean) => void; stage: React.RefObject<StageHandle> | null; onLevel?: (level: number) => void; onPlay?: (tier: number, play: (quiet: () => void) => Promise<void> | undefined) => void }) {
-  const [open, setOpen] = useState(false);
-  // Phase 26 (typed days): any building, any set of upgrades, any result on any question.
-  const [level, setLevel] = useState(0);
-  const [ups, setUps] = useState<number | null>(null);
-  const [q, setQ] = useState(1);
-  const scene = (lv: number, up: number | null) => {
-    setLevel(lv);
-    setUps(up);
-    onLevel?.(lv);
-    stage?.current?.world?.({ level: lv, features: [1, 2, 3, 4, 5].map(() => up), tiers: up === null ? [] : [up, up, up, up, up] });
-  };
-  const [right, setRight] = useState(true);
-  const [seat, setSeatShown] = useState(getSeat);
-  const [speed, setSpeedShown] = useState(getFlightSpeed);
-  const [reduced, setReduced] = useState(getMotion() === "reduced");
-  const [stills, setStills] = useState(forcedStills());
-  return (
-    <div className="sky-tools">
-      <button type="button" className="sky-tools-toggle glass-layer" aria-expanded={open} onClick={(e) => (e.stopPropagation(), setOpen(!open))}>
-        <span className="sky-tools-word">Test tools</span>
-      </button>
-      {open && (
-        <div className="sky-tools-panel glass-layer" onClick={(e) => e.stopPropagation()}>
-          <p className="sky-tools-title">Preview only. Nothing here is saved.</p>
-          {stage && <Report of={() => stage.current?.report?.() ?? ""} />}
-          <div className="sky-tools-row">
-            <span>Day</span>
-            {days.map((n) => (
-              <a key={n} className={`chip ${n === day.n ? "active" : ""}`} href={`#/skyline?day=${n}`} onClick={() => setOpen(false)}>
-                {n}
-              </a>
-            ))}
-          </div>
-          <div className="sky-tools-row">
-            <button type="button" className="chip" onClick={onReplay}>
-              Replay from the start
-            </button>
-          </div>
-          <div className="sky-tools-row">
-            <span>Versions</span>
-            <button type="button" className={`chip ${right ? "active" : ""}`} aria-pressed={right} onClick={() => setRight(true)}>
-              Right (grand)
-            </button>
-            <button type="button" className={`chip ${!right ? "active" : ""}`} aria-pressed={!right} onClick={() => setRight(false)}>
-              Wrong (plain)
-            </button>
-          </div>
-          {stage && (
-            <>
-              <div className="sky-tools-row">
-                <span>Building</span>
-                {BUILDING_NAMES.map((name, i) => (
-                  <button key={name} type="button" className={`chip ${buildingFor(level) === i ? "active" : ""}`} onClick={() => scene(BUILDING_LOW[i], ups)}>
-                    {name}
-                  </button>
-                ))}
-              </div>
-              <div className="sky-tools-row">
-                <span>Upgrades</span>
-                {([[0, "All 100"], [1, "All 85"], [2, "All 50"], [3, "All 25"], [null, "None"]] as const).map(([up, label]) => (
-                  <button key={label} type="button" className={`chip ${ups === up ? "active" : ""}`} onClick={() => scene(level, up)}>
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <div className="sky-tools-row">
-                <span>Flight speed</span>
-                {[0.75, 1, 1.25].map((k) => (
-                  <button key={k} type="button" className={`chip ${speed === k ? "active" : ""}`} aria-pressed={speed === k} onClick={() => (setFlightSpeed(k), setSpeedShown(k))}>
-                    {k}x
-                  </button>
-                ))}
-              </div>
-              <div className="sky-tools-row">
-                <span>Play on question</span>
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <button key={n} type="button" className={`chip ${q === n ? "active" : ""}`} onClick={() => setQ(n)}>
-                    {n}
-                  </button>
-                ))}
-                {[0, 1, 2, 3, 4].map((tier) => (
-                  <button
-                    key={tier}
-                    type="button"
-                    className="chip"
-                    onClick={() => {
-                      setOpen(false);
-                      scene(level, null);
-                      const to = Math.min(LEVEL_MAX, level + [5, 3, 1, 0, 0][tier]);
-                      onPlay?.(tier, (quiet) => stage.current?.result?.(q, tier, to, quiet));
-                      setLevel(to);
-                      onLevel?.(to);
-                    }}
-                  >
-                    {[100, 85, 50, 25, 0][tier]}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-          {stage && (
-            <div className="sky-tools-row">
-              <span>Seat (100 and 85)</span>
-              {([["behind", "Behind the plane"], ["inside", "In the plane"]] as const).map(([s, label]) => (
-                <button key={s} type="button" className={`chip ${seat === s ? "active" : ""}`} aria-pressed={seat === s} onClick={() => (setSeat(s), setSeatShown(s))}>
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="sky-tools-row">
-            <span>Hour (Auto sky)</span>
-            {TOOL_HOURS.map(([h, label]) => (
-              <button
-                key={label}
-                type="button"
-                className="chip"
-                onClick={() => {
-                  try {
-                    localStorage.setItem("stackly-mode", "auto");
-                  } catch {
-                    // storage unavailable: the pretend hour still applies
-                  }
-                  setClockOverride(h);
-                }}
-              >
-                {label}
-              </button>
-            ))}
-            <button type="button" className="chip" onClick={() => setClockOverride(null)}>
-              Real time
-            </button>
-          </div>
-          <div className="sky-tools-row">
-            <span>Jump to</span>
-            {STAGE_NAMES.map((s, i) => (
-              <button key={s} type="button" className="chip" onClick={() => (setOpen(false), onJump(i, right))}>
-                {s}
-              </button>
-            ))}
-          </div>
-          <div className="sky-tools-row">
-            <button
-              type="button"
-              className={`chip ${reduced ? "active" : ""}`}
-              aria-pressed={reduced}
-              onClick={() => {
-                setMotion(reduced ? "full" : "reduced");
-                setReduced(!reduced);
-                onReplay();
-              }}
-            >
-              Reduced motion
-            </button>
-            <button
-              type="button"
-              className={`chip ${stills ? "active" : ""}`}
-              aria-pressed={stills}
-              onClick={() => {
-                setForcedStills(!stills);
-                setStills(!stills);
-                onReplay();
-              }}
-            >
-              Still pictures
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
   );
 }

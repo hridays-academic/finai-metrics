@@ -26,7 +26,7 @@ for (const a of answers.split("|")) {
   await p.evaluate(() => document.querySelector(".answer-bar-continue").click());
 }
 await p.waitForSelector(".sky-card, .sky-end", { timeout: 15000 }); await p.waitForTimeout(1200); await shot("6-card");
-await p.evaluate(() => document.querySelector(".sky-card")?.click());
+await p.evaluate(() => document.querySelector(".sky-card .btn, .sky-card")?.click());
 await p.waitForSelector(".sky-end-tabs"); await p.waitForTimeout(1200); await shot("7-end");
 await p.click("#sky-tab-best"); await p.waitForTimeout(400); await shot("8-best");
 await b.close();

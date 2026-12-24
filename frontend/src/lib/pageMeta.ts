@@ -38,6 +38,8 @@ export function titleForRoute(route: Route): string | null | undefined {
       return "Ripple";
     case "sounds":
       return "Sounds";
+    case "days":
+      return "Every day";
     case "studio":
       return "Studio";
     case "skyline":

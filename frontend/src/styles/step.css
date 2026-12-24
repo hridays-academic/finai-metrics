@@ -1121,12 +1121,6 @@
       bottom: auto;
       left: 16px;
     }
-    & .sky-tools-panel {
-      top: 44px;
-      bottom: auto;
-      max-height: 70svh;
-      overflow: auto;
-    }
     &[data-turn="live"] .sky-tools {
       top: 60px;
     }
@@ -1213,27 +1207,23 @@
   font-size: 17px;
   line-height: 1.45;
 }
-/* The first card: five names and nothing else, big enough to read at arm's length. */
+/* The first card: the five ideas with their meanings, and Continue. On a short screen the list scrolls, never the button. */
 .sky-card.is-ideas {
+  display: flex;
+  flex-direction: column;
   gap: 14px;
+  cursor: default;
 }
 .sky-card.is-ideas .sky-card-title {
-  color: var(--g-text-2);
-  font-size: 24px;
+  font-size: 30px;
 }
-.sky-idea-names {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font: 400 34px/1.1 var(--font-head);
+.sky-card.is-ideas .sky-ideas {
+  min-height: 0;
+  overflow: auto;
 }
-@media (max-width: 1023px) {
-  .sky-idea-names {
-    gap: 5px;
-    font-size: 27px;
-  }
+.sky-card.is-ideas .btn {
+  flex: none;
+  align-self: flex-start;
 }
 .sky-ideas {
   display: grid;

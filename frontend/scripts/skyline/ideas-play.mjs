@@ -57,7 +57,7 @@ for (const [i, turn] of said.split("|").entries()) {
 await p.waitForSelector(".sky-card", { timeout: 20000 });
 await p.waitForTimeout(900);
 await shot("6-five-ideas");
-await p.mouse.click(width / 2, 140);
+await p.click(".sky-card .btn");
 await p.waitForSelector(".sky-end");
 await p.waitForTimeout(3600);
 await shot("7-end");

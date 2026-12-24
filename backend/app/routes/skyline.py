@@ -57,6 +57,19 @@ def today(user: Optional[dict] = Depends(optional_user)) -> TodayOut:
         )
 
 
+class PreviewDay(BaseModel):
+    n: int
+    label: str  # the first question, or the company of a company day
+
+
+@router.get("/api/skyline/preview-days", response_model=list[PreviewDay], dependencies=[Depends(_on)])
+def preview_days() -> list[PreviewDay]:
+    """Every day, by name, for the test tools. Previews only: a company's name is a secret everywhere else."""
+    if not skyline.preview_allowed():
+        raise HTTPException(status_code=404, detail="Not found.")
+    return [PreviewDay(n=d["n"], label=d["turns"][0]["question"] if skyline.is_ideas(d) else d["company"]) for d in skyline.days()]
+
+
 @router.get("/api/skyline/days/{n}", response_model=skyline.DayOut, dependencies=[Depends(_on)])
 def get_day(n: int, user: Optional[dict] = Depends(optional_user)) -> skyline.DayOut:
     with get_conn() as conn:

@@ -951,6 +951,9 @@ export interface SkylineFinishIn {
 // Phase 22: whether any practice quarter is approved (the Practice tab shows only then).
 export const fetchPracticeOpen = () => leagueRequest<{ open: boolean }>("GET", "/practice/open");
 export const fetchSkylineToday = () => leagueRequest<SkylineToday>("GET", "/skyline/today");
+export interface SkylinePreviewDay { n: number; label: string }
+/** Every day by its first question or company. Previews only: anywhere else this is a 404. */
+export const fetchSkylinePreviewDays = () => leagueRequest<SkylinePreviewDay[]>("GET", "/skyline/preview-days");
 export const fetchSkylineDay = (n: number) => leagueRequest<SkylineDay>("GET", `/skyline/days/${n}`);
 export const fetchSkylineTurn = (n: number, t: number) => leagueRequest<SkylineBrief>("GET", `/skyline/days/${n}/turns/${t}`);
 export const skylineReady = (n: number, t: number, clocked: boolean) =>

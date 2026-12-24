@@ -102,6 +102,16 @@ export function stillUrl(trade: string, stage: number, grand: boolean, night?: b
   return `/skyline/stills/${trade}-${stage}-${grand ? "g" : "p"}-${n ? "night" : "day"}.png`;
 }
 
+// Phase 26: a day part-way through is kept in this tab, so a refresh carries on. Opening it from a list of days starts again.
+export const runKey = (n: number) => `stackly-skyline-run-${n}`;
+export function forgetRun(n: number): void {
+  try {
+    sessionStorage.removeItem(runKey(n));
+  } catch {
+    /* no storage here: nothing was kept */
+  }
+}
+
 // Signed out, a day is kept as played in this browser only (nothing is sent).
 const PLAYED = "stackly-skyline-played";
 export function playedHere(): number[] {

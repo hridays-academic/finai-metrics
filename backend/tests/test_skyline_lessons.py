@@ -154,6 +154,15 @@ def test_a_preview_opens_on_a_day_of_ideas_and_the_company_days_still_work(clien
     assert old["format"] == "company" and old["scene"]
 
 
+def test_the_list_of_days_is_for_previews_only(client, on, conn, monkeypatch):
+    days = client.get("/api/skyline/preview-days").json()
+    assert [d["n"] for d in days] == list(range(1, 14))
+    assert days[0]["label"] == "Nirma" and days[3]["label"] == skyline.day(4)["turns"][0]["question"]
+    monkeypatch.setattr(skyline, "preview_allowed", lambda: False)  # the live site: names stay secret
+    out = client.get("/api/skyline/preview-days")
+    assert out.status_code == 404 and "Nirma" not in out.text
+
+
 def test_your_ideas_fill_from_finished_days_and_are_yours_alone(client, on, admin_env, monkeypatch, conn):  # noqa: F811
     assert client.get("/api/skyline/ideas").status_code == 401
     admin = _signup(client, ADMIN)

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SkylineIdea, SkylineResult } from "../../lib/api";
 import { IDEAS_LINE, shareText } from "../../lib/skyline";
 import BestAnswers from "./BestAnswers";
-import IdeasCard, { IDEAS_MS, IdeasList } from "./IdeasCard";
+import IdeasCard, { IdeasList } from "./IdeasCard";
 import ResultBar from "./ResultBar";
 import { againLine } from "./TypedAnswer";
 
@@ -37,16 +37,20 @@ describe("A day of ideas (phase 33)", () => {
     expect(againLine({ status: "real" })).toBe("That's real, but it doesn't answer this one. Try another.");
   });
 
-  it("ends with the day's ideas, and moves on by itself or at a tap", () => {
+  it("ends with the day's ideas and their meanings, and waits for Continue", () => {
     vi.useFakeTimers();
     const done = vi.fn();
     render(<IdeasCard ideas={[fixed, imports]} onDone={done} />);
     expect(screen.getByRole("heading").textContent).toBe("Today's five ideas");
-    expect(screen.getAllByRole("listitem").map((l) => l.textContent)).toEqual(["Fixed costs", "Imports"]); // names only
-    act(() => void vi.advanceTimersByTime(IDEAS_MS - 10));
+    expect(screen.getAllByRole("listitem").map((l) => l.textContent)).toEqual([
+      "Fixed costs. Costs that stay the same however much you sell.",
+      "Imports. Goods bought from another country.",
+    ]);
+    act(() => void vi.advanceTimersByTime(600_000)); // no timer
+    fireEvent.click(document.body); // and a tap anywhere else does nothing
+    fireEvent.keyDown(document.body, { key: "Enter" });
     expect(done).not.toHaveBeenCalled();
-    act(() => void vi.advanceTimersByTime(20));
-    fireEvent.click(document.body);
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(done).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
   });

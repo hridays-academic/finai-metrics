@@ -1,11 +1,9 @@
+import { useEffect, useRef } from "react";
 import type { SkylineIdea } from "../../lib/api";
-import { useMoveOn } from "./CompanyCard";
 
-// Where the company card was: the day's five ideas, by name only (phase 34).
-// It moves the same way (after a while, or at a tap or a key). What each one
-// means is in the score panel, below the score and the five results.
-// Every line here is DRAFT.
-export const IDEAS_MS = 6000;
+// The first end card: the day's five ideas, each with its one-line meaning
+// (phase 35, as it was in phase 33). It stays until Continue is tapped; the
+// same meanings are in the score panel after it. Every line here is DRAFT.
 export const IDEAS_TITLE = "Today's five ideas";
 
 export function IdeasList({ ideas }: { ideas: SkylineIdea[] }) {
@@ -21,17 +19,17 @@ export function IdeasList({ ideas }: { ideas: SkylineIdea[] }) {
 }
 
 export default function IdeasCard({ ideas, onDone }: { ideas: SkylineIdea[]; onDone: () => void }) {
-  const ref = useMoveOn(IDEAS_MS, onDone);
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => ref.current?.focus({ preventScroll: true }), []);
   return (
     <section ref={ref} tabIndex={-1} className="sky-card is-ideas" aria-labelledby="sky-card-title">
       <h2 className="sky-card-title" id="sky-card-title">
         {IDEAS_TITLE}
       </h2>
-      <ul className="sky-idea-names">
-        {ideas.map((i) => (
-          <li key={i.id}>{i.name}</li>
-        ))}
-      </ul>
+      <IdeasList ideas={ideas} />
+      <button type="button" className="btn btn-primary" onClick={onDone}>
+        Continue
+      </button>
     </section>
   );
 }

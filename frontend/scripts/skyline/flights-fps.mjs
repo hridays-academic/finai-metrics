@@ -58,7 +58,7 @@ for (const mode of modes.split(",")) {
   for (let r = 0; r < Number(rounds); r++)
     for (const t of tiers.split(",")) {
       await open(); await p.waitForTimeout(150);
-      const names = await p.evaluate(() => [...document.querySelectorAll(".sky-tools-row")].find((x) => /^Building/.test(x.textContent))?.innerText.split("\n").slice(1).map((x) => x.trim()));
+      const names = await p.evaluate(() => [...[...document.querySelectorAll(".sky-tools-row")].find((x) => /^Building/.test(x.textContent)).querySelectorAll("button")].map((x) => x.textContent.trim()));
       if (names?.length) await tool(names[(r * 2 + 1) % Math.max(1, names.length - 2)]);
       await tool(String((r % 5) + 1));
       await p.waitForTimeout(1600);
