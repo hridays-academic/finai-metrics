@@ -166,6 +166,10 @@ A word that only one right answer uses gets "Did you mean ...?", never a score (
 (`world/rest.ts`); a moving one gathers from the ones before (`steady.ts`). Something still that changes must set `lux.stillOld`.
 Test speed in the real browsers (`scripts/skyline/real-browser.mjs`), not only the hidden one. The coin pile, its place and its pour:
 `world/coins.ts`, `engine.pileSpot`. Limits on how many 100s and 85s a question may have stop the build. `#/days` (previews) lists every day.
+**Phase 36 (a new place every day; branch `skyline`, preview only):** every day is five economics and business questions, numbered from 1
+(the old company days are hidden, not deleted), in its own invented place. A place is `world/places/<id>.ts` plus `models/<id>.py`; which day gets
+which is in `services/skyline_places.py` (`MADE` lists the finished ones: village, harbour, snow, desert, bazaar). How to add one, and the traps:
+docs/claude/design-system.md, "Phase 36". Run the faults with `PLACE=<id>`. The other fifteen places wait for Hriday's yes.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

@@ -22,7 +22,7 @@ await Promise.all(modes.split(",").map(async (mode) => {
     await p.evaluate(() => document.querySelector(".answer-bar-continue").click());
   }
   await p.waitForSelector(".sky-card, .sky-end", { timeout: 15000 });
-  await p.evaluate(() => document.querySelector(".sky-card .btn, .sky-card")?.click());
+  await p.waitForTimeout(900); await p.click(".sky-card .btn");
   await p.waitForSelector(".sky-end-tabs"); await p.waitForTimeout(700);
   for (const size of SIZES) {
     const [width, height] = size.split("x").map(Number);

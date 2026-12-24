@@ -2200,8 +2200,8 @@ export class WorldEngine {
     this.raf = requestAnimationFrame(this.frame);
     const busy = this.anims.length > 0 || !!this.drag || this.ballV.lengthSq() > 0.01 || getDaylight().moving || this.boxMoving || this.coins.active || (!this.reduced && !this.tilt.equals(this.tiltTo));
     this.quiet = !busy && !this.inEffect;
-    // Reduced motion: a picture now and then is enough.
-    if (this.reduced && !busy && this.lastDraw && now - this.lastDraw < 250) return;
+    // Reduced motion: a picture now and then is enough, once the still one is finished (or a change would fade in for seconds).
+    if (this.reduced && !busy && this.lastDraw && now - this.lastDraw < 250 && (this.quality !== "high" || this.resting.settled)) return;
     // A slow computer finishes one picture before it is asked for the next: a queue would hold up typing and taps.
     if (this.quality === "low" && this.waiting()) return;
     const since = this.lastTick ? now - this.lastTick : 0;

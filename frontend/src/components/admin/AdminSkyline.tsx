@@ -128,10 +128,10 @@ function AdminSkylineDay({ d, today, places, busy, act }: { d: SkylineAdminDay; 
   return (
     <details className="admin-ripple-day glass panel">
       <summary>
-        <strong>Day {d.n}</strong> · {when} · {placeTitle(places.find((p) => p.id === d.place)?.name ?? d.place)} · {d.company} <span className="admin-ripple-state">{d.approved ? "Approved" : "Not approved"}</span>
+        <strong style={{ whiteSpace: "nowrap" }}>Day {d.n}</strong> · {when} · {placeTitle(places.find((p) => p.id === d.place)?.name ?? d.place)} · {d.company} <span className="admin-ripple-state" style={{ whiteSpace: "nowrap" }}>{d.approved ? "Approved" : "Not approved"}</span>
       </summary>
       <p>
-        {d.company} ({d.origin}). Opening scene: {d.scene}
+        {d.company} ({d.origin}).{d.scene && ` Opening scene: ${d.scene}`}
       </p>
       <p>
         <label>

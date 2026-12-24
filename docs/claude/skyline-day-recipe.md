@@ -1,15 +1,16 @@
 # How to make a Skyline day
 
 Since phase 33 the daily game is a **day of ideas**: five everyday questions, each about one idea from school economics or
-business. That is the first half of this page. **Company days** (Nirma, Ferrero, Nintendo) are kept and work as before; the
-second half is theirs.
+business. That is the first half of this page. **Company days** (Nirma, Ferrero, Nintendo) are kept in the code but hidden since
+phase 36 (`SKYLINE_COMPANY_DAYS`); the second half is theirs. The days of ideas are numbered from 1.
 
 # A day of ideas
 
-One text file, no code, no AI, no paid tools. Days 4 to 13 (`backend/scripts/skyline_lessons/day4.txt` to `day13.txt`) are the
-examples to copy; days 7 to 13 are one whole week, with every family of ideas in it.
+One text file, no code, no AI, no paid tools. Days 1 to 10 (`backend/scripts/skyline_lessons/day1.txt` to `day10.txt`) are the
+examples to copy; days 4 to 10 are one whole week, with every family of ideas in it. (They were days 4 to 13 before phase 36.)
+Each day also has a **place**, chosen to suit its ideas: `PLAN` in `backend/app/services/skyline_places.py`.
 
-**How long it takes.** Days 4 to 6 took Claude about 50 minutes on 24 Dec 2026 (00:05 to 00:54), and that includes the subject
+**How long it takes.** Days 1 to 3 took Claude about 50 minutes on 24 Dec 2026 (00:05 to 00:54), and that includes the subject
 map, the new marking and four rounds of test answers. The next days need only the steps below: expect about 15 minutes a day
 for Claude. Hriday's reading time isn't measured yet: a day has about 350 answers, so note it down the first time.
 

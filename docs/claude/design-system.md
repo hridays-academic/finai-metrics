@@ -343,3 +343,24 @@ sparkles on thin edges, no row of them in one place. Anything else is a fault.
 - **The end on narrow windows (under 1024 px):** the score panel stands at the bottom and leaves room above for the building and
   the pile (`--city` in step.css). "Best answers" takes the whole height. On wider ones the panel stays beside the city with the
   same space above and below. `scripts/skyline/end-panel.mjs` checks both. Rows show the player's own answers.
+
+## Phase 36: a new place every day (25 Dec 2026)
+
+- **A place is one file**, `src/components/world/places/<id>.ts` (type `Place` in `places/place.ts`): its ground, its own version of
+  `plan.ts`'s `Plan`, water, land that rises, what stands far off, sky, air, clothes, and the look of the Earth from a 100. The
+  plot, the nine buildings, coins, plane, camera and rules never change. The green village is the world without a place.
+- **Its models** come from `models/<id>.py` (shared parts: `models/places.py`), baked by `models/make.sh place <id>` and
+  `make.sh placefolk <id>` into `public/models/places/`. They are fetched instead of the village's buildings, after the first
+  question can be played. `only=a,b` makes a file with only those things: always bake all of them before you commit.
+- **Which day gets which place:** `backend/app/services/skyline_places.py` (`PLAN`, `KIN`, `MADE`). A place that isn't in `MADE` shows
+  the village. An admin can change a day's place on `#/days`; Me has a Places page.
+- **To add one:** the model file, the place file, one line in `ALL` (`place.ts`), its id in `MADE`, stills
+  (`world-stills.mjs <base> all own <id>`), then `places.test.ts` and the faults with `PLACE=<id>`. Look with
+  `lab.html?place=<id>&level=0..25&mode=dark&hour=18.2` and `place-cam.mjs`.
+- **What tells two places apart** is the shape of the land, the houses' outline and what stands behind your building, never colour
+  alone. Harbour: open sea, a lighthouse, stilts. Snow: steep slopes, chalets, a cable car. Desert: dunes, an oasis, a fort, camels.
+  Bazaar: houses wall to wall, a clock gate, a hill of homes, kites.
+- **Traps.** Land must dip below the ground where it ends, or the two flicker (`sands`, `slope`). Trees far off must be light: heavy
+  firs cost 12 pictures a second. After `carve` or `free` the lists are new ones: read them again. Parts that lie on a wall need
+  more room at the far size (`s.q == 2`). A graphics program that is first asked for in a flight stops the picture for a second or
+  two: `prime()` and `post.inks()` ask for all of them at the start.
