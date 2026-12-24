@@ -111,14 +111,15 @@ export class Sheet {
 }
 
 /** The river's bed and banks, with a walk along it; and the sheet of water in it. */
-export function layRiver(w: TownPlan["water"], city: boolean): { banks: BufferGeometry; water: BufferGeometry; level: number } {
+export type Bank = [number, number, Tone, number?][];
+export function layRiver(w: TownPlan["water"], city: boolean, own?: Bank): { banks: BufferGeometry; water: BufferGeometry; level: number } {
   const s = new Sheet();
   const n = Math.round((w.b - w.a) / 5);
   const level = city ? -0.55 : -0.2;
   // Across it, from the far side to yours: how far from the water's edge, how high, and what it is.
-  const far: [number, number, Tone, number?][] = city
+  const far: Bank = own ?? (city
     ? [[-99, 0, "grass"], [-5, 0.03, "paving"], [-1.1, 0.03, "stone"], [-1.1, 0.6, "stone"], [-0.5, 0.6, "stone"], [-0.5, 0.05, "stone"], [0, 0.05, "stone", 0xc9bda6], [0, -1.5, "stone", 0x8f8672], [2.4, -1.9, "sand", 0x8c8468]]
-    : [[-99, 0, "grass"], [-3, 0.03, "gravel"], [-1.3, 0.03, "meadow"], [-0.5, 0.02, "sand", 0xcdb98c], [0.1, -0.14, "sand", 0xb9a57a], [1.3, -0.62, "sand", 0x9a8a62], [2.3, -0.85, "sand", 0x7d7450]];
+    : [[-99, 0, "grass"], [-3, 0.03, "gravel"], [-1.3, 0.03, "meadow"], [-0.5, 0.02, "sand", 0xcdb98c], [0.1, -0.14, "sand", 0xb9a57a], [1.3, -0.62, "sand", 0x9a8a62], [2.3, -0.85, "sand", 0x7d7450]]);
   const near = far.map(([o, y, t, c]) => [-o, y, t, c] as [number, number, Tone, number?]).reverse();
   const row = (x: number) => {
     const m = riverMid(w, x);

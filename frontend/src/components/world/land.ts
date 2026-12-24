@@ -271,7 +271,8 @@ export class Land {
     this.water.uniforms.uOpen.value = this.place?.open ? 1 : 0;
     const w = plan.water;
     LUX.uPool.value[1].set(0, w.z + w.w / 2, w.b, w.w / 2 + w.bend + 1);
-    LUX.uPoolY.value.y = r.level;
+    this.water.uniforms.uIce.value = wet?.ice ? 1 : 0;
+    LUX.uPoolY.value.y = wet?.ice ? -99 : r.level; // (no light dances under ice)
     this.dress();
     // Cars: parked, then driving, each with its own four wheels.
     const drive = plan.drive.map((d) => ({ kind: d.kind, x: 0, z: 0, tint: d.tint }));

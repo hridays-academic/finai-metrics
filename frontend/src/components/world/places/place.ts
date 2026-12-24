@@ -18,8 +18,8 @@ export interface Place {
   plan: typeof Plan;
   /** Its water: the bed, the sheet of water and how high it lies. */
   water?: (p: TownPlan, o: TownSize) => { banks: BufferGeometry; water: BufferGeometry; level: number };
-  /** The water's own colour and how far its waves tilt it. */
-  wet?: { body: RGB; calm: number };
+  /** The water's own colour and how far its waves tilt it; or it is frozen. */
+  wet?: { body: RGB; calm: number; ice?: boolean };
   /** Open sea to the horizon: it mirrors the sky. */
   open?: boolean;
   /** Land that rises: hills, dunes, slopes. */
@@ -43,6 +43,7 @@ export interface Place {
 
 const ALL: Record<string, () => Promise<{ place: Place }>> = {
   harbour: () => import("./harbour"),
+  snow: () => import("./snow"),
 };
 /** Every place with scenery of its own. */
 export const PLACES = Object.keys(ALL);

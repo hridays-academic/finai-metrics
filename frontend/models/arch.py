@@ -252,7 +252,10 @@ class Site:
                 for (p, q_) in ((pts[1], pts[2]), (pts[3], pts[0])):
                     m.quad(p, q_, q_ + up, p + up, WHITE)
         if s.q < 2:
-            m.rod([(-L, y + h + t * 0.9, 0), (L, y + h + t * 0.9, 0)], 0.13, tone, seg=6)
+            if t > 0.18:  # (a thick roof leaves a wider gap along its top)
+                m.rod([(-L - 0.01, y + h + t * 0.62, 0), (L + 0.01, y + h + t * 0.62, 0)], t * 0.74, tone, seg=8 if s.q == 0 else 6)
+            else:
+                m.rod([(-L, y + h + t * 0.9, 0), (L, y + h + t * 0.9, 0)], 0.13, tone, seg=6)
         if wall is not None:
             for x in (-1, 1):
                 P = np.array([[x * w / 2, y, d / 2], [x * w / 2, y + h, 0], [x * w / 2, y, -d / 2]], float)

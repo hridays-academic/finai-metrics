@@ -11,7 +11,7 @@ void main() { vec4 w = modelMatrix * vec4(position, 1.0); vAt = w.xyz; vM = uTex
 
 const FRAG = /* glsl */ `
 precision highp float;
-varying vec3 vAt; varying vec4 vM; uniform sampler2D uMirror; uniform float uMirrorOn; uniform float uOpen; uniform sampler2D uNoise; uniform samplerCube uEnv; uniform float uTime; uniform float uCalm;
+varying vec3 vAt; varying vec4 vM; uniform sampler2D uMirror; uniform float uMirrorOn; uniform float uOpen; uniform float uIce; uniform sampler2D uNoise; uniform samplerCube uEnv; uniform float uTime; uniform float uCalm;
 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSkyK; uniform samplerCube uSky; uniform vec3 uHaze; uniform vec4 uHazeAt; uniform vec3 uBody; uniform vec4 uDrop; uniform float uLampOn; uniform vec4 uLampPos[6]; uniform vec3 uLampCol[6];
 void main() {
   vec3 V = cameraPosition - vAt; float away = length(V); V /= away;
@@ -30,6 +30,13 @@ void main() {
   for (int i = 0; i < 6; i++) { vec3 to = uLampPos[i].xyz - vAt; float d2 = dot(to, to); float r = uLampPos[i].w; float f = clamp(1.0 - d2 / (r * r), 0.0, 1.0); g += uLampOn * f * pow(max(dot(N, normalize(normalize(to) + V)), 0.0), 500.0) * 5.0; }
   vec3 body = uBody * light; float alpha = mix(0.34, 1.0, clamp(F * 1.25, 0.0, 1.0));
   vec3 o = back * F * 1.25 + body * 0.34 * (1.0 - F) + uSunCol * g * F * 2.0;
+  // Frozen: nothing to look down into; pale, with drifts of snow blown across it and the lines skates leave.
+  if (uIce > 0.5) {
+    float snow = smoothstep(0.5, 0.72, texture2D(uNoise, p * 0.035).r * 0.6 + texture2D(uNoise, p * vec2(0.09, 0.2)).g * 0.45);
+    float cut = smoothstep(0.012, 0.0, abs(texture2D(uNoise, p * 0.021 + 0.3).b - 0.5)) + smoothstep(0.012, 0.0, abs(texture2D(uNoise, p.yx * 0.027).g - 0.5));
+    vec3 c = mix(uBody * (0.92 + 0.16 * texture2D(uNoise, p * 0.13).b) + 0.1 * clamp(cut, 0.0, 1.0), vec3(0.8, 0.86, 0.94), snow) * light;
+    o = mix(c, back, (0.12 + 0.7 * F) * (1.0 - 0.85 * snow)) + uSunCol * g * F * 1.2 * (1.0 - snow); alpha = 1.0;
+  }
   o /= alpha; o = mix(o, uHaze, smoothstep(uHazeAt.x, uHazeAt.y, away) * uHazeAt.z);
   gl_FragColor = vec4(o, alpha);
 }`;
@@ -50,6 +57,7 @@ export class Water {
       uBody: { value: new Vector3(...body) },
       uCalm: { value: calm },
       uOpen: { value: 0 },
+      uIce: { value: 0 },
       uDrop: { value: new Vector4(0, 0, 0, 0) },
     };
     const m = new ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false });
