@@ -77,6 +77,31 @@ export function partsOf(m: Model, name: string): Part[] {
   return out;
 }
 
+/**
+ * One entry of a list the graphics card keeps. Only what differs is written and sent again: sending is dear, in Safari
+ * above all, and most of the town is where it was a picture ago. (What was sent is cleared by three once it has gone.)
+ */
+export function write(a: InstancedBufferAttribute, at: number, size: number, v: (j: number) => number) {
+  const to = a.array;
+  const o = at * size;
+  let same = true;
+  for (let j = 0; j < size; j++) {
+    const x = Math.fround(v(j));
+    if (to[o + j] !== x) {
+      to[o + j] = x;
+      same = false;
+    }
+  }
+  if (same) return;
+  const r = a.updateRanges[0];
+  if (r) {
+    const end = Math.max(r.start + r.count, o + size);
+    r.start = Math.min(r.start, o);
+    r.count = end - r.start;
+  } else a.addUpdateRange(o, size);
+  a.needsUpdate = true;
+}
+
 export class Crowd {
   readonly root = new Group();
   /** The same things, plainer, seen only by the sun and the moon. */
@@ -277,21 +302,14 @@ export class Crowd {
   private add(x: Set_, o: (typeof this.list)[number], i: number, part: number) {
     if (x.n >= this.max) return;
     x.ids[x.n] = i;
-    o.m.toArray(x.mesh.instanceMatrix.array, x.n * 16);
-    x.tint.array.set(o.tint, x.n * 4);
-    x.tint.array[x.n * 4 + 3] += part * 2; // (lux.ts reads it back)
+    const e = o.m.elements;
+    write(x.mesh.instanceMatrix, x.n, 16, (j) => e[j]);
+    write(x.tint, x.n, 4, (j) => o.tint[j] + (j === 3 ? part * 2 : 0)); // (lux.ts reads it back)
     x.n++;
   }
   private close(x: Set_) {
     x.mesh.count = x.n;
     x.mesh.visible = x.n > 0;
-    if (!x.n) return;
-    x.mesh.instanceMatrix.clearUpdateRanges();
-    x.mesh.instanceMatrix.addUpdateRange(0, x.n * 16);
-    x.mesh.instanceMatrix.needsUpdate = true;
-    x.tint.clearUpdateRanges();
-    x.tint.addUpdateRange(0, x.n * 4);
-    x.tint.needsUpdate = true;
   }
 
   /** What stands still throws its shadow once: the usual size, on a layer only the shadow picture sees. */

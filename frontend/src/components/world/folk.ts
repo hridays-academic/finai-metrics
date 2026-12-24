@@ -9,6 +9,7 @@
 // Everybody's bones are rows of one small picture that the graphics card
 // reads, so a crowd is a handful of draw calls.
 import { BufferAttribute, BufferGeometry, CustomBlending, DataTexture, DynamicDrawUsage, FloatType, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshBasicMaterial, NearestFilter, type MeshDepthMaterial, PlaneGeometry, RGBAFormat, ShaderMaterial, SrcColorFactor, Vector3, ZeroFactor, type Camera } from "three";
+import { write } from "./city";
 import { boneDepth, type Lux } from "./lux";
 import type { Model } from "./real";
 
@@ -362,20 +363,16 @@ export class Folk {
       const q = tall > near ? 0 : tall > 74 ? 1 : 2;
       const set = this.sets[q]?.[o.look] ?? this.sets[1]?.[o.look] ?? this.sets[2]?.[o.look] ?? this.sets[0]?.[o.look];
       if (!set) return;
-      set.who.setXYZW(set.n++, i, o.seed, 0, 0);
+      write(set.who, set.n++, 4, (j) => (j === 0 ? i : j === 1 ? o.seed : 0));
       if (set === this.sets[0]?.[o.look]) {
         const u = this.under[o.look];
-        u?.who.setXYZW(u.n++, i, o.seed, 0, 0);
+        if (u) write(u.who, u.n++, 4, (j) => (j === 0 ? i : j === 1 ? o.seed : 0));
       }
       this.shadeAt.setXYZW(sn++, o.x, o.h, o.z, o.y < 0.6 ? 1 : 0);
     });
     for (const x of every) {
       x.geo.instanceCount = x.n;
       x.mesh.visible = x.n > 0;
-      if (!x.n) continue;
-      x.who.clearUpdateRanges();
-      x.who.addUpdateRange(0, x.n * 4);
-      x.who.needsUpdate = true;
     }
     (this.shade.geometry as InstancedBufferGeometry).instanceCount = sn;
     this.shadeAt.needsUpdate = true;

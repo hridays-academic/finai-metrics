@@ -469,7 +469,7 @@ draw[PIX.poster + 3] = (put) => {
 };
 
 /** Every picture in one texture. */
-export function pixelSheet(anisotropy = 4): DataArrayTexture {
+export function pixelSheet(anisotropy = 8): DataArrayTexture {
   const data = new Uint8Array(N * N * COUNT * 4);
   for (let l = 0; l < COUNT; l++)
     draw[l]?.((x, y, c) => {

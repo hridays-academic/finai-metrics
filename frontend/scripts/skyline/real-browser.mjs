@@ -34,7 +34,7 @@ const costs = (w) => { if (!w.resting || w.quality !== "high") return { moving: 
   for (const k in by) out[k] = +by[k].sort((x, y) => x - y)[by[k].length >> 1].toFixed(1); out.rest = cost(w, false); return out; };
 // What each part costs: the same picture with one thing left out at a time.
 const profile = async (w) => {
-  const out = {}, base = () => { const a = []; for (let k = 0; k < 2; k++) a.push(cost(w)[1]); return Math.min(...a); };
+  const out = {}, px = new Uint8Array(4), many = () => { const a = []; for (let k = 0; k < 3; k++) { drained(w.renderer.getContext(), px); const t = performance.now(); for (let i = 0; i < 10; i++) { if (w.resting) w.quiet = false; w.step = 0.016; w.draw(); } drained(w.renderer.getContext(), px); a.push((performance.now() - t) / 10); } return +a.sort((x, y) => x - y)[1].toFixed(1); }, base = many;
   const gl = w.renderer.getContext();
   const t = async (name, on, off) => { if (ONLY && !ONLY.test(name)) return; at = name; on(); await wait(30); cost(w); out[name] = base(); off(); await wait(30); };
   if (${!!process.env.BARE}) { w.post.main.samples = 0; w.post.main.dispose(); }
@@ -44,6 +44,7 @@ const profile = async (w) => {
   const hide = (get) => [() => { get().forEach((o) => { o.__v = o.visible; o.visible = false; }); }, () => get().forEach((o) => (o.visible = o.__v))];
   const c = w.land.crowds;
   for (const [n, get] of Object.entries({ town: () => [c.town.root], green: () => [c.green.root], things: () => [c.things.root], cars: () => [c.cars.root, c.wheels.root, c.moving.root], folk: () => [w.land.folk.root], ground: () => [w.land.floor, w.land.banks, w.land.hill], hills: () => [w.land.hills], water: () => [w.land.water.mesh], building: () => [w.stage], upgrades: () => [w.featureRoot], sky: () => [w.sky.root], lampglow: () => [w.glows.points, w.pools.mesh, w.cones.mesh] })) await t("no " + n, ...hide(get));
+  { const P = w.post, st = P.steady; if (st) { await t("no laying", () => (st.put = () => {}), () => delete st.put); await t("no last steps, no laying", () => { P.finish = () => {}; st.put = () => {}; }, () => { delete P.finish; delete st.put; }); } await t("no world", () => (w.scene.visible = false), () => (w.scene.visible = true)); }
   const near = w.nearWater; out.mirrorOn = near.call(w); await t("no mirror", () => (w.nearWater = () => false), () => (w.nearWater = near));
   const cs = w.castShadows; await t("no shadow drawing", () => (w.castShadows = () => {}), () => (w.castShadows = cs));
   const p = w.post, corners = p.corners; await t("no AO", () => (p.corners = false), () => (p.corners = corners));
@@ -67,6 +68,13 @@ addEventListener("error", (e) => say({ error: String(e.message) }));
     f.contentWindow.location.replace("/?t=" + Math.random() + "#" + hash);
     const W = () => f.contentWindow, q = (s) => f.contentDocument.querySelector(s);
     if (j.what.startsWith("page:")) { await wait(3000); await say({ ...j, ...sum(await gapsOf(W(), (t) => t > j.s * 1000)) }); f.remove(); continue; }
+    if (/^bare/.test(j.what)) { // the browser on its own: a canvas of this size with next to nothing drawn on it, or <n> looks a pixel
+      await wait(2000); const d = f.contentDocument, c = d.createElement("canvas"), n = +j.what.slice(4) || 0; c.width = j.w * 2; c.height = j.h * 2; c.style.cssText = "position:fixed;inset:0;z-index:99999;width:100vw;height:100vh"; d.body.append(c);
+      const gl = c.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" }), pr = gl.createProgram();
+      for (const [t, src] of [[gl.VERTEX_SHADER, "#version 300 es\\nvoid main(){ gl_Position = vec4(vec2[3](vec2(-1), vec2(3, -1), vec2(-1, 3))[gl_VertexID], 0, 1); }"], [gl.FRAGMENT_SHADER, "#version 300 es\\nprecision highp float; uniform float t; out vec4 o; void main(){ float a = t; for (int i = 0; i < " + n + "; i++) a = fract(sin(a + gl_FragCoord.x * 0.01) * 43.7 + gl_FragCoord.y * 0.01); o = vec4(a, 0.4, 0.6, 1); }"]]) { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(pr, sh); }
+      gl.linkProgram(pr); gl.useProgram(pr); const px = new Uint8Array(4); let go = true; const tick = (t) => { if (!go) return; gl.uniform1f(gl.getUniformLocation(pr, "t"), t % 1000); gl.drawArrays(gl.TRIANGLES, 0, 3); W().requestAnimationFrame(tick); }; W().requestAnimationFrame(tick);
+      await wait(1000); const got = sum(await gapsOf(W(), (t) => t > j.s * 1000)); go = false; await wait(100); const l = []; for (let i = 0; i < 9; i++) { drained(gl, px); const a = performance.now(); gl.drawArrays(gl.TRIANGLES, 0, 3); drained(gl, px); l.push(performance.now() - a); }
+      await say({ ...j, ...got, cost: { picture: +l.sort((x, y) => x - y)[4].toFixed(1) } }); f.remove(); continue; }
     const world = await until(() => W().sky, 15000); if (!world) throw new Error("no game: build with VITE_SKYLINE_ENABLED=true, and API on 8000");
     at = j.name + " ready"; await world.ready; at = j.name + " first seconds";
     const from = performance.now();
@@ -77,6 +85,10 @@ addEventListener("error", (e) => say({ error: String(e.message) }));
     const early = sum(await gapsOf(W(), (t) => t > WAIT));
     const out = { ...j, early };
     if (/profile/.test(j.what)) { await world.settledSoon?.(); out.profile = await profile(world); out.fps = 0; out.early = undefined; out.report = world.report(); await say(out); f.remove(); continue; }
+    if (/^long/.test(j.what)) { // <minutes> of play: a rest, a flight, a rest, ... said minute by minute
+      const min = +j.what.slice(4); const t0 = performance.now(); let k = 0, on = true; void (async () => { while (on) { await wait(4000); if (k % 5 === 0) world.world({ level: [0, 5, 14, 11][(k / 5) % 4], features: [], tiers: [] }); const tier = [0, 1, 0, 2, 0][k % 5]; await Promise.race([world.result(1 + (k % 5), tier), wait(20000)]); k++; } })();
+      for (let m = 1; m <= min; m++) { at = j.name + " minute " + m; const g = await gapsOf(W(), (t) => t > 60000); await say({ name: j.name + " min " + m, ...sum(g), late: undefined, report: world.report() }); }
+      on = false; f.remove(); continue; }
     if (/play/.test(j.what)) {
       const tier = [100, 85, 50, 25].indexOf(+/play(\\d+)/.exec(j.what)[1]);
       let done = false; const got = gapsOf(W(), () => done), t0 = performance.now(), log = []; const iv = setInterval(() => log.push(((performance.now() - t0) / 1000).toFixed(1) + (world.resting?.on ? " rest" : "") + " fx" + world.inEffect + " an" + world.anims.length + (world.near ? " river" : "") + " d" + world.camera.position.length().toFixed(0)), 500);

@@ -85,7 +85,7 @@ export function paintDetail(r: WebGLRenderer, sheet: DataArrayTexture): WebGLArr
   t.wrapS = t.wrapT = RepeatWrapping;
   t.magFilter = LinearFilter;
   t.minFilter = LinearMipmapLinearFilter;
-  t.anisotropy = 4;
+  t.anisotropy = 8;
   t.generateMipmaps = false;
   const m = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { uSheet: { value: sheet }, uLayer: { value: 0 }, uFeel: { value: [0, 1, 0, 0] } }, depthTest: false, depthWrite: false });
   const q = new Mesh(new PlaneGeometry(2, 2), m);

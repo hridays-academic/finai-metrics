@@ -2316,7 +2316,7 @@ function namePlate(name: string, s: Built["sign"]): Mesh {
   }
   const tex = new CanvasTexture(c);
   tex.colorSpace = SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 16;
   tex.minFilter = LinearFilter;
   tex.generateMipmaps = false;
   const m = new Mesh(new PlaneGeometry(s.w, s.h), new MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));

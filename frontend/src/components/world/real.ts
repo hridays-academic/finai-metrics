@@ -421,7 +421,7 @@ export async function loadSheet(url: string): Promise<void> {
   t.magFilter = LinearFilter;
   t.minFilter = LinearMipmapLinearFilter;
   t.generateMipmaps = true;
-  t.anisotropy = 8;
+  t.anisotropy = 16;
   t.needsUpdate = true;
   REAL.uSheet.value = t;
 }
@@ -468,7 +468,7 @@ export async function loadBaked(base: string, darkMax: number, to: WebGLRenderer
     t.minFilter = LinearMipmapLinearFilter;
     t.needsUpdate = true;
     t.flipY = false;
-    t.anisotropy = 4;
+    t.anisotropy = 8;
     t.userData.wide = whole.width;
     if (to) await pour(to, whole, t, rest);
     return t;
