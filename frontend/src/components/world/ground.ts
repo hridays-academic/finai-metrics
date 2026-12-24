@@ -7,7 +7,8 @@ import { hillAt, riverMid, type Patch, type Tone, type TownPlan } from "./plan";
 import type { Piece } from "./city";
 
 // Which picture each wears (models/sheet.py), its colour, how rough.
-const LAY: Record<Tone, [number, number, number]> = {
+export type Lay = Record<Tone, [number, number, number]>;
+const VILLAGE: Lay = {
   grass: [9, 0x86ab58, 0.95],
   lawn: [9, 0x79ad4a, 0.95],
   meadow: [9, 0x8cb458, 0.95],
@@ -24,6 +25,11 @@ const LAY: Record<Tone, [number, number, number]> = {
   sand: [23, 0xdcc9a0, 0.95],
   field: [26, 0xd9bf62, 0.95],
 };
+let LAY = VILLAGE;
+/** Another place's ground: which picture, colour and roughness each kind of ground has there. */
+export function wearGround(own: Partial<Lay> = {}) {
+  LAY = { ...VILLAGE, ...own };
+}
 const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 
 export function layGround(patches: Patch[], lux: Lux, mat0 = lux.material("solid", null, { ground: true })): Mesh {
@@ -72,7 +78,7 @@ export function layGround(patches: Patch[], lux: Lux, mat0 = lux.material("solid
 }
 
 /** A sheet of quads with a picture on it, for land that isn't flat. */
-class Sheet {
+export class Sheet {
   private P: number[] = [];
   private N: number[] = [];
   private U: number[] = [];
@@ -217,4 +223,28 @@ export function* shadeOf(pieces: { p: Piece; w: number; d: number; k: number }[]
   t.minFilter = t.magFilter = LinearFilter;
   t.needsUpdate = true;
   return t;
+}
+
+/** Land that isn't flat: `high` gives how high it is at x, z. Squares of `step` from x0, z0 to x1, z1; where `tone` says nothing, there is none. */
+export function layLand(x0: number, z0: number, x1: number, z1: number, step: number, high: (x: number, z: number) => number, tone: (x: number, z: number, y: number, steep: number) => [Tone, number?] | null): BufferGeometry {
+  const s = new Sheet();
+  const nx = Math.round((x1 - x0) / step);
+  const nz = Math.round((z1 - z0) / step);
+  const H = new Float32Array((nx + 3) * (nz + 3));
+  const at = (i: number, j: number) => H[(j + 1) * (nx + 3) + i + 1];
+  for (let j = -1; j <= nz + 1; j++) for (let i = -1; i <= nx + 1; i++) H[(j + 1) * (nx + 3) + i + 1] = high(x0 + i * step, z0 + j * step);
+  const p = (i: number, j: number) => [x0 + i * step, at(i, j), z0 + j * step];
+  const n = (i: number, j: number) => {
+    const a = (at(i - 1, j) - at(i + 1, j)) / (2 * step);
+    const b = (at(i, j - 1) - at(i, j + 1)) / (2 * step);
+    const l = Math.hypot(a, 1, b);
+    return [a / l, 1 / l, b / l];
+  };
+  for (let j = 0; j < nz; j++)
+    for (let i = 0; i < nx; i++) {
+      const m = n(i, j);
+      const own = tone(x0 + (i + 0.5) * step, z0 + (j + 0.5) * step, (at(i, j) + at(i + 1, j + 1)) / 2, 1 - m[1]);
+      if (own) s.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), own[0], own[1], true, [n(i, j + 1), n(i + 1, j + 1), n(i + 1, j), n(i, j)]);
+    }
+  return s.build();
 }

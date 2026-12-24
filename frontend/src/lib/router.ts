@@ -22,6 +22,7 @@ export type Route =
   | { name: "sounds" }
   | { name: "studio" }
   | { name: "days" }
+  | { name: "places" }
   | { name: "shop" }
   | { name: "me" }
   | { name: "boards" }
@@ -33,6 +34,9 @@ export type Route =
   // T16: an address that isn't a page gets "page not found", never Home.
   | { name: "notfound" }
   | null;
+
+/** Previews: the place asked for in the address (#/skyline?day=6&place=snow). */
+export const placeParam = (): string | null => /[?&]place=([a-z]+)/.exec(window.location.hash)?.[1] ?? null;
 
 export function parseHash(hash: string): Route {
   // A query after the route (#/practice?surprise=1) is the page's own business.
@@ -47,6 +51,7 @@ export function parseHash(hash: string): Route {
   if (path === "/sounds" && ON_PREVIEW_HOST) return { name: "sounds" };
   if (path === "/days" && ON_PREVIEW_HOST) return { name: "days" };
   if (path === "/studio" && ON_PREVIEW_HOST) return { name: "studio" };
+  if (path === "/places") return { name: "places" };
   if (path === "/shop") return { name: "shop" };
   if (path === "/me") return { name: "me" };
   if (path === "/boards") return { name: "boards" };

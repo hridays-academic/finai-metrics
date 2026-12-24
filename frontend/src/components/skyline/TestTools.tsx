@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { fetchSkylinePreviewDays, type SkylineDay, type SkylinePreviewDay } from "../../lib/api";
+import { fetchSkylinePreviewDays, fetchSkylinePreviewPlaces, type SkylineDay, type SkylinePlace, type SkylinePreviewDay } from "../../lib/api";
 import { getMotion, setMotion } from "../../lib/prefs";
 import { getFlightSpeed, getSeat, setFlightSpeed, setSeat } from "../../lib/rise";
 import { setClockOverride } from "../../lib/skyClock";
-import { BUILDING_LOW, BUILDING_NAMES, buildingFor, forcedStills, LEVEL_MAX, LEVEL_MOVE, setForcedStills } from "../../lib/skyline";
+import { BUILDING_LOW, BUILDING_NAMES, buildingFor, forcedStills, LEVEL_MAX, LEVEL_MOVE, placeTitle, setForcedStills } from "../../lib/skyline";
+import { placeParam } from "../../lib/router";
 import type { StageHandle } from "./Stage";
 import { STAGE_NAMES } from "./voxels";
 
@@ -25,7 +26,7 @@ function Report({ of }: { of: () => string }) {
 
 
 /** Every day by its first question, or by its company for the days about one. Also the whole of #/days. */
-export function DayList({ now, onDay }: { now?: number; onDay?: (n: number) => void }) {
+export function DayList({ now, at, onDay }: { now?: number; at?: string | null; onDay?: (n: number) => void }) {
   const [days, setDays] = useState<SkylinePreviewDay[] | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -41,7 +42,7 @@ export function DayList({ now, onDay }: { now?: number; onDay?: (n: number) => v
       {(days ?? []).map((d) => (
         <li key={d.n}>
           <a
-            href={`#/skyline?day=${d.n}`}
+            href={`#/skyline?day=${d.n}${at ? `&place=${at}` : ""}`}
             aria-current={d.n === now ? "true" : undefined}
             onClick={(e) => {
               if (!onDay || e.metaKey || e.ctrlKey) return;
@@ -50,12 +51,37 @@ export function DayList({ now, onDay }: { now?: number; onDay?: (n: number) => v
             }}
           >
             <b>Day {d.n}</b>
-            <span>{d.label}</span>
+            <span>
+              {d.place && <em>{at ? "Another place" : placeTitle(d.place.name)}</em>}
+              {d.label}
+            </span>
             {d.n === now && <i>Open now</i>}
           </a>
         </li>
       ))}
     </ol>
+  );
+}
+
+/** Any day in any place: "the day's own", or one of those made so far. */
+export function PlacePicker({ at, onPlace }: { at: string | null; onPlace: (id: string | null) => void }) {
+  const [places, setPlaces] = useState<SkylinePlace[]>([]);
+  useEffect(() => {
+    let gone = false;
+    fetchSkylinePreviewPlaces().then((p) => !gone && setPlaces(p)).catch(() => {});
+    return () => {
+      gone = true;
+    };
+  }, []);
+  return (
+    <div className="sky-tools-row" role="group" aria-label="Place">
+      <span>Place</span>
+      {[{ id: null, name: "The day's own" }, ...places].map((p) => (
+        <button key={p.id} type="button" className={`chip ${at === p.id ? "active" : ""}`} aria-pressed={at === p.id} onClick={() => onPlace(p.id)}>
+          {placeTitle(p.name)}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -72,13 +98,15 @@ interface Props {
   day: SkylineDay;
   /** Opens a day from its intro, whether or not it was played. */
   onDay: (n: number) => void;
+  /** The same day in another place, or (null) in its own. */
+  onPlace?: (id: string | null) => void;
   onJump: (stage: number, right: boolean) => void;
   stage: React.RefObject<StageHandle> | null;
   onLevel?: (level: number) => void;
   onPlay?: (tier: number, play: (quiet: () => void) => Promise<void> | undefined) => void;
 }
 
-export default function TestTools({ day, onDay, onJump, stage, onLevel, onPlay }: Props) {
+export default function TestTools({ day, onDay, onPlace, onJump, stage, onLevel, onPlay }: Props) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const shut = useRef<HTMLButtonElement>(null);
@@ -124,7 +152,8 @@ export default function TestTools({ day, onDay, onJump, stage, onLevel, onPlay }
           </header>
           <div className="sky-tools-scroll">
             <p className="sky-tools-title">Preview only. Nothing here is saved.</p>
-            <DayList now={day.n} onDay={onDay} />
+            {onPlace && <PlacePicker at={placeParam()} onPlace={onPlace} />}
+            <DayList now={day.n} at={placeParam()} onDay={onDay} />
             {stage && (
               <Part title="Building and upgrades">
             <div className="sky-tools-row">

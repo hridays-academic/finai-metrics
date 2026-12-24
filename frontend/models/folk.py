@@ -785,7 +785,7 @@ LOOKS = [
 ]
 
 
-def export(out, draft, which=None):
+def export(out, draft, which=None, file="folk", looks=LOOKS):
     import json
 
     import bpy
@@ -793,7 +793,7 @@ def export(out, draft, which=None):
     for q in (0, 1, 2):
         kit.fresh()
         obs = []
-        for i, (fn, _) in enumerate(LOOKS):
+        for i, (fn, _) in enumerate(looks):
             if which and fn.__name__ not in which:
                 continue
             m = Model(i + 1)
@@ -804,8 +804,8 @@ def export(out, draft, which=None):
             obs.append(ob)
         bpy.ops.mesh.primitive_plane_add(size=600, location=(0, 0, 0))
         kit.shade_corners(obs, 24 if draft else (128, 96, 96)[q])
-        kit.save(obs, f"{out}/folk{q}.glb")
-    json.dump({"looks": [[f.__name__, h] for f, h in LOOKS if not which or f.__name__ in which], "bones": [[k, list(v)] for k, v in BONES.items()]}, open(f"{out}/folk.json", "w"))
+        kit.save(obs, f"{out}/{file}{q}.glb")
+    json.dump({"looks": [[f.__name__, h] for f, h in looks if not which or f.__name__ in which], "bones": [[k, list(v)] for k, v in BONES.items()]}, open(f"{out}/{file}.json", "w"))
 
 
 class _Shift:

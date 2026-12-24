@@ -1,0 +1,64 @@
+import { Matrix4, Vector3 } from "three";
+import { describe, expect, it } from "vitest";
+import { ROAD, townPlan } from "../plan";
+import { size } from "../plan.test";
+import { loadPlace, PLACES } from "./place";
+
+// Phase 36: every place, at every size its town grows to.
+const files = import.meta.glob<string>(["../../../../public/models/things.json", "../../../../public/models/places/*.json"], { query: "?raw", import: "default", eager: true });
+const json = (n: string) => JSON.parse(files[`../../../../public/models/${n}.json`]);
+const things = Object.keys(json("things"));
+const GREEN = ["round", "birch", "pine", "blossom", "bush", "hedge"];
+
+describe.each(PLACES)("%s", (id) => {
+  it("has its models, and every size of its town is made of things that exist", async () => {
+    const place = (await loadPlace(id))!;
+    const own = Object.keys(json(`places/${id}`));
+    const known = new Set([...own, ...things, ...GREEN]);
+    expect((place.movers ?? []).filter((m) => !own.includes(m))).toEqual([]);
+    if (place.folk) expect(json(`places/${id}-folk`).looks.map((l: [string]) => l[0]).sort()).toEqual([...place.folk.own].sort());
+    for (let t = 0; t < 9; t++)
+      for (const lean of [false, true]) {
+        const p = townPlan(size(t, lean), place.plan);
+        const all = [...p.build, ...p.green, ...p.things, ...p.spare];
+        expect([...new Set(all.map((x) => x.kind))].filter((k) => !known.has(k)), `size ${t}`).toEqual([]);
+        expect(all.filter((x) => ![x.x, x.z, x.y ?? 0, x.s ?? 1, x.ry ?? 0].every(Number.isFinite))).toEqual([]);
+        expect(p.movers.length).toBeLessThanOrEqual(96);
+        expect(all.filter((x) => own.includes(x.kind)).length).toBeLessThanOrEqual(1300);
+        expect(p.build.length).toBeGreaterThan(3);
+      }
+  });
+
+  it("keeps your plot and the road clear", async () => {
+    const place = (await loadPlace(id))!;
+    for (let t = 0; t < 9; t++) {
+      const p = townPlan(size(t), place.plan);
+      const [x0, z0, x1, z1] = p.plot;
+      expect(p.build.filter((b) => b.x > x0 && b.x < x1 && b.z > z0 && b.z < z1).map((b) => b.kind), `size ${t}`).toEqual([]);
+      expect([...p.build, ...p.green, ...p.things].filter((g) => g.z > p.road[0] && g.z < p.road[0] + ROAD).map((g) => g.kind), `size ${t}`).toEqual([]);
+    }
+  });
+
+  it("stands nothing in its water but what floats or has legs", async () => {
+    const place = (await loadPlace(id))!;
+    for (let t = 0; t < 9; t++) {
+      const p = townPlan(size(t), place.plan);
+      const wet = (x: { x: number; z: number }) => p.pools.some(([x0, z0, x1, z1]) => x.x > x0 + 0.5 && x.x < x1 - 0.5 && x.z > z0 + 0.5 && x.z < z1 - 0.5);
+      expect([...p.build, ...p.green, ...p.things].filter((x) => x.kind !== "jetty" && x.kind !== "lighthouse" && (x.y ?? 0) < 1 && wet(x) && x.kind !== "crates").map((x) => x.kind), `size ${t}`).toEqual([]);
+    }
+  });
+
+  it("moves without jumps", async () => {
+    const place = (await loadPlace(id))!;
+    const m = new Matrix4();
+    const [a, b] = [new Vector3(), new Vector3()];
+    for (const t of [0, 5, 8])
+      for (const q of townPlan(size(t), place.plan).movers)
+        for (let s = 0; s < 240; s += 7.3) {
+          q.at(s, m.identity());
+          a.setFromMatrixPosition(m);
+          q.at(s + 1 / 60, m.identity());
+          expect(a.distanceTo(b.setFromMatrixPosition(m)), `${q.kind} at ${s}`).toBeLessThan(0.7);
+        }
+  });
+});

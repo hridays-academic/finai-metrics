@@ -2,6 +2,7 @@
 //   node scripts/skyline/real-browser.mjs <Google Chrome|Safari> "<name>|<WxH>|<what>|<seconds>" ...
 // It serves dist/ (with /api passed on to port 8000), opens one tab in that browser and plays the game in a frame of each
 // size. <what>: rest (the intro), level<n>, play<points> (flights from Test tools, one after another), page:<hash>.
+// DAY=<n or n&place=harbour> plays another day or place.
 // OUT=<file> keeps every reading; SHOT=1 also saves the canvas. The tab closes itself.
 import { createServer, request } from "node:http";
 import { readFileSync, existsSync, writeFileSync, appendFileSync } from "node:fs";
@@ -13,6 +14,7 @@ const TYPE = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
 const jobs = plan.map((x) => { const [name, size, what, s] = x.split("|"); const [w, h] = size.split("x").map(Number); return { name, w, h, what, s: +(s ?? 6) }; });
 const DRIVE = `<!doctype html><meta charset=utf-8><title>Stackly speed check</title><style>body{margin:0;background:#223;color:#fff;font:14px system-ui;overflow:hidden}iframe{border:0;position:absolute;left:0;top:0;background:#fff}p{position:fixed;right:8px;bottom:0;z-index:2}</style><p>Stackly speed check. This tab closes itself.</p><script>
 const jobs = ${JSON.stringify(jobs)}, MODE = ${JSON.stringify(process.env.MODE ?? "light")}, HOUR = ${JSON.stringify(process.env.HOUR ?? "")}, WAIT = ${+(process.env.WAIT ?? 3000)};
+const DAY = ${JSON.stringify(process.env.DAY ?? "4")};
 const ONLY = ${process.env.ONLY ? `/${process.env.ONLY}/` : "null"};
 const end = () => { document.body.innerHTML = "<p>Finished. You can close this tab.</p>"; window.close(); };
 const say = (o) => fetch("/__report", { method: "POST", body: JSON.stringify(o) }).catch(end);
@@ -64,7 +66,7 @@ addEventListener("error", (e) => say({ error: String(e.message) }));
   for (let n = 0; n < jobs.length; n++) { const j = jobs[n]; let covered = false; const see = () => document.hidden && (covered = true);
     document.addEventListener("visibilitychange", see); while (document.hidden) await wait(300); // (another window covers this one: browsers stop drawing then)
     const f = document.createElement("iframe"); f.width = j.w; f.height = j.h; document.body.append(f);
-    const hash = j.what.startsWith("page:") ? j.what.slice(5) : "/skyline?day=4";
+    const hash = j.what.startsWith("page:") ? j.what.slice(5) : "/skyline?day=" + DAY;
     f.contentWindow.location.replace("/?t=" + Math.random() + "#" + hash);
     const W = () => f.contentWindow, q = (s) => f.contentDocument.querySelector(s);
     if (j.what.startsWith("page:")) { await wait(3000); await say({ ...j, ...sum(await gapsOf(W(), (t) => t > j.s * 1000)) }); f.remove(); continue; }

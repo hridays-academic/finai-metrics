@@ -12,7 +12,7 @@
 //   are decoration only: no points, counts or prizes, and taps never take
 //   the keyboard focus (pointerdown is cancelled outside the panels).
 // - Reduced motion: no drift, no effects; a result shows its end at once.
-import { BufferAttribute, AdditiveBlending, BasicShadowMap, Box3, CanvasTexture, Color, Frustum, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Raycaster, RingGeometry, Scene, SRGBColorSpace, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Vector2, Vector3, WebGLRenderer, type InstancedMesh, type Material, type Object3D } from "three";
+import { BufferAttribute, AdditiveBlending, BasicShadowMap, Box3, CanvasTexture, Color, Frustum, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Raycaster, RingGeometry, Scene, Vector4, SRGBColorSpace, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Vector2, Vector3, WebGLRenderer, type InstancedMesh, type Material, type Object3D } from "three";
 import { getDaylight, onDaylight, type Daylight } from "../../lib/daylight";
 import { getGraphics, onGraphics, tellQuality, type GraphicsPref, type Quality } from "../../lib/graphics";
 import { SKY_SOUND } from "../../lib/skySound";
@@ -41,8 +41,10 @@ import { LAMPS, LUX, Lux, type Skin } from "./lux";
 import { Cones } from "./mist";
 import { flightTimes, getSeat } from "../../lib/rise";
 import { Birds } from "./birds";
+import { Air } from "./air";
+import { loadPlace, type Place } from "./places/place";
 import { Flight, ROLL, type Site } from "./flight";
-import { earth } from "./globe";
+import { earth, home } from "./globe";
 import { Plane } from "./plane";
 import { REAL, loadModel, type Baked } from "./real";
 import { Rebuild, wallsOf } from "./rebuild";
@@ -66,6 +68,8 @@ export interface WorldOptions {
   trade?: string;
   /** The sign says what the building is, from the start: no cloth and nothing to reveal (phase 33). */
   named?: boolean;
+  /** Where the day happens (phase 36, world/places): none, or one that didn't arrive, is the green village. */
+  place?: string;
   /** Home: just the world, nothing to tap. */
   quiet?: boolean;
   /** Where the building stands to begin with, so its model is fetched first. */
@@ -327,9 +331,12 @@ export class WorldEngine {
 
   /** The town's models arrive, then the world stands. The close-up ones follow while nothing is moving. */
   private async settleIn() {
-    const [parcels] = await Promise.all([fetchLand(this.lux), this.heroes.load(buildingFor(this.opts.level ?? 0))]);
+    // The day's place comes with its own things instead of the village's; if they can't be fetched, it's the village.
+    let place = await loadPlace(this.opts.place);
+    const [parcels] = await Promise.all([fetchLand(this.lux, place).catch(() => ((place = null), fetchLand(this.lux))), this.heroes.load(buildingFor(this.opts.level ?? 0))]);
     if (this.disposed) return;
-    this.land = new Land(this.lux, parcels, { people: 190 });
+    this.wearPlace(place);
+    this.land = new Land(this.lux, parcels, { people: 190, place });
     this.land.plain = this.bare;
     this.scene.add(this.land.root, this.land.shade);
     this.world({ level: this.opts.level ?? 0, features: [], tiers: [] });
@@ -344,6 +351,26 @@ export class WorldEngine {
     if (!this.opts.quiet) void this.upgrades.load().then(() => this.shelve(), () => undefined);
     if (!this.bare) window.setTimeout(() => void this.land.closer(this.calm, () => (this.cold = [...(this.cold ?? this.effects()), ...this.land.samples()])), 300);
   }
+  /** Its sky, and what it leaves on things and in the air. */
+  private where: Place | null = null;
+  private wearPlace(p: Place | null) {
+    this.where = p;
+    this.sky.wear(p?.sky);
+    this.reach = p?.sky?.haze ?? 1;
+    const lay = (to: Vector4, c?: number, much = 0) => {
+      const k = new Color(c ?? 0xffffff);
+      to.set(k.r, k.g, k.b, c === undefined ? 0 : much);
+    };
+    lay(LUX.uTop.value, p?.top?.colour, p?.top?.much);
+    lay(LUX.uFoot.value, p?.foot?.colour, p?.foot?.high);
+    if (p?.air && !this.reduced && !this.bare) {
+      this.air = new Air(p.air);
+      this.scene.add(this.air.points);
+      this.dots(this.fine);
+    }
+  }
+  private air: Air | null = null;
+  private reach = 1;
   /**
    * Every program the first pictures need, asked for at once and made side by
    * side, away from the page (phase 36). Drawing first made each of them while
@@ -573,6 +600,7 @@ export class WorldEngine {
   private dots(k: number) {
     this.glows.fit(Math.ceil(this.vh * k), this.camera.fov, this.quality === "high" ? 0.32 : 0.7);
     this.sky.fit(this.camera.fov, k, this.vh > this.vw);
+    this.air?.fit((0.5 * this.vh * k) / Math.tan((this.camera.fov * DEG) / 2));
     this.coins.fit((0.125 * this.vh * k) / Math.tan((this.camera.fov * DEG) / 2));
   }
 
@@ -703,8 +731,8 @@ export class WorldEngine {
     this.camera.lookAt(tx, ty, tz);
     // However far back it stands (a small space for the picture on a phone), the haze begins behind the building.
     this.haze = Math.max(0, d - 230);
-    LUX.uHazeAt.value.x = 210 + this.haze;
-    LUX.uHazeAt.value.y = 1000 + this.haze;
+    LUX.uHazeAt.value.x = 210 / this.reach + this.haze;
+    LUX.uHazeAt.value.y = 1000 / this.reach + this.haze;
     this.camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h);
     this.camera.updateMatrixWorld();
     this.camera.updateProjectionMatrix();
@@ -747,7 +775,7 @@ export class WorldEngine {
     this.dots(this.fine);
     this.night = LIGHT.uNight.value;
     const h = (this.hour = lightAt(worldHour(d)));
-    wearHour(h, this.sky, this.post, [210 + this.haze, 1000 + this.haze]);
+    wearHour(h, this.sky, this.post, [210 / this.reach + this.haze, 1000 / this.reach + this.haze]);
     if (this.quality !== "high") this.post?.beam.setRGB(0, 0, 0);
     this.cones.set(this.quality === "high" ? h.lamps * h.beamsLamp : 0);
     this.nightOnly();
@@ -1278,7 +1306,7 @@ export class WorldEngine {
       this.leaving = null;
     }
     this.sky.space(0);
-    for (const c of this.sky.clouds) c.visible = true;
+    this.sky.clouds.forEach((c, i) => (c.visible = i < this.sky.few));
     this.stage.visible = this.featureRoot.visible = this.coins.root.visible = this.starRow.visible = this.glows.points.visible = this.pools.mesh.visible = this.cones.mesh.visible = true;
     this.ball.visible = !this.opts.quiet;
     this.land.root.visible = true;
@@ -1546,12 +1574,21 @@ export class WorldEngine {
           this.globe.visible = over && tier === 0;
           // It keeps its distance: from up here the Earth is always far below.
           this.globe.position.set(cam.position.x, y - GLOBE / Math.sqrt(1 - SPACE_DIP * SPACE_DIP), cam.position.z);
+          if (this.globe.visible) {
+            // Where you live lies ahead and to one side, and comes slowly nearer.
+            const way = ahead(cam.quaternion, new Vector3());
+            const l = Math.hypot(way.x, way.z) || 1;
+            const far = 0.235 - 0.055 * span(s, F.out, F.out + F.top);
+            const off = -0.036;
+            const g = this.where?.globe ?? { land: 0x6fae3c };
+            home(this.globe.material, [(way.x * far - way.z * off) / l, (way.z * far + way.x * off) / l], g.land, "sea" in g && g.sea);
+          }
         }
-        for (const c of this.sky.clouds) c.visible = !over;
+        this.sky.clouds.forEach((c, i) => (c.visible = !over && i < this.sky.few));
         this.sky.space(tier === 0 && over ? smooth(span(s, F.out - 0.9, F.out + 0.7)) * (1 - smooth(span(s, F.out + F.top - 0.7, F.away - 0.9))) : 0);
         this.stage.visible = !over;
         this.land.root.visible = !over;
-        for (const o of [this.featureRoot, this.coins.root, this.starRow, this.ball, this.glows.points, this.pools.mesh, this.cones.mesh]) o.visible = !over;
+        for (const o of [this.featureRoot, this.coins.root, this.starRow, this.ball, this.glows.points, this.pools.mesh, this.cones.mesh, ...(this.air ? [this.air.points] : [])]) o.visible = !over;
       }
 
       // Home: apart, together, coins, and last of all the question's upgrade.
@@ -2276,13 +2313,15 @@ export class WorldEngine {
     const w = now.plan.water;
     const y = now.level;
     const p = this.camera.position;
-    const away = Math.max(0, p.z - (w.z + w.w), w.z - p.z);
-    if (away > 75 || p.y > 45) return false;
+    if (p.y > 45) return false;
     this.eye.setFromProjectionMatrix(this.eyeM.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse));
-    if (!this.eye.intersectsBox(this.bank.set(new Vector3(-90, y - 1, w.z), new Vector3(90, y, w.z + w.w)))) return false;
-    // (A box can touch the view's corner without showing. The mirror is dear, so look properly.)
-    for (let i = 0; i <= 45; i++) for (let k = 0; k <= 4; k++) if (this.eye.containsPoint(this.probe.set(-90 + i * 4, y, w.z + (w.w * k) / 4))) return true;
-    return false;
+    return [[-90, w.z, 90, w.z + w.w], ...now.plan.pools].some(([x0, z0, x1, z1]) => {
+      if (Math.max(0, p.z - z1, z0 - p.z) > 75) return false;
+      if (!this.eye.intersectsBox(this.bank.set(new Vector3(x0, y - 1, z0), new Vector3(x1, y, z1)))) return false;
+      // (A box can touch the view's corner without showing. The mirror is dear, so look properly.)
+      for (let i = 0; i <= 45; i++) for (let k = 0; k <= 4; k++) if (this.eye.containsPoint(this.probe.set(x0 + ((x1 - x0) * i) / 45, y, z0 + ((z1 - z0) * k) / 4))) return true;
+      return false;
+    });
   }
   private probe = new Vector3();
   private eye = new Frustum();
@@ -2299,8 +2338,9 @@ export class WorldEngine {
   private loose(): Object3D[] {
     const { land, sky } = this;
     const c = land.crowds;
-    const out: Object3D[] = [...sky.loose, land.folk.root, c.cars.root, c.wheels.root, c.moving.root, c.green.root, land.pads.mesh, land.water.mesh, this.ball, this.glows.points, this.pools.mesh, this.cones.mesh, this.coins.sparks];
+    const out: Object3D[] = [...sky.loose, land.folk.root, c.cars.root, c.wheels.root, c.moving.root, c.own.root, c.green.root, land.pads.mesh, land.water.mesh, this.ball, this.glows.points, this.pools.mesh, this.cones.mesh, this.coins.sparks];
     if (this.near) out.push(land.banks);
+    if (this.air) out.push(this.air.points);
     if (this.plane) out.push(this.plane.root);
     for (const { f } of this.made) if (f.movers) out.push(...f.movers);
     return out;
@@ -2495,6 +2535,7 @@ export class WorldEngine {
     this.post?.dispose();
     this.rebuild.dispose();
     this.land?.dispose();
+    this.air?.dispose();
     this.heroes.dispose();
     this.upgrades.dispose();
     this.lux.dispose();

@@ -52,6 +52,7 @@ import TypedAnswer from "./TypedAnswer";
 import TierMark from "./TierMark";
 import YearRoll from "./YearRoll";
 import { shareSkyline } from "./shareSkyline";
+import { placeParam } from "../../lib/router";
 import { STAGE_NAMES, stageAfter, type BuildOpts } from "./voxels";
 
 // #/skyline (phase 22; vault: Areas/Phase 22 prompt). Live the real life of a
@@ -130,7 +131,16 @@ export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | n
     forgetRun(n);
     setFresh(n);
     if (n === day?.n) setRound((r) => r + 1);
-    else window.location.hash = `#/skyline?day=${n}`;
+    else window.location.hash = `#/skyline?day=${n}${at ? `&place=${at}` : ""}`;
+  };
+  // Previews: any day in any place (#/skyline?day=6&place=snow).
+  const at = tools ? placeParam() : null;
+  const placed = day && at ? { ...day, place: { id: at, name: today?.places?.find((p) => p.id === at)?.name ?? at } } : day;
+  const goTo = (id: string | null) => {
+    if (!day) return;
+    forgetRun(day.n);
+    setFresh(day.n);
+    window.location.hash = `#/skyline?day=${day.n}${id ? `&place=${id}` : ""}`;
   };
   return (
     <div className="page sky-page">
@@ -150,7 +160,7 @@ export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | n
           </div>
         </div>
       )}
-      {day && <SkylineGame key={`${day.n}:${round}`} day={fresh === day.n ? { ...day, played: null } : day} user={user} onOpenAuth={onOpenAuth} tools={tools} onDay={openDay} />}
+      {placed && <SkylineGame key={`${placed.n}:${at}:${round}`} day={fresh === placed.n ? { ...placed, played: null } : placed} user={user} onOpenAuth={onOpenAuth} tools={tools} onDay={openDay} onPlace={goTo} />}
       {(day || none || error) && <SiteFooter />}
     </div>
   );
@@ -167,7 +177,7 @@ interface LiveTurn {
 /** The ending: the camera settles and the cloth drops, the company card, then the score. */
 type EndPhase = "show" | "card" | "open";
 
-function SkylineGame({ day, user, onOpenAuth, tools, onDay }: { day: SkylineDay; user: UserPublic | null; onOpenAuth: () => void; tools: boolean; onDay: (n: number) => void }) {
+function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: SkylineDay; user: UserPublic | null; onOpenAuth: () => void; tools: boolean; onDay: (n: number) => void; onPlace: (id: string | null) => void }) {
   const stage = useRef<StageHandle>(null);
   const noClock = useNoClock();
   // Phase 25: typed days (one question, a typed answer) live in the 3D world.
@@ -597,7 +607,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay }: { day: SkylineDay;
       className={`sky-game step-${step} ${step === "result" ? "has-answer-bar" : ""} ${typed ? "is-typed" : ""} ${effect && typed ? "is-aside" : ""} ${step === "end" ? `end-${ending}` : ""}`}
       onClick={step === "moving" || effect ? skipEffects : undefined}
     >
-      <Stage ref={stage} initial={initial} label={sceneLabel} onMode={setMode} world={typed} named={ideas}>
+      <Stage ref={stage} initial={initial} label={sceneLabel} onMode={setMode} world={typed} named={ideas} place={day.place?.id}>
         <div className="sky-hud">
           <span className="sky-hud-year glass-layer is-clear">
             {!ideas && <YearRoll year={year} />}
@@ -628,6 +638,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay }: { day: SkylineDay;
 
         {step === "intro" && typed && (
           <section className="sky-intro is-short" aria-labelledby="sky-title">
+            {ideas && day.place && <p className="sky-place">Today: {day.place.name}</p>}
             <h1 className="sky-title" id="sky-title">
               {ideas ? "Five quick questions on business and economics" : day.scene}
             </h1>
@@ -746,7 +757,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay }: { day: SkylineDay;
         {step === "end" && play && <SkylineEnd day={day} play={play} user={user} onOpenAuth={onOpenAuth} stage={stage} mode={mode} phase={ending} onPhase={setEnding} say={say} />}
       </div>
 
-      {tools && <TestTools day={day} onDay={onDay} onJump={jumpTo} stage={typed ? stage : null} onLevel={setGrown} onPlay={(tier, play) => {
+      {tools && <TestTools day={day} onDay={onDay} onPlace={onPlace} onJump={jumpTo} stage={typed ? stage : null} onLevel={setGrown} onPlay={(tier, play) => {
         setEffect({ tier, key: Date.now() });
         void Promise.resolve(play(quiet)).finally(() => setEffect(null));
       }} />}
@@ -865,7 +876,7 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
   async function sharePicture() {
     countEvent("share_skyline");
     const picture = stage.current?.snapshot() ?? stillUrl(play.trade, 5, play.tiers[4] <= 1);
-    const how = await shareSkyline({ picture, number, total: play.total, tiers: play.tiers, text });
+    const how = await shareSkyline({ picture, number, total: play.total, tiers: play.tiers, text, place: ideas ? day.place?.name : undefined });
     setImaged(how === "shared" ? "Shared" : how === "saved" ? "Picture saved" : null);
   }
 

@@ -86,6 +86,8 @@ export const LUX = {
   uMist: { value: new Vector4(0, 0, 0.12, 0.012) }, // how far it has drifted, how fast it thins with height and grows with distance
   uBase: { value: null as Texture | null }, // shade on the ground round whatever stands on it (ground.ts)
   uBaseAt: { value: new Vector4(0, 0, 0, 0) },
+  uTop: { value: new Vector4(1, 1, 1, 0) }, // what lies on whatever faces up in this place (snow), and how much
+  uFoot: { value: new Vector4(1, 1, 1, 0) }, // what gathers at the foot of walls (sand), and how high
   uPlain: { value: 0 }, // 1 while the river's picture is drawn: small and broken up by waves, so it can do without the fine work
   uTime: LIGHT.uTime,
   uPost: LIGHT.uPost,
@@ -169,7 +171,7 @@ uniform vec3 uSunDir; uniform vec3 uSunCol; uniform samplerCube uSky; uniform fl
 uniform sampler2DShadow uShadow; uniform highp sampler2D uShadowD; uniform mat4 uShadowM; uniform vec4 uShadowAt;
 uniform sampler2DShadow uFarShadow; uniform mat4 uFarM; uniform vec4 uFarAt;
 uniform float uLampOn; uniform vec3 uBounce; uniform vec4 uLampPos[${LAMPS}]; uniform vec3 uLampCol[${LAMPS}]; uniform vec3 uShadeTint;
-uniform float uWet; uniform vec3 uRim; uniform vec3 uHaze; uniform vec3 uHazeSun; uniform vec4 uHazeAt; uniform float uFade; uniform float uLitAll; uniform float uPlain;
+uniform float uWet; uniform vec3 uRim; uniform vec3 uHaze; uniform vec3 uHazeSun; uniform vec4 uHazeAt; uniform float uFade; uniform float uLitAll; uniform float uPlain; uniform vec4 uTop; uniform vec4 uFoot;
 #ifdef USE_CAUSTIC
 uniform vec4 uPool[3]; uniform vec3 uPoolY; uniform float uTime;
 // Sunlight bent by the waves above: thin bright lines that wander and meet.
@@ -379,6 +381,18 @@ void main() {
     #endif
   }
   #endif
+  #if !defined(MOVES) && !defined(GROUND) && !defined(BONES) && !defined(GLASSY)
+  // What this place leaves on things: snow on whatever faces up, sand at the foot of a wall.
+  if (uTop.w > 0.0) {
+    float n = texture2D(uNoise, vAt.xz * 0.11 + vAt.y * 0.07).g + texture2D(uNoise, vAt.xz * 0.37).r - 1.0;
+    float up = normalize(vN).y; float k = smoothstep(0.42, 0.62, up + n * 0.35) * uTop.w * smoothstep(0.02, 0.1, ao) * (1.0 - glow);
+    col = mix(col, uTop.rgb, k); rough = mix(rough, 0.7, k); metal *= 1.0 - k;
+  }
+  if (uFoot.w > 0.0 && vAt.y < uFoot.w * 2.0) {
+    float n = texture2D(uNoise, vec2(vAt.x + vAt.z, vAt.x - vAt.z) * 0.06).r; float k = 1.0 - smoothstep(uFoot.w * (n - 0.15), uFoot.w * (n + 0.35), max(vAt.y, 0.0));
+    col = mix(col, uFoot.rgb, k * 0.85 * (1.0 - glow)); rough = mix(rough, 0.9, k); metal *= 1.0 - k;
+  }
+  #endif
   #ifdef USE_AO
   #if defined(USE_NORMAL) || defined(USE_ROUGH)
   float crease = mix(1.0, fine.a, 0.75);
@@ -576,6 +590,8 @@ export class Lux {
     d2.minFilter = d2.magFilter = NearestFilter;
     this.plain.depthTexture = d2;
     LUX.uShadowD.value = d2;
+    // (There from the start: a picture never made can't be read, and the card then refuses whatever wants to.)
+    for (const t of [map, this.plain]) this.renderer.initRenderTarget(t);
   }
   private plain: WebGLRenderTarget | null = null;
   private none: WebGLRenderTarget;

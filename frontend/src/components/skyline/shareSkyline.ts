@@ -16,7 +16,7 @@ function load(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-export async function shareSkyline(opts: { picture: string; number: number; total: number; tiers: number[]; text: string }) {
+export async function shareSkyline(opts: { picture: string; number: number; total: number; tiers: number[]; text: string; place?: string }) {
   try {
     await Promise.all([document.fonts?.load(`96px "Jersey 15"`), document.fonts?.load(`500 36px "IBM Plex Sans"`)]);
   } catch {
@@ -65,6 +65,15 @@ export async function shareSkyline(opts: { picture: string; number: number; tota
   panel(W / 2 - nameWide / 2, 92, nameWide, 124, 14);
   g.textAlign = "center";
   say(name, W / 2, 180, head(84), "#ffffff");
+  // Where the day happened (phase 36).
+  if (opts.place) {
+    const where = `Today: ${opts.place}`;
+    g.font = body(38);
+    const w = g.measureText(where).width + 72;
+    panel(W / 2 - w / 2, 234, w, 74, 8);
+    g.textAlign = "center";
+    say(where, W / 2, 284, body(38), "#e6e9ef");
+  }
   // The score, and one square for each turn.
   const top = 1390;
   panel(90, top, W - 180, 410, 20);

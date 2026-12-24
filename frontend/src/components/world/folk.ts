@@ -198,7 +198,7 @@ export class Folk {
   private turnNo = 0;
 
   /** sizes: the close, usual and far versions, whichever have arrived (the rest stand in for each other). */
-  constructor(sizes: (Model | null)[], readonly info: FolkInfo, lux: Lux, readonly max: number, casts = true) {
+  constructor(sizes: (Model | null)[], readonly info: FolkInfo, lux: Lux, readonly max: number, casts = true, own: (Model | null)[] = []) {
     this.data = new Float32Array(WIDE * max * 4);
     const t = new DataTexture(this.data, WIDE, max, RGBAFormat, FloatType);
     t.minFilter = t.magFilter = NearestFilter;
@@ -214,6 +214,8 @@ export class Folk {
     sizes.forEach((m, q) => {
       this.sets[q] = [];
       if (m) this.give(q, m);
+      const more = own[q];
+      if (more) this.give(q, more);
     });
     // The soft dark patch under each of them.
     this.shade = this.patch();
@@ -310,11 +312,14 @@ export class Folk {
     return shade;
   }
   private order: number[];
+  /** Who is about, when it isn't simply everybody: a place's own people come round more often. */
+  pick: number[] = [];
 
   set(list: Goer[]) {
-    const n = this.info.looks.length;
+    const n = this.pick.length || this.info.looks.length;
     this.list = list.slice(0, this.max).map((go, i) => {
-      const look = (go.look ?? (i * 7 + (i / n) * 3) | 0) % n;
+      const turn = ((i * 7 + (i / n) * 3) | 0) % n;
+      const look = go.look !== undefined ? go.look % this.info.looks.length : (this.pick[turn] ?? turn);
       const way = go.path && go.path.length > 1 ? new Way(go.path) : null;
       const foot = (): Foot => ({ x: 0, z: 0, y: 0, turn: 0, toe: 0, fx: 0, fz: 0, ft: 0, up: false, t: 1 });
       const o: One = { look, h: this.info.looks[look][1], seed: (i * 0.618034 + 0.137) % 1, way, go, gone: (go.start ?? 0) * (way?.length ?? 0), x: go.at?.[0] ?? 0, y: go.at?.[1] ?? 0, z: go.at?.[2] ?? 0, dir: go.face ?? 0, speed: 0, drift: 0, own: 0, close: false, k: way ? 1 : 0, cheer: go.cheer ?? 0, wave: 0, sit: go.sit ? 1 : 0, feet: [foot(), foot()], fresh: true };

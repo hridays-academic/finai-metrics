@@ -697,6 +697,12 @@
 .sky-day-list a[aria-current] {
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
+.sky-day-list em {
+  display: block;
+  font-style: normal;
+  font-size: 13px;
+  opacity: 0.8;
+}
 .sky-day-list i {
   font-style: normal;
   font-size: 13px;
@@ -1073,4 +1079,43 @@
 }
 :root:has(.sky-stage) .app-header::before {
   background: var(--solid-glass) !important;
+}
+
+/* Phase 36: where today is, once, above the day's title; and a page of every place you've played in. */
+.sky-place {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.places-page {
+  max-width: 1080px;
+}
+.places-page > .btn {
+  align-self: flex-start;
+}
+.places-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.places-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.places-grid b {
+  display: block;
+  margin-top: 8px;
+  font-size: 17px;
+}
+.me-places a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }

@@ -3,6 +3,8 @@
 #   models/make.sh hero <shed|stall|shop|store|factory|tower|mansion|spire|supercars> [draft] [lean]
 #   models/make.sh upgrades [draft]
 #   models/make.sh set <town|things|green|traffic> [draft] [only=a,b]     (three sizes, for copying)
+#   models/make.sh place <harbour|snow|...> [draft] [only=a,b]            (a day's place, phase 36: models/<name>.py)
+#   models/make.sh placefolk <harbour|snow|...> [draft]                   (three people of that place's own)
 #   models/make.sh windows                                                (after changing a hero's windows)
 # After any of these, run the two fault checks (npm run faults, with the dev server up): see docs/claude/design-system.md, "Phase 34".
 # A full hero bakes its light by day and by night (5 to 25 minutes); draft skips that. One at a time on a small machine.
@@ -20,6 +22,10 @@ case $kind in
     # (The two brick and timber ones stay whole: thinned, their brick bends and their walls lose their light.)
     KEEP=f31,f32 node models/far.mjs upgrades 0.55 0.0012 upgrades; node models/far.mjs upgrades 0.35 0.01 ;;
   set) n=$1; shift; run models/$n.py -- $T "$@"; node models/pack.mjs $T public/models ${n}0 ${n}1 ${n}2 | grep triangles; cp $T/$n.json public/models/ ;;
+  place|placefolk) n=$1; shift; mkdir -p public/models/places; touch $T/started
+    if [ $kind = place ]; then f=$n; run models/$n.py -- $T "$@"; else f=$n-folk; run models/place_folk.py -- $T $n "$@"; fi
+    [ $T/$f.json -nt $T/started ] || { echo "Blender didn't finish: nothing was packed."; exit 1; }
+    node models/pack.mjs $T public/models/places ${f}0 ${f}1 ${f}2 | grep triangles; cp $T/$f.json public/models/places/ ;;
   windows) run models/windows.py -- public/models/windows.json ;;
 esac
 [[ " $* " == *" draft "* ]] || echo "Now look for faults: npm run faults (needs npx vite on 5173)"

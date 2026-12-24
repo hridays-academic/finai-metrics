@@ -7,12 +7,13 @@
 import { CustomBlending, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, PlaneGeometry, ShaderMaterial, SrcColorFactor, Vector3, ZeroFactor, type BufferGeometry, type Camera, type DataTexture, type Object3D, type PerspectiveCamera, type Scene, type WebGLRenderer } from "three";
 import { Crowd, type Piece } from "./city";
 import { Folk, type FolkInfo, type Goer } from "./folk";
-import { layGround, layHill, layRiver, shadeOf, useShade } from "./ground";
+import { layGround, layHill, layRiver, shadeOf, useShade, wearGround } from "./ground";
 import { Kit, scrap } from "./kit";
 import { LUX, type Lux } from "./lux";
 import { loose } from "./mesher";
 import { townPlan, type TownPlan, type TownSize } from "./plan";
 import { loadModel, loadSheet, type Model } from "./real";
+import type { Place } from "./places/place";
 import { farLand } from "./sky";
 import { Water } from "./water";
 
@@ -25,25 +26,37 @@ interface Info {
   folk: FolkInfo;
 }
 export interface Parcels {
+  /** The town's buildings; in another place, everything that place brings of its own. */
   town: Trio;
   green: Trio;
   things: Trio;
   traffic: Trio;
   folk: Trio;
+  /** A place's own people. */
+  guests?: Trio;
   info: Info;
 }
 
 const FILES = ["town", "green", "things", "traffic", "folk"] as const;
 
+/** Where each parcel lies: a place's own things come instead of the village's buildings, never on top of them. */
+const fileOf = (n: string, place: Place | null) => (n === "town" && place ? place.base : `/models/${n}`);
+
 /** What a town needs to stand at all: the usual and the far sizes. */
-export async function fetchLand(lux: Lux, base = "/models/"): Promise<Parcels> {
-  const json = (n: string) => fetch(`${base}${n}.json`).then((r) => r.json());
-  const pair = (n: string) => Promise.all([1, 2].map((q) => loadModel(`${base}${n}${q}.glb`, lux)));
+export async function fetchLand(lux: Lux, place: Place | null = null): Promise<Parcels> {
+  const base = "/models/";
+  const json = (n: string) => fetch(`${fileOf(n, place)}.json`).then((r) => r.json());
+  const pair = (n: string) => Promise.all([1, 2].map((q) => loadModel(`${fileOf(n, place)}${q}.glb`, lux)));
   const [, ...rest] = await Promise.all([loadSheet(`${base}sheet.png`), ...FILES.map(pair), json("town"), json("things"), json("traffic"), json("folk")]);
+  const own = place?.folk ? `${place.base}-folk` : null;
+  // (Without them the town's own people do.)
+  const come = own ? await Promise.all([fetch(`${own}.json`).then((r) => r.json()), loadModel(`${own}1.glb`, lux), loadModel(`${own}2.glb`, lux)]).catch(() => null) : null;
   lux.detail();
   const sets = rest.slice(0, 5) as Model[][];
   const [town, things, traffic, folk] = rest.slice(5) as [Info["town"], Info["things"], Info["traffic"], FolkInfo];
-  return { ...(Object.fromEntries(FILES.map((n, i) => [n, [null, sets[i][0], sets[i][1]]])) as unknown as Record<(typeof FILES)[number], Trio>), info: { town, things, traffic, folk } };
+  const guests: Trio | undefined = come ? [null, come[1] as Model, come[2] as Model] : undefined;
+  if (come) folk.looks = [...folk.looks, ...(come[0] as FolkInfo).looks];
+  return { ...(Object.fromEntries(FILES.map((n, i) => [n, [null, sets[i][0], sets[i][1]]])) as unknown as Record<(typeof FILES)[number], Trio>), guests, info: { town, things, traffic, folk } };
 }
 
 /** Soft dark patches under what moves. */
@@ -106,7 +119,7 @@ export class Land {
   /** The same things for the sun and moon only, on layer 1. */
   readonly shade = new Group();
   readonly folk: Folk;
-  readonly crowds: Record<"town" | "green" | "things" | "cars" | "wheels" | "moving", Crowd>;
+  readonly crowds: Record<"town" | "green" | "things" | "cars" | "wheels" | "moving" | "own", Crowd>;
   now: Ready | null = null;
   lamps: Vector3[] = [];
   readonly water = new Water(new PlaneGeometry(0.001, 0.001), 0);
@@ -121,25 +134,40 @@ export class Land {
   private go: { i: number; lane: number; at: number; kind: string }[] = [];
   private at: { sails: number; boats: number[]; train: number[] } = { sails: -1, boats: [], train: [] };
   private info: Info;
+  private place: Place | null;
+  private guests = false;
 
-  constructor(private lux: Lux, p: Parcels, o: { people: number }) {
+  constructor(private lux: Lux, p: Parcels, o: { people: number; place?: Place | null }) {
+    this.place = o.place ?? null;
+    wearGround(this.place?.ground);
+    const roams = this.place?.movers ?? [];
     this.info = p.info;
     const kinds = Object.keys(p.info.traffic);
     const small = Object.keys(p.info.things);
     this.crowds = {
-      town: new Crowd({ sizes: p.town, rooms: true }, Object.keys(p.info.town), lux, 700),
+      town: new Crowd({ sizes: p.town, rooms: true }, Object.keys(p.info.town).filter((n) => !roams.includes(n)), lux, this.place ? 1300 : 700),
       green: new Crowd({ sizes: p.green }, ["round", "birch", "pine", "blossom", "bush", "hedge"], lux, 1700),
       things: new Crowd({ sizes: p.things, rooms: true }, small.filter((n) => !MOVE.includes(n)), lux, 700),
       cars: new Crowd({ sizes: p.traffic, moves: true }, kinds, lux, 60, "live"),
       wheels: new Crowd({ sizes: p.traffic, moves: true }, kinds.filter((k) => p.info.traffic[k].at.length).map((k) => `${k}-wheel`), lux, HUB_MAX, "none"),
       moving: new Crowd({ sizes: p.things, moves: true }, MOVE, lux, 16, "live"),
+      own: new Crowd({ sizes: p.town, moves: true, rooms: true }, roams, lux, 96, "live"),
     };
     this.crowds.green.px = [46, 14];
     this.crowds.things.px = [36, 11];
     this.crowds.cars.px = [34, 8];
     this.crowds.wheels.px = [40, 12];
     this.crowds.moving.px = [26, 8];
-    this.folk = new Folk(p.folk, p.info.folk, lux, o.people);
+    this.crowds.own.px = [30, 8];
+    this.folk = new Folk(p.folk, p.info.folk, lux, o.people, true, p.guests);
+    const fits = this.place?.folk;
+    if (fits && p.guests) {
+      const ix = (l: string[]) => l.map((n) => p.info.folk.looks.findIndex((k) => k[0] === n)).filter((i) => i >= 0);
+      const [own, town] = [ix(fits.own), ix(fits.town)];
+      // One of the place's own after each of the others.
+      this.folk.pick = town.flatMap((t, i) => [own[i % own.length], t]);
+    }
+    this.guests = !!p.guests;
     const land = lux.material("solid", null, { ground: true });
     const wet = lux.material("solid", null, { ground: true, pool: true });
     const none = new PlaneGeometry(0.001, 0.001);
@@ -149,7 +177,7 @@ export class Land {
     for (const m of [this.floor, this.banks, this.hill]) m.frustumCulled = false;
     this.hills = loose(() => {
       const k = new Kit(5);
-      farLand(k);
+      (this.place?.far ?? farLand)(k);
       return k.finish({ town: true, shadow: false }).group;
     });
     this.water.mesh.frustumCulled = false;
@@ -158,12 +186,16 @@ export class Land {
   }
 
   /** The close sizes, one parcel at a time, nearest things first. `calm` waits for a quiet moment, and says no once the world is gone. */
-  async closer(calm: () => Promise<boolean>, came: () => void, base = "/models/") {
-    const order = [["green", ["green"]], ["things", ["things", "moving"]], ["town", ["town"]], ["traffic", ["cars", "wheels"]], ["folk", []]] as const;
+  async closer(calm: () => Promise<boolean>, came: () => void) {
+    const order = [["green", ["green"]], ["things", ["things", "moving"]], ["town", ["town", "own"]], ["traffic", ["cars", "wheels"]], ["folk", []]] as const;
     for (const [n, to] of order) {
-      const m = await loadModel(`${base}${n}0.glb`, this.lux).catch(() => null);
+      const m = await loadModel(`${fileOf(n, this.place)}0.glb`, this.lux).catch(() => null);
       if (!m || !(await calm())) return;
-      if (n === "folk") this.folk.give(0, m);
+      if (n === "folk") {
+        this.folk.give(0, m);
+        const own = this.guests ? await loadModel(`${this.place!.base}-folk0.glb`, this.lux).catch(() => null) : null;
+        if (own) this.folk.give(0, own);
+      }
       for (const c of to) for (const _ of this.crowds[c].give(0, m)) if (!(await calm())) return;
       came();
     }
@@ -180,12 +212,13 @@ export class Land {
 
   /** Works a town out in small steps, so nothing waits for it. */
   *make(o: TownSize): Generator<void, Ready> {
-    const plan = townPlan(o);
+    const plan = townPlan(o, this.place?.plan);
     yield;
     const ground = layGround(plan.ground, this.lux, this.floor.material as ShaderMaterial).geometry;
     yield;
-    const { banks, water, level } = layRiver(plan.water, o.type >= 5);
-    const hill = plan.mill ? layHill(plan.mill.x, plan.mill.z) : null;
+    const { banks, water, level } = this.place?.water?.(plan, o) ?? layRiver(plan.water, o.type >= 5);
+    yield;
+    const hill = this.place?.land ? this.place.land(plan, o) : plan.mill ? layHill(plan.mill.x, plan.mill.z) : null;
     yield;
     const size = (b: Piece): Size => this.info.town[b.kind] ?? this.info.things[b.kind] ?? [2, 2, 2];
     const [x0, z0, x1, z1] = o.foot;
@@ -232,12 +265,13 @@ export class Land {
     if (r.hill) this.hill.geometry = r.hill;
     useShade(r.shade, 0, -60, WIDE);
     const city = r.type >= 5;
-    this.water.show(r.water, r.level, city ? [0.05, 0.24, 0.32] : [0.08, 0.34, 0.36], city ? 0.075 : 0.05);
+    const wet = this.place?.wet;
+    this.water.show(r.water, r.level, wet?.body ?? (city ? [0.05, 0.24, 0.32] : [0.08, 0.34, 0.36]), wet?.calm ?? (city ? 0.075 : 0.05));
     this.water.mesh.position.y = r.level;
+    this.water.uniforms.uOpen.value = this.place?.open ? 1 : 0;
     const w = plan.water;
     LUX.uPool.value[1].set(0, w.z + w.w / 2, w.b, w.w / 2 + w.bend + 1);
     LUX.uPoolY.value.y = r.level;
-    this.crowds.town.set(plan.build);
     this.dress();
     // Cars: parked, then driving, each with its own four wheels.
     const drive = plan.drive.map((d) => ({ kind: d.kind, x: 0, z: 0, tint: d.tint }));
@@ -269,6 +303,7 @@ export class Land {
         list.push({ kind: i ? "coach" : "engine", x: 0, z: plan.rails.z, y: plan.rails.h });
       }
     this.crowds.moving.set(list);
+    this.crowds.own.set(plan.movers.map((m) => ({ kind: m.kind, x: 0, y: -60, z: 0, tint: m.tint })));
     this.lamps = plan.lamps.map((l) => new Vector3(l.x, l.y, l.z));
     this.tick(this.t);
   }
@@ -276,11 +311,12 @@ export class Land {
   private taken: number[][] = [];
   private dress() {
     if (!this.now) return;
-    const { things, spare, green } = this.now.plan;
+    const { build, things, spare, green } = this.now.plan;
+    const own = (p: Piece) => !!this.place && p.kind in this.info.town;
     const half = (p: Piece): [number, number] => {
       const s = p.s ?? 1;
       if (p.kind === "hedge") return Math.abs(Math.sin(p.ry ?? 0)) > 0.7 ? [0.8 * s, 2.1 * s] : [2.1 * s, 0.8 * s];
-      const r = { round: 2.3, birch: 1.9, pine: 1.9, blossom: 2.3, bush: 0.8, table: 1.6, pump: 1.2, topiary: 0.8 }[p.kind] ?? 1;
+      const r = { round: 2.3, birch: 1.9, pine: 1.9, blossom: 2.3, bush: 0.8, table: 1.6, pump: 1.2, topiary: 0.8 }[p.kind] ?? (own(p) ? Math.max(this.info.town[p.kind][0], this.info.town[p.kind][1]) / 2 : 1);
       return [r * s, r * s];
     };
     const free = (p: Piece) => {
@@ -288,8 +324,12 @@ export class Land {
       return !this.taken.some((b) => p.x + w + 0.5 > b[0] && p.x - w - 0.5 < b[2] && p.z + d + 0.5 > b[1] && p.z - d - 0.5 < b[3]);
     };
     const near = (l: Piece[]) => (this.taken.length ? l.filter(free) : l);
-    this.crowds.things.set(near(this.tables ? [...things, ...spare] : things));
-    this.crowds.green.set(near(green));
+    const small = near(this.tables ? [...things, ...spare] : things);
+    const leafy = near(green);
+    this.crowds.things.set(small.filter((p) => !own(p)));
+    this.crowds.green.set(leafy.filter((p) => !own(p)));
+    // (Buildings first, so each keeps its own seed whatever stands on your plot.)
+    this.crowds.town.set([...build, ...small.filter(own), ...leafy.filter(own)]);
   }
   /** Where the answers' upgrades stand (x0, z0, x1, z1): the hedges, beds and trees there go, and the tables with the third one. */
   clear(taken: number[][], tables: boolean) {
@@ -340,6 +380,10 @@ export class Land {
       this.roll(g.i, x, 0.05, L.z + off, ry, gone, -Math.sin(w) * 0.06);
       this.pads.put(i, this.m.makeRotationY(ry).setPosition(x, 0.08, L.z + off));
     });
+    p.movers.forEach((q, i) => {
+      q.at(t, this.m.identity());
+      this.crowds.own.put(i, this.m);
+    });
     const mv = this.crowds.moving;
     if (this.at.sails >= 0 && p.mill) {
       const ry = 0.35;
@@ -374,7 +418,7 @@ export class Land {
 
   /** What moves, for the shadow picture. */
   get movers(): Object3D[] {
-    return [this.crowds.cars.root, this.crowds.moving.root, this.folk.root];
+    return [this.crowds.cars.root, this.crowds.moving.root, this.crowds.own.root, this.folk.root];
   }
 
   /** The river mirrors the town when you are near enough to see it. */

@@ -23,6 +23,7 @@ ${bones}
 attribute vec4 iTint;
 #endif
 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform samplerCube uSky; uniform float uSkyK; uniform samplerCube uEnv; uniform vec3 uShadeTint; uniform vec3 uBounce;
+uniform vec4 uTop; uniform vec4 uFoot;
 uniform float uLampOn; uniform vec4 uLampPos[${lamps}]; uniform vec3 uLampCol[${lamps}];
 uniform vec3 uHaze; uniform vec3 uHazeSun; uniform vec4 uHazeAt; uniform vec4 uMist;
 void main() {
@@ -43,6 +44,9 @@ void main() {
   vCol = _mat.y > 0.9995 ? iTint.rgb * vCol : vCol; seed = mod(iTint.a, 2.0);
   #endif
   if (rough > 0.9995) rough = 0.55;
+  #if !defined(GROUND) && !defined(BONES) && !defined(GLASSY)
+  if (uTop.w > 0.0) vCol = mix(vCol, uTop.rgb, smoothstep(0.45, 0.7, n.y) * uTop.w * (1.0 - glow));
+  #endif
   vTile = vec3((uv - 0.5) * 64.0, layer);
   vec3 eye = w.xyz - cameraPosition; float away = length(eye); eye /= away;
   #ifdef ROOMS

@@ -11,7 +11,7 @@ void main() { vec4 w = modelMatrix * vec4(position, 1.0); vAt = w.xyz; vM = uTex
 
 const FRAG = /* glsl */ `
 precision highp float;
-varying vec3 vAt; varying vec4 vM; uniform sampler2D uMirror; uniform float uMirrorOn; uniform sampler2D uNoise; uniform samplerCube uEnv; uniform float uTime; uniform float uCalm;
+varying vec3 vAt; varying vec4 vM; uniform sampler2D uMirror; uniform float uMirrorOn; uniform float uOpen; uniform sampler2D uNoise; uniform samplerCube uEnv; uniform float uTime; uniform float uCalm;
 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSkyK; uniform samplerCube uSky; uniform vec3 uHaze; uniform vec4 uHazeAt; uniform vec3 uBody; uniform vec4 uDrop; uniform float uLampOn; uniform vec4 uLampPos[6]; uniform vec3 uLampCol[6];
 void main() {
   vec3 V = cameraPosition - vAt; float away = length(V); V /= away;
@@ -22,6 +22,8 @@ void main() {
   vec3 N = normalize(vec3(a.x * uCalm + ring.x, 1.0, a.y * uCalm + ring.y));
   float nv = clamp(dot(N, V), 0.02, 1.0); float F = 0.02 + 0.98 * pow(1.0 - nv, 5.0); vec3 R = reflect(-V, N); R.y = abs(R.y);
   vec3 sky = textureLod(uEnv, vec3(-R.x, R.yz), 0.6).rgb * uSkyK;
+  // (Open sea shows the sky alone: the light from all round was gathered at your door, and your own building is in it.)
+  if (uOpen > 0.5) sky = mix(uHaze, textureLod(uSky, vec3(0.0, 1.0, 0.0), 0.0).rgb * uSkyK, smoothstep(0.0, 0.7, R.y));
   vec2 uv = vM.xy / vM.w + N.xz * 0.16; vec3 back = mix(sky, texture2D(uMirror, uv).rgb, uMirrorOn);
   vec3 H = normalize(uSunDir + V); float g = pow(max(dot(N, H), 0.0), 900.0) * 34.0;
   vec3 light = textureLod(uSky, vec3(0.0, 1.0, 0.0), 0.0).rgb * uSkyK + uSunCol * max(uSunDir.y, 0.0) * 0.2;
@@ -47,6 +49,7 @@ export class Water {
       uTexM: { value: new Matrix4() },
       uBody: { value: new Vector3(...body) },
       uCalm: { value: calm },
+      uOpen: { value: 0 },
       uDrop: { value: new Vector4(0, 0, 0, 0) },
     };
     const m = new ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false });

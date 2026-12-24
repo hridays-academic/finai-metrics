@@ -921,9 +921,11 @@ export interface SkylineBest {
   t: number; title: string; question: string; answers: { text: string; tier: number; why: string }[]; mine: number | null; idea?: SkylineIdea | null;
   real: { text: string; source?: string | null; also?: string[] };
 }
+/** Where a day happens (phase 36): "the fishing harbour". Only the scenery changes. */
+export interface SkylinePlace { id: string; name: string }
 export interface SkylineDay {
   n: number; number: number | null; date: string | null; approved: boolean; archive: boolean; preview: boolean;
-  format?: "company" | "ideas"; trade: SkylineTrade; start_year: number; scene: string; turns: number; kinds: SkylineKind[];
+  format?: "company" | "ideas"; trade: SkylineTrade; start_year: number; scene: string; turns: number; kinds: SkylineKind[]; place?: SkylinePlace;
   played: SkylinePlay | null;
 }
 export type SkylineKind = "move" | "call" | "typed";
@@ -943,7 +945,7 @@ export interface SkylineResult {
   level_move?: number;
   idea?: SkylineIdea | null;
 }
-export interface SkylineToday { n: number | null; number?: number | null; preview_n?: number | null; preview_days?: number[]; archive?: RipplePastDay[]; test_tools?: boolean }
+export interface SkylineToday { n: number | null; number?: number | null; preview_n?: number | null; preview_days?: number[]; archive?: RipplePastDay[]; test_tools?: boolean; places?: SkylinePlace[] }
 export interface SkylineHouse { n: number; number: number | null; date: string; trade: SkylineTrade; tiers: number[]; total: number; company: string; building?: string | null }
 export interface SkylineFinishIn {
   answers: (SkylineAnswerIn & { t: number; timed_out?: boolean })[];
@@ -951,9 +953,11 @@ export interface SkylineFinishIn {
 // Phase 22: whether any practice quarter is approved (the Practice tab shows only then).
 export const fetchPracticeOpen = () => leagueRequest<{ open: boolean }>("GET", "/practice/open");
 export const fetchSkylineToday = () => leagueRequest<SkylineToday>("GET", "/skyline/today");
-export interface SkylinePreviewDay { n: number; label: string }
+export interface SkylinePreviewDay { n: number; label: string; place?: SkylinePlace }
 /** Every day by its first question or company. Previews only: anywhere else this is a 404. */
 export const fetchSkylinePreviewDays = () => leagueRequest<SkylinePreviewDay[]>("GET", "/skyline/preview-days");
+/** Every place that is made. Previews only. */
+export const fetchSkylinePreviewPlaces = () => leagueRequest<SkylinePlace[]>("GET", "/skyline/preview-places");
 export const fetchSkylineDay = (n: number) => leagueRequest<SkylineDay>("GET", `/skyline/days/${n}`);
 export const fetchSkylineTurn = (n: number, t: number) => leagueRequest<SkylineBrief>("GET", `/skyline/days/${n}/turns/${t}`);
 export const skylineReady = (n: number, t: number, clocked: boolean) =>
@@ -968,10 +972,13 @@ export const skylineFinish = (n: number, body: SkylineFinishIn) => leagueRequest
 export const fetchSkylineStats = (n: number) => leagueRequest<{ players: number; average: number } | null>("GET", `/skyline/days/${n}/stats`);
 export const fetchSkylineStreet = () => leagueRequest<SkylineHouse[]>("GET", "/skyline/street");
 export const fetchMyIdeas = (sample = false) => leagueRequest<(SkylineIdea & { date: string })[]>("GET", `/skyline/ideas${sample ? "?sample=true" : ""}`);
-export interface SkylineAdminDay { n: number; number: number | null; date: string | null; locked: boolean; origin: string; company: string; approved: boolean; scene: string }
-export interface SkylineAdminState { start: string | null; today: string; days: SkylineAdminDay[] }
+/** Every place you have finished a day in, in the order you met them. */
+export const fetchMyPlaces = (sample = false) => leagueRequest<(SkylinePlace & { date: string })[]>("GET", `/skyline/places${sample ? "?sample=true" : ""}`);
+export interface SkylineAdminDay { n: number; number: number | null; date: string | null; locked: boolean; origin: string; company: string; approved: boolean; scene: string; place: string; place_changed: boolean }
+export interface SkylineAdminState { start: string | null; today: string; places: SkylinePlace[]; days: SkylineAdminDay[] }
 export const adminSkylineDays = () => leagueRequest<SkylineAdminState>("GET", "/admin/skyline");
 export const adminSetSkylineStart = (date: string) => leagueRequest<void>("PUT", "/admin/skyline/start", { date });
 export const adminMoveSkylineDay = (n: number, date: string) => leagueRequest<void>("PUT", `/admin/skyline/${n}/date`, { date });
 export const adminSwapSkylineDays = (a: number, b: number) => leagueRequest<void>("POST", "/admin/skyline/swap", { a, b });
+export const adminSetSkylinePlace = (n: number, place: string | null) => leagueRequest<void>("PUT", `/admin/skyline/${n}/place`, { place });
 export const adminSetSkylineApproved = (n: number, approved: boolean) => leagueRequest<void>("PUT", `/admin/skyline/${n}`, { approved });

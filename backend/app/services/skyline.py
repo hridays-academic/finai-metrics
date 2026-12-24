@@ -56,7 +56,7 @@ import psycopg
 from pydantic import BaseModel, Field, computed_field
 
 from app.config import get_settings
-from app.services import audit, db as db_service, progress, skyline_lessons, skyline_match, skyline_rules
+from app.services import audit, db as db_service, progress, skyline_lessons, skyline_match, skyline_places, skyline_rules
 from app.services.daily_queue import Queue
 from app.services.league_service import LeagueError
 
@@ -367,6 +367,7 @@ class DayOut(BaseModel):
     scene: str
     turns: int
     kinds: list[Kind]
+    place: skyline_places.PlaceOut  # where it happens (phase 36)
     played: Optional["PlayOut"] = None
 
 
@@ -384,7 +385,12 @@ def day_out(conn: psycopg.Connection, n: int, user: Optional[dict]) -> DayOut:
     return DayOut(n=n, number=queue.number_of(conn, n), date=when.isoformat() if when else None,
                   approved=n in queue.approved(conn), archive=old, preview=not (live or old),
                   format=d.get("format", "company"), trade=d["trade"], start_year=d["start_year"], scene=d["scene"],
-                  turns=len(d["turns"]), kinds=[x["kind"] for x in d["turns"]], played=mine)
+                  turns=len(d["turns"]), kinds=[x["kind"] for x in d["turns"]], place=place_of(conn, d), played=mine)
+
+
+def place_of(conn: psycopg.Connection, d: dict) -> skyline_places.PlaceOut:
+    """A day of ideas has a place of its own; a company day is always in the village."""
+    return skyline_places.of_day(conn, d["n"]) if is_ideas(d) else skyline_places.out(skyline_places.HOME)
 
 
 def brief(conn: psycopg.Connection, n: int, t: int) -> TurnBrief:
@@ -856,6 +862,18 @@ def my_ideas(conn: psycopg.Connection, user: dict, sample: bool = False) -> list
     return [MetIdea(**i) for i in skyline_lessons.met([(r["day_n"], r["d"].isoformat()) for r in rows])]
 
 
+def my_places(conn: psycopg.Connection, user: dict, sample: bool = False) -> list[skyline_places.Visited]:
+    """Every place this player has finished a day in. "sample", on previews only: every place that is made."""
+    if sample and preview_allowed():
+        today = progress.today(conn).isoformat()
+        return [skyline_places.Visited(**p.model_dump(), date=today) for p in skyline_places.choices()]
+    rows = conn.execute(
+        """SELECT day_n, result, (created_at AT TIME ZONE 'Asia/Kolkata')::date AS d FROM skyline_plays
+           WHERE user_id = %s ORDER BY created_at""", (user["id"],)).fetchall()
+    ideas = {d["n"] for d in days() if is_ideas(d)}
+    return skyline_places.visited(conn, [(r["day_n"], r["d"].isoformat()) for r in rows if r["day_n"] in ideas])
+
+
 # ---------- Admin ----------
 
 class AdminDayOut(BaseModel):
@@ -867,11 +885,14 @@ class AdminDayOut(BaseModel):
     company: str
     approved: bool
     scene: str
+    place: str  # its id, and whether an admin chose it
+    place_changed: bool = False
 
 
 class AdminSkylineOut(BaseModel):
     start: Optional[str]
     today: str
+    places: list[skyline_places.PlaceOut]
     days: list[AdminDayOut]
 
 
@@ -879,11 +900,13 @@ def admin_state(conn: psycopg.Connection) -> AdminSkylineOut:
     sched = queue.schedule(conn)
     today = progress.today(conn)
     start = queue.start_date(conn)
+    mine = skyline_places.changed(conn)
     out = [AdminDayOut(n=d["n"], number=queue.number_of(conn, d["n"]),
                        date=sched[d["n"]].isoformat() if sched.get(d["n"]) else None,
                        locked=bool(sched.get(d["n"]) and sched[d["n"]] <= today), origin=d["origin"],
-                       company=", ".join(i.name for i in ideas_of(d)) or d["company"], approved=d["n"] in sched, scene=d["scene"]) for d in days()]
-    return AdminSkylineOut(start=start.isoformat() if start else None, today=today.isoformat(),
+                       company=", ".join(i.name for i in ideas_of(d)) or d["company"], approved=d["n"] in sched, scene=d["scene"],
+                       place=place_of(conn, d).id, place_changed=d["n"] in mine) for d in days()]
+    return AdminSkylineOut(start=start.isoformat() if start else None, today=today.isoformat(), places=skyline_places.choices(),
                            days=sorted(out, key=lambda x: (x.date is None, x.date or "", x.n)))
 
 

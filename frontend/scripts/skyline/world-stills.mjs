@@ -1,13 +1,13 @@
 // Phase 27: pictures of the 3D world, made from the world itself (the lab
 // page; no image generation): what shows before the live 3D has loaded, and
 // for anyone without it. Local dev server only.
-//   node scripts/skyline/world-stills.mjs [base] [types, e.g. 0,8 or all] [trade: factory, shop, tech, or own (the sign says what the building is)]
-// Writes public/skyline/world/[shop-|tech-|own-]b{0..8}-{day,night}-{wide,tall}.webp
+//   node scripts/skyline/world-stills.mjs [base] [types, e.g. 0,8 or all] [trade: factory, shop, tech, or own (the sign says what the building is)] [place: harbour, snow, ...]
+// Writes public/skyline/world/[shop-|tech-|own-|<place>-]b{0..8}-{day,night}-{wide,tall}.webp
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-const [base = "http://127.0.0.1:5173", only = "all", trade = "factory"] = process.argv.slice(2);
-const pre = trade === "factory" ? "" : `${trade}-`;
+const [base = "http://127.0.0.1:5173", only = "all", trade = "factory", place] = process.argv.slice(2);
+const pre = place ? `${place}-` : trade === "factory" ? "" : `${trade}-`;
 const out = fileURLToPath(new URL("../../public/skyline/world/", import.meta.url));
 mkdirSync(out, { recursive: true });
 const LOW = [0, 1, 3, 5, 8, 11, 14, 18, 25];
@@ -20,7 +20,7 @@ await Promise.all([["wide", 1440, 900, 1.25, "0.1,0.1,0.8,0.84"], ["tall", 390, 
   for (const t of types)
     for (const mode of ["light", "dark"]) {
       const p = await ctx.newPage();
-      await p.goto(`${base}/scripts/skyline/lab.html?level=${LOW[t]}&mode=${mode}&trade=${trade === "own" ? "factory&named" : trade}&q=high&box=${box}${t === 8 ? "&feats=1,0,1,1,2" : ""}`);
+      await p.goto(`${base}/scripts/skyline/lab.html?level=${LOW[t]}&mode=${mode}&trade=${trade === "own" || place ? "factory&named" : trade}${place ? `&place=${place}` : ""}&q=high&box=${box}${t === 8 ? "&feats=1,0,1,1,2" : ""}`);
       await p.waitForFunction(() => window.ready, null, { timeout: 60000 });
       await p.waitForTimeout(3600); // (the close sizes follow the first picture)
       const png = (await p.screenshot()).toString("base64");

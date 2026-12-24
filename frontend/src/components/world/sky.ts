@@ -26,6 +26,7 @@ import { bodies, dusk, type Daylight } from "../../lib/daylight";
 import { Kit, S, litPane } from "./kit";
 import { LIGHT, SHARED_GLSL, skyMaterial, type Materials } from "./materials";
 import { PAT } from "./mesher";
+import type { Place } from "./places/place";
 
 const C = (h: number) => new Color(h);
 // Day, night, and the two times between (Hriday's phase 26 colours, a touch richer).
@@ -177,6 +178,18 @@ export class Sky {
   /** 0 to 1: pull the sky towards dusk for the 100's fireworks, whatever the hour. */
   deepen = 0;
 
+  private tones = { day: DAY, night: NIGHT, dusk: DUSK, dawn: DAWN };
+  private meadow = 0x9aa877;
+  /** Another place's sky: its own colours where it has them, and fewer or more clouds. */
+  wear(own: Place["sky"] = {}) {
+    for (const k of ["day", "night", "dusk", "dawn"] as const) if (own[k]) this.tones[k] = own[k].map(C);
+    if (own.ground) this.meadow = own.ground;
+    this.clouds.forEach((c, i) => (c.visible = i < (own.clouds ?? 9)));
+    this.few = own.clouds ?? 9;
+  }
+  /** How many of the clouds this sky has. */
+  few = 9;
+
   constructor(mats: Materials) {
     this.key.layers.enableAll(); // (a pass that couldn't see the lamp would need every program a second time)
     this.domeMat = skyMaterial();
@@ -275,7 +288,8 @@ export class Sky {
     if (this.deepen > 0) p = p + (Math.max(p, 0.84) - p) * this.deepen;
     const du = dusk(p);
     const dawn = d.path === "toDay" && this.deepen === 0;
-    const glow = dawn ? DAWN : DUSK;
+    const { day: DAY, night: NIGHT } = this.tones;
+    const glow = dawn ? this.tones.dawn : this.tones.dusk;
     const w = dawn ? Math.min(1, Math.sqrt(du) * 1.2) : du;
     const mix = (i: number, out: Color) => out.copy(DAY[i]).lerp(NIGHT[i], smooth(0, 1, p)).lerp(glow[i], w * (0.42 + 0.27 * i) * (1 - this.deepen)).lerp(SHOW[i], this.deepen * (d.p > 0.8 ? 0.55 : 0.9));
     mix(0, LIGHT.uTop.value);
@@ -328,7 +342,7 @@ export class Sky {
     LIGHT.uKeyCol.value.copy(isSun ? sunCol : C(0xa9c0ff)).multiplyScalar(isSun ? 1.62 * sunK + 0.02 : 0.56 * moonK + 0.02);
     // Light from the whole sky and back up from the ground.
     LIGHT.uAmb.value = 0.5 + 0.12 * du + 0.5 * smooth(0.45, 1, p);
-    LIGHT.uGround.value.set(0x9aa877).lerp(C(0x2b3b66), smooth(0.1, 0.9, p)).multiplyScalar(0.8);
+    LIGHT.uGround.value.set(this.meadow).lerp(C(0x2b3b66), smooth(0.1, 0.9, p)).multiplyScalar(0.8);
     LIGHT.uGround.value.lerp(C(dawn ? 0xc9a08a : 0xa86a58), du * 0.35);
     mats.rimHero.value = 0.62 * smooth(0.25, 0.85, p);
     mats.rimTown.value = 0.24 * smooth(0.25, 0.85, p);

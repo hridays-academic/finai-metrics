@@ -124,6 +124,11 @@ export default function MePage({ user, onOpenAuth }: { user: UserPublic | null; 
 
           {mine && <MeRipple mine={mine} />}
           {SKYLINE_ENABLED && <SkylineStreet title="Your street" />}
+          {SKYLINE_ENABLED && (
+            <p className="me-places">
+              <a href="#/places">Places you've played in</a>
+            </p>
+          )}
           {SKYLINE_ENABLED && <YourIdeas />}
 
           {/* 7 Dec: the season map moves with cards, so it hides with the games. */}

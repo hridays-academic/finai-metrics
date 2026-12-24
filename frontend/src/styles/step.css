@@ -99,6 +99,12 @@
   height: 100%;
   object-fit: cover;
 }
+.world-sky {
+  background: linear-gradient(#2b80dc, #8cc8f0 55%, #d9eef7);
+}
+.world-sky.is-night {
+  background: linear-gradient(#0c1a5c, #16309a 60%, #2548c0);
+}
 /* A wide screen keeps the building clear of the panel. */
 @media (min-width: 1024px) {
   .world-back.is-aside-left .world-still {

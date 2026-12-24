@@ -199,7 +199,7 @@ export class Post {
 
   /** Everything that is drawn onto paper on the way to the page, and what is drawn on the page itself (engine.ts, prime). */
   inks(): ShaderMaterial[] {
-    return [this.farMat, this.aoMat, this.blurMat, this.brightMat, this.downMat, this.upMat, ...(this.beamMat ? [this.beamMat] : []), ...(this.steady ? [this.outs[""], ...this.steady.inks()] : [])];
+    return [this.farMat, this.aoMat, this.blurMat, this.brightMat, this.downMat, this.upMat, ...(this.beamMat ? [this.beamMat] : []), ...(this.steady ? [this.outs[""], this.outs.LIVE, ...this.steady.inks()] : [])]; // (LIVE: a flight goes on from a kept picture, see carryOn)
   }
   pageInks(): ShaderMaterial[] {
     return [this.outs.LIVE, ...(this.steady ? this.steady.pageInks() : [this.outs[""]])];

@@ -33,6 +33,12 @@ export function buildingFor(level: number): number {
   return b;
 }
 
+/** A place's name on its own: "the fishing harbour" becomes "Fishing harbour". */
+export const placeTitle = (name: string) => {
+  const s = name.replace(/^the /, "");
+  return s[0].toUpperCase() + s.slice(1);
+};
+
 /** The level after each turn: it never goes down and never passes 25. */
 export function levelsFor(tiers: number[]): number[] {
   let level = 0;

@@ -5,6 +5,7 @@
 // is yours), rows run away from the road. How far a block is from yours, and
 // how far the company has come, decide what stands on it. The same building
 // always gets the same town, and what was there before stays where it was.
+import type { Matrix4 } from "three";
 import type { Piece } from "./city";
 
 export interface TownSize {
@@ -62,8 +63,19 @@ export interface TownPlan {
   boats: { x: number; z: number; ry: number; tint: number }[];
   /** What drives past, lane by lane. */
   drive: { kind: string; lane: number; at: number; tint: number }[];
+  /** Water beside the river, as squares (x0, z0, x1, z1): close to one, it mirrors the scene. */
+  pools: [number, number, number, number][];
+  /** A place's own moving things (places/): where each one is at a moment. */
+  movers: Mover[];
   /** People who stay where they are: on benches, at stalls. */
   still: { at: [number, number, number]; face: number; sit?: number; wave?: boolean }[];
+}
+
+/** Something of a place's own that moves by itself: a gull, a sleigh, a cable car. `at` gives where it is after t seconds. */
+export interface Mover {
+  kind: string;
+  tint?: number;
+  at: (t: number, out: Matrix4) => void;
 }
 
 /** The middle of the river at x: it bends, and runs straight where the bridge is. */
@@ -131,17 +143,18 @@ export function groundAt(ground: Patch[], x: number, z: number) {
   return y;
 }
 
-export function townPlan(o: TownSize): TownPlan {
-  return new Plan(o).out;
+export function townPlan(o: TownSize, as: typeof Plan = Plan): TownPlan {
+  return new as(o).out;
 }
 
-class Plan {
+/** The green village's plan. Other places (places/) change its parts: they must keep no fields of their own, since all of it runs while it is made. */
+export class Plan {
   readonly out: TownPlan;
-  private at: [number, number] = [0, 0];
-  private cam: [number, number];
-  private far = 0;
+  protected at: [number, number] = [0, 0];
+  protected cam: [number, number];
+  protected far = 0;
 
-  constructor(private o: TownSize) {
+  constructor(protected o: TownSize) {
     const { type, foot, door, radius: R, dist } = o;
     const [x0, z0, x1, z1] = foot;
     const F = Math.max(z1, door.z);
@@ -156,13 +169,11 @@ class Plan {
     const m0 = F + FRONT;
     const m1 = m0 + ROAD;
     const wide = Math.min(560, Math.max(190, dist * 1.7));
-    this.out = { build: [], green: [], things: [], parked: [], ground: [], lamps: [], lanes: [], walks: [], water: { a: -wide, b: wide, z: m1 + (city ? 15 : 10), w: city ? 34 : type >= 3 ? 12 : 8, bend: city ? 1.6 : 1.8, path: door.x }, road: [m0, m1], plot: [px0, pz0, px1, m0 - 2.6], wide, rails: null, spare: [], trees: [], mill: null, boats: [], drive: [], still: [] };
+    this.out = { build: [], green: [], things: [], parked: [], ground: [], lamps: [], lanes: [], walks: [], water: this.river(wide, m1), road: [m0, m1], plot: [px0, pz0, px1, m0 - 2.6], wide, rails: null, spare: [], trees: [], mill: null, boats: [], drive: [], still: [], movers: [], pools: [] };
     const colX = (i: number) => (i > 0 ? px1 + LANE + 2 + (i - 1) * (BLOCK_W + ROAD) : px0 - LANE - 2 - BLOCK_W + (i + 1) * (BLOCK_W + ROAD));
     const rowZ = (j: number) => pz0 - LANE - 2 - (j - 1) * (BLOCK_D + LANE);
     // (The river's own banks are laid by ground.ts: there the grass stops.)
-    const { z: wz, w: ww, bend } = this.out.water;
-    this.patch(-1100, -1100, 1100, wz - bend - (city ? 6 : 4), 0, "grass");
-    this.patch(-1100, wz + ww + bend + 4, 1100, 620, 0, "grass");
+    this.base(rowZ);
     this.mainRoad(-wide, wide, m0, m1, px0, px1);
     const nx = Math.ceil((wide * (type < 5 ? 0.92 : 1)) / (BLOCK_W + ROAD));
     const nz = Math.min(o.lean ? 9 : 13, Math.ceil((dist * 0.9 + 170) / (BLOCK_D + LANE)));
@@ -181,7 +192,7 @@ class Plan {
         for (let s = 0; s < parts; s++) {
           const jj = j + s * 0.55;
           const z = front - s * (d + LANE);
-          if (!this.inView(left + w / 2, z - d / 2, az, dist)) continue;
+          if (!this.inView(left + w / 2, z - d / 2, az, dist) || !this.dry(left, z - d, left + w, z)) continue;
           this.at = [left, z];
           this.far = Math.hypot(Math.abs(i) * 0.94, jj * 0.94);
           this.block(i, jj, w, d);
@@ -195,17 +206,42 @@ class Plan {
     this.plot(px0, px1, pz0, m0 - 2.6);
     this.nearBank();
     if (city) this.bridges([px0 - LANE / 2 - 1, colX(-4) - ROAD / 2 - 8]);
-    if (type >= 4) this.rails(rowZ(3) - BLOCK_D - 2.5, type >= 6 ? 6.5 : 3.6, wide);
-    else this.hill(az);
+    this.behind(rowZ, az, wide);
     for (const dir of [1, -1] as const) this.out.lanes.push({ z: m0 + (dir > 0 ? 1.85 : ROAD - 1.85), dir, from: -wide * 0.9, to: wide * 0.9 });
     this.passersBy(px0, px1, m0);
     this.traffic();
+    this.last(px0, px1, m0);
     settle(this.out.ground);
     const near = (this.o.radius + 34) ** 2;
     this.out.trees = this.out.green.filter((g) => g.kind !== "bush" && g.kind !== "hedge" && g.x * g.x + g.z * g.z < near).map((g) => ({ x: g.x, z: g.z, s: g.s ?? 1 }));
   }
 
-  private inView(x: number, z: number, az: number, dist: number) {
+  /** The water before you. */
+  protected river(wide: number, m1: number): TownPlan["water"] {
+    const { type, door } = this.o;
+    const city = type >= 5;
+    return { a: -wide, b: wide, z: m1 + (city ? 15 : 10), w: city ? 34 : type >= 3 ? 12 : 8, bend: city ? 1.6 : 1.8, path: door.x };
+  }
+  /** The bare ground under everything. */
+  protected base(_rowZ: (j: number) => number) {
+    const { z, w, bend } = this.out.water;
+    this.patch(-1100, -1100, 1100, z - bend - (this.o.type >= 5 ? 6 : 4), 0, "grass");
+    this.patch(-1100, z + w + bend + 4, 1100, 620, 0, "grass");
+  }
+  /** Whether a block may stand here at all. */
+  protected dry(_x0: number, _z0: number, _x1: number, _z1: number) {
+    return true;
+  }
+  /** What closes the view behind the town. */
+  protected behind(rowZ: (j: number) => number, az: number, wide: number) {
+    const { type } = this.o;
+    if (type >= 4) this.rails(rowZ(3) - BLOCK_D - 2.5, type >= 6 ? 6.5 : 3.6, wide);
+    else this.hill(az);
+  }
+  /** A place's own finishing touches. */
+  protected last(_px0: number, _px1: number, _m0: number) {}
+
+  protected inView(x: number, z: number, az: number, dist: number) {
     const dx = x - this.cam[0];
     const dz = z - this.cam[1];
     const depth = -(dx * Math.sin(az) + dz * Math.cos(az));
@@ -213,7 +249,7 @@ class Plan {
     return depth > dist * 0.25 && Math.abs(side) < depth * 0.72 + 46 && depth < Math.max(420, dist * 2.9);
   }
   /** Tall things stay out of the space between you and your building. */
-  private clear(x: number, z: number) {
+  protected clear(x: number, z: number) {
     x += this.at[0];
     z += this.at[1];
     const { foot, radius } = this.o;
@@ -223,20 +259,37 @@ class Plan {
     return x * ux + z * uz < d * 0.45 && Math.abs(x * uz - z * ux) > radius * (z > foot[3] ? 1.15 : 1);
   }
 
+  /** Takes a square out of the ground, for water or a drop, and whatever stood there. */
+  protected carve(x0: number, z0: number, x1: number, z1: number) {
+    const o = this.out;
+    o.ground = o.ground.flatMap((p) => {
+      if (p.x0 >= x1 || p.x1 <= x0 || p.z0 >= z1 || p.z1 <= z0) return [p];
+      const [a, b] = [Math.max(p.x0, x0), Math.min(p.x1, x1)];
+      const left: Patch[] = [];
+      if (p.x0 < x0) left.push({ ...p, x1: x0 });
+      if (p.x1 > x1) left.push({ ...p, x0: x1 });
+      if (p.z0 < z0) left.push({ ...p, x0: a, x1: b, z1: z0 });
+      if (p.z1 > z1) left.push({ ...p, x0: a, x1: b, z0: z1 });
+      return left;
+    });
+    const dry = (q: { x: number; z: number }) => q.x < x0 - 1 || q.x > x1 + 1 || q.z < z0 - 1 || q.z > z1 + 1;
+    for (const k of ["build", "green", "things", "parked", "lamps"] as const) (o[k] as { x: number; z: number }[]) = (o[k] as { x: number; z: number }[]).filter(dry);
+  }
+
   // ---------- Setting things down (inside the block being filled) ----------
 
-  private patch(x0: number, z0: number, x1: number, z1: number, y: number, tone: Tone, c?: number, h?: number) {
+  protected patch(x0: number, z0: number, x1: number, z1: number, y: number, tone: Tone, c?: number, h?: number) {
     const [a, b] = this.at;
     this.out.ground.push({ x0: x0 + a, z0: z0 + b, x1: x1 + a, z1: z1 + b, y, tone, c, h });
   }
-  private put(to: Piece[], kind: string, x: number, z: number, more: Partial<Piece> = {}) {
+  protected put(to: Piece[], kind: string, x: number, z: number, more: Partial<Piece> = {}) {
     to.push({ kind, x: x + this.at[0], z: z + this.at[1], ...more });
   }
-  private tree(x: number, z: number, s: number, i: number) {
+  protected tree(x: number, z: number, s: number, i: number) {
     if (this.clear(x, z)) this.put(this.out.green, TREES[Math.abs(i) % 5], x, z, { s: s * (0.9 + 0.2 * chance(x, z)), ry: chance(z, x) * 6.28 });
   }
   /** A hedge from one corner to another, in lengths of about four. */
-  private hedge(x0: number, z0: number, x1: number, z1: number, s = 1) {
+  protected hedge(x0: number, z0: number, x1: number, z1: number, s = 1) {
     const L = Math.hypot(x1 - x0, z1 - z0);
     const n = Math.max(1, Math.round(L / (4 * s)));
     for (let i = 0; i < n; i++) {
@@ -247,7 +300,7 @@ class Plan {
 
   // ---------- Roads ----------
 
-  private mainRoad(a: number, b: number, z0: number, z1: number, px0: number, px1: number) {
+  protected mainRoad(a: number, b: number, z0: number, z1: number, px0: number, px1: number) {
     const { type, door } = this.o;
     this.patch(a, z0 - 2.6, b, z0, 0.06, "paving");
     this.patch(a, z1, b, z1 + 2.6, 0.06, "paving");
@@ -267,11 +320,11 @@ class Plan {
     for (let x = px1 + LANE + 3.4; x < Math.min(b, 230); x += step) this.lamp(x, z0 - POST, x < px1 + 90);
     for (let x = px0 - LANE - 3.4; x > Math.max(a, -230); x -= step) this.lamp(x, z0 - POST, x > px0 - 90);
   }
-  private lamp(x: number, z: number, near: boolean) {
+  protected lamp(x: number, z: number, near: boolean) {
     this.put(this.out.things, "lamp", x, z);
     if (near) this.out.lamps.push({ x, y: 7.2, z });
   }
-  private crossStreets(nx: number, colX: (i: number) => number, rowZ: (j: number) => number, m0: number, px0: number, px1: number) {
+  protected crossStreets(nx: number, colX: (i: number) => number, rowZ: (j: number) => number, m0: number, px0: number, px1: number) {
     const { type } = this.o;
     const reach = REACH[type];
     const back = rowZ(Math.min(13, Math.ceil(reach) + 1)) + LANE;
@@ -293,7 +346,7 @@ class Plan {
       one(colX(-i) - ROAD, colX(-i));
     }
   }
-  private backStreet(a: number, b: number, z: number, j: number) {
+  protected backStreet(a: number, b: number, z: number, j: number) {
     const { type } = this.o;
     this.patch(a, z + 0.6, b, z + LANE + 0.8, 0.045, type >= 2 ? "asphalt" : "track");
     if (type >= 2) {
@@ -305,7 +358,7 @@ class Plan {
 
   // ---------- The river's banks ----------
 
-  private bank(m1: number) {
+  protected bank(m1: number) {
     const { type, door } = this.o;
     const { a, b, z, w } = this.out.water;
     for (let x = Math.max(a, -170), i = 0; x < Math.min(b, 170); x += 15, i++) {
@@ -324,7 +377,7 @@ class Plan {
   }
 
   /** Round your own building: paths, beds, a kitchen garden, tables, and a hedge round the edge. */
-  private plot(px0: number, px1: number, pz0: number, front: number) {
+  protected plot(px0: number, px1: number, pz0: number, front: number) {
     const { foot, door, type, radius } = this.o;
     const [x0, z0, x1, z1] = foot;
     const grand = type === 6 || type === 8;
@@ -383,7 +436,7 @@ class Plan {
     this.tree(px1 - 2.6, z0 - 1.5, grand ? 1.3 : 0.95, type);
   }
 
-  private estate(px0: number, px1: number, pz0: number, front: number) {
+  protected estate(px0: number, px1: number, pz0: number, front: number) {
     const [, , , z1] = this.o.foot;
     this.patch(px0, pz0, px1, front, 0.015, "lawn");
     this.patch(px0 + 1.4, z1 + 0.6, px1 - 1.4, front, 0.035, "paving");
@@ -400,7 +453,7 @@ class Plan {
     }
   }
   /** A tennis court: long across, or long away from you. */
-  private court(x: number, z: number, across: boolean) {
+  protected court(x: number, z: number, across: boolean) {
     const at = (a: number, b: number, c: number, d: number, y: number, tone: Tone) => (across ? this.patch(x + a, z + b, x + c, z + d, y, tone) : this.patch(x + b, z + a, x + d, z + c, y, tone));
     at(-13, -7, 13, 7, 0.05, "court");
     for (const q of [-5.4, 5.2]) at(-11, q, 11, q + 0.2, 0.07, "line");
@@ -410,7 +463,7 @@ class Plan {
   }
 
   /** The bank closest to you: low crops and flowers, or a riverside garden. Nothing tall, so it never blocks the view. */
-  private nearBank() {
+  protected nearBank() {
     const { type, lean } = this.o;
     const { z: wz, w: ww, bend, path } = this.out.water;
     const z = wz + ww + bend + 2.4;
@@ -452,7 +505,7 @@ class Plan {
   }
 
   /** Two road bridges on cables; nothing else stands on the way over. */
-  private bridges(at: number[]) {
+  protected bridges(at: number[]) {
     const { z, w } = this.out.water;
     for (const x of at) {
       for (const list of [this.out.green, this.out.things]) for (let i = list.length - 1; i >= 0; i--) if (Math.abs(list[i].x - x) < 6.5 && list[i].z > z - 13) list.splice(i, 1);
@@ -462,14 +515,14 @@ class Plan {
     }
   }
 
-  private rails(z: number, h: number, wide: number) {
+  protected rails(z: number, h: number, wide: number) {
     this.out.rails = { z, h };
     const most = Math.min(wide, 400);
     for (let x = -most; x < most; x += 9) this.put(this.out.things, "arch", x, z, { y: h });
     this.put(this.out.things, "station", 58, z + 2.6, { y: h - 1.1 });
   }
   /** The windmill on its hill, to the left of your building as you look at it. */
-  private hill(az: number) {
+  protected hill(az: number) {
     const a = az + (this.o.radius > 20 ? 0.3 : 0.24);
     const d = 74 + this.o.dist * 0.55;
     const [x, z] = [-Math.sin(a) * d, -Math.cos(a) * d];
@@ -482,11 +535,11 @@ class Plan {
     this.put(this.out.things, "mill", x, z, { y: this.rise(0, 0) - 0.5, ry: 0.35 });
   }
   /** How high the windmill's hill is, this far from its middle. */
-  private rise(x: number, z: number) {
+  protected rise(x: number, z: number) {
     return hillAt(Math.hypot(x / 34, z / 28));
   }
 
-  private traffic() {
+  protected traffic() {
     const { type, lean } = this.o;
     const n = Math.min(lean ? 6 : 14, 3 + type * 2);
     const kinds = type < 3 ? ["hatch", "auto", "saloon", "van", "jeep", "auto", "hatch", "lorry", "saloon"] : ["hatch", "bus", "auto", "saloon", "van", "jeep", "lorry", "auto", "hatch", "saloon", "bus", "jeep", "auto", "van"];
@@ -502,11 +555,12 @@ class Plan {
 
   // ---------- Blocks ----------
 
-  private block(i: number, j: number, w: number, d: number) {
+  protected block(i: number, j: number, w: number, d: number) {
     const { type } = this.o;
     const away = this.far;
     const r = chance(i, j);
     const v = Math.floor(chance(i, j, 5) * 97);
+    if (this.own(i, j, w, d, r, v)) return;
     if (away > REACH[type] + (r - 0.5) * 0.7) return this.country(w, d, r, v);
     if (i === -1 && j === 0) return this.park(w, d);
     if (i === -1 && j === 1) return type >= 3 ? this.market(w, d) : this.pond(w, d, v);
@@ -518,7 +572,12 @@ class Plan {
     this.homes(w, d, r, v);
   }
 
-  private homes(w: number, d: number, r: number, v: number) {
+  /** A place's own way of filling this block; false leaves it to the usual rules. */
+  protected own(_i: number, _j: number, _w: number, _d: number, _r: number, _v: number): boolean {
+    return false;
+  }
+
+  protected homes(w: number, d: number, r: number, v: number) {
     const n = Math.max(2, Math.round(w / 13));
     const lot = w / n;
     this.patch(0, -Math.min(d, 17), w, 0, 0.02, "lawn");
@@ -539,7 +598,7 @@ class Plan {
     }
   }
 
-  private shops(w: number, d: number, v: number) {
+  protected shops(w: number, d: number, v: number) {
     const { type } = this.o;
     this.patch(0, -d, w, 0, 0.03, "paving");
     const n = 5;
@@ -550,7 +609,7 @@ class Plan {
     if (type >= 3) for (const x of [w * 0.27, w * 0.73]) this.put(this.out.build, v % 2 ? "flatsA" : "flatsB", x, -d + 9.4, { tint: PLASTER[(v + Math.round(x)) % 8] });
   }
 
-  private flats(w: number, d: number, v: number) {
+  protected flats(w: number, d: number, v: number) {
     const near = this.far < 1.7;
     const tall = this.o.height * 0.42;
     this.patch(0, -d, w, 0, 0.03, "paving");
@@ -561,7 +620,7 @@ class Plan {
     if (this.far < 3) this.hedge(2, -13.8, w - 2, -13.8, 0.8);
   }
 
-  private towers(i: number, j: number, w: number, d: number, v: number) {
+  protected towers(i: number, j: number, w: number, d: number, v: number) {
     const { type, lean } = this.o;
     this.patch(0, -d, w, 0, 0.03, "square");
     // Highest a few blocks behind you; beside you they stay low, so yours is the hero.
@@ -579,7 +638,7 @@ class Plan {
     if (this.far < 3) for (let q = 0; q < 3; q++) this.tree(5 + q * ((w - 10) / 2), -d + 2.6, 0.75, q + v);
   }
 
-  private market(w: number, d: number) {
+  protected market(w: number, d: number) {
     this.patch(0, -d, w, 0, 0.03, "square");
     this.put(this.out.build, "clock", w * 0.52, -d * 0.5);
     let v = 0;
@@ -589,7 +648,7 @@ class Plan {
     for (const x of [w * 0.22, w * 0.82]) this.tree(x, -d * 0.52, 0.7, 0);
   }
 
-  private park(w: number, d: number) {
+  protected park(w: number, d: number) {
     this.patch(0, -d, w, 0, 0.03, "lawn");
     this.patch(0, -d * 0.52, w, -d * 0.52 + 2, 0.05, "gravel");
     this.patch(w * 0.5 - 1, -d, w * 0.5 + 1, 0, 0.052, "gravel");
@@ -606,14 +665,14 @@ class Plan {
     this.hedge(w * 0.5 + 1.6, -0.9, w - 0.4, -0.9, 0.9);
   }
 
-  private pond(w: number, d: number, v: number) {
+  protected pond(w: number, d: number, v: number) {
     this.patch(0, -d, w, 0, 0.03, "lawn");
     this.put(this.out.things, "pond", w * 0.5, -d * 0.45);
     this.put(this.out.things, "bench", w * 0.24, -2.2);
     for (let q = 0; q < 5; q++) this.tree(2 + (q * (w - 4)) / 4, -d + 2.4, 0.9 + chance(q, v) * 0.3, q % 2);
   }
 
-  private country(w: number, d: number, r: number, v: number) {
+  protected country(w: number, d: number, r: number, v: number) {
     const crops = [0xd9bf62, 0x9cc254, 0xb98d52, 0xe6d27a, 0x6fae4c, 0xc7cf66];
     if (r < 0.62) {
       const n = 1 + (v % 3);
@@ -640,7 +699,7 @@ class Plan {
     }
   }
 
-  private passersBy(px0: number, px1: number, z0: number) {
+  protected passersBy(px0: number, px1: number, z0: number) {
     const n = Math.min(this.o.lean ? 5 : 14, 4 + this.o.type * 2);
     for (let i = 0; i < n; i++) {
       const s = i % 2 ? 1 : -1;

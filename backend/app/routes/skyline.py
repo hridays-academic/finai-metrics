@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from app.config import get_settings
 from app.routes.deps import optional_user, require_admin, require_user
-from app.services import rate_limit, skyline
+from app.services import rate_limit, skyline, skyline_places
 from app.services.db import get_conn
 
 router = APIRouter()
@@ -34,6 +34,7 @@ class TodayOut(BaseModel):
     preview_days: list[int] = []
     archive: list[PastDay] = []
     test_tools: bool = False  # preview databases only
+    places: list[skyline_places.PlaceOut] = []  # preview databases only: what ?place= may ask for
 
 
 @router.get("/api/skyline/today", response_model=TodayOut, dependencies=[Depends(_on)])
@@ -53,13 +54,14 @@ def today(user: Optional[dict] = Depends(optional_user)) -> TodayOut:
             preview_n=None if n is not None or not preview else skyline.first_day(),
             preview_days=[d["n"] for d in skyline.days()] if preview else [],
             archive=[PastDay(n=k, number=q.number_of(conn, k), date=d.isoformat(), played=k in mine) for k, d in past],
-            test_tools=preview,
+            test_tools=preview, places=skyline_places.choices() if preview else [],
         )
 
 
 class PreviewDay(BaseModel):
     n: int
     label: str  # the first question, or the company of a company day
+    place: skyline_places.PlaceOut
 
 
 @router.get("/api/skyline/preview-days", response_model=list[PreviewDay], dependencies=[Depends(_on)])
@@ -67,7 +69,17 @@ def preview_days() -> list[PreviewDay]:
     """Every day, by name, for the test tools. Previews only: a company's name is a secret everywhere else."""
     if not skyline.preview_allowed():
         raise HTTPException(status_code=404, detail="Not found.")
-    return [PreviewDay(n=d["n"], label=d["turns"][0]["question"] if skyline.is_ideas(d) else d["company"]) for d in skyline.days()]
+    with get_conn() as conn:
+        return [PreviewDay(n=d["n"], label=d["turns"][0]["question"] if skyline.is_ideas(d) else d["company"], place=skyline.place_of(conn, d))
+                for d in skyline.days()]
+
+
+@router.get("/api/skyline/preview-places", response_model=list[skyline_places.PlaceOut], dependencies=[Depends(_on)])
+def preview_places() -> list[skyline_places.PlaceOut]:
+    """Every place that is made, for the test tools' picker. Previews only."""
+    if not skyline.preview_allowed():
+        raise HTTPException(status_code=404, detail="Not found.")
+    return skyline_places.choices()
 
 
 @router.get("/api/skyline/days/{n}", response_model=skyline.DayOut, dependencies=[Depends(_on)])
@@ -173,6 +185,12 @@ def my_ideas(sample: bool = False, user: dict = Depends(require_user)) -> list[s
         return skyline.my_ideas(conn, user, sample)
 
 
+@router.get("/api/skyline/places", response_model=list[skyline_places.Visited], dependencies=[Depends(_on)])
+def my_places(sample: bool = False, user: dict = Depends(require_user)) -> list[skyline_places.Visited]:
+    with get_conn() as conn:
+        return skyline.my_places(conn, user, sample)
+
+
 @router.get("/api/admin/skyline", response_model=skyline.AdminSkylineOut)
 def admin_list(admin: dict = Depends(require_admin)) -> skyline.AdminSkylineOut:
     with get_conn() as conn:
@@ -209,6 +227,17 @@ def admin_move(n: int, body: DateIn, admin: dict = Depends(require_admin)) -> No
     with get_conn() as conn:
         skyline.day(n)
         skyline.queue.move(conn, admin, n, body.date)
+
+
+class PlaceIn(BaseModel):
+    place: Optional[str] = None  # None: the planned one again
+
+
+@router.put("/api/admin/skyline/{n}/place", status_code=204)
+def admin_place(n: int, body: PlaceIn, admin: dict = Depends(require_admin)) -> None:
+    with get_conn() as conn:
+        skyline.day(n)
+        skyline_places.choose(conn, admin, n, body.place)
 
 
 @router.put("/api/admin/skyline/{n}", status_code=204)

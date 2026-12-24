@@ -1,5 +1,6 @@
 // Phase 34: looks for faults in every scene the game can show. Needs the dev server (npx vite) on 5173.
 //   node scripts/skyline/faults.mjs <checks> [levels=all] [feats=none|each|mix] [out folder] [mode=light]
+// PLACE=harbour looks at another place (phase 36).
 // checks: flicker,backs,turn,touch,float,people (or all). See faults-lab.js for how each one works.
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -16,7 +17,7 @@ const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args:
 const report = [];
 const p = await b.newPage({ viewport: { width: vw, height: vh }, deviceScaleFactor: dpr });
 p.on("pageerror", (x) => console.log("ERR", String(x).slice(0, 300)));
-await p.goto(`${process.env.BASE ?? "http://127.0.0.1:5173"}/scripts/skyline/lab.html?q=high&still=1&named=1&level=${levels[0]}&mode=${mode}${process.env.HOUR ? `&hour=${process.env.HOUR}` : ""}`);
+await p.goto(`${process.env.BASE ?? "http://127.0.0.1:5173"}/scripts/skyline/lab.html?q=high&still=1&named=1&level=${levels[0]}&mode=${mode}${process.env.PLACE ? `&place=${process.env.PLACE}` : ""}${process.env.HOUR ? `&hour=${process.env.HOUR}` : ""}`);
 await p.waitForFunction(() => window.ready, null, { timeout: 60000 });
 await p.waitForFunction(() => Object.values(window.world.land.crowds).every((c) => c.parcel.sizes[0]) && window.world.upgrades.model && window.world.plane, null, { timeout: 90000 });
 await p.waitForTimeout(500);
@@ -24,6 +25,11 @@ await p.evaluate(async () => { window.F = (await import("/scripts/skyline/faults
 // (A pile of coins as large as a day that far along has: phase 35.)
 const PILE = { 0: [], 1: [2], 3: [1], 5: [0], 8: [0, 1], 11: [0, 1, 2], 14: [0, 0, 1], 18: [0, 0, 0, 1], 22: [0, 0, 0, 0, 0] };
 const scenes = [];
+// Meant to be so (phase 36): wings on their bird, boats in the water and tied to their pier, a pier's piles in the sea bed.
+const MEANT = {
+  touch: /gull.*gullwing|own:(trawler|dory|yacht)\S* \| town:(jetty|crates)|town:(jetty|crates)\S* \| own:(trawler|dory|yacht)|jetty\S* \| town:(jetty|crates)|crates\S* \| town:jetty/,
+  float: /town:jetty|own:(trawler|dory|yacht|ferry|gull)|(shed|stall)-|"Mesh"|cars:/,
+};
 for (const level of levels) {
   if (feats === "none") scenes.push([level, [], []]);
   if (feats === "each") for (let t = 0; t < 4; t++) scenes.push([level, [t, t, t, t, t], PILE[level] ?? [0, 1, 2]]);
@@ -53,7 +59,8 @@ for (const [level, f, tiers] of scenes) {
   }
   for (const c of ["touch", "float", "people"]) {
     if (!want(c)) continue;
-    const g = await p.evaluate(([c]) => { window.F.stand(0, 0, 1); return window.F[c](); }, [c]);
+    const all = await p.evaluate(([c]) => { window.F.stand(0, 0, 1); return window.F[c](); }, [c]);
+    const g = all.filter((x) => !MEANT[c]?.test(c === "touch" ? x.id : JSON.stringify(x)));
     report.push(...g.map((x) => ({ check: c, scene: tag, ...(Array.isArray(x) ? { id: x[0], n: x[1] } : x) })));
     console.log(`${tag.padEnd(16)} ${c}: ${g.length}`, g.slice(0, +(process.env.TOP ?? 5) * 5).map((x) => `\n      ${c === "touch" ? `${x.n} ${x.id}  ${x.lo} to ${x.hi}` : JSON.stringify(x)}`).join(""));
   }

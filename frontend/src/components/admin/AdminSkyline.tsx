@@ -4,12 +4,15 @@ import {
   adminMoveSkylineDay,
   adminSkylineDays,
   adminSetSkylineApproved,
+  adminSetSkylinePlace,
   adminSetSkylineStart,
   adminSwapSkylineDays,
   type SkylineAdminDay,
   type SkylineAdminState,
+  type SkylinePlace,
 } from "../../lib/api";
 import ErrorState from "../ErrorState";
+import { placeTitle } from "../../lib/skyline";
 import { SkeletonRows } from "../Skeleton";
 
 // Admin > Skyline (phase 22): Ripple's queue for Skyline's days. Each day's
@@ -113,22 +116,39 @@ export default function AdminSkyline() {
         </p>
       )}
       {state.days.map((d) => (
-        <AdminSkylineDay key={d.n} d={d} today={state.today} busy={busy} act={act} />
+        <AdminSkylineDay key={d.n} d={d} today={state.today} places={state.places} busy={busy} act={act} />
       ))}
     </div>
   );
 }
 
-function AdminSkylineDay({ d, today, busy, act }: { d: SkylineAdminDay; today: string; busy: boolean; act: (f: () => Promise<void>) => void }) {
+function AdminSkylineDay({ d, today, places, busy, act }: { d: SkylineAdminDay; today: string; places: SkylinePlace[]; busy: boolean; act: (f: () => Promise<void>) => void }) {
   const [to, setTo] = useState(d.date ?? "");
   const when = d.date ? `${d.date}${d.number ? ` (Skyline #${d.number})` : ""}${d.locked ? (d.date === today ? ", live today" : ", has been live") : ""}` : d.approved ? "approved, waiting for a start date" : "not approved";
   return (
     <details className="admin-ripple-day glass panel">
       <summary>
-        <strong>Day {d.n}</strong> · {when} · {d.company} <span className="admin-ripple-state">{d.approved ? "Approved" : "Not approved"}</span>
+        <strong>Day {d.n}</strong> · {when} · {placeTitle(places.find((p) => p.id === d.place)?.name ?? d.place)} · {d.company} <span className="admin-ripple-state">{d.approved ? "Approved" : "Not approved"}</span>
       </summary>
       <p>
         {d.company} ({d.origin}). Opening scene: {d.scene}
+      </p>
+      <p>
+        <label>
+          Where it happens{" "}
+          <select value={d.place} disabled={busy} onChange={(e) => act(() => adminSetSkylinePlace(d.n, e.target.value))}>
+            {places.map((p) => (
+              <option key={p.id} value={p.id}>
+                {placeTitle(p.name)}
+              </option>
+            ))}
+          </select>
+        </label>{" "}
+        {d.place_changed && (
+          <button type="button" className="btn btn-secondary btn-compact" disabled={busy} onClick={() => act(() => adminSetSkylinePlace(d.n, null))}>
+            Back to the planned place
+          </button>
+        )}
       </p>
       <div className="admin-ripple-actions">
         <button type="button" className={`btn ${d.approved ? "btn-secondary" : "btn-primary"}`} disabled={busy} onClick={() => act(() => adminSetSkylineApproved(d.n, !d.approved))}>

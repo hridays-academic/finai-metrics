@@ -49,6 +49,8 @@ interface Props {
   named?: boolean;
   /** Phase 25: typed days live in one 3D world (garden and building together). */
   world?: boolean;
+  /** Phase 36: which place the day happens in. */
+  place?: string;
 }
 
 const Stage = forwardRef<StageHandle, Props>(function Stage(props, ref) {
@@ -169,7 +171,7 @@ function aboveTheCard(W: number, H: number): DOMRect {
   return new DOMRect(W * 0.03, top, W * 0.94, Math.max(90, bottom - top));
 }
 
-const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial, label, children, onMode, named }, ref) {
+const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial, label, children, onMode, named, place }, ref) {
   const scene = useRef<HTMLDivElement>(null);
   const back = useRef<WorldBackHandle>(null);
   const where = useRef<"whole" | "beside">("beside");
@@ -228,6 +230,7 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial,
         state={state}
         trade={initial.trade}
         named={named}
+        place={place}
         aside="left"
         frame={() => {
           const W = window.innerWidth;

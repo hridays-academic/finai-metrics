@@ -234,6 +234,8 @@ class Site:
         if ridge == "z":
             with m.at(ry=math.pi / 2):
                 return s.gable(d, w, y, h, tone, over, wall, "x", t)
+        if s.q == 2:
+            t = 0.0  # (no edges far off: the roof lies on its wall, or a slit shows between them)
         L, D = w / 2 + over, d / 2 + over
         k = D / (d / 2)
         lo = y - h * (k - 1)
