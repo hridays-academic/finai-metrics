@@ -74,7 +74,7 @@ STATS_MIN_PLAYERS = 30
 CLOCK_SECONDS = 30
 CLOCK_ALLOWANCE = 5
 STAGES = ("Stall", "Shop", "Chain", "Factory", "Enterprise", "Dynasty")
-LEVEL_MOVE = (5, 3, 1, 0, 0)  # by tier: 100, 85, 50, 25 (one small repair), 0
+LEVEL_MOVE = (5, 3, 2, 1, 0)  # by tier: 100, 85, 50, 25 (one small step), 0 (phase 35: 50 and 25 were 1 and 0)
 LEVEL_MAX = 25
 # (lowest level, name), in order (phase 27; lib/skyline.ts mirrors this). DRAFT names.
 BUILDINGS = ((0, "Shed"), (1, "Market stall"), (3, "Corner shop"), (5, "Store"), (8, "Factory"),

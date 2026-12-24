@@ -18,7 +18,7 @@ export const SKYLINE_LINE = "Build an enterprise. The better your choices, the b
 /** Phase 33, DRAFT: the small line under it on Home, in link previews (vite.config.ts repeats it) and in shared text. */
 export const IDEAS_LINE = "Five quick questions on business and economics, every day.";
 
-export const LEVEL_MOVE = [5, 3, 1, 0, 0] as const; // by tier: 100, 85, 50, 25, 0
+export const LEVEL_MOVE = [5, 3, 2, 1, 0] as const; // by tier: 100, 85, 50, 25, 0
 export const LEVEL_MAX = 25;
 export const BUILDING_LOW = [0, 1, 3, 5, 8, 11, 14, 18, 22] as const;
 /** DRAFT names (vault: Phase 27 prompt, Part F). */

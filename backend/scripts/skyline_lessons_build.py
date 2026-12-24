@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent / "skyline_lessons"
 OUT = Path(__file__).resolve().parent.parent / "data" / "skyline_lessons.json"
 LEVELS = {"100": 0, "85": 1, "50": 2, "25": 3, "no": 9}
 LEAST = 60  # right answers for each question
+MOST = {0: (2, 5), 1: (6, 10), 2: (15, 25)}  # phase 35: Skyline, Soaring and Airborne answers for each question; the rest are Lift-off
 BANNED = re.compile("[—–!]")
 SYLLABUSES = {"IGCSE-E", "IGCSE-B", "A-E", "A-B", "IB-E", "IB-B", "CBSE-E", "CBSE-B"}
 
@@ -73,6 +74,7 @@ def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
         elif part == "facts":
             tag, _, rest = line.partition(" => ")
             level, why = rest.split(" | ")
+            assert LEVELS[level] >= 2, (at, "a dictionary rule gives 50 at most: 85 and 100 are picked by hand")
             tr["facts"].append((tag, LEVELS[level], sentence(why, at)))
         elif part == "answers":
             level, why, cells = line.split(" | ")
@@ -104,6 +106,9 @@ def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
                 more.append({"id": f"t{len(more) + 1:03d}", "tier": rule[1], "why": rule[2], "say": left})
         right = [a for a in tr["answers"] if a["tier"] < 9]
         assert len(right) >= LEAST, (where, len(right), "right answers")
+        for level, (low, high) in MOST.items():
+            n = sum(a["tier"] == level for a in right)
+            assert low <= n <= high, (where, n, "answers at level", level, "it must be", low, "to", high)
         out.append({"kind": "typed", "idea": tr["idea"], "title": tr["title"], "stage": i, "question": tr["question"], "hint": tr["hint"],
                     "answers": tr["answers"], "more": more, **({"lack": True} if tr.get("lack") else {}), **({"makes": makes(tr["makes"])} if "makes" in tr else {}), "real": {k: real[tr["idea"]][k] for k in ("text", "source")}})
     return {"turns": out}
@@ -112,6 +117,7 @@ def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
 def makes(line: str) -> dict:
     """"makes: 50 | why | not these": any "bottle maker" or "making bottles" fits, except the ones named."""
     level, why, but = line.split(" | ")
+    assert LEVELS[level] >= 2, (line, "a rule gives 50 at most")
     return {"id": "m001", "tier": LEVELS[level], "why": sentence(why, line), "say": ["making something"], "but": but.split()}
 
 

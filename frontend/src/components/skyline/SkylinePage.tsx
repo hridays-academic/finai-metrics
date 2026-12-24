@@ -1011,7 +1011,8 @@ function HowToPlay({ noClock }: { noClock: boolean }) {
       <ul>
         <li>There are five questions. Type one answer to each.</li>
         <li>{noClock ? "You're playing without the clock, so take your time." : "You have 30 seconds after you tap Ready. A wrong answer costs nothing, so try again."}</li>
-        <li>Any answer that fits scores. An unusual one scores more: 100, 85, 50 or 25.</li>
+        <li>Any answer that fits scores. The first ones that come to mind score 25. Rarer ones score 50, 85 or 100.</li>
+        <li>Every answer that fits makes your building grow. A rarer one makes it grow more.</li>
         <li>Then you see the idea behind the question, with an example from real life.</li>
       </ul>
     </details>

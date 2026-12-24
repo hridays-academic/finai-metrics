@@ -42,6 +42,10 @@ answers:
 no | Why this common mistake doesn't fit. | a wrong answer = another way ; another wrong answer
 ```
 
+- **How many of each (phase 35; the build stops otherwise):** 100: 2 to 5. 85: 6 to 10. 50: 15 to 25. 25: all the rest. Ask what people
+  would say in the first ten seconds. A famous or textbook example of the idea is common, however odd the thing itself is ("fidget
+  spinner" is a 25). Anything several imagined players typed is 25 or 50. The same idea in other words gets the same level. When unsure,
+  choose the lower level. Fact rules and "makes" lines give 50 at most.
 - The number is how unusual the answer is, never how good: 25 most people say it, 50 many, 85 few, 100 hardly anyone. It is
   our estimate, and players never see a percentage.
 - One reason serves every answer in its row, so it must be true of each. If it isn't, that answer needs its own row.

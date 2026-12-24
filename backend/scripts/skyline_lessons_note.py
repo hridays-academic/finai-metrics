@@ -24,11 +24,18 @@ def course(mark: str) -> str:
     return f"{COURSE[a]} {SUBJECT[b]}"
 
 
+def top(n: int, t: int, tr: dict) -> list[str]:
+    said = lambda tier: ", ".join(a["say"][0] for a in tr["answers"] if a["tier"] == tier)
+    return [f"**{n}.{t} {tr['question']}**", f"- Skyline: {said(0)}", f"- Soaring: {said(1)}", ""]
+
+
 def main() -> None:
     pages = {r[0]: r[2].split("||")[1].split() for r in rows("examples.txt")}
     out = ["# Skyline questions (for approval)", "",
            "Everything here is DRAFT until Hriday approves it. It is written by `backend/scripts/skyline_lessons_note.py` from the same file the game uses, so what you read is what players get.", "",
            *(f"- [ ] Day {d['n']} approved" for d in L.days()), "",
+           "## Every Skyline (100) and Soaring (85) answer", "", "These are the hard ones to get. At most 5 and 10 for each question. Tell Claude about any that would come to mind quickly.", "",
+           *(line for d in L.days() for t, tr in enumerate(d["turns"], 1) for line in top(d["n"], t, tr)),
            "## Please check these first", "", "Things that are arguable, or that we couldn't read on the page itself.", "",
            *(f"- **{w}**: {why}" for w, why in rows("unsure.txt")), "",
            "## The questions at a glance", "", "| | Question | Idea | What it means |", "|---|---|---|---|"]

@@ -1,6 +1,7 @@
 """Phase 33: the days of ideas. The marking, and that an idea's name never shows before the question is over."""
 import json
 import re
+from collections import Counter
 
 import pytest
 
@@ -55,6 +56,9 @@ def test_every_day_has_five_different_ideas_and_the_week_has_every_family():
 def test_a_question_is_short_with_60_right_answers_and_a_sourced_example(n, t, tr):
     good = [a for a in tr["answers"] if a["tier"] != lessons.WRONG]
     assert len(tr["question"].split()) <= 16 and len(good) >= 60 and {a["tier"] for a in good} == {0, 1, 2, 3}
+    count = lambda tier: sum(a["tier"] == tier for a in good)
+    assert 2 <= count(0) <= 5 and 6 <= count(1) <= 10 and 15 <= count(2) <= 25, (count(0), count(1), count(2))  # phase 35
+    assert all(a["tier"] >= 2 for a in (*tr["more"], *([tr["makes"]] if "makes" in tr else [])))  # a rule gives 50 at most
     x = lessons.idea(tr["idea"])
     assert x.meaning.count(".") == 1 and x.example == tr["real"]["text"] and x.source.startswith("https://")
     for text in [tr["question"], tr["title"], tr["hint"], x.meaning, x.example, *(a["why"] for a in tr["answers"])]:
@@ -70,6 +74,35 @@ def test_every_way_of_saying_an_answer_finds_that_answer(n, t, tr):
             if m.answer != a["id"] or (m.status == "accepted") != (a["tier"] != lessons.WRONG):
                 wrong.append((s, a["say"][0], m.status, m.answer and by_id[m.answer]["say"][0]))
     assert not wrong
+
+
+def test_the_hard_levels_are_hard_to_get():
+    """On every answer the imagined players typed: about 60% Lift-off, 30% Airborne, and few of the rest (phase 35)."""
+    got, often = Counter(), []
+    for n, t, tr in TURNS:
+        here = Counter()
+        for folder in ("day", "unseen", "last", "final", "fresh"):
+            path = marks.TESTS / f"{folder}{n}" / f"q{t}.txt"
+            for text in marks.typed(path)["right"] if path.exists() else []:
+                m, by_id = lessons.read(tr, text)
+                if m.status == "accepted":
+                    here[by_id[m.answer]["say"][0], by_id[m.answer]["tier"]] += 1
+        for (say, tier), k in here.items():
+            got[tier] += k
+            if k > 2 and tier < 2:
+                often.append((n, t, say))
+    share = [got[k] / sum(got.values()) for k in range(4)]
+    assert share[0] <= 0.02 and share[1] <= 0.08 and 0.25 <= share[2] <= 0.40 and share[3] >= 0.55, share
+    assert not often  # several people typed it: it can't be rare
+
+
+@pytest.mark.parametrize("n,t,text,points", [
+    (7, 3, "fidget spinner", 25), (7, 3, "fidget spinners", 25), (4, 1, "red cotton shirt", 25), (4, 1, "t shirt", 25),
+    (5, 2, "a rain discount", 100), (8, 5, "water bottle", 25), (7, 4, "insulin", 25), (7, 5, "a lighthouse", 25)])
+def test_a_famous_example_is_common_and_a_longer_answer_is_not_rarer(n, t, text, points):
+    tr = next(x for d, q, x in TURNS if (d, q) == (n, t))
+    m, by_id = lessons.read(tr, text)
+    assert m.status == "accepted" and [100, 85, 50, 25][by_id[m.answer]["tier"]] == points
 
 
 # ---------- The marking: answers written before the lists, then the fresh sets ----------
@@ -138,7 +171,7 @@ def test_a_choice_is_scored_and_a_mistake_is_never_offered(client, on, conn):
 def test_the_finish_gives_the_five_ideas_and_the_answers_without_mistakes(client, on, conn):
     sent = [{"t": t, "text": right(tr, 2)} for t, tr in enumerate(DAYS[1]["turns"], 1)]
     out = client.post("/api/skyline/days/5/finish", json={"answers": sent}).json()
-    assert out["total"] == 250 and out["company"] == "" and out["building"] == "Store" and not out["saved"]
+    assert out["total"] == 250 and out["company"] == "" and out["building"] == "Factory" and not out["saved"]
     assert [i["name"] for i in out["ideas"]] == ["Complementary goods", "Sales promotion", "Non-financial motivation", "Negative externalities", "Assets"]
     for q, tr in zip(out["best"], DAYS[1]["turns"]):
         assert q["idea"]["id"] == tr["idea"] and q["answers"][q["mine"]]["tier"] == 2

@@ -73,7 +73,7 @@ describe("Skyline's building level (phase 26)", () => {
     for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) for (let c = 0; c < 5; c++) for (let d = 0; d < 5; d++) for (let e = 0; e < 5; e++) {
       const tiers = [a, b, c, d, e];
       const lv = levelsFor(tiers);
-      const sum = tiers.reduce((x, t) => x + [5, 3, 1, 0, 0][t], 0);
+      const sum = tiers.reduce((x, t) => x + [5, 3, 2, 1, 0][t], 0);
       expect(lv[4]).toBe(Math.min(25, sum));
       expect(lv.every((v, i) => v >= 0 && v <= 25 && (i === 0 || v >= lv[i - 1]))).toBe(true);
       const kind = buildingFor(lv[4]);

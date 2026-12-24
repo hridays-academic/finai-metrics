@@ -30,7 +30,7 @@ await p.evaluate(() => window.hold());
 await p.evaluate(() => { for (let i = 0; i < 3; i++) window.step(16); });
 const { all } = await p.evaluate(async ([t, q, l]) => {
   const { flightLength } = await import("/src/lib/rise.ts");
-  const up = [5, 3, 1, 0, 0][t];
+  const up = [5, 3, 2, 1, 0][t];
   window.done = false;
   window.world.result(q, t, Math.min(25, l + up), () => (window.word = true)).then(() => (window.done = true));
   return { all: flightLength(t) * 1000 };
