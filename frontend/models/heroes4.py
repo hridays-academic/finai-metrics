@@ -349,8 +349,10 @@ def house(m):
     m.box(-8.4, P + ch - 0.16, 0.2, 16.8, 0.18, pz + 0.2, M, b=0.03)
     gy = P + ch + 1.68
     m.slab([(-9.0, gy), (9.0, gy), (0, gy + 3.65)], dz - 0.6, 0.5, MB, b=0.03, r=0.02, n=1)
-    m.quad((-9.0, gy, dz - 0.4), (0, gy + 3.65, dz - 0.4), (0, gy + 3.65, -5.0), (-9.0, gy, -5.0), LEAD, cut=4)
-    m.quad((0, gy + 3.65, dz - 0.4), (9.0, gy, dz - 0.4), (9.0, gy, -5.0), (0, gy + 3.65, -5.0), LEAD, cut=4)
+    # (It ends at the dome's base with a wall of its own, clear of the pillars.)
+    m.quad((-9.0, gy, dz - 0.4), (0, gy + 3.65, dz - 0.4), (0, gy + 3.65, -1.1), (-9.0, gy, -1.1), LEAD, cut=4)
+    m.quad((0, gy + 3.65, dz - 0.4), (9.0, gy, dz - 0.4), (9.0, gy, -1.1), (0, gy + 3.65, -1.1), LEAD, cut=4)
+    m.slab([(-9.1, gy - 0.05), (9.1, gy - 0.05), (0, gy + 3.76)], -1.5, 0.45, MB, b=0.03, r=0.02, n=1)
     L = math.hypot(9.3, 3.77)
     for q in (-1, 1):
         with m.at(q * 4.62, gy + 1.98, 0, rz=-q * math.atan2(3.77, 9.3)):
@@ -381,7 +383,7 @@ def house(m):
     with m.at(0, dy, dz):
         m.box(-6.4, 0, -6.4, 12.8, 1.3, 12.8, MB, b=0.06)
         m.box(-6.6, 1.3, -6.6, 13.2, 0.22, 13.2, M, b=0.06)
-        m.lathe([(5.6, 1.5), (5.6, 2.0), (5.45, 2.1)], M, r=0.05, seg=48)
+        m.lathe([(5.6, 1.5), (5.6, 2.0), (5.45, 2.1), (4.3, 2.1)], M, r=0.05, seg=48)
         m.lathe([(4.4, 2.0), (4.4, 6.5)], M, r=0, n=1, seg=48)
         for i in range(16):
             a = i / 16 * TAU + math.pi / 16

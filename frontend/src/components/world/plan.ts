@@ -529,7 +529,7 @@ class Plan {
       this.hedge(q * lot + 0.4, -0.6, x - 2.2, -0.6, 0.8);
       this.hedge(x, -0.6, (q + 1) * lot - 0.4, -0.6, 0.8);
       this.hedge((q + 1) * lot - 0.3, -1, (q + 1) * lot - 0.3, -15, 0.9);
-      if (this.far < 5) for (const s of [-1, 1]) this.put(this.out.green, "bush", x + s * 3.4 - 0.4, -3.2, { s: 0.7, ry: k });
+      if (this.far < 5) for (const s of [-1, 1]) this.put(this.out.green, "bush", x + s * 3.4 - 0.4, -2.6, { s: 0.7, ry: k });
       this.tree(q * lot + 2, -14.4, 0.62 + chance(k, 2) * 0.3, k);
     }
     if (d > 20) {

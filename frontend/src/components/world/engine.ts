@@ -118,7 +118,7 @@ function isStrong(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
 const ahead = (q: Quaternion, out: Vector3) => out.set(0, 0, -1).applyQuaternion(q);
 
 /** How far before the door question 1's upgrade begins, where that isn't the usual 0.4. */
-const STEP: Record<number, number> = { 0: 1.4, 4: 1.1, 5: 1.8, 7: 1.4 };
+const STEP: Record<number, number> = { 0: 1.4, 2: 1.5, 4: 1.1, 5: 1.8, 7: 1.4 };
 
 /** Each building's radius, height and the camera's angle (degrees), so Low knows its distance before building. */
 const SIZES: readonly (readonly [number, number, number])[] = [[11, 7.8, 8], [12, 11, 8], [14, 15.4, 7.5], [17, 21.1, 7], [21, 22.6, 9], [22, 54.4, 5.5], [38, 32, 12], [36, 97, 5], [44, 97, 8]];
@@ -915,10 +915,10 @@ export class WorldEngine {
       x.group.position.copy(at[q - 1]);
       // On the shed a 25 is the repair itself, nothing more.
       if (this.builtType === 0 && this.features[q - 1] === 3) x.group.visible = false;
-      // (On the mansion's roof a sign has only the room beside the dome.)
-      const sign = this.features[3] === 1 || this.features[3] === 2;
-      if (q === 4 && b.radius > 30) x.group.scale.setScalar(this.builtType === 6 && sign ? 0.85 : 1.5);
-      else x.group.scale.setScalar(1);
+      // (Beside the mansion's dome there is no room for a sign: it stands on the terrace next to it.)
+      const beside = q === 4 && this.builtType === 6 && (this.features[3] === 1 || this.features[3] === 2);
+      if (beside) x.group.position.add(new Vector3(-6.4, -4.3, -0.5));
+      x.group.scale.setScalar(beside ? 0.75 : q === 4 && b.radius > 30 ? 1.5 : 1);
       x.group.updateMatrixWorld(true);
     }
     // The helicopter makes way for what stands on the roof, and the ball rolls clear of the garden.
