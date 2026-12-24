@@ -97,6 +97,15 @@ export class Steady {
     this.quad.frustumCulled = false;
     this.desk.add(this.quad);
   }
+  inks() {
+    return [this.lay];
+  }
+  pageInks() {
+    // (It is laid over a kept picture, or it is the page: two programs to the card.)
+    const whole = this.show.clone();
+    whole.transparent = false;
+    return [this.show, whole];
+  }
   private paper() {
     // (Ten bits a colour: in eight, small steps towards the right one would round to nothing.)
     const t = new WebGLRenderTarget(1, 1, { type: UnsignedInt2101010, format: RGBAFormat, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false });

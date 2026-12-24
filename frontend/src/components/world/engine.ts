@@ -333,11 +333,88 @@ export class WorldEngine {
     this.land.plain = this.bare;
     this.scene.add(this.land.root, this.land.shade);
     this.world({ level: this.opts.level ?? 0, features: [], tiers: [] });
-    this.raf = requestAnimationFrame(this.frame);
+    await this.prime();
+    if (this.disposed) return;
+    this.lastTick = 0;
+    if (!document.hidden && !this.asleep) {
+      cancelAnimationFrame(this.raf);
+      this.raf = requestAnimationFrame(this.frame);
+    }
     if (!this.opts.quiet) void this.board().catch(() => undefined); // (no plane: the camera still flies)
     if (!this.opts.quiet) void this.upgrades.load().then(() => this.shelve(), () => undefined);
     if (!this.bare) window.setTimeout(() => void this.land.closer(this.calm, () => (this.cold = [...(this.cold ?? this.effects()), ...this.land.samples()])), 300);
   }
+  /**
+   * Every program the first pictures need, asked for at once and made side by
+   * side, away from the page (phase 36). Drawing first made each of them while
+   * the page stood still: on a first visit that was over five seconds, and
+   * eight more of stops up to a second long.
+   */
+  private async prime() {
+    const r = this.renderer;
+    if (this.bare) return;
+    const cards = (list: Material[]) => {
+      const g = new Group();
+      for (const m of list) g.add(new Mesh(this.card, m));
+      return g;
+    };
+    const inside = [...(this.post?.inks() ?? []), ...this.resting.inks(), ...this.lux.inks()];
+    r.setRenderTarget(this.post?.target ?? null);
+    const near = this.land.samples(); // (the close-up kinds that come later wear these)
+    const asked: Promise<unknown>[] = [r.compileAsync(cards(inside), this.camera)];
+    r.setRenderTarget(null);
+    for (const o of [this.scene, ...near]) asked.push(this.program(o));
+    if (this.post) asked.push(r.compileAsync(cards(this.post.pageInks()), this.camera));
+    // (Never for ever: a device that can't say when a program is ready still starts.)
+    await Promise.race([Promise.allSettled(asked), new Promise((ok) => window.setTimeout(ok, 15000))]);
+    // The card finishes a program the first time something is drawn with it: a few a picture, still behind the still picture.
+    const seen = new Set<string>();
+    const first: Object3D[] = near.filter((o) => o.parent);
+    this.scene.traverse((o) => {
+      const m = o as Mesh;
+      if (!m.geometry || !m.material) return;
+      const i = o as InstancedMesh;
+      const key = `${(m.material as Material).uuid} ${i.isInstancedMesh ? `i${!!i.instanceColor}` : ""} ${Object.keys(m.geometry.attributes)}`;
+      if (!seen.has(key)) first.push(o);
+      seen.add(key);
+    });
+    // (More at a time while it goes quickly: a computer that has seen the game before is through in a moment.)
+    for (let i = 0, n = 1; i < first.length; ) {
+      if (this.disposed) return;
+      const from = performance.now();
+      for (const o of first.slice(i, i + n)) this.once(o);
+      i += n;
+      await this.drawn();
+      n = performance.now() - from < 40 ? n * 2 : 1;
+    }
+    // Then a whole picture, and a few more while the light and the first kept picture are made.
+    for (let i = 0; i < 4 && !this.disposed; i++) {
+      this.quiet = i > 1;
+      this.placeCamera();
+      this.draw();
+      await this.drawn();
+    }
+  }
+  /** The card works through a queue of its own: this waits, away from the page, until it has really done what it was given. */
+  private async drawn() {
+    const gl = this.renderer.getContext() as WebGL2RenderingContext;
+    const done = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    const from = performance.now();
+    do await new Promise((ok) => (document.hidden ? window.setTimeout(ok, 8) : requestAnimationFrame(ok)));
+    while (done && gl.getSyncParameter(done, gl.SYNC_STATUS) !== gl.SIGNALED && !gl.isContextLost() && performance.now() - from < 2000);
+    gl.deleteSync(done);
+  }
+  /** The programs one thing needs, made away from the page. */
+  private program(o: Object3D): Promise<unknown> {
+    const r = this.renderer;
+    const was = r.getRenderTarget();
+    r.setRenderTarget(this.post?.target ?? null);
+    const made = r.compileAsync(o, this.camera, this.scene);
+    r.setRenderTarget(was);
+    return Promise.all([made, r.shadowMap.enabled ? this.lux.askShade(o) : null]);
+  }
+  private card = new PlaneGeometry(2, 2);
   /** The upgrades wait out of sight, each drawn once before it is needed. */
   private shelf = new Group();
   private shelve() {
@@ -1266,13 +1343,18 @@ export class WorldEngine {
     const m = await loadModel(low ? "/models/plane-far.glb" : "/models/plane.glb", paint);
     const far = await loadModel(low ? "/models/plane-lean.glb" : "/models/plane-far.glb", paint).catch(() => null);
     if (this.disposed) return;
-    this.plane = new Plane(m);
-    if (far) this.plane.plainer(far);
-    this.plane.root.scale.setScalar(this.planeSize);
-    this.parkPlane();
+    const plane = new Plane(m);
+    if (far) plane.plainer(far);
     this.birds = new Birds();
     this.cough = new Puffs(4, [[0, 0, 0]], 2.2, 0.42, -0.9, 0x8a8f99, 1);
     this.cough.mesh.visible = false;
+    // (Nothing joins the picture before its programs are there: the page would stop for them.)
+    await this.ready;
+    await Promise.all([plane.root, this.birds.root, this.cough.mesh].map((o) => this.program(o)));
+    if (this.disposed) return;
+    this.plane = plane;
+    this.plane.root.scale.setScalar(this.planeSize);
+    this.parkPlane();
     this.scene.add(this.plane.root, this.birds.root, this.cough.mesh);
     this.cold = [...(this.cold ?? this.effects()), this.birds.root, this.cough.mesh, this.plane.root];
     this.shadowDirty = true;
@@ -2269,13 +2351,12 @@ export class WorldEngine {
   }
   private ask(n: number) {
     this.cold ??= this.effects();
-    this.renderer.setRenderTarget(this.post?.target ?? null);
     for (let i = 0; i < n && this.cold.length; ) {
       const next = this.cold.pop()!;
       if (!next.parent) continue;
       i++;
       this.asked++;
-      Promise.all([this.renderer.compileAsync(next, this.camera, this.scene), this.renderer.shadowMap.enabled ? this.lux.askShade(next) : null])
+      this.program(next)
         .catch(() => undefined)
         .finally(() => {
           this.asked--;
@@ -2283,7 +2364,6 @@ export class WorldEngine {
           this.kick();
         });
     }
-    this.renderer.setRenderTarget(null);
   }
   private warm() {
     // Programs come first, all asked for early and made side by side, away from the page: on a machine
@@ -2294,6 +2374,10 @@ export class WorldEngine {
     if (!o) return;
     if (!o.parent) return;
     if (o === this.plane?.root) this.plane.look(true); // (the full one is what flies)
+    this.once(o);
+  }
+  /** Draws one thing once, where nobody sees it. */
+  private once(o: Object3D) {
     const layer = 5;
     const was = o.visible;
     const hidden: Object3D[] = [];

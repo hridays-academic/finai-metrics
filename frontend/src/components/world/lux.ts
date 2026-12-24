@@ -670,7 +670,9 @@ export class Lux {
     const was = this.renderer.getRenderTarget();
     this.renderer.setRenderTarget(this.nowhere);
     this.lampOnly.children = [this.key];
-    const done = this.renderer.compileAsync(o, this.away, this.lampOnly);
+    // (Only what casts a shadow is asked for, not everything under it.)
+    const casters = { traverse: (f: (m: Object3D) => void) => swapped.forEach(([m]) => f(m)), traverseVisible: () => undefined } as unknown as Object3D;
+    const done = this.renderer.compileAsync(casters, this.away, this.lampOnly);
     this.renderer.setRenderTarget(was);
     for (const [m, own] of swapped) m.material = own;
     return done;
@@ -850,7 +852,10 @@ export class Lux {
    * a tenth of a second while the card was busy.)
    */
   private soft: { to: WebGLCubeRenderTarget; scene: Scene; cam: OrthographicCamera; mat: ShaderMaterial } | null = null;
-  private gather() {
+  inks(): ShaderMaterial[] {
+    return [this.softly().mat];
+  }
+  private softly() {
     if (!this.soft) {
       const mat = new ShaderMaterial({
         depthTest: false,
@@ -872,7 +877,10 @@ export class Lux {
       this.soft = { to: new WebGLCubeRenderTarget(SOFT, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false }), scene, cam: new OrthographicCamera(-1, 1, 1, -1, 0, 1), mat };
       LUX.uSky.value = this.soft.to.texture;
     }
-    const { to, scene, cam, mat } = this.soft;
+    return this.soft;
+  }
+  private gather() {
+    const { to, scene, cam, mat } = this.softly();
     const r = this.renderer;
     const was = r.getRenderTarget();
     for (let f = 0; f < 6; f++) {

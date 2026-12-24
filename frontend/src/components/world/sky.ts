@@ -178,6 +178,7 @@ export class Sky {
   deepen = 0;
 
   constructor(mats: Materials) {
+    this.key.layers.enableAll(); // (a pass that couldn't see the lamp would need every program a second time)
     this.domeMat = skyMaterial();
     this.dome = new Mesh(new SphereGeometry(1, 32, 20), this.domeMat);
     this.dome.frustumCulled = false;

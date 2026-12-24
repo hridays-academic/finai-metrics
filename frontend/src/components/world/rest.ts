@@ -83,6 +83,9 @@ export class Rest {
     return new ShaderMaterial({ vertexShader: VS, fragmentShader, uniforms, depthTest: false, depthWrite: false });
   }
 
+  inks(): ShaderMaterial[] {
+    return [this.copyMat, this.partMat, this.shadeMat, this.layMat];
+  }
   /** The light or the scene changed. */
   spoil() {
     this.old = true;

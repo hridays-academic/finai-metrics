@@ -124,7 +124,7 @@ const got = (o) => {
   if (o.fps === undefined) return console.log(JSON.stringify(o));
   console.log(`${o.name.padEnd(22)} ${String(o.fps).padStart(5)} fps  middle ${o.mid}  95% ${o.p95}  longest ${o.longest}  over 20 ms: ${o.over20}/${o.n}, over 40: ${o.over40}${o.early ? `  | first ${o.early.fps} fps` : ""}${o.cost ? `  | cost ${JSON.stringify(o.cost)}` : ""}\n    late pictures by second: ${JSON.stringify(o.late)}\n    ${o.report ?? ""}${o.log ? "\n    " + o.log.join(" | ") : ""}`);
 };
-// "test" in place of a browser's name: the test browser, out of sight (for finding out what costs what, never for the final word).
+// "none": nothing is opened, something else opens /__drive. "test" in place of a browser's name: the test browser, out of sight (for finding out what costs what, never for the final word).
 const hidden = async () => { const { chromium } = await import("playwright"); const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args: ["--use-gl=angle", "--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"] }); const p = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 }); process.on("exit", () => b.close()); await p.goto(`http://127.0.0.1:${PORT}/__drive`); };
-server.listen(PORT, "127.0.0.1", () => app === "test" ? hidden() : execFileSync("open", ["-a", app, `http://127.0.0.1:${PORT}/__drive`]));
+server.listen(PORT, "127.0.0.1", () => app === "none" ? 0 : app === "test" ? hidden() : execFileSync("open", ["-a", app, `http://127.0.0.1:${PORT}/__drive`]));
 setTimeout(() => (console.log("no answer in time, at: " + last), process.exit(1)), +(process.env.MAX ?? 110) * 1000);
