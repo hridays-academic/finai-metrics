@@ -21,11 +21,13 @@ await p.waitForFunction(() => window.ready, null, { timeout: 60000 });
 await p.waitForFunction(() => Object.values(window.world.land.crowds).every((c) => c.parcel.sizes[0]) && window.world.upgrades.model && window.world.plane, null, { timeout: 90000 });
 await p.waitForTimeout(500);
 await p.evaluate(async () => { window.F = (await import("/scripts/skyline/faults-lab.js")).make(window.world); });
+// (A pile of coins as large as a day that far along has: phase 35.)
+const PILE = { 0: [], 1: [2], 3: [1], 5: [0], 8: [0, 1], 11: [0, 1, 2], 14: [0, 0, 1], 18: [0, 0, 0, 1], 22: [0, 0, 0, 0, 0] };
 const scenes = [];
 for (const level of levels) {
   if (feats === "none") scenes.push([level, [], []]);
-  if (feats === "each") for (let t = 0; t < 4; t++) scenes.push([level, [t, t, t, t, t], [0, 1, 2]]);
-  if (feats === "mix") for (let t = 0; t < 4; t++) scenes.push([level, [t, (t + 1) % 4, (t + 2) % 4, (t + 3) % 4, t], [0, 0, 1, 2, 0]]);
+  if (feats === "each") for (let t = 0; t < 4; t++) scenes.push([level, [t, t, t, t, t], PILE[level] ?? [0, 1, 2]]);
+  if (feats === "mix") for (let t = 0; t < 4; t++) scenes.push([level, [t, (t + 1) % 4, (t + 2) % 4, (t + 3) % 4, t], PILE[level] ?? [0, 1, 2]]);
 }
 for (const [level, f, tiers] of scenes) {
   const type = LOW.filter((l) => l <= level).length - 1;

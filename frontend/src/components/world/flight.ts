@@ -221,8 +221,33 @@ export class Flight {
     return { rise: 0.05 * k, turn: 0.03 * late, lift: 2.4 * k, pull: 1 - 0.06 * k, pan: this.site.park.x * 0.3 * k };
   }
 
-  /** The plane at a moment (t runs from 0 to 1 while you are away, and a little on). */
+  /**
+   * The plane at a moment (t runs from 0 to 1 while you are away, and a little on). Which way it points is a mean of
+   * the moments just before and after, so its nose never twitches, not even as the wheels touch.
+   */
   plane(t: number, at: Vector3, turn: Quaternion): { bank: number; climb: number; speed: number } {
+    const [lo, hi] = this.tier > 1 ? [0, ROLL] : t < this.swapAt ? [0, this.swapAt - 1e-6] : [this.swapAt, ROLL]; // (above the clouds the place changes)
+    let [x, y, z, w, bank, climb, all] = [0, 0, 0, 0, 0, 0, 0];
+    for (let i = -4; i <= 4; i++) {
+      const k = 1 + Math.cos((i / 5) * Math.PI);
+      const m = this.moment(Math.min(hi, Math.max(lo, t + (i * 0.06) / this.away)), this.raw, this.rawTurn);
+      const q = this.rawTurn;
+      const s = x * q.x + y * q.y + z * q.z + w * q.w < 0 ? -k : k;
+      x += q.x * s;
+      y += q.y * s;
+      z += q.z * s;
+      w += q.w * s;
+      bank += m.bank * k;
+      climb += m.climb * k;
+      all += k;
+    }
+    const { speed } = this.moment(t, at, this.rawTurn);
+    turn.set(x, y, z, w).normalize();
+    return { bank: bank / all, climb: climb / all, speed };
+  }
+  private raw = new Vector3();
+  private rawTurn = new Quaternion();
+  private moment(t: number, at: Vector3, turn: Quaternion): { bank: number; climb: number; speed: number } {
     const s = this.gone(t);
     const away = t < this.swapAt;
     const curve = away ? this.out : this.back;

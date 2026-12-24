@@ -505,16 +505,16 @@
   & .sky-panel.g-panel {
     gap: 16px;
     padding: 32px 28px 28px;
-    transition: opacity 320ms ease, transform 320ms ease;
+    transition: opacity var(--glide), transform var(--glide);
   }
   & .sky-game.is-typed.is-aside :is(.sky-panel, .sky-hud) {
     opacity: 0;
     transform: translateY(10px);
     pointer-events: none;
-    transition: opacity 260ms ease, transform 260ms ease;
+    transition: opacity var(--glide), transform var(--glide);
   }
   & .sky-hud {
-    transition: opacity 260ms ease;
+    transition: opacity var(--glide);
   }
   & .sky-kicker {
     margin: 0 0 6px;
@@ -723,7 +723,7 @@
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     color: var(--g-text) !important;
-    animation: sky-result-in 320ms ease both;
+    animation: sky-result-in var(--glide) both;
   }
   & .sky-result .tier-mark {
     gap: 10px;
@@ -761,6 +761,9 @@
   }
   & .sky-result-line {
     font-size: 17px;
+  }
+  & .sky-result .answer-bar-foot {
+    margin-top: 14px;
   }
   & .sky-result-label {
     font-size: 15px;
@@ -862,7 +865,7 @@
   padding-top: 17svh;
   pointer-events: none;
   opacity: 0;
-  animation: rise-word var(--stay) linear var(--from) both;
+  animation: rise-word var(--stay) var(--from) both;
 }
 .sky-rise-word {
   position: relative;
@@ -908,13 +911,23 @@
   clip-path: none;
 }
 @keyframes rise-word {
-  0%,
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  24% {
+    opacity: 1;
+    transform: none;
+  }
+  80% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
   100% {
     opacity: 0;
-  }
-  12%,
-  90% {
-    opacity: 1;
+    transform: translateY(-10px);
   }
 }
 @keyframes rise-fill {
@@ -1168,7 +1181,7 @@
 .sky-game.end-card .sky-panel.g-panel {
   position: relative;
   z-index: 4;
-  animation: card-in 420ms steps(6, end) both;
+  animation: card-in var(--glide) both;
 }
 @keyframes card-in {
   from {
@@ -1303,6 +1316,13 @@
     height: 62svh !important;
   }
 }
+@media (min-width: 761px) and (max-width: 1023px) {
+  :root[data-style="step"][data-look="black"] .sky-game.end-card .sky-panel.g-panel {
+    position: fixed;
+    inset: auto calc(50vw - 280px) 24px;
+    margin: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .sky-game.end-card .sky-panel.g-panel {
     animation: none;
@@ -1386,13 +1406,16 @@
 /* =====================================================================
    The end of the day (phase 30): the panel is as tall as the screen
    allows, with the same space above and below. The company, the score
-   and Share stay put; only the middle scrolls.
+   and Share stay put; only the middle scrolls. Where the panel can't
+   stand beside the city it leaves room above itself for the building
+   and the coins (--city, phase 35), if the screen is tall enough.
    ===================================================================== */
 .sky-game.is-typed.end-open {
   --gap: clamp(8px, 3svh, 36px);
   --bar: 0px; /* the tab bar, on phones only */
   --room: calc(100svh - var(--topbar-height) - var(--bar));
-  --tall: min(880px, calc(var(--room) - 2 * var(--gap)));
+  --city: 0px;
+  --tall: min(880px, calc(var(--room) - 2 * var(--gap) - var(--city)));
 }
 :root[data-style="step"][data-look="black"] .sky-game.is-typed.end-open .sky-panel.g-panel {
   position: sticky;
@@ -1405,9 +1428,13 @@
   overflow: hidden;
 }
 @media (max-width: 1023px) {
+  .sky-game.is-typed.end-open {
+    --gap: clamp(8px, 1.6svh, 24px);
+    --city: clamp(0px, calc((100svh - 620px) * 0.95), 38svh);
+  }
   :root[data-style="step"][data-look="black"] .sky-game.is-typed.end-open .sky-panel.g-panel {
     position: fixed;
-    top: calc(var(--topbar-height) + (var(--room) - var(--tall)) / 2);
+    top: calc(var(--topbar-height) + var(--room) - var(--gap) - var(--tall));
     left: max(8px, calc(50vw - 280px));
     right: max(8px, calc(50vw - 280px));
     margin: 0;
@@ -1495,6 +1522,16 @@
 @media (max-width: 640px) {
   .sky-game.is-typed.end-open {
     --bar: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
+  }
+  /* The name and the score share a line, so all five turns fit under them. */
+  :root[data-style="step"][data-look="black"] .end-open .sky-end :is(.sky-reveal, .sky-total-value) {
+    font-size: 28px;
+  }
+  .end-open .sky-end {
+    gap: 8px;
+  }
+  .end-open .sky-end .sky-row {
+    padding-block: 5px;
   }
 }
 @media (max-width: 460px) {
@@ -1857,7 +1894,7 @@
 @media (prefers-reduced-motion: no-preference) {
   @media (max-width: 760px) {
     :root[data-style="step"][data-look="black"] .sky-game.is-typed .sky-panel.g-panel {
-      transition: opacity 320ms ease, transform 320ms ease, bottom 220ms ease;
+      transition: opacity var(--glide), transform var(--glide), bottom var(--glide);
     }
   }
 }

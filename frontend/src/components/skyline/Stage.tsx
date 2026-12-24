@@ -164,8 +164,8 @@ function aboveTheCard(W: number, H: number): DOMRect {
   const card = document.querySelector<HTMLElement>(".sky-panel");
   const bar = document.querySelector<HTMLElement>(".app-header");
   const top = bar && getComputedStyle(bar).visibility !== "hidden" ? bar.getBoundingClientRect().bottom + 14 : 16;
-  const end = document.querySelector(".sky-game.end-open");
-  const bottom = end || !card?.offsetHeight ? H * 0.6 : card.offsetTop - 10;
+  // (On a screen too short for both, the score covers the building.)
+  const bottom = !card?.offsetHeight || card.offsetTop < top + 110 ? H * 0.6 : card.offsetTop - 10;
   return new DOMRect(W * 0.03, top, W * 0.94, Math.max(90, bottom - top));
 }
 
@@ -234,8 +234,11 @@ const WorldStage = forwardRef<StageHandle, Props>(function WorldStage({ initial,
           const H = window.innerHeight;
           const desk = W >= 1024;
           if (desk && where.current === "whole") return new DOMRect(0, H * 0.1, W, H * 0.86);
-          if (W <= 760) return aboveTheCard(W, H);
-          return scene.current?.getBoundingClientRect() ?? null;
+          if (W <= 760 || (!desk && document.querySelector(".sky-game:is(.end-card, .end-open)"))) return aboveTheCard(W, H);
+          // (Clear of the header: a tall roof isn't tucked behind it.)
+          const r = scene.current?.getBoundingClientRect();
+          const bar = document.querySelector(".app-header")?.getBoundingClientRect().bottom ?? 0;
+          return r ? new DOMRect(r.left, r.top + bar + 10, r.width, r.height - bar - 18) : null;
         }}
         onMode={(m) => {
           setMode(m);

@@ -285,7 +285,7 @@ export class Land {
     };
     const free = (p: Piece) => {
       const [w, d] = half(p);
-      return !this.taken.some((b) => p.x + w > b[0] && p.x - w < b[2] && p.z + d > b[1] && p.z - d < b[3]);
+      return !this.taken.some((b) => p.x + w + 0.5 > b[0] && p.x - w - 0.5 < b[2] && p.z + d + 0.5 > b[1] && p.z - d - 0.5 < b[3]);
     };
     const near = (l: Piece[]) => (this.taken.length ? l.filter(free) : l);
     this.crowds.things.set(near(this.tables ? [...things, ...spare] : things));

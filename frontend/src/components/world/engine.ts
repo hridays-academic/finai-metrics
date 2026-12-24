@@ -16,7 +16,7 @@ import { BufferAttribute, AdditiveBlending, BasicShadowMap, Box3, CanvasTexture,
 import { getDaylight, onDaylight, type Daylight } from "../../lib/daylight";
 import { getGraphics, onGraphics, tellQuality, type GraphicsPref, type Quality } from "../../lib/graphics";
 import { SKY_SOUND } from "../../lib/skySound";
-import { BUILDING_NAMES, LEVEL_MAX, LEVEL_MOVE, TIER_COLOURS } from "../../lib/skyline";
+import { BUILDING_NAMES, LEVEL_MAX, LEVEL_MOVE, TIER_COLOURS, TIER_POINTS } from "../../lib/skyline";
 import { Kit, MATS, S, piece, scrap, type Tap } from "./kit";
 import { setTrade } from "./trade";
 import { LIGHT, Materials, SPACE_DIP } from "./materials";
@@ -27,7 +27,7 @@ import type { Rider } from "./steady";
 import { Keep } from "./keep";
 import { Pace, steps } from "./pace";
 import { Glows, Pools, Sky } from "./sky";
-import { CoinPile, pileSize, POUR, POINTS_FOR_TIER } from "./coins";
+import { CoinPile, pileSize, POUR } from "./coins";
 import { BUILDING_LOW, buildingFor, makeBuilding, type Built } from "./buildings";
 import { Upgrades, type Feature } from "./features";
 import { Puffs, type P3 } from "./props";
@@ -145,6 +145,8 @@ function rubberBall() {
   return g;
 }
 
+/** What is above zero of a number, with a round corner this wide instead of a sharp one. */
+const soft = (d: number, w: number) => (d <= -w ? 0 : d >= w ? d : (d + w) ** 2 / (4 * w));
 /** Up softly, held, and down again: from 0 at the start to 0 at `long`. */
 const bump = (t: number, long: number) => (t <= 0 || t >= long ? 0 : smooth(span(t, 0, Math.min(1.1, long * 0.4))) * (1 - smooth(span(t, long - Math.min(1.5, long * 0.45), long))));
 
@@ -494,6 +496,7 @@ export class WorldEngine {
   private dots(k: number) {
     this.glows.fit(Math.ceil(this.vh * k), this.camera.fov, this.quality === "high" ? 0.32 : 0.7);
     this.sky.fit(this.camera.fov, k, this.vh > this.vw);
+    this.coins.fit((0.125 * this.vh * k) / Math.tan((this.camera.fov * DEG) / 2));
   }
 
   private framing() {
@@ -619,6 +622,10 @@ export class WorldEngine {
     const tz = -ax * Math.sin(az);
     this.camera.position.set(tx + Math.sin(az) * Math.cos(beta) * d, Math.max(1.5, ty + Math.sin(beta) * d), tz + Math.cos(az) * Math.cos(beta) * d);
     this.camera.lookAt(tx, ty, tz);
+    // However far back it stands (a small space for the picture on a phone), the haze begins behind the building.
+    this.haze = Math.max(0, d - 230);
+    LUX.uHazeAt.value.x = 210 + this.haze;
+    LUX.uHazeAt.value.y = 1000 + this.haze;
     this.camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h);
     this.camera.updateMatrixWorld();
     this.camera.updateProjectionMatrix();
@@ -629,6 +636,7 @@ export class WorldEngine {
     this.hf = 2 * Math.atan(Math.tan((this.camera.fov * DEG) / 2) * this.camera.aspect);
     this.offset = { x: (cx / w) * -2 + 1, y: (cy / h) * 2 - 1 };
   }
+  private haze = 0;
   private offset = { x: 0, y: 0 };
   /** How the last building was framed, and how far the camera has moved to the new one's framing (0 to 1). */
   private framedWas: { dist: number; pitch: number; height: number; radius: number; x: number; y: number } | null = null;
@@ -658,7 +666,7 @@ export class WorldEngine {
     this.dots(this.fine);
     this.night = LIGHT.uNight.value;
     const h = (this.hour = lightAt(worldHour(d)));
-    wearHour(h, this.sky, this.post);
+    wearHour(h, this.sky, this.post, [210 + this.haze, 1000 + this.haze]);
     if (this.quality !== "high") this.post?.beam.setRGB(0, 0, 0);
     this.cones.set(this.quality === "high" ? h.lamps * h.beamsLamp : 0);
     this.nightOnly();
@@ -978,8 +986,8 @@ export class WorldEngine {
     const walk = Math.max(b.door.z, f[3]) + FRONT + NEAR_SIDE[0] - 1.1;
     const grand = this.builtType === 6 || this.builtType === 8;
     // (The skyscraper stands on narrower legs than its steps are wide.)
-    const side = this.builtType === 7 ? 12 : f[2];
-    const x = grand ? 8.5 + wide : Math.max(side + 0.4, b.door.x + 5.5) + wide;
+    const side = this.builtType === 7 ? 13.8 : f[2];
+    const x = grand ? 16.5 + wide : Math.max(side + 0.4, b.door.x + 5.5) + wide;
     const z = Math.min(walk - front, f[3] + (grand ? 1 + wide : 3.6));
     return { x, z, h, wide, front, walk };
   }
@@ -1130,7 +1138,7 @@ export class WorldEngine {
   }
 
   setCoins(tiers: number[]) {
-    this.coins.set(tiers.reduce((a, t) => a + (POINTS_FOR_TIER[t] ?? 0), 0));
+    this.coins.set(tiers.reduce((a, t) => a + (TIER_POINTS[t] ?? 0), 0));
     this.pileAim = this.pileAt = this.coins.count;
     this.placePile();
     this.placeCamera();
@@ -1213,7 +1221,7 @@ export class WorldEngine {
   }
 
   private setCoinsBy(tier: number) {
-    this.coins.set(this.coins.count + POINTS_FOR_TIER[tier]);
+    this.coins.set(this.coins.count + TIER_POINTS[tier]);
     this.pileAim = this.pileAt = this.coins.count;
     this.placePile();
     this.placeCamera();
@@ -1318,7 +1326,8 @@ export class WorldEngine {
     const pTurn = new Quaternion();
     const chase = new Matrix4();
     const side = new Vector3();
-    const wall = wallsOf(this.built!);
+    let wall = wallsOf(this.built!);
+    let parked: Quaternion | null = null;
     let C = start.clouds;
     const above = tier <= 1;
     const all = F.away + F.home + F.pour;
@@ -1353,7 +1362,7 @@ export class WorldEngine {
         const b = this.built!;
         this.framedWas = { dist: this.dist * this.aside.far, pitch: b.pitch ?? 8, height: b.height, radius: b.radius, x: this.aside.x, y: this.aside.y };
         pileWas = this.pileAt;
-        this.pileAim = this.coins.count + POINTS_FOR_TIER[tier];
+        this.pileAim = this.coins.count + TIER_POINTS[tier];
         if (above) this.pileAt = this.pileAim; // (nobody sees it from up there)
         this.framed = above ? 1 : 0;
         feature = this.swap(q, tier, to);
@@ -1362,6 +1371,8 @@ export class WorldEngine {
         this.popIn(feature?.group, 0);
         const site = this.site();
         flight.land(site);
+        new Flight(2, 1, site).plane(0, at, (parked = new Quaternion()));
+        wall = wallsOf(this.built!);
         if (above) {
           C = site.clouds;
           flight.clouds(true, C, this.deck.position);
@@ -1382,6 +1393,8 @@ export class WorldEngine {
       // The plane, a little past "back": it is still rolling to its place.
       if (this.plane) {
         const m = flight.plane(Math.min(t, ROLL), pAt, pTurn);
+        // It comes to stand just as it will stay.
+        if (parked) pTurn.slerp(parked, smooth(span(t, 0.93, ROLL)));
         this.plane.root.visible = true; // (the change below may have put it away)
         this.plane.root.position.copy(pAt);
         this.plane.root.quaternion.copy(pTurn);
@@ -1406,19 +1419,20 @@ export class WorldEngine {
           turn.multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.13 * k));
         }
         cam.position.lerp(at, w);
-        cam.position.y = Math.max(1.4, cam.position.y);
-        // Setting off and coming in, it stays in front of the walls.
-        if (cam.position.y < wall.top + 3 && (t < 0.3 || t > 0.8)) {
+        cam.position.y += soft(1.4 - cam.position.y, 1.2);
+        // Setting off and coming in, it stays in front of the walls. (All of it comes and goes softly: a push that starts at once is felt as a jolt.)
+        const by = Math.max(1 - smooth(span(t, 0.14, 0.34)), smooth(span(t, 0.62, 0.86))) * smooth(span(wall.top + 9 - cam.position.y, 0, 9));
+        if (by > 0) {
           side.copy(cam.position).applyAxisAngle(UP, -start.az);
-          const near = smooth(span(Math.min(side.x - wall.x0, wall.x1 - side.x), -6, 0)) * smooth(span(wall.top + 3 - side.y, 0, 3));
-          const least = wall.z1 + 4;
-          if (side.z < least) side.z += (least - side.z) * near;
+          const near = by * smooth(span(Math.min(side.x - wall.x0, wall.x1 - side.x), -9, 0));
+          side.z += soft(wall.z1 + 4 - side.z, 9) * near;
           cam.position.copy(side.applyAxisAngle(UP, start.az));
         }
         // Never so close that a wing is cut off.
         side.copy(cam.position).sub(pAt);
         const room = 11 * this.planeSize * (seat === "behind" ? 1 : 0) * smooth(Math.min(1, w * 3));
-        if (side.length() < room) cam.position.copy(pAt).addScaledVector(side.normalize(), room);
+        const apart = side.length();
+        cam.position.addScaledVector(side.divideScalar(apart || 1), soft(room - apart, 4));
         // While it is catching up it looks at the plane, so the plane never leaves the picture.
         // Where it looks is mixed, not how it is turned, so the horizon stays level.
         const look = ahead(cam.quaternion, new Vector3());
@@ -1488,7 +1502,7 @@ export class WorldEngine {
   }
   /** The pour. It goes on by itself after the last of the stream, while you read on: the last coins are still settling. */
   private async pourCoins(tier: number) {
-    const { long, step } = this.coins.pour(POINTS_FOR_TIER[tier], tier);
+    const { long, step } = this.coins.pour(TIER_POINTS[tier], tier);
     const folk = this.land.folk;
     const { x, z } = this.coins.root.position;
     if (!this.hurry && tier < 3) folk.gaze = { x, z, stop: tier === 0 };

@@ -10,10 +10,10 @@ const SITES: Site[] = [
 afterEach(() => setFlightSpeed(1));
 
 describe("the flight", () => {
-  it("takes the time each result should (phase 32)", () => {
-    expect([0, 1, 2, 3, 4].map((t) => Math.round(flightLength(t) * 10) / 10)).toEqual([10.8, 8, 5.8, 4, 2]);
+  it("takes the time each result should (phase 32; the coins come after the building since phase 35)", () => {
+    expect([0, 1, 2, 3, 4].map((t) => Math.round(flightLength(t) * 10) / 10)).toEqual([14.4, 10.9, 7.9, 5.4, 2]);
     setFlightSpeed(1.25);
-    expect(flightLength(1)).toBeCloseTo(6.4);
+    expect(flightLength(1)).toBeCloseTo(8.72);
   });
 
   for (const site of SITES)

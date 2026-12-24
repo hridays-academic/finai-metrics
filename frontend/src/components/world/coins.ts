@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Color, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, Points, Quaternion, type Ray, ShaderMaterial, Vector3, type IUniform, type Material } from "three";
+import { BufferAttribute, BufferGeometry, Color, DoubleSide, DynamicDrawUsage, FrontSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Points, Quaternion, type Ray, ShaderMaterial, Vector3, type IUniform, type Material } from "three";
 import { S, type Kit, piece } from "./kit";
 import { FIT, Mesher } from "./mesher";
 
@@ -7,9 +7,6 @@ import { FIT, Mesher } from "./mesher";
 // looks like thousands. Every place, tilt, bounce and roll comes from a coin's
 // number, never from chance: the same score always makes the same pile.
 // Pretend coins: no currency sign, nothing to buy, spend, win or lose.
-
-/** What each result adds, by tier: its points. */
-export const POINTS_FOR_TIER = [100, 85, 50, 25, 0] as const;
 
 export const COIN_R = 1.24;
 const COIN_T = 0.34;
@@ -246,6 +243,7 @@ const ROLL = 1.9;
 export class CoinPile {
   readonly root = new Group();
   readonly mesh: InstancedMesh;
+  private shade: InstancedMesh;
   readonly heap: Heap;
   readonly sparks: Points<BufferGeometry, ShaderMaterial>;
   /** Half buried in the largest pile: an open chest, and bars. */
@@ -265,7 +263,7 @@ export class CoinPile {
 
   constructor(private light: boolean, mats: { gold: ShaderMaterial; heap: Material }, look: { sun: IUniform; time: IUniform; night: IUniform }) {
     this.fade = mats.gold.uniforms.uFade;
-    this.mesh = new InstancedMesh(coinShape(light), mats.gold, MAX + 15 + LOOSE);
+    this.mesh = new InstancedMesh(coinShape(light), mats.gold, MAX + 46 + LOOSE);
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     const c = new Color();
     for (let i = 0; i < this.mesh.instanceMatrix.count; i++) {
@@ -274,13 +272,18 @@ export class CoinPile {
       this.mesh.setColorAt(i, c.setRGB(0.84 + 0.2 * k, 0.8 + 0.2 * hash(i + 37) * k + 0.1 * k, 0.72 + 0.4 * hash(i + 41)));
     }
     this.mesh.count = 0;
-    this.mesh.castShadow = !light;
     this.mesh.frustumCulled = false;
+    // Their shadow is thrown by plainer coins that only the shadow picture sees (lux.ts, layer 1): nobody can tell.
+    this.shade = new InstancedMesh(coinShape(true), Object.assign(new MeshBasicMaterial(), { shadowSide: FrontSide }), this.mesh.instanceMatrix.count);
+    this.shade.instanceMatrix = this.mesh.instanceMatrix;
+    this.shade.layers.set(1);
+    this.shade.castShadow = !light;
+    this.shade.frustumCulled = false;
     this.heap = new Heap(mats.heap);
     this.heap.mesh.visible = false;
     this.sparks = glints(look.sun, look.time, look.night);
     this.sparks.visible = false;
-    this.root.add(this.mesh, this.heap.mesh, this.sparks);
+    this.root.add(this.mesh, this.shade, this.heap.mesh, this.sparks);
   }
 
   get count() {
@@ -413,7 +416,12 @@ export class CoinPile {
     const clear = this.clearings(score);
     for (let i = 0; i < lying; i += every) {
       const l = lieOf(i, score, this.lie);
-      if (clear.some((c) => Math.hypot(l.at.x - c.x, l.at.z - c.z) < c.r)) continue;
+      const gap = clear.find((c) => Math.hypot(l.at.x - c.x, l.at.z - c.z) < c.r);
+      if (gap) {
+        // (At the chest's foot they lie as everywhere, only a little deeper.)
+        if (!gap.face || (l.at.x - gap.x) * Math.sin(gap.face) + (l.at.z - gap.z) * Math.cos(gap.face) < 1.55) continue;
+        l.at.y -= 0.3;
+      }
       if (stir) {
         this.groove(l.at);
         this.hop(l.at, l.turn, i);
@@ -434,6 +442,15 @@ export class CoinPile {
         QT.copy(chest.quaternion).multiply(Q2.setFromAxisAngle(this.b.set(hash(i + 4) - 0.5, 0, hash(i + 5) - 0.5).normalize(), 0.12 + 0.35 * hash(i + 6))).multiply(Q.setFromAxisAngle(UP, i));
         this.put(this.a, QT, 0.82);
       }
+      // Against its front a row leans, so nothing bare shows between the chest and the coins below it.
+      for (let i = 0; i < 9; i++) {
+        this.a.set((i / 8 - 0.5) * 5.2, 0, 2.15 + 0.5 * hash(i + 21)).applyMatrix4(chest.matrix);
+        const { h, r } = pileSize(score);
+        const a = Math.atan2(this.a.z, this.a.x);
+        this.a.y = Math.max(0.7, rise(Math.hypot(this.a.x, this.a.z) / reach(a, r, score), a, h) + 0.15 + 0.3 * hash(i + 31));
+        QT.setFromAxisAngle(UP, chest.rotation.y).multiply(Q2.setFromAxisAngle(this.b.set(1, 0, (hash(i + 25) - 0.5) * 0.8).normalize(), 0.35 + 0.4 * hash(i + 27))).multiply(Q.setFromAxisAngle(UP, i));
+        this.put(this.a, QT);
+      }
     }
     for (let i = 0; i < strays; i++) {
       const l = strayOf(i, score, this.room, this.lie);
@@ -441,12 +458,12 @@ export class CoinPile {
       this.put(l.at, l.turn);
     }
     more?.();
-    this.mesh.count = this.n;
+    this.mesh.count = this.shade.count = this.n;
     this.mesh.instanceMatrix.needsUpdate = true;
     this.sparks.visible = lying > 0 && !this.light && !this.thin;
     this.sparks.geometry.setDrawRange(0, Math.min(GLINTS, lying));
     spark.n.needsUpdate = spark.position.needsUpdate = true;
-    this.mesh.visible = this.n > 0;
+    this.mesh.visible = this.shade.visible = this.n > 0;
     if (score > 60) this.heap.shape(score, stir ? this.groove : () => {});
     else this.heap.mesh.visible = false;
     this.treasure(score);
@@ -456,7 +473,7 @@ export class CoinPile {
   private clearings(score: number) {
     if (score < 440) return [];
     this.treasure(score);
-    return this.hoard!.children.map((o) => ({ x: o.position.x + Math.sin(o.rotation.y) * (o.userData.ahead ?? 0), z: o.position.z + Math.cos(o.rotation.y) * (o.userData.ahead ?? 0), r: o.userData.r as number }));
+    return this.hoard!.children.map((o) => ({ x: o.position.x + Math.sin(o.rotation.y) * (o.userData.ahead ?? 0), z: o.position.z + Math.cos(o.rotation.y) * (o.userData.ahead ?? 0), r: o.userData.r as number, face: o.userData.ahead ? o.rotation.y : 0 }));
   }
 
   /** The chest and the bars come up out of the heap in the last stretch. */
@@ -490,7 +507,7 @@ export class CoinPile {
       this.light = light;
       this.mesh.geometry.dispose();
       this.mesh.geometry = coinShape(light);
-      this.mesh.castShadow = !light;
+      this.shade.castShadow = !light;
     }
     this.thin = light;
     this.draw(this.score);
@@ -657,6 +674,8 @@ export class CoinPile {
 
   dispose() {
     this.mesh.geometry.dispose();
+    this.shade.geometry.dispose();
+    (this.shade.material as Material).dispose();
     this.heap.dispose();
     this.sparks.geometry.dispose();
     this.sparks.material.dispose();

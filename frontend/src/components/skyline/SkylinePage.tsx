@@ -22,9 +22,10 @@ import {
   type SkylineToday,
   type SkylineTry,
 } from "../../lib/api";
+import { useGlide } from "../../hooks/useGlide";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import { ON_PREVIEW_HOST } from "../../lib/features";
-import { BUILDING_NAMES, buildingFor, clockLeft, forcedStills, forgetRun, LEVEL_MAX, markPlayedHere, MAX_DAY, runKey, shareText, stillUrl, useNoClock } from "../../lib/skyline";
+import { BUILDING_NAMES, buildingFor, clockLeft, forcedStills, forgetRun, LEVEL_MAX, markPlayedHere, MAX_DAY, runKey, shareText, stillUrl, useNoClock, TIER_POINTS } from "../../lib/skyline";
 import { formatDay } from "../../lib/leagueFormat";
 import { getSound, setSound } from "../../lib/prefs";
 import { toast } from "../../lib/toast";
@@ -814,8 +815,8 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
   // The card in the middle: the panel itself, moved there from its place at the side.
   useLayoutEffect(() => {
     const el = panel();
-    // (On a phone it stays at the bottom, with the building and its sign above it.)
-    if (phase !== "card" || !el || window.innerWidth <= 760) return;
+    // (On a phone or a narrow window it stays at the bottom, with the building and the coins above it.)
+    if (phase !== "card" || !el || window.innerWidth < 1024) return;
     const r = el.getBoundingClientRect();
     el.style.translate = `${window.innerWidth / 2 - r.left - r.width / 2}px ${window.innerHeight / 2 - r.top - r.height / 2}px`;
     return () => {
@@ -859,6 +860,9 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
     setImaged(how === "shared" ? "Shared" : how === "saved" ? "Picture saved" : null);
   }
 
+  // The total grows with the rows.
+  const total = useGlide(step >= rows ? play.total : play.tiers.slice(0, step).reduce((a, t) => a + TIER_POINTS[t], 0));
+
   if (phase === "show") return null;
   if (phase === "card" && ideas) return <IdeasCard ideas={ideas} onDone={grow} />;
   if (phase === "card") return <CompanyCard name={play.company} lines={background(play)} onDone={grow} />;
@@ -871,7 +875,7 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
           {ideas ? play.building : play.company}
         </h2>
         <button type="button" className="sky-total" onClick={() => setStep(rows + 1)} aria-label={`${play.total} of ${MAX_DAY} points`}>
-          <span className="sky-total-value">{play.total}</span>
+          <span className="sky-total-value">{total}</span>
           <span className="sky-total-of"> / {MAX_DAY}</span>
         </button>
       </div>

@@ -1,4 +1,4 @@
-// Phase 30: the end panel at every screen size: equal space above and below, the name, the score and Share always in sight.
+// Phase 30: the end panel at every screen size: equal space above and below (phase 35: where it can't stand beside the city, it leaves the city room above), the name, the score and Share always in sight.
 // node scripts/skyline/end-panel.mjs <out dir> [base] [modes]
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
@@ -38,7 +38,7 @@ await Promise.all(modes.split(",").map(async (mode) => {
         const mid = document.querySelector(".sky-end-middle");
         return { above: Math.round(panel.top - head.bottom), below: Math.round((bar?.top ?? innerHeight) - panel.bottom), h: Math.round(panel.height), name: seen(".sky-reveal"), score: seen(".sky-total"), share: seen(".sky-end-foot .btn-primary"), middle: Math.round(mid.clientHeight), scrolls: mid.scrollHeight > mid.clientHeight + 1, side: mid.scrollWidth > mid.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth + 1, page: document.querySelector(".app-shell-content")?.scrollTop ?? 0 };
       });
-      const ok = Math.abs(r.above - r.below) <= 2 && r.above >= 0 && r.name && r.score && r.share && !r.side && r.middle > 150;
+      const ok = (width < 1024 ? r.above >= r.below && r.below >= 0 && r.above >= (height > 800 ? 200 : 0) : Math.abs(r.above - r.below) <= 2 && r.above >= 0) && r.name && r.score && r.share && !r.side && r.middle > 150;
       if (!ok) bad++;
       console.log(`${ok ? "ok " : "BAD"} ${mode} ${size} ${tab}: ${JSON.stringify(r)}`);
       await p.screenshot({ path: `${out}/${mode}-${size}-${tab}.png` });
