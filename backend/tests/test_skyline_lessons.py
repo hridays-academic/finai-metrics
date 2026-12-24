@@ -173,3 +173,12 @@ def test_your_ideas_fill_from_finished_days_and_are_yours_alone(client, on, admi
     other = _signup(client, "other@example.com")
     assert client.get("/api/skyline/ideas", headers=other).json() == []
     assert len(client.get("/api/skyline/ideas?sample=true", headers=other).json()) == 50  # test databases only
+
+
+@pytest.mark.parametrize("text", ["what is the idea", "what is this", "were these", "been there", "whether or not", "since then"])
+def test_small_words_are_never_mended_into_an_answer(text):
+    """"what" was once read as a misspelt "wheat", and scored."""
+    for d in lessons.days():
+        for tr in d["turns"]:
+            m, by = lessons.read(tr, text)
+            assert m.status != "accepted" or by[m.answer]["tier"] == lessons.WRONG, (d["n"], tr["idea"], text, m.said)

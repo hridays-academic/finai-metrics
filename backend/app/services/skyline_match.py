@@ -29,6 +29,12 @@ FILLER = frozenset("""a an the at in on to from my your our his her their some o
     there where
     who which when am im id want let lets""".split())
 
+# The small words of any sentence. The word lists leave them out, so without this "what" was mended into "wheat".
+SMALL = frozenset("""against although among anybody anyone anything because been began beside came cannot did does during else
+    everybody everyone everything gave goes got had has hers herself him himself how its itself myself neither nor onto
+    ought ours ourselves seen shall should since something than theirs themselves these this those told took toward
+    towards tried unless until upon was went were what whatever whenever whether while whom whose why without yours yourself""".split())
+
 # Words that must stay plural or end in s naturally.
 KEEP_S = frozenset("bus gas glass grass class mass press dress chess news series is was his this its us plus".split())
 
@@ -227,7 +233,7 @@ def _spell(typed: list[str], vocab: frozenset, common: frozenset, rest: frozense
     out = []
     for w in typed:
         f = _fold(w)
-        if f in vocab or f in common or w in common or len(w) < 4:
+        if f in vocab or f in common or w in common or w in SMALL or len(w) < 4:
             out.append(f)
             continue
         near = [v for n in range(len(w) - 4, len(w) + 5) for v in lengths.get(n, ())]
@@ -246,7 +252,7 @@ def _same(shelves, w, j, rj) -> Optional[tuple[_Way, Shelf]]:
 
 def is_real(w: str, common: frozenset, rest: frozenset) -> bool:
     """A word in the lists, or one with an everyday ending ("shouting", "nicer")."""
-    if w in common or w in rest or _fold(w) in common or _fold(w) in rest:
+    if w in SMALL or w in common or w in rest or _fold(w) in common or _fold(w) in rest:
         return True
     for end in ("ing", "ed", "er", "est", "ly", "es", "ies", "ness"):
         if w.endswith(end) and len(w) - len(end) >= 3:
