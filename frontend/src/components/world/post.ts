@@ -152,7 +152,7 @@ export class Post {
           }
           #endif
           // (A trace of noise, finer than one step of colour, so no gradient shows bands.)
-          gl_FragColor = vec4(o + (hash2(gl_FragCoord.xy) + hash2(gl_FragCoord.xy + 17.3) - 1.0) / 255.0, 1.0); }`,
+          gl_FragColor = vec4(o + (hash2(gl_FragCoord.xy) + hash2(gl_FragCoord.xy + 17.3) - 1.0) / 255.0, texture2D(t, vUv).a < -0.5 ? 0.0 : 1.0); } // (0: something quick, see steady.ts)`,
         { ...LIGHT, t: { value: null }, tAo: { value: null }, tGlow: { value: null }, uGlow: { value: fx && (!film || TECH.bloom) ? (film ? 0.2 : 0.16) : 0 }, uAo: { value: fx && corners ? 1 : 0 }, tBeam: { value: null }, uBeam: { value: new Color(0, 0, 0) }, uPx: { value: new Vector2() }, tFar: { value: this.far.texture } }
       );
     this.outs = { "": last(""), LIVE: last("LIVE") };

@@ -27,7 +27,7 @@ import type { Rider } from "./steady";
 import { Keep } from "./keep";
 import { Pace, steps } from "./pace";
 import { Glows, Pools, Sky } from "./sky";
-import { COINS_FOR_TIER, CoinPile } from "./coins";
+import { CoinPile, pileSize, POUR, POINTS_FOR_TIER } from "./coins";
 import { BUILDING_LOW, buildingFor, makeBuilding, type Built } from "./buildings";
 import { Upgrades, type Feature } from "./features";
 import { Puffs, type P3 } from "./props";
@@ -145,6 +145,9 @@ function rubberBall() {
   return g;
 }
 
+/** Up softly, held, and down again: from 0 at the start to 0 at `long`. */
+const bump = (t: number, long: number) => (t <= 0 || t >= long ? 0 : smooth(span(t, 0, Math.min(1.1, long * 0.4))) * (1 - smooth(span(t, long - Math.min(1.5, long * 0.45), long))));
+
 export class WorldEngine {
   canvas: HTMLCanvasElement;
   private renderer: WebGLRenderer;
@@ -205,12 +208,12 @@ export class WorldEngine {
   private yaw = 0;
   private tilt = new Vector2();
   private dist = 60;
-  private view = { pull: 1, rise: 0, turn: 0, pan: 0, lift: 0 };
+  private view = { pull: 1, rise: 0, turn: 0, pan: 0, lift: 0, heap: 0 };
   private skyUp = 14;
   private hf = 1;
 
   private ray = new Raycaster();
-  private drag: { x: number; y: number; yaw: number; moved: boolean } | null = null;
+  private drag: { x: number; y: number; yaw: number; moved: boolean; coins: boolean } | null = null;
   /** No graphics card at all: thinner models and the kept picture (keep.ts). Never on an ordinary computer. */
   private bare = false;
   private pace!: Pace;
@@ -272,7 +275,10 @@ export class WorldEngine {
     this.upgrades.lean = this.bare;
 
     this.aimLow(0);
-    this.coins = new CoinPile(this.bare);
+    {
+      const gold = this.lux.material("solid", null, { moves: true });
+      this.coins = new CoinPile(this.bare, { gold, heap: gold }, { sun: LUX.uSunDir, time: LUX.uTime, night: LIGHT.uNight });
+    }
     this.scene.add(this.sky.root, this.stage, this.coins.root, this.starRow, this.featureRoot, this.deck, this.glows.points, this.pools.mesh, this.cones.mesh);
 
     this.ball = new Mesh(rubberBall(), this.mats.hero);
@@ -502,6 +508,7 @@ export class WorldEngine {
     const radius = b?.radius ?? 12;
     const high = b?.height ?? 10;
     this.dist = this.fit(radius, high, box, tan, h);
+    this.aside = this.withPile(box, tan, h);
     return { cx: box.left + box.width / 2, cy: box.top + box.height / 2, w, h };
   }
 
@@ -510,6 +517,45 @@ export class WorldEngine {
     const dW = (radius * 2 * h) / (2 * tan * box.width * (h > this.vw ? 1.12 : 0.9)); // (a phone is narrow: the yard's edges may go, not the building's)
     const dH = ((high * 1.06 + radius * 0.22) * h) / (2 * tan * box.height * 0.94);
     return Math.max(dW, dH, 22);
+  }
+
+  /** How far the view steps aside and back (in widths of nothing: units, and times the distance) so the whole pile is in it. */
+  private aside = { x: 0, y: 0, far: 1 };
+  /** The score whose pile the view makes room for: a pour's result, before it is poured. */
+  private pileAim = 0;
+  private heapAt = { x: 0, y: 0 };
+  private withPile(box: { width: number; height: number }, tan: number, h: number) {
+    const b = this.built;
+    const none = { x: 0, y: 0, far: 1 };
+    if (!b || this.pileAim < 20 || this.opts.quiet) return none;
+    const s = this.pileSpot(this.pileAim);
+    const az = this.baseAz();
+    const beta = ((b.pitch ?? 8) + (h > this.vw ? 1.5 : 0)) * DEG;
+    const ty = b.height * 0.46 - b.radius * 0.05;
+    const f = h / (2 * tan); // pixels for one unit, one unit away
+    const [sa, ca, sb, cb] = [Math.sin(az), Math.cos(az), Math.sin(beta), Math.cos(beta)];
+    // Across, up and towards you, for the building's name and top, its door, and the pile's four sides.
+    const see = (x: number, y: number, z: number) => [x * ca - z * sa, (y - ty) * cb - (x * sa + z * ca) * sb, (y - ty) * sb + (x * sa + z * ca) * cb];
+    const pts = [see(0, b.height * 1.02, 0), see(-b.sign.w / 2, b.sign.y, b.sign.z), see(b.sign.w / 2, b.sign.y, b.sign.z), see(b.door.x - 3, 0, b.door.z), see(s.x - s.wide, 0, s.z), see(s.x + s.wide, 0, s.z), see(s.x, 0, s.z + s.front), see(s.x, s.h, s.z)];
+    const c = see(s.x, s.h * 0.55, s.z);
+    this.heapAt = { x: c[0], y: c[1] };
+    const [W, H] = [box.width * 0.465, box.height * 0.5];
+    let out = none;
+    for (let far = 1; far < 1.6; far += 0.01) {
+      const d = this.dist * far;
+      let [x0, x1, y0, y1] = [-1e9, 1e9, -1e9, 1e9];
+      for (const [a, u, t] of pts) {
+        const k = (d - t) / f;
+        x0 = Math.max(x0, a - W * k);
+        x1 = Math.min(x1, a + W * k);
+        y0 = Math.max(y0, u - H * k);
+        y1 = Math.min(y1, u + H * k);
+      }
+      const mid = (lo: number, hi: number) => (lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, 0)));
+      out = { x: mid(x0, x1), y: mid(y0, y1), far };
+      if (x0 <= x1 && y0 <= y1) break;
+    }
+    return out;
   }
 
   private boxAt: { left: number; top: number; width: number; height: number } | null = null;
@@ -559,13 +605,20 @@ export class WorldEngine {
     const k = this.framed;
     const beta = ((F ? F.pitch + ((b?.pitch ?? 8) - F.pitch) * k : b?.pitch ?? 8) + (portrait ? 1.5 : 0)) * DEG + this.tilt.y + v.rise;
     const az = this.baseAz() + this.yaw + this.tilt.x + v.turn;
-    const d = (F ? F.dist + (this.dist - F.dist) * k : this.dist) * v.pull;
+    const A = this.aside;
+    const now = this.dist * A.far;
+    const d = (F ? F.dist + (now - F.dist) * k : now) * v.pull * (1 - 0.17 * v.heap);
+    let [ax, ay] = F ? [F.x + (A.x - F.x) * k, F.y + (A.y - F.y) * k] : [A.x, A.y];
+    // While the coins pour it leans towards the pile.
+    ax += (this.heapAt.x - ax) * 0.4 * v.heap;
+    ay += (this.heapAt.y - ay) * 0.3 * v.heap;
     const high = F ? F.height + ((b?.height ?? 10) - F.height) * k : b?.height ?? 10;
     const wide = F ? F.radius + ((b?.radius ?? 10) - F.radius) * k : b?.radius ?? 10;
-    const tx = v.pan;
-    const ty = high * 0.46 - wide * 0.05 + v.lift;
-    this.camera.position.set(tx + Math.sin(az) * Math.cos(beta) * d, Math.max(1.5, ty + Math.sin(beta) * d), Math.cos(az) * Math.cos(beta) * d);
-    this.camera.lookAt(tx, ty, 0);
+    const tx = v.pan + ax * Math.cos(az);
+    const ty = high * 0.46 - wide * 0.05 + v.lift + ay;
+    const tz = -ax * Math.sin(az);
+    this.camera.position.set(tx + Math.sin(az) * Math.cos(beta) * d, Math.max(1.5, ty + Math.sin(beta) * d), tz + Math.cos(az) * Math.cos(beta) * d);
+    this.camera.lookAt(tx, ty, tz);
     this.camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h);
     this.camera.updateMatrixWorld();
     this.camera.updateProjectionMatrix();
@@ -578,7 +631,7 @@ export class WorldEngine {
   }
   private offset = { x: 0, y: 0 };
   /** How the last building was framed, and how far the camera has moved to the new one's framing (0 to 1). */
-  private framedWas: { dist: number; pitch: number; height: number; radius: number } | null = null;
+  private framedWas: { dist: number; pitch: number; height: number; radius: number; x: number; y: number } | null = null;
   private framed = 1;
   /** In flight the plane is the middle of the picture, wherever the building's box is. */
   private recentre(k: number) {
@@ -616,6 +669,7 @@ export class WorldEngine {
   private turning = 0; // pictures since the light last moved the shadows
   private stale = 0; // how many more times shiny things must look around them
   private farOld = true;
+  private wasPile = false;
   private wasEffect = false;
   private stillness = -1;
 
@@ -642,14 +696,18 @@ export class WorldEngine {
     this.aimSun();
     if (!this.renderer.shadowMap.enabled || !land.root.visible) return;
     const busy = this.inEffect > 0;
-    if (busy !== this.wasEffect || (this.shadowDirty && !busy)) {
+    // Coins that move throw a moving shadow; the town's own is drawn again only when they start and when they lie still.
+    const pile = this.coins.active;
+    if (busy !== this.wasEffect || pile !== this.wasPile || (this.shadowDirty && !busy)) {
       this.wasEffect = busy;
+      this.wasPile = pile;
       lux.stillOld = true;
     }
     this.shadowDirty = false;
     const movers: Object3D[] = [...land.movers, this.ball];
     if (this.plane) movers.push(this.plane.root);
     if (!busy) for (const { f } of this.made) if (f.movers) movers.push(...f.movers);
+    if (pile && !busy) movers.push(this.coins.root);
     if (busy) movers.push(this.stage, this.featureRoot, this.coins.root, this.rebuild.root);
     if (this.farOld) {
       this.farOld = false;
@@ -907,15 +965,31 @@ export class WorldEngine {
     this.stage.add(this.trim);
   }
 
-  /** The pile stands front right of the building, clear of its door and its front. */
-  private placePile() {
-    const b = this.built;
-    if (!b) return;
+  /**
+   * The pile stands beside the building on the right, its front edge short of the people's way along the pavement.
+   * (The estate has no room beside it: there the heap lies against the front wall, right of the gates.)
+   */
+  private pileSpot(score: number) {
+    const b = this.built!;
     const f = b.foot;
-    // (The estate's cars are on its left, so its pile stays right.)
-    const x = this.builtType === 7 ? f[2] + 4 : b.radius > 30 ? Math.min(f[2], 24) - 6 : Math.min(f[2] + 4.6, b.radius * 0.8 + 2);
-    const z = b.radius > 30 ? f[3] + 6.5 : f[3] + 3.6;
+    const { h, r } = pileSize(score);
+    const wide = r * 1.07;
+    const front = wide * (1 + 0.14 * clamp01((score - 320) / 120));
+    const walk = Math.max(b.door.z, f[3]) + FRONT + NEAR_SIDE[0] - 1.1;
+    const grand = this.builtType === 6 || this.builtType === 8;
+    // (The skyscraper stands on narrower legs than its steps are wide.)
+    const side = this.builtType === 7 ? 12 : f[2];
+    const x = grand ? 8.5 + wide : Math.max(side + 0.4, b.door.x + 5.5) + wide;
+    const z = Math.min(walk - front, f[3] + (grand ? 1 + wide : 3.6));
+    return { x, z, h, wide, front, walk };
+  }
+  /** The score its place is worked out for. */
+  private pileAt = 0;
+  private placePile() {
+    if (!this.built) return;
+    const { x, z, walk } = this.pileSpot(this.pileAt);
     this.coins.root.position.set(x, 0, z);
+    this.coins.room = walk - z;
     this.starRow.position.set(x, this.coins.height + 2.4, z);
   }
 
@@ -952,12 +1026,16 @@ export class WorldEngine {
       const o = b.group.getObjectByName(`spire-${n}`);
       if (o) o.visible = this.features[3] == null;
     }
-    if (this.features[4] != null) this.ball.position.set(this.coins.root.position.x + 7, 0.62, this.coins.root.position.z + 3.4);
+    if (this.features[4] != null) {
+      const p = this.pileSpot(this.pileAim);
+      this.ball.position.set(p.x - p.wide * 0.85 - 1.6, 0.62, p.z + p.front * 0.8);
+    }
     // What grew where something now stands goes.
     const taken = this.made.filter((m) => m.f.group.visible).flatMap(({ f: x }) => (x.ground ?? []).map((g) => [g[0] + x.group.position.x, g[1] + x.group.position.z, g[2] + x.group.position.x, g[3] + x.group.position.z]));
-    if (this.coins.count) {
-      const [c, r] = [this.coins.root.position, this.coins.size * 0.85];
-      taken.push([c.x - r, c.z - r, c.x + r, c.z + r]);
+    if (this.pileAim) {
+      const p = this.pileSpot(this.pileAim);
+      const r = p.wide * 0.9;
+      taken.push([p.x - r, p.z - r, p.x + r, p.z + p.front * 0.95]);
     }
     if (this.features[4] != null) taken.push([this.ball.position.x - 0.6, this.ball.position.z - 0.6, this.ball.position.x + 0.6, this.ball.position.z + 0.6]);
     if (this.land.clear(taken, this.features[2] == null)) this.lux.stillOld = this.farOld = true;
@@ -1052,8 +1130,10 @@ export class WorldEngine {
   }
 
   setCoins(tiers: number[]) {
-    this.coins.set(tiers.reduce((a, t) => a + (COINS_FOR_TIER[t] ?? 0), 0));
+    this.coins.set(tiers.reduce((a, t) => a + (POINTS_FOR_TIER[t] ?? 0), 0));
+    this.pileAim = this.pileAt = this.coins.count;
     this.placePile();
+    this.placeCamera();
     this.kick();
   }
 
@@ -1098,7 +1178,7 @@ export class WorldEngine {
 
   private settle() {
     this.hurry = false;
-    this.view = { pull: 1, rise: 0, turn: 0, pan: 0, lift: 0 };
+    this.view = { pull: 1, rise: 0, turn: 0, pan: 0, lift: 0, heap: 0 };
     this.framedWas = null;
     this.framed = 1;
     this.rebuild.end();
@@ -1133,7 +1213,10 @@ export class WorldEngine {
   }
 
   private setCoinsBy(tier: number) {
-    this.coins.set(this.coins.count + COINS_FOR_TIER[tier]);
+    this.coins.set(this.coins.count + POINTS_FOR_TIER[tier]);
+    this.pileAim = this.pileAt = this.coins.count;
+    this.placePile();
+    this.placeCamera();
   }
 
   /** The new building, its upgrade and its town, all at once. */
@@ -1238,7 +1321,7 @@ export class WorldEngine {
     const wall = wallsOf(this.built!);
     let C = start.clouds;
     const above = tier <= 1;
-    const all = F.away + F.home;
+    const all = F.away + F.home + F.pour;
     const swapAt = flight.swapAt;
     flight.clouds(false, C, this.deck.position);
     this.deck.rotation.y = start.az;
@@ -1251,10 +1334,10 @@ export class WorldEngine {
     let quiet = false;
     let building = false;
     let feature: Feature | null = null;
-    let landed = 0;
+    let pileWas = 0;
+    let poured = false;
     let bricks = 0;
     let was = 0;
-    const pour = { step: null as ((t: number) => number) | null };
     if (this.plane) {
       this.plane.root.visible = true;
       this.plane.throttle = 1;
@@ -1268,7 +1351,10 @@ export class WorldEngine {
         swapped = true;
         this.keep = changed;
         const b = this.built!;
-        this.framedWas = { dist: this.dist, pitch: b.pitch ?? 8, height: b.height, radius: b.radius };
+        this.framedWas = { dist: this.dist * this.aside.far, pitch: b.pitch ?? 8, height: b.height, radius: b.radius, x: this.aside.x, y: this.aside.y };
+        pileWas = this.pileAt;
+        this.pileAim = this.coins.count + POINTS_FOR_TIER[tier];
+        if (above) this.pileAt = this.pileAim; // (nobody sees it from up there)
         this.framed = above ? 1 : 0;
         feature = this.swap(q, tier, to);
         this.keep = false;
@@ -1281,7 +1367,7 @@ export class WorldEngine {
           flight.clouds(true, C, this.deck.position);
         }
         this.rebuild.begin(this.leaving, this.built!, this.builtType, new Color(TIER_COLOURS[tier]).getHex(), tier);
-        pour.step = this.coins.pour(COINS_FOR_TIER[tier]);
+        this.placePile();
       }
       if (!quiet && s >= F.word) {
         quiet = true;
@@ -1309,7 +1395,7 @@ export class WorldEngine {
 
       // The camera.
       const w = flight.joined(t);
-      if (!above) this.view = flight.view(t);
+      if (!above) this.view = { ...flight.view(t), heap: 0 };
       this.placeCamera();
       if (w > 0) {
         this.recentre(w);
@@ -1369,29 +1455,56 @@ export class WorldEngine {
 
       // Home: apart, together, coins, and last of all the question's upgrade.
       if (swapped && s > F.away - 0.1) {
-        const h = span(s, F.away - 0.1, all);
+        const h = span(s, F.away - 0.1, F.away + F.home);
         const up = this.rebuild.at(h);
-        const n = Math.floor(up * (this.rebuild.floors + 1));
-        if (n > bricks && h > 0.32) {
+        const n = Math.floor(up * (this.rebuild.floors + 3));
+        if (n > bricks && h > 0.27) {
           bricks = n;
           if (!this.hurry) SKY_SOUND.brick();
         }
         building = true;
-        const got = pour.step!(span(h, 0.66, 1));
-        if (got > landed) {
-          landed = got;
-          if (!this.hurry) SKY_SOUND.land();
+        if (!above && this.pileAt !== this.pileAim) {
+          // The heap moves over a little, to have room to grow.
+          this.pileAt = pileWas + (this.pileAim - pileWas) * smooth(span(h, 0, 0.6));
+          this.placePile();
         }
+        // The coins come when the building stands, and the view leans towards them.
+        const p = s - F.away - F.home;
+        if (p >= 0 && !poured) {
+          poured = true;
+          void this.pourCoins(tier);
+        }
+        this.view.heap = tier === 3 ? 0.5 * bump(p, F.pour) : bump(p, F.pour);
         if (this.plane && this.taken()) {
-          const k = smooth(span(h, 0.6, 0.78));
+          const k = smooth(span(h, 0.5, 0.78));
           this.plane.root.scale.setScalar(this.planeSize * Math.max(0.001, 1 - k));
           this.plane.root.visible = k < 1;
         }
-        this.popIn(feature?.group, span(h, 0.76, 0.96));
+        this.popIn(feature?.group, span(h, 0.8, 1));
         this.roofReady(h > 0.74);
       } else if (swapped && !building) this.rebuild.at(0);
       this.shadowDirty = true;
     });
+  }
+  /** The pour. It goes on by itself after the last of the stream, while you read on: the last coins are still settling. */
+  private async pourCoins(tier: number) {
+    const { long, step } = this.coins.pour(POINTS_FOR_TIER[tier], tier);
+    const folk = this.land.folk;
+    const { x, z } = this.coins.root.position;
+    if (!this.hurry && tier < 3) folk.gaze = { x, z, stop: tier === 0 };
+    let landed = 0;
+    await this.run(long * 1000, (t) => {
+      const got = step(t >= 1 ? long : t * long);
+      if (got > landed) {
+        landed = got;
+        if (!this.hurry && t < 1) SKY_SOUND.land();
+      }
+      if (t * long > POUR[tier].s + 1) folk.gaze = null;
+      this.starRow.position.y = this.coins.height + 1.6;
+    });
+    folk.gaze = null;
+    this.lights();
+    this.placeFeatures();
   }
   private planeMove = { bank: 0, climb: 0, roll: 0 };
   private rebuild!: Rebuild;
@@ -1666,10 +1779,7 @@ export class WorldEngine {
     }
     if (this.plane?.root.visible && !this.inEffect) take("plane", ray.intersectBox(box.setFromObject(this.plane.body), hit));
     if (this.ball.visible) take("ball", ray.intersectBox(box.setFromCenterAndSize(this.ball.position, new Vector3(1.8, 1.8, 1.8)), hit));
-    if (this.coins.count) {
-      const c = this.ray.intersectObject(this.coins.mesh as InstancedMesh, false)[0];
-      if (c) take("coin", c.point, { coin: c.instanceId });
-    }
+    take("coin", this.coins.hit(ray));
     if (best) return best;
     for (const [i, c] of this.sky.clouds.entries()) {
       box.setFromCenterAndSize(c.position, new Vector3(46, 22, 14).multiplyScalar(c.scale.x));
@@ -1690,14 +1800,23 @@ export class WorldEngine {
     if (!this.worldTarget(e)) return;
     // Taps on the world never move the keyboard focus away from the answer box.
     e.preventDefault();
-    this.drag = { x: e.clientX, y: e.clientY, yaw: this.yaw, moved: false };
+    this.drag = { x: e.clientX, y: e.clientY, yaw: this.yaw, moved: false, coins: !this.reduced && this.pick(e.clientX, e.clientY)?.kind === "coin" };
   };
 
   private lastHover = 0;
   private onMove = (e: PointerEvent) => {
     if (this.drag) {
       const dx = e.clientX - this.drag.x;
-      if (Math.abs(dx) > 6) this.drag.moved = true;
+      if (Math.abs(dx) > 6 || (this.drag.coins && Math.abs(e.clientY - this.drag.y) > 6)) this.drag.moved = true;
+      if (this.drag.coins) {
+        // A finger through the coins: a groove, that fills again by itself.
+        const p = this.drag.moved && this.coins.hit(this.aim(e.clientX, e.clientY));
+        if (p) {
+          this.coins.dig(p);
+          SKY_SOUND.land();
+        }
+        return;
+      }
       if (this.drag.moved && !this.reduced) {
         this.yaw = Math.max(-24 * DEG, Math.min(24 * DEG, this.drag.yaw - dx * 0.004));
         this.kick();
@@ -1718,6 +1837,7 @@ export class WorldEngine {
     const d = this.drag;
     this.drag = null;
     if (!d) return;
+    if (d.coins && d.moved) return;
     if (d.moved) {
       const from = this.yaw;
       void this.run(700, (t) => (this.yaw = from * (1 - ease(t))));
@@ -1754,7 +1874,7 @@ export class WorldEngine {
     };
     switch (kind) {
       case "coin":
-        if (hit.coin !== undefined) void this.run(650, this.coins.spin(hit.coin));
+        this.coins.jump(point);
         SKY_SOUND.coin();
         break;
       case "tree": {
@@ -1940,7 +2060,7 @@ export class WorldEngine {
   private frame = (now: number) => {
     if (this.disposed || this.asleep) return;
     this.raf = requestAnimationFrame(this.frame);
-    const busy = this.anims.length > 0 || !!this.drag || this.ballV.lengthSq() > 0.01 || getDaylight().moving || this.boxMoving || (!this.reduced && !this.tilt.equals(this.tiltTo));
+    const busy = this.anims.length > 0 || !!this.drag || this.ballV.lengthSq() > 0.01 || getDaylight().moving || this.boxMoving || this.coins.active || (!this.reduced && !this.tilt.equals(this.tiltTo));
     this.quiet = !busy && !this.inEffect;
     // Reduced motion: a picture now and then is enough.
     if (this.reduced && !busy && this.lastDraw && now - this.lastDraw < 250) return;
@@ -1982,6 +2102,7 @@ export class WorldEngine {
       this.sky.tick(this.camera, this.quality === "low" ? 0 : dt * this.timeScale, false); // (on Low the clouds stay put, so the kept picture stays right)
     } else this.sky.tick(this.camera, 0, true);
     this.moveBall(dt);
+    this.coins.tick(this.reduced ? 0 : dt * this.timeScale);
     if (this.steered) this.steered = false;
     else this.placeCamera();
     if (!this.settled && !this.reduced && !this.opts.quiet) {
@@ -2031,7 +2152,7 @@ export class WorldEngine {
     // Parked, it is a small thing on the grass; in the air it is the middle of the picture.
     this.plane?.look(!this.bare || this.inEffect > 0 || px / Math.max(1, camera.position.distanceTo(this.plane.root.position)) > 52);
     this.castShadows();
-    const alone = [this.glows.points, this.pools.mesh, this.cones.mesh];
+    const alone = [this.glows.points, this.pools.mesh, this.cones.mesh, this.coins.sparks];
     if (this.stale > 0 && land.root.visible) {
       this.stale--;
       this.resting.spoil();
@@ -2077,7 +2198,7 @@ export class WorldEngine {
   private loose(): Object3D[] {
     const { land, sky } = this;
     const c = land.crowds;
-    const out: Object3D[] = [...sky.loose, land.folk.root, c.cars.root, c.wheels.root, c.moving.root, c.green.root, land.pads.mesh, land.water.mesh, this.ball, this.glows.points, this.pools.mesh, this.cones.mesh];
+    const out: Object3D[] = [...sky.loose, land.folk.root, c.cars.root, c.wheels.root, c.moving.root, c.green.root, land.pads.mesh, land.water.mesh, this.ball, this.glows.points, this.pools.mesh, this.cones.mesh, this.coins.sparks];
     if (this.near) out.push(land.banks);
     if (this.plane) out.push(this.plane.root);
     for (const { f } of this.made) if (f.movers) out.push(...f.movers);

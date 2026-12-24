@@ -129,6 +129,8 @@ interface One {
   h: number;
   seed: number;
   drift: number;
+  own: number; // their own time: it stands still while they do
+  close: boolean; // near enough to your plot to notice what happens there
   way: Way | null;
   go: Goer;
   gone: number;
@@ -189,6 +191,10 @@ export class Folk {
   private spot = { x: 0, y: 0, z: 0, dir: 0 };
   /** 0 to 1: everyone throws their arms up and hops. */
   joy = 0;
+  /** Something worth looking at: heads turn to it, and with `stop` people stand still and face it. */
+  gaze: { x: number; z: number; stop: boolean } | null = null;
+  private seen = { x: 0, z: 0, stop: false }; // what they last looked at, while they turn back
+  private heed = 0;
   private turnNo = 0;
 
   /** sizes: the close, usual and far versions, whichever have arrived (the rest stand in for each other). */
@@ -311,9 +317,11 @@ export class Folk {
       const look = (go.look ?? (i * 7 + (i / n) * 3) | 0) % n;
       const way = go.path && go.path.length > 1 ? new Way(go.path) : null;
       const foot = (): Foot => ({ x: 0, z: 0, y: 0, turn: 0, toe: 0, fx: 0, fz: 0, ft: 0, up: false, t: 1 });
-      const o: One = { look, h: this.info.looks[look][1], seed: (i * 0.618034 + 0.137) % 1, way, go, gone: (go.start ?? 0) * (way?.length ?? 0), x: go.at?.[0] ?? 0, y: go.at?.[1] ?? 0, z: go.at?.[2] ?? 0, dir: go.face ?? 0, speed: 0, drift: 0, k: way ? 1 : 0, cheer: go.cheer ?? 0, wave: 0, sit: go.sit ? 1 : 0, feet: [foot(), foot()], fresh: true };
+      const o: One = { look, h: this.info.looks[look][1], seed: (i * 0.618034 + 0.137) % 1, way, go, gone: (go.start ?? 0) * (way?.length ?? 0), x: go.at?.[0] ?? 0, y: go.at?.[1] ?? 0, z: go.at?.[2] ?? 0, dir: go.face ?? 0, speed: 0, drift: 0, own: 0, close: false, k: way ? 1 : 0, cheer: go.cheer ?? 0, wave: 0, sit: go.sit ? 1 : 0, feet: [foot(), foot()], fresh: true };
       return o;
     });
+    const [x0, z0, x1, z1] = this.home;
+    for (const o of this.list) o.close = (o.go.path ?? [o.go.at ?? [1e6, 0, 0]]).some((p) => p[0] > x0 - 6 && p[0] < x1 + 6 && p[2] > z0 && p[2] < z1 + 4);
     this.tick(0, 0, null, true);
   }
   get people(): readonly One[] {
@@ -335,14 +343,19 @@ export class Folk {
     const every = [...this.sets.flat(), ...this.under].filter((x) => !!x);
     for (const x of every) x.n = 0;
     const cam = camera?.position;
+    if (this.gaze) Object.assign(this.seen, this.gaze);
+    this.heed += clamp((this.gaze ? 1 : 0) - this.heed, -dt / 0.9, dt / 0.6);
+    const heed = smooth(this.heed);
     let sn = 0;
     this.list.forEach((o, i) => {
       if (o.way) {
-        // Everyone on the same way round goes at the same pace, a little faster and slower by turns.
+        // Everyone on the same way round goes at the same pace, a little faster and slower by turns. They stop together too.
+        const go = (1 - this.joy) * (o.close && this.seen.stop ? 1 - heed : 1);
+        o.own += dt * go;
         const w = 0.23 + 0.11 * o.seed;
-        const at = (o.go.drift ?? 0) * Math.sin(t * w + o.seed * 40);
-        o.speed = ((o.go.speed ?? 1.6) * 0.93 + (o.go.drift ?? 0) * w * Math.cos(t * w + o.seed * 40)) * (1 - this.joy);
-        o.gone += (o.go.speed ?? 1.6) * 0.93 * (1 - this.joy) * dt + at - o.drift;
+        const at = (o.go.drift ?? 0) * Math.sin(o.own * w + o.seed * 40);
+        o.speed = ((o.go.speed ?? 1.6) * 0.93 + (o.go.drift ?? 0) * w * Math.cos(o.own * w + o.seed * 40)) * go;
+        o.gone += (o.go.speed ?? 1.6) * 0.93 * go * dt + at - o.drift;
         o.drift = at;
         this.spot.dir = o.dir;
         o.way.at(o.gone, this.spot);
@@ -350,9 +363,14 @@ export class Folk {
         o.y = this.spot.y;
         o.z = this.spot.z;
         // The body comes round a little after the feet set off.
+        if (o.speed < 0.05 && o.close && this.seen.stop && heed > 0.9) this.spot.dir = Math.atan2(this.seen.x - o.x, this.seen.z - o.z);
         let d = this.spot.dir - o.dir;
         d -= Math.round(d / (Math.PI * 2)) * Math.PI * 2;
-        o.dir = o.fresh || !dt ? this.spot.dir : o.dir + d * (1 - Math.exp(-dt * 9));
+        o.dir = o.fresh || !dt ? this.spot.dir : o.dir + d * (1 - Math.exp(-dt * (o.speed < 0.6 ? 3.5 : 9)));
+      } else if (o.close && this.seen.stop && !o.go.sit && (this.heed > 0 || o.dir !== (o.go.face ?? 0))) {
+        // Somebody standing turns round to it, and back again.
+        const d = wrap((this.heed > 0.5 ? Math.atan2(this.seen.x - o.x, this.seen.z - o.z) : (o.go.face ?? 0)) - o.dir);
+        o.dir = Math.abs(d) < 0.01 && this.heed === 0 ? (o.go.face ?? 0) : o.dir + d * (1 - Math.exp(-dt * 3));
       }
       const away = cam ? Math.hypot(cam.x - o.x, cam.y - o.y - 1.5, cam.z - o.z) : 40;
       const tall = (3 * o.h * px) / Math.max(away, 0.5);
@@ -511,7 +529,9 @@ export class Folk {
     const gi = Math.floor(g);
     const glance = (n: number) => Math.sin((gi + n) * 12.9898 + s) * 0.62;
     const e = smooth(clamp((g - gi) * 5));
-    const look = (glance(0) + (glance(1) - glance(0)) * e) * (1 - 0.55 * k) * (1 - 0.6 * o.wave);
+    const free = (glance(0) + (glance(1) - glance(0)) * e) * (1 - 0.55 * k) * (1 - 0.6 * o.wave);
+    const to = o.close ? smooth(this.heed) : 0;
+    const look = free + (clamp(wrap(Math.atan2(this.seen.x - o.x, this.seen.z - o.z) - o.dir), -1.25, 1.25) - free) * to;
     const nod = Math.sin((gi + e) * 4.7 + s) * 0.05 - 0.16 * o.cheer;
     put("neck", "chest", -0.02 * k + nod * 0.4, yaw * 0.55 + look * 0.35, roll * 0.4);
     put("head", "neck", -0.03 * k + nod * 0.6, yaw * 0.6 + look * 0.65, roll * 0.3 + Math.sin(t * 0.6 + s) * 0.03 * idle + o.wave * 0.07);

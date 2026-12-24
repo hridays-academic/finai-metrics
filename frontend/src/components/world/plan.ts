@@ -150,7 +150,8 @@ class Plan {
     this.cam = [Math.sin(az) * dist, Math.cos(az) * dist];
     // Room on the left for an answer's yard (question 2) behind another's gates or garden (question 5), on the right for its works (3).
     const px0 = Math.min(x0 - 16, door.x - 27.5);
-    const px1 = x1 + 16;
+    // (And for the coins, a hill of them beside the taller buildings: engine.ts placePile.)
+    const px1 = x1 + ([16, 16, 16, 16, 20, 25, 16, 26, 16][type] ?? 16);
     const pz0 = z0 - 9.5;
     const m0 = F + FRONT;
     const m1 = m0 + ROAD;

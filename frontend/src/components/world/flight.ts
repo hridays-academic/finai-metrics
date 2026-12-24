@@ -90,6 +90,7 @@ export class Flight {
 
   constructor(readonly tier: number, readonly q: number, readonly site: Site) {
     const T = flightTimes(tier);
+    this.away = T.away;
     this.swapAt = (T.out + T.top / 2) / T.away;
     const out = this.path(true, site);
     const back = this.path(false, site);
@@ -256,12 +257,28 @@ export class Flight {
   }
 
   private q4 = new Quaternion();
+  private q5 = new Quaternion();
+  private c5 = new Vector3();
+  private lag = new Vector3();
+  private away: number; // seconds from home to home
   private p = new Vector3();
   /** The camera when it is wholly with the plane (85 and 100). */
   camera(t: number, seat: Seat, scale: number, at: Vector3, turn: Quaternion) {
     this.plane(t, at, this.q4);
     const X = new Vector3(1, 0, 0).applyQuaternion(this.q4);
     const Y = new Vector3(0, 1, 0).applyQuaternion(this.q4);
+    if (seat === "behind") {
+      // It comes round softly, a little after the plane: it goes by the way the plane pointed over the last moments.
+      const least = t < this.swapAt ? 0 : this.swapAt; // (never across the change: that is another place)
+      for (let i = 1; i <= 6; i++) {
+        this.plane(Math.max(least, t - i * (0.1 / this.away)), this.lag, this.q5);
+        const k = 1 - i / 7;
+        X.addScaledVector(this.c5.set(1, 0, 0).applyQuaternion(this.q5), k);
+        Y.addScaledVector(this.c5.set(0, 1, 0).applyQuaternion(this.q5), k);
+      }
+      X.normalize();
+      Y.normalize();
+    }
     if (seat === "inside") {
       const from = at.clone();
       at.addScaledVector(X, -0.95 * scale).addScaledVector(Y, 3.05 * scale);
@@ -272,7 +289,7 @@ export class Flight {
       const flat = new Vector3(X.x, 0, X.z).normalize().lerp(ahead, 0.72).normalize();
       const climb = Math.max(-0.42, Math.min(0.42, X.y * 0.62));
       const way = flat.multiplyScalar(Math.cos(climb)).setY(Math.sin(climb));
-      const up = new Vector3(0, 1, 0).lerp(Y, 0.12).normalize();
+      const up = new Vector3(0, 1, 0).lerp(Y, 0.24).normalize();
       const look = new Vector3().copy(at).addScaledVector(way, 16 * scale).addScaledVector(up, 1.6 * scale);
       at.addScaledVector(way, -15 * scale).addScaledVector(up, 5.2 * scale);
       at.y = Math.max(1.6, at.y);

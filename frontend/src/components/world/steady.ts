@@ -27,17 +27,19 @@ void main() {
   vec2 q = vUv * uIn + uAside; ivec2 c = ivec2(floor(q)); ivec2 top = ivec2(uIn) - 1; float fine = uFresh > 0.5 ? 1.6 : 2.29 * (uPage.x / uIn.x) * (uPage.x / uIn.x);
   vec2 d = fract(q) - 0.5; vec2 near_ = exp(-d * d * fine), up = exp(-(1.0 - d) * (1.0 - d) * fine), down = exp(-(1.0 + d) * (1.0 + d) * fine);
   float w[5]; w[0] = near_.x * near_.y; w[1] = up.x * near_.y; w[2] = down.x * near_.y; w[3] = near_.x * up.y; w[4] = near_.x * down.y;
-  vec3 sum = vec3(0.0), m1 = vec3(0.0), m2 = vec3(0.0); float k = 0.0, z = 1.0;
-  for (int i = 0; i < 5; i++) { ivec2 at = clamp(c + BY[i], ivec2(0), top); vec3 s = ycc(texelFetch(tNow, at, 0).rgb); sum += s * w[i]; k += w[i]; m1 += s; m2 += s * s; z = min(z, texelFetch(tDepth, at, 0).x); }
+  vec3 sum = vec3(0.0), m1 = vec3(0.0), m2 = vec3(0.0); float k = 0.0, z = 1.0, quick = 0.0;
+  for (int i = 0; i < 5; i++) { ivec2 at = clamp(c + BY[i], ivec2(0), top); vec4 t = texelFetch(tNow, at, 0); vec3 s = ycc(t.rgb); quick = max(quick, 1.0 - t.a); sum += s * w[i]; k += w[i]; m1 += s; m2 += s * s; z = min(z, texelFetch(tDepth, at, 0).x); }
   sum /= k; vec4 at = vec4(vUv * 2.0 - 1.0, z * 2.0 - 1.0, 1.0); vec4 old = (z >= 1.0 ? uThenSky : uThen) * at;
   if (uBox.x > 0.0) { vec4 l = uBoxIn * at; l /= l.w; if (all(lessThan(abs(l.xyz - uBoxAt), uBox))) old = uBoxWas * l; }
   vec2 from = old.xy / old.w * 0.5 + 0.5;
-  if (uFresh > 0.5 || old.w <= 0.0 || any(lessThan(from, vec2(0.0))) || any(greaterThan(from, vec2(1.0)))) { gl_FragColor = vec4(rgb(sum), 1.0); return; }
+  if (uFresh > 0.5 || old.w <= 0.0 || any(lessThan(from, vec2(0.0))) || any(greaterThan(from, vec2(1.0)))) { gl_FragColor = vec4(rgb(sum), quick); return; }
   float speed = length((from - vUv) * uPage); m1 *= 0.2; vec3 dev = sqrt(max(m2 * 0.2 - m1 * m1, 0.0));
   // Whatever wasn't here a moment ago can't stay: the old picture is held to the colours found around this place now.
-  vec3 room = dev * mix(2.4, 1.25, smoothstep(0.0, 1.5, speed)) + 0.004; vec3 h = clamp(ycc(speed < 0.02 ? texture2D(tWas, vUv).rgb : was(from)), m1 - room, m1 + room);
+  // Coins on their way are somewhere else in every picture: there, and where they were in the last three, the new picture counts.
+  float left = max(quick, texture2D(tWas, from).a - 0.34); float haste = smoothstep(0.1, 0.6, left);
+  vec3 room = dev * mix(mix(2.4, 1.25, smoothstep(0.0, 1.5, speed)), 1.0, haste) + 0.004; vec3 h = clamp(ycc(speed < 0.02 ? texture2D(tWas, vUv).rgb : was(from)), m1 - room, m1 + room);
   float a = clamp(w[0] * mix(0.09, 0.16, smoothstep(1.0, 24.0, speed)), 0.012, 1.0);
-  gl_FragColor = vec4(clamp(rgb(mix(h, sum, a)), 0.0, 1.0), 1.0);
+  gl_FragColor = vec4(clamp(rgb(mix(h, sum, max(a, 0.55 * haste))), 0.0, 1.0), left);
 }`;
 // (Finer than one step of colour, so no gradient shows bands.)
 const SHOW = `precision highp float; varying vec2 vUv; uniform sampler2D tWas; uniform vec2 uPage; uniform float uUp; uniform float k; ${WAS}

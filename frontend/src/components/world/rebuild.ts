@@ -2,7 +2,7 @@
 // Scaffolding goes up, the old one goes from the roof down, brick by brick,
 // and the new one comes up from the ground a floor at a time, its roof last. The bricks you
 // see fly are the ones that land.
-import { Color, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, Object3D, Quaternion, ShaderMaterial, Vector3, Vector4 } from "three";
+import { Box3, Color, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, Object3D, Quaternion, ShaderMaterial, Vector3, Vector4 } from "three";
 import type { Built } from "./buildings";
 import type { Materials } from "./materials";
 import { FIT, Mesher, PAT } from "./mesher";
@@ -101,11 +101,16 @@ export function wallsOf(b: Built): Walls {
   return w;
 }
 
+/** Parts of the whole of coming home. */
+const DOWN = [0.02, 0.36];
+const UP = [0.24, 0.8];
+
 interface Part {
   cut: { value: Vector4 };
   group: Object3D;
   height: number;
   was: Map<Mesh, ShaderMaterial>;
+  signs: { o: Object3D; y: number }[]; // names and pictures: there once their wall is
   wet: Object3D[]; // water and spray: there only once the walls are
 }
 
@@ -121,7 +126,7 @@ export class Rebuild {
   private low = 0; // how far the old one comes down
   private poleAt: { y: number; m: Matrix4 }[] = [];
   private boardAt: { y: number; m: Matrix4 }[] = [];
-  private brickAt: { from: Vector3; up: Vector3; yOut: number; yIn: number; spin: number }[] = [];
+  private brickAt: { from: Vector3; up: Vector3; yOut: number; yIn: number; spin: number; tOut: number; tIn: number }[] = [];
   private size = 1;
   private m = new Matrix4();
   private q = new Quaternion();
@@ -147,9 +152,10 @@ export class Rebuild {
   }
 
   private part(group: Object3D, height: number, wash: { value: Vector4 }): Part {
-    const p: Part = { cut: wash === this.none ? this.oldCut : this.newCut, group, height, was: new Map(), wet: (group.userData.wet as Object3D[]) ?? [] };
-    p.cut.value.set(1e5, 1.6, this.size, height);
+    const p: Part = { cut: wash === this.none ? this.oldCut : this.newCut, group, height, was: new Map(), signs: [], wet: (group.userData.wet as Object3D[]) ?? [] };
+    p.cut.value.set(1e5, this.edge / (this.size * 0.6), this.size, height);
     group.traverse((o) => {
+      if (o instanceof Mesh && o.visible && !o.geometry.getAttribute("_mat") && !p.wet.some((w) => w === o || w.getObjectById(o.id))) p.signs.push({ o, y: new Box3().setFromObject(o).max.y });
       if (!(o instanceof Mesh) || !(o.material instanceof ShaderMaterial) || !o.geometry.getAttribute("_mat")) return;
       p.was.set(o, o.material);
       o.material = this.cutOf(o.material)[wash === this.none ? 0 : 1];
@@ -211,6 +217,7 @@ export class Rebuild {
   readonly standIns = new Group();
   private restore(p: Part | null) {
     for (const o of p?.wet ?? []) o.visible = true;
+    for (const { o } of p?.signs ?? []) o.visible = true;
     p?.was.forEach((m, o) => {
       o.material = m;
       o.customDepthMaterial = undefined;
@@ -225,13 +232,14 @@ export class Rebuild {
     const w = wallsOf(now);
     const was = old && old !== now ? wallsOf(old) : w;
     this.size = Math.max(0.8, Math.min(2.6, h / 17));
+    this.edge = Math.max(1.6, h * 0.14);
     (this.wash.value as Vector4).set(...(new Color(colour).toArray() as [number, number, number]), -99);
     if (old && old !== now) {
       this.olds = this.part(old.group, old.height, this.none);
       this.low = -2;
     } else this.low = h * (tier === 3 ? 0.72 : tier === 2 ? 0.55 : 0.3);
     this.news = this.part(now.group, h, this.wash);
-    this.news.cut.value.x = this.olds ? -9 : h + 4;
+    this.news.cut.value.x = this.olds ? -9 : h + 4 + this.edge;
 
     // Scaffolding: posts and planks just clear of the walls, on the front and both sides.
     const pad = 0.9 + this.size * 0.3;
@@ -294,7 +302,18 @@ export class Rebuild {
       const out = 3 + hash(i + 500) * (6 + this.size * 4);
       const from = a < wide ? new Vector3(wall.x + (hash(i + 90) - 0.5) * 8, 0, z1 + out) : new Vector3(a < wide + deep ? x0 - out : x1 + out, 0, wall.z + (hash(i + 90) - 0.5) * 6);
       const k = i / BRICKS;
-      this.brickAt.push({ from: from.setY(this.size * 0.3 + (i % 3) * this.size * 0.5), up: wall, yOut: this.olds ? tall * (1 - hash(i + 40)) : this.low + (h - this.low) * hash(i + 40), yIn: Math.max(0.3, this.olds ? h * k : this.low + (h - this.low) * k), spin: 3 + hash(i + 7) * 7 });
+const yOut = this.olds ? tall * (1 - hash(i + 40)) : this.low + (h - this.low) * hash(i + 40);
+      const yIn = Math.max(0.3, this.olds ? h * k : this.low + (h - this.low) * k);
+      const row = this.olds ? yIn / h : (yIn - this.low) / Math.max(0.1, h - this.low);
+      this.brickAt.push({
+        from: from.setY(this.size * 0.3 + (i % 3) * this.size * 0.5),
+        up: wall,
+        yOut,
+        yIn,
+        spin: 3 + hash(i + 7) * 7,
+        tOut: DOWN[0] + (DOWN[1] - DOWN[0]) * (1 - Math.min(1, yOut / tall)) * 0.85,
+        tIn: UP[0] + (UP[1] - UP[0]) * this.reached(Math.min(0.98, Math.max(0.1, row * 0.88 + 0.1))),
+      });
       // Half are the old one's colours, half the new one's.
       const of = i % 2 ? was.tones : w.tones;
       this.bricks.setColorAt(i, tones ? tones[i % 5 === 0 ? 1 : i % 7 === 0 ? 2 : 0] : of[Math.floor(hash(i + 12) * of.length)]);
@@ -306,40 +325,49 @@ export class Rebuild {
     this.at(0);
   }
 
-  /** How many floors go up, one at a time, before the roof. */
+  /** How many times you hear bricks on the way up. */
   floors = 3;
-  /** How far up the walls are at a moment: a floor, a breath, the next floor, and the roof last. */
+  /**
+   * How far up the walls are at a moment. Phase 35: one wave from the ground, never a floor and a pause. Its edge is
+   * deep: bricks low in it are down while the ones above are still coming, so everything overlaps.
+   */
   private raised(u: number) {
-    const n = this.floors + 1;
-    const i = Math.min(n - 1, Math.floor(u * n));
-    return (i + smooth(span(u * n - i, 0, 0.86))) / n;
+    return 0.55 * u + 0.45 * smooth(u);
   }
   /** When a height is reached: the other way round, for the bricks that land there. */
   private reached(row: number) {
-    const n = this.floors + 1;
-    const i = Math.min(n - 1, Math.floor(row * n));
-    const f = row * n - i;
-    return (i + 0.86 * (0.5 - Math.sin(Math.asin(1 - 2 * f) / 3))) / n;
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 18; i++) {
+      const m = (lo + hi) / 2;
+      if (this.raised(m) < row) lo = m;
+      else hi = m;
+    }
+    return lo;
   }
+  private edge = 4; // how deep the wave's edge is (units)
 
   /** The moment (0 to 1 over the whole of coming home). Returns how far up the new one is, 0 to 1. */
   at(t: number): number {
     const h = this.news!.height;
     const tall = this.olds?.height ?? h;
-    const A = 0.03;
-    const B = 0.32; // down between these
-    const C = 0.3;
-    const D = 0.76; // up between these
+    const [A, B] = DOWN; // down between these
+    const [C, D] = UP; // up between these: it starts before the last of the old one is gone
     const down = smooth(span(t, A, B));
     const up = span(t, C, D);
     const raised = up < 1 ? this.raised(up) : 1;
     if (this.olds) {
-      this.olds.cut.value.x = tall + 3 - (tall + 6) * down;
+      this.olds.cut.value.x = tall + 3 + this.edge - (tall + 6 + this.edge) * down;
       this.olds.group.visible = down < 1;
-      this.news!.cut.value.x = -2 + (h + 6) * raised;
-    } else this.news!.cut.value.x = t < C ? h + 3 - (h + 3 - this.low) * down : this.low + (h + 5 - this.low) * raised;
-    const edge = this.news!.cut.value.x;
+      this.news!.cut.value.x = -2 + (h + 6 + this.edge) * raised;
+    } else {
+      // (One line for both ways, so it turns round softly at the bottom.)
+      const top = h + 3 + this.edge;
+      this.news!.cut.value.x = top - (top - this.low) * down * (1 - raised);
+    }
+    const edge = this.news!.cut.value.x - this.edge / 2;
     for (const p of [this.olds, this.news]) for (const o of p?.wet ?? []) o.visible = p!.cut.value.x > 6;
+    for (const p of [this.olds, this.news]) for (const { o, y } of p?.signs ?? []) o.visible = p!.cut.value.x - this.edge > y;
     const wash = span(t, D - 0.02, 1);
     this.wash.value.w = wash > 0 && wash < 1 ? -h * 0.1 + h * 1.35 * wash : -999;
 
@@ -357,10 +385,7 @@ export class Rebuild {
 
     const S = this.size;
     this.brickAt.forEach((b, i) => {
-      // When its row went, and when its row comes.
-      const tOut = A + (B - A) * (1 - Math.min(1, b.yOut / tall)) * 0.9;
-      const row = this.olds ? b.yIn / h : (b.yIn - this.low) / Math.max(0.1, h - this.low);
-      const tIn = C + (D - C) * this.reached(Math.min(1, Math.max(0, row)));
+      const { tOut, tIn } = b;
       const fly = 0.17;
       let k = 0;
       if (t > tOut && t < tIn - fly) {
