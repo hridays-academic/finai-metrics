@@ -100,6 +100,7 @@ class Match:
     corrected: Optional[str] = None  # shown when we fixed the spelling
     said: Optional[str] = None  # the way of saying it that matched, in the player's words
     choices: list[str] = field(default_factory=list)  # answer ids when unsure (at most two)
+    way: Optional[str] = None  # days of ideas: the listed words that matched, when "said" is what the player typed
 
 
 @dataclass(frozen=True)
@@ -219,6 +220,11 @@ def _closest(word: str, vocab: list[str], real: bool = False) -> Optional[str]:
     return best[1] if best and not tie else None
 
 
+def closest(word: str, vocab: list[str]) -> Optional[str]:
+    """The word a misspelt one was meant to be, or None when nothing is close or two are."""
+    return _closest(word, vocab)
+
+
 @lru_cache(maxsize=8)
 def _by_length(vocab: frozenset) -> dict:
     out: dict[int, list[str]] = {}
@@ -233,11 +239,11 @@ def _spell(typed: list[str], vocab: frozenset, common: frozenset, rest: frozense
     out = []
     for w in typed:
         f = _fold(w)
-        if f in vocab or f in common or w in common or w in SMALL or len(w) < 4:
+        if f in vocab or f in common or w in common or w in SMALL or len(w) < 4 or w in rest or f in rest:  # a real word is never mended
             out.append(f)
             continue
         near = [v for n in range(len(w) - 4, len(w) + 5) for v in lengths.get(n, ())]
-        real = is_real(w, common, rest)
+        real = is_real(w, common, rest)  # an everyday ending ("acter"): only a word that sounds the same
         out.append(_closest(w, near, real) or _closest(f, near, real) or f)
     return out
 
@@ -286,7 +292,7 @@ def _inside(shelves, w: tuple[str, ...], order: Optional[list[str]] = None, weak
             if set(x.words) <= NOTHING or _hollow(x.text, len(x.words)) or any(x.words.count(q) > w.count(q) for q in x.words):
                 continue
             at = min((order.index(q) for q in x.words if q in order), default=99)
-            found.append(((x.answer in s.vague or set(x.words) <= weak, -_strength(x), at, rank, -len(x.joined), x.answer), x, s))
+            found.append(((x.answer in s.vague or set(x.words) <= weak, -_strength(x), at, rank, -len(x.joined), x.answer, x.text), x, s))
     found.sort(key=lambda f: f[0])
     return [(x, s) for _, x, s in found]
 

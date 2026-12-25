@@ -1,0 +1,185 @@
+# Kinds of thing (phase 38). A question names the kinds that fit it and the kinds that never do ("fits" and "never" in day<n>.txt).
+# name | one | many | WordNet senses (word#sense) | Wikidata items (looked up and checked by hand)
+countable: car sports_car truck_thing boat ship aircraft warship spacecraft vehicle farm_machine phone_thing computer_thing camera_thing machine device instrument medical_device tool weapon toy hat watch bag container book_thing horse_animal pet livestock animal tree cactus island house museum theatre_place cinema_place library_place school_place hospital_place prison hotel_place resort ski_resort cafe_place restaurant_place food_shop market_place shop_place bank_place stadium theme_park theme_park_ride zoo_place airport_place station_place park square_place beach_place monument bridge road path public_building sports_team company_thing app athlete climber dancer_job performer_job soldier_job medical_job builder_job worker_job job person gemstone
+# countable: "a tractor is a vehicle", but "gazpacho is a soup".
+frozen_dessert | a frozen dessert | frozen desserts | frozen_dessert#1 |
+soft_drink | a cold drink | cold drinks | soft_drink#1 |
+juice | a kind of juice | kinds of juice | fruit_juice#1 |
+hot_drink | a hot drink | hot drinks | coffee#1 cocoa#1 |
+tea_drink | a kind of tea | kinds of tea | tea#1 tea#5 |
+alcohol | an alcoholic drink | alcoholic drinks | alcohol#1 |
+wine | a wine | wines | wine#1 |
+drink | a drink | drinks | beverage#1 drinking_water#1 |
+swimwear | something to swim in | things to swim in | swimsuit#1 |
+sandal | a kind of sandal | kinds of sandal | sandal#1 |
+sunglass | a pair of sunglasses | kinds of sunglasses | sunglasses#1 |
+fan | a kind of fan | kinds of fan | fan#1 |
+car | a car | cars | car#1 |
+sports_car | a fast car | fast cars | sports_car#1 racer#2 |
+truck_thing | a truck | trucks | truck#1 |
+boat | a boat | boats | boat#1 |
+ship | a ship | ships | ship#1 |
+aircraft | an aircraft | aircraft | aircraft#1 |
+warship | a warship | warships | warship#1 |
+spacecraft | a spacecraft | spacecraft | spacecraft#1 satellite#1 |
+vehicle | a vehicle | vehicles | vehicle#1 |
+farm_machine | a farm machine | farm machines | farm_machine#1 tractor#1 |
+phone_thing | a phone | phones | telephone#1 |
+computer_thing | a computer | computers | computer#1 |
+camera_thing | a camera | cameras | camera#1 |
+appliance | a machine for the home | machines for the home | home_appliance#1 kitchen_appliance#1 white_goods#1 |
+machine | a machine | machines | machine#1 mechanical_device#1 |
+device | a device | devices | electronic_device#1 electronic_equipment#1 timepiece#1 optical_device#1 |
+instrument | a musical instrument | musical instruments | musical_instrument#1 |
+medical_device | a medical device | medical devices | medical_instrument#1 prosthesis#1 hearing_aid#1 wheelchair#1 |
+tool | a tool | tools | tool#1 hand_tool#1 power_tool#1 |
+weapon | a weapon | weapons | weapon#1 explosive_device#1 |
+toy | a toy | toys | plaything#1 |
+game_thing | a game | games | board_game#1 card_game#1 computer_game#1 |
+game | a game | games | game#3 parlor_game#1 |
+sport | a sport | sports | sport#1 |
+martial_art | a martial art | martial arts | martial_art#1 |
+dance | a dance | dances | dance#1 dancing#1 social_dancing#1 |
+hobby_craft | a craft | crafts | handicraft#2 needlework#2 avocation#1 pottery#2 |
+handicraft | something made by hand | things made by hand | handicraft#1 needlework#1 |
+sports_gear | sports equipment | sports equipment | sports_equipment#1 golf_equipment#1 gymnastic_apparatus#1 |
+clothing | something to wear | things to wear | clothing#1 garment#1 |
+footwear | a kind of shoe | kinds of shoe | footwear#1 footwear#2 shoe#1 |
+hat | a hat | hats | hat#1 cap#1 |
+jewellery | jewellery | jewellery | jewelry#1 |
+watch | a watch | watches | watch#1 |
+bag | a bag | bags | bag#1 bag#4 luggage#1 |
+fabric | a cloth | cloths | fabric#1 |
+natural_fibre | a natural fibre | natural fibres | natural_fiber#1 |
+fur_thing | an animal's skin or fur | animal skins and furs | fur#1 leather#1 |
+furniture | furniture | furniture | furniture#1 |
+lamp_thing | a light | lights | lamp#1 lamp#2 |
+door_thing | a part of a house | parts of a house | door#1 window#1 floor#1 roof#1 wall#1 |
+plumbing | plumbing | plumbing | plumbing_fixture#1 pipe#2 |
+kitchenware | a kitchen thing | kitchen things | kitchenware#1 kitchen_utensil#1 |
+cookware | something to cook with | things to cook with | cookware#1 |
+tableware | something for the table | things for the table | tableware#1 |
+container | a container | containers | container#1 |
+packaging | packaging | packaging | packaging#3 wrapping#1 |
+paper | paper | paper | paper#1 |
+stationery | something to write with | things to write with | writing_implement#1 stationery#1 notebook#1 |
+book_thing | a book | books | book#2 |
+film_thing | a film | films | movie#1 |
+artwork | a work of art | works of art | work_of_art#1 painting#1 sculpture#1 |
+pottery_thing | pottery | pottery | pottery#1 |
+cosmetic | a beauty product | beauty products | cosmetic#1 |
+toiletry | something for washing | things for washing | toiletry#1 soap#1 |
+cleaning | something to clean with | things to clean with | cleansing_agent#1 cleaning_implement#1 |
+medicine | a medicine | medicines | medicine#2 |
+vitamin | a vitamin | vitamins | vitamin#1 |
+chemical | a chemical | chemicals | chemical#1 |
+plastic | a plastic | plastics | plastic#1 |
+building_material | a building material | building materials | building_material#1 |
+fuel | a fuel | fuels | fuel#1 |
+tobacco_thing | tobacco | tobacco | tobacco#1 |
+currency | money already | money already | currency#1 money#1 |
+precious_metal | a precious metal | precious metals | precious_metal#1 |
+metal | a metal | metals | metal#1 metal#2 |
+gemstone | a precious stone | precious stones | gemstone#1 precious_stone#1 |
+mineral | a mineral | minerals | mineral#1 |
+rock | a kind of rock | kinds of rock | rock#2 |
+wood | a kind of wood | kinds of wood | wood#1 lumber#1 |
+fruit | a fruit | fruits | edible_fruit#1 |
+root_vegetable | a root vegetable | root vegetables | root_vegetable#1 |
+legume | a bean or a lentil | beans and lentils | legume#2 |
+vegetable | a vegetable | vegetables | vegetable#1 |
+nut | a nut | nuts | edible_nut#1 nut#1 |
+grain | a grain | grains | grain#2 cereal#1 |
+spice | a spice | spices | spice#1 spice#2 |
+herb | a herb | herbs | herb#2 |
+mushroom | a mushroom | mushrooms | mushroom#1 mushroom#2 mushroom#3 |
+cheese | a cheese | cheeses | cheese#1 |
+dairy | something made from milk | things made from milk | dairy_product#1 |
+egg_food | eggs | eggs | egg#2 |
+sausage | a sausage | sausages | sausage#1 |
+poultry | poultry | poultry | poultry#2 |
+seafood | seafood | seafood | seafood#1 fish#2 |
+meat | meat | meat | meat#1 |
+sauce | a sauce | sauces | sauce#1 condiment#1 |
+bread | a bread | breads | bread#1 |
+baked | something baked | baked things | baked_goods#1 pastry#1 cake#3 |
+pie_dish | a pie | pies | pie#1 |
+pasta_thing | a pasta | pastas | pasta#2 |
+pasta_dish | a pasta dish | pasta dishes | pasta#1 |
+soup_dish | a soup | soups | soup#1 |
+salad | a salad | salads | salad#1 |
+sandwich_dish | a sandwich | sandwiches | sandwich#1 |
+sweet | a sweet | sweets | sweet#3 candy#1 |
+dessert | a dessert | desserts | dessert#1 |
+snack | a snack | snacks | snack_food#1 snack#1 |
+luxury_food | an expensive food | expensive foods | caviar#1 truffle#1 lobster#1 oyster#2 foie_gras#1 delicacy#1 |
+dish | a dish | dishes | dish#2 |
+foodstuff | a food you cook with | foods you cook with | foodstuff#2 flavorer#1 |
+food_all | a food | foods | food#2 food#1 |
+cactus | a cactus | cacti | cactus#1 succulent#1 |
+palm | a palm tree | palm trees | palm#3 |
+conifer | a tree that likes the cold | trees that like the cold | conifer#1 |
+tree | a tree | trees | tree#1 |
+flower | a flower | flowers | flower#1 flower#2 |
+plant | a plant | plants | plant#2 |
+horse_animal | a horse | horses | horse#1 |
+pet | a pet | pets | pet#1 dog#1 domestic_cat#1 |
+livestock | a farm animal | farm animals | livestock#1 cattle#1 sheep#1 swine#1 |
+pest_thing | a pest | pests | pest#4 vermin#2 rat#1 cockroach#1 |
+animal | an animal | animals | animal#1 |
+body_part | a part of the body | parts of the body | body_part#1 |
+landform | a part of the land | parts of the land | geological_formation#1 natural_elevation#1 |
+island | an island | islands | island#1 |
+water_body | a body of water | bodies of water | body_of_water#1 |
+weather | weather | weather | weather#1 natural_phenomenon#1 |
+land | land | land | land#1 farm#1 |
+house | a home | homes | house#1 dwelling#1 housing#1 |
+home_room | a room at home | rooms at home | bedroom#1 kitchen#1 |
+museum | a museum | museums | museum#1 |
+theatre_place | a theatre | theatres | theater#1 |
+cinema_place | a cinema | cinemas | cinema#2 |
+library_place | a library | libraries | library#5 library#3 |
+school_place | a school | schools | school#1 school#2 university#2 |
+hospital_place | a hospital | hospitals | hospital#1 hospital#2 |
+prison | a prison | prisons | prison#1 |
+hotel_place | a hotel | hotels | hotel#1 |
+resort | a resort | resorts | resort#1 |
+ski_resort | a ski resort | ski resorts | ski_resort#1 |
+cafe_place | a cafe | cafes | cafe#1 |
+restaurant_place | a place to eat | places to eat | restaurant#1 |
+food_shop | a food shop | food shops | grocery_store#1 bakery#1 supermarket#1 delicatessen#1 |
+market_place | a market | markets | market#5 |
+shop_place | a shop | shops | shop#1 |
+bank_place | a bank | banks | bank#2 |
+stadium | a stadium | stadiums | stadium#1 ballpark#1 |
+theme_park | a theme park | theme parks | amusement_park#1 theme_park#1 |
+theme_park_ride | a ride | rides | ride#2 |
+zoo_place | a zoo | zoos | menagerie#1 |
+airport_place | an airport | airports | airport#1 |
+station_place | a station | stations | railway_station#1 terminal#1 |
+park | a park | parks | park#1 park#2 |
+square_place | a square | squares | plaza#1 square#3 |
+beach_place | a beach | beaches | beach#1 |
+monument | a monument | monuments | memorial#3 monument#1 |
+bridge | a bridge | bridges | bridge#1 |
+road | a road | roads | road#1 |
+path | a path | paths | path#2 |
+public_building | a building | buildings | building#1 |
+military | something for the army | things for the army | military_vehicle#1 military_unit#1 |
+sports_team | a team | teams | team#1 |
+company_thing | a company | companies | company#1 firm#1 |
+organisation | an organisation | organisations | organization#1 |
+software | software | software | software#1 |
+app | an app | apps | application#4 |
+athlete | an athlete | athletes | athlete#1 |
+climber | a climber | climbers | mountaineer#1 |
+dancer_job | a dancer | dancers | dancer#1 dancer#2 |
+performer_job | a performer | performers | performer#1 |
+soldier_job | a soldier | soldiers | soldier#1 serviceman#1 |
+medical_job | a health worker | health workers | health_professional#1 |
+builder_job | a builder | builders | builder#2 plumber#1 carpenter#1 electrician#1 bricklayer#1 architect#1 |
+worker_job | a worker | workers | laborer#1 skilled_worker#1 |
+job | a job | jobs | worker#1 professional#1 |
+person | a person | people | person#1 |
+crime | a crime | crimes | crime#1 |
+event | an event | events | event#1 |

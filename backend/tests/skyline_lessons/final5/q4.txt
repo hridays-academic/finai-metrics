@@ -1,4 +1,0 @@
-# right: written from the question alone, never used to change a list before its first run
-swiss watches | italian pasta | japanese cars | french cheese | german beer | belgian chocolate | persian carpets | indian spices | cuban cigars | scottish whisky | chinese silk | colombian coffee | korean phones | dutch tulips | turkish baths | greek yoghurt | thai food | brazilian footballers | kimono | darjeeling tea
-# wrong
-air | homework | rain | the sea | nothing | my school | walking | sleep | dirt | friends

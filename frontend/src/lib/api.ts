@@ -944,6 +944,10 @@ export interface SkylineResult {
   answer: string | null; real: { plan: string | null; text: string; source?: string | null; also?: string[] };
   level_move?: number;
   idea?: SkylineIdea | null;
+  /** One line from the question to its idea, the idea's name between stars (phase 38). */
+  link?: string | null;
+  /** True once the level comes from what players really answered. */
+  counted?: boolean;
 }
 export interface SkylineToday { n: number | null; number?: number | null; preview_n?: number | null; preview_days?: number[]; archive?: RipplePastDay[]; test_tools?: boolean; places?: SkylinePlace[] }
 export interface SkylineHouse { n: number; number: number | null; date: string; trade: SkylineTrade; tiers: number[]; total: number; company: string; building?: string | null }
@@ -977,6 +981,9 @@ export const fetchMyPlaces = (sample = false) => leagueRequest<(SkylinePlace & {
 export interface SkylineAdminDay { n: number; number: number | null; date: string | null; locked: boolean; origin: string; company: string; approved: boolean; scene: string; place: string; place_changed: boolean }
 export interface SkylineAdminState { start: string | null; today: string; places: SkylinePlace[]; days: SkylineAdminDay[] }
 export const adminSkylineDays = () => leagueRequest<SkylineAdminState>("GET", "/admin/skyline");
+export interface SkylineReviewRow { n: number; t: number; question: string; typed: string; times: number; kind: string | null; points: number | null }
+export interface SkylineReview { unknown: SkylineReviewRow[]; looked_up: SkylineReviewRow[] }
+export const adminSkylineReview = () => leagueRequest<SkylineReview>("GET", "/admin/skyline/review");
 export const adminSetSkylineStart = (date: string) => leagueRequest<void>("PUT", "/admin/skyline/start", { date });
 export const adminMoveSkylineDay = (n: number, date: string) => leagueRequest<void>("PUT", `/admin/skyline/${n}/date`, { date });
 export const adminSwapSkylineDays = (a: number, b: number) => leagueRequest<void>("POST", "/admin/skyline/swap", { a, b });

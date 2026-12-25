@@ -18,7 +18,12 @@ for Claude. Hriday's reading time isn't measured yet: a day has about 350 answer
 
 1. **Pick five ideas** from `subject.txt` (85 ideas in 10 families), from five different families, none used in the last
    30 days. The build stops if this is wrong. Easier ideas go first.
-2. **Write five questions.** A 13-year-old understands each in one reading. It never says the idea's name or a word from it.
+2. **Write five questions, all in the same plain shape** (Hriday's rule, phase 38). One short sentence of about 10 words, nearly always
+   starting "Name something", "Name a place", "Name a job" or "Name a reason". A 12-year-old gets it in one reading. No story, no scene,
+   no "you are the owner", no trick wording. Say it out loud to a friend in a corridor: if they'd ask "what do you mean?", write it
+   again. It never says the idea's name or a word from it.
+   Then write the **link**, the one line on the result card that takes the player from the question to the idea. If the idea doesn't
+   follow honestly from what people will type, change the idea, not the truth.
    There must be 60 right answers, and no politics, religion, tragedy or money advice.
 3. **Write 110 right and 40 wrong answers a question, before any list**, in `backend/tests/skyline_lessons/day<n>/q1.txt` to
    `q5.txt` under `# right` and `# wrong`. Include bad spelling, long sentences and answers from other countries. Put an answer
@@ -36,14 +41,18 @@ for Claude. Hriday's reading time isn't measured yet: a day has about 350 answer
 
 ```
 [1] idea-id | The turn's title
-question: One question. At most 16 words.
+question: Name something ... (one sentence, at most 13 words; the build checks it)
 hint: Type one thing
+link: One or two short sentences that end at the idea, its name between *stars*.
+kinds: what is true of every kind below, so that "A yacht is a boat, and ..." reads well.
+fits 25: car vehicle boat jewellery
+never: weather
 answers:
 25 | Why it fits, in one short sentence. | the answer = another way of saying it ; a different answer = another way
 no | Why this common mistake doesn't fit. | a wrong answer = another way ; another wrong answer
 ```
 
-- **How many of each (phase 35; the build stops otherwise):** 100: 2 to 5. 85: 6 to 10. 50: 15 to 25. 25: all the rest. Ask what people
+- **How many of each (phase 35; the build stops otherwise):** 100: 2 to 5. 85: 6 to 10. 50: 15 to 60. 25: all the rest. Ask what people
   would say in the first ten seconds. A famous or textbook example of the idea is common, however odd the thing itself is ("fidget
   spinner" is a 25). Anything several imagined players typed is 25 or 50. The same idea in other words gets the same level. When unsure,
   choose the lower level. Fact rules and "makes" lines give 50 at most.
@@ -56,6 +65,30 @@ no | Why this common mistake doesn't fit. | a wrong answer = another way ; anoth
 - A telling word, one that only one right answer uses and no mistake does, also gets "Did you mean ...?" ("look after our cat"
   when the list says "feed our cat"). So write common mistakes under `no` too: that is what stops their words from telling.
 
+## The answer stays the player's (phase 38)
+
+What somebody typed is what they see everywhere: the card, their score list, the best answers. Never swap it for its category or for
+another answer. `own_words` in `skyline_lessons.py` mends a clear spelling slip letter by letter; a real word or a name is never turned
+into another, and when we aren't sure it stays as it was.
+
+An answer is marked in this order, and the first that knows it wins:
+
+1. **The list** in the day file. Only this can give 100.
+2. **Everyday things by what they are** (`skyline_things.py`, no internet). `data/skyline_things.json` holds 83,000 words and their kinds,
+   built from WordNet by `scripts/skyline_things_build.py`. `kinds.txt` names 181 kinds; `fits` and `never` in the day file say which
+   count. A specific thing earns one level more than its category, 85 at most.
+3. **A live look-up** (`skyline_lookup.py`: Wikidata for what it is, Wikipedia's page views for how well known it is). **OFF** until
+   `SKYLINE_LOOKUP_CONTACT` is set: Wikimedia refuses programs that give no way to reach their owner. Before it can be used, each kind
+   in `kinds.txt` needs its Wikidata items (last column, empty now), checked on Wikidata itself; then measure the page-view cut-offs
+   into `data/skyline_views.json`. Results are kept in `skyline_lookups` (question, answer, result; never who).
+4. **A smarter grader**: none, and off. See `skyline-smart-grader.md`.
+
+`SKYLINE_REAL_COUNTS` (off) lets real answer counts replace our estimate once a question has 200 plays, never for the day being played.
+Admin > Skyline > "Answers to check" lists what nobody knew, most common first.
+
+A `kinds` rule knows things, not phrases: "it broke after a day" still needs a row in the list. When you add a `fits` kind, ask what odd
+members it has ("vehicle" has wheelchairs and tanks) and whether the `kinds:` line is still true of them.
+
 ## The commands (from `backend/`)
 
 ```
@@ -63,6 +96,7 @@ no | Why this common mistake doesn't fit. | a wrong answer = another way ; anoth
 .venv/bin/python scripts/skyline_lessons_check.py --all              # what was missed or let in
 .venv/bin/python scripts/skyline_lessons_check.py 5.3 --grades       # one question, every answer with its score and reason
 .venv/bin/python scripts/skyline_lessons_check.py --fresh            # a fresh set (also --final, --last, --unseen)
+.venv/bin/python scripts/skyline_lessons_check.py --niche            # brands, models, dishes and places: aim for 90% in, under 3% wrong
 scripts/test_local.sh -q tests/test_skyline_lessons.py               # also: the idea never shows before the answer
 .venv/bin/python scripts/skyline_lessons_note.py "<the vault note>"
 ```

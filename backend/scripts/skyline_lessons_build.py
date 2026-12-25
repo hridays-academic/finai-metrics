@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent / "skyline_lessons"
 OUT = Path(__file__).resolve().parent.parent / "data" / "skyline_lessons.json"
 LEVELS = {"100": 0, "85": 1, "50": 2, "25": 3, "no": 9}
 LEAST = 60  # right answers for each question
-MOST = {0: (2, 5), 1: (6, 10), 2: (15, 25)}  # phase 35: Skyline, Soaring and Airborne answers for each question; the rest are Lift-off
+MOST = {0: (2, 5), 1: (6, 10), 2: (15, 60)}  # phase 35, and phase 38: more 50s, because a specific answer now earns more than its category
 BANNED = re.compile("[—–!]")
 SYLLABUSES = {"IGCSE-E", "IGCSE-B", "A-E", "A-B", "IB-E", "IB-B", "CBSE-E", "CBSE-B"}
 
@@ -55,22 +55,45 @@ def ways(cell: str) -> list[str]:
     return list(dict.fromkeys(w.strip().lower() for w in cell.split(" = ")))
 
 
+def kinds() -> set[str]:
+    """The kinds of thing a question may name (kinds.txt; the words themselves are built by skyline_things_build.py)."""
+    return {line.split(" | ")[0] for _, line in lines(HERE / "kinds.txt") if " | " in line}
+
+
+def link(line: str, idea: dict, at: str) -> str:
+    """One line from the simple question to its idea, with the idea's name between stars."""
+    named = re.findall(r"\*([^*]+)\*", line)
+    assert len(named) == 1 and named[0].rstrip("s") in idea["name"].lower(), (at, "the link names its idea once, between stars")
+    for part in re.split(r"(?<=[.?]) ", line.replace("*", "")):
+        sentence(part, at)
+    return line
+
+
 def things() -> list[tuple[list[str], set[str]]]:
     return [(ways(line.split(" | ")[0]), set(line.split(" | ")[1].split())) for _, line in lines(HERE / "things.txt")]
 
 
 def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
-    turns, part = [], None
+    turns, part, known = [], None, kinds()
     for at, line in lines(path):
         head = re.fullmatch(r"\[(\d)\] ([\w-]+) \| (.+)", line)
         if head:
             assert int(head[1]) == len(turns) + 1 and head[2] in ideas and head[2] in real, at
-            turns.append({"idea": head[2], "title": head[3], "facts": [], "answers": []})
+            turns.append({"idea": head[2], "title": head[3], "facts": [], "answers": [], "fits": {}, "never": []})
             part = None
             continue
         tr = turns[-1]
         if line in ("facts:", "answers:"):
             part = line[:-1]
+        elif re.match(r"(fits \d+|never): ", line):
+            head, _, names = line.partition(": ")
+            assert set(names.split()) <= known, (at, set(names.split()) - known)
+            if head == "never":
+                tr["never"] = names.split()
+            else:
+                level = LEVELS[head.split()[1]]
+                assert level >= 2, (at, "a kind gives 50 at most")
+                tr["fits"] |= {k: level for k in names.split()}
         elif part == "facts":
             tag, _, rest = line.partition(" => ")
             level, why = rest.split(" | ")
@@ -83,7 +106,7 @@ def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
                 tr["answers"].append({"id": f"a{len(tr['answers']) + 1:03d}", "tier": LEVELS[level], "why": why, "say": ways(cell)})
         else:
             key, _, value = line.partition(": ")
-            assert key in ("question", "hint", "lack", "makes") and value and not BANNED.search(value), at
+            assert key in ("question", "hint", "lack", "makes", "link", "kinds") and value and not BANNED.search(value), at
             tr[key] = value
     assert len(turns) == 5, path.name
     assert len({ideas[t["idea"]]["family"] for t in turns}) == 5, (path.name, "five different families")
@@ -91,8 +114,9 @@ def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
     for i, tr in enumerate(turns):
         where = f"{path.name} [{i + 1}]"
         idea = ideas[tr["idea"]]
-        assert len(tr["question"].split()) <= 16, where
+        assert len(tr["question"].split()) <= 13 and tr["question"].startswith("Name ") and tr["question"].count(".") == 1, (where, "one short sentence that starts with Name")
         said = " ".join([tr["title"], tr["question"], tr["hint"], *(a["why"] for a in tr["answers"] if a["tier"] == 9)]).lower()
+        assert not set(tr["fits"]) & set(tr["never"]), (where, set(tr["fits"]) & set(tr["never"]))
         assert idea["name"].lower() not in said, (where, "the idea is named before the answer")
         seen: dict[str, str] = {}
         for a in tr["answers"]:
@@ -110,7 +134,8 @@ def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
             n = sum(a["tier"] == level for a in right)
             assert low <= n <= high, (where, n, "answers at level", level, "it must be", low, "to", high)
         out.append({"kind": "typed", "idea": tr["idea"], "title": tr["title"], "stage": i, "question": tr["question"], "hint": tr["hint"],
-                    "answers": tr["answers"], "more": more, **({"lack": True} if tr.get("lack") else {}), **({"makes": makes(tr["makes"])} if "makes" in tr else {}), "real": {k: real[tr["idea"]][k] for k in ("text", "source")}})
+                    "link": link(tr["link"], idea, where), "answers": tr["answers"], "more": more,
+                    **({"kinds": {"why": tr["kinds"], "fits": tr["fits"], "never": tr["never"]}} if tr["fits"] else {}), **({"lack": True} if tr.get("lack") else {}), **({"makes": makes(tr["makes"])} if "makes" in tr else {}), "real": {k: real[tr["idea"]][k] for k in ("text", "source")}})
     return {"turns": out}
 
 

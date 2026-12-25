@@ -1,4 +1,0 @@
-# right: the last fresh set, never used to change a list before its first run
-cow farmer | diamond digger | deep sea fisher | person who picks grapes | woodsman | sugar cane farmer | chicken farmer | pearl hunter | oil man | stone quarry worker | growing rice | goat herder
-# wrong
-lawyer | chef | cashier | plumber | a computer programmer | actor

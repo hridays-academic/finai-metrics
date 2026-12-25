@@ -779,4 +779,31 @@ LEAGUE_SCHEMA_STATEMENTS = [
         at TIMESTAMPTZ NOT NULL DEFAULT now()
     )
     """,
+    # Phase 38 (v29): answers looked up once and remembered, and plain counts
+    # of how often each answer is given. Neither says anything about who.
+    """
+    CREATE TABLE IF NOT EXISTS skyline_lookups (
+        day_n INTEGER NOT NULL,
+        turn INTEGER NOT NULL,
+        typed TEXT NOT NULL,
+        status TEXT NOT NULL,
+        shown TEXT NOT NULL DEFAULT '',
+        thing TEXT,
+        kind TEXT,
+        tier INTEGER,
+        why TEXT,
+        views BIGINT,
+        at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        PRIMARY KEY (day_n, turn, typed)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS skyline_answer_counts (
+        day_n INTEGER NOT NULL,
+        turn INTEGER NOT NULL,
+        answer TEXT NOT NULL,
+        n INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (day_n, turn, answer)
+    )
+    """,
 ]

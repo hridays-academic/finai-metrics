@@ -1,200 +1,233 @@
 # Day 7.
 
+
 [1] derived-demand | A thousand new houses
-question: Suddenly everyone wants a new house. What do builders need more of?
+question: Name something you need to build a house.
 hint: Type one thing
+link: Builders only want this because somebody wants a house. When people want one thing because of another, that's *derived demand*.
+kinds: builders need that only when somebody wants a building.
+fits 25: building_material tool rock wood plumbing metal builder_job door_thing machine
+never: food_all fruit instrument toy animal clothing sports_gear jewellery cosmetic drink
 answers:
+100 | Hungry builders work slowly, so even the sandwich shop gets busier. | tea for the builders = sandwiches for the workers = lunch = food for the workers = tea = snacks for the workers = sandwiches = biscuits = food
+100 | Paper comes before bricks: no plan, no house. | planning permission = permits = permission = plans = blueprints = drawings = building permits = maps = licences
+100 | A building site has needs of its own. | portable toilets = site cabins ; skips = skip = dumpsters = portaloos ; safety signs = traffic cones = cones = security guards = signs = fences for the site
+85 | Bathrooms and kitchens are bought only when there's a home to put them in. | radiators = boilers = heaters = air conditioners = radiator
+85 | It keeps the heat in and the rain out. | gutters = drains = drain pipes = tar = sealant = waterproofing
+85 | It's a small part, and a house can't be sold without it. | wallpaper ; chimneys = bannisters = stairs = staircases ; lifts
+85 | Building is risky, so more builders need more protection. | safety boots = gloves = boots = safety gloves = high vis vests ; goggles = safety jackets = masks
+85 | Machines on the site use a lot of it. | petrol for the machines = diesel = fuel = petrol = electricity = power ; generators
+85 | It joins one part to another. | tape measures = tape measure = spirit levels = rulers = measuring tape = levels
+50 | Every house needs somebody with this skill for a few days. | roofers = roofer = tilers ; architects = architect ; engineers = designers = surveyors = engineer
+50 | It holds the building up, so big orders go in first. | marble = granite = slate
+50 | Every room has some, so a street of houses needs thousands. | roof tiles = roofs = roof sheets
+50 | Water and power have to reach every room. | light bulbs = lights = switches = sockets = plugs = lamps
+50 | More houses at once means more of these at work at once. | diggers = big yellow diggers = jcb = bulldozers = excavators = digger ; cranes = machines that lift = crane ; trucks = lorries = cement trucks = truck ; ladders = ladder = scaffolding = bamboo for scaffolding = scaffolds ; mixers for the cement = cement mixers = concrete mixer = machines = equipment ; wheelbarrows = wheelbarrow = buckets = shovels = spades
+50 | Bathrooms and kitchens are bought only when there's a home to put them in. | bathtubs = baths = showers = bathtub ; sinks = sink = taps = basins = tap ; toilets = toilet = toilet seats ; kitchen cupboards = cupboards = kitchens = kitchen units = shelves
+50 | It keeps the heat in and the rain out. | insulation = roof insulation = foam = wool insulation ; plaster = plasterboard = drywall = putty
+50 | It's a small part, and a house can't be sold without it. | locks = keys = lock = door locks ; door handles = hinges = handles = door knobs = door bells = doorbell = letter boxes ; carpets = flooring = floorboards ; curtains ; fences = gates = garden walls = fence
+50 | Building is risky, so more builders need more protection. | helmets = hard hats = helmet = hard hat
+50 | It joins one part to another. | glue = tape = rope = silicone = adhesive = string
+50 | It looks small on the plan, but the house won't work without it. | spirit level = level ; trowel = plastering tools ; render ; staircase = steps ; bath = shower ; boiler = heating ; double glazing = letterbox = front door ; tarpaulin = sandpaper = paintbrush = paint brushes = rollers ; surveyor = project manager ; loan = mortgage = a bank loan ; wood glue
 25 | Nobody wants a pile of bricks for its own sake. They want the house. | bricks = brick = briks = real bricks = wall bricks = blocks
 25 | A builder buys more of this only when somebody wants a building. | cement = ciment = cement bags = concrete = conkrete = mortar = ready mix concrete
 25 | Floors, doors and roofs all start as trees. | wood = woood = timber = planks = wood for the floor = logs = plywood = lumber
-25 | More houses mean more jobs for people who can build. | workers = people = labour = more workers = persons who build = lots of strong people = helpers = builders = mistri = staff = construction workers = men = builders to help = more people = more builders = extra workers = people to build = people who build ; bricklayers = masons = mason = bricklayer
+25 | More houses mean more jobs for people who can build. | workers = people = labour = more workers = persons who build = lots of strong people = helpers = builders = mistri = staff = construction workers = men = builders to help = more people = more builders = extra workers = people to build = people who build ; bricklayers = masons = mason = bricklayer ; builder = team of builders = labourers = people to build it ; joiner = tiler
 25 | Every house needs somebody with this skill for a few days. | electricians = electrision = electrician ; plumbers = plummers = plumber ; painters = men who paint = painter ; carpenters = carpenter = joiners
-50 | Every house needs somebody with this skill for a few days. | roofers = roofer = tilers ; architects = architect ; engineers = designers = surveyors = engineer
 25 | It holds the building up, so big orders go in first. | steel = stell = iron rods = steel bars = metal = iron = steel beams = rebar = beams ; stones = stone = gravel = bajri = rocks ; sand = river sand
-50 | It holds the building up, so big orders go in first. | marble = granite = slate
 25 | Every room has some, so a street of houses needs thousands. | glass = panes of glass ; windows = windos = window = window frames ; doors = door = front doors ; paint = whitewash = wall paint = varnish ; tiles = tyles = floor tiles = bathroom tiles ; nails = screws = nail = nuts and bolts = screw = bolts
-50 | Every room has some, so a street of houses needs thousands. | roof tiles = roofs = roof sheets
 25 | Water and power have to reach every room. | pipes = tubes for the water = pipe = water pipes ; wires = wire = cables = cables for electricity = wiring
-50 | Water and power have to reach every room. | light bulbs = lights = switches = sockets = plugs = lamps
 25 | More houses at once means more of these at work at once. | tools = tool = tool boxes = power tools = electric drills = more tools ; hammers = hamers = hammer = drills = saws = drill = spanners = screwdrivers ; vans
-50 | More houses at once means more of these at work at once. | diggers = big yellow diggers = jcb = bulldozers = excavators = digger ; cranes = machines that lift = crane ; trucks = lorries = cement trucks = truck ; ladders = ladder = scaffolding = bamboo for scaffolding = scaffolds ; mixers for the cement = cement mixers = concrete mixer = machines = equipment ; wheelbarrows = wheelbarrow = buckets = shovels = spades
 25 | A house has to stand somewhere. | land = plots = plot = space = building land ; money = loans = cash = bank loans
 25 | It's the material that houses are made of, whatever the kind. | materials = building materials = material of construction = supplies = raw materials = stuff to build with = more materials
 25 | Bathrooms and kitchens are bought only when there's a home to put them in. | ovens
-50 | Bathrooms and kitchens are bought only when there's a home to put them in. | bathtubs = baths = showers = bathtub ; sinks = sink = taps = basins = tap ; toilets = toilet = toilet seats ; kitchen cupboards = cupboards = kitchens = kitchen units = shelves
-85 | Bathrooms and kitchens are bought only when there's a home to put them in. | radiators = boilers = heaters = air conditioners = radiator
-50 | It keeps the heat in and the rain out. | insulation = roof insulation = foam = wool insulation ; plaster = plasterboard = drywall = putty
-85 | It keeps the heat in and the rain out. | gutters = drains = drain pipes = tar = sealant = waterproofing
-50 | It's a small part, and a house can't be sold without it. | locks = keys = lock = door locks ; door handles = hinges = handles = door knobs = door bells = doorbell = letter boxes ; carpets = flooring = floorboards ; curtains ; fences = gates = garden walls = fence
-85 | It's a small part, and a house can't be sold without it. | wallpaper ; chimneys = bannisters = stairs = staircases ; lifts
-50 | Building is risky, so more builders need more protection. | helmets = hard hats = helmet = hard hat
-85 | Building is risky, so more builders need more protection. | safety boots = gloves = boots = safety gloves = high vis vests ; goggles = safety jackets = masks
 25 | Machines on the site use a lot of it. | water
-85 | Machines on the site use a lot of it. | petrol for the machines = diesel = fuel = petrol = electricity = power ; generators
-50 | It joins one part to another. | glue = tape = rope = silicone = adhesive = string
-85 | It joins one part to another. | tape measures = tape measure = spirit levels = rulers = measuring tape = levels
 25 | New homes are often built with a power station on the roof. | solar panels = solar panel = wind turbines = batteries = smart meters
 25 | Metal that's light and doesn't rust is useful all over a house. | aluminium ; copper = aluminum = zinc = lead = copper wire = plastic pipes = plastic
-100 | Hungry builders work slowly, so even the sandwich shop gets busier. | tea for the builders = sandwiches for the workers = lunch = food for the workers = tea = snacks for the workers = sandwiches = biscuits = food
-100 | Paper comes before bricks: no plan, no house. | planning permission = permits = permission = plans = blueprints = drawings = building permits = maps = licences
 25 | A building site has needs of its own. | training courses = apprentices = building colleges = trainees = schools for builders
-100 | A building site has needs of its own. | portable toilets = site cabins ; skips = skip = dumpsters = portaloos ; safety signs = traffic cones = cones = security guards = signs = fences for the site
 25 | Before the bricks come the holes and the tests. | dynamite = drilling machines = soil tests = road rollers = asphalt = piling machines
+25 | No house stands up without it. | wooden beams = trees ; girders ; roof = roofing = slates ; walls = wall = floor = floors = foundations = foundation ; saw = screwdriver = spanner = shovel = spade ; bulldozer = cement mixer = excavator ; plan = blueprint = a design ; a place = place to build = plot of land = somewhere to build ; permit = building permission = licence ; bricks and cement = mud = clay ; gas = plumbing ; time = patience = strength ; window glass = glass panes
+25 | It looks small on the plan, but the house won't work without it. | tarmac = driveway ; breeze blocks = panels ; chisel = pliers
 no | A house doesn't need any of that to be built. | ice cream = shoes for babies = school books = fish = football = tickets = perfume = bananas = flowers = toys = lipstick = songs = movies = violin = cows = medicine = chocolate = video games = pencils for school = cakes = plane = cat = crisps = watches = jewellery = trousers = poems = submarine = tennis balls = shampoo = sushi = rockets = dentists
 no | That comes later, once the house is finished. | furniture = sofa = beds = tv = bed = people to live there = buyers = estate agents
 
 [2] market-segment | If the shoe fits
-question: Who might need their own special kind of shoes?
-hint: Type a group of people
+question: Name someone who needs special shoes.
+hint: Type a kind of person
+link: A shoe company can make shoes just for this group. A group of buyers who need the same thing is a *market segment*.
+kinds: ordinary shoes wouldn't do for that.
+fits 25: athlete dancer_job soldier_job medical_job worker_job climber performer_job
+never: animal plant furniture vehicle device weather
 answers:
+100 | It's a small group, and it would love a shop of its own. | people with six toes = people with odd feet = people with different sized feet = people with extra toes ; beekeepers = lab workers
+100 | Four feet, four shoes, and an owner who pays. | horses = horse = my dog = dogs = dog = police dogs = cats = rescue dogs = donkeys
+100 | Shoes for this dance come with bells, or the dancers wear none. | kathak dancers = bharatanatyam dancers = classical dancers = morris dancers = kathakali dancers
+85 | Feet in water need grip, or fins. | surfers = people at the beach = people in the rain
+85 | A shop with only three widths leaves them out. | diabetics = people with diabetes = patients = ill people = sick people ; pregnant women = mothers = pregnant ladies = women with swollen feet
+85 | The shoes are part of the music. | tap dancers = tap dancer = flamenco dancers = irish dancers = ballroom dancers = salsa dancers = line dancers
+85 | They carry on whatever the weather. | postman = postmen = delivery drivers = delivery people = couriers = dog walkers = refuse collectors = bin men ; cleaners = butchers = window cleaners = car washers = fishmongers ; referees = umpires = coaches = linesmen
+85 | Big shoes are half the joke. | clowns = clown = circus clowns = mascots = people in costumes
+85 | It takes strong ankles and a very odd boot. | ski jumpers = bobsledders = curlers = sumo wrestlers ; weightlifters = weight lifters = bowling players = ten pin bowlers = trampolinists
+50 | They jump, stop and turn all the time. | golfers = golfer = golf players ; gymnasts ; boxers = wrestlers ; fencers = kabaddi players
+50 | One heavy thing falling is enough to need a steel toe. | mechanics ; firefighters = fire fighter = firemen = firefighter ; electricians = workers with electricity = electrician
+50 | They're on their feet all day long. | nurses = nurces = nurse = people who stand all day = hospital workers = people who work in hospitals ; surgeons = doctor = dentists ; waiters = chefs = cooks = kitchen workers = waitresses = chef ; hairdressers ; police officers = police = security guards = policemen
+50 | Rough ground asks for a thick sole. | hikers = trekkers = walkers = hiker = campers = people who hike = people who walk a lot = people who go trekking ; climbers = climers = mountain climbers = rock climbers = mountaineers = climber = people who climb mountains = people who climb = rock climber ; soldiers = army = soldier = the army ; gardeners = rice farmers = farmer = farm workers
+50 | Ordinary shoes don't work on snow or ice. | skiers = snowboarders = skier ; ice skaters = skaters = figure skaters = roller skaters = ice hockey players ; persons who work in the snow = people in cold countries = polar explorers = people who live in the snow = eskimos = postmen in winter
+50 | The shoe has to fit the pedal, the board or the stirrup. | cyclists = cyclers = cyclist = bike riders ; horse riders = jockeys = horse rider = cowboys = cowgirls
+50 | It's for one special day, and it has to match the clothes. | brides = bride = grooms = wedding guests = bridesmaids
+50 | A shop with only three widths leaves them out. | people with big feet = people with wide feet = people with large feet = people with small feet = big people ; people with flat feet = persons with pain in the feet = people with foot pain = people with sore feet = people with bad knees
+50 | On the Moon, a boot has to hold its own air. | astronauts = astranauts = astronaut = spacemen = moon walkers
+50 | The wrong shoes would slow them down, or hurt. | ice skater = figure skater = roller skater = skater ; bowler at a bowling alley = bowling player = ten pin bowler ; person with big feet ; person with small feet ; disabled person = person with a disability = wheelchair user = someone with one leg = someone with a prosthetic leg ; person with bad feet = injured person = someone with a broken foot = person with bunions ; princess = model ; welder = mechanic = miner ; jockey = cowboy ; long jumper = high jumper = hurdler = javelin thrower ; wrestler = boxer = fencer = weightlifter ; flamenco dancer = salsa dancer ; fisherman = surfer ; snowboarder = snow boarder = ice hockey player = person who lives in the snow ; pilot = racing driver = race car driver ; hairdresser = cleaner = shop worker = person who stands all day ; spy = superhero = ninja ; king = queen ; pregnant woman = person with diabetes ; police horse ; people who work in the snow
 25 | They run for miles, so they pay for shoes that soften every step. | runners = runers = people who run = the people who run = joggers = sprinters = running people = marathon runners = marathon runner
 25 | Studs grip wet grass. Ordinary shoes slide. | footballers = footballars = football players = soccer players = footballer = people who play football = football team ; rugby players = hockey players = american football players = rugby player
 25 | Dancers need to feel the floor through their shoes. | dancers = dancars = dancer = dance students = people who dance = girls who dance ; ballet dancers = balerinas = ballerinas = ballet dancer = ballerina
 25 | Each sport moves feet in its own way, so makers sell a shoe for each one. | athletes = sports people = sportsmen = athlete = players = sports players = sportspeople = sportswomen = people who do sport = people who play sports = sporty people
 25 | Small feet grow fast and need soft soles. | babies = baby = toddlers learning to walk = toddlers = toddler = newborns ; kids = children = school pupils = pupils = students = school children = child = school kids
 25 | They jump, stop and turn all the time. | basketball players = basketballers = basketball player ; tennis players = badminton players = squash players = people who play tennis ; volleyball players = netball players ; cricketers = cricket players = bowlers = cricketer = batsmen ; cheerleaders
-50 | They jump, stop and turn all the time. | golfers = golfer = golf players ; gymnasts ; boxers = wrestlers ; fencers = kabaddi players
 25 | One heavy thing falling is enough to need a steel toe. | builders = construction workers = bilders = builder = bricklayers = people who build houses = people who work on building sites ; workers = factory workers = warehouse workers = miners = dock workers = factory staff = people who work in factories
-50 | One heavy thing falling is enough to need a steel toe. | mechanics ; firefighters = fire fighter = firemen = firefighter ; electricians = workers with electricity = electrician
 25 | They're on their feet all day long. | doctors ; teachers who stand = teachers = shop assistants = cashiers
-50 | They're on their feet all day long. | nurses = nurces = nurse = people who stand all day = hospital workers = people who work in hospitals ; surgeons = doctor = dentists ; waiters = chefs = cooks = kitchen workers = waitresses = chef ; hairdressers ; police officers = police = security guards = policemen
 25 | Rough ground asks for a thick sole. | farmers
-50 | Rough ground asks for a thick sole. | hikers = trekkers = walkers = hiker = campers = people who hike = people who walk a lot = people who go trekking ; climbers = climers = mountain climbers = rock climbers = mountaineers = climber = people who climb mountains = people who climb = rock climber ; soldiers = army = soldier = the army ; gardeners = rice farmers = farmer = farm workers
-50 | Ordinary shoes don't work on snow or ice. | skiers = snowboarders = skier ; ice skaters = skaters = figure skaters = roller skaters = ice hockey players ; persons who work in the snow = people in cold countries = polar explorers = people who live in the snow = eskimos = postmen in winter
 25 | Older feet need shoes that are easy to put on and hard to slip in. | old people = elderly people = grandparents = grandma = senior citizens = pensioners = the elderly = grannies
 25 | Feet in water need grip, or fins. | swimmers = divers = scuba divers = swimmer = people who swim = water sports people ; sailors = fishermen = sailor ; people who live in rainy places = beach goers
-85 | Feet in water need grip, or fins. | surfers = people at the beach = people in the rain
 25 | The shoe has to fit the pedal, the board or the stirrup. | motorcyclists = bikers = racing drivers = motorbike riders = drivers = f1 drivers ; skateboarders = skateboarder
-50 | The shoe has to fit the pedal, the board or the stirrup. | cyclists = cyclers = cyclist = bike riders ; horse riders = jockeys = horse rider = cowboys = cowgirls
 25 | It's for one special day, and it has to match the clothes. | models = actors = performers = film stars = singers = celebrities ; businessmen = office workers = lawyers = business people = bankers = people at interviews
-50 | It's for one special day, and it has to match the clothes. | brides = bride = grooms = wedding guests = bridesmaids
 25 | A shop with only three widths leaves them out. | someone with one leg longer = disabled people = people with one leg = wheelchair users = people with disabilities = blind people = amputees = people with fake legs
-50 | A shop with only three widths leaves them out. | people with big feet = people with wide feet = people with large feet = people with small feet = big people ; people with flat feet = persons with pain in the feet = people with foot pain = people with sore feet = people with bad knees
-85 | A shop with only three widths leaves them out. | diabetics = people with diabetes = patients = ill people = sick people ; pregnant women = mothers = pregnant ladies = women with swollen feet
 25 | Fashion divides buyers as well as sport does. | women who walk in heels = women = ladies = girls = women who wear heels ; men = boys ; teenagers = men who wear suits ; short people = people who want to look taller = tall people who want flat shoes = tall people ; rich people = sneaker collectors = collectors = fashion lovers ; vegans = vegan people
-85 | The shoes are part of the music. | tap dancers = tap dancer = flamenco dancers = irish dancers = ballroom dancers = salsa dancers = line dancers
-85 | They carry on whatever the weather. | postman = postmen = delivery drivers = delivery people = couriers = dog walkers = refuse collectors = bin men ; cleaners = butchers = window cleaners = car washers = fishmongers ; referees = umpires = coaches = linesmen
-50 | On the Moon, a boot has to hold its own air. | astronauts = astranauts = astronaut = spacemen = moon walkers
 25 | Big shoes are half the joke. | circus performers = acrobats = tightrope walkers = stilt walkers ; magicians
-85 | Big shoes are half the joke. | clowns = clown = circus clowns = mascots = people in costumes
 25 | It's a small group, and it would love a shop of its own. | elves = giants = giant = bigfoot = cinderella = spies = robots = ghosts who dance ; witches ; santa = superheroes = princesses = pirates = robbers = burglars ; ninjas = zombies ; scientists = people in clean rooms = archaeologists = lighthouse keepers
-100 | It's a small group, and it would love a shop of its own. | people with six toes = people with odd feet = people with different sized feet = people with extra toes ; beekeepers = lab workers
-100 | Four feet, four shoes, and an owner who pays. | horses = horse = my dog = dogs = dog = police dogs = cats = rescue dogs = donkeys
-100 | Shoes for this dance come with bells, or the dancers wear none. | kathak dancers = bharatanatyam dancers = classical dancers = morris dancers = kathakali dancers
-85 | It takes strong ankles and a very odd boot. | ski jumpers = bobsledders = curlers = sumo wrestlers ; weightlifters = weight lifters = bowling players = ten pin bowlers = trampolinists
+25 | They need shoes that ordinary people never think about. | football player = soccer player = messi = ronaldo ; runner = sprinter = usain bolt ; michael jordan = lebron james ; virat kohli = bowler ; tennis player = hockey player = badminton player ; construction worker = factory worker ; surgeon ; policeman = police officer = fireman ; gymnast ; mountain climber = mountaineer ; old person = grandad ; diver = scuba diver ; waiter = gardener
 no | No feet, no shoes. Think of a group of people. | snakes = fish = table = cars = trees = moon = bananas = book = water = clouds = worms = whales = stones = phone = computers = pizza = house = sun = rain = homework = sofa = sandwich = river = jellyfish = chair = music = cheese = train = bricks = grass = box = windows = milk = door
 
 [3] consumer-protection | Give me my money back
-question: You buy something, then want your money back. What could be wrong with it?
-hint: Type one problem
+question: Name a reason to ask for your money back.
+hint: Type one reason
+link: In many countries the law makes a shop put this right. Rules that keep buyers safe from bad sellers are called *consumer protection*.
 answers:
-25 | A thing you buy has to do its job. If it doesn't, you can take it back. | broken = brokken = broked = it's broken = it is broken = its broke = it broke = broke = smashed = it came broken = the lid is broken = the glass is broken = it arrived broken = arrived broken = snapped = it snapped = it was already broken ; not working = it doesn't work = dosnt work = doesnt work = it is not functioning = it does not work = not functioning = it won't turn on = it wont start = the buttons don't work = doesn't turn on ; damaged = dammaged = it's damaged = it arrived damaged ; defect = it has a defect = faulty = defective piece = defective = a fault = it's faulty = fault = factory fault
-25 | The label says one thing and the shoe says another. | wrong size = wrong sise = it doesn't fit = it doesn't fit me = doesnt fit = the size is wrong ; too small = it's too small = too tight = too short = too tight on me = it's tight = too short for me ; too big = it's too big = too large = too long = too loose
-25 | Selling old food as fresh is against the law in most countries. | out of date = expired = expird = it's out of date = expiry date is over = past its date = expired food = too old = old
-50 | Selling old food as fresh is against the law in most countries. | mouldy = it's mouldy = rotten = it's rotten = mould on it = moldy = gone bad = gone off = the milk is sour = gone off food = the food is bad = bad food = it was rotten ; sour ; stale = stale sweets ; tastes bad = it tastes bad = bad taste = tastes horrible = wrong flavour = tastes funny ; the food had a hair = hair in it = a hair in it = there is a spider in it = it has bugs = insects in it = a worm in it = there's a fly in it = bugs in it
-25 | The seller promised one thing and sent another. | wrong colour = it's the wrong colour = wrong color = they sent me another color = different colour
-50 | The seller promised one thing and sent another. | wrong item = it's the wrong item = wrong product = it's the wrong model = different thing = not what i ordered = they sent the wrong thing = wrong model ; isn't what the picture showed = not like the picture = it isn't what the picture showed = the thing is not like in the photo = looks different = different from the photo = not as described = not like the advert ; arrived late = it arrived late = it came too late = late = never arrived = it never came
-25 | It was sold as the real thing, and it isn't. | fake = it's fake = duplicate product = duplicate = copy = it is fake = a copy = counterfeit = not original = not genuine
-50 | It was sold as the real thing, and it isn't. | not real leather = it's not real leather = it's plastic not gold = not real gold = the gold is fake = wrong material = plastic
-25 | You can see it as soon as the box is open. | hole = there's a hole in it = it has a hole = holes in it = holes ; torn = it's torn = ripd = ripped = stitching is open = a tear = the sole came off = it came apart ; scratched = scrached = it's scratched = scratches = a scratch = dent ; cracked = craked = the screen is cracked = a crack = it's cracked = chipped ; bent = crooked ; melted = it's melted = squashed = wrong shape
-50 | You can see it as soon as the box is open. | dented ; stain = it has a stain = dirty = it's dirty = stained = not clean = marks on it
-25 | A set with something missing isn't a set. | part missing = a part is missing = missing piece = it is missing one piece = missing parts = missing = a piece is missing = something is missing = incomplete ; no manual
-50 | A set with something missing isn't a set. | only one shoe in the box = only one shoe = one shoe = two left shoes = it's empty = empty ; empty box = nothing in the box ; instructions are missing = no instructions = no charger ; no batteries
-25 | It should last longer than a day. | stopped working after a day = it stopped working after a day = it stopped working = breaks easily = breaks quickly = it broke after one day = broke in one day = it stopped after one day = stopped after a week = died after a day ; bad quality = it's bad quality = the product is from bad quality = poor quality = low quality = badly made = cheap material = cheap quality
-50 | It should last longer than a day. | the head fell off my toy = the wheel fell off = it fell apart = something fell off = a button fell off
-25 | New should mean new. | used before = it's been used before = second hand = already used = used = it was opened before = someone opened it already = opened = the seal is broken = half eaten = someone used it = worn already = seal broken
-50 | New should mean new. | the battery is dead = battery problem = battery doesn't last = bad battery = the battery dies fast = charger not working = my robot is dead = battery dies = battery dies quickly = battery runs out fast = dead battery
-25 | It could hurt somebody, so the shop has to take it back. | sparks ; sharp edges = it has sharp edges = sharp = choking hazard ; small parts = splinters ; it burns my skin = gives me a rash = it's allergic to me = i'm allergic to it = allergy = it made me sick = made me ill = rash ; food poisoning
-50 | It could hurt somebody, so the shop has to take it back. | dangerous = it's dangerous = not safe = unsafe = it's not safe for babies = it could hurt someone = harmful ; it gives electric shocks = electric shock = shocks = loose wires = it caught fire = it exploded = catches fire
+100 | A shop must own what it sells. | stolen = it's stolen = it was stolen = stolen goods = stolen phone = locked phone = someone else's
+100 | A factory or a government sometimes asks for these back. | recalled = recall = product recall = banned = banned chemicals = poisonous paint = toxic = lead paint = poison ; it spies on me = it has a virus
+100 | It's rare, but it has happened. | still has the security tag = security tag = price tag stuck = can't open it = packaging stuck
+100 | It works, but only for somebody else. | wrong language = instructions in another language = left handed = for the wrong hand = wrong voltage = only works in another country
 85 | It could hurt somebody, so the shop has to take it back. | it overheats = overheating = gets too hot = it gets hot = smoke comes out
-25 | You notice it only when you use it. | no sound
-50 | You notice it only when you use it. | leaks = it leaks = leaking = leaky = drips ; strange noise = it makes a strange noise = noisy = it's too loud = makes noise = the sound is bad = bad sound ; the zip is stuck = zip broken = broken zip = zip stuck = stuck = it's jammed ; it smells bad = smely = smells = bad smell = smells like feet = smelly = it smells = it stinks
 85 | You notice it only when you use it. | the plug doesn't fit = wrong plug = won't connect = not compatible = doesn't fit my phone ; it turns off alone = keeps turning off = slow = too slow = it freezes = crashes = laggy
-50 | One wash shouldn't ruin it. | colour washes out = the colour washes out = colour is going = the paint comes off = colour fades = colour ran = paint comes off = the colour runs ; it shrinks = it shrank = shrunk = shrank in the wash
-25 | Shops can't say things about a product that aren't true. | the warranty is false = no warranty = false guarantee ; no guarantee
 85 | Shops can't say things about a product that aren't true. | the label lied = label is wrong = false advertising = wrong label = lies on the box = lied about it = it was a lie = misleading ; weighs less than it says = less than it says = short weight = not enough in the packet = half empty = less inside = underweight
 85 | A book with a gap in it is no use to anyone. | missing pages = the book has missing pages = pages missing = torn pages = printed wrong ; blurry ; spelling mistakes = printed upside down
 85 | You paid more than the price you were shown. | overcharged = wrong price = too expensive ; charged twice = i paid too much = charged too much = cost more than they said
-100 | A shop must own what it sells. | stolen = it's stolen = it was stolen = stolen goods = stolen phone = locked phone = someone else's
+50 | Selling old food as fresh is against the law in most countries. | mouldy = it's mouldy = rotten = it's rotten = mould on it = moldy = gone bad = gone off = the milk is sour = gone off food = the food is bad = bad food = it was rotten ; sour ; stale = stale sweets ; tastes bad = it tastes bad = bad taste = tastes horrible = wrong flavour = tastes funny ; the food had a hair = hair in it = a hair in it = there is a spider in it = it has bugs = insects in it = a worm in it = there's a fly in it = bugs in it
+50 | The seller promised one thing and sent another. | wrong item = it's the wrong item = wrong product = it's the wrong model = different thing = not what i ordered = they sent the wrong thing = wrong model ; isn't what the picture showed = not like the picture = it isn't what the picture showed = the thing is not like in the photo = looks different = different from the photo = not as described = not like the advert ; arrived late = it arrived late = it came too late = late = never arrived = it never came
+50 | It was sold as the real thing, and it isn't. | not real leather = it's not real leather = it's plastic not gold = not real gold = the gold is fake = wrong material = plastic
+50 | You can see it as soon as the box is open. | dented ; stain = it has a stain = dirty = it's dirty = stained = not clean = marks on it
+50 | A set with something missing isn't a set. | only one shoe in the box = only one shoe = one shoe = two left shoes = it's empty = empty ; empty box = nothing in the box ; instructions are missing = no instructions = no charger ; no batteries
+50 | It should last longer than a day. | the head fell off my toy = the wheel fell off = it fell apart = something fell off = a button fell off
+50 | New should mean new. | the battery is dead = battery problem = battery doesn't last = bad battery = the battery dies fast = charger not working = my robot is dead = battery dies = battery dies quickly = battery runs out fast = dead battery
+50 | It could hurt somebody, so the shop has to take it back. | dangerous = it's dangerous = not safe = unsafe = it's not safe for babies = it could hurt someone = harmful ; it gives electric shocks = electric shock = shocks = loose wires = it caught fire = it exploded = catches fire
+50 | You notice it only when you use it. | leaks = it leaks = leaking = leaky = drips ; strange noise = it makes a strange noise = noisy = it's too loud = makes noise = the sound is bad = bad sound ; the zip is stuck = zip broken = broken zip = zip stuck = stuck = it's jammed ; it smells bad = smely = smells = bad smell = smells like feet = smelly = it smells = it stinks
+50 | One wash shouldn't ruin it. | colour washes out = the colour washes out = colour is going = the paint comes off = colour fades = colour ran = paint comes off = the colour runs ; it shrinks = it shrank = shrunk = shrank in the wash
+50 | You paid for something that never happened. | cancelled = event cancelled = concert cancelled = flight cancelled = cancelled flight = holiday cancelled = match cancelled ; it never arrived = didn't arrive = lost in the post = not delivered = never came = it didn't come ; delayed = delayed flight = late delivery = train delay = train was late = food arrived cold = it came late ; bad service = rude staff = bad haircut = rude waiter ; paid twice = they charged me too much = charged the wrong amount = subscription i forgot = still charged after cancelling ; hotel was dirty = dirty room = noisy hotel = bad hotel ; bad film = film was boring = game is boring = boring
+50 | A shop should never have sold it like that. | doesn't look like the picture = it looked different online ; insects in the food = bug in my food = worm in the apple = fly in my soup = hair in my food ; food was raw = undercooked = burnt food = cold food ; keeps crashing = laptop is slow = freezes = screen is broken = cracked screen = wont turn on = won't charge ; opened already = seal is broken = box was open ; dead flowers = dead plant ; wobbly = uncomfortable = shoes hurt = too heavy ; exploded ; fake ticket = fake tickets ; glass in my food = plastic in my food
+25 | A thing you buy has to do its job. If it doesn't, you can take it back. | broken = brokken = broked = it's broken = it is broken = its broke = it broke = broke = smashed = it came broken = the lid is broken = the glass is broken = it arrived broken = arrived broken = snapped = it snapped = it was already broken ; not working = it doesn't work = dosnt work = doesnt work = it is not functioning = it does not work = not functioning = it won't turn on = it wont start = the buttons don't work = doesn't turn on ; damaged = dammaged = it's damaged = it arrived damaged ; defect = it has a defect = faulty = defective piece = defective = a fault = it's faulty = fault = factory fault
+25 | The label says one thing and the shoe says another. | wrong size = wrong sise = it doesn't fit = it doesn't fit me = doesnt fit = the size is wrong ; too small = it's too small = too tight = too short = too tight on me = it's tight = too short for me ; too big = it's too big = too large = too long = too loose
+25 | Selling old food as fresh is against the law in most countries. | out of date = expired = expird = it's out of date = expiry date is over = past its date = expired food = too old = old
+25 | The seller promised one thing and sent another. | wrong colour = it's the wrong colour = wrong color = they sent me another color = different colour
+25 | It was sold as the real thing, and it isn't. | fake = it's fake = duplicate product = duplicate = copy = it is fake = a copy = counterfeit = not original = not genuine
+25 | You can see it as soon as the box is open. | hole = there's a hole in it = it has a hole = holes in it = holes ; torn = it's torn = ripd = ripped = stitching is open = a tear = the sole came off = it came apart ; scratched = scrached = it's scratched = scratches = a scratch = dent ; cracked = craked = the screen is cracked = a crack = it's cracked = chipped ; bent = crooked ; melted = it's melted = squashed = wrong shape
+25 | A set with something missing isn't a set. | part missing = a part is missing = missing piece = it is missing one piece = missing parts = missing = a piece is missing = something is missing = incomplete ; no manual
+25 | It should last longer than a day. | stopped working after a day = it stopped working after a day = it stopped working = breaks easily = breaks quickly = it broke after one day = broke in one day = it stopped after one day = stopped after a week = died after a day ; bad quality = it's bad quality = the product is from bad quality = poor quality = low quality = badly made = cheap material = cheap quality
+25 | New should mean new. | used before = it's been used before = second hand = already used = used = it was opened before = someone opened it already = opened = the seal is broken = half eaten = someone used it = worn already = seal broken
+25 | It could hurt somebody, so the shop has to take it back. | sparks ; sharp edges = it has sharp edges = sharp = choking hazard ; small parts = splinters ; it burns my skin = gives me a rash = it's allergic to me = i'm allergic to it = allergy = it made me sick = made me ill = rash ; food poisoning
+25 | You notice it only when you use it. | no sound
+25 | Shops can't say things about a product that aren't true. | the warranty is false = no warranty = false guarantee ; no guarantee
 25 | A factory or a government sometimes asks for these back. | virus = hacked = steals my data
-100 | A factory or a government sometimes asks for these back. | recalled = recall = product recall = banned = banned chemicals = poisonous paint = toxic = lead paint = poison ; it spies on me = it has a virus
 25 | It's rare, but it has happened. | it bites = glitter everywhere = it's alive = haunted = a mouse in it = a snake in the box = a note inside
-100 | It's rare, but it has happened. | still has the security tag = security tag = price tag stuck = can't open it = packaging stuck
-100 | It works, but only for somebody else. | wrong language = instructions in another language = left handed = for the wrong hand = wrong voltage = only works in another country
+25 | It wasn't what you paid for, so you can ask for the money back. | not working properly ; it broke after a day = broke straight away ; didn't fit ; out of date food ; wrong thing = they sent the wrong one = got the wrong thing ; scam = i got scammed = it was a scam = got tricked = they lied = lied to = they lied about it ; parts missing = pieces missing ; not good enough ; ripped clothes = split ; damaged in the post = came broken = it was broken when i got it
+25 | Many shops allow that for a few days, if it's unused. | changed my mind = i changed my mind = i don't want it = don't want it any more = i regret it ; i don't like it = didn't like it = i didn't like it = not happy with it ; i already have one = bought two by accident = i bought it by mistake = bought by accident = unwanted gift ; found it cheaper = its cheaper somewhere else = cheaper in another shop ; ordered too many = bought too many
+25 | A shop should never have sold it like that. | made me sick = i got sick = allergic = allergic reaction ; faded
 no | Then keep it. What would make you take it back? | perfect = i love it = it works great = it's beautiful = good quality = it is new = it's cheap = it fits well = right size = it's clean = it is safe = good smell = happy = new = clean = works = beautiful = safe
-no | That's a change of mind. Some shops are kind about it, but nothing is wrong with the thing. | changed my mind = i don't like it = don't want it = don't need it = found it cheaper = regret = i have one already = my mum said no
 
 [4] working-capital | The cafe's shopping list
-question: What does a cafe have to buy again and again?
+question: Name something a cafe buys every week.
 hint: Type one thing
+link: The cafe pays for this every week, before customers have paid for a single cup. The money kept ready for everyday buying is *working capital*.
+kinds: a cafe uses that up and has to buy more.
+fits 25: food_all drink fruit vegetable bread cheese meat sauce spice sweet snack dairy baked juice packaging cleaning herb nut
+never: public_building furniture vehicle appliance animal clothing jewellery instrument
 answers:
+100 | Staff get through them quickly. | pens because people steal them = pens = notepads = pen = order pads
+100 | It's tiny, and nobody remembers it until it runs out. | dog treats = dog biscuits = pet treats = colouring pencils ; crayons ; coins for change = change = coins ; salt for the dishwasher = dishwasher tablets = dishwasher salt
+85 | A little adds a lot of taste, and the jar soon runs out. | mint = limes
+85 | Some customers always ask for this one. | decaf coffee = decaf = herbal tea = matcha = gluten free bread = protein powder
+85 | The till and the coffee machine need feeding as well. | receipt rolls = till rolls = receipt paper = paper for the till = till roll ; ink for the printer = printer ink = paper = ink ; coffee filters = filters = filter paper = descaler = water filters
+85 | Staff get through them quickly. | gloves = aprons = hair nets = plastic gloves = apron
+85 | They fade, so somebody has to bring new ones. | flowers for the tables = flowers = fresh flowers = plants ; newspapers = magazines = newspaper
+85 | It's tiny, and nobody remembers it until it runs out. | light bulbs = batteries = bulbs = toothpicks = air freshener = matches
+85 | Cups break, so a few new ones are always on the list. | mugs = plates = saucers = teaspoons = new cups = cutlery = jugs
+50 | It's fresh today and stale tomorrow. | croissants = pastries = doughnuts ; scones
+50 | It's in half the things on the menu. | cheese = paneer = cream cheese ; ham = bacon = sausages = meat = chicken ; tuna ; flour = baking powder = yeast ; cream = whipped cream
+50 | One goes out with every takeaway. | lids = cup lids ; paper bags = takeaway boxes = boxes = paper plates = takeaway bags = packaging ; spoons made of wood = plastic spoons = wooden spoons = spoons = forks
+50 | People take two and use one. | toilet paper = toilet roll = paper towels = hand towels = kitchen roll
+50 | A clean cafe uses it up every day. | soap = soap for wash the plates = hand soap = washing up liquid = detergent = dish soap ; cleaning spray = cleaning products = cleaning things = bleach = disinfectant = cleaning stuff = cleaning liquid = floor cleaner = cleaning cloths ; sponges = cloths = mops = a new mop = brushes = dishcloths ; bin bags = rubbish bags = garbage bags = trash bags = bin liners = rubbish sacks
+50 | Cold drinks go out of the fridge as fast as they go in. | ice = ice cubes
+50 | The bill comes back every month. | electricity = power = light = internet = wifi ; gas = gas cylinder = lpg = fuel = water bill
+50 | A little adds a lot of taste, and the jar soon runs out. | syrup = vanilla = vanilla syrup = caramel = flavours = flavoured syrup ; jam = honey = marmalade = peanut butter = nutella ; salt ; cinnamon = elaichi = ginger = herbs = nutmeg ; ketchup = mustard = mayonnaise = sauce sachets = sauces = sauce = tomato sauce
+50 | Some customers always ask for this one. | oat milk = soy milk = almond milk = soya milk = coconut milk
+50 | It makes the drink look worth the price. | marshmallows = sprinkles = chocolate flakes = toppings = little biscuits
+50 | It goes out of the door, down the sink or into the bin. | plastic forks ; cleaning supplies ; foil = cling film = baking paper ; receipts ; hand sanitiser ; caramel syrup ; chocolate chips ; frozen fruit = frozen food ; mint leaves
 25 | Every cup uses some up, so there's always another bill. | coffee = coffee beans = cofee = coffees = grains of coffee = ground coffee = coffee powder = beans
 25 | It goes into most drinks, and it won't keep for long. | milk = mlik = the milk for the cappuccino = cow milk = fresh milk
 25 | Customers use it a spoon at a time, all day long. | sugar = shugar = sugar packets = sugar sachets = sweetener ; tea = tea bags = tee = chai patti = tea leaves = green tea ; food = ingredients = drinks = supplies = stock = groceries = food items
 25 | It's fresh today and stale tomorrow. | bread = brede = the bread for the sandwiches = toast = buns = rolls = baguettes ; cakes = cake = muffins = brownies = cupcakes ; biscuits = cookies = biscuit = cookie = crackers ; fruit = bananas for smoothies = bananas = strawberries = berries = apples ; vegetables = tomatoes = lettuce = salad = onions = potatoes = cucumbers = avocados = avocado
-50 | It's fresh today and stale tomorrow. | croissants = pastries = doughnuts ; scones
 25 | It's in half the things on the menu. | butter = buter = margarine ; eggs = egg ; rice = pasta = maggi = noodles ; ice cream ; chocolate = choclate = hot chocolate powder = cocoa powder = cocoa = chocolate powder
-50 | It's in half the things on the menu. | cheese = paneer = cream cheese ; ham = bacon = sausages = meat = chicken ; tuna ; flour = baking powder = yeast ; cream = whipped cream
 25 | One goes out with every takeaway. | cups = paper cups = cup = takeaway cups = glasses ; straws = straus = straw = paper straws = wooden stirrers = stirrers
-50 | One goes out with every takeaway. | lids = cup lids ; paper bags = takeaway boxes = boxes = paper plates = takeaway bags = packaging ; spoons made of wood = plastic spoons = wooden spoons = spoons = forks
 25 | People take two and use one. | napkins = napkinns = tissues = tissus = serviettes = paper napkins = paper for clean the hands = paper towels for tables
-50 | People take two and use one. | toilet paper = toilet roll = paper towels = hand towels = kitchen roll
-50 | A clean cafe uses it up every day. | soap = soap for wash the plates = hand soap = washing up liquid = detergent = dish soap ; cleaning spray = cleaning products = cleaning things = bleach = disinfectant = cleaning stuff = cleaning liquid = floor cleaner = cleaning cloths ; sponges = cloths = mops = a new mop = brushes = dishcloths ; bin bags = rubbish bags = garbage bags = trash bags = bin liners = rubbish sacks
 25 | Cold drinks go out of the fridge as fast as they go in. | water = bottled water = water bottles ; juice = orange juice = apple juice = lemonade ; soft drinks = cold drinks = coke = fizzy drinks = soda = cola
-50 | Cold drinks go out of the fridge as fast as they go in. | ice = ice cubes
-50 | The bill comes back every month. | electricity = power = light = internet = wifi ; gas = gas cylinder = lpg = fuel = water bill
 25 | A little adds a lot of taste, and the jar soon runs out. | pepper = spices ; oil = cooking oil = olive oil = vinegar = ghee ; lemons = lemon
-50 | A little adds a lot of taste, and the jar soon runs out. | syrup = vanilla = vanilla syrup = caramel = flavours = flavoured syrup ; jam = honey = marmalade = peanut butter = nutella ; salt ; cinnamon = elaichi = ginger = herbs = nutmeg ; ketchup = mustard = mayonnaise = sauce sachets = sauces = sauce = tomato sauce
-85 | A little adds a lot of taste, and the jar soon runs out. | mint = limes
 25 | Some customers always ask for this one. | yoghurt = yogurt = curd = granola = cereal = oats ; nuts = almonds ; seeds = peanuts = walnuts ; samosas = crisps = snacks ; soup ; pizza = sandwiches
-50 | Some customers always ask for this one. | oat milk = soy milk = almond milk = soya milk = coconut milk
-85 | Some customers always ask for this one. | decaf coffee = decaf = herbal tea = matcha = gluten free bread = protein powder
-50 | It makes the drink look worth the price. | marshmallows = sprinkles = chocolate flakes = toppings = little biscuits
-85 | The till and the coffee machine need feeding as well. | receipt rolls = till rolls = receipt paper = paper for the till = till roll ; ink for the printer = printer ink = paper = ink ; coffee filters = filters = filter paper = descaler = water filters
-85 | Staff get through them quickly. | gloves = aprons = hair nets = plastic gloves = apron
-100 | Staff get through them quickly. | pens because people steal them = pens = notepads = pen = order pads
 25 | They fade, so somebody has to bring new ones. | candles
-85 | They fade, so somebody has to bring new ones. | flowers for the tables = flowers = fresh flowers = plants ; newspapers = magazines = newspaper
 25 | It's tiny, and nobody remembers it until it runs out. | plasters = first aid kit = bandages ; stickers for the cups = stickers = stamp cards = loyalty cards ; menus = chalk = price labels = labels ; mouse traps = fly paper
-85 | It's tiny, and nobody remembers it until it runs out. | light bulbs = batteries = bulbs = toothpicks = air freshener = matches
-100 | It's tiny, and nobody remembers it until it runs out. | dog treats = dog biscuits = pet treats = colouring pencils ; crayons ; coins for change = change = coins ; salt for the dishwasher = dishwasher tablets = dishwasher salt
-85 | Cups break, so a few new ones are always on the list. | mugs = plates = saucers = teaspoons = new cups = cutlery = jugs
+25 | Customers finish it, so the cafe needs more. | semi skimmed milk = oat milk cartons ; pies ; oranges ; cucumber ; fish = salmon ; sweets = chocolate bars ; cans ; bagels = wraps ; hot chocolate ; beans on toast = baked beans ; brown sauce
+25 | It goes out of the door, down the sink or into the bin. | plastic cups ; toilet rolls ; brown sugar = salt and pepper = pepper sachets
 no | A cafe buys that once and uses it for years. What runs out? | coffee machine = building = sofa = oven = car = tables = chairs = table = chair = sign = fridge = door = windows = floor = roof = tv = wall = paintings = dishwasher = air conditioner = toaster = furniture = freezer = blender = machine = machines = microwave = kettle = till
 no | A cafe wouldn't buy that. | swimming pool = elephant = house = diamonds = boat = helicopter = football = books for school = shoes for a horse = piano = phone box
 no | A cafe wins those. It can't buy them. | customers = friends = happiness = love
 
 [5] exports | Made here, loved there
-question: What from your country would people in other countries love to buy?
+question: Name something your country sells to the world.
 hint: Type one thing
+link: People in other countries pay for this, and the money comes home. Things sold to other countries are *exports*.
+kinds: countries that make a lot of that sell it all over the world.
+fits 25: food_all drink fruit vegetable clothing footwear vehicle device jewellery gemstone fabric metal instrument toy medicine spice sweet cheese alcohol film_thing mineral wood seafood furniture machine weapon meat dairy tea_drink grain nut herb cosmetic aircraft ship artwork flower fuel
+never: landform weather person road animal
 answers:
+100 | You can sell a skill as well as a thing. | recipes
+100 | It's plain to us and rare to them. | mineral water = water from our springs = bottled water = spring water = glacier water ; stamps = old coins = coins = stamps for collectors ; clay = marble = granite = stones = sand for glass
+100 | Even power can go through a cable under the sea. | electricity = solar power = wind power = hydro power = energy
+85 | A country with good farms or a long coast can feed others too. | flowers = tulips = roses = seeds = plants
+85 | It's well made, so buyers wait months for it. | engines = tools ; knives = glass = crystal = pans ; dolls = lego = teddy bears ; ships = scooters
+85 | It's light, it's costly and it fits in a small box. | medicine = medicines = vaccines = tablets ; cosmetics = makeup = skincare ; agarbatti = incense = candles = essential oils
+85 | You can sell a skill as well as a thing. | yoga classes = yoga = dance classes = cooking classes = online lessons = language lessons
+85 | You can hear or play one country in it. | guitars = drums = sitars = violins = instruments = musical instruments = flutes = bagpipes
+50 | It tastes of the place where it grew. | bananas = oranges = apples = berries = avocados = pineapples = kiwis = grapes ; olive oil = olives = oil for cooking = coconut oil ; dates = nuts = cashews = almonds = dried fruit = figs ; honey = manuka honey = maple syrup = jam = pickles
+50 | A good recipe can sell in a hundred countries. | biscuits = buiscuits = cookies = my grandma's cookies = cakes = cake ; pasta = noodles = instant noodles = pizza ; beer = wine = the wine of my region = wines ; whisky = vodka = rum = tequila = sake = gin ; kimchi = sushi = tacos ; curry = kebabs = samosas
+50 | People will pay more for something made by hand. | pottery = ceramic plates = plates = vases = tiles = porcelain = handmade pots = clay pots = pots ; handicrafts = things made by hand = handcrafts = crafts = handmade things = souvenirs ; scarves = kashmiri shawls = shawls = wool ; leather bags = leather shoes = the leather shoes = bags = shoes = leather = handbags ; art = paintings = painting = sculptures = statues
+50 | Songs and stories cross a border in a second. | music = songs = dance videos = cds = concerts ; anime = manga = comics = tv shows = dramas = series ; video games = games = computer games = apps
+50 | Fans live all over the world. | football shirts = our football team shirts = football tickets = cricket bats = jerseys = team shirts = cricket shirts
+50 | Other countries need it and don't have enough. | iron = copper from chile = copper = steel = metal = lithium = aluminium ; wood = timber = paper = rubber = bamboo ; cotton = fabric = cloth = linen ; wheat = sugar
+50 | It's well made, so buyers wait months for it. | watches = clocks = swiss watches
+50 | It's light, it's costly and it fits in a small box. | perfume = perfum = perfumes = scents
+50 | It's known all over the world for where it's from. | generic medicines = drugs ; call centres ; ayurvedic medicine = sitar = yoga mats ; cashmere ; vegemite = marmite ; plastic = chemicals = cement ; banking = insurance = engineers = doctors = workers ; bricks = sand ; umbrellas from here = pens = pencils = watches and clocks ; solar panels = batteries = microchips ; pasta sauce = chutney = peanut butter ; pashmina = kilts ; elephants made of wood
 25 | People everywhere want to taste what others eat. | food = our food = national food = traditional food = local food = dishes ; sweets = mithai = candy = desserts ; fruit = fruits = fresh fruit ; snacks = crisps = crisps in weird flavours = chips = namkeen
 25 | Clothes travel well and show where they came from. | clothes = our traditional clothes = traditional clothes = dresses = clothing = fashion = shirts = costumes
 25 | One country can make enough for many. | cars = car = electric cars = trucks ; phones = phone = mobile phones ; tea = darjeeling tea = green tea = tea leaves = black tea ; coffee = cofee = coffee beans
 25 | It tastes of the place where it grew. | mangoes = mango = alphonso mangoes ; rice = basmati rice = basmati ; spices = spises = masala = pepper = saffron = turmeric = chilli = cinnamon
-50 | It tastes of the place where it grew. | bananas = oranges = apples = berries = avocados = pineapples = kiwis = grapes ; olive oil = olives = oil for cooking = coconut oil ; dates = nuts = cashews = almonds = dried fruit = figs ; honey = manuka honey = maple syrup = jam = pickles
 25 | A good recipe can sell in a hundred countries. | cheese = chees = cheeses ; chocolate = choclate = chocolates ; bread ; sauces = hot sauce = sauce = soy sauce = ketchup
-50 | A good recipe can sell in a hundred countries. | biscuits = buiscuits = cookies = my grandma's cookies = cakes = cake ; pasta = noodles = instant noodles = pizza ; beer = wine = the wine of my region = wines ; whisky = vodka = rum = tequila = sake = gin ; kimchi = sushi = tacos ; curry = kebabs = samosas
 25 | People will pay more for something made by hand. | jewellery = jewelery = bangles = jewelry ; beads ; carpets = carpits = rugs ; blankets ; baskets ; silk = sarees = sarris = saris = kimonos ; belts
-50 | People will pay more for something made by hand. | pottery = ceramic plates = plates = vases = tiles = porcelain = handmade pots = clay pots = pots ; handicrafts = things made by hand = handcrafts = crafts = handmade things = souvenirs ; scarves = kashmiri shawls = shawls = wool ; leather bags = leather shoes = the leather shoes = bags = shoes = leather = handbags ; art = paintings = painting = sculptures = statues
 25 | Songs and stories cross a border in a second. | films = bollywood movies = movies = film = bollywood films = cartoons ; books = book = stories
-50 | Songs and stories cross a border in a second. | music = songs = dance videos = cds = concerts ; anime = manga = comics = tv shows = dramas = series ; video games = games = computer games = apps
-50 | Fans live all over the world. | football shirts = our football team shirts = football tickets = cricket bats = jerseys = team shirts = cricket shirts
 25 | Other countries need it and don't have enough. | gold = diamonds = silver = gems = jewels ; oil = gas = petrol = coal = natural gas ; corn = grain ; potatoes = flour = soybeans
-50 | Other countries need it and don't have enough. | iron = copper from chile = copper = steel = metal = lithium = aluminium ; wood = timber = paper = rubber = bamboo ; cotton = fabric = cloth = linen ; wheat = sugar
 25 | A country with good farms or a long coast can feed others too. | meat = the meat from argentina = beef = lamb = pork = chicken ; fish = seafood = salmon = prawns = shrimp ; butter = milk = milk powder = yoghurt = eggs ; cocoa = vanilla = cocoa beans = sugar cane = coconut
-85 | A country with good farms or a long coast can feed others too. | flowers = tulips = roses = seeds = plants
 25 | It's well made, so buyers wait months for it. | machines = tractors = robots ; furniture = tables = beds = chairs = ikea ; toys = wooden toys ; computers = laptops = electronics = tvs = computer chips = chips for computers ; cameras ; bicycles = motorbikes ; trains = planes
-50 | It's well made, so buyers wait months for it. | watches = clocks = swiss watches
-85 | It's well made, so buyers wait months for it. | engines = tools ; knives = glass = crystal = pans ; dolls = lego = teddy bears ; ships = scooters
 25 | It's light, it's costly and it fits in a small box. | soap = shampoo = henna
-50 | It's light, it's costly and it fits in a small box. | perfume = perfum = perfumes = scents
-85 | It's light, it's costly and it fits in a small box. | medicine = medicines = vaccines = tablets ; cosmetics = makeup = skincare ; agarbatti = incense = candles = essential oils
 25 | You can sell a skill as well as a thing. | software = websites = computer programs = it services = apps for phones ; holidays = beach holidays = tours ; hotels = our beaches = trips here = tourism = university places
-85 | You can sell a skill as well as a thing. | yoga classes = yoga = dance classes = cooking classes = online lessons = language lessons
-100 | You can sell a skill as well as a thing. | recipes
 25 | You can hear or play one country in it. | boomerangs = masks = chess sets ; kites = lanterns = puppets = fans ; chopsticks ; umbrellas = origami = fireworks ; hats = our hats = caps = sombreros = berets = socks
-85 | You can hear or play one country in it. | guitars = drums = sitars = violins = instruments = musical instruments = flutes = bagpipes
 25 | It's plain to us and rare to them. | salt = pink salt = sea salt ; flags = maps ; hammocks = tents = surfboards = canoes = sledges = skis
-100 | It's plain to us and rare to them. | mineral water = water from our springs = bottled water = spring water = glacier water ; stamps = old coins = coins = stamps for collectors ; clay = marble = granite = stones = sand for glass
-100 | Even power can go through a cable under the sea. | electricity = solar power = wind power = hydro power = energy
+25 | Buyers in other countries are happy to pay for it. | clothes and shoes = jeans = t shirts ; curry powder = cardamom = ginger ; gemstones ; petroleum = fuel ; iron ore ; aeroplanes = helicopters = rockets = weapons = arms ; bollywood = netflix shows = harry potter ; onions = vegetables ; cider ; olive = croissants ; iphones = apple = samsung = sony = nintendo ; football = cricket = premier league = players ; oil and gas = maize = palm oil
+25 | It's known all over the world for where it's from. | tourists = education = universities = students
 no | People can't buy that, or wouldn't want to. | air = sand in my shoes = weather = homework = rain = school = our school = my brother = roads = police = rubbish = mosquitoes = traffic = dust = sea = mud = volcano = noise = pollution = snow = president = river = mountains = our mountains = potholes = rats = power cuts = exams = taxes = flies = time = love = broken phones = dirty water = old bus stops

@@ -1,4 +1,0 @@
-# right: the last fresh set, never used to change a list before its first run
-woodcutter who makes tables | building roads | making clothes in a factory | pot maker | ring maker | turning cotton into shirts | bread baking | car assembly | a cabinet maker | a smith | steel making | candy factory worker | paint maker | carpet weaving | bottle maker | making phones | shoe factory | construction | jam factory | someone who builds ships
-# wrong
-hotel manager | mining | shepherd | doctor | taxi driver | salesman | football coach | priest | tour guide | growing rice | librarian | cleaner

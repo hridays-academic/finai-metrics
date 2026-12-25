@@ -1,49 +1,77 @@
 # Day 3.
 
+
 [1] substitute-goods | No more tea
-question: What could people drink instead if tea got too expensive?
+question: Name something people drink instead of tea.
 hint: Type a drink
+link: If tea got too expensive, people could switch to this. Things that can take each other's place are *substitute goods*.
+kinds: anyone who doesn't want tea could have that.
+fits 25: drink alcohol soft_drink juice hot_drink
+never: tea_drink food_all dish container sauce soup_dish
 facts:
-drink => 25 | People could choose it instead when tea costs too much.
 food => no | People eat that. What could they drink?
+drink => 25 | People choose it when they don't want tea.
 answers:
+50 | It's fizzy and a little sour, so nobody would mistake it for a cup of tea. | kombucha
+100 | Roasted roots or grains make a warm, brown drink with no tea leaves. | chicory = chicory drink = chicory coffee = dandelion coffee = dandelion root coffee = dandelion tea
+100 | It fills a cup at break time, with no tea leaves in it. | birch water = aloe vera juice = aloe juice = wheatgrass juice = wheatgrass ; corn silk tea = moringa tea = nettle tea = rosehip tea = elderflower = elderflower cordial ; rice water = ragi drink
+85 | It's made from herbs, not from the tea plant, so its price is separate. | rooibos = rooibos tea = red bush tea ; kahwa = kadha = kada ; hibiscus tea
+85 | It's warm in a cup, though it's salty. | broth = stock = bone broth = chicken broth
+85 | It's cool and a little sweet. | kokum juice = kokum sherbet = sol kadhi
+85 | It's made from plants other than tea. | barley water = jeera water = ajwain water = cumin water
+85 | Roasted roots or grains make a warm, brown drink with no tea leaves. | barley tea = roasted barley tea = buckwheat tea = corn tea = barley coffee = grain coffee
+85 | It's a leaf drink from South America, and it isn't tea. | yerba mate = mate = mate tea
+85 | It's warm, it comes in a cup, and it isn't tea. | mulled juice = hot apple juice = spiced apple = hot apple cider = hot blackcurrant = hot ribena = mulled wine = hot cider
+85 | It fills a cup at break time, with no tea leaves in it. | sattu drink = sattu = thandai
+50 | It's hot and comforting, just like tea. | hot water = warm water ; chocolate milk
+50 | It costs little to make at home. | chaas
+50 | It wakes people up, as tea does. | energy drink = energy drinks = red bull = monster ; sports drink = gatorade = glucose drink = glucon d = electrolyte drink
+50 | It's made from herbs, not from the tea plant, so its price is separate. | herbal tea = tulsi tea = lemongrass tea = fruit tea = fennel tea = herb tea = herbal infusion ; peppermint tea = mint tea ; ginger tea = ginger water = lemon and ginger tea ; chamomile tea = camomile tea
+50 | A warm malty drink fills a tea break well. | horlicks = bournvita = boost = ovaltine = milo = malt drink = malted milk = complan = ragi malt ; turmeric milk = haldi doodh = golden milk = haldi milk = turmeric latte ; flavoured milk = rose milk ; badam milk = almond milk = kesar milk
+50 | It's warm in a cup, though it's salty. | soup = hot soup = chicken soup = vegetable soup = sweetcorn soup = cup of soup ; tomato soup
+50 | It's cool and a little sweet. | coconut water = nariyal pani = tender coconut water ; sugarcane juice = sugar cane juice = ganne ka juice ; rooh afza = sherbet = sharbat = squash = cordial = syrup = rose sherbet = ribena = blackcurrant drink = capri sun = juice box = fruit squash = frooti ; aam panna = jaljeera ; sparkling water = soda water = fizzy water = tonic water ; root beer = cream soda ; ginger beer = ginger ale
+50 | It's made from plants other than tea. | soy milk = soya milk = oat milk = plant milk ; vegetable juice = tomato juice = green juice
+50 | It's warm, it comes in a cup, and it isn't tea. | hot lemon = hot lemon water = honey and lemon = honey lemon water
 25 | The first thing most tea drinkers would switch to. | coffee = hot coffee = black coffee = instant coffee = coffe
 25 | It's cheap and everywhere, so it's an easy swap. | water = cold water = plain water = tap water = mineral water = bottled water
 25 | It's sweet and easy to find. | juice = fruit juice = apple juice = mango juice = fresh juice = pineapple juice = grape juice = pomegranate juice = watermelon juice = cranberry juice = lychee juice = guava juice = lemon squash ; cold drinks = cold drink = soft drinks = soft drink = fizzy drinks = soda = fizzy drink ; milk = glass of milk = cold milk ; warm milk = hot milk = babyccino = foamy milk = frothy milk = malai milk ; pepsi = coke = cola ; sprite = fanta ; orange juice
 25 | It's hot and comforting, just like tea. | hot chocolate = cocoa = drinking chocolate = hot cocoa
-50 | It's hot and comforting, just like tea. | hot water = warm water ; chocolate milk
 25 | It costs little to make at home. | lemonade = nimbu pani = lemon water = lemon juice = lime soda = shikanji = lime water = nimbu paani = nimboo pani ; lassi = buttermilk = mattha
-50 | It costs little to make at home. | chaas
 25 | It fills the same break in the day. | milkshake = milkshakes = shake = banana milk = strawberry milk = mango shake = banana shake = melted ice cream = drinking yoghurt = yoghurt drink ; cold coffee = iced coffee = frappe ; espresso = decaf coffee ; smoothie = smoothies ; latte = cappuccino = mocha ; filter coffee
-50 | It wakes people up, as tea does. | energy drink = energy drinks = red bull = monster ; sports drink = gatorade = glucose drink = glucon d = electrolyte drink
 25 | Some grown-ups would choose it instead. | beer ; wine ; alcohol = whisky = vodka = rum = cider = gin
-50 | It's made from herbs, not from the tea plant, so its price is separate. | herbal tea = tulsi tea = lemongrass tea = fruit tea = fennel tea = herb tea = herbal infusion ; peppermint tea = mint tea ; ginger tea = ginger water = lemon and ginger tea ; chamomile tea = camomile tea
-85 | It's made from herbs, not from the tea plant, so its price is separate. | rooibos = rooibos tea = red bush tea ; kahwa = kadha = kada ; hibiscus tea
-50 | A warm malty drink fills a tea break well. | horlicks = bournvita = boost = ovaltine = milo = malt drink = malted milk = complan = ragi malt ; turmeric milk = haldi doodh = golden milk = haldi milk = turmeric latte ; flavoured milk = rose milk ; badam milk = almond milk = kesar milk
-50 | It's warm in a cup, though it's salty. | soup = hot soup = chicken soup = vegetable soup = sweetcorn soup = cup of soup ; tomato soup
-85 | It's warm in a cup, though it's salty. | broth = stock = bone broth = chicken broth
-50 | It's cool and a little sweet. | coconut water = nariyal pani = tender coconut water ; sugarcane juice = sugar cane juice = ganne ka juice ; rooh afza = sherbet = sharbat = squash = cordial = syrup = rose sherbet = ribena = blackcurrant drink = capri sun = juice box = fruit squash = frooti ; aam panna = jaljeera ; sparkling water = soda water = fizzy water = tonic water ; root beer = cream soda ; ginger beer = ginger ale
-85 | It's cool and a little sweet. | kokum juice = kokum sherbet = sol kadhi
 25 | It's made from plants other than tea. | carrot juice = beetroot juice
-50 | It's made from plants other than tea. | soy milk = soya milk = oat milk = plant milk ; vegetable juice = tomato juice = green juice
-85 | It's made from plants other than tea. | barley water = jeera water = ajwain water = cumin water
-85 | Roasted roots or grains make a warm, brown drink with no tea leaves. | barley tea = roasted barley tea = buckwheat tea = corn tea = barley coffee = grain coffee
-100 | Roasted roots or grains make a warm, brown drink with no tea leaves. | chicory = chicory drink = chicory coffee = dandelion coffee = dandelion root coffee = dandelion tea
-85 | It's a leaf drink from South America, and it isn't tea. | yerba mate = mate = mate tea
 25 | It's warm, it comes in a cup, and it isn't tea. | miso = miso soup ; salep = sahlep = horchata = atole = champurrado ; hot honey water = honey water = lemon and honey = honey and hot water
-50 | It's warm, it comes in a cup, and it isn't tea. | hot lemon = hot lemon water = honey and lemon = honey lemon water
-85 | It's warm, it comes in a cup, and it isn't tea. | mulled juice = hot apple juice = spiced apple = hot apple cider = hot blackcurrant = hot ribena = mulled wine = hot cider
 25 | It fills a cup at break time, with no tea leaves in it. | kefir = kvass = ayran = kanji ; toddy = neera ; bubble milk = boba without tea = bubble drink ; hot marmite = bovril = marmite drink = beef tea
-85 | It fills a cup at break time, with no tea leaves in it. | sattu drink = sattu = thandai
-100 | It fills a cup at break time, with no tea leaves in it. | birch water = aloe vera juice = aloe juice = wheatgrass juice = wheatgrass ; corn silk tea = moringa tea = nettle tea = rosehip tea = elderflower = elderflower cordial ; rice water = ragi drink
-no | That's still made from the tea plant, so its price would rise too. | green tea = iced tea = ice tea = masala chai = black tea = tea = chai = milk tea = bubble tea = matcha = white tea = kombucha = earl grey = oolong = cheaper tea = tea bags = lemon tea = boba = boba tea = darjeeling tea = other tea = assam tea
+25 | People choose it when they don't want tea. | orange squash ; americano = flat white = nescafe ; frappuccino ; coke zero = diet coke = dr pepper = mountain dew = seven up = irn bru = thums up ; slush = slushie ; champagne = cocktails = cocktail ; coconut milk = rice milk ; protein shake = protein shakes
+no | That's still tea, from the same plant. What isn't tea at all? | green tea = iced tea = ice tea = masala chai = black tea = tea = chai = milk tea = bubble tea = matcha = white tea = earl grey = oolong = cheaper tea = tea bags = lemon tea = boba = boba tea = darjeeling tea = other tea = assam tea
 no | People have that with tea, not instead of it. | biscuits = biscuit = sugar = rusk = toast = samosa = honey = cookies = cake = bread = pakora
 no | That isn't safe to drink. | petrol = diesel = soap = shampoo = sea water = oil = poison = bleach = paint = blood = ink = perfume = mud = vinegar = ketchup = urine
 
 [2] variable-costs | One more pizza
-question: What does a pizza shop buy more of when it sells more pizzas?
+question: Name something a pizza shop uses more of on a busy day.
 hint: Type one thing
+link: More pizzas means more of this, and no pizzas means hardly any. Costs that go up and down with sales are *variable costs*.
+kinds: every extra pizza can use up a bit more of that.
+fits 25: cheese vegetable herb spice sauce meat sausage soft_drink fruit packaging mushroom seafood
+never: furniture public_building appliance vehicle clothing instrument
 answers:
+100 | It stops the lid from touching the cheese. | pizza saver = plastic table = little plastic table = pizza table = little table in the box = box tripod = plastic tripod = pizza stand
+100 | It stops the base from sticking. | semolina = cornmeal = polenta = rava = sooji = suji ; dusting flour = flour for dusting
+100 | Few people think of it, but it runs out faster when it's busy. | menus in boxes = flyers in boxes = coupons in boxes = menus = leaflets in boxes
+85 | It's used once, then thrown away. | gloves = plastic gloves = food gloves = disposable gloves ; baking paper = greaseproof paper = butter paper = parchment paper = paper liners = foil = aluminium foil ; toothpicks = plastic forks = forks = cutlery = plastic knives
+85 | Each order pays a small part away. | delivery app fees = app fees = commission = delivery app commission = card fees = card machine fees = delivery fees = swiggy commission = zomato commission
+85 | More dirty plates and tables need more. | dish soap = washing up liquid = soap = cleaning liquid = detergent = dishwashing liquid = cleaning spray = cloths = sponges = hand soap = hand wash = sanitiser = wet wipes = cleaning products = cleaning supplies ; bin bags = garbage bags = trash bags = rubbish bags = bin liners
+85 | It stops the base from sticking. | oil spray = cooking spray
+85 | Few people think of it, but it runs out faster when it's busy. | stickers = box stickers = labels = seals = tape = sticker = string = seal stickers ; ice = ice cubes ; ice cream = desserts = garlic bread = sides = lava cakes = fries = chips = salad
+50 | The oven burns more when it bakes more. | gas = cooking gas = gas cylinders = lpg = gas cylinder = gas for the oven = fuel for the oven ; electricity = power = energy = electricity for the oven
+50 | A little goes into every batch of dough. | sugar
+50 | More orders mean more trips. | petrol = fuel = diesel = petrol for delivery = delivery fuel = fuel for delivery = petrol for bikes = scooter fuel = petrol for the scooter
+50 | One goes with each order. | napkins = tissues = paper napkins = tissue paper = serviettes = tissue = tissue papers
+50 | A pinch on top of each one. | oregano = herbs = basil = italian herbs = seasoning = dried herbs = parsley = fresh basil = basil leaves = rosemary ; chilli flakes = chili flakes = spices = black pepper = pepper = chilli = jalapenos = red chilli flakes = chillies = chili = pickles = gherkins = pickled onions ; garlic = garlic powder = garlic paste ; spinach = rocket = tomato slices = broccoli = aubergine = artichokes = zucchini = lettuce
+50 | Little packets go out with every box. | sachets = oregano sachets = ketchup sachets = sauce sachets = chilli flakes sachets = sauce packets = seasoning packets = dips = dip = garlic dip = mayonnaise = mayo = garlic sauce = ketchup packets = garlic mayo = dipping sauce
+50 | It's used once, then thrown away. | paper plates = plates = paper plate = disposable plates ; cups = paper cups = straws = plastic cups = straw ; carry bags = bags = paper bags = plastic bags = bag ; receipt paper = bill paper = paper rolls = till rolls = till roll = bill rolls = receipts = paper = printer paper
+50 | It's an unusual topping, but each pizza still uses some. | anchovies = tuna = prawns = seafood = fish = shrimp = anchovy ; eggs = egg ; other cheese = cheddar = parmesan = feta = goat's cheese = goats cheese = vegan cheese = blue cheese = parmesan cheese = ricotta ; nutella = chocolate = chocolate spread = banana ; bbq sauce = barbecue sauce = pesto = white sauce = hot sauce = pesto sauce = chilli sauce ; peas = potatoes = potato = beans = nuts = pine nuts = cream ; sun dried tomatoes = truffle oil = truffle = honey
+50 | Nobody notices it until it runs out. | paper towels = kitchen roll ; cling film = tin foil ; order slips = order paper ; hair nets = hairnets ; printer ink ; bin space
 25 | No cheese, no pizza. | cheese = mozzarella = mozzarella cheese = more cheese = grated cheese = pizza cheese
 25 | Every extra base needs more. | flour = maida = pizza flour = atta = wheat flour = wheat = flower = more flour ; dough = pizza dough = pizza base = bases = pizza bases = base = bread = pizza bread
 25 | It's on nearly every pizza. | tomato sauce = sauce = pizza sauce = tomatoes = tomato = tomato puree = tomato paste = ketchup = tomato ketchup = passata = marinara
@@ -51,54 +79,34 @@ answers:
 25 | Every pizza that leaves needs one. | pizza boxes = boxes = box = pizza box = packaging = cardboard boxes = packing = takeaway boxes = cardboard = delivery boxes = packets = packaging boxes
 25 | A favourite topping, used up pizza by pizza. | mushrooms = mushroom ; onions = onion ; peppers = capsicum = bell peppers = green pepper = red peppers = pepper slices ; pepperoni = salami = sausage = sausages = ham = bacon = meat = beef ; chicken = chicken pieces = tikka = chicken tikka ; olives = olive = black olives ; sweetcorn = corn = sweet corn ; pineapple = pineapples ; paneer
 25 | The oven burns more when it bakes more. | wood = firewood = charcoal = coal = wood for the oven
-50 | The oven burns more when it bakes more. | gas = cooking gas = gas cylinders = lpg = gas cylinder = gas for the oven = fuel for the oven ; electricity = power = energy = electricity for the oven
 25 | A little goes into every batch of dough. | yeast = baker's yeast = bakers yeast ; salt ; water ; oil = olive oil = cooking oil = vegetable oil ; milk = butter = garlic butter
-50 | A little goes into every batch of dough. | sugar
 25 | More pizzas usually mean more thirsty people. | cold drinks = drinks = coke = cola = soft drinks = soda = cans of coke = pepsi = bottles of coke = water bottles = fizzy drinks
-50 | More orders mean more trips. | petrol = fuel = diesel = petrol for delivery = delivery fuel = fuel for delivery = petrol for bikes = scooter fuel = petrol for the scooter
-50 | One goes with each order. | napkins = tissues = paper napkins = tissue paper = serviettes = tissue = tissue papers
-50 | A pinch on top of each one. | oregano = herbs = basil = italian herbs = seasoning = dried herbs = parsley = fresh basil = basil leaves = rosemary ; chilli flakes = chili flakes = spices = black pepper = pepper = chilli = jalapenos = red chilli flakes = chillies = chili = pickles = gherkins = pickled onions ; garlic = garlic powder = garlic paste ; spinach = rocket = tomato slices = broccoli = aubergine = artichokes = zucchini = lettuce
-50 | Little packets go out with every box. | sachets = oregano sachets = ketchup sachets = sauce sachets = chilli flakes sachets = sauce packets = seasoning packets = dips = dip = garlic dip = mayonnaise = mayo = garlic sauce = ketchup packets = garlic mayo = dipping sauce
-50 | It's used once, then thrown away. | paper plates = plates = paper plate = disposable plates ; cups = paper cups = straws = plastic cups = straw ; carry bags = bags = paper bags = plastic bags = bag ; receipt paper = bill paper = paper rolls = till rolls = till roll = bill rolls = receipts = paper = printer paper
-85 | It's used once, then thrown away. | gloves = plastic gloves = food gloves = disposable gloves ; baking paper = greaseproof paper = butter paper = parchment paper = paper liners = foil = aluminium foil ; toothpicks = plastic forks = forks = cutlery = plastic knives
-50 | It's an unusual topping, but each pizza still uses some. | anchovies = tuna = prawns = seafood = fish = shrimp = anchovy ; eggs = egg ; other cheese = cheddar = parmesan = feta = goat's cheese = goats cheese = vegan cheese = blue cheese = parmesan cheese = ricotta ; nutella = chocolate = chocolate spread = banana ; bbq sauce = barbecue sauce = pesto = white sauce = hot sauce = pesto sauce = chilli sauce ; peas = potatoes = potato = beans = nuts = pine nuts = cream ; sun dried tomatoes = truffle oil = truffle = honey
-85 | Each order pays a small part away. | delivery app fees = app fees = commission = delivery app commission = card fees = card machine fees = delivery fees = swiggy commission = zomato commission
-85 | More dirty plates and tables need more. | dish soap = washing up liquid = soap = cleaning liquid = detergent = dishwashing liquid = cleaning spray = cloths = sponges = hand soap = hand wash = sanitiser = wet wipes = cleaning products = cleaning supplies ; bin bags = garbage bags = trash bags = rubbish bags = bin liners
-100 | It stops the lid from touching the cheese. | pizza saver = plastic table = little plastic table = pizza table = little table in the box = box tripod = plastic tripod = pizza stand
-85 | It stops the base from sticking. | oil spray = cooking spray
-100 | It stops the base from sticking. | semolina = cornmeal = polenta = rava = sooji = suji ; dusting flour = flour for dusting
-25 | Few people think of it, but it runs out faster when it's busy. | pens = order pads = order slips = notepads = order pad ; hot bags = scooter tyres = tyres = delivery bag ; candles = birthday candles ; malt = vinegar = baking powder = bread improver = lemon
-85 | Few people think of it, but it runs out faster when it's busy. | stickers = box stickers = labels = seals = tape = sticker = string = seal stickers ; ice = ice cubes ; ice cream = desserts = garlic bread = sides = lava cakes = fries = chips = salad
-100 | Few people think of it, but it runs out faster when it's busy. | menus in boxes = flyers in boxes = coupons in boxes = menus = leaflets in boxes
+25 | Few people think of it, but it runs out faster when it's busy. | hot bags = scooter tyres = tyres = delivery bag ; malt = vinegar = baking powder = bread improver = lemon
+25 | More orders need more hands. | staff = workers = people working = extra staff = more staff = employees = chefs = cooks ; delivery drivers = drivers = delivery riders = riders = delivery boys = delivery people ; waiters = waitresses
+25 | It goes on or into every pizza. | tinned tomatoes ; jalapeno = green chillies
+25 | Busy days run through it fast. | heat = the oven heat = oven time ; coins for change = change ; time
 no | One can bake thousands. It doesn't need another for each pizza. | oven = ovens = pizza oven = new oven = fridge = mixer = machines = equipment = pizza cutter = knives = pans = trays = freezer = furniture = tables = chairs = scooters = bikes = pizza peel = delivery bikes = scooter = bike = uniforms = van = tools
 no | That costs the same on a quiet day and a busy one. | rent = insurance = shop = internet = licence = website = shop sign = sign = manager = bigger shop = building = manager's salary = managers salary = phone = wifi = music = tv = shop rent = loan
-no | People are hired, not bought, and many are paid the same on a quiet day. What gets used up? | staff = workers = chefs = chef = delivery boys = employees = cooks = delivery drivers = drivers = waiters = people = wages = cook = salaries = delivery boy = delivery driver = salary
 no | Ads are paid for before the pizzas sell. What gets used up by each pizza? | ads = advertising = marketing = posters = adverts
 no | That's what the shop gets when it sells more, not what it buys. | money = customers = profit = profits = sales = orders = people eating
 no | That's what it sells. What goes into it? | pizza = pizzas = more pizza = more pizzas
 no | One lasts for thousands of pizzas. | menu board = menu boards = recipe book
 
 [3] division-of-labour | Lights, camera
-question: Name one job that somebody does when a film is made.
+question: Name a job on a film set.
 hint: Type a job
+link: Nobody makes a film alone. Each person does one part of the work and gets very good at it, which is called *division of labour*.
 answers:
-25 | One person decides how every scene should look. | director = directing = film director = the director = directors = movie director = directing the film
-25 | Actors only have to act, because others do the rest. | actor = actress = actors = acting = hero = heroine = main actor = film star = movie star = star = villain = hero and heroine = lead actor
-25 | While others act, someone else films it. | cameraman = camera man = camera operator = camera person = filming = cinematographer = camerawoman = camera = director of photography = cameramen = camera crew = videographer = dop = filming the scenes = recording the video = holding the camera
-25 | Somebody finds the money and keeps the plan on time. | producer = producers = film producer = producing
+100 | Animals and children need their own helpers. | tutor for child actors = teacher for child actors = child actor tutor = on set tutor = set teacher = chaperone = babysitter for child actors
+100 | One person brings one special skill, and nobody else has to learn it. | dialect coach = accent coach = acting coach = language coach = voice coach = acting teacher ; historian = history expert = science adviser = expert adviser = historical advisor = history advisor ; fitness trainer = gym trainer = personal trainer ; weather checker = weather person = rain machine operator = making rain = fog machine operator = wind machine operator = fake snow maker = making fake snow
+85 | They hold and move the heavy things. | focus puller = camera assistant = assistant cameraman
+85 | Someone counts the money and checks the contracts. | accountant = film accountant = finance = finance manager = financier = accounting = investor
+85 | They make footsteps and doors sound real. | foley artist = foley = making sound effects = sound effects = sound effects artist = footsteps maker = footstep sounds ; noise maker = sound effects person
+85 | Animals and children need their own helpers. | animal trainer = animal handler = dog trainer = horse trainer = training animals = animal wrangler = snake handler = horse rider
+85 | One person brings one special skill, and nobody else has to learn it. | set medic = nurse on set = doctor on set = medic = safety officer = first aider ; explosives expert = pyrotechnician = pyrotechnics = fire expert = explosion expert = explosives = explosion guy = blowing things up = fire guy ; puppet maker = puppeteer = model maker = miniature maker = mask maker = wig maker = creature maker = monster maker = prosthetics artist = fake blood maker = making fake blood ; security guard = security = crowd control = bodyguard = traffic controller = guard = stopping traffic ; title designer = credits maker = credits = title maker = making the credits
 50 | Somebody finds the money and keeps the plan on time. | production manager = line producer = production assistant = manager = executive producer = production designer assistant ; assistant director = second director = assistant = director's assistant = the one who shouts action = shouts action = person who shouts action = says action
-25 | The story has to be written before anyone films it. | writer = script writer = scriptwriter = screenwriter = story writer = author = writing the script = script = screenplay writer = dialogue writer = writing the story = writing = storywriter = who writes the history = writes the story = writes the script = person who writes the story = makes the story
-25 | Hours of filming are cut down to two. | editor = film editor = editing = video editor = editors = cutting the film = editing the film = person who cuts the film together = cuts the film = puts the film together = cutting and joining
-25 | A different person makes faces look right for each scene. | makeup artist = make up artist = makeup = make up = makeup man = makeup person = doing makeup = make up man ; hair stylist = hairdresser = hairstylist = hair and makeup = hair
-25 | Someone thinks only about clothes. | costume designer = costume maker = costumes = dress designer = wardrobe = costume = fashion designer = wardrobe assistant = tailor = making costumes = stylist = dressing the actors = clothes designer = designer = clothes for the actors = make the clothes for the actors = makes the clothes
-25 | The music is written by someone who never appears on screen. | music composer = composer = music director = musician = music = musicians = making the music = soundtrack composer = film composer = music maker = orchestra = writing the music ; singer = playback singer = singers = singing = background singer
 50 | The music is written by someone who never appears on screen. | lyricist = song writer = songwriter = lyrics writer = writing the songs
-25 | One person listens while everyone else looks. | sound engineer = sound recordist = sound = sound man = sound designer = sound mixer = audio engineer = recording sound = sound editor = sound person = sound technician = microphone man = sound recorder
-25 | Someone makes sure every face can be seen. | lighting = light man = lightman = lighting technician = lights = lighting person = lighting engineer = lights man = light technician = light operator = lighting operator = lighting designer = electrician
-25 | Someone trained takes the falls. | stunt man = stuntman = stunt double = stunts = stunt person = stuntwoman = stunt performer = stunt actor = stunt woman = doing stunts = body double = jumping off things = person who jumps off buildings = fighting actor = person who falls
 50 | Someone trained takes the falls. | stunt coordinator = stunt director = fight director = action director = fight master
-25 | Some of it is made on a computer afterwards. | animator = animation = animators = cartoonist = 3d animator = drawing cartoons = 3d artist = cartoon drawer = draws the cartoons ; special effects = vfx artist = visual effects artist = special effects artist = vfx = visual effects = cgi artist = graphics = graphic designer = cgi = special effects person = vfx editor = computer graphics = green screen operator
-25 | One person plans every dance step. | choreographer = dance director = dance teacher = dance master = teaching dance = choreography ; dancer = dancers = background dancer = backup dancer = dancing = background dancers
 50 | They build places that don't exist. | set designer = set builder = set maker = art director = production designer = building sets = set design = set decorator = making the set = building the set = set painter ; carpenter = carpenters = painter = painters = construction worker = scenic painter = making scenery = builder ; props maker = prop master = props = props manager = prop maker = props person = props master = making props = property master = armourer
 50 | They choose who plays each part. | casting director = casting = casting agent = choosing actors = talent scout = casting manager
 50 | Someone fills the street behind the stars. | extra = extras = background actor = background actors = crowd actor = junior artist = side actor = crowd = supporting actor = child actor = background artist = supporting actors = side hero = person inside the monster suit = person in the monster suit = monster suit actor = actor in a costume
@@ -107,100 +115,100 @@ answers:
 50 | Voices and words are added later. | dubbing artist = voice actor = voice artist = dubbing = voice over artist = voice over = dubbing actor = voice actors = narrator ; subtitle writer = subtitler = subtitles = translator = translating = writing subtitles
 50 | Someone claps the board so sound and picture match. | clapper loader = clapper = clapper boy = clapperboard person = clapboard person = clapper board = clapper board person = clapping the board = the person with the clapboard = person who says action
 50 | They hold and move the heavy things. | grip = key grip = dolly grip = gaffer = best boy ; boom operator = boom = boom mic operator = mic holder = holding the mic = microphone holder = holding the microphone = holding the boom = boom man = person who holds the fluffy microphone = holds the microphone = person holding the microphone = holds the mic = fluffy microphone ; drone operator = drone pilot = drone cameraman = flying the drone = drone camera operator = drone flyer = flies the drone ; crane operator = crane driver
-85 | They hold and move the heavy things. | focus puller = camera assistant = assistant cameraman
 50 | People have to hear about the film before they come. | marketing = publicity = promotion = marketing manager = publicist = making the trailer = trailer maker = marketing team = trailer editor = promoter = pr = advertising ; poster designer = poster maker = making posters = still photographer = photographer = making the poster ; distributor = film distributor = distribution
-25 | Someone counts the money and checks the contracts. | lawyer = entertainment lawyer = film lawyer = contracts = agent = actor's agent
-85 | Someone counts the money and checks the contracts. | accountant = film accountant = finance = finance manager = financier = accounting = investor
 50 | Drawings come first, so everyone knows the plan. | storyboard artist = storyboard = storyboarding = concept artist = drawing the scenes = sketch artist
 50 | One person remembers which hand held the cup. | script supervisor = continuity = continuity person = continuity supervisor = continuity checker = script girl
-85 | They make footsteps and doors sound real. | foley artist = foley = making sound effects = sound effects = sound effects artist = footsteps maker = footstep sounds ; noise maker = sound effects person
-85 | Animals and children need their own helpers. | animal trainer = animal handler = dog trainer = horse trainer = training animals = animal wrangler = snake handler = horse rider
-100 | Animals and children need their own helpers. | tutor for child actors = teacher for child actors = child actor tutor = on set tutor = set teacher = chaperone = babysitter for child actors
+50 | The film would stop without somebody to do it. | cleaner of the set ; scene painter = joiner ; set dresser ; stills photographer ; interpreter ; nurse = doctor ; intern = trainee ; fight choreographer ; second unit director = first assistant director ; teacher for the child actors
+25 | One person decides how every scene should look. | director = directing = film director = the director = directors = movie director = directing the film
+25 | Actors only have to act, because others do the rest. | actor = actress = actors = acting = hero = heroine = main actor = film star = movie star = star = villain = hero and heroine = lead actor
+25 | While others act, someone else films it. | cameraman = camera man = camera operator = camera person = filming = cinematographer = camerawoman = camera = director of photography = cameramen = camera crew = videographer = dop = filming the scenes = recording the video = holding the camera
+25 | Somebody finds the money and keeps the plan on time. | producer = producers = film producer = producing
+25 | The story has to be written before anyone films it. | writer = script writer = scriptwriter = screenwriter = story writer = author = writing the script = script = screenplay writer = dialogue writer = writing the story = writing = storywriter = who writes the history = writes the story = writes the script = person who writes the story = makes the story
+25 | Hours of filming are cut down to two. | editor = film editor = editing = video editor = editors = cutting the film = editing the film = person who cuts the film together = cuts the film = puts the film together = cutting and joining
+25 | A different person makes faces look right for each scene. | makeup artist = make up artist = makeup = make up = makeup man = makeup person = doing makeup = make up man ; hair stylist = hairdresser = hairstylist = hair and makeup = hair
+25 | Someone thinks only about clothes. | costume designer = costume maker = costumes = dress designer = wardrobe = costume = fashion designer = wardrobe assistant = tailor = making costumes = stylist = dressing the actors = clothes designer = designer = clothes for the actors = make the clothes for the actors = makes the clothes
+25 | The music is written by someone who never appears on screen. | music composer = composer = music director = musician = music = musicians = making the music = soundtrack composer = film composer = music maker = orchestra = writing the music ; singer = playback singer = singers = singing = background singer
+25 | One person listens while everyone else looks. | sound engineer = sound recordist = sound = sound man = sound designer = sound mixer = audio engineer = recording sound = sound editor = sound person = sound technician = microphone man = sound recorder
+25 | Someone makes sure every face can be seen. | lighting = light man = lightman = lighting technician = lights = lighting person = lighting engineer = lights man = light technician = light operator = lighting operator = lighting designer = electrician
+25 | Someone trained takes the falls. | stunt man = stuntman = stunt double = stunts = stunt person = stuntwoman = stunt performer = stunt actor = stunt woman = doing stunts = body double = jumping off things = person who jumps off buildings = fighting actor = person who falls
+25 | Some of it is made on a computer afterwards. | animator = animation = animators = cartoonist = 3d animator = drawing cartoons = 3d artist = cartoon drawer = draws the cartoons ; special effects = vfx artist = visual effects artist = special effects artist = vfx = visual effects = cgi artist = graphics = graphic designer = cgi = special effects person = vfx editor = computer graphics = green screen operator
+25 | One person plans every dance step. | choreographer = dance director = dance teacher = dance master = teaching dance = choreography ; dancer = dancers = background dancer = backup dancer = dancing = background dancers
+25 | Someone counts the money and checks the contracts. | lawyer = entertainment lawyer = film lawyer = contracts = agent = actor's agent
 25 | One person brings one special skill, and nobody else has to learn it. | colourist = colour grader = color grading = colour grading = colorist = colour editor ; cleaner = cleaning the set = sweeper = laundry = washing costumes = ironing costumes ; pilot = helicopter pilot = diver = underwater cameraman = stunt driver ; film loader = data manager = digital technician = teleprompter operator = projectionist for rushes
-85 | One person brings one special skill, and nobody else has to learn it. | set medic = nurse on set = doctor on set = medic = safety officer = first aider ; explosives expert = pyrotechnician = pyrotechnics = fire expert = explosion expert = explosives = explosion guy = blowing things up = fire guy ; puppet maker = puppeteer = model maker = miniature maker = mask maker = wig maker = creature maker = monster maker = prosthetics artist = fake blood maker = making fake blood ; security guard = security = crowd control = bodyguard = traffic controller = guard = stopping traffic ; title designer = credits maker = credits = title maker = making the credits
-100 | One person brings one special skill, and nobody else has to learn it. | dialect coach = accent coach = acting coach = language coach = voice coach = acting teacher ; historian = history expert = science adviser = expert adviser = historical advisor = history advisor ; fitness trainer = gym trainer = personal trainer ; weather checker = weather person = rain machine operator = making rain = fog machine operator = wind machine operator = fake snow maker = making fake snow
-no | That happens after the film is made. | ticket seller = popcorn seller = usher = cinema manager = cinema worker = projectionist = audience = film critic = critic = selling tickets = selling popcorn = reviewer = watching it = watching the film = popcorn maker = ticket checker = watcher = viewer = film fan = movie fan = film lover
+25 | Somebody has to look after this part, and only this part. | main character ; dresser
+25 | The film would stop without somebody to do it. | spark ; stand in
+no | That job happens long after the filming. Who works while the camera is rolling? | ticket seller = popcorn seller = usher = cinema manager = cinema worker = projectionist = audience = film critic = critic = selling tickets = selling popcorn = reviewer = watching it = watching the film = popcorn maker = ticket checker = watcher = viewer = film fan = movie fan = film lover
 no | That's what they use or make. Name a person's job. | film = movie = money = popcorn = screen = trailer = lights camera action
 no | That's a thing. Name the person who uses it. | a camera = microphone = studio = green screen
 
 [4] imports | Too cold to grow
-question: What do cold countries buy from hot countries because it won't grow well at home?
-hint: Type one thing
+question: Name something that grows in hot countries.
+hint: Type something that grows
+link: It needs heat to grow, so colder countries buy it from hotter ones. Things bought from other countries are *imports*.
+kinds: hot countries grow plenty of that.
+fits 25: fruit spice palm cactus nut herb
+never: animal device vehicle clothing public_building landform conifer drink furniture machine
 facts:
 tropical => 25 | It needs warm weather for most of the year.
 cool => no | That grows well in cool countries too.
 answers:
+100 | It comes from a hot-country plant most people never see. | chewing gum sap = chicle = gum arabic ; frankincense = incense = myrrh = agarbatti = agarwood ; quinine = cinchona bark ; kapok = loofah = luffa = natural sponge = loofahs ; carnauba wax = castor oil = coconut shells = coir mats
+85 | It grows best where it's warm all year. | star anise = cumin = coriander seeds = fenugreek
+85 | It feeds people and factories far away. | tapioca = cassava = yams = yam
+85 | The plant gives a strong thread. | jute = sisal = coir = coconut fibre = hemp rope
+85 | The best of it grows in hot forests. | bamboo = rattan = cane = bamboo furniture ; sandalwood
+85 | Flowers fly in from warm farms, even in winter. | roses = flowers = fresh flowers = cut flowers = flowers in winter ; orchids = orchid = tropical flowers = tropical plants = house plants = palm trees = hibiscus
+85 | It comes from a hot-country plant most people never see. | shea butter = shea nuts = argan oil = cocoa butter ; aloe vera = henna = mehndi = neem = indigo
+50 | A hard frost harms the trees. | dates = date fruit = figs = fig ; pomegranate = pomegranates
+50 | The plants like heat and hate frost. | tobacco = tobacco leaves
+50 | It's a hot-country spice. | cinnamon = cinamon ; black pepper = pepper = peppercorns ; ginger ; turmeric = haldi ; chillies = chilli = chili = chilies = hot peppers = chili peppers ; cardamom = elaichi = cardamon = cardamum ; cloves = clove
+50 | It grows best where it's warm all year. | vanilla = vanilla beans = vanilla pods = vanilla for ice cream = vanilla essence = vanilla extract ; nutmeg = mace ; lychee = lychees = litchi = litchis ; passion fruit = guava = guavas = star fruit = chikoo = custard apple ; dragon fruit = jackfruit = mangosteen = durian = rambutan = prickly pears = prickly pear = cactus fruit = exotic plants ; tamarind = curry leaves = lemongrass
+50 | It feeds people and factories far away. | palm oil ; soybeans = soya beans = soy = soya ; sweet potatoes = sweet potato = okra = plantains = plantain = bhindi
+50 | The best of it grows in hot forests. | teak = mahogany = tropical wood = hardwood = ebony = rosewood = balsa wood
+50 | It likes hot, dry summers. | saffron
+50 | It's used to heat, and most cold gardens would kill it. | pomelo ; aubergine = brinjal = eggplant ; lady finger = ladyfinger ; taro ; fig tree ; olive tree = olive trees ; sunflowers = sunflower ; millet = sorghum = bajra = jowar ; mangrove = mangroves ; bougainvillea = frangipani ; banyan = banyan tree = neem tree ; eucalyptus = acacia ; basil = coriander
+50 | Few people picture it growing, but it does. | baobab = baobab tree = baobab trees ; gourds = gourd = bitter gourd
 25 | They need heat and rain all year. | bananas = banana
 25 | Most of it grows near the middle of the Earth, where it's always warm. | coffee = coffee beans ; tea = tea leaves = chai ; chocolate = cocoa = cocoa beans = cacao = cocoa powder
 25 | It needs a long, hot season. | mango = mangoes = mangos ; rice = basmati rice = basmati ; spices = spice = masala = masalas = indian spices ; fruit = fruits = tropical fruit = tropical fruits = exotic fruit = exotic fruits = tropical fruits and vegetables
 25 | The trees die in a hard frost. | oranges = orange = citrus fruit = citrus ; coconut = coconuts = coconut oil = coconut milk = coconut water ; pineapple = pineapples
 25 | Cane needs heat and lots of rain. (Cold countries can make sugar from beet.) | sugar = sugarcane = sugar cane = cane sugar = brown sugar
 25 | The bushes need many hot, frost-free months. | cotton = raw cotton = cotton cloth
-25 | A hard frost harms the trees. | lemons = lemon = limes = lime = grapefruit ; avocado = avocados ; papaya = papayas
-50 | A hard frost harms the trees. | dates = date fruit = figs = fig ; pomegranate = pomegranates ; olives = olive oil = olive
+25 | A hard frost harms the trees. | lemons = lemon = limes = lime = grapefruit ; avocado = avocados ; papaya = papayas ; olives = olive oil = olive
 25 | It needs a long, warm summer. | watermelon = watermelons = melon = melons ; kiwi = kiwis = kiwi fruit ; grapes = grape = raisins
-25 | The plants like heat and hate frost. | nuts = cashews = cashew nuts = cashew = cashewnuts = brazil nuts = macadamia nuts = macadamias = almonds = pistachios = peanuts = groundnuts
-50 | The plants like heat and hate frost. | rubber = natural rubber = latex ; tobacco = tobacco leaves
-50 | It's a hot-country spice. | cinnamon = cinamon ; black pepper = pepper = peppercorns ; ginger ; turmeric = haldi ; chillies = chilli = chili = chilies = hot peppers = chili peppers ; cardamom = elaichi = cardamon = cardamum ; cloves = clove
-50 | It grows best where it's warm all year. | vanilla = vanilla beans = vanilla pods = vanilla for ice cream = vanilla essence = vanilla extract ; nutmeg = mace ; lychee = lychees = litchi = litchis ; passion fruit = guava = guavas = star fruit = chikoo = custard apple ; dragon fruit = jackfruit = mangosteen = durian = rambutan = prickly pears = prickly pear = cactus fruit = exotic plants ; tamarind = curry leaves = lemongrass
-85 | It grows best where it's warm all year. | star anise = cumin = coriander seeds = fenugreek
+25 | The plants like heat and hate frost. | nuts = cashews = cashew nuts = cashew = cashewnuts = brazil nuts = macadamia nuts = macadamias = almonds = pistachios = peanuts = groundnuts ; rubber = natural rubber = latex
 25 | It feeds people and factories far away. | sesame = sesame seeds
-50 | It feeds people and factories far away. | palm oil ; soybeans = soya beans = soy = soya ; sweet potatoes = sweet potato = okra = plantains = plantain = bhindi
-85 | It feeds people and factories far away. | tapioca = cassava = yams = yam
-85 | The plant gives a strong thread. | jute = sisal = coir = coconut fibre = hemp rope
-50 | The best of it grows in hot forests. | teak = mahogany = tropical wood = hardwood = ebony = rosewood = balsa wood
-85 | The best of it grows in hot forests. | bamboo = rattan = cane = bamboo furniture ; sandalwood
-85 | Flowers fly in from warm farms, even in winter. | roses = flowers = fresh flowers = cut flowers = flowers in winter ; orchids = orchid = tropical flowers = tropical plants = house plants = palm trees = hibiscus
 25 | It comes from a hot-country plant most people never see. | jasmine = patchouli = ylang ylang = jasmine oil = citronella ; betel leaves = betel nuts = paan leaves = areca nuts ; hibiscus tea = rooibos = rooibos tea = moringa = yerba mate ; sugarcane juice = jaggery = molasses = rum
-85 | It comes from a hot-country plant most people never see. | shea butter = shea nuts = argan oil = cocoa butter ; aloe vera = henna = mehndi = neem = indigo ; tapioca pearls = hearts of palm = agave = tequila = acai = acai berries
-100 | It comes from a hot-country plant most people never see. | chewing gum sap = chicle = gum arabic ; frankincense = incense = myrrh = agarbatti = agarwood ; quinine = cinchona bark ; kapok = loofah = luffa = natural sponge = loofahs ; carnauba wax = castor oil = coconut shells = coir mats
 25 | These like warm, dry fields. | chickpeas = chana = lentils = dal = pulses = mung beans = chick peas
-50 | It likes hot, dry summers. | saffron
-25 | Silkworms are raised where it's warm and mulberry trees grow well. | silk
-50 | Warm countries can grow it while cold ones are under snow. | winter tomatoes = tomatoes = tomato = peppers in winter = cucumbers in winter = vegetables in winter ; strawberries in winter = berries in winter = green beans in winter = beans
-no | That grows well in cool countries too. | potatoes = potato ; wheat = flour ; apples = apple ; carrots = carrot ; milk = cheese = butter ; meat = beef = fish = eggs = chicken ; cabbage = cabbages = onions = onion = peas ; barley = oats = maize = corn ; vegetables = vegetable ; strawberries = berries ; bread ; wool = sheep
+25 | It needs warm weather for most of the year. | cactus = cacti = cactuses ; palm tree = palms = coconut trees = coconut tree = date palms ; tomatoes = tomato ; mango trees = mango tree = banana trees = banana tree ; chocolate beans ; peppers = chilli peppers ; peanut ; corn = maize ; coffee plant = tea plants ; rainforest = jungle = rain forest = rainforest plants
+25 | It's used to heat, and most cold gardens would kill it. | pistachio
+no | That grows well in cool countries too. | potatoes = potato ; wheat = flour ; apples = apple ; carrots = carrot ; milk = cheese = butter ; meat = beef = fish = eggs = chicken ; cabbage = cabbages = onions = onion = peas ; barley = oats ; strawberries = berries ; bread ; wool = sheep
 no | That's dug up or made, not grown. | oil = petrol = gold = diamonds = coal = gas = crude oil = salt = iron = minerals ; clothes = phones = cars = toys = computers = machines ; sunshine = sun = heat = sand = warm weather = water ; solar panels = electricity = medicine = plastic ; ice = snow = ice cream = fans = air conditioners
 no | People travel for that. What gets sent the other way? | holidays = holiday = tourism = beaches = beach
 no | Which food? Name one that needs the heat. | food = crops = plants
+no | That grows best where it's cool. What needs the heat? | raspberries = raspberry = blackberries = gooseberries = gooseberry = cranberries = cranberry = blackcurrants = blueberries = redcurrants ; rye ; pine trees = pine = fir trees = christmas trees ; rhubarb ; turnips = leeks = parsnips = swede = beetroot = kale = broccoli ; snowdrops = daffodils = holly = heather ; pears = pear = cherries = plums
+no | That's an animal. What grows out of the ground? | camels = camel = elephants = lions = snakes = monkeys = tigers = parrots
 
 [5] barriers-to-entry | Ready for take-off
-question: What makes it hard to start a new airline?
-hint: Type one reason
-lack: yes, so "no runway" is an answer here
+question: Name something you'd need to start an airline.
+hint: Type one thing
+link: You'd need this before the first passenger ever got on, and that keeps most people out. Things that make a business hard to start are *barriers to entry*.
+kinds: an airline can't fly passengers without some.
+fits 50: aircraft
+never: animal instrument sports_gear boat toy bread
 answers:
-25 | One new jet can cost tens of millions of dollars. | planes are expensive = planes = cost of planes = buying planes = expensive planes = aeroplanes = aeroplanes are expensive = price of planes = aircraft = airplanes = plane = need planes = getting planes = buying a plane = you need planes = aeroplane = planes cost a lot = aircraft cost = buying aircraft = the planes = leasing planes = renting planes = airplane = jets = plane cost
-25 | It takes a fortune before the first ticket is sold. | money = cost = it costs a lot = too expensive = lots of money = expensive = you need a lot of money = high cost = high costs = costs = needs a lot of money = huge cost = big investment = capital = start up cost = startup costs = start up costs = investment = need lots of money = high start up costs = funding = finding money = it is expensive = not enough money = raising money = crores of rupees = crores of rupees needed = crores = millions = billions = must pay before you earn = pay before you earn = paying before earning = a lot of cash = you need to be rich = need to pay before selling tickets = pay before selling tickets = paying for everything first ; finding investors = investors ; getting a loan = loans = bank loan
-25 | It takes years to train them, and there aren't many. | pilots = finding pilots = pilot training = trained pilots = need pilots = hiring pilots = pilot = pilots are expensive = good pilots = not enough pilots = pilot shortage = training pilots = pilots salary = pilot salaries = lack of pilots = learning to fly = you cant practise in your garden = need to learn to fly = pilots need training ; staff = trained staff = workers = hiring staff = crew = finding staff = staff training = employees = many workers = skilled workers = training staff = training = ground staff ; cabin crew = air hostess = air hostesses = flight attendants ; engineers = finding engineers
-25 | No airline can fly without permission. | licence = license = permission = licences = government permission = getting a licence = permits = getting permission = approval = permit = flying licence = government approval = laws = rules = regulations = too many rules = strict rules = law = government rules = legal rules = legal permission = licenses = air operator certificate = clearance from government = clearance = government clearance = government says no ; paperwork = documents = certificates
-25 | Every plane must pass strict checks, again and again. | safety = safety rules = being safe = safety standards = safety certificate = must be safe = plane safety ; safety checks = safety tests = safety inspection = safety inspections = inspections
-25 | The old airlines already have the customers. | competition = big airlines = other airlines = rivals = competitors = too many airlines = existing airlines = lots of competition = strong competition = big companies = famous airlines = competing with big airlines = competitor airlines = already many airlines = established airlines = big competitors = emirates exists = indigo is too big = indigo = emirates = the other companies are strong = other companies = strong rivals = air india = big brands
-50 | The old airlines already have the customers. | price war = low prices of rivals = rivals cut prices = cheap tickets of rivals = big airlines can lower prices = price wars = rivals have low prices = cheap rivals
-25 | It's one of an airline's biggest bills. | fuel = fuel cost = fuel is expensive = cost of fuel = jet fuel = petrol = expensive fuel = fuel costs = plane fuel = aviation fuel
-50 | It's one of an airline's biggest bills. | fuel prices = fuel price = oil price
-25 | People are careful about who flies them. | trust = no one trusts a new airline = people don't trust new airlines = reputation = people don't know it = nobody knows it = brand name = brand = no reputation = getting trust = customers trust = unknown name = being unknown = winning trust = people are scared of new airlines = people don't know you = gaining trust = nobody has heard of it = new name = no brand name = the crash fear = fear of crashing = fear of crashes = people are scared you will crash = noone will fly with unknown company = nobody will fly with an unknown company = no one will fly with you = unknown company = people are scared = plane crashes scare people = crashes scare people = crash = plane crash = accidents ; finding customers = getting customers = customers = passengers = getting passengers = not enough passengers = finding passengers = not enough customers = attracting customers = no customers
-50 | People are careful about who flies them. | empty seats
-50 | Busy airports have no spare times to take off and land. | landing slots = airport slots = slots = no space at airports = busy airports = full airports = airport space = getting slots = take off times = landing times = space at airports = no room at airports = airports are full = crowded airports = take off slots = time slots = parking planes = parking for planes = airports = finding an airport = need an airport = airports needed = airport = where do you park a plane = where to park the planes ; terminal space = check in desks = airport counters = desks at the airport ; airport fees = landing fees = airport charges = paying airports = airport cost = parking fees = airport rent = landing charges ; runway = runways = runway space ; airport gates = gates = gate
-50 | Planes need constant care from experts. | maintenance = repairs = plane repairs = repairing planes = servicing planes = maintaining planes = maintenance cost = upkeep = fixing planes = plane maintenance = looking after planes = mechanics = storage for planes ; hangar = hangars = garage for planes = somewhere to keep planes ; spare parts
-25 | One accident could cost more than the whole company. | risk of losing money = losing money = making losses = losses = going bankrupt = bankruptcy
-50 | One accident could cost more than the whole company. | insurance = plane insurance = insurance cost = high insurance = expensive insurance ; high risk = risk = too risky = risky = danger = crash risk = big risk ; low profit = little profit = small profit = hard to make profit = price of the ticket must be low = tickets must be cheap = ticket price = cheap ticket prices
-50 | Two countries have to agree before a plane can fly between them. | route rights = routes = permission to fly to other countries = international permission = flying rights = traffic rights = international rules = getting routes = permission from other countries = choosing routes = country permissions = visas ; air space = airspace
-85 | Two countries have to agree before a plane can fly between them. | best routes are taken = good routes are taken = routes taken
-85 | Regular flyers don't want to lose their points. | loyalty cards = loyal customers = customer loyalty = customers are loyal = people like their old airline = people stick to old airlines = loyalty = frequent flyers ; air miles = frequent flyer points = loyalty points
-50 | It takes years before the first flight. | time = takes a long time = takes years = it takes time = long time = planning = years of planning = lots of planning = a long wait = expert knowledge = need experts = skills ; experience = no experience = lack of experience = knowledge = know how = expertise
-85 | It takes years before the first flight. | waiting for planes = waiting list for planes = plane orders take years = waiting years for planes = time to build planes
-50 | Selling seats all over the world needs clever computers. | booking system = ticket system = computer system = technology = software = computers = selling tickets = booking app = app = it systems = computers for booking = computer systems ; booking website = website = ticket website
-50 | Everyone has to hear about it at once. | advertising = marketing = ads = advertising cost = publicity = making it famous = adverts = getting known = becoming famous = making people know = building a brand = advertising is expensive
-25 | Someone has to load, feed and guide every flight. | lost luggage ; de icing = de-icing = snow = tow trucks = airport buses = stairs for planes ; uniforms = uniform
-50 | Someone has to load, feed and guide every flight. | security = security checks = airport security = cyber security ; air traffic control = control tower
-85 | Someone has to load, feed and guide every flight. | plane food = catering = food on planes = meals ; baggage handling = luggage handling = baggage = handling bags = luggage = baggage system
-100 | A new airline can't buy as cheaply as a giant. | bulk discounts = big airlines pay less = big airlines get discounts = economies of scale = big airlines buy cheaper = small airline pays more = giants get discounts
-50 | It makes a new airline harder or dearer to run from the first day. | taxes = tax = high taxes = airport tax = high tax ; bad weather = weather = storms = fog
-85 | It makes a new airline harder or dearer to run from the first day. | noise rules = noise limits = noise complaints ; pollution rules = carbon tax = environment rules = pollution = carbon rules = climate rules ; strikes = pilots strike = strike = staff strike
-100 | It makes a new airline harder or dearer to run from the first day. | empty seats in winter = quiet season = quiet months = seasonal demand = off season ; exchange rates = dollar price = foreign currency = currency = dollars ; trains are faster = fast trains = trains = high speed trains ; night flight ban = night flying ban
-25 | Rivals won't share what they have. | government airlines = government owned airline = government support for rivals = state airline = national airline ; name is taken = copyright = logo = finding a name = choosing a name = name ; secret agreements = big airlines may block you = being blocked by rivals = rivals block you = buying out rivals
-85 | Rivals won't share what they have. | partner airlines = airline alliances = alliances = no partners = codeshare = codeshares = no connecting flights = connecting flights = connections = airline partners = small network = few destinations = few planes
-no | That bothers passengers, but it wouldn't stop an airline from starting. | jet lag = turbulence = bad food = small seats = crying babies = air sickness = ear pain = legroom = long flights = boring films = plane food is bad = queues
-no | That's true of birds, not businesses. What does a new airline need? | gravity = wings = flying is hard = birds = clouds = the sky = sky = height = fear of heights
-no | That makes it easier, not harder. | cheap tickets = many passengers = people like flying = lots of customers = cheap planes = free planes
-no | That would make it easier, not harder. | easy money = too many customers = rich owner
-no | That doesn't stop anyone from starting. | airport shops = shops at the airport = free tickets = i don't like planes = i hate flying = nice logo = trains are nice
+100 | It sounds small until the day it's missing. | de icing = de-icing = de icing fluid = deicer ; a paint job for the plane = paint = paint for the planes ; toilets = toilet ; sick bags = sick bag ; patience = years = time = lots of time
+85 | You hope never to use it, but you must have it. | life jackets = life jacket = life vests ; oxygen masks = oxygen ; black box = flight recorder ; emergency slides = emergency exits = emergency slide = fire extinguishers ; safety cards = safety video = safety demonstration
+85 | Passengers never see this part. | call centre = customer service = help desk = complaints department ; maps = map = navigation = weather forecasts = weather information = weather reports = gps ; two letter code = airline code = call sign ; partner airlines = partners = a partnership ; plane leasing = rented planes = leased planes = renting planes = second hand planes
+50 | An airport has only so much room, and others got there first. | landing slots = take off slots = slots = airport slots = a time to land ; gates = gate = airport gate = boarding gate ; hangar = hangars = somewhere to park the planes = parking for planes = garage for planes ; terminal = terminal space = a check in desk = check in desks = desks ; routes = route = flight routes = places to fly to = destinations = flight paths ; base = headquarters = office = offices ; stairs = steps to the plane = boarding stairs = air bridge
+50 | Planes have to be looked after every single day. | spare parts = parts = plane parts = spare engine = spare engines ; engines = engine ; maintenance = repairs = a repair team = servicing ; cleaners = cleaner = cleaning staff ; baggage handlers = luggage handlers = baggage handling = bag handlers = luggage system = luggage trolleys ; fuel trucks = fuel tanker = tow truck = tug = tow tractor
+50 | Somebody has to say yes before you can take off. | investors = investor = shareholders = rich friends = sponsors = sponsor ; loan = loans = bank loan = a bank loan = a loan from the bank ; business plan = a plan = plan = planning = ideas ; lawyers = lawyer = legal advice ; flight permits = air rights = permission to fly over countries = air space = airspace ; security = security guards = security staff = security checks = scanners = x ray machines
+50 | You learn it before you ever leave the ground. | training = pilot training = pilot school = training school = flight simulator = simulator = simulators ; experience = knowledge = knowing about planes = knowledge of planes ; a boss = ceo = managers = manager = good managers = leader ; air traffic control = air traffic controllers = control tower = radar = radio = radios ; computers = computer system = booking system = software = it system
+25 | Nothing flies without it, and it costs a fortune. | planes = plane = aeroplanes = aeroplane = airplanes = airplane = aircraft = jets = jet = a plane = big planes = lots of planes ; money = lots of money = a lot of money = cash = millions = billions = capital = funding = funds = start up money ; fuel = jet fuel = plane fuel = petrol = kerosene ; airport = airports = an airport = a place to land = somewhere to land ; runway = runways = a runway ; seats = plane seats = seat belts
+25 | Planes need trained people, and there are never enough of them. | pilots = pilot = captains = co pilot = someone to fly the plane = good pilots ; cabin crew = air hostess = air hostesses = flight attendants = flight attendant = stewards = steward = stewardess ; staff = workers = employees = a team = people to work = crew ; engineers = engineer = mechanics = mechanic = technicians ; ground staff = check in staff = airport staff
+25 | Nobody will fly with you until you have this. | passengers = customers = people who want to fly = travellers ; permission = licence = license = a licence = government permission = approval = permit = permits ; safety = safety checks = safety rules = being safe = safety certificate ; trust = people's trust = a good reputation = reputation ; insurance = plane insurance = airline insurance ; a name = name = brand name = a brand = logo = a logo = cool name
+25 | People have to know about it, then find a way to book. | website = a website = booking website = online booking ; tickets = ticket = plane tickets = boarding passes = boarding pass ; app = booking app ; adverts = advertising = advert = marketing = ads = publicity ; uniforms = uniform = crew uniforms ; food = plane food = meals = snacks = in flight meals = drinks
+no | That's what a passenger brings. What does the airline need? | passport = passports ; suitcase = suitcases = luggage = bags ; holiday = a holiday
+no | That's another kind of transport. What does an airline need? | boat = ship = train = car = cars = bus
+no | That isn't something you'd need. It would come by itself. | jet lag ; competition = rivals = other airlines ; bad weather = weather = clouds ; delays = crashes = crash
+no | That's true of birds, not businesses. What does a new airline need? | gravity ; wings = feathers = birds ; sky = the sky = air

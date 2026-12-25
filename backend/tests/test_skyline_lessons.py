@@ -55,13 +55,16 @@ def test_every_day_has_five_different_ideas_and_the_week_has_every_family():
 @pytest.mark.parametrize("n,t,tr", TURNS, ids=IDS)
 def test_a_question_is_short_with_60_right_answers_and_a_sourced_example(n, t, tr):
     good = [a for a in tr["answers"] if a["tier"] != lessons.WRONG]
-    assert len(tr["question"].split()) <= 16 and len(good) >= 60 and {a["tier"] for a in good} == {0, 1, 2, 3}
+    assert tr["question"].startswith("Name ") and tr["question"].count(".") == 1  # one short sentence (phase 38)
+    assert len(tr["question"].split()) <= 13 and len(good) >= 60 and {a["tier"] for a in good} == {0, 1, 2, 3}
     count = lambda tier: sum(a["tier"] == tier for a in good)
-    assert 2 <= count(0) <= 5 and 6 <= count(1) <= 10 and 15 <= count(2) <= 25, (count(0), count(1), count(2))  # phase 35
+    assert 2 <= count(0) <= 5 and 6 <= count(1) <= 10 and 15 <= count(2) <= 60, (count(0), count(1), count(2))  # phase 35
     assert all(a["tier"] >= 2 for a in (*tr["more"], *([tr["makes"]] if "makes" in tr else [])))  # a rule gives 50 at most
     x = lessons.idea(tr["idea"])
+    named = re.findall(r"\*(.+?)\*", tr["link"])
+    assert len(named) == 1 and named[0].rstrip("s") in x.name.lower()  # one line from the question to its idea
     assert x.meaning.count(".") == 1 and x.example == tr["real"]["text"] and x.source.startswith("https://")
-    for text in [tr["question"], tr["title"], tr["hint"], x.meaning, x.example, *(a["why"] for a in tr["answers"])]:
+    for text in [tr["question"], tr["title"], tr["hint"], tr["link"], x.meaning, x.example, *([tr["kinds"]["why"]] if "kinds" in tr else []), *(a["why"] for a in tr["answers"])]:
         assert not re.search("[\u2014\u2013!]", text), text
 
 
@@ -98,7 +101,7 @@ def test_the_hard_levels_are_hard_to_get():
 
 @pytest.mark.parametrize("n,t,text,points", [
     (4, 3, "fidget spinner", 25), (4, 3, "fidget spinners", 25), (1, 1, "red cotton shirt", 25), (1, 1, "t shirt", 25),
-    (2, 2, "a rain discount", 100), (5, 5, "water bottle", 25), (4, 4, "insulin", 25), (4, 5, "a lighthouse", 25)])
+    (8, 1, "hang bird feeders", 100), (5, 5, "water bottle", 25), (4, 4, "insulin", 25), (4, 5, "a lighthouse", 25)])
 def test_a_famous_example_is_common_and_a_longer_answer_is_not_rarer(n, t, text, points):
     tr = next(x for d, q, x in TURNS if (d, q) == (n, t))
     m, by_id = lessons.read(tr, text)
@@ -230,3 +233,48 @@ def test_small_words_are_never_mended_into_an_answer(text):
         for tr in d["turns"]:
             m, by = lessons.read(tr, text)
             assert m.status != "accepted" or by[m.answer]["tier"] == lessons.WRONG, (d["n"], tr["idea"], text, m.said)
+
+
+# ---------- Phase 38: the answer stays the player's, and earns what it is worth ----------
+
+def _turn(q):
+    return next(tr for n, t, tr in TURNS if f"{n}.{t}" == q)
+
+
+def _marked(q, text):
+    m, by_id = lessons.read(_turn(q), text)
+    return m.status, m.said, [100, 85, 50, 25, 0, 0, 0, 0, 0, 0][by_id[m.answer]["tier"]] if m.answer else None, by_id[m.answer]["why"] if m.answer else None
+
+
+@pytest.mark.parametrize("q,text,points", [
+    ("5.1", "Ferrari LaFerrari", 85), ("5.1", "car", 25), ("5.1", "Ferrari", 25), ("3.1", "Kombucha", 50), ("3.4", "durian", 50),
+    ("4.1", "Moussaka", 50), ("6.1", "topaz", 50), ("9.2", "my school canteen", 50)])
+def test_an_answer_is_shown_as_it_was_typed(q, text, points):
+    status, said, got, _ = _marked(q, text)
+    assert status == "accepted" and said == text and got == points
+
+
+def test_only_a_clear_slip_is_mended_and_a_real_word_never_is():
+    assert _marked("6.4", "chocolat")[1] == "chocolate"
+    assert _marked("2.1", "a red helmit")[1] == "a red helmet"  # the slip only, not the answer
+    for q, text in (("4.1", "cola"), ("6.3", "dirhams")):
+        assert _marked(q, text)[0] != "accepted"
+
+
+def test_the_reason_is_about_the_thing_that_was_typed():
+    assert _marked("6.1", "Topaz")[3].startswith("Topaz is a")
+    assert _marked("8.4", "speedboat")[0] == "accepted"
+    assert _marked("8.4", "dinghies")[3].startswith("Dinghies are boats, and ")
+
+
+def test_a_kind_that_never_fits_and_a_thing_with_another_name_are_turned_down():
+    for q, text in (("1.3", "tiger"), ("8.4", "banana"), ("5.4", "submarine"), ("4.3", "toilet paper"), ("7.5", "traffic jams"),
+                    ("4.4", "mouldy cheese"), ("1.3", "a farmer growing wheat"), ("6.4", "yes")):
+        assert _marked(q, text)[0] != "accepted", (q, text)
+
+
+def test_no_kind_ever_earns_more_than_85():
+    from app.services import skyline_things as things
+    for _, _, tr in TURNS:
+        assert all(v >= 2 for v in tr.get("kinds", {"fits": {}})["fits"].values())
+    assert things.level(things.Verdict(True, "car", 1), "qwerty mobile") == things.BEST

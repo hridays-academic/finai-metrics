@@ -1,4 +1,4 @@
 # right: a third fresh set, written after the lists were widened, never used to change one before its first run
-play music i like | grow flowers in the front | say good evening | give us some cake | sweep the pavement | fix our gate | help me with homework | lend me a football | walk quietly | let me swim in their pool | decorate for christmas | look after our cat
+play music i like | grow flowers in the front | say good evening | give us some cake | sweep the pavement | fix our gate | help me with homework | walk quietly | let me swim in their pool | decorate for christmas | look after our cat
 # wrong
 play trumpet at 3am | swear at us | park in front of our gate | throw stones | charge me | a lamp

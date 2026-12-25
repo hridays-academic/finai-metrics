@@ -11,7 +11,7 @@ import { SKY_SOUND } from "../../lib/skySound";
 export function againLine(r: Pick<SkylineTry, "status" | "reason"> & { why?: string | null }, ideas = false): string {
   if (r.status === "blocked") return r.reason === "people" ? "Let's leave people's names out. Try another." : "Let's keep it friendly. Try another.";
   if (ideas && r.status === "real") return r.why ? `${r.why} Try another.` : "That doesn't fit this one. Try another.";
-  return r.status === "real" ? "That's real, but it doesn't answer this one. Try another." : "We don't know that one. Try another.";
+  return r.status === "real" ? "That's real, but it doesn't answer this one. Try another." : "We don't know that one yet. Try another?";
 }
 
 interface Props {
@@ -22,7 +22,7 @@ interface Props {
   disabled?: boolean;
   ideas?: boolean; // a day of ideas (phase 33)
   onTry: (text: string) => Promise<SkylineTry | null>;
-  onPick: (id: string) => Promise<SkylineTry | null>;
+  onPick: (id: string, text: string) => Promise<SkylineTry | null>;
 }
 
 export default function TypedAnswer({ question, left, seconds, hint, disabled, ideas, onTry, onPick }: Props) {
@@ -72,7 +72,7 @@ export default function TypedAnswer({ question, left, seconds, hint, disabled, i
     if (busy) return;
     setBusy(true);
     SKY_SOUND.send();
-    await onPick(id);
+    await onPick(id, text.trim());
     setBusy(false);
   }
 

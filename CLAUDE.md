@@ -173,6 +173,12 @@ docs/claude/design-system.md, "Phase 36". Run the faults with `PLACE=<id>`. The 
 **Phase 37 (the same quality in every place; branch `skyline`, preview only):** every place is checked against "The place standard"
 (docs/claude/design-system.md) before Hriday sees it: 12 rules, by looking at pictures from `scripts/skyline/standard.mjs`. All water is one material
 (`world/water.ts`); snow, sand, rock and worn stone are shaped by the shader (`softly()` in `lux.ts`), never by a picture. A place only gives settings.
+**Phase 38 (simple questions, better buildings, the Soaring sky; branch `skyline`, preview only):** every question is one plain sentence starting
+"Name ..." (rule in docs/claude/skyline-day-recipe.md). The answer shown is always the player's own words. Marking order: the list, then
+everyday things by kind (`skyline_things.py`, WordNet, no internet), then a live look-up (`skyline_lookup.py`, **off** until
+`SKYLINE_LOOKUP_CONTACT` is set with Hriday's yes), then a smarter grader (none, off: docs/claude/skyline-smart-grader.md). Only the list gives 100.
+Schema v29 adds `skyline_lookups` and `skyline_answer_counts` (no player in either). The link line on the result card (`link`) names the idea, so it
+must never be sent before a turn's result.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

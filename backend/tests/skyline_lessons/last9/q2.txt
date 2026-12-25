@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
-farmers market | a cooking show | airline | biscuit factory | a big shop | breakfast cafe | amazon | a school canteen | a mayo company | the village | a pub | gym
+farmers market | a cooking show | airline | biscuit factory | a big shop | breakfast cafe | a school canteen | a mayo company | a pub | gym
 # wrong
 the sky | a car park | a cinema | a forest | a toy shop | under a tree

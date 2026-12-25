@@ -51,6 +51,7 @@ os.environ["AUTH_RATE_LIMITS_ENABLED"] = "false"
 # bypasses the row-level lock triggers, which is what lets tests clean up
 # locked forecasts.
 _WIPE_TABLES = (
+    "skyline_lookups", "skyline_answer_counts", "skyline_misses",
     "audit_log", "guide_usage", "guide_spend", "site_switches", "season_map",
     "ripple_approvals", "ripple_plays", "ripple_day_stats", "points_ledger", "user_cosmetics", "event_counts_daily",
     "skyline_approvals", "skyline_plays", "skyline_plan_counts", "skyline_day_stats", "skyline_clocks",

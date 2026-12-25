@@ -3,6 +3,7 @@ import {
   ApiError,
   adminMoveSkylineDay,
   adminSkylineDays,
+  adminSkylineReview,
   adminSetSkylineApproved,
   adminSetSkylinePlace,
   adminSetSkylineStart,
@@ -10,6 +11,8 @@ import {
   type SkylineAdminDay,
   type SkylineAdminState,
   type SkylinePlace,
+  type SkylineReview,
+  type SkylineReviewRow,
 } from "../../lib/api";
 import ErrorState from "../ErrorState";
 import { placeTitle } from "../../lib/skyline";
@@ -118,7 +121,44 @@ export default function AdminSkyline() {
       {state.days.map((d) => (
         <AdminSkylineDay key={d.n} d={d} today={state.today} places={state.places} busy={busy} act={act} />
       ))}
+      <Review />
     </div>
+  );
+}
+
+/** Phase 38: answers worth a look by hand. What was typed and how often, never who typed it. */
+function Review() {
+  const [review, setReview] = useState<SkylineReview | null>(null);
+  const [failed, setFailed] = useState(false);
+  const load = () => {
+    setFailed(false);
+    adminSkylineReview().then(setReview).catch(() => setFailed(true));
+  };
+  const list = (rows: SkylineReviewRow[], none: string, end: (r: SkylineReviewRow) => string) =>
+    rows.length === 0 ? <p>{none}</p> : (
+      <ul>
+        {rows.map((r) => (
+          <li key={`${r.n}.${r.t}.${r.typed}`}>
+            <b>{r.typed}</b> · Day {r.n}, question {r.t}: {r.question} {end(r)}
+          </li>
+        ))}
+      </ul>
+    );
+  return (
+    <details className="admin-ripple-day glass panel" onToggle={(e) => e.currentTarget.open && !review && load()}>
+      <summary>
+        <strong>Answers to check</strong>
+      </summary>
+      {failed && <ErrorState message="Couldn't load the answers to check." onRetry={load} />}
+      {review && (
+        <>
+          <p>Answers we didn't know, most common first. Add the good ones to the question's list.</p>
+          {list(review.unknown, "None yet.", (r) => `(${r.times === 1 ? "once" : `${r.times} times`})`)}
+          <p>Answers a lookup accepted, best first. A lookup never gives more than 85. The best can be raised to 100 by hand.</p>
+          {list(review.looked_up, "None yet.", (r) => `(${r.kind}, ${r.points})`)}
+        </>
+      )}
+    </details>
   );
 }
 

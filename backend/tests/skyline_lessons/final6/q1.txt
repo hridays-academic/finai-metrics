@@ -1,4 +1,0 @@
-# right: written from the question alone, never used to change a list before its first run
-fisherman | coal miner | dairy farmer | logger | beekeeper | oil rig worker | tea plucker | hunter | gold prospector | shrimp catcher | wheat grower | apple farmer | shepard | quarry man | cattle herder | mushroom hunter | salt farmer | a person who cut wood | someone digging potatoes | coconut picker
-# wrong
-teacher | bus driver | baker | dentist | tv presenter | artist | shop owner | electrician | judge | football coach

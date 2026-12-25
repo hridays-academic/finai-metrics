@@ -27,7 +27,8 @@ while files-seen:
             if w.lower() in t.lower(): bad.append((w,f))
     for d in BOOK["days"]:
         for q in d["turns"]:
-            if q["question"] in t: bad.append((q["question"],f))
+            for w in (q["question"],q["link"],*([q["kinds"]["why"]] if "kinds" in q else [])):
+                if w in t: bad.append((w,f))
 print(len(seen),"files",total//1024,"KB of code read")
 for d in BOOK["days"]:
     D=d["n"]; read=0
@@ -42,11 +43,11 @@ for d in BOOK["days"]:
         read+=len(out)
         for o in out:
             if not o.startswith("{"): bad.append(("no answer",D,t,o[:80]))
-            for w in (x["name"],q["idea"],x["meaning"],x["example"],'"best":[{','"ideas":[{','"idea":{'):
+            for w in (x["name"],q["idea"],x["meaning"],x["example"],q["link"],'"link":"',*([q["kinds"]["why"]] if "kinds" in q else []),'"best":[{','"ideas":[{','"idea":{'):
                 if w.lower() in o.lower(): bad.append(("idea before the end",D,t,w))
     r=json.loads(get(f"{u}/finish",{"answers":[{"t":t,"timed_out":True} for t in range(1,6)]}))
     print("finish:",D,[i["name"] for i in r["ideas"]],len(r["best"]),"lists;",read,"answers read")
-for p in ("/backend/data/skyline_lessons.json","/data/skyline_lessons.json","/backend/data/skyline_ideas.json","/data/skyline_ideas.json","/api/data/skyline_ideas.json","/backend/data/skyline_typed.json"):
+for p in ("/backend/data/skyline_lessons.json","/data/skyline_lessons.json","/backend/data/skyline_ideas.json","/data/skyline_ideas.json","/api/data/skyline_ideas.json","/backend/data/skyline_typed.json","/backend/data/skyline_things.json","/data/skyline_things.json"):
     t=get(U+p)
-    if '"ideas"' in t or '"groups"' in t or '"answers"' in t: bad.append(("file served",p))
+    if '"ideas"' in t or '"groups"' in t or '"answers"' in t or '"kinds"' in t: bad.append(("file served",p))
 print("LEAKS",bad or "none")

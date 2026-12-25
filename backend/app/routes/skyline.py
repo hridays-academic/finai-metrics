@@ -197,6 +197,12 @@ def admin_list(admin: dict = Depends(require_admin)) -> skyline.AdminSkylineOut:
         return skyline.admin_state(conn)
 
 
+@router.get("/api/admin/skyline/review", response_model=skyline.ReviewOut)
+def admin_review(admin: dict = Depends(require_admin)) -> skyline.ReviewOut:
+    with get_conn() as conn:
+        return skyline.review(conn)
+
+
 class DateIn(BaseModel):
     date: date
 

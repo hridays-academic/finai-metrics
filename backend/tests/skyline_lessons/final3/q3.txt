@@ -1,4 +1,4 @@
 # right: a fourth, fresh set
 film director | cameraman | main actress | script writing | costume designing | makeup girl | light man | background music | stunt double | set painting | video editing | crowd actors
 # wrong
-ticket collector | film fan | popcorn boy | doctor | the screen | tv | chips | postman
+ticket collector | film fan | popcorn boy | the screen | tv | chips | postman

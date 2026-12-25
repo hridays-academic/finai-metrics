@@ -17,6 +17,7 @@ normal-goods | Normal goods | Things people buy more of when they have more mone
 derived-demand | Derived demand | Wanting something only because it helps to make something else. | IGCSE-E A-E IB-E CBSE-E
 
 [Costs and revenue]
+start-up-costs | Start-up costs | The money a business has to spend before it can open. | IGCSE-B A-B IB-B CBSE-B
 fixed-costs | Fixed costs | Costs that stay the same however much you sell. | IGCSE-E IGCSE-B A-E A-B IB-E IB-B CBSE-E
 variable-costs | Variable costs | Costs that go up when you make or sell more, and down when you make less. | IGCSE-E IGCSE-B A-E A-B IB-E IB-B CBSE-E
 revenue | Revenue | All the money that comes in from selling. | IGCSE-E IGCSE-B A-E A-B IB-E IB-B CBSE-E

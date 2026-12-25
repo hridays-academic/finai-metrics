@@ -1,237 +1,257 @@
 # Day 9.
 
+
 [1] scarcity | The end of the queue
-question: What do people queue for because there isn't enough for everyone?
+question: Name something people queue for.
 hint: Type one thing
+link: People queue when there isn't enough right now for everybody who wants it. That's *scarcity*.
+kinds: plenty of people want one, and they can't all be served at once.
+fits 25: theme_park_ride museum restaurant_place
+never: weather body_part landform
 answers:
+100 | Everybody wants the good spot, and the beach is only so long. | sunbeds = a spot on the beach = umbrellas on the beach = shade
+100 | One machine, forty people. | the photocopier = free wifi computer in the library = library computers = printer ; library books = the washing machine = the microwave = the kettle = the iron
+100 | One barber, one chair, and Saturday morning. | a haircut on saturday = haircut = barber = hairdresser
+85 | There are more people who want one than there are places. | university places = college admission = university = college places
+85 | Building new ones takes years. | a room in a hostel ; camping places = a hostel bed
+85 | A film or a famous picture draws more people than the room can hold. | cinema tickets on the first night = cinema tickets = movie tickets = a new film = cinema ; a museum with a famous painting = museums = museum tickets ; the mona lisa = museum ; darshan at the temple = temple = blessings = a place at the front
+85 | An office can print only so many in a day. | driving licence
+85 | When people hear it's running low, they all come at once. | the cash machine = bank notes = cash = money = atm ; gold when the price drops = gold = silver coins
+50 | Everybody needs one at half-time, and there are never enough. | the shower = showers = the changing room = changing rooms
+50 | It holds a few people at a time, so everyone else waits. | the ice rink = swimming pool places = ski lift ; tennis courts ; water slides ; the elevator = the lift = lift = escalator
+50 | The bus comes with the same seats, however many people are waiting. | a seat on the bus = buses = the bus in the rush hour = bus = bus seats ; the ferry = a boat trip = ferry = boat tickets ; taxis when it rains = taxi = taxis = rickshaw
+50 | A shop puts out a few cheap ones to bring in a crowd. | sales on black friday = the sale of the big shop = sales = black friday = discounts
+50 | The shop makes fewer than people want, on purpose. | rare trading cards = pokemon cards = trading cards = football cards = collectable toys
+50 | A doctor can see only one person at a time. | hand sanitiser
+50 | It's a daily need, so a shortage means a long line. | water in a drought = water = water tanker = drinking water = the water fountain ; bread in a war = bread = ration shop = rations = rice ; sugar ; lpg cylinder = gas cylinder = cooking gas = kerosene
+50 | Good food, few chairs. | a table at a popular restaurant = resturant table = restaurant = a table = lunch in the canteen = restaurant table
+50 | There are more people who want one than there are places. | school places = a place in the school = school admission = nursery places = exam places = class places = places on a course = places at a good school ; a job = jobs = job interviews = work
+50 | Building new ones takes years. | houses to rent = a house = flats = houses = apartments = a flat = cheap flats ; a parking space = parking = charging points = parking spaces = car park
+50 | One famous person has only two hands. | autographs = signed books = selfie with a celebrity = meeting a celebrity = meeting santa = a photo with a player = meeting a famous person
+50 | An office can print only so many in a day. | a passport = visas = visa = aadhaar card = passports = documents = id cards
+50 | When people hear it's running low, they all come at once. | toilet paper = tissue paper
+50 | For this, waiting can be a matter of life and death. | a hospital bed = hospital = hospital beds = a kidney = organ transplants
+50 | Everybody wants the good spot, and the beach is only so long. | the swing in the park = a slide in the playground = a go on the trampoline = slide = swings
+50 | It opens once, or there's only one of it. | autograph = meet and greet = book signing ; voting = to vote = polling station = election ; school gates = lunch hall = tuck shop = drinking fountain ; chair lift = cable car = waterslide = water slide = swimming pool ; santa = santas grotto = father christmas = face painting ; cash point = post office = to post a parcel ; job interview = audition = talent show ; popular restaurant = brunch = pizza place = food truck = bakery = bubble tea = street food ; the queen = seeing the king = royal wedding ; apple store = new shop opening = shop opening ; fitting room = showers at a campsite ; trampolines = go karts = haunted house = escape room ; toilet roll = eggs in a shortage ; computers in the library = the photocopier at school = the microwave at work
 25 | The hall has only so many seats, and thousands of people want one. | concert tickets = tickets = concert = concrt tikets = consert tickets = taylor swift tickets = tickets for a concert = ticket = gig tickets
 25 | The factory makes a certain number each week, and the first buyers get them. | a new phone = phones = iphone = iphon = the new model of the phone = phone = new iphone
 25 | Free things run out first. | food = free food = free samples = free lunch = the free t-shirts = free things = donuts on opening day = free gifts
 25 | One match, one stadium, and millions of fans. | a football final = the final = football tickets = match tickets = ipl tickets = tickets for the olympics = world cup tickets = cricket tickets = the entry to the stadium
 25 | Everybody needs one at half-time, and there are never enough. | toilets = the toilet at a festival = toilits = the bathroom in the morning = toilet = bathroom = public toilets = the loo = loos = washroom
-50 | Everybody needs one at half-time, and there are never enough. | the shower = showers = the changing room = changing rooms
 25 | It holds a few people at a time, so everyone else waits. | rides = the best ride at a theme park = rolercoaster = rollercoaster = rides at a theme park = ride
-50 | It holds a few people at a time, so everyone else waits. | the ice rink = swimming pool places = ski lift ; tennis courts ; water slides ; the elevator = the lift = lift = escalator
 25 | The bus comes with the same seats, however many people are waiting. | train seats = train tickets for diwali = the metro = train = train tickets = trains
-50 | The bus comes with the same seats, however many people are waiting. | a seat on the bus = buses = the bus in the rush hour = bus = bus seats ; the ferry = a boat trip = ferry = boat tickets ; taxis when it rains = taxi = taxis = rickshaw
 25 | A shop puts out a few cheap ones to bring in a crowd. | cheap tvs
-50 | A shop puts out a few cheap ones to bring in a crowd. | sales on black friday = the sale of the big shop = sales = black friday = discounts
 25 | The shop makes fewer than people want, on purpose. | limited edition trainers = trainers = traners = sneakers = new shoes = shoes = limited edition shoes ; a new games console = playstation = games = a new video game = xbox = nintendo = console ; toys
-50 | The shop makes fewer than people want, on purpose. | rare trading cards = pokemon cards = trading cards = football cards = collectable toys
 25 | A doctor can see only one person at a time. | a doctor's appointment = the doctor = doctar = doctor = doctors ; vaccines = vacine = vaccine = vaccination = blood tests = the vaccine ; the medicines = medicine = masks in the pandemic = masks
-50 | A doctor can see only one person at a time. | hand sanitiser
 25 | It's a daily need, so a shortage means a long line. | petrol when it's running out = petrol = petral = fuel ; gas = diesel
-50 | It's a daily need, so a shortage means a long line. | water in a drought = water = water tanker = drinking water = the water fountain ; bread in a war = bread = ration shop = rations = rice ; sugar ; lpg cylinder = gas cylinder = cooking gas = kerosene
 25 | Good food, few chairs. | pizza ; burgers
-50 | Good food, few chairs. | a table at a popular restaurant = resturant table = restaurant = a table = lunch in the canteen = restaurant table
-50 | There are more people who want one than there are places. | school places = a place in the school = school admission = nursery places = exam places = class places = places on a course = places at a good school ; a job = jobs = job interviews = work
-85 | There are more people who want one than there are places. | university places = college admission = university = college places
 25 | Building new ones takes years. | hotel rooms
-50 | Building new ones takes years. | houses to rent = a house = flats = houses = apartments = a flat = cheap flats ; a parking space = parking = charging points = parking spaces = car park
-85 | Building new ones takes years. | a room in a hostel ; camping places = a hostel bed
 25 | A film or a famous picture draws more people than the room can hold. | to enter in the club ; nightclub = club = a party
-85 | A film or a famous picture draws more people than the room can hold. | cinema tickets on the first night = cinema tickets = movie tickets = a new film = cinema ; a museum with a famous painting = museums = museum tickets ; the mona lisa = museum ; darshan at the temple = temple = blessings = a place at the front
-50 | One famous person has only two hands. | autographs = signed books = selfie with a celebrity = meeting a celebrity = meeting santa = a photo with a player = meeting a famous person
-50 | An office can print only so many in a day. | a passport = visas = visa = aadhaar card = passports = documents = id cards
-85 | An office can print only so many in a day. | driving licence
 25 | When people hear it's running low, they all come at once. | flour = eggs
-50 | When people hear it's running low, they all come at once. | toilet paper = tissue paper
-85 | When people hear it's running low, they all come at once. | the cash machine = bank notes = cash = money = atm ; gold when the price drops = gold = silver coins
 25 | It's hot, and there's one van. | ice cream on a hot day = ice cream ; cold drinks = lemonade = slushies ; the last cakes = the last slice of pizza = cakes = cake = fresh bread = doughnuts = last biscuit
 25 | Only so many people can stand near the stage. | front row places = front row = good seats = best seats = seats = backstage passes
 25 | For this, waiting can be a matter of life and death. | an operation = a new heart
-50 | For this, waiting can be a matter of life and death. | a hospital bed = hospital = hospital beds = a kidney = organ transplants
 25 | Everybody wants the good spot, and the beach is only so long. | bouncy castle = trampoline
-50 | Everybody wants the good spot, and the beach is only so long. | the swing in the park = a slide in the playground = a go on the trampoline = slide = swings
-100 | Everybody wants the good spot, and the beach is only so long. | sunbeds = a spot on the beach = umbrellas on the beach = shade
-100 | One machine, forty people. | the photocopier = free wifi computer in the library = library computers = printer ; library books = the washing machine = the microwave = the kettle = the iron
 25 | Some queues last all night. | wimbledon tickets = royal events = a new shop opening = seeing the queen = a place on a famous stage = tv talent show auditions = auditions
 25 | One barber, one chair, and Saturday morning. | tattoo = nail salon
-100 | One barber, one chair, and Saturday morning. | a haircut on saturday = haircut = barber = hairdresser
 25 | The check takes a minute each, and the hall is full. | airport security = passport control = check in = the gate = the till = the checkout = checkout
+25 | More people want it than can have it at once. | festival tickets ; the new iphone ; rollercoasters = theme park rides = theme park = disneyland = fairground rides ; the bus = plane = airport = boarding a plane ; lunch = school lunch = dinner = school dinner = canteen food = burger = mcdonalds = chips = coffee = starbucks ; the toilet = portable toilets ; shop checkout = paying = the supermarket = to pay = shopping = the bank = shops ; gig = festival = film premiere = the cinema ; a club ; dentist = injections = pharmacy ; new trainers = jordans = limited edition sneakers ; the sales = boxing day sales = black friday deals ; ps5 = playstation 5 = new playstation = new game = nintendo switch ; stadium = football match = cricket match = world cup = match ; eiffel tower = famous places = london eye = zoo ; petrol station ; free stuff = food bank
+25 | It opens once, or there's only one of it. | customs = passport office = border ; tube
 no | There's plenty of that for everybody. Nobody needs to wait. | air = sunshine = sand at the beach = rain = love = clouds = grass = alphabet = gravity = snow in the arctic = mud = wind = sea water = dirt = leaves = dust = noise = numbers = stars = words = weeds = darkness = rubbish
 no | People don't want that, so they don't queue for it. | homework = being ill = mondays = exams = bedtime = a cold = spiders = bills = punishment = detention = dentist's drill
 
 [2] channel-of-distribution | A thousand eggs
-question: Where could a farmer sell a thousand eggs?
-hint: Type one place
+question: Name a place that buys lots of eggs.
+hint: Type a place
+link: An egg goes from the farm to a place like this, and then on to you. The route it takes is its *channel of distribution*.
+kinds: places like that get through eggs by the box.
+fits 25: food_shop restaurant_place hotel_place school_place hospital_place prison cafe_place
+never: road landform bridge park bank_place monument
 answers:
+100 | Eggs aren't only for eating. | a vaccine lab = vaccine company ; laboratory = medicine company = a lab ; a shampoo factory = cosmetics company = soap maker = makeup company ; paint maker
+85 | Hundreds of lunches a day need a lot of eggs. | care home ; a prison = prison ; jail
+85 | The egg is only a part of what this buyer makes. | an ice cream maker = ice cream factory = ice cream shop
+85 | People on a journey still want breakfast. | a cruise ship ; a ship = cruise = in the port ; an airline = airport = airlines = the plane kitchen
+85 | It buys for one day, but it's a very big day. | a wedding caterer = weddings = caterer = catering company = wedding
+85 | Another country may have too few eggs of its own. | an egg packing company = a warehouse = egg company = packing station = packing company
+50 | One cake can use four eggs, and it makes hundreds. | a cake factory = to the company who makes cakes = a biscuit company = biscuit factory = cookie factory
+50 | Breakfast for two hundred people starts with eggs. | a bed and breakfast = guest house = a hostel = hostel mess
+50 | The cook wants the same eggs at the same time every day. | a pancake house = pancake shop = waffle house ; a fast food chain = mcdonalds = burger chain ; dhaba = anda bhurji stall = a street food seller = a food truck = omelette stall = food stall
+50 | A busy place full of people is a good start. | a mall = mall = shopping centre
+50 | One buyer takes everything, then sells it to many shops. | a wholesaler = wholesailer = wholesale market = wholesale = cash and carry ; a cooperative = farmers cooperative = co-op = egg cooperative
+50 | Hundreds of lunches a day need a lot of eggs. | school = a school kitchen = skool = mid day meal kitchen = school canteen ; a university canteen = college canteen = university = office canteen ; canteen ; a hospital = hospitel = hospital = an old people's home ; the army = army = navy = army camp = soldiers
+50 | The egg is only a part of what this buyer makes. | a pasta factory = a noodle maker = noodle factory = pasta maker ; a factory that makes mayonnaise = mayonnaise factory = sauce factory = food factory = a factory = a mayo company = mayo factory = mayo maker ; sweet shop = chocolate factory = dessert shop
+50 | It buys for one day, but it's a very big day. | a food festival = the festival = festival = a church fair = fair = village fair
+50 | Some customers want eggs brought to them every week. | dairy = the dairy
+50 | The shop already sells food that goes with eggs. | a butcher = butcher
+50 | Egg goes into something it makes, or onto a lot of plates. | egg powder factory ; pancake restaurant = crepe stall = crepe place ; hospitals = hospital kitchen = nursing home = old people's home = retirement home ; army base = barracks ; universities = boarding school = nursery ; airline kitchen = cruise ships ; ramen shop = sushi restaurant = noodle bar = tapas bar = omelette bar = dosa place = street food stall = egg roll stall ; ice cream parlour = sweet factory ; caterers = party company ; warehouse = egg warehouse = online supermarket = meal kit company = delivery company ; petrol station shop = service station = train station cafe ; church fair = village shop = farm shop = butchers ; medicine factory = vaccine factory = research lab
+50 | It feeds a lot of people, so eggs arrive by the hundred. | noodle shop = noodle stall ; tiffin service = dabbawala ; food court = food hall ; buffet = all you can eat buffet = hotel buffet ; steak house = pub = grill ; burger place = burger bar = burger van ; pudding shop = custard factory = pastry shop ; train kitchen = train canteen
 25 | It sells to thousands of families, so it can take every egg in one go. | supermarket = a supermarket = supermarkit = supermarkets = big bazaar = tesco = walmart = lidl = to a chain of shops = aldi = big shops = superstore = hypermarket
 25 | The farmer meets the buyers, so there's nobody else to pay. | market = farmers market = markit = a farmers market = in the big market of the city = the market = sabzi mandi = mandi = food market
 25 | A small shop buys fewer eggs, but it needs them every week. | shop = the corner shop = a village shop = kirana store = a grocery = groosery store = store = to the shops of the village = grocery store = shops = shops in town = local shop = small shops = mini market = convenience store
 25 | One cake can use four eggs, and it makes hundreds. | bakery = a bakery = bakry = bakeries = cake shop
-50 | One cake can use four eggs, and it makes hundreds. | a cake factory = to the company who makes cakes = a biscuit company = biscuit factory = cookie factory
 25 | Breakfast for two hundred people starts with eggs. | hotel = a hotel = hotal = hotels = a beach resort = hotels in the city = resorts
-50 | Breakfast for two hundred people starts with eggs. | a bed and breakfast = guest house = a hostel = hostel mess
 25 | The cook wants the same eggs at the same time every day. | restaurant = a restaurant = resturant = a chinese restaurant = restaurants = a pub = pubs = bar = diner ; a cafe = cafe = a sandwich shop = coffee shop = breakfast club
-50 | The cook wants the same eggs at the same time every day. | a pancake house = pancake shop = waffle house ; a fast food chain = mcdonalds = burger chain ; dhaba = anda bhurji stall = a street food seller = a food truck = omelette stall = food stall
-25 | An app or a website can find buyers miles away. | online = on line = on the internet = website = internet
-50 | An app or a website can find buyers miles away. | amazon = blinkit = on ebay = ebay = online shop = an app ; by whatsapp ; facebook = instagram = social media
-25 | A sign and a small table are enough to start. | houses = friends = his neighbours = family
-50 | A sign and a small table are enough to start. | from a stall by the road = roadside stall = at the farm gate = stall = with a truck in the street = on the road = farm shop = from the farm = on the roadside = roadside = side of the road ; neighbours = door to door = to the people of the town
-25 | A busy place full of people is a good start. | town = city = village = the city
-50 | A busy place full of people is a good start. | a mall = mall = shopping centre
-50 | One buyer takes everything, then sells it to many shops. | a wholesaler = wholesailer = wholesale market = wholesale = cash and carry ; a middleman = to a trader = trader = dealer = distributor = agent ; a cooperative = farmers cooperative = co-op = egg cooperative
-50 | Hundreds of lunches a day need a lot of eggs. | school = a school kitchen = skool = mid day meal kitchen = school canteen ; a university canteen = college canteen = university = office canteen ; canteen ; a hospital = hospitel = hospital = an old people's home ; the army = army = navy = army camp = soldiers
-85 | Hundreds of lunches a day need a lot of eggs. | care home ; a prison = prison ; jail
-50 | The egg is only a part of what this buyer makes. | a pasta factory = a noodle maker = noodle factory = pasta maker ; a factory that makes mayonnaise = mayonnaise factory = sauce factory = food factory = a factory = a mayo company = mayo factory = mayo maker ; sweet shop = chocolate factory = dessert shop
-85 | The egg is only a part of what this buyer makes. | an ice cream maker = ice cream factory = ice cream shop
-25 | People on a journey still want breakfast. | a railway station = train station ; the petrol station = service station = motorway cafe
-85 | People on a journey still want breakfast. | a cruise ship ; a ship = cruise = in the port ; an airline = airport = airlines = the plane kitchen
-50 | It buys for one day, but it's a very big day. | a food festival = the festival = festival = a church fair = fair = village fair
-85 | It buys for one day, but it's a very big day. | a wedding caterer = weddings = caterer = catering company = wedding ; an easter egg hunt = easter = easter fair = easter egg painting
-25 | Some customers want eggs brought to them every week. | an egg box delivery service = a subscription box = delivery service = veg box = egg delivery ; a milkman = milk round
-50 | Some customers want eggs brought to them every week. | dairy = the dairy
-25 | Another country may have too few eggs of its own. | other countries = an exporter = abroad = export = another country
-85 | Another country may have too few eggs of its own. | an egg packing company = a warehouse = egg company = packing station = packing company
+25 | People on a journey still want breakfast. | a railway station = train station
 25 | The shop already sells food that goes with eggs. | cheese shop ; health food shop = deli = fishmonger = organic shop = bread shop
-50 | The shop already sells food that goes with eggs. | a butcher = butcher
-25 | Eggs aren't only for eating. | a hatchery ; chicken farm = other farmers = a chick farm
-100 | Eggs aren't only for eating. | a vaccine lab = vaccine company ; laboratory = medicine company = a lab ; a shampoo factory = cosmetics company = soap maker = makeup company ; paint maker
 25 | Some animals love eggs even more than we do. | a zoo = zoo = to a snake owner = animal shelter = wildlife park ; a pet food maker = pet shop = dog food company = pet food factory
 25 | People in training eat a lot of eggs. | a protein gym = gym = a sports team = football club = bodybuilders = to gaston = boxing club = body builders
-25 | It works while the farmer sleeps. | a vending machine = egg vending machine = vending machines ; honesty box
-25 | Somebody has to break a lot of eggs to learn, or to win. | a cooking school = cookery school = cooking class = chef school ; youtube cooking channel = tv cooking show = film set = a cooking show = tv chef = cookery show ; theatre ; school fair
-100 | Somebody has to break a lot of eggs to learn, or to win. | to a giant omelette contest = a kid's egg and spoon race = egg throwing contest = record breakers = world record attempt
+25 | It works while the farmer sleeps. | a vending machine = egg vending machine = vending machines
+25 | Somebody has to break a lot of eggs to learn, or to win. | a cooking school = cookery school = cooking class = chef school ; school fair
 25 | A charity buys food too, and one sale can feed many families. | a food bank = charity = food bank = temple kitchen ; refugee camp = soup kitchen
-25 | The highest bid takes the lot. | an auction = auction = farm auction = egg auction
-no | Nobody there buys eggs. Who cooks, sells or eats a lot of them? | moon = car garage = in the sea = bank = cinema screen = library = desert = mountain top = phone shop = shoe shop = swimming pool = nowhere = post box = police station = dentist = under the bed = football pitch = forest = graveyard = cave = to the chickens = cow = mars = bus stop = sky = bike shop = art gallery = toy box = hairdresser = clothes shop = in space = book shop = jewellery shop = wardrobe = river
+25 | It sells or cooks eggs all day long. | asda = sainsburys = carrefour = costco = grocery shop = grocers = corner shop = food shop ; cake shops = greggs = patisserie = cupcake shop ; breakfast restaurant = breakfast place = brunch place = breakfast cafe = chinese restaurant = indian restaurant = egg restaurant ; breakfast buffet = hotel kitchen = hostel ; cafes = sandwich shop = canteens ; fast food restaurant = fast food place = kfc = burger king = subway ; schools = school kitchen = college ; market stall = street market = egg shop ; factories = cake company = bread factory
+25 | Egg goes into something it makes, or onto a lot of plates. | reptile house = snake farm ; gym cafe = boxing gym = bodybuilding gym ; bake off = great british bake off tent = cooking show = masterchef kitchen
+no | That's somewhere nobody eats eggs. Who cooks, sells or eats a lot of them? | moon = car garage = in the sea = bank = cinema screen = library = desert = mountain top = phone shop = shoe shop = swimming pool = nowhere = post box = police station = dentist = under the bed = football pitch = forest = graveyard = cave = to the chickens = cow = mars = bus stop = sky = bike shop = art gallery = toy box = hairdresser = clothes shop = in space = book shop = jewellery shop = wardrobe = river
 
 [3] monopoly | The only snack for miles
-question: Where can you be stuck with just one place to buy a snack?
+question: Name a place where snacks cost too much.
 hint: Type a place
+link: Once you're there, only one shop sells snacks, so it can charge more. That's a *monopoly*.
+kinds: once you're in, there's nowhere else to buy a snack.
+fits 25: theme_park stadium airport_place station_place ship theatre_place museum zoo_place hotel_place ski_resort island resort aircraft cinema_place
+never: food_shop home_room market_place school_place
 answers:
+50 | The village has one shop, and everyone knows its owner. | a village with one shop = in a small village = village = grandma's village = small town = at night in a small town = temple town
+100 | It's a quiet place with one small cafe by the door. | at the top of a tower = eiffel tower = tower = top of a skyscraper
+85 | The show has one short break and one small bar. | circus
+85 | You paid to get in, so you stay, and you buy what's there. | gym ; soft play
+85 | It's a quiet place with one small cafe by the door. | garden centre ; botanical garden
+85 | People there can't leave, so the shop has no rival at all. | on an oil rig = oil rig = on a submarine = submarine
+100 | The nearest other shop is on another planet. | in space = space = space station = the moon = spaceship
+50 | You've already gone through the gates. | at a race track
+50 | Nobody leaves lesson time to go shopping. | in a university = college = university
+50 | You came for the day, and it's a long walk back to the gate. | art gallery
+50 | It's miles to the next one, and everybody's hungry. | on a coach trip = on a tour bus = on a night bus = bus = coach ; school trip
+50 | Visitors wait for hours, and there's one small shop. | in a waiting room = waiting room = doctor's waiting room = at the vet
+50 | One van can have a mile of sand to itself. | playground = in a national park = national park
+50 | Someone had to carry every snack up there. | on a mountain = in the mountain refuge = mountain = top of a mountain = on a hill station = mountains ; at a ski resort = ski resort = ski slope = ski lift
+50 | You paid to get in, so you stay, and you buy what's there. | at an ice rink = ice rink = at a bowling alley = bowling alley = at a trampoline park = trampoline park ; at a golf course = golf course = golf club
+50 | It's late, and only one kiosk still has its light on. | railway platform at night = train station = platform = at a bus station = bus station = bus stop
+50 | Tents don't come with a shop. | at a campsite = camp sight = campsite = camping = at summer camp = summer camp
+50 | It's a quiet place with one small cafe by the door. | at a castle = castle = in a palace = palace = old ruins
+50 | Tourists are hungry, and they won't be back tomorrow. | tourist attractions = tourist places = tourist attraction = tourist spots = big ben = taj mahal ; city centre = london = new york = paris = switzerland = dubai = times square ; ski resorts = mountain cafe ; beach shop = beach bar = pier ; cruise = boat trip = ferries ; airport lounge = duty free = first class ; coffee shop = starbucks = cafe = museum cafe = gallery cafe ; organic shop = health food shop = whole foods = posh supermarket = fancy shop = harrods = waitrose ; race track = formula one = horse races = wimbledon ; caravan park = holiday park = campsite shop = centre parcs ; conference = exhibition = comic con = stately home
+50 | It's a treat to be there, and the shop knows it. | casino = casinos ; polo match ; grand prix ; planetarium = exhibition centre ; waterfall
 25 | You can't step out to another shop, so the seller picks the price. | plane = on a plane = on a plain = in the fly to london = in the plane during the travel = aeroplane = airplane = flight = on a flight = in an aeroplane = in the air = in a plane = on a long flight = inside a plane
 25 | There's one counter, and outside food often isn't allowed. | cinema = at the cinema = sinema = pvr = movie theatre = the movies = cinemas = in the cinema = watching a film = film theatre
 25 | There's one trolley, and the next stop is an hour away. | train = on a train = in the train in general coach = a train = trains = in a tunnel train = on a long train = on the train = sleeper train
 25 | You've already gone through the gates. | airport = at an airport = airpot = the airport = airports ; stadium = at a football stadium = stadeum = at the match of football = ipl match = football match = cricket match = at a tennis match = at a match = a football ground = sports stadium = cricket ground
-50 | You've already gone through the gates. | at a race track
 25 | Nobody leaves lesson time to go shopping. | school = at school = skool = in an exam centre = my school = the canteen = school canteen
-50 | Nobody leaves lesson time to go shopping. | in a university = college = university ; hostel
 25 | You came for the day, and it's a long walk back to the gate. | a theme park = at a theme park = teme park = at an amusement park = in a fairground = theme park = at a water park = disneyland ; zoo = at a zoo = the zoo = an aquarium = on a safari = safari park ; museum = at a museum = musuem = at a science centre
-50 | You came for the day, and it's a long walk back to the gate. | art gallery
 25 | Water all round means no second shop. | island = on an island = iland = small island = desert island ; ferry = on a ferry = on a cruise ship = in the boat = boat = ship = on a boat with my uncle = cruise ship = at sea = on the sea = in the middle of the sea
-50 | It's miles to the next one, and everybody's hungry. | at a petrol station = petrol station = gas station ; at a motorway stop = on the highway = at a rest stop = at a dhaba on the highway = motorway services = motorway ; on a coach trip = on a tour bus = on a night bus = bus = coach ; school trip
+25 | It's miles to the next one, and everybody's hungry. | at a petrol station = petrol station = gas station ; at a motorway stop = on the highway = at a rest stop = at a dhaba on the highway = motorway services = motorway
 25 | Visitors wait for hours, and there's one small shop. | hospital = in a hospital = hospitle = when you wait in the hospital = hospitals
-50 | Visitors wait for hours, and there's one small shop. | in a waiting room = waiting room = doctor's waiting room = at the vet
 25 | One van can have a mile of sand to itself. | beach = at the beach = the seaside = seaside ; park = the park = a park
-50 | One van can have a mile of sand to itself. | playground = in a national park = national park
-50 | The village has one shop, and everyone knows its owner. | a village with one shop = in a small village = village = grandma's village = small town = at night in a small town = temple town ; in the countryside = on a farm = countryside = farm = in the middle of nowhere
-50 | Someone had to carry every snack up there. | on a mountain = in the mountain refuge = mountain = top of a mountain = on a hill station = mountains ; at a ski resort = ski resort = ski slope = ski lift
-25 | The show has one short break and one small bar. | ballet
-50 | The show has one short break and one small bar. | at a theatre = theatre = in the opera = opera ; at a concert = concert = concerts ; concert hall ; at a festival = festival = music festival = at the circus
-85 | The show has one short break and one small bar. | circus
-50 | You paid to get in, so you stay, and you buy what's there. | at a swimming pool = swimming pool = pool = leisure centre = at a sports centre = sports centre ; at an ice rink = ice rink = at a bowling alley = bowling alley = at a trampoline park = trampoline park ; at a golf course = golf course = golf club
-85 | You paid to get in, so you stay, and you buy what's there. | gym ; soft play
+25 | The show has one short break and one small bar. | ballet ; at a theatre = theatre = in the opera = opera ; at a concert = concert = concerts ; concert hall ; at a festival = festival = music festival = at the circus
+25 | You paid to get in, so you stay, and you buy what's there. | at a swimming pool = swimming pool = pool = leisure centre = at a sports centre = sports centre
 25 | It's late, and only one kiosk still has its light on. | in the metro = metro = underground ; subway
-50 | It's late, and only one kiosk still has its light on. | railway platform at night = train station = platform = at a bus station = bus station = bus stop
-25 | The little fridge in the room knows you won't get dressed. | hotel room = resort = holiday resort
-50 | The little fridge in the room knows you won't get dressed. | in a hotel = hotel
-50 | Tents don't come with a shop. | at a campsite = camp sight = campsite = camping = at summer camp = summer camp
-85 | Tents don't come with a shop. | scout camp
-85 | It's a working place, with one machine in the corridor. | at an office = my dad's boring office = office = dad's work ; in a factory = factory = warehouse ; building site = mine
+25 | The little fridge in the room knows you won't get dressed. | hotel room = resort = holiday resort ; in a hotel = hotel
 25 | It's a quiet place with one small cafe by the door. | in a library with a cafe = library = at a lighthouse = lighthouse
-50 | It's a quiet place with one small cafe by the door. | at a castle = castle = in a palace = palace = old ruins
-85 | It's a quiet place with one small cafe by the door. | garden centre ; botanical garden ; at the top of a tower = eiffel tower = tower = top of a skyscraper
-25 | People there can't leave, so the shop has no rival at all. | in the army = army = army camp = army base ; barracks
-100 | People there can't leave, so the shop has no rival at all. | in a prison = prison = jail ; on an oil rig = oil rig = on a submarine = submarine ; navy ship
-25 | The nearest other shop could be a day away. | in the desert = desert = in the jungle = in the forest ; jungle ; forest = rainforest
-100 | The nearest other shop could be a day away. | in antarctica = antarctica = north pole = the arctic = south pole = research station
-25 | The nearest other shop is on another planet. | in space = space = space station = the moon = spaceship ; mars
-25 | You couldn't leave, even if you wanted to. | at the top of a rollercoaster ; stuck in a lift = in a traffic jam = traffic jam = at the border = border ; at a wedding hall ; wedding = conference = trade fair ; a car park at night = car park = a haunted house = haunted house ; graveyard ; escape room
-no | There are lots of places to buy a snack there, so sellers have to compete. | big city = shopping mall = supermarket = food court = new york = street market = busy high street = bakery = london = mumbai = online = food festival = downtown = town full of shops = grocery store = tokyo = times square = row of cafes = street full of restaurants = paris = market = the internet = amazon = city = mall = high street
-no | Those snacks are yours already. Where would you have to buy one? | in my kitchen = in my bed = in my house = at home = fridge = home = my room
+25 | You couldn't leave, even if you wanted to. | escape room
+25 | Once you're inside, there's only one place to buy a snack. | movies = odeon = vue ; departure lounge = heathrow = ryanair ; football stadium = football ground = cricket stadium = wembley ; disney world = legoland = alton towers = universal studios = thorpe park = fairground = funfair = fair ; railway station = eurostar ; service station = services ; hotels = minibar = hotel minibar ; arena = o2 arena = glastonbury ; aquarium = water park = waterpark = petting zoo ; gig = nightclub = club = bar ; bowling = arcade ; vending machine = vending machines = hospital shop
+no | There are lots of places to buy a snack there, so sellers have to compete. | big city = shopping mall = supermarket = food court = street market = busy high street = bakery = mumbai = online = food festival = downtown = town full of shops = grocery store = tokyo = row of cafes = street full of restaurants = market = the internet = amazon = city = mall = high street
+no | Those snacks are yours already. Where would you have to buy one? | in my kitchen = in my bed = in my house = at home = fridge = home = my room ; my house = kitchen = my bedroom = grandmas house = friends house
 no | That's a snack. Where are you when there's only one shop? | crisps = chocolate = popcorn = sandwich = a snack = hot dog
+no | Lots of shops there want your money, so one can't charge too much. | supermarkets = tesco = aldi = lidl = corner shop = pound shop = shop = walmart = sweet shop
 
 [4] subsidy | A bit cheaper for everyone
-question: Which thing might a government help pay for so that more people can buy it?
+question: Name something governments help people pay for.
 hint: Type one thing
+link: The government pays part of the price, so more people can have it. That help is called a *subsidy*.
+kinds: some governments pay part of the price, so more people can have it.
+fits 25: medicine grain farm_machine school_place medical_device
+never: jewellery weapon tobacco_thing alcohol boat aircraft toy sweet
 answers:
+100 | A country's stories cost money to tell. | theatre tickets = opera tickets = theatre = concerts = cinema tickets ; museum tickets = a trip to the museum = museums = art galleries ; films made in the country = films = movies = local films
+100 | It's a small thing that saves lives. | smoke alarms = car seats for babies
+100 | Not many people think of asking the government for this. | fishing boats = nets for fishermen = boats
+85 | When most people have one, a disease finds it hard to spread. | mosquito nets = nets = malaria nets = hiv medicine = masks
+85 | Without it, somebody can't work, see or go out. | dentist ; braces = toothbrushes = false teeth = toothpaste
+85 | Nobody chooses to need it. | sanitary pads = tampons = pads = period products ; contraception
+85 | Heat that stays in doesn't have to be paid for twice. | wood stoves = clean stoves = cookers = efficient fridges
+85 | A pupil without it can't do the same homework as the others. | internet = wifi = broadband = internet in villages = phones
+85 | It costs less than treating sick people later. | swimming lessons = swimming pools = swimming ; music lessons = instruments
+85 | It's a small thing that saves lives. | helmets = bike helmets = life jackets = fire extinguishers = seat belts
+50 | People need somewhere to live before they can do anything else. | toilets at home = toilets = bathrooms
+50 | The sun is free. The panels aren't. | heat pumps ; wind turbines = heat pump = clean energy
+50 | A full bus takes forty cars off the road. | train tickets = trains = metro tickets = train fares ; ferry tickets = flights to islands = ferries = boats to islands
+50 | Children who can read and count help the whole country later. | university = college = degrees = student fees ; training courses ; school uniform = uniforms = school bags = school shoes
+50 | A better harvest means more food for everybody. | tractors = tractor = farm machines = water pumps ; farm insurance = insurance = crop insurance = health insurance
+50 | A child who has eaten learns better. | school meals = free lunch = mid day meal = school lunches = lunch ; fruit and vegetables = vegetables = fruit = healthy food
+50 | Parents can go to work when somebody looks after the little ones. | childcare = nursery = babysitting = kindergarten = day care ; baby milk = the food for the babies ; baby food = cots
+50 | It keeps cars and bad air off the streets. | bicycles = bisycles = bikes = cycles = bicycle ; electric scooty = scooters that don't smoke = electric bikes = electric scooters = electric buses
+50 | When most people have one, a disease finds it hard to spread. | vaccines = vacine = vaccinations = flu jabs = vaccine
+50 | Without it, somebody can't work, see or go out. | glasses = eye tests = spectacles ; wheelchairs = wheelchair = crutches = ramps = walking sticks ; hearing aids = hearing aid = false legs
+50 | Nobody chooses to need it. | insulin = cancer drugs = cancer treatment
+50 | Heat that stays in doesn't have to be paid for twice. | insulation = insulasion = windows that keep heat = double glazing = loft insulation ; led bulbs = light bulbs = low energy lamps = led lights = energy saving bulbs
+50 | A pupil without it can't do the same homework as the others. | laptops for students = computers = laptops
+50 | It's good for more people than the one who buys it. | boilers = new boiler = home insulation ; phone = computers for school ; bike = cycle to work ; walking stick = prosthetic legs = disability equipment ; dental care = dentists ; sports = sports kit ; art = arts = opera = music ; irrigation ; covid vaccine = flu jab ; condoms = birth control ; toilet = water tank ; funerals = weddings in some places ; starting a business = small businesses = business loans ; training = job training = apprenticeships ; sheep farming = dairy farming = fishing ; island flights ; safety equipment = car seats = fire alarms ; flood insurance ; solar energy = solar power for homes
 25 | More people switch when the price drops, and the air gets cleaner for everybody. | electric cars = electrik cars = the car electric for less pollution = electric car = evs = cars that run on electricity = electric vehicles
 25 | People need it to stay well, whatever they earn. | medicine = medisin = medicines = the medicaments = health = healthcare = drugs from the doctor
 25 | Everyone has to eat, so some governments keep basic food cheap. | food = basic food = groceries = food for poor people ; bread = bred = loaf of bread ; rice = wheat from ration shop = flour ; wheat = grain = lentils = dal
 25 | People need somewhere to live before they can do anything else. | houses = cheap flats = the rent of the poor people = homes = house = flats = rent = housing
-50 | People need somewhere to live before they can do anything else. | toilets at home = toilets = bathrooms
 25 | The sun is free. The panels aren't. | solar panels = solar pannels = solar = batteries for solar = solar power = solar heaters = solar lamps
-50 | The sun is free. The panels aren't. | heat pumps ; wind turbines = heat pump = clean energy
 25 | A full bus takes forty cars off the road. | bus tickets = buses = the transport public = public transport = bus fares = bus passes = cheaper buses = travel cards
-50 | A full bus takes forty cars off the road. | train tickets = trains = metro tickets = train fares ; ferry tickets = flights to islands = ferries = boats to islands
 25 | Children who can read and count help the whole country later. | school = education = the studies = schools = school fees ; school books = skool books = books = textbooks = notebooks
-50 | Children who can read and count help the whole country later. | university = college = degrees = student fees ; training courses ; school uniform = uniforms = school bags = school shoes
 25 | A cold home makes people ill. | electricity = elecricity = power = electric bills ; cooking gas = gas = lpg cylinder = the gas for heating = heating = gas cylinder ; petrol = kerosene = fuel = diesel
 25 | A better harvest means more food for everybody. | fertiliser = fertilizer = urea = seeds = seed
-50 | A better harvest means more food for everybody. | tractors = tractor = farm machines = water pumps ; farm insurance = insurance = crop insurance = health insurance
 25 | A child who has eaten learns better. | milk = eggs ; cheese = school milk ; sugar = cooking oil = oil = salt
-50 | A child who has eaten learns better. | school meals = free lunch = mid day meal = school lunches = lunch ; fruit and vegetables = vegetables = fruit = healthy food
 25 | Parents can go to work when somebody looks after the little ones. | nappies = prams = baby things
-50 | Parents can go to work when somebody looks after the little ones. | childcare = nursery = babysitting = kindergarten = day care ; baby milk = the food for the babies ; baby food = cots
-50 | It keeps cars and bad air off the streets. | bicycles = bisycles = bikes = cycles = bicycle ; electric scooty = scooters that don't smoke = electric bikes = electric scooters = electric buses
 25 | Everyone needs clean water, and pipes cost a lot. | water = clean water = water filters = drinking water = rainwater tanks = taps
-50 | When most people have one, a disease finds it hard to spread. | vaccines = vacine = vaccinations = flu jabs = vaccine
-85 | When most people have one, a disease finds it hard to spread. | mosquito nets = nets = malaria nets = hiv medicine = masks
-50 | Without it, somebody can't work, see or go out. | glasses = eye tests = spectacles ; wheelchairs = wheelchair = crutches = ramps = walking sticks ; hearing aids = hearing aid = false legs
-85 | Without it, somebody can't work, see or go out. | dentist ; braces = toothbrushes = false teeth = toothpaste
 25 | Nobody chooses to need it. | hospital treatment = operations = hospital ; ambulances ; care homes = care for old people = carers = home nurses
-50 | Nobody chooses to need it. | insulin = cancer drugs = cancer treatment
-85 | Nobody chooses to need it. | sanitary pads = tampons = pads = period products ; contraception
-50 | Heat that stays in doesn't have to be paid for twice. | insulation = insulasion = windows that keep heat = double glazing = loft insulation ; led bulbs = light bulbs = low energy lamps = led lights = energy saving bulbs
-85 | Heat that stays in doesn't have to be paid for twice. | wood stoves = clean stoves = cookers = efficient fridges
 25 | A pupil without it can't do the same homework as the others. | tablets = computer
-50 | A pupil without it can't do the same homework as the others. | laptops for students = computers = laptops
-85 | A pupil without it can't do the same homework as the others. | internet = wifi = broadband = internet in villages = phones
 25 | It costs less than treating sick people later. | sports clubs = gym classes = gym = sports lessons = football boots for poor kids = sports equipment
-85 | It costs less than treating sick people later. | swimming lessons = swimming pools = swimming ; music lessons = instruments
 25 | A country's stories cost money to tell. | libraries ; newspapers = local news = magazines = local radio
-100 | A country's stories cost money to tell. | theatre tickets = opera tickets = theatre = concerts = cinema tickets ; museum tickets = a trip to the museum = museums = art galleries ; films made in the country = films = movies = local films
-85 | It's a small thing that saves lives. | helmets = bike helmets = life jackets = fire extinguishers = seat belts
-100 | It's a small thing that saves lives. | smoke alarms = car seats for babies
 25 | Not many people think of asking the government for this. | trees = tree planting = bees = compost bins = water butts ; charging points = chargers for electric cars = charging stations = hydrogen cars
-100 | Not many people think of asking the government for this. | fishing boats = nets for fishermen = boats
+25 | Some governments pay part of it, so that nobody goes without. | hospitals = hospital bills = doctors = doctor = medical care = nhs ; schooling = learning ; a home = council houses = cheap homes = first home ; meals = school lunch = free school meals ; bills = energy bills = energy ; travel = bus pass ; prescriptions = free medicine = tablets for sick people ; farming = farmers = farms = crops ; babies = children ; old people = care = pensions = retirement ; university fees = student loans ; roads = parks = police
+25 | It's good for more people than the one who buys it. | solar water heater = wind power ; gas cylinders = stoves = cooking stove ; school bus = stationery
 no | Governments often tax that, because it harms people. | cigarettes = beer = whisky = lottery tickets = champagne = guns = drugs = gambling = vapes = alcohol = wine = tobacco
 no | Only a few people want that, and they can pay for it. What does everyone need? | yacht = diamonds = gold rings = private jet = sports car = designer bags = palace = perfume = mansion = swimming pool at home = helicopter = rolex = caviar = gold phone = throne = rocket = jewellery = luxury holidays = diamond necklace = ferrari = zoo of my own = gold = banana costume = fireworks = sweets = chewing gum
 
 [5] labour-mobility | A job far away
-question: What could stop someone taking a job in another city?
+question: Name a reason not to move to a new city.
 hint: Type one reason
+link: There might be a good job there, and this still keeps people where they are. How easily people can move for work is called *mobility of labour*.
 answers:
-25 | Leaving the people you love is a real cost, even though nobody sends a bill. | family = familly = they'd miss their family = joint family = their family = missing family = away from family = leaving their family = they'd miss their mum = leaving family behind = leaving mum = they have a family = family won't move = wife doesn't want to move = their family doesn't want to
-25 | A better wage doesn't help if rent takes all of it. | houses are too expensive there = rent = house prices = hous prices = the prices of the flats = rent in mumbai = expensive houses = high rent = expensiv = expensive = cost of living = expensive rent = house price = flats cost too much = can't afford a house = can't afford to live there = too expensive = cost of houses = high prices = costly houses
-25 | Two hours each way, every day, is too much for most people. | distance = the distence = it's too far = too far = a long journey = far away = the time of travel = long commute = travel = far = it's far away = long way = it's far = far from home = too much travelling = long drive
-25 | A new city means starting again with people. | friends = freinds = their friends = missing friends = leaving their friends = leaving friends = they'd miss their friends
+100 | Small things can keep people in one place for years. | they love their garden = garden = their football team = football team ; they volunteer here = volunteering = church = club ; scared of flying = no beach there = missing the sea ; time zone
+85 | Skills don't always match what the other city needs. | a different licence is needed = licence = permit = different rules = exam for the licence
+85 | People can't apply for a job that they've never heard of. | they don't know about the job = not enough information = never heard about it = didn't see the advert
+85 | A new start can feel scary, even when it's a good one. | lack of confidence = shy = nervous = worry ; too old to move
+85 | The city itself can put people off. | crime = crime there = not safe there = dangerous city = violence = dangerous = its dangerous = not safe = unsafe = too much crime ; they hate big cities ; crowds = too many people = big city = too busy
+85 | Doctors who know you are hard to replace. | health problems = medical treatment here = illness = health = being ill = hospital here
+85 | They've already got work that they can't put in a box. | a farm to look after = farm = their farm = land here = animals to look after
+85 | Being treated unfairly keeps good people away. | religion = no temple there = no mosque there = traditions
 50 | A new city means starting again with people. | they don't know anyone = loneliness = lonely = being alone = no friends there = nobody they know there = no family there = have to make new friends ; their girlfriend = a boyfriend = boyfriend = girlfriend = relationship
-25 | A move changes a child's life too. | kids = their children's school = children = skool of the kids = the kids don't want to change school = school = kids school
 50 | A move changes a child's life too. | bad schools = no place for the kids in nursery = no schools = no nursery = no good schools = no school for the kids = worse schools ; no childcare ; a new baby = baby = they're pregnant = pregnant = having a baby
 50 | One new job can cost the family another one. | their partner's job = the husband has a job here = wife's job = husband's work = their wife works here = their husband's job = her husband's job = his wife's job = their wife's job = partner's job = spouse's job ; marriage = wedding soon = getting married ; a divorce = husband says no = wife says no = custody of children
-25 | Selling a home takes months. | they own a house here = house = home = it's difficult to sell the house = selling the house
 50 | Selling a home takes months. | a mortgage = mortgage = house loan ; a rental contract = lease = contract with landlord ; nowhere to live = no hostel = no house there = no flat there = nowhere to stay
-25 | Moving costs money before the first pay arrives. | money = mony = the cost of moving = no money for the moving = moving costs = the company won't pay for moving = no money to move = can't afford to move = not enough money
 50 | Moving costs money before the first pay arrives. | he has debts = debt = debts = loans = no savings
 50 | If the pay is no better, why go? | the pay isn't high enough = not enough salary = a small salary = low pay = salary = bad pay = not enough pay = low salary = the pay is low = pay too low ; the contract is short = short contract = the job isn't safe = temporary job = the job might not last
-25 | Someone at home needs them every day. | ill grandmother = sick mother = sick parents
 50 | Someone at home needs them every day. | looking after old parents = he has to care of his mother = parents = there parents = old parents = looking after grandma = caring for grandparents = looking after family ; a sick relative = grandparents ; parents won't allow = their mum says no = parents say no = mum = strict parents
-25 | It's hard to do a job when you can't talk to the people around you. | language = they don't speak the language = langwage = language problem = different language = can't speak the language
-50 | A job is no use if you can't reach it. | no transport = transpot = transport = no buses = no train ; they can't drive = he doesn't have a car = no car = no driving licence ; the train is too expensive = flight costs = travel costs = petrol costs = ticket prices ; traffic = the traffic = traffic jams = busy roads
-25 | Skills don't always match what the other city needs. | lack of experience = no experience = not enough experience
+50 | A job is no use if you can't reach it. | no transport = transpot = transport = no buses = no train ; they can't drive = he doesn't have a car = no car = no driving licence ; the train is too expensive = flight costs = travel costs = petrol costs = ticket prices ; traffic = the traffic = traffic jams = busy roads = air pollution
 50 | Skills don't always match what the other city needs. | they don't have the right skills = no diploma = lack of skills = not qualified = wrong skills = no degree = they don't have the skills = not enough skills = no skills = no training
-85 | Skills don't always match what the other city needs. | a different licence is needed = licence = permit = different rules = exam for the licence
-25 | People can't apply for a job that they've never heard of. | no internet
-85 | People can't apply for a job that they've never heard of. | they don't know about the job = not enough information = never heard about it = didn't see the advert
-25 | Papers can take longer than the job offer lasts. | visa = documents = work permit = passport = papers = immigration rules
 50 | Papers can take longer than the job offer lasts. | a visa = no visa = visa problems = no work permit
 50 | A pet can't choose, so its owner has to. | pets = a pet = their cat hates cars = cat = dog = their dog = their goldfish = goldfish = horse
+50 | A new start can feel scary, even when it's a good one. | fear of change = he is afraid = fear = scared = change = scared of moving = they are scared = worried = afraid of moving = don't like change = not brave
+50 | It isn't the job that stops them. It's everything around it. | don't know anyone = no one i know = strangers = making new friends is hard ; you might get lost = getting lost = don't know the way = new roads ; my pet = my dog = can't take my pets ; my boyfriend = my girlfriend = wife = husband = husbands job ; granny is ill = looking after grandparents = caring for my mum ; bad weather = it rains a lot ; my football team = my club = my band = my team ; no nature = no parks = no garden = no beach = no sea = far from the sea ; small flat = tiny flats = can't find a house = hard to sell my house = can't sell my house ; bad food = i'd miss the food ; long journey = its far = too far away ; scared of change = i don't like change ; my doctor = hospital is here = im ill ; bad transport = parking ; natural disasters = flooding = war = hurricanes = disease ; memories = my community = my church = my temple = my neighbours ; no wifi = bad internet ; taxes = higher taxes ; might not like it = you might hate it = you might not like it = it might go wrong ; they don't know anybody = don't know anybody
+25 | Leaving the people you love is a real cost, even though nobody sends a bill. | family = familly = they'd miss their family = joint family = their family = missing family = away from family = leaving their family = they'd miss their mum = leaving family behind = leaving mum = they have a family = family won't move = wife doesn't want to move = their family doesn't want to
+25 | A better wage doesn't help if rent takes all of it. | houses are too expensive there = rent = house prices = hous prices = the prices of the flats = rent in mumbai = expensive houses = high rent = expensiv = expensive = cost of living = expensive rent = house price = flats cost too much = can't afford a house = can't afford to live there = too expensive = cost of houses = high prices = costly houses
+25 | Two hours each way, every day, is too much for most people. | distance = the distence = it's too far = too far = a long journey = far away = the time of travel = long commute = travel = far = it's far away = long way = far from home = too much travelling = long drive
+25 | A new city means starting again with people. | friends = freinds = their friends = missing friends = leaving their friends = leaving friends = they'd miss their friends
+25 | A move changes a child's life too. | kids = their children's school = children = skool of the kids = the kids don't want to change school = school = kids school
+25 | Selling a home takes months. | they own a house here = house = home = it's difficult to sell the house = selling the house
+25 | Moving costs money before the first pay arrives. | money = mony = the cost of moving = no money for the moving = moving costs = the company won't pay for moving = no money to move = can't afford to move = not enough money
+25 | Someone at home needs them every day. | ill grandmother = sick mother = sick parents
+25 | It's hard to do a job when you can't talk to the people around you. | language = they don't speak the language = langwage = language problem = different language = can't speak the language
+25 | Skills don't always match what the other city needs. | lack of experience = no experience = not enough experience
+25 | People can't apply for a job that they've never heard of. | no internet
+25 | Papers can take longer than the job offer lasts. | visa = documents = work permit = passport = papers = immigration rules
 25 | People stay where they feel at home. | they like their home = hometown love = she is attached to the village = love their town = roots = they love it here = they like where they live = like it here = happy here ; they're homesick = homesickness = homesick = missing home
 25 | A new start can feel scary, even when it's a good one. | anxiety ; age = too old = about to retire ; too lazy to pack = lazy = too lazy = packing = moving is hard work
-50 | A new start can feel scary, even when it's a good one. | fear of change = he is afraid = fear = scared = change = scared of moving = they are scared = worried = afraid of moving = don't like change = not brave
-85 | A new start can feel scary, even when it's a good one. | lack of confidence = shy = nervous = worry ; too old to move
 25 | The city itself can put people off. | pollution = noise = dirty air = bad air = noisy
-85 | The city itself can put people off. | crime = crime there = not safe there = dangerous city = violence ; they hate big cities ; crowds = too many people = big city = too busy
 25 | Doctors who know you are hard to replace. | a disability = disability = wheelchair access = can't climb stairs
-85 | Doctors who know you are hard to replace. | health problems = medical treatment here = illness = health = being ill = hospital here
 25 | They've already got work that they can't put in a box. | they have a business here = business = their shop = own company = a job here already = current job ; they're studying = studies = college ; exams = night school
-85 | They've already got work that they can't put in a box. | a farm to look after = farm = their farm = land here = animals to look after
 25 | Being treated unfairly keeps good people away. | discrimination = racism = people are unfriendly = being a woman = caste ; cultural differences ; culture
-85 | Being treated unfairly keeps good people away. | religion = no temple there = no mosque there = traditions
 25 | Snow for six months isn't for everyone. | the weather = weather = the climate is bad = climate = too cold = too hot = rain ; earthquakes = floods
 25 | Small things can keep people in one place for years. | hobbies = their band = sports team = choir ; the food = no good pizza there = different food = favourite restaurant ; they get lost easily = they're scared of pigeons
-100 | Small things can keep people in one place for years. | they love their garden = garden = their football team = football team ; they volunteer here = volunteering = church = club ; scared of flying = no beach there = missing the sea ; time zone
-no | That's a reason to go. What might make them stay? | higher pay = great job = love the city = free house there = friends who live there = pay rise = more holidays = shorter journey = big office = company car = promotion = good schools there = cheap houses there = nice boss = better weather there = nice view = more money = better job = better schools there = better schools = better pay = higher salary = a better salary
+25 | It keeps people where they are, even when the new place has work. | miss my friends = i'd miss my friends = no friends = losing friends = leaving your friends ; leaving family = miss my family = far from family = family lives here = my family is here = mum and dad ; its expensive = cost = costs = moving is expensive ; new school = changing school = changing schools = kids at school = children's school = starting a new school ; good job here = i like my job = already have a job = no jobs = no jobs there = can't find a job ; i like it here = i love my home = happy where i am = comfortable here = i like where i live = love my town ; too noisy = too loud = busy = too crowded = crowded = overcrowded ; don't speak the language ; being lonely = you'll be lonely ; moving house is hard = too much effort = moving is stressful = stressful = stress
+no | That's a reason to go. What might make them stay? | higher pay = great job = love the city = free house there = friends who live there = pay rise = more holidays = shorter journey = big office = company car = promotion = good schools there = cheap houses there = nice boss = better weather there = nice view = more money = better job = better schools there = better schools = better pay = higher salary = a better salary ; family lives there = friends there = more friends there = my friends live there ; great schools there ; better job there ; nice weather there

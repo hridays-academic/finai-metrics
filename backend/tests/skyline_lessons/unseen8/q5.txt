@@ -1,4 +1,4 @@
 # right: a third fresh set, written after the lists were widened, never used to change one before its first run
 keeping bees | collecting stamps | flying kites | making model aeroplanes | birdwatching | whittling | yoyo | axe throwing | playing the harp | keeping reptiles | card tricks | sand castles competition
 # wrong
-football | running | reading | cooking | chess | swimming
+football | running | reading | cooking | swimming

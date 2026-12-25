@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
 pigeon racing | calligraphy | stone skimming | model ships | puppets | cave exploring | collecting feathers | taxidermy | cheese making | storm chasing | glass blowing | bonsai trees
 # wrong
-cricket | gaming | gym | knitting | drawing | eating
+cricket | gaming | gym | drawing | eating

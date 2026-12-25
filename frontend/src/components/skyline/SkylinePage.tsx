@@ -730,7 +730,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
                     hint={brief.hint}
                     ideas={ideas}
                     onTry={(text) => typedTry({ text })}
-                    onPick={(id) => typedTry({ pick: id })}
+                    onPick={(id, text) => typedTry({ pick: id, text })}
                   />
                 )}
                 {step === "play" && brief.kind !== "typed" && (
@@ -750,7 +750,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
         )}
 
         {step === "result" && result && (
-          <ResultBar result={result} answer={result.tier < 4 ? answers.current.find((a) => a.t === t)?.text || result.plan : null} continueLabel={t < turns ? (typed ? "Next" : "Grow the business") : typed ? "Finish" : "See who it was"} onContinue={next} busy={busy} />
+          <ResultBar result={result} answer={result.tier < 4 ? result.plan ?? answers.current.find((a) => a.t === t)?.text : null} continueLabel={t < turns ? (typed ? "Next" : "Grow the business") : typed ? "Finish" : "See who it was"} onContinue={next} busy={busy} />
         )}
         {step === "finishing" && <div className="sky-turn-skeleton" aria-busy="true" aria-label="Saving your day" />}
 

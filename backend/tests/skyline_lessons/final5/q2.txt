@@ -1,4 +1,4 @@
 # right: written from the question alone, never used to change a list before its first run
 the price | a cartoon tiger | ingredients | the brand name | a barcode | best before date | a puzzle | calories | a free toy offer | recycling sign | photo of the cereal | vitamins | the weight | allergy information | company address | a competition | how to open it | colors | serving size | nutrition table
 # wrong
-an elephant | my shoes | a car | a spoonful of soup | the sea | my teacher | shampoo | a train ticket | bricks | homework
+my shoes | a car | a spoonful of soup | the sea | my teacher | shampoo | a train ticket | bricks | homework

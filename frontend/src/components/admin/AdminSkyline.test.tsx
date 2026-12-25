@@ -11,6 +11,9 @@ vi.mock("../../lib/api", async (orig) => ({
     days: [{ n: 1, number: null, date: null, locked: false, origin: "India", company: "Nirma", approved: false, scene: "1969, western India.", place: "harbour", place_changed: true }],
     places: [{ id: "village", name: "the green village" }, { id: "harbour", name: "the fishing harbour" }],
   }),
+  adminSkylineReview: vi.fn().mockResolvedValue({
+    unknown: [{ n: 5, t: 1, question: "Name something you'd buy if you got rich.", typed: "a zorb", times: 3, kind: null, points: null }], looked_up: [],
+  }),
   adminSetSkylinePlace: (...a: unknown[]) => place(...a),
   adminSetSkylineApproved: (...a: unknown[]) => approve(...a),
 }));
@@ -31,5 +34,14 @@ describe("Admin > Skyline (phase 22)", () => {
     expect(pick.value).toBe("harbour");
     fireEvent.change(pick, { target: { value: "village" } });
     expect(place).toHaveBeenCalledWith(1, "village");
+  });
+
+  it("lists the answers nobody knew, and how often (phase 38)", async () => {
+    render(<AdminSkyline />);
+    const box = (await screen.findAllByText("Answers to check"))[0].closest("details")!;
+    box.open = true;
+    fireEvent(box, new Event("toggle"));
+    expect(await screen.findByText("a zorb")).toBeTruthy();
+    expect(screen.getByText(/\(3 times\)/)).toBeTruthy();
   });
 });

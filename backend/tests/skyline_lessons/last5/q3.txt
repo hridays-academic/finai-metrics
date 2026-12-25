@@ -1,4 +1,4 @@
 # right: the last fresh set, never used to change a list before its first run
 sorting the music | hanging balloons | cooking | lighting | greeting people | buying the cake | keeping the kids busy | making posters | filming | handing out party bags | cutting the cake | washing up
 # wrong
-being the birthday kid | a balloon | tuesday | driving a rocket | my birthday | sleep
+being the birthday kid | tuesday | driving a rocket | my birthday | sleep

@@ -16,7 +16,7 @@ from typing import Optional
 
 from pydantic import BaseModel
 
-from app.services import skyline_match, skyline_rules
+from app.services import skyline_match, skyline_rules, skyline_things
 
 DATA = Path(__file__).resolve().parent.parent.parent / "data" / "skyline_lessons.json"
 WRONG = 9  # the tier on file for a common mistake
@@ -163,9 +163,84 @@ def _allowed(day_n: int, t: int) -> dict[str, frozenset[str]]:
     return {k: v - own for k, v in skyline_rules.blocked().items()}
 
 
+def own_words(text: str, m: skyline_match.Match) -> str:
+    """The answer as the player typed it (phase 38). Only a clear spelling slip is mended, letter by letter, to the word it
+    was meant to be; a real word, and any word we aren't sure of, stays as it is."""
+    kept = " ".join(text.split())
+    common, rest = skyline_rules.real_words()
+    aim = _letters(m.corrected or m.said or "")
+    ones = sorted({*aim, *(skyline_match._fold(w) for w in aim)})  # "helmit" is one helmet, whatever the list says
+    out, mended = [], False
+    for word in kept.split(" "):
+        bare = "".join(_letters(word))
+        near = None if len(bare) < 4 or skyline_match.is_real(bare, common, rest) else skyline_match.closest(bare, ones)
+        mended = mended or bool(near and near != bare)
+        out.append(near if near and near != bare else word)
+    if mended or not m.corrected:
+        return " ".join(out)
+    # One word written as two, or two as one ("tooth past"): the same letters, give or take a slip.
+    a, b = "".join(_letters(kept)), "".join(aim)
+    lost = any(len(w) > 3 and not skyline_match.is_real(w, common, rest) for w in _letters(kept))
+    return m.corrected if lost and skyline_match.distance(a, b, 2) <= 2 else kept
+
+
+def _made(tr: dict, tier: int, why: str, shown: str) -> dict:
+    return {"id": "k001", "tier": tier, "why": why, "say": [shown]}
+
+
+def by_kind(tr: dict, text: str, m: skyline_match.Match, by_id: dict[str, dict]) -> Optional[dict]:
+    """The answer judged by what kind of thing it is, for one the list doesn't hold, or holds only part of ("vanilla ice
+    cream" when the list says "ice cream"). None when the kinds have nothing to add."""
+    rule = tr.get("kinds")
+    if rule is None or m.status == "blocked" or m.answer and by_id[m.answer]["tier"] == WRONG:
+        return None
+    v = skyline_things.judge(rule, text)
+    if v is None or not v.fits:
+        return None
+    shown = " ".join(text.split())
+    why = skyline_things.reason(rule, v.kind, shown)
+    if m.status != "accepted":
+        return _made(tr, skyline_things.level(v, text), why, shown)
+    # The list knows the category; the whole phrase is a thing of its own, so it earns one level more.
+    listed = by_id[m.answer]
+    if v.whole and only_part(m, text) and listed["tier"] > skyline_things.BEST:
+        return _made(tr, listed["tier"] - 1, why, shown)
+    return None
+
+
 def read(tr: dict, text: str) -> tuple[skyline_match.Match, dict[str, dict]]:
-    """What the player meant: the question's own list, then everyday things with facts. A mistake comes back as "real",
-    with its answer's id when there is a reason to give."""
+    """What the player meant: the question's own list, then everyday things by what they are (phase 38). What comes back is
+    said in the player's own words. A mistake comes back as "real", with its answer's id when there is a reason to give."""
+    m, by_id = _read(tr, text)
+    if m.status == "accepted" and not m.corrected and skyline_things.another(text, m.said or ""):
+        m = skyline_match.Match("real")
+    made = by_kind(tr, text, m, by_id)
+    if made:
+        return skyline_match.Match("accepted", answer=made["id"], said=made["say"][0]), by_id | {made["id"]: made}
+    if m.status == "accepted":
+        m.way, m.said = m.said, own_words(text, m)
+    return m, by_id
+
+
+def only_part(m: skyline_match.Match, text: str) -> bool:
+    """True when the list knows the category and the player said more ("Ferrari LaFerrari" when the list has "ferrari")."""
+    if skyline_match.raw_joined(m.way or m.said or "") == skyline_match.raw_joined(text):
+        return False
+    return m.status == "accepted" and not m.corrected and _roots(m.way or m.said or "") < _roots(text)
+
+
+def picked_words(text: Optional[str], choice: str) -> str:
+    """What to show after "Did you mean": still the player's words, unless they can't be read."""
+    if not text:
+        return choice
+    kept = own_words(text, skyline_match.Match("accepted", corrected=choice))
+    common, rest = skyline_rules.real_words()
+    known = [w for w in _letters(kept) if len(w) > 3]
+    return kept if all(skyline_match.is_real(w, common, rest) for w in known) else choice
+
+
+def _read(tr: dict, text: str) -> tuple[skyline_match.Match, dict[str, dict]]:
+    """The question's own list, then the everyday things with facts."""
     Match = skyline_match.Match
     common, rest = skyline_rules.real_words()
     by_id = {a["id"]: a for a in (*tr["answers"], *tr["more"], *([tr["makes"]] if "makes" in tr else []))}

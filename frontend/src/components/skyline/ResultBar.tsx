@@ -19,6 +19,11 @@ interface Props {
   busy?: boolean;
 }
 
+/** One line from the question to its idea (phase 38): the idea's name, between stars, in bold. */
+function Link({ text }: { text: string }) {
+  return <>{text.split("*").map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</>;
+}
+
 export default function ResultBar({ result: r, answer, continueLabel, onContinue, busy = false }: Props) {
   const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -57,9 +62,7 @@ export default function ResultBar({ result: r, answer, continueLabel, onContinue
       {r.idea && (
         <div className="sky-real sky-idea">
           <p className="sky-result-label">The idea</p>
-          <p className="sky-idea-text">
-            <b>{r.idea.name}.</b> {r.idea.meaning}
-          </p>
+          <p className="sky-idea-text">{r.link ? <Link text={r.link} /> : <><b>{r.idea.name}.</b> {r.idea.meaning}</>}</p>
         </div>
       )}
       <div className="sky-real">
@@ -68,7 +71,7 @@ export default function ResultBar({ result: r, answer, continueLabel, onContinue
       </div>
       {typed && more && (
         <div className="sky-details" id="sky-details">
-          <p>{r.idea ? "The level is our estimate of how unusual your answer is." : "Scores are our judgement. Sources come at the end."}</p>
+          <p>{r.idea ? (r.counted ? "The level comes from how many players gave this answer." : "The level is our estimate of how unusual your answer is.") : "Scores are our judgement. Sources come at the end."}</p>
           {[r.real.source, ...(r.real.also ?? [])].filter((u): u is string => !!u).map((u, i) => (
             <a key={u} className="ripple-source" href={u} target="_blank" rel="noopener noreferrer">
               Source {i + 1}

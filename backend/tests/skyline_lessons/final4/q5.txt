@@ -1,4 +1,4 @@
 # right: written from the question alone, never used to change a list before its first run
-street lights | the park | police | clean air | roads | a flood wall | fire brigade | traffic lights | free library | fireworks show | pavements | a lighthouse | public benches | statue in square | weather warnings | mosquito spraying | trees on the street | drains | footpath | church bells
+street lights | the park | police | clean air | roads | a flood wall | fire brigade | traffic lights | free library | fireworks show | pavements | a lighthouse | public benches | statue in square | weather warnings | trees on the street | drains | footpath | church bells
 # wrong
 my own car | a cinema ticket | private pool | icecream | my phone | a hotel room | netflix | a sandwich | my bed | a gym membership

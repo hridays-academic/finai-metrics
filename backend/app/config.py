@@ -143,6 +143,17 @@ class Settings(BaseSettings):
     # three are the only days, numbered 1 to 3 as before.
     skyline_company_days: bool = False
 
+    # Phase 38: looking up answers the lists don't know, on Wikidata (free, no
+    # key). Wikimedia asks for a contact (an address or an email) in every
+    # request, so that is the switch: empty means nothing is ever looked up.
+    skyline_lookup_contact: Optional[str] = None
+    # A smarter grader could plug in after that step. None exists: off, and
+    # never on without an amount Hriday approved (skyline_lookup.GRADER).
+    skyline_smart_grader: bool = False
+    # Let real counts of what players answer replace our estimate, for a
+    # question with 200 plays or more, on later days only. Off.
+    skyline_real_counts: bool = False
+
     # Secret key for hashing client IPs before the rate limiter stores them
     # (rate_limit.py). Set in Vercel; without it each process makes up its
     # own key, which still hashes but weakens limits across instances.

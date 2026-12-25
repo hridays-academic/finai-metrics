@@ -31,7 +31,7 @@ describe("Typed answers (phase 25)", () => {
       fireEvent.click(screen.getByRole("button", { name: "Send" }));
     });
     expect(onTry).toHaveBeenCalledWith("the moon");
-    expect(screen.getByText("We don't know that one. Try another.")).toBeTruthy();
+    expect(screen.getByText("We don't know that one yet. Try another?")).toBeTruthy();
     expect(box.value).toBe("the moon");
   });
 
@@ -46,7 +46,7 @@ describe("Typed answers (phase 25)", () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "village" }));
     });
-    expect(onPick).toHaveBeenCalledWith("bbbb2222");
+    expect(onPick).toHaveBeenCalledWith("bbbb2222", "markets in villages");
   });
 
   it("the clock turns amber at 10 and red at 5", () => {
@@ -70,5 +70,18 @@ describe("Typed answers (phase 25)", () => {
     expect(screen.getByText("What actually happened")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/really happened|scored as well|We score/); // never compared
     expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["https://example.org/a", "https://example.org/b"]);
+  });
+
+  it("one line leads from the question to its idea, with the idea in bold (phase 38)", () => {
+    const r: SkylineResult = {
+      t: 1, kind: "typed", tier: 1, points: 85, why: "A LaFerrari is a car.", plan: "Ferrari LaFerrari", rare: false, answer: null,
+      idea: { id: "normal", family: "Demand", name: "Normal goods", meaning: "Things people buy more of.", example: null, source: null },
+      link: "Things like that are *normal goods*.", real: { plan: null, text: "Real.", source: "" },
+    };
+    render(<ResultBar result={r} answer="Ferrari LaFerrari" continueLabel="Next" onContinue={vi.fn()} />);
+    expect(document.querySelector(".sky-yours")?.textContent).toBe("Your answer: Ferrari LaFerrari");
+    expect(document.querySelector(".sky-idea-text")?.innerHTML).toBe("Things like that are <b>normal goods</b>.");
+    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    expect(screen.getByText("The level is our estimate of how unusual your answer is.")).toBeTruthy();
   });
 });
