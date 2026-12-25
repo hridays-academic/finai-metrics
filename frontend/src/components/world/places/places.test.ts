@@ -24,7 +24,13 @@ describe.each(PLACES)("%s", (id) => {
         expect([...new Set(all.map((x) => x.kind))].filter((k) => !known.has(k)), `size ${t}`).toEqual([]);
         expect(all.filter((x) => ![x.x, x.z, x.y ?? 0, x.s ?? 1, x.ry ?? 0].every(Number.isFinite))).toEqual([]);
         expect(p.movers.length).toBeLessThanOrEqual(96);
-        expect(all.filter((x) => own.includes(x.kind)).length).toBeLessThanOrEqual(1300);
+        // (What each group of copies can hold: land.ts.)
+        const stirs = place.stirs ?? [];
+        const mine = all.filter((x) => own.includes(x.kind));
+        expect(mine.filter((x) => !stirs.includes(x.kind)).length, `size ${t}`).toBeLessThanOrEqual(1300);
+        expect(mine.filter((x) => stirs.includes(x.kind)).length, `size ${t}`).toBeLessThanOrEqual(900);
+        expect([...p.things, ...p.spare].filter((x) => !own.includes(x.kind)).length, `size ${t}`).toBeLessThanOrEqual(700);
+        expect(p.green.filter((x) => !own.includes(x.kind)).length, `size ${t}`).toBeLessThanOrEqual(1700);
         expect(p.build.length).toBeGreaterThan(3);
       }
   });

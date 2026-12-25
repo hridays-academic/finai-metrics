@@ -3,11 +3,11 @@
 // firs, with a run for skiers and a cable car up it, and jagged peaks behind.
 // The stream in front is frozen. Grown, it is an alpine city: grand hotels
 // under copper roofs, larch towers, towers like peaks of ice.
-import type { Kit } from "../kit";
-import { layLand, layRiver, type Bank } from "../ground";
-import { PAT } from "../mesher";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { layLand, layRange, layRiver, SOFT, wild, type Bank } from "../ground";
 import { BLOCK_D, chance, LANE, Plan, riverMid, stroll, type TownSize } from "../plan";
 import { pose, reach, track } from "./moves";
+import type { Piece } from "../city";
 import type { Place } from "./place";
 
 const TIMBER = [0xb98352, 0xa06a3e, 0xc79a68, 0x8a5a38, 0xb0774a];
@@ -315,6 +315,15 @@ class Snow extends Plan {
       this.put(this.out.build, "chaletB", w * 0.5, -14, { tint: TIMBER[v % 5], ry: 0.2 });
     }
   }
+  protected instead(n: number): Partial<Piece> {
+    return { kind: "lodge", tint: TIMBER[n % 5], s: 0.98 };
+  }
+  protected yard(x: number, z: number, n: number, i: number) {
+    if (n < 0.5) this.tree(x, z, 0.8, i);
+    else if (n < 0.6) this.put(this.out.things, "woodpile", x, z, { ry: i % 2 ? 0 : 0.2 });
+    else if (n < 0.78) this.put(this.out.things, "drift", x, z, { ry: n * 9 });
+    else if (n < 0.83) this.put(this.out.things, "snowman", x, z, { ry: n * 9 });
+  }
   protected traffic() {
     super.traffic();
     for (const d of this.out.drive) if (d.kind === "auto") d.kind = "jeep";
@@ -330,68 +339,41 @@ export const place: Place = {
   folk: { own: ["parka", "skier", "woolcoat"], town: ["hoodie", "denim", "plaid"] },
   movers: ["cabin", "span", "skirun"],
   ground: {
-    grass: [23, 0xd3dfef, 0.85],
-    lawn: [23, 0xdbe5f3, 0.85],
-    meadow: [23, 0xd6e1f1, 0.85],
-    field: [23, 0xcfdcee, 0.85],
-    soil: [23, 0xc6d3e6, 0.9],
-    gravel: [23, 0xb9c4d4, 0.9],
-    track: [23, 0xb4bfcf, 0.9],
-    asphalt: [6, 0x757b85, 0.85],
-    paving: [7, 0xc3c9d3, 0.8],
-    square: [21, 0xbdc3cd, 0.8],
+    grass: [33, 0xd8e4f4, 0.85, SOFT.snow],
+    lawn: [33, 0xdbe6f5, 0.85, SOFT.snow],
+    meadow: [33, 0xd8e4f4, 0.85, SOFT.snow],
+    field: [33, 0xd4e0f1, 0.85, SOFT.snow],
+    soil: [33, 0xc9d5e6, 0.9, SOFT.snowPath],
+    gravel: [33, 0xc2cede, 0.9, SOFT.snowPath],
+    track: [33, 0xc6d1e1, 0.9, SOFT.snowTrack],
+    asphalt: [6, 0x6d737e, 0.85, SOFT.snowRoad],
+    paving: [33, 0xcad5e4, 0.85, SOFT.snowPath],
+    square: [33, 0xc6d1e1, 0.85, SOFT.snowPath],
     stone: [2, 0xbfc6d0, 0.75],
     kerb: [29, 0xc3c9d2, 0.75],
     court: [33, 0xc4dff0, 0.16],
   },
   plan: Snow,
-  wet: { body: [0.3, 0.47, 0.6], calm: 0.004, ice: true },
+  wet: { body: [0.16, 0.36, 0.5], shore: [0.5, 0.68, 0.78], calm: 0.004, murk: 0.8, deep: 0.8, ice: true },
+  glows: ["hut", "lightfir", "garland"],
+  smoke: { chaletA: [[2.26, 12.3, -1.2, 1]], inn: [[-3.5, 16, -1.5, 1.1]], lodge: [[2.6, 23.2, -1.6, 1.1]], gasseA: [[2.24, 18, -1.4, 0.9]], hut: [[0.6, 2.8, 0, 0.5]] },
   water: (p, o) => layRiver(p.water, o.type >= 5, o.type >= 5 ? QUAY : ICE),
   land(_p, o) {
-    const step = o.lean ? 13 : 9;
-    const wide = 63 * 9;
+    const step = o.lean ? 13 : 7;
+    const wide = Math.ceil(567 / step) * step;
     const z1 = backOf(o) + 48;
-    return layLand(-wide, z1 - Math.ceil(430 / step) * step, wide, z1, step, (x, z) => rise(o, x, z), (_x, _z, y, steep) => {
-      if (y < 0.01) return null;
-      // (Steeper is bluer, little by little: the light alone hardly tells one slope of snow from another.)
-      const k = smooth(0.02, 0.24, steep);
-      const mix = (a: number, b: number) => Math.round(a + (b - a) * k);
-      return ["meadow", (mix(0xdc, 0xa4) << 16) | (mix(0xe6, 0xb6) << 8) | mix(0xf4, 0xd4)];
-    });
+    const slope = layLand(-wide, z1 - Math.ceil(430 / step) * step, wide, z1, step, (x, z) => rise(o, x, z), (_x, _z, y) => (y < 0.01 ? null : ["meadow"]));
+    // Two ranges of peaks: rock where it is steep, snow on every ledge.
+    const range = (z: number, deep: number, peaks: number[][], low: number, n: number) =>
+      layRange(z, deep, (x) => Math.max(...peaks.map(([px, h, w]) => h * Math.max(0, 1 - Math.abs(x - px) / (w * 1.7)) ** 1.1), low) * (1 + 0.3 * wild(x / 36, n) + 0.16 * wild(x / 14, n + 5)) + 6, o.lean ? 16 : 9, 0.34, "meadow", SOFT.alp, (steep) => (steep > 0.42 ? 0x66728a : 0xdfe7f3));
+    return mergeGeometries([
+      slope,
+      range(-690, 150, [[-640, 190, 190], [-400, 224, 190], [-190, 170, 150], [40, 158, 180], [260, 180, 170], [470, 224, 190], [720, 190, 180]], 96, 1),
+      range(-565, 110, [[-760, 120, 170], [-500, 142, 160], [-290, 104, 130], [160, 116, 140], [390, 148, 160], [620, 122, 170]], 46, 9),
+    ]);
   },
-  far(k: Kit) {
-    // Two ranges of peaks: broken faces, rock where it is steep, snow everywhere else, a blue shadow side.
-    let seed = 11;
-    const r = () => ((seed = (seed * 16807) % 2147483647) % 100000) / 100000;
-    const jag = (x: number, n: number) => {
-      const a = Math.floor(x);
-      const k = x - a;
-      return chance(a, n) * (1 - k) + chance(a + 1, n) * k - 0.5;
-    };
-    const ROW = [[1, 0], [0.84, 0.1], [0.64, 0.26], [0.42, 0.48], [0.2, 0.74], [-0.06, 1]];
-    const range = (z: number, peaks: number[][], deep: number, rock: number, snow: number, shade: number, step: number, low: number) => {
-      const ridge = (x: number) => Math.max(...peaks.map(([px, h, w]) => h * Math.max(0, 1 - Math.abs(x - px) / (w * 1.7)) ** 1.15), low) * (1 + 0.34 * jag(x / 34, z) + 0.2 * jag(x / 13, z + 5)) + 6;
-      const cols: number[][][] = [];
-      for (let x = -1150; x <= 1150; x += step) {
-        const h = ridge(x);
-        const edge = 1 + 0.5 * jag(x / 40, z + 9); // spurs come forward, gullies lie back
-        cols.push(ROW.map(([u, f], q) => {
-          const mid = q > 0 && q < 5;
-          return [x + (mid ? (r() - 0.5) * step * 0.95 : 0), h * u * (mid ? 0.88 + r() * 0.24 : 1) - (q === 5 ? 6 : 0), z + deep * f * edge * (mid ? 0.8 + r() * 0.4 : 1)];
-        }));
-      }
-      for (let i = 1; i < cols.length; i++)
-        for (let q = 0; q < 5; q++) {
-          const [a, b, c, d] = [cols[i - 1][q + 1], cols[i][q + 1], cols[i][q], cols[i - 1][q]] as [number, number, number][];
-          const away = b[2] - a[2] + (c[1] - d[1]) * 0.25; // which way this face leans
-          const bare = r() < [0.12, 0.34, 0.42, 0.3, 0.12][q];
-          k.m.use({ c: bare ? rock : away > 0 ? snow : shade, r: 0.95, p: PAT.none }).quad(a, b, c, d);
-        }
-    };
-    range(-690, [[-640, 170, 190], [-400, 200, 190], [-190, 150, 150], [40, 138, 180], [260, 160, 170], [470, 200, 190], [720, 170, 180]], 90, 0x5d7090, 0xf2f6fc, 0xa9bddb, 15, 96);
-    range(-560, [[-760, 120, 170], [-500, 142, 160], [-290, 104, 130], [160, 116, 140], [390, 148, 160], [620, 122, 170]], 70, 0x566884, 0xf6f9fe, 0xb4c6e0, 13, 52);
-  },
-  sky: { day: [0x1a66cc, 0x74b6ee, 0xe4f0fa], dusk: [0x2c3a8e, 0xc06a9a, 0xffb070], ground: 0xb9c8de, clouds: 6, haze: 0.42 },
+  far() {},
+  sky: { day: [0x1a66cc, 0x74b6ee, 0xe4f0fa], dusk: [0x2c3a8e, 0xc06a9a, 0xffb070], ground: 0xb9c8de, clouds: 6, lift: 0.34, haze: 0.42 },
   top: { colour: 0xe4edf9, much: 1 },
   air: { kind: "snow", many: 1100, colour: 0xffffff },
   globe: { land: 0xe9eff6 },

@@ -153,6 +153,7 @@ export class Plan {
   protected at: [number, number] = [0, 0];
   protected cam: [number, number];
   protected far = 0;
+  private lots: { x0: number; z0: number; x1: number; z1: number; far: number }[] = [];
 
   constructor(protected o: TownSize) {
     const { type, foot, door, radius: R, dist } = o;
@@ -196,6 +197,7 @@ export class Plan {
           this.at = [left, z];
           this.far = Math.hypot(Math.abs(i) * 0.94, jj * 0.94);
           this.block(i, jj, w, d);
+          if (city && this.far > 1.2) this.lots.push({ x0: left, z0: z - d, x1: left + w, z1: z, far: this.far });
           this.at = [0, 0];
           if (s) this.patch(left - 2, z + 0.5, left + w + 2, z + LANE - 0.5, 0.045, "asphalt");
         }
@@ -211,6 +213,10 @@ export class Plan {
     this.passersBy(px0, px1, m0);
     this.traffic();
     this.last(px0, px1, m0);
+    if (city) {
+      this.stepBack();
+      this.yards();
+    }
     settle(this.out.ground);
     const near = (this.o.radius + 34) ** 2;
     this.out.trees = this.out.green.filter((g) => g.kind !== "bush" && g.kind !== "hedge" && g.x * g.x + g.z * g.z < near).map((g) => ({ x: g.x, z: g.z, s: g.s ?? 1 }));
@@ -237,6 +243,60 @@ export class Plan {
     const { type } = this.o;
     if (type >= 4) this.rails(rowZ(3) - BLOCK_D - 2.5, type >= 6 ? 6.5 : 3.6, wide);
     else this.hill(az);
+  }
+  /** What stands in a tower's place where a tower would crowd yours. The village's towers are already laid out round it. */
+  protected instead(_n: number): Partial<Piece> | null {
+    return null;
+  }
+  /** How far to each side of your building (as you see it, in radians) nothing tall stands, and how much further things only get slowly taller. */
+  protected room(): [number, number] {
+    return [0.05, 0.05];
+  }
+  /** Yours is the first thing the eye goes to: no tower right behind it, and lower ones on both sides. */
+  private stepBack() {
+    const [cx, cz] = this.cam;
+    const own = Math.min(this.o.radius, 13) / Math.hypot(cx, cz);
+    const [bare, slope] = this.room();
+    this.out.build.forEach((b, n) => {
+      if (!b.kind.startsWith("tower")) return;
+      const [dx, dz] = [b.x - cx, b.z - cz];
+      const away = Math.hypot(dx, dz);
+      const turn = Math.abs(Math.atan2(dx, -dz) - Math.atan2(-cx, cz)) - (8.5 * (b.s ?? 1)) / away - own;
+      if (turn > bare + slope) return;
+      const low = this.instead(n);
+      if (low && turn < bare) Object.assign(b, low);
+      else if (low) b.s = (b.s ?? 1) * (0.56 + (0.44 * (turn - bare)) / slope);
+    });
+  }
+  /** Between and behind the city's buildings: gardens and trees, not bare paving. */
+  private yards() {
+    const { build, green, things, still, ground } = this.out;
+    const half = (k: string) => (/^tower/.test(k) ? [8.7, 8.4] : /gate|mahal|fort|palace|fishhall|hall/.test(k) ? [11, 9] : /quay[AB]|gasse|hav|cottage|mud|chalet|house|shop[ABC]$/.test(k) ? [5.2, 5.2] : [8, 6]);
+    for (const l of this.lots) {
+      if (l.far > (this.o.lean ? 2.4 : 6.4) || Math.max(Math.abs(l.x0), Math.abs(l.x1)) > 320) continue;
+      const within = (p: { x: number; z: number }) => p.x > l.x0 - 12 && p.x < l.x1 + 12 && p.z > l.z0 - 12 && p.z < l.z1 + 12;
+      const B = build.filter(within);
+      const T = [...green, ...things, ...still.map((s) => ({ kind: "", x: s.at[0], z: s.at[2] }))].filter(within);
+      const G = ground.filter((g) => !g.h && g.y > 0.005 && g.x1 > l.x0 && g.x0 < l.x1 && g.z1 > l.z0 && g.z0 < l.z1 && /square|paving|meadow|lawn/.test(g.tone));
+      for (let z = l.z0 + 2.6, j = 0; z < l.z1 - 2.6; z += 4.2, j++)
+        for (let x = l.x0 + 3, i = 0; x < l.x1 - 2.6; x += 4.6, i++) {
+          const on = (q: number, w: number) => G.some((g) => g.x0 <= q - 2 && g.x1 >= q + 2 && g.z0 <= w - 1.8 && g.z1 >= w + 1.8);
+          if (!on(x, z) || B.some((b) => {
+            const [w, d] = half(b.kind);
+            const turned = Math.abs(Math.sin(b.ry ?? 0)) > 0.7;
+            const s = b.s ?? 1;
+            return Math.abs(b.x - x) < (turned ? d : w) * s + 2.5 && Math.abs(b.z - z) < (turned ? w : d) * s + 2.3;
+          }) || T.some((t) => Math.abs(t.x - x) < 3.3 && Math.abs(t.z - z) < 3.1)) continue;
+          this.yard(x, z, chance(x, z, 91), i + j * 7);
+        }
+    }
+  }
+  /** One small piece of such a garden, about four across. n: 0 to 1, by chance. */
+  protected yard(x: number, z: number, n: number, i: number) {
+    this.patch(x - 2.3, z - 2.1, x + 2.3, z + 2.1, 0.05, "lawn");
+    if (n < 0.52) this.tree(x, z, 0.62 + n * 0.5, i);
+    else if (n < 0.64) this.put(this.out.things, "bench", x, z, { ry: i % 2 ? Math.PI : 0 });
+    else if (n < 0.84) this.put(this.out.things, "bed", x, z, { s: 1.15 });
   }
   /** A place's own finishing touches. */
   protected last(_px0: number, _px1: number, _m0: number) {}

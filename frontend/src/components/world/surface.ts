@@ -154,3 +154,57 @@ export function noiseSquare(): DataTexture {
   void ClampToEdgeWrapping;
   return t;
 }
+
+
+/**
+ * What the wind draws in sand and snow: long crests that wander, fork and die
+ * out, steeper on one side. r, g the slope, b the height; a, lumps, as where
+ * people have walked. Repeats without a seam.
+ */
+export function windSquare(): DataTexture {
+  const M = 512;
+  const TAU = Math.PI * 2;
+  let seed = 23;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const field = (cells: number) => {
+    const g = Float32Array.from({ length: cells * cells }, rnd);
+    const s = (t: number) => t * t * (3 - 2 * t);
+    return (x: number, y: number) => {
+      const fx = (x / M) * cells;
+      const fy = (y / M) * cells;
+      const ix = Math.floor(fx);
+      const iy = Math.floor(fy);
+      const u = s(fx - ix);
+      const w = s(fy - iy);
+      const at = (p: number, q: number) => g[((iy + q) % cells) * cells + ((ix + p) % cells)];
+      return (at(0, 0) * (1 - u) + at(1, 0) * u) * (1 - w) + (at(0, 1) * (1 - u) + at(1, 1) * u) * w - 0.5;
+    };
+  };
+  const [a4, a9, a3, l24, l60] = [field(4), field(9), field(3), field(24), field(60)];
+  const H = new Float32Array(M * M);
+  const L = new Float32Array(M * M);
+  for (let y = 0; y < M; y++)
+    for (let x = 0; x < M; x++) {
+      const ph = TAU * ((4 * x + 21 * y) / M + a4(x, y) * 1.9 + a9(x, y) * 0.75);
+      const ridge = 0.5 + 0.5 * Math.sin(ph + 0.42 * Math.sin(ph));
+      H[y * M + x] = ridge * Math.min(1, Math.max(0.12, 0.72 + a3(x, y) * 1.5));
+      L[y * M + x] = 0.5 + l24(x, y) * 0.7 + l60(x, y) * 0.3;
+    }
+  const a = new Uint8Array(M * M * 4);
+  for (let y = 0; y < M; y++)
+    for (let x = 0; x < M; x++) {
+      const i = y * M + x;
+      const gx = H[y * M + ((x + 1) % M)] - H[y * M + ((x + M - 1) % M)];
+      const gy = H[((y + 1) % M) * M + x] - H[((y + M - 1) % M) * M + x];
+      a.set([127.5 + Math.max(-1, Math.min(1, gx * 2.6)) * 127, 127.5 + Math.max(-1, Math.min(1, gy * 2.6)) * 127, H[i] * 255, Math.max(0, Math.min(1, L[i])) * 255], i * 4);
+    }
+  const t = new DataTexture(a, M, M, RGBAFormat, UnsignedByteType);
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.magFilter = LinearFilter;
+  t.minFilter = LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 8;
+  t.colorSpace = NoColorSpace;
+  t.needsUpdate = true;
+  return t;
+}

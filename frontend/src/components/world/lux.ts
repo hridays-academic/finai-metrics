@@ -57,6 +57,7 @@ export const LUX = {
   uSheet: REAL.uSheet,
   uFine: { value: null as Texture | null },
   uNoise: { value: null as Texture | null },
+  uWind: { value: null as Texture | null }, // ripples the wind makes in snow and sand
   uThru: { value: thru() },
   uSunDir: { value: new Vector3(0.4, 0.8, 0.4) },
   uSunCol: { value: new Color(1, 1, 1) },
@@ -118,7 +119,10 @@ ${BONES_GLSL}
 #ifdef TINTED
 attribute vec4 iTint; varying float vPart;
 #endif
-#ifdef SWAY
+#ifdef RUST
+varying vec3 vSelf;
+#endif
+#if defined(SWAY) || defined(CLOTH)
 uniform float uTime; uniform vec4 uRing;
 #endif
 uniform float uNear;
@@ -143,6 +147,13 @@ void main() {
   float hi = clamp((w.y - 1.0) * 0.12, 0.0, 1.0);
   w.xz += hi * 0.05 * vec2(sin(uTime * 1.3 + w.x * 0.7 + w.y * 0.9), cos(uTime * 1.1 + w.z * 0.8 + w.y * 0.6));
   if (uRing.w != 0.0 && length(w.xz - uRing.xy) < 5.0) w.x += uRing.w * hi * 0.5;
+  #endif
+  #ifdef CLOTH
+  // Cloth hangs still where it is tied (3.5 up) and moves most at its lower edge; what is stretched or strung higher ripples all over.
+  { float L_ = floor(_mat.x * 64.0); if (L_ == 10.0 || L_ == 25.0) { float free_ = p.y > 3.55 ? 0.45 : clamp((3.5 - p.y) * 0.42, 0.0, 1.0); float gust = 0.55 + 0.45 * sin(uTime * 0.43 + w.x * 0.05); float s_ = sin(uTime * 2.3 + w.x * 1.5 + p.y * 2.1) + 0.5 * sin(uTime * 3.7 + w.z * 2.1 + p.y * 3.3); w.xyz += vec3(0.05, 0.05, 0.11) * s_ * free_ * gust; vN = normalize(vN + vec3(0.0, 0.0, 0.16) * cos(uTime * 2.3 + w.x * 1.5 + p.y * 2.1) * free_); } }
+  #endif
+  #ifdef RUST
+  vSelf = position;
   #endif
   vAt = w.xyz; vCol = color;
   #ifdef USE_INSTANCING_COLOR
@@ -181,8 +192,9 @@ float dance(vec2 p) { vec2 a = textureLod(uNoise, p * 0.11 + uTime * 0.012, 1.0)
 #ifdef BAKED
 varying vec2 vLight; uniform sampler2D uDay; uniform sampler2D uDark; uniform float uDarkMax;
 #endif
-#ifdef GROUND
 uniform sampler2D uBase; uniform vec4 uBaseAt;
+#ifdef RUST
+varying vec3 vSelf;
 #endif
 #ifdef CUT
 uniform vec4 uCut; uniform vec4 uWash;
@@ -277,6 +289,71 @@ float within(vec2 f, vec2 a, vec2 b, vec2 w) { vec2 k = clamp((f - a) / w + 0.5,
 const vec4 STYLES[4] = vec4[4](vec4(0.27, 0.22, 0.82, 0.0), vec4(0.16, 0.26, 0.84, 1.0), vec4(0.24, 0.03, 0.80, 0.0), vec4(0.03, 0.32, 0.86, 1.0));
 #endif
 
+#if defined(GROUND) && defined(USE_NOISE)
+uniform sampler2D uWind;
+#ifndef USE_CAUSTIC
+uniform vec2 uBed;
+#endif
+// Ground nobody drew: snow, sand, rock and worn stone, shaped here from where it is, so it never repeats.
+// Each part gives a slope (g) and says how light or dark it is.
+float swell(vec2 p) { return texture2D(uNoise, p * 0.0113).r * 1.5 + texture2D(uNoise, p * 0.043 + 0.31).g * 0.42; }
+vec2 swellBy(vec2 p, float e) { float h = swell(p); return vec2(swell(p + vec2(e, 0.0)) - h, swell(p + vec2(0.0, e)) - h) / e; }
+// One small thing in some of the squares of a grid: where from its middle (xy, -1 to 1 across it), which one (z), and whether there is one (w).
+vec4 strewn(vec2 p, float cell, float some, vec2 size) { vec2 i = floor(p / cell); float h = hash(i + 17.3); if (h > some) return vec4(9.0, 9.0, h, 0.0); vec2 c = (i + 0.25 + 0.5 * vec2(hash(i + 3.1), hash(i + 7.7))) * cell; float a = hash(i + 11.9) * 6.2832; vec2 d = p - c; d = vec2(d.x * cos(a) + d.y * sin(a), d.y * cos(a) - d.x * sin(a)); return vec4(d / size, h / some, 1.0); }
+void softly(float kind, inout vec3 col, inout float rough, inout vec3 N, float away, float pix, out float snow, out float glint) {
+  snow = 0.0; glint = 0.0; bool along = kind > 15.5; if (along) kind -= 16.0; vec2 p = vAt.xz; vec2 g = vec2(0.0); float close = 1.0 - smoothstep(0.012, 0.06, pix); float mid_ = 1.0 - smoothstep(0.05, 0.35, pix);
+  vec4 n1 = texture2D(uNoise, p * 0.017); vec4 n2 = texture2D(uNoise, p * 0.21);
+  // Two lines of tyres each way, wandering a little; and how far across one of them this is.
+  vec2 r = along ? p.yx : p; float lane = r.y + (texture2D(uNoise, vec2(r.x * 0.013, 0.2)).r - 0.5) * 1.6; float ru = abs(fract(lane / 1.9) - 0.5) * 1.9; float rut = 1.0 - smoothstep(0.13, 0.24, ru);
+  if (kind < 4.5) {
+    snow = 1.0; float walked = step(1.5, kind) * (kind < 2.5 ? 0.85 : 0.6);
+    float steep = 1.0 - N.y; vec2 roll = swellBy(p, 0.75); g += roll * (0.5 + min(steep * 12.0, 2.2)) * (1.0 - walked * 0.75);
+    float blown = smoothstep(0.32, 0.7, n1.g) * (1.0 - walked); vec4 w = texture2D(uWind, p * vec2(0.058, 0.075) + n1.rb * 0.12); g += (w.rg - 0.5) * 0.34 * blown; float high = mix(0.5, w.b, blown);
+    vec4 l = texture2D(uWind, p * 0.19); vec2 e = vec2(0.02, 0.0); if (mid_ > 0.0) { vec2 q = vec2(texture2D(uWind, p * 0.19 + e).a, texture2D(uWind, p * 0.19 + e.yx).a) - l.a; g += q * (0.35 + 1.5 * walked) * mid_; }
+    float deep = 0.0;
+    // Footprints: many on a path, a few across fresh snow.
+    if (kind < 2.5 && mid_ > 0.0) for (int k = 0; k < 2; k++) { vec4 f = strewn(p + float(k) * 0.37, kind < 1.5 ? 1.7 : 0.62, kind < 1.5 ? 0.13 : 0.8, vec2(0.2, 0.105)); if (f.w > 0.5) { float d = length(f.xy); float in_ = 1.0 - smoothstep(0.72, 1.0, d); deep = max(deep, in_); g += normalize(f.xy + 1e-4) * smoothstep(0.55, 0.85, d) * (1.0 - smoothstep(0.85, 1.25, d)) * 0.7 * mid_; } }
+    if (kind > 2.5) { deep = max(deep, rut * (0.75 + 0.25 * step(0.5, fract(r.x * 5.0)) * close)); float side = sign(fract(lane / 1.9) - 0.5); vec2 q = vec2(0.0, side * smoothstep(0.1, 0.18, ru) * (1.0 - smoothstep(0.18, 0.3, ru)) * -0.5) * mid_; g += along ? q.yx : q; }
+    if (kind > 3.5) { // a cleared road: asphalt in the ruts, packed snow between and at random
+      float lies = smoothstep(0.42, 0.7, n1.b * 0.6 + n2.r * 0.35 + 0.18 - rut * 0.34); snow = lies * 0.9; col = mix(col * 0.82, vec3(0.6, 0.655, 0.74), lies * 0.86); g *= lies; rough = mix(0.42 + 0.4 * n2.b, 0.85, lies); }
+    else { float lowly = smoothstep(0.95, 0.5, swell(p)); col *= 0.74 * mix(vec3(1.0), vec3(0.7, 0.83, 1.0), max(lowly * (0.55 + 0.45 * smoothstep(0.01, 0.06, steep)), smoothstep(0.03, 0.2, steep) * 0.6)) * mix(vec3(0.83, 0.9, 1.0), vec3(1.05, 1.03, 1.0), high) * (1.0 - 0.16 * deep * mid_) * mix(1.0, 0.93 + 0.14 * l.a, walked); rough = 0.8; }
+    // Here and there a flake turns its face to you.
+    if (pix < 0.03 && snow > 0.4) { vec2 c = p * 17.0; vec2 i = floor(c); float h = hash(i); if (h > 0.955) { vec2 d = fract(c) - 0.5 - (vec2(hash(i + 5.0), hash(i + 9.0)) - 0.5) * 0.6; float t = fract(h * 311.0 + dot(normalize(cameraPosition - vAt).xz, vec2(3.1, 4.7))); glint = smoothstep(0.82, 1.0, t) * (1.0 - smoothstep(0.06, 0.06 + pix * 17.0, length(d))) * (1.0 - smoothstep(0.018, 0.03, pix)); } }
+  } else if (kind < 7.5) {
+    float walked = step(5.5, kind);
+    g += swellBy(p, 0.75) * 0.34 * (1.0 - walked * 0.6); float still_ = smoothstep(0.22, 0.6, n1.g + 0.12) * (1.0 - walked * 0.9);
+    vec4 w = texture2D(uWind, p * 0.17 + n1.rb * 0.1); vec4 w2 = texture2D(uWind, p.yx * vec2(0.021, 0.016) + 0.3); g += ((w.rg - 0.5) * 0.62 * mid_ + (w2.gr - 0.5) * 0.3) * still_;
+    float crest = (w.b - 0.45) * mid_ * still_; col *= 1.0 + crest * 0.2 + (n1.r - 0.5) * 0.18 + (n2.g - 0.5) * 0.07; col = mix(col, col * vec3(1.05, 0.97, 0.86), smoothstep(0.5, 0.9, n1.b));
+    float deep = 0.0;
+    if (kind > 5.5 && kind < 6.5 && mid_ > 0.0) { vec4 l = texture2D(uWind, p * 0.23); vec2 e = vec2(0.02, 0.0); g += (vec2(texture2D(uWind, p * 0.23 + e).a, texture2D(uWind, p * 0.23 + e.yx).a) - l.a) * 1.3 * mid_; for (int k = 0; k < 2; k++) { vec4 f = strewn(p + float(k) * 0.41, 0.7, 0.62, vec2(0.19, 0.1)); if (f.w > 0.5) { float d = length(f.xy); deep = max(deep, 1.0 - smoothstep(0.7, 1.0, d)); g += normalize(f.xy + 1e-4) * smoothstep(0.55, 0.85, d) * (1.0 - smoothstep(0.85, 1.3, d)) * 0.5 * mid_; } } }
+    if (kind > 6.5) { deep = rut * 0.8; float side = sign(fract(lane / 1.9) - 0.5); vec2 q = vec2(0.0, side * smoothstep(0.1, 0.18, ru) * (1.0 - smoothstep(0.18, 0.3, ru)) * -0.35) * mid_; g += along ? q.yx : q; }
+    col *= 1.0 - 0.14 * deep * mid_; rough = 0.93;
+    // By moonlight sand has hardly any colour of its own.
+    col = mix(col, vec3(dot(col, vec3(0.3, 0.55, 0.15))) * vec3(0.9, 1.0, 1.22), 0.62 * uLampOn);
+    // Small stones, each with its own shade.
+    if (close > 0.0) { vec4 f = strewn(p, 0.85, 0.34, vec2(0.05, 0.036) * (0.7 + n2.a)); float d = length(f.xy); if (d < 1.9) { float on = 1.0 - smoothstep(0.9, 1.0 + pix * 14.0, d); col *= 1.0 - 0.3 * (1.0 - smoothstep(0.9, 1.9, d)) * close; col = mix(col, mix(vec3(0.42, 0.26, 0.15), vec3(0.6, 0.5, 0.4), f.z), on * close); g = mix(g, f.xy * 0.8, on * close); } }
+  } else if (kind > 10.5) {
+    // A quay: wet by the water's edge, with puddles in the low places, weed-dark joints and salt further back.
+    float edge = abs(p.y - uBed.y); vec2 cell = floor(p); float h = hash(cell); col *= 0.9 + 0.18 * h;
+    float near_ = 1.0 - smoothstep(1.5, 11.0, edge); float low = n1.g * 0.62 + n2.r * 0.38; float wet = near_ * smoothstep(0.62 - 0.3 * near_, 0.72 - 0.26 * near_, low); float pool = smoothstep(0.62, 0.68, low) * (0.35 + 0.65 * near_);
+    col *= 1.0 - 0.5 * max(wet, pool); col = mix(col, col * vec3(0.86, 1.0, 0.88), near_ * 0.5); rough = mix(mix(rough, 0.22, wet), 0.05, pool); if (pool > 0.01) N = normalize(mix(N, normalize(vN), pool)); col = mix(col, vec3(0.7, 0.68, 0.63), smoothstep(0.6, 0.85, n1.b) * 0.22 * (1.0 - near_));
+  } else if (kind < 8.5) {
+    // Rock and snow: snow stays where it isn't too steep, in lines along the ledges.
+    vec3 m = vAt; float t1 = texture2D(uNoise, vec2(m.x * 0.0052, m.y * 0.006 + m.z * 0.003)).g; float t2 = texture2D(uNoise, vec2(m.x * 0.034 + m.y * 0.006, m.y * 0.0085)).r; float t3 = texture2D(uNoise, vec2(m.x * 0.06 + m.y * 0.02, m.y * 0.03)).g;
+    float ledge = 0.5 + 0.5 * sin(m.y * 0.55 + t1 * 11.0 + t2 * 3.0);
+    float lies = smoothstep(0.47, 0.57, N.y + (t1 - 0.5) * 0.3 + (t2 - 0.5) * 0.5 + (t3 - 0.5) * 0.34 + ledge * 0.07 - smoothstep(90.0, 0.0, m.y) * 0.05); snow = lies;
+    N = normalize(N + vec3(t2 - 0.5, 0.0, (t1 - 0.5) * 0.8) * mix(1.0, 0.35, lies)); col = mix(mix(vec3(0.115, 0.135, 0.185), vec3(0.24, 0.245, 0.28), t2 * 0.6 + ledge * 0.4), vec3(0.62, 0.69, 0.8), lies); rough = 0.9;
+  } else {
+    // Stone underfoot: every slab a little different, worn at its edges, dust in the corners, petals blown about.
+    float big = kind < 9.5 ? 1.0 : 0.5; vec2 cell = floor(p / big); float h = hash(cell); col *= 0.9 + 0.2 * h; col = mix(col, col * vec3(1.08, 0.94, 0.84), hash(cell + 31.0) * 0.6);
+    float dust = smoothstep(0.42, 0.8, n1.g * 0.65 + n2.r * 0.4); col = mix(col, vec3(0.62, 0.43, 0.28), dust * 0.34); rough = mix(rough - 0.3 * smoothstep(0.45, 0.8, n1.b) , 0.95, dust); col *= 1.0 - 0.16 * smoothstep(0.62, 0.9, n1.r * 0.6 + n2.b * 0.4);
+    if (h > 0.9 && close > 0.0) { float c = abs(p.x / big - cell.x - 0.5 + (n2.a - 0.5) * 0.7 + (p.y / big - cell.y - 0.5) * (h - 0.95) * 14.0); col *= 1.0 - 0.32 * (1.0 - smoothstep(0.006, 0.014 + pix, c)) * close; }
+    if (mid_ > 0.0) for (int k = 0; k < 2; k++) { vec4 f = strewn(p + float(k) * 0.53, 0.8, 0.1 + 0.34 * n1.a, vec2(0.062, 0.034)); float d = length(f.xy); if (d < 1.8) { float on = 1.0 - smoothstep(0.85, 1.0 + pix * 16.0, d); col *= 1.0 - 0.22 * (1.0 - smoothstep(0.9, 1.8, d)) * mid_; col = mix(col, f.z < 0.5 ? vec3(0.86, 0.3, 0.02) : f.z < 0.8 ? vec3(0.9, 0.52, 0.04) : vec3(0.62, 0.05, 0.16), on * mid_); rough = mix(rough, 0.8, on); } }
+  }
+  N = normalize(N + vec3(-g.x, 0.0, -g.y));
+}
+#endif
+
 void main() {
   vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;
   #ifdef LEAFY
@@ -295,7 +372,10 @@ void main() {
   #endif
   { vec3 size = vec3(uCut.z, uCut.z * 0.6, uCut.z); float row = floor(vAt.y / size.y); vec3 b = vec3(floor((vAt.xz + mod(row, 2.0) * size.xz * 0.5) / size.xz), row); if ((row + fract(sin(dot(b, vec3(12.9898, 78.233, 37.719))) * 43758.5453) * uCut.y) * size.y > uCut.x) discard; }
   #endif
-  float layer = floor(vSkin.x * 64.0); float rough = vSkin.y; float metal = vSkin.z; float glow = vSkin.w; float ao = vCol.a; vec3 col = vCol.rgb;
+  float layer = floor(vSkin.x * 64.0); float rough = vSkin.y; float metal = vSkin.z; float glow = vSkin.w; float ao = vCol.a; vec3 col = vCol.rgb; float snow = 0.0, glint = 0.0;
+  #ifdef GROUND
+  float soft = floor(glow * 32.0 + 0.5); glow = 0.0;
+  #endif
   if (rough > 0.9995) rough = 0.55;
   vec2 tx = vTile * 64.0; vec2 dx = dFdx(tx), dy = dFdy(tx);
   #ifdef ROOMS
@@ -360,6 +440,11 @@ void main() {
   float shiny = 1.0 - smoothstep(0.5, 1.0, metal) * 0.45;
   rough = clamp(rough + (fine.b - 0.5) * 0.9 * shiny * step(0.05, rough) * mix(0.5, 1.0, rough), 0.03, 1.0);
   #endif
+  #if defined(GROUND) && defined(USE_NOISE)
+  if (soft > 0.5 && uPlain < 0.5) softly(soft, col, rough, N, away, length(fwidth(vAt.xz)) * 0.7, snow, glint);
+  else if (soft > 0.5) snow = float(mod(soft, 16.0) < 4.5);
+  if (soft < 0.5)
+  #endif
   #ifdef USE_NOISE
   if (glow < 0.02 && metal < 0.6 && uPlain < 0.5) {
     // Things out of doors are never all one colour: patches, weather below ledges, dust near the ground.
@@ -382,12 +467,19 @@ void main() {
     #endif
   }
   #endif
+  #ifdef RUST
+  // Boats that work for a living: rust run down from the rail, paint flaked off near the water, weed at the waterline.
+  if (length(vSelf.xz) > 1.1 && vSelf.y < 3.0 && abs(vN.y) < 0.75 && glow < 0.02) {
+    float run = texture2D(uNoise, vec2(vSelf.x * 0.23 + vSeed, vSelf.y * 0.02)).g * 0.75 + texture2D(uNoise, vec2(vSelf.x * 0.9, vSelf.y * 0.07)).r * 0.25; float flake = texture2D(uNoise, vSelf.xy * 0.33 + vSeed).b * 0.6 + texture2D(uNoise, vSelf.xy * 1.3).a * 0.4;
+    float r_ = smoothstep(0.6, 0.78, run) * smoothstep(2.6, 0.6, vSelf.y); float f_ = smoothstep(0.63, 0.66, flake) * smoothstep(1.7, 0.2, vSelf.y); col = mix(col, vec3(0.46, 0.42, 0.37), f_ * 0.7); col = mix(col, vec3(0.3, 0.1, 0.03), r_ * 0.62); col = mix(col, vec3(0.05, 0.09, 0.05), smoothstep(0.16, 0.02, vSelf.y) * 0.6); rough = mix(rough, 0.9, max(r_, f_)); metal *= 1.0 - r_;
+  }
+  #endif
   #if !defined(MOVES) && !defined(GROUND) && !defined(BONES) && !defined(GLASSY)
   // What this place leaves on things: snow on whatever faces up, sand at the foot of a wall.
   if (uTop.w > 0.0) {
     float n = texture2D(uNoise, vAt.xz * 0.11 + vAt.y * 0.07).g + texture2D(uNoise, vAt.xz * 0.37).r - 1.0;
     float up = normalize(vN).y; float k = smoothstep(0.42, 0.62, up + n * 0.35) * uTop.w * smoothstep(0.02, 0.1, ao) * (1.0 - glow);
-    col = mix(col, uTop.rgb, k); rough = mix(rough, 0.7, k); metal *= 1.0 - k;
+    col = mix(col, uTop.rgb, k); rough = mix(rough, 0.7, k); metal *= 1.0 - k; snow = k;
   }
   if (uFoot.w > 0.0 && vAt.y < uFoot.w * 2.0) {
     float n = texture2D(uNoise, vec2(vAt.x + vAt.z, vAt.x - vAt.z) * 0.06).r; float k = 1.0 - smoothstep(uFoot.w * (n - 0.15), uFoot.w * (n + 0.35), max(vAt.y, 0.0));
@@ -411,8 +503,13 @@ void main() {
   #else
   open = vec3(ao);
   #ifdef GROUND
-  { vec2 g = (vAt.xz - uBaseAt.xy) * uBaseAt.z; vec2 e = abs(g - 0.5) * 2.0; if (uBaseAt.w > 0.5) open *= mix(texture2D(uBase, g).r, 0.94, smoothstep(0.9, 1.0, max(e.x, e.y))); }
+  // (r: shade at the foot of things. g: light from the windows round about, for the night.)
+  { vec2 g = (vAt.xz - uBaseAt.xy) * uBaseAt.z; vec2 e = abs(g - 0.5) * 2.0; if (uBaseAt.w > 0.5) { vec2 b = mix(texture2D(uBase, g).rg, vec2(0.94, 0.0), smoothstep(0.9, 1.0, max(e.x, e.y))); open *= b.r; float lit_ = b.g * b.g * (0.55 + 0.9 * texture2D(uNoise, vAt.xz * 0.055).g); dark += vec3(1.0, 0.56, 0.24) * lit_ * smoothstep(3.0, 0.0, vAt.y) * 1.9 * uLampOn; } }
   #endif
+  #endif
+  #if !defined(GROUND) && !defined(BAKED) && !defined(BONES) && !defined(GLASSY)
+  // Shop fronts and lanterns light the walls, stalls and cloth beside them too, less and less higher up.
+  if (uLampOn > 0.01 && vAt.y < 9.0 && uBaseAt.w > 0.5 && uPlain < 0.5) { vec2 g = (vAt.xz + vN.xz * 1.4 - uBaseAt.xy) * uBaseAt.z; if (max(abs(g.x - 0.5), abs(g.y - 0.5)) < 0.48) { float l_ = texture2D(uBase, g).g; dark += vec3(1.0, 0.55, 0.23) * l_ * l_ * exp(-max(vAt.y, 0.0) * 0.36) * (0.62 - 0.38 * normalize(vN).y) * 1.15 * uLampOn; } }
   #endif
   #ifndef USE_AO
   open = vec3(0.72);
@@ -437,6 +534,8 @@ void main() {
   #endif
   vec3 base = col * (1.0 - metal); vec3 f0 = mix(vec3(0.04), col, metal);
   vec3 H = normalize(L + V); float nh = clamp(dot(N, H), 0.0, 1.0); vec3 F = f0 + (1.0 - f0) * pow(1.0 - clamp(dot(V, H), 0.0, 1.0), 5.0);
+  // Snow: light goes in and comes out again a little further on, and its shade is the sky's blue.
+  if (snow > 0.0) nl = mix(nl, smoothstep(-0.25, 1.0, dot(N, L)), 0.35 * snow);
   // The sun or the moon.
   vec3 o = uSunCol * lit * nl * (base * 0.31831 + F * ggx(nh, nl, nv, rough));
   #ifdef USE_CAUSTIC
@@ -448,7 +547,7 @@ void main() {
     if (deep > 0.0 && deep < 3.6) { float c = dance(vAt.xz + uSunDir.xz * deep); o += base * uSunCol * 0.31831 * lit * max(uSunDir.y, 0.0) * (c - 0.12) * smoothstep(0.0, 0.25, deep) * exp(-deep * 0.35) * 1.6; o *= mix(vec3(1.0), vec3(0.72, 0.95, 1.0), smoothstep(0.0, 1.2, deep)); } }
   #endif
   // The whole sky, less where it is hidden; sunlight thrown up by the ground.
-  vec3 sky = skyLight(N) * uSkyK; o += base * open * uShadeTint * sky;
+  vec3 sky = skyLight(N) * uSkyK; o += base * open * mix(uShadeTint, vec3(0.7, 0.9, 1.2), snow) * sky; o += uSunCol * glint * lit * 2.2;
   o += base * uBounce * (0.6 - 0.4 * N.y) * open * exp(-max(vAt.y, 0.0) * 0.1);
   // What it reflects.
   vec3 R = reflect(-V, N); vec2 g = gloss(nv, rough); float so = clamp(pow(nv + openY, exp2(-16.0 * rough - 1.0)) - 1.0 + openY, 0.0, 1.0); so = mix(so, 1.0, 0.15);
@@ -527,6 +626,8 @@ export interface Wear {
   tint?: boolean;
   bones?: { value: Texture | null };
   moves?: boolean;
+  rust?: boolean; // boats that have been at sea for years
+  cloth?: boolean; // canvas in it stirs in the wind
   rooms?: boolean;
   ground?: boolean;
   pool?: boolean; // something that may lie under water
@@ -929,6 +1030,8 @@ export class Lux {
     if (w.tint) d.TINTED = "";
     if (w.moves || w.bones) d.MOVES = "";
     if (w.rooms) d.ROOMS = "";
+    if (w.rust && this.level !== "low" && skin === "solid") d.RUST = "";
+    if (w.cloth && skin === "solid") d.CLOTH = "";
     if (w.ground) d.GROUND = "";
     if (skin === "coat") d.COAT = "";
     if (skin === "glass") d.GLASSY = "";

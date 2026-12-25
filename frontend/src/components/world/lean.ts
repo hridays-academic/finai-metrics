@@ -37,6 +37,9 @@ void main() {
   vec4 w = m * vec4(position, 1.0);
   vec3 n = normalize(mat3(m) * (normal / vec3(dot(m[0].xyz, m[0].xyz), dot(m[1].xyz, m[1].xyz), dot(m[2].xyz, m[2].xyz))));
   vCol = color.rgb; float rough = _mat.y; float metal = _mat.z; float glow = _mat.w; float layer = floor(_mat.x * 64.0);
+  #ifdef GROUND
+  glow = 0.0;
+  #endif
   #ifdef USE_INSTANCING_COLOR
   vCol *= instanceColor;
   #endif

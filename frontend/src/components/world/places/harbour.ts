@@ -6,11 +6,12 @@
 import { Matrix4 } from "three";
 import type { Kit } from "../kit";
 import { S } from "../kit";
-import { Sheet } from "../ground";
+import { SOFT, Sheet } from "../ground";
 import { PAT } from "../mesher";
 import { BLOCK_D, chance, LANE, Plan, stroll, type TownPlan, type TownSize } from "../plan";
 import { pose } from "./moves";
 import { joined, seaSheet } from "../water";
+import type { Piece } from "../city";
 import type { Place } from "./place";
 
 const PAINT = [0xc8432f, 0xe3a53a, 0xf4efe2, 0x3f7fae, 0x3f9a8c, 0xd9dcc8, 0x9c3a32, 0x7fb0c8];
@@ -40,6 +41,9 @@ function basin(o: TownSize) {
 const shoreAt = (z: number, x: number) => z + 26 * smooth(90, 240, x) + Math.sin(x * 0.045) * 4 + Math.sin(x * 0.017 + 2) * 6;
 
 class Harbour extends Plan {
+  protected instead(n: number): Partial<Piece> {
+    return n % 2 ? { kind: "flatsSea", tint: LIME[n % 6], s: 1 } : { kind: "store", tint: BRICKS[n % 4], s: 1 };
+  }
   protected river(wide: number, m1: number): TownPlan["water"] {
     // The basin: from the quay's edge to far behind you.
     return { a: -wide - 60, b: wide + 60, z: m1 + 9.4, w: 260, bend: 0, path: this.o.door.x };
@@ -355,7 +359,7 @@ export const place: Place = {
   base: "/models/places/harbour",
   folk: { own: ["fisher", "sailor", "netter"], town: ["plaid", "saree", "tee", "hoodie", "baker", "kurta", "denim", "granny", "schoolgirl"] },
   movers: ["trawler", "dory", "yacht", "ferry", "gull", "gullwing"],
-  ground: { grass: [9, 0x93a860, 0.95], meadow: [9, 0x9db068, 0.95], square: [21, 0xc9c0ae, 0.85], sand: [23, 0xdfcb9e, 0.95] },
+  ground: { grass: [9, 0x93a860, 0.95], meadow: [9, 0x9db068, 0.95], square: [21, 0xc9c0ae, 0.85, SOFT.quay], paving: [7, 0xd5c8b2, 0.8, SOFT.quay], stone: [2, 0xddd2bd, 0.75, SOFT.quay], sand: [33, 0xe6d2a4, 0.95, SOFT.sand] },
   plan: Harbour,
   wet: { open: true, body: [0.018, 0.21, 0.34], shore: [0.1, 0.72, 0.66], calm: 0.075, swell: [0.24, 0.06], foam: 1, murk: 0.5, deep: 6 },
   stands: ["jetty"],

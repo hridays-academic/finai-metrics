@@ -600,7 +600,9 @@ export class WorldEngine {
   private dots(k: number) {
     this.glows.fit(Math.ceil(this.vh * k), this.camera.fov, this.quality === "high" ? 0.32 : 0.7);
     this.sky.fit(this.camera.fov, k, this.vh > this.vw);
-    this.air?.fit((0.5 * this.vh * k) / Math.tan((this.camera.fov * DEG) / 2));
+    const one = (0.5 * this.vh * k) / Math.tan((this.camera.fov * DEG) / 2);
+    this.air?.fit(one);
+    this.land?.smoke.fit(one);
     this.coins.fit((0.125 * this.vh * k) / Math.tan((this.camera.fov * DEG) / 2));
   }
 
@@ -774,6 +776,8 @@ export class WorldEngine {
     this.sky.set(d, this.mats, this.baseAz(), this.skyUp, this.hf, this.dist);
     this.dots(this.fine);
     this.night = LIGHT.uNight.value;
+    // The sign is lit by a lamp at night, not a lamp itself.
+    if (this.plate) (this.plate.material as MeshBasicMaterial).color.setRGB(1 - 0.5 * this.night, 1 - 0.58 * this.night, 1 - 0.7 * this.night);
     const h = (this.hour = lightAt(worldHour(d)));
     wearHour(h, this.sky, this.post, [210 / this.reach + this.haze, 1000 / this.reach + this.haze]);
     if (this.quality !== "high") this.post?.beam.setRGB(0, 0, 0);
@@ -2292,7 +2296,7 @@ export class WorldEngine {
     this.castShadows();
     const alone = [this.glows.points, this.pools.mesh, this.cones.mesh, this.coins.sparks, land.hulls.mesh];
     // (In the water lamps do have their glow: it is what makes the long streaks. The sky it works out itself.)
-    const wet = [this.pools.mesh, this.cones.mesh, this.coins.sparks, ...this.sky.all];
+    const wet = [this.pools.mesh, land.smoke.points, this.cones.mesh, this.coins.sparks, ...this.sky.all];
     if (this.stale > 0 && land.root.visible) {
       this.stale--;
       this.resting.spoil();
@@ -2340,7 +2344,7 @@ export class WorldEngine {
   private loose(): Object3D[] {
     const { land, sky } = this;
     const c = land.crowds;
-    const out: Object3D[] = [...sky.loose, land.folk.root, c.cars.root, c.wheels.root, c.moving.root, c.own.root, c.green.root, land.pads.mesh, land.water.mesh, land.hulls.mesh, this.ball, this.glows.points, this.pools.mesh, this.cones.mesh, this.coins.sparks];
+    const out: Object3D[] = [...sky.loose, land.folk.root, c.cars.root, c.wheels.root, c.moving.root, c.own.root, c.green.root, c.stirs.root, land.pads.mesh, land.water.mesh, land.hulls.mesh, land.smoke.points, this.ball, this.glows.points, this.pools.mesh, this.cones.mesh, this.coins.sparks];
     if (this.near) out.push(land.banks);
     if (this.air) out.push(this.air.points);
     if (this.plane) out.push(this.plane.root);

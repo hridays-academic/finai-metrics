@@ -7,6 +7,7 @@
 import { Color, CustomBlending, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, type Material, PlaneGeometry, ShaderMaterial, SrcColorFactor, Vector3, Vector4, ZeroFactor, type BufferGeometry, type Camera, type DataTexture, type Object3D, type PerspectiveCamera, type Scene, type WebGLRenderer } from "three";
 import { Crowd, type Piece } from "./city";
 import { Folk, type FolkInfo, type Goer } from "./folk";
+import { Smoke } from "./air";
 import { layGround, layHill, layRiver, shadeOf, useShade, wearGround } from "./ground";
 import { Kit, scrap } from "./kit";
 import { LUX, type Lux } from "./lux";
@@ -121,7 +122,7 @@ export class Land {
   /** The same things for the sun and moon only, on layer 1. */
   readonly shade = new Group();
   readonly folk: Folk;
-  readonly crowds: Record<"town" | "green" | "things" | "cars" | "wheels" | "moving" | "own", Crowd>;
+  readonly crowds: Record<"town" | "green" | "things" | "cars" | "wheels" | "moving" | "own" | "stirs", Crowd>;
   now: Ready | null = null;
   lamps: Vector3[] = [];
   readonly water = new Water(new PlaneGeometry(0.001, 0.001), 0);
@@ -140,6 +141,7 @@ export class Land {
   readonly hulls: Hulls;
   /** Every lamp by the water, as a soft round light only the water sees: its long broken streaks at night. */
   private gleam = new Glows();
+  readonly smoke = new Smoke();
   private gleams: { p: Vector3; size: number; c: number }[] = [];
   private carried: { i: number; from: number; at: Vector3 }[] = [];
   private place: Place | null;
@@ -150,17 +152,19 @@ export class Land {
     const o_adopt = o.adopt;
     wearGround(this.place?.ground);
     const roams = this.place?.movers ?? [];
+    const stirs = this.place?.stirs ?? [];
     this.info = p.info;
     const kinds = Object.keys(p.info.traffic);
     const small = Object.keys(p.info.things);
     this.crowds = {
-      town: new Crowd({ sizes: p.town, rooms: true }, Object.keys(p.info.town).filter((n) => !roams.includes(n)), lux, this.place ? 1300 : 700),
+      town: new Crowd({ sizes: p.town, rooms: true }, Object.keys(p.info.town).filter((n) => !roams.includes(n) && !stirs.includes(n)), lux, this.place ? 1300 : 700),
       green: new Crowd({ sizes: p.green }, ["round", "birch", "pine", "blossom", "bush", "hedge"], lux, 1700),
       things: new Crowd({ sizes: p.things, rooms: true }, small.filter((n) => !MOVE.includes(n)), lux, 700),
       cars: new Crowd({ sizes: p.traffic, moves: true }, kinds, lux, 60, "live"),
       wheels: new Crowd({ sizes: p.traffic, moves: true }, kinds.filter((k) => p.info.traffic[k].at.length).map((k) => `${k}-wheel`), lux, HUB_MAX, "none"),
       moving: new Crowd({ sizes: p.things, moves: true }, MOVE, lux, 16, "live"),
-      own: new Crowd({ sizes: p.town, moves: true, rooms: true }, roams, lux, 96, "live"),
+      own: new Crowd({ sizes: p.town, moves: true, rooms: true, rust: !!this.place?.floats }, roams, lux, 96, "live"),
+      stirs: new Crowd({ sizes: p.town, rooms: true, cloth: true }, stirs, lux, 900),
     };
     this.crowds.green.px = [46, 14];
     this.crowds.things.px = [36, 11];
@@ -168,6 +172,7 @@ export class Land {
     this.crowds.wheels.px = [40, 12];
     this.crowds.moving.px = [26, 8];
     this.crowds.own.px = [30, 8];
+    this.crowds.stirs.px = [40, 12];
     this.folk = new Folk(p.folk, p.info.folk, lux, o.people, true, p.guests);
     const fits = this.place?.folk;
     if (fits && p.guests) {
@@ -207,13 +212,13 @@ export class Land {
     this.water.mesh.frustumCulled = false;
     this.hulls = new Hulls(120, this.water.uniforms.uMap);
     this.gleam.points.visible = false;
-    this.root.add(this.gleam.points, this.water.mesh, this.hulls.mesh, this.floor, this.banks, this.hill, this.hills, this.pads.mesh, this.folk.root, ...Object.values(this.crowds).map((c) => c.root));
-    this.shade.add(...(["town", "green", "things"] as const).map((n) => this.crowds[n].shade));
+    this.root.add(this.smoke.points, this.gleam.points, this.water.mesh, this.hulls.mesh, this.floor, this.banks, this.hill, this.hills, this.pads.mesh, this.folk.root, ...Object.values(this.crowds).map((c) => c.root));
+    this.shade.add(...(["town", "green", "things", "stirs"] as const).map((n) => this.crowds[n].shade));
   }
 
   /** The close sizes, one parcel at a time, nearest things first. `calm` waits for a quiet moment, and says no once the world is gone. */
   async closer(calm: () => Promise<boolean>, came: () => void) {
-    const order = [["green", ["green"]], ["things", ["things", "moving"]], ["town", ["town", "own"]], ["traffic", ["cars", "wheels"]], ["folk", []]] as const;
+    const order = [["green", ["green"]], ["things", ["things", "moving"]], ["town", ["town", "own", "stirs"]], ["traffic", ["cars", "wheels"]], ["folk", []]] as const;
     for (const [n, to] of order) {
       const m = await loadModel(`${fileOf(n, this.place)}0.glb`, this.lux).catch(() => null);
       if (!m || !(await calm())) return;
@@ -248,13 +253,14 @@ export class Land {
     yield;
     const size = (b: Piece): Size => this.info.town[b.kind] ?? this.info.things[b.kind] ?? [2, 2, 2];
     const [x0, z0, x1, z1] = o.foot;
+    const glows = this.place?.glows ?? [];
     const own: Piece = { kind: "", x: (x0 + x1) / 2, z: (z0 + z1) / 2 };
     const shade = yield* shadeOf(
       [
-        ...plan.build.map((b) => ({ p: b, w: size(b)[0] * (b.s ?? 1), d: size(b)[1] * (b.s ?? 1), k: 1 })),
+        ...plan.build.map((b) => ({ p: b, w: size(b)[0] * (b.s ?? 1), d: size(b)[1] * (b.s ?? 1), k: 1, lit: b.y ? 0 : 1 })),
         ...plan.green.map((b) => (b.kind === "hedge" ? { p: b, w: 4 * (b.s ?? 1), d: 0.9, k: 0.9 } : { p: b, w: 2.2, d: 2.2, k: 0.45 })),
         ...plan.parked.map((b) => ({ p: b, w: 5.6, d: 2.3, k: 0.95 })),
-        ...plan.things.filter((b) => !/fence|pole|net|arch|roadlight|bridgeL/.test(b.kind)).map((b) => ({ p: b, w: size(b)[0] * 0.8, d: size(b)[1] * 0.8, k: 0.6 })),
+        ...plan.things.filter((b) => !/fence|pole|net|arch|roadlight|bridgeL/.test(b.kind)).map((b) => ({ p: b, w: size(b)[0] * 0.8, d: size(b)[1] * 0.8, k: 0.6, lit: glows.includes(b.kind) ? 0.9 : 0 })),
         { p: own, w: x1 - x0 - 1, d: z1 - z0 - 1, k: 0.75 },
       ],
       0,
@@ -299,7 +305,7 @@ export class Land {
     const stand = this.place?.stands ?? [];
     this.shore.draw(this.lux.renderer, [r.ground, r.banks, r.hill], plan.things.filter((p) => stand.includes(p.kind)).map((p) => [p.x, p.z, size(p)[0] * 0.92, size(p)[1]]), r.level, 0, -60);
     this.water.over(this.shore.map, 0, -60, Shore.WIDE);
-    LUX.uBed.value.set(wet.ice ? -99 : r.level, 0);
+    LUX.uBed.value.set(wet.ice ? -99 : r.level, plan.water.z);
     const w = plan.water;
     LUX.uPool.value[1].set(0, w.z + w.w / 2, w.b, w.w / 2 + w.bend + 1);
     LUX.uPoolY.value.y = wet.ice ? -99 : r.level; // (no light dances under ice)
@@ -352,6 +358,13 @@ export class Land {
       this.gleams.push({ p: new Vector3(0, -60, 0), size: l[3], c: 0xffb060 });
     });
     this.gleam.set(this.gleams);
+    // Chimneys and pans: the ones nearest you.
+    const from: [number, number, number, number][] = [];
+    for (const b of [...plan.build, ...plan.things]) for (const [x, y, z, k] of this.place?.smoke?.[b.kind] ?? []) {
+      const [s, a] = [b.s ?? 1, b.ry ?? 0];
+      from.push([b.x + (x * Math.cos(a) + z * Math.sin(a)) * s, (b.y ?? 0) + y * s, b.z + (z * Math.cos(a) - x * Math.sin(a)) * s, k]);
+    }
+    this.smoke.set(from.sort((a, b) => Math.hypot(a[0], a[2]) - Math.hypot(b[0], b[2])).slice(0, 26));
     this.tick(this.t);
   }
 
@@ -402,7 +415,10 @@ export class Land {
     this.crowds.things.set(small.filter((p) => !own(p)));
     this.crowds.green.set(leafy.filter((p) => !own(p)));
     // (Buildings first, so each keeps its own seed whatever stands on your plot.)
-    this.crowds.town.set([...build, ...small.filter(own), ...leafy.filter(own)]);
+    const stirs = (p: Piece) => !!this.place?.stirs?.includes(p.kind);
+    const mine = [...build, ...small.filter(own), ...leafy.filter(own)];
+    this.crowds.town.set(mine.filter((p) => !stirs(p)));
+    this.crowds.stirs.set(mine.filter(stirs));
   }
   /** Where the answers' upgrades stand (x0, z0, x1, z1): the hedges, beds and trees there go, and the tables with the third one. */
   clear(taken: number[][], tables: boolean) {
@@ -525,6 +541,7 @@ export class Land {
     this.shore.dispose();
     this.hulls.dispose();
     this.gleam.dispose();
+    this.smoke.dispose();
     this.pads.mesh.geometry.dispose();
     (this.pads.mesh.material as ShaderMaterial).dispose();
     this.pads.mesh.dispose();

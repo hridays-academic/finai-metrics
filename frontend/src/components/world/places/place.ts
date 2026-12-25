@@ -25,6 +25,10 @@ export interface Place {
   floats?: Record<string, [number, number, number]>;
   /** Where its own things carry a lamp the water should mirror at night, and how large it looks: x, y, z, size. */
   lights?: Record<string, [number, number, number, number]>;
+  /** Which of its own things light the ground and the walls round them at night. */
+  glows?: string[];
+  /** Where its own things smoke or steam: chimneys, pans. x, y, z, how large. */
+  smoke?: Record<string, [number, number, number, number][]>;
   /** Land that rises: hills, dunes, slopes. */
   land?: (p: TownPlan, o: TownSize) => BufferGeometry | null;
   /** Far off: built once. */
@@ -32,7 +36,7 @@ export interface Place {
   /** How much of the haze it gets, 0 to 1: it then keeps some of its own colour, in bluer air. Nothing said: all of it. */
   farHaze?: number;
   /** The sky's three colours (overhead, middle, horizon) by day, and at sunset and sunrise where they differ. */
-  sky?: { day?: number[]; dusk?: number[]; dawn?: number[]; night?: number[]; clouds?: number; /** The light the ground throws up. */ ground?: number; /** How much nearer (above 1) or further the haze begins. */ haze?: number; };
+  sky?: { day?: number[]; dusk?: number[]; dawn?: number[]; night?: number[]; clouds?: number; /** Clouds this much higher (0 to 0.5), where something tall stands on the horizon. */ lift?: number; /** The light the ground throws up. */ ground?: number; /** How much nearer (above 1) or further the haze begins. */ haze?: number; };
   /** What lies on whatever faces up (snow), and what gathers at the foot of walls (sand). */
   top?: { colour: number; much: number };
   foot?: { colour: number; much: number; high: number };
@@ -40,6 +44,8 @@ export interface Place {
   air?: { kind: "snow" | "dust" | "petal"; many: number; colour: number };
   /** Which of its own models move by themselves (plan.ts, Mover). */
   movers?: string[];
+  /** Which of its own things stir in the wind: cloth, palms. */
+  stirs?: string[];
   /** Who walks about: three of its own (<base>-folk*.glb, models/place_folk.py) and those of the town's who fit in. */
   folk?: { own: string[]; town: string[] };
   /** What the Earth looks like where you live, from the top of a 100. */

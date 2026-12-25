@@ -1,13 +1,16 @@
 // Phase 31: roads, pavements, lawns and fields, laid as flat patches in one
 // piece, drawn by the same light as everything else (lux.ts), with soft shade
 // where walls, trees and cars meet it.
-import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, Mesh, RedFormat } from "three";
+import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, Mesh, RGFormat } from "three";
 import { LUX, type Lux } from "./lux";
-import { hillAt, riverMid, type Patch, type Tone, type TownPlan } from "./plan";
+import { windSquare } from "./surface";
+import { chance, hillAt, riverMid, type Patch, type Tone, type TownPlan } from "./plan";
 import type { Piece } from "./city";
 
-// Which picture each wears (models/sheet.py), its colour, how rough.
-export type Lay = Record<Tone, [number, number, number]>;
+/** Ground that isn't a picture: the shader (lux.ts) shapes it, so it never repeats. `road` has the tyre lines of whatever drives there. */
+export const SOFT = { snow: 1, snowPath: 2, snowTrack: 3, snowRoad: 4, sand: 5, sandPath: 6, sandTrack: 7, alp: 8, tiles: 9, setts: 10, quay: 11 } as const;
+// Which picture each wears (models/sheet.py), its colour, how rough, and which of SOFT it is.
+export type Lay = Record<Tone, [number, number, number, number?]>;
 const VILLAGE: Lay = {
   grass: [9, 0x86ab58, 0.95],
   lawn: [9, 0x79ad4a, 0.95],
@@ -29,6 +32,7 @@ let LAY = VILLAGE;
 /** Another place's ground: which picture, colour and roughness each kind of ground has there. */
 export function wearGround(own: Partial<Lay> = {}) {
   LAY = { ...VILLAGE, ...own };
+  if (Object.values(own).some((l) => l[3])) LUX.uWind.value ??= windSquare();
 }
 const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 
@@ -52,10 +56,12 @@ export function layGround(patches: Patch[], lux: Lux, mat0 = lux.material("solid
     I.push(at, at + 1, at + 2, at, at + 2, at + 3);
   };
   for (const p of patches) {
-    const [layer, colour, rough] = LAY[p.tone];
+    const [layer, colour, rough, soft = 0] = LAY[p.tone];
+    // (Tyre lines run along the longer side.)
+    const way = p.z1 - p.z0 > p.x1 - p.x0 ? 16 : 0;
     const h = p.c ?? colour;
     const col = [lin(((h >> 16) & 255) / 255), lin(((h >> 8) & 255) / 255), lin((h & 255) / 255), 1];
-    const mat = [(layer + 0.5) / 64, rough, 0, 0];
+    const mat = [(layer + 0.5) / 64, rough, 0, soft ? (soft + way) / 32 : 0];
     const y = p.y + (p.h ?? 0);
     face([p.x0, y, p.z1], [p.x1, y, p.z1], [p.x1, y, p.z0], [p.x0, y, p.z0], [0, 1, 0], (q) => [q[0], -q[2]], col, mat);
     if (p.h) {
@@ -85,8 +91,8 @@ export class Sheet {
   private C: number[] = [];
   private M: number[] = [];
   private I: number[] = [];
-  quad(a: number[], b: number[], c: number[], d: number[], tone: Tone, colour?: number | number[], flat = true, ns?: number[][]) {
-    const [layer, col0, rough] = LAY[tone];
+  quad(a: number[], b: number[], c: number[], d: number[], tone: Tone, colour?: number | number[], flat = true, ns?: number[][], own?: number) {
+    const [layer, col0, rough, soft = 0] = LAY[tone];
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
     const v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
     const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
@@ -98,7 +104,7 @@ export class Sheet {
       const h = (typeof colour === "object" ? colour[i] : colour) ?? col0;
       this.U.push(p[0] / 128 + 0.5, (flat ? -p[2] : p[1] - p[2]) / 128 + 0.5);
       this.C.push(lin(((h >> 16) & 255) / 255), lin(((h >> 8) & 255) / 255), lin((h & 255) / 255), 1);
-      this.M.push((layer + 0.5) / 64, rough, 0, 0);
+      this.M.push(((own ? 33 : layer) + 0.5) / 64, rough, 0, (own ?? (flat ? soft : 0)) / 32);
     });
     this.I.push(at, at + 1, at + 2, at, at + 2, at + 3);
   }
@@ -171,8 +177,9 @@ export function layHill(x: number, z: number): BufferGeometry {
 }
 
 const SIDE = 720;
+interface Stood { p: Piece; w: number; d: number; k: number; /** Its windows light the ground in front of it at night: how much. */ lit?: number }
 /** Soft shade on the ground round whatever stands on it: worked out once, from above. */
-export function groundShade(pieces: { p: Piece; w: number; d: number; k: number }[], x: number, z: number, wide: number): DataTexture {
+export function groundShade(pieces: Stood[], x: number, z: number, wide: number): DataTexture {
   const g = shadeOf(pieces, x, z, wide);
   let s = g.next();
   while (!s.done) s = g.next();
@@ -184,18 +191,23 @@ export function useShade(t: DataTexture, x: number, z: number, wide: number) {
   LUX.uBase.value = t;
   LUX.uBaseAt.value.set(x - wide / 2, z - wide / 2, 1 / wide, 1);
 }
-export function* shadeOf(pieces: { p: Piece; w: number; d: number; k: number }[], x: number, z: number, wide: number): Generator<void, DataTexture> {
+export function* shadeOf(pieces: Stood[], x: number, z: number, wide: number): Generator<void, DataTexture> {
   const n = SIDE;
   const px = n / wide;
   const a = new Float32Array(n * n);
-  for (const { p, w, d, k } of pieces) {
+  const a2 = new Float32Array(n * n);
+  for (const { p, w, d, k, lit = 0 } of pieces) {
     const turn = Math.abs(Math.sin(p.ry ?? 0)) > 0.7;
     const [hw, hd] = turn ? [d / 2, w / 2] : [w / 2, d / 2];
     const i0 = Math.max(0, Math.floor((p.x - hw - x + wide / 2) * px));
     const i1 = Math.min(n - 1, Math.ceil((p.x + hw - x + wide / 2) * px));
     const j0 = Math.max(0, Math.floor((p.z - hd - z + wide / 2) * px));
     const j1 = Math.min(n - 1, Math.ceil((p.z + hd - z + wide / 2) * px));
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) a[j * n + i] = Math.max(a[j * n + i], k);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const at = j * n + i;
+      a[at] = Math.max(a[at], k);
+      if (lit > a2[at]) a2[at] = lit;
+    }
   }
   yield;
   const b = new Float32Array(n * n);
@@ -218,16 +230,27 @@ export function* shadeOf(pieces: { p: Piece; w: number; d: number; k: number }[]
     blur(b, a, r, false);
     yield;
   }
-  const out = new Uint8Array(n * n);
-  for (let i = 0; i < out.length; i++) out[i] = 255 * (1 - Math.min(1, a[i]) * 0.72);
-  const t = new DataTexture(out, n, n, RedFormat);
+  // The windows' light reaches further, and is as good as gone a street away.
+  const far = Math.max(2, Math.round(px * 2.1));
+  for (let q = 0; q < 2; q++) {
+    blur(a2, b, far, true);
+    yield;
+    blur(b, a2, far, false);
+    yield;
+  }
+  const out = new Uint8Array(n * n * 2);
+  for (let i = 0; i < n * n; i++) {
+    out[i * 2] = 255 * (1 - Math.min(1, a[i]) * 0.72);
+    out[i * 2 + 1] = 255 * Math.min(1, a2[i]);
+  }
+  const t = new DataTexture(out, n, n, RGFormat);
   t.minFilter = t.magFilter = LinearFilter;
   t.needsUpdate = true;
   return t;
 }
 
 /** Land that isn't flat: `high` gives how high it is at x, z. Squares of `step` from x0, z0 to x1, z1; where `tone` says nothing, there is none. */
-export function layLand(x0: number, z0: number, x1: number, z1: number, step: number, high: (x: number, z: number) => number, tone: (x: number, z: number, y: number, steep: number) => [Tone, number?] | null, corner?: (x: number, z: number) => number): BufferGeometry {
+export function layLand(x0: number, z0: number, x1: number, z1: number, step: number, high: (x: number, z: number) => number, tone: (x: number, z: number, y: number, steep: number) => [Tone, number?] | null, corner?: (x: number, z: number) => number, soft?: number): BufferGeometry {
   const s = new Sheet();
   const nx = Math.round((x1 - x0) / step);
   const nz = Math.round((z1 - z0) / step);
@@ -246,7 +269,36 @@ export function layLand(x0: number, z0: number, x1: number, z1: number, step: nu
     for (let i = 0; i < nx; i++) {
       const m = n(i, j);
       const own = tone(x0 + (i + 0.5) * step, z0 + (j + 0.5) * step, (at(i, j) + at(i + 1, j + 1)) / 2, 1 - m[1]);
-      if (own) s.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), own[0], corner ? [C(i, j + 1), C(i + 1, j + 1), C(i + 1, j), C(i, j)] : own[1], true, [n(i, j + 1), n(i + 1, j + 1), n(i + 1, j), n(i, j)]);
+      if (own) s.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), own[0], corner ? [C(i, j + 1), C(i + 1, j + 1), C(i + 1, j), C(i, j)] : own[1], true, [n(i, j + 1), n(i + 1, j + 1), n(i + 1, j), n(i, j)], soft);
     }
   return s.build();
+}
+
+/** Smooth noise without a pattern, -0.5 to 0.5; a feature is about 1 across. */
+export function wild(x: number, z: number, n = 0): number {
+  const i = Math.floor(x);
+  const j = Math.floor(z);
+  const s = (t: number) => t * t * (3 - 2 * t);
+  const u = s(x - i);
+  const v = s(z - j);
+  return (chance(i, j, n) * (1 - u) + chance(i + 1, j, n) * u) * (1 - v) + (chance(i, j + 1, n) * (1 - u) + chance(i + 1, j + 1, n) * u) * v - 0.5;
+}
+/** A range far off: `ridge` says how high its crest is at x; `deep` how far its spurs come towards you. Gullies between them, like real mountains. */
+export function layRange(z: number, deep: number, ridge: (x: number) => number, step: number, wear: number, own: Tone, soft: number, tint: (steep: number, y: number) => number): BufferGeometry {
+  const back = deep * 0.3;
+  const high = (x: number, q: number) => {
+    const t = (q - z) / (q > z ? deep : back);
+    const fall = Math.max(0, 1 - Math.abs(t));
+    const spur = 1 - Math.abs(2 * wild(x / (deep * 0.52) + wild(x / 90, q / 60, 7) * 0.8, q / (deep * 2.2), 3));
+    const cut = 1 - Math.abs(2 * wild(x / (deep * 0.2), q / (deep * 0.6), 4));
+    const h = ridge(x);
+    return h * fall ** 1.25 * (1 - wear * Math.sin(Math.PI * Math.min(1, Math.abs(t))) * (1.3 - 1.1 * spur)) + h * wear * 0.22 * (cut - 0.5) * Math.min(1, fall * 3) - 6 * (1 - fall);
+  };
+  const colour = (x: number, q: number) => {
+    const e = step * 0.6;
+    const [a, b] = [high(x + e, q) - high(x - e, q), high(x, q + e) - high(x, q - e)];
+    return tint(1 - 1 / Math.hypot(a / (2 * e), 1, b / (2 * e)), high(x, q));
+  };
+  const n = Math.ceil((deep + back) / step);
+  return layLand(-1150, z - back, 1150, z - back + n * step, step, high, () => [own], colour, soft);
 }

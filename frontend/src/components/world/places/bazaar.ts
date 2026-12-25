@@ -5,11 +5,11 @@
 // long tank with steps down to it. Grown, it is a rose and white city of
 // palaces, galleries and towers that wear stone lace.
 import { Vector3 } from "three";
-import type { Kit } from "../kit";
-import { layLand, layRiver, type Bank } from "../ground";
-import { PAT } from "../mesher";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { SOFT, layRange, wild, layLand, layRiver, type Bank } from "../ground";
 import { BLOCK_D, BLOCK_W, chance, LANE, Plan, ROAD, type TownPlan, type TownSize } from "../plan";
 import { pose, track } from "./moves";
+import type { Piece } from "../city";
 import type { Place } from "./place";
 
 const PAINT = [0xe88f9c, 0x6f9ad6, 0xf2ae55, 0x66bcae, 0xb794d4, 0xf5e3c2, 0xe9805f, 0xa5c77e];
@@ -302,6 +302,19 @@ class Bazaar extends Plan {
     this.hedge(0.4, -0.4, w - 0.4, -0.4);
     for (let q = 0; q < 3; q++) if ((v + q) % 3) this.tree(4 + (q * (w - 8)) / 2, -d + 3 + chance(q, v) * 5, 1, q + v);
   }
+  protected instead(n: number): Partial<Piece> {
+    return { kind: n % 2 ? "chawl" : "chowk", tint: ROSY[n % 5], s: 0.98 };
+  }
+  /** (Towers with gold tops are the loudest thing in this city: they keep well away from yours.) */
+  protected room(): [number, number] {
+    return [0.13, 0.2];
+  }
+  protected yard(x: number, z: number, n: number, i: number) {
+    if (n < 0.4) this.tree(x, z, 0.75, i);
+    else if (n < 0.55) this.put(this.out.things, "handcart", x, z, { ry: n * 40 });
+    else if (n < 0.7) this.put(this.out.things, "brass", x, z, { ry: n * 30 });
+    else if (n < 0.82) this.put(this.out.things, "bed", x, z, { s: 1.1 });
+  }
   protected traffic() {
     super.traffic();
     const as: Record<string, string> = { saloon: "auto", hatch: "auto", tram: "bus", lorry: "van" };
@@ -326,52 +339,41 @@ export const place: Place = {
   base: "/models/places/bazaar",
   folk: { own: ["spicer", "weaver", "porter"], town: ["kurta", "saree", "tee", "denim"] },
   movers: ["kite", "shikara"],
+  stirs: ["canopy", "garland", "dyed", "flametree"],
   ground: {
     grass: [9, 0xa3b05c, 0.95],
-    lawn: [7, 0xdba27c, 0.85],
+    lawn: [7, 0xdba27c, 0.85, SOFT.tiles],
     meadow: [9, 0xa9b562, 0.95],
-    asphalt: [21, 0xa98f86, 0.88],
-    track: [21, 0xc0a08e, 0.9],
-    paving: [7, 0xecd2b4, 0.8],
-    square: [21, 0xdcb092, 0.85],
-    gravel: [7, 0xf0dcc0, 0.85],
+    asphalt: [21, 0xa98f86, 0.88, SOFT.setts],
+    track: [21, 0xc0a08e, 0.9, SOFT.setts],
+    paving: [7, 0xecd2b4, 0.8, SOFT.tiles],
+    square: [21, 0xdcb092, 0.85, SOFT.setts],
+    gravel: [7, 0xf0dcc0, 0.85, SOFT.tiles],
     line: [33, 0xf6e6cc, 0.7],
     stone: [2, 0xe8c8a4, 0.8],
     kerb: [29, 0xe6cbb0, 0.8],
   },
   plan: Bazaar,
-  wet: { body: [0.05, 0.3, 0.27], calm: 0.03 },
+  glows: ["canopy", "garland", "spicestall"],
+  smoke: { handcart: [[0, 1.75, 0, 0.42]] },
+  wet: { body: [0.03, 0.2, 0.19], shore: [0.2, 0.46, 0.38], calm: 0.035, foam: 0.2, murk: 1.1, deep: 1 },
   water: (p) => layRiver(p.water, true, STEPS),
   land(_p, o) {
     const step = o.lean ? 11 : 7.5;
     const wide = 75 * 7.5;
     const z1 = backOf(o) + 40;
-    return layLand(-wide, z1 - Math.ceil((DEEP + 60) / step) * step, wide, z1, step, (x, z) => slope(o, x, z), (_x, _z, y) => (y < -0.27 ? null : ["grass"]), (x, z) => {
+    // Round green hills behind it, one after the other.
+    const range = (z: number, h: number, deep: number, n: number, lit: number, dark: number) =>
+      layRange(z, deep, (x) => h * (0.4 + 0.85 * (wild(x / 230, n) + 0.5)) + h * 0.12 * wild(x / 70, n + 1), o.lean ? 26 : 15, 0.2, "grass", 0, (steep) => (steep > 0.06 ? dark : lit));
+    const slopes = layLand(-wide, z1 - Math.ceil((DEEP + 60) / step) * step, wide, z1, step, (x, z) => slope(o, x, z), (_x, _z, y) => (y < -0.27 ? null : ["grass"]), (x, z) => {
       // Trodden earth where the houses are, green higher up.
       const k = smooth(60, 170, footAt(o, x) - z + 18 * Math.sin(x * 0.05));
       const mix = (a: number, b: number) => Math.round(a + (b - a) * k);
       return (mix(0xd2, 0x93) << 16) | (mix(0xa6, 0xac) << 8) | mix(0x7a, 0x58);
     });
+    return mergeGeometries([slopes, range(-900, 170, 210, 5, 0x9fb7a8, 0x8ba698), range(-730, 104, 180, 9, 0x9ab583, 0x7f9f70), range(-590, 52, 130, 13, 0xa2b468, 0x869c52)]);
   },
-  far(k: Kit) {
-    // Round green hills, one behind the other, paler with distance.
-    const jag = (x: number, n: number) => {
-      const a = Math.floor(x);
-      const t = x - a;
-      const e = t * t * (3 - 2 * t);
-      return chance(a, n) * (1 - e) + chance(a + 1, n) * e;
-    };
-    for (const [z, h, lit, dark, n] of [[-900, 150, 0x9fb7a8, 0x8ba698, 5], [-730, 96, 0x9ab583, 0x7f9f70, 9], [-570, 52, 0xa2b468, 0x869c52, 13]]) {
-      const top = (x: number) => h * (0.3 + 0.7 * jag(x / 210, n)) + h * 0.12 * jag(x / 70, n + 1);
-      const spur = (x: number) => 90 + 50 * jag(x / 120 + 0.5, n + 2);
-      for (let x = -1150; x < 1150; x += 23) {
-        const [a, b] = [x, x + 23];
-        const row = (q: number): [number, number, number][] => [[q, top(q), z], [q, top(q) * 0.86, z + spur(q) * 0.3], [q, top(q) * 0.5, z + spur(q) * 0.65], [q, -5, z + spur(q)]];
-        const [A, B] = [row(a), row(b)];
-        for (let i = 0; i < 3; i++) k.m.use({ c: top(b) > top(a) ? lit : dark, r: 0.95, p: PAT.none }).quad(A[i + 1], B[i + 1], B[i], A[i]);
-      }
-    }
-  },
+  far() {},
   sky: { day: [0x2c86cf, 0x98cce8, 0xfdeace], dusk: [0x452a86, 0xe0507a, 0xffb04a], ground: 0xcf9f80, clouds: 7, haze: 0.8 },
   foot: { colour: 0xd9ab8c, much: 0.6, high: 0.3 },
   air: { kind: "petal", many: 70, colour: 0xf6a02c },

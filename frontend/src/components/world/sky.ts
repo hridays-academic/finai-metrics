@@ -186,9 +186,11 @@ export class Sky {
     if (own.ground) this.meadow = own.ground;
     this.clouds.forEach((c, i) => (c.visible = i < (own.clouds ?? 9)));
     this.few = own.clouds ?? 9;
+    this.lift = own.lift ?? 0;
   }
   /** How many of the clouds this sky has. */
   few = 9;
+  private lift = 0;
 
   constructor(mats: Materials) {
     this.key.layers.enableAll(); // (a pass that couldn't see the lamp would need every program a second time)
@@ -306,7 +308,7 @@ export class Sky {
     LIGHT.uFogMax.value = 0.94;
     this.cloudFog.value = 0.26 + 0.42 * p + 0.2 * du;
 
-    for (const c of this.clouds) c.position.y = 8 + Math.tan((c.userData.high * up * Math.PI) / 180) * (away * 0.8 - c.position.z);
+    for (const c of this.clouds) c.position.y = 8 + Math.tan(((c.userData.high + this.lift) * up * Math.PI) / 180) * (away * 0.8 - c.position.z);
     const b = bodies({ ...d, p });
     b.sun[1] += this.low * (1 - Math.min(1, b.sun[1]));
     b.moon[1] += this.low * (1 - Math.min(1, b.moon[1]));

@@ -6,10 +6,11 @@
 import { BufferAttribute, BufferGeometry, Matrix4 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Kit } from "../kit";
-import { layLand, layRiver, Sheet, type Bank } from "../ground";
+import { layLand, layRange, layRiver, Sheet, SOFT, wild, type Bank } from "../ground";
 import { PAT } from "../mesher";
 import { BLOCK_D, BLOCK_W, chance, LANE, Plan, type TownSize } from "../plan";
 import { pose, track } from "./moves";
+import type { Piece } from "../city";
 import type { Place } from "./place";
 
 const MUD = [0xd9a06a, 0xcf9058, 0xe2b482, 0xc98350, 0xe8c398];
@@ -303,6 +304,15 @@ class Desert extends Plan {
   protected bank() {
     super.bank(this.out.road[1]);
   }
+  protected instead(n: number): Partial<Piece> {
+    return { kind: "riad", tint: WHITE[n % 4], s: 0.98 };
+  }
+  protected yard(x: number, z: number, n: number, i: number) {
+    if (n < 0.45) this.tree(x, z, 0.8, i);
+    else if (n < 0.55) this.put(this.out.things, "pots", x, z, { ry: n * 40 });
+    else if (n < 0.62) this.put(this.out.things, "rugs", x, z, { ry: i % 2 ? 0 : Math.PI / 2 });
+    else if (n < 0.8) this.put(this.out.green, "scrub", x, z, { ry: n * 50, s: 1.2 });
+  }
   protected traffic() {
     super.traffic();
     for (const d of this.out.drive) if (d.kind === "tram") d.kind = "bus";
@@ -340,14 +350,15 @@ export const place: Place = {
   base: "/models/places/desert",
   folk: { own: ["robe", "rider", "waterer"], town: ["kurta", "saree", "tee", "denim"] },
   movers: ["camel", "camelleg"],
+  stirs: ["palm", "tent", "reeds"],
   ground: {
-    grass: [26, 0xdcae6e, 0.95],
-    lawn: [23, 0xe2bd84, 0.95],
-    meadow: [23, 0xdcb277, 0.95],
-    sand: [23, 0xe0b87c, 0.95],
-    track: [23, 0xc99f66, 0.95],
-    gravel: [23, 0xc9a06a, 0.95],
-    soil: [23, 0xa87a4c, 0.95],
+    grass: [33, 0xe0b478, 0.95, SOFT.sand],
+    lawn: [33, 0xe4c08a, 0.95, SOFT.sand],
+    meadow: [33, 0xe0b880, 0.95, SOFT.sand],
+    sand: [33, 0xe0b87c, 0.95, SOFT.sand],
+    track: [33, 0xcfa66e, 0.95, SOFT.sandTrack],
+    gravel: [33, 0xd0a872, 0.95, SOFT.sandPath],
+    soil: [33, 0xb08352, 0.95, SOFT.sandPath],
     asphalt: [6, 0x857a70, 0.9],
     paving: [2, 0xdcc49c, 0.85],
     square: [21, 0xd6b888, 0.85],
@@ -356,7 +367,7 @@ export const place: Place = {
     field: [9, 0x7fa04a, 0.95],
   },
   plan: Desert,
-  wet: { body: [0.04, 0.4, 0.4], calm: 0.05 },
+  wet: { body: [0.02, 0.24, 0.27], shore: [0.2, 0.66, 0.6], calm: 0.045, foam: 0.25, murk: 0.75, deep: 1.1 },
   water(p, o) {
     const river = layRiver(p.water, o.type >= 5, o.type >= 5 ? QUAY : STREAM);
     // The pool: rings from its middle out to the square it was cut from.
@@ -399,26 +410,13 @@ export const place: Place = {
       const mix = (a: number, b: number) => Math.round(a + (b - a) * k);
       return (mix(0xe6, 0xb8) << 16) | (mix(0xb6, 0x78) << 8) | mix(0x74, 0x44);
     });
-    return mergeGeometries([dunes, rock(f.x, f.z, topOf(o))]);
+    // Great dunes to the horizon.
+    const range = (z: number, h: number, deep: number, n: number, near: number) =>
+      layRange(z, deep, (x) => h * (0.42 + 0.9 * (wild(x / 170, n) + 0.5) ** 1.5), o.lean ? 26 : 15, 0.16, "meadow", 0, (steep) => (steep > 0.05 ? 0xc98d58 : near));
+    return mergeGeometries([dunes, rock(f.x, f.z, topOf(o)), range(-880, 74, 170, 3, 0xe8b47c), range(-700, 52, 150, 7, 0xe4a866), range(-560, 36, 120, 11, 0xe2a660)]);
   },
   far(k: Kit) {
-    // Great dunes to the horizon, and red table rocks standing out of them.
-    const jag = (x: number, n: number) => {
-      const a = Math.floor(x);
-      const t = x - a;
-      const e = t * t * (3 - 2 * t);
-      return chance(a, n) * (1 - e) + chance(a + 1, n) * e;
-    };
-    for (const [z, h, lit, dark, n] of [[-880, 74, 0xe8b47c, 0xcf9360, 3], [-700, 52, 0xe4a866, 0xc88850, 7], [-540, 34, 0xe2a660, 0xc4834a, 11]]) {
-      const top = (x: number) => h * (0.35 + 0.65 * jag(x / 150, n)) + 5 * jag(x / 47, n + 1);
-      const spur = (x: number) => 60 + 70 * jag(x / 90 + 0.5, n + 2);
-      for (let x = -1150; x < 1150; x += 23) {
-        const [a, b] = [x, x + 23];
-        const row = (q: number): [number, number, number][] => [[q, top(q), z], [q + 9, top(q) * 0.46, z + spur(q) * 0.45], [q, -5, z + spur(q)]];
-        const [A, B] = [row(a), row(b)];
-        for (let i = 0; i < 2; i++) k.m.use({ c: top(b) > top(a) ? lit : dark, r: 0.95, p: PAT.none }).quad(A[i + 1], B[i + 1], B[i], A[i]);
-      }
-    }
+    // Red table rocks standing out of the furthest dunes.
     const mesa = (x: number, z: number, r: number, h: number) => {
       const c = [0xb5673e, 0xc47a4c, 0xa85a36, 0xcf8a58];
       let y = -4;
@@ -428,13 +426,14 @@ export const place: Place = {
       });
     };
     mesa(-470, -640, 62, 92);
-    mesa(-340, -700, 34, 70);
     mesa(150, -760, 74, 100);
     mesa(270, -650, 28, 62);
     mesa(560, -600, 80, 86);
     mesa(-760, -560, 90, 80);
   },
-  sky: { day: [0x2a7ccc, 0x86c0e6, 0xf4e2c2], dusk: [0x3a2f80, 0xd2587c, 0xffa23c], ground: 0xcfa36c, clouds: 3, haze: 0.8 },
+  sky: { day: [0x2a7ccc, 0x86c0e6, 0xf4e2c2], dusk: [0x3a2f80, 0xd2587c, 0xffa23c], ground: 0xcfa36c, clouds: 3, lift: 0.5, haze: 0.8 },
+  glows: ["tent", "camelrest"],
+  farHaze: 0.88,
   foot: { colour: 0xd8ae72, much: 1, high: 0.45 },
   air: { kind: "dust", many: 260, colour: 0xf0d4a0 },
   globe: { land: 0xd9a866 },
