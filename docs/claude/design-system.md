@@ -426,3 +426,25 @@ The sun, moon and stars are drawn behind everything solid (`sky.ts`), however fa
 | Emissive bloom | lamp streaks on the water | windows on the snow | lamp pools on the sand | lanterns and shop fronts | yes |
 | ACES filmic tone mapping | sun and moon path | yes | yes | yes | yes |
 
+**Checked 25 Dec 2026, by looking** (start, middle, full city, a small and a full flight, day and night, 1440 x 900 and 390 x 844; Low at the start and the full city):
+
+| Rule | Harbour | Snow | Desert | Bazaar | Village |
+|---|---|---|---|---|---|
+| 1 as detailed as the village | pass | pass | pass | pass | (the measure) |
+| 2 ground near you | partly | partly | partly | partly | partly |
+| 3 materials differ | pass | pass | pass | pass | pass |
+| 4 contact shadows | pass | pass | pass | pass | pass |
+| 5 near, middle, far | pass | pass | pass | pass | pass |
+| 6 moon and warm lamps | pass | pass | pass | pass | pass |
+| 7 far view | pass | pass | pass | pass | fails |
+| 8 water | pass | pass | pass | pass | pass |
+| 9 five things move | pass | pass | pass | pass | pass |
+| 10 every stage, computer and phone | pass | pass | pass | pass | pass |
+| 11 your building first | pass | pass | pass | pass | pass |
+
+- Rule 2: round the store (levels 5 to 10) your own plot is wide and nearly empty until its upgrades fill it, in all five.
+- Rule 7: the village's far hills are stepped blocks with hard edges. They are part of the look Hriday approved, so they were left alone.
+- Rule 10: phone-sized pictures only, not a real phone.
+- Rule 12 (speed and size) is in the log of 25 Dec 2026, because it belongs to one computer on one day.
+- Low, looked at for the first time in this phase, had lost the harbour's islands and the desert's mesas: a copy of a material was switched to another material's program.
+  A copy of a `lux.ts` material must come from `lux.ts` (`cutting`, `inAir`), or it won't follow the quality.
