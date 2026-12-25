@@ -364,3 +364,65 @@ sparkles on thin edges, no row of them in one place. Anything else is a fault.
   firs cost 12 pictures a second. After `carve` or `free` the lists are new ones: read them again. Parts that lie on a wall need
   more room at the far size (`s.q == 2`). A graphics program that is first asked for in a flight stops the picture for a second or
   two: `prime()` and `post.inks()` ask for all of them at the start.
+
+## The place standard (Phase 37, 25 Dec 2026)
+
+Every place, now and later, is checked against this before it is shown to Hriday: by looking at its pictures, not by assuming.
+
+1. Beside the green village at the same camera point, it looks equally detailed.
+2. Ground near the camera has at least three things going on: grain, wear and small objects. No visible repeat.
+3. Different materials look different: wood, metal, stone, cloth, glass and water.
+4. Everything that touches the ground has a contact shadow. Nothing floats.
+5. Near, middle and far are easy to tell apart. No part is washed out or crushed to black, by day or by night.
+6. Night has moonlight plus warm lamps that light what is around them.
+7. The far view has no hard edges, floating shapes, facets or grids.
+8. Water, if any, uses the shared material and passes section 2.
+9. At least five things move gently, and never jerkily.
+10. It holds up at start, middle, full city and during a flight, on a computer and a phone.
+11. Your building is still the first thing the eye goes to.
+12. 60 pictures a second in Chrome at rest, at least 58 in flights, every pixel drawn. No blur to buy speed. A place still downloads about 2 MB at most and the whole game stays near 17 MB. On Medium and Low, drop effects before sharpness.
+
+**How to check it.** `node scripts/skyline/standard.mjs <out> [places] [light,dark] [0,11,25,f50,f100] [WxH]` (with `npx vite` up) takes the
+same pictures of every place and of the village: start, middle, full city and in a flight. Put them side by side. Close looks:
+`place-cam.mjs` (take each shot twice; the first can hold a trace of the shot before it). Then `PLACE=<id> npm run faults`,
+`places.test.ts`, and the real browsers (`real-browser.mjs`, `DAY=<n>`, `MODE=dark`).
+
+**What every place gets from the shared code.** Say it in the place's own file; never copy the code.
+
+| Part | Where | What a place says |
+|---|---|---|
+| Water | `water.ts` | `wet`: its deep colour, `shore` colour, `calm`, `swell`, `foam`, `murk`, `deep`, `ice`, `open`. `stands`, `floats`, `lights` for what laps, rides and is mirrored |
+| Ground that isn't a picture | `softly()` in `lux.ts`, `SOFT` in `ground.ts` | the fourth number of a tone in `ground`: snow, snowPath, snowTrack, snowRoad, sand, sandPath, sandTrack, alp (rock and snow), tiles, setts, quay |
+| Far hills and peaks | `layRange` in `ground.ts` | how high the ridge is at x, how deep the spurs, its colours |
+| Light round things at night | the green part of the shade picture (`shadeOf`) | nothing for buildings; `glows` for stalls, lanterns, tents |
+| Smoke and steam | `Smoke` in `air.ts` | `smoke`: where on which model, and how large |
+| Cloth and palms in the wind | the crowd `stirs` in `land.ts` | `stirs`: which kinds |
+| Gardens between the city's buildings | `yards()` in `plan.ts` | `yard()`: what one small piece has |
+| Nothing tall behind your building | `stepBack()` in `plan.ts` | `instead()`: the low house that goes there; `room()`: how wide |
+| Far air | `farHaze`, `sky.lift` | how much haze the far things get; clouds above what stands on the horizon |
+
+**Traps.** `uFogMax` does nothing on High: haze there is `uHaze`/`uHazeAt`. The fourth number of a ground tone travels in the model's "glow"
+slot, so the ground can never glow. Each crowd holds a fixed number of copies (`places.test.ts` checks each one). A thing that moves must be in
+`engine.loose()`, or the kept picture freezes it.
+Outside a block (`this.at` is 0, 0) a place's `tree()` keeps trees inside your own plot. Anything that plants later, all over town, must first set `this.at` to the block it is
+filling (`yards()` does); otherwise every tree ends up in one line on your plot's edge. `places.test.ts` now fails if two trees share a spot.
+The sun, moon and stars are drawn behind everything solid (`sky.ts`), however far off a place's mountains are.
+`npm run build` alone leaves Skyline out: time with `VITE_SKYLINE_ENABLED=true npx vite build`.
+
+**Which technique each place uses, and what was left out** (a technique is used only where the switch shows a difference: `lab.html?off=<name>`):
+
+| Technique | Harbour | Snow | Desert | Bazaar | Village |
+|---|---|---|---|---|---|
+| Procedural Noise | swell, ripples, patches of the sea; wet quay stones | drifts, trodden snow | dunes, fine sand | tiles and setts, no two alike | grass, river |
+| Normal mapping | ripples near you | wind ripples in the snow | wind ripples in the sand | joints and worn edges | river, stone |
+| Roughness map | left out: no visible difference on wet stone | left out: the sparkles come from noise | left out | left out: no visible difference on stone, brass or plaster | left out |
+| Ambient occlusion | under piers, against hulls and walls | brings the full city's shape back | under awnings, against walls | in the lanes | yes |
+| Soft directional shadows | yes | blue shade | long and warm | yes | yes |
+| Subsurface scattering | leaves | snow's thin edges, roof lips | palms, tents | awnings, dyed cloth, garlands | leaves |
+| Planar reflection | boats, quay, lighthouse, broken by ripples | river | oasis | stepped tank | river |
+| Water caustics | the shallows only | left out in the river (icy); the mansion pool has them everywhere | oasis | tank | river, pool |
+| Fresnel rim light | teal looking down, sky looking across | snow edges at night | moonlit dune edges | yes | yes |
+| Volumetric fog | thin sea haze | far peaks | dust and far mesas | warm haze, cooking steam | yes |
+| Emissive bloom | lamp streaks on the water | windows on the snow | lamp pools on the sand | lanterns and shop fronts | yes |
+| ACES filmic tone mapping | sun and moon path | yes | yes | yes | yes |
+

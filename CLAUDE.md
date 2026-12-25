@@ -170,6 +170,9 @@ Test speed in the real browsers (`scripts/skyline/real-browser.mjs`), not only t
 (the old company days are hidden, not deleted), in its own invented place. A place is `world/places/<id>.ts` plus `models/<id>.py`; which day gets
 which is in `services/skyline_places.py` (`MADE` lists the finished ones: village, harbour, snow, desert, bazaar). How to add one, and the traps:
 docs/claude/design-system.md, "Phase 36". Run the faults with `PLACE=<id>`. The other fifteen places wait for Hriday's yes.
+**Phase 37 (the same quality in every place; branch `skyline`, preview only):** every place is checked against "The place standard"
+(docs/claude/design-system.md) before Hriday sees it: 12 rules, by looking at pictures from `scripts/skyline/standard.mjs`. All water is one material
+(`world/water.ts`); snow, sand, rock and worn stone are shaped by the shader (`softly()` in `lux.ts`), never by a picture. A place only gives settings.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

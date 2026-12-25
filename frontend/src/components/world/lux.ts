@@ -1073,6 +1073,15 @@ export class Lux {
     this.mats.push(c);
     return c;
   }
+  /** The same material with an air of its own (what stands far off), following the quality like every other. */
+  inAir(m: ShaderMaterial, air: { uHaze: IUniform; uHazeAt: IUniform }): ShaderMaterial {
+    const c = new ShaderMaterial({ defines: { ...m.defines }, uniforms: { ...m.uniforms, ...air }, ...this.program(), side: m.side });
+    c.name = m.name;
+    c.shadowSide = m.shadowSide;
+    c.userData = { ...m.userData };
+    this.mats.push(c);
+    return c;
+  }
 
   dispose() {
     for (const m of this.mats) m.dispose();

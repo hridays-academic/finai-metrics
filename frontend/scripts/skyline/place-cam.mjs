@@ -4,7 +4,7 @@ const [out, q, size, ...shots] = process.argv.slice(2); mkdirSync(out, { recursi
 const [w, h] = size.split("x").map(Number);
 const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args: ["--use-gl=angle", "--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"] });
 const p = await b.newPage({ viewport: { width: w, height: h } }); p.on("pageerror", (e) => console.log("ERR", String(e).slice(0, 300)));
-await p.goto(`http://127.0.0.1:5173/scripts/skyline/lab.html?q=high&still=1&named=1&${q}`);
+await p.goto(`${process.env.BASE ?? "http://127.0.0.1:5173"}/scripts/skyline/lab.html?q=high&still=1&named=1&${q}`);
 await p.waitForFunction(() => window.ready, null, { timeout: 60000 });
 await p.waitForFunction(() => Object.values(window.world.land.crowds).filter((c) => c.parcel).every((c) => c.parcel.sizes[0]), null, { timeout: 60000 }).catch(() => console.log("no close sizes"));
 await p.waitForTimeout(2500);

@@ -38,6 +38,8 @@ void main() {
   vec3 n = normalize(mat3(m) * (normal / vec3(dot(m[0].xyz, m[0].xyz), dot(m[1].xyz, m[1].xyz), dot(m[2].xyz, m[2].xyz))));
   vCol = color.rgb; float rough = _mat.y; float metal = _mat.z; float glow = _mat.w; float layer = floor(_mat.x * 64.0);
   #ifdef GROUND
+  // (Rock with snow on it, as lux.ts's softly() has it, corner by corner.)
+  if (abs(glow * 32.0 - 8.0) < 0.5) vCol = mix(vec3(0.17, 0.18, 0.23), vec3(0.62, 0.69, 0.8), smoothstep(0.2, 0.46, n.y + 0.09 * sin(w.x * 0.21 + w.y * 0.13) + 0.07 * sin(w.y * 0.37 - w.x * 0.08)));
   glow = 0.0;
   #endif
   #ifdef USE_INSTANCING_COLOR

@@ -147,9 +147,8 @@ export class Land {
   private place: Place | null;
   private guests = false;
 
-  constructor(private lux: Lux, p: Parcels, o: { people: number; place?: Place | null; adopt?: (m: ShaderMaterial) => void }) {
+  constructor(private lux: Lux, p: Parcels, o: { people: number; place?: Place | null }) {
     this.place = o.place ?? null;
-    const o_adopt = o.adopt;
     wearGround(this.place?.ground);
     const roams = this.place?.movers ?? [];
     const stirs = this.place?.stirs ?? [];
@@ -200,12 +199,7 @@ export class Land {
       this.hills.traverse((o) => {
         if (!(o instanceof Mesh)) return;
         const m = o.material as ShaderMaterial;
-        if (!own.has(m)) {
-          const c = new ShaderMaterial({ uniforms: { ...m.uniforms, uFogMax: { value: thin }, uHaze: { value: this.farHaze }, uHazeAt: { value: this.farAt } }, vertexShader: m.vertexShader, fragmentShader: m.fragmentShader, defines: { ...m.defines }, side: m.side });
-          c.userData = { ...m.userData };
-          o_adopt?.(c);
-          own.set(m, c);
-        }
+        if (!own.has(m)) own.set(m, this.lux.inAir(m, { uHaze: { value: this.farHaze }, uHazeAt: { value: this.farAt } }));
         o.material = own.get(m)!;
       });
     }

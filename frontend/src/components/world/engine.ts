@@ -336,7 +336,7 @@ export class WorldEngine {
     const [parcels] = await Promise.all([fetchLand(this.lux, place).catch(() => ((place = null), fetchLand(this.lux))), this.heroes.load(buildingFor(this.opts.level ?? 0))]);
     if (this.disposed) return;
     this.wearPlace(place);
-    this.land = new Land(this.lux, parcels, { people: 190, place, adopt: (m) => this.mats.adopt(m) });
+    this.land = new Land(this.lux, parcels, { people: 190, place });
     this.land.plain = this.bare;
     this.scene.add(this.land.root, this.land.shade);
     this.world({ level: this.opts.level ?? 0, features: [], tiers: [] });
