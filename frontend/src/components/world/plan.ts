@@ -274,6 +274,8 @@ export class Plan {
     const half = (k: string) => (/^tower/.test(k) ? [8.7, 8.4] : /gate|mahal|fort|palace|fishhall|hall/.test(k) ? [11, 9] : /quay[AB]|gasse|hav|cottage|mud|chalet|house|shop[ABC]$/.test(k) ? [5.2, 5.2] : [8, 6]);
     for (const l of this.lots) {
       if (l.far > (this.o.lean ? 2.4 : 6.4) || Math.max(Math.abs(l.x0), Math.abs(l.x1)) > 320) continue;
+      // (As while the block was filled: a place's trees keep to your own plot when no block is.)
+      this.at = [l.x0, l.z1];
       const within = (p: { x: number; z: number }) => p.x > l.x0 - 12 && p.x < l.x1 + 12 && p.z > l.z0 - 12 && p.z < l.z1 + 12;
       const B = build.filter(within);
       const T = [...green, ...things, ...still.map((s) => ({ kind: "", x: s.at[0], z: s.at[2] }))].filter(within);
@@ -289,9 +291,10 @@ export class Plan {
           }) || T.some((t) => Math.abs(t.x - x) < 3.3 && Math.abs(t.z - z) < 3.1)) continue;
           // (Never in rows: some places stay empty, the rest shift a little.)
           if (chance(x, z, 93) < 0.3) continue;
-          this.yard(x + (chance(x, z, 94) - 0.5) * 1.5, z + (chance(x, z, 95) - 0.5) * 1.4, chance(x, z, 91), i + j * 7);
+          this.yard(x - l.x0 + (chance(x, z, 94) - 0.5) * 1.5, z - l.z1 + (chance(x, z, 95) - 0.5) * 1.4, chance(x, z, 91), i + j * 7);
         }
     }
+    this.at = [0, 0];
   }
   /** One small piece of such a garden, about four across. n: 0 to 1, by chance. */
   protected yard(x: number, z: number, n: number, i: number) {

@@ -199,7 +199,7 @@ class Snow extends Plan {
     }
   }
   protected tree(x: number, z: number, s: number, i: number) {
-    const own = this.at[0] === 0 && this.at[1] === 0;
+    const own = this.at[0] === 0 && this.at[1] === 0 && z < this.out.plot[3] + 2; // (your own plot, not the bank)
     const k = s * (own ? 0.5 : 0.85) * (0.8 + 0.4 * chance(x, z));
     if (own) x = Math.max(this.out.plot[0] + 2.2 + 2.6 * k, Math.min(this.out.plot[2] - 2.2 - 2.6 * k, x)); // (clear of the hedge)
     if (this.clear(x, z)) this.put(this.out.green, "fir", x, z, { s: k, ry: i + chance(z, x) });

@@ -49,7 +49,7 @@ const smooth = (a: number, b: number, t: number) => {
  * to 1 across the ball itself; the quad is larger, to hold the glow.
  */
 const BODY_VERT = `varying vec2 vP; uniform float uReach; void main(){ vP = position.xy * 2.0 * uReach;
-  vec4 c = viewMatrix * vec4(modelMatrix[3].xyz + cameraPosition, 1.0); c.xy += position.xy * vec2(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz)) * uReach; gl_Position = projectionMatrix * c; }`;
+  vec4 c = viewMatrix * vec4(modelMatrix[3].xyz + cameraPosition, 1.0); c.xy += position.xy * vec2(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz)) * uReach; gl_Position = projectionMatrix * c; gl_Position.z = gl_Position.w * 0.99999; }`; // (behind everything solid, however far the mountains are)
 const BODY_GLSL = `${SHARED_GLSL}
   varying vec2 vP; uniform float uOn; uniform vec3 uTone;
   float n2(vec2 p){ vec2 i = floor(p), f = fract(p); return mix(mix(hash2(i), hash2(i + vec2(1, 0)), f.x), mix(hash2(i + vec2(0, 1)), hash2(i + vec2(1, 1)), f.x), f.y); }
@@ -223,7 +223,7 @@ export class Sky {
     sg.setAttribute("a", new BufferAttribute(a, 2));
     this.starMat = new ShaderMaterial({
       uniforms: { ...LIGHT, uOn: { value: 0 }, uPx: { value: 1 } },
-      vertexShader: "attribute vec2 a; uniform float uPx; uniform float uTime; varying float vA; void main(){ vA = 0.6 + 0.4 * sin(uTime * 0.9 + a.y); gl_PointSize = a.x * uPx * 1.25; gl_Position = projectionMatrix * viewMatrix * vec4(position + cameraPosition, 1.0); }",
+      vertexShader: "attribute vec2 a; uniform float uPx; uniform float uTime; varying float vA; void main(){ vA = 0.6 + 0.4 * sin(uTime * 0.9 + a.y); gl_PointSize = a.x * uPx * 1.25; gl_Position = projectionMatrix * viewMatrix * vec4(position + cameraPosition, 1.0); gl_Position.z = gl_Position.w * 0.99999; }",
       fragmentShader: "uniform float uOn; uniform float uDim; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vec3(0.9, 0.94, 1.0), smoothstep(1.0, 0.2, d) * vA * uOn * uDim); }",
       transparent: true,
       depthWrite: false,

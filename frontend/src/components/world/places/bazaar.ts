@@ -178,7 +178,7 @@ class Bazaar extends Plan {
     this.patch(-220, z - 2, 220, z + 11, 0.03, "square");
     for (let i = -11; i <= 11; i++) {
       const x = path + i * 6.4;
-      if (Math.abs(i) < 1 || (lean && i % 2)) continue;
+      if (Math.abs(i) < 1 || (lean && i % 2) || this.out.green.some((g) => Math.abs(g.x - x) < 2.8 && g.z > z - 3)) continue;
       const v = Math.floor(chance(i, 71) * 5);
       if (v < 2) this.put(T, "brass", x, z + 3 + v, { ry: chance(i, 72) - 0.5 });
       else if (v === 2) this.put(T, "handcart", x, z + 4, { ry: Math.PI * chance(i, 73) });
@@ -206,7 +206,7 @@ class Bazaar extends Plan {
     }
   }
   protected tree(x: number, z: number, s: number, i: number) {
-    const own = this.at[0] === 0 && this.at[1] === 0;
+    const own = this.at[0] === 0 && this.at[1] === 0 && z < this.out.plot[3] + 2; // (your own plot, not the bank)
     if (own) x = Math.max(this.out.plot[0] + 3.4, Math.min(this.out.plot[2] - 3.4, x));
     if (this.clear(x, z)) this.put(this.out.green, i % 3 ? "flametree" : "round", x, z, { s: s * (own ? 0.7 : 0.9) * (0.85 + 0.3 * chance(x, z)), ry: chance(z, x) * 6.28 });
   }

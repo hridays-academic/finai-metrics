@@ -226,7 +226,7 @@ class Harbour extends Plan {
   }
   protected tree(x: number, z: number, s: number, i: number) {
     if (this.at[0] === 0 && this.at[1] === 0 && Math.abs(i) % 3 === 0) return super.tree(x, z, s, i);
-    const own = this.at[0] === 0 && this.at[1] === 0;
+    const own = this.at[0] === 0 && this.at[1] === 0 && z < this.out.plot[3] + 2; // (your own plot, not the bank)
     if (this.clear(x, z)) this.put(this.out.green, "shorepine", x, z, { s: s * (own ? 0.58 : 1) * (0.85 + 0.25 * chance(x, z)), ry: (chance(z, x) - 0.5) * 0.9 });
   }
   protected own(i: number, j: number, w: number, d: number, r: number, v: number): boolean {

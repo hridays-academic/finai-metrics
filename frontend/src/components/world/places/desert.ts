@@ -210,7 +210,7 @@ class Desert extends Plan {
     }
   }
   protected tree(x: number, z: number, s: number, i: number) {
-    const own = this.at[0] === 0 && this.at[1] === 0;
+    const own = this.at[0] === 0 && this.at[1] === 0 && z < this.out.plot[3] + 2; // (your own plot, not the bank)
     if (own) x = Math.max(this.out.plot[0] + 3.2, Math.min(this.out.plot[2] - 3.2, x));
     if (this.clear(x, z)) this.put(this.out.green, "palm", x, z, { s: s * (own ? 0.72 : 0.95) * (0.8 + 0.4 * chance(x, z)), ry: i * 1.7 + chance(z, x) });
   }

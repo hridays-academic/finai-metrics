@@ -46,6 +46,17 @@ describe.each(PLACES)("%s", (id) => {
     }
   });
 
+  it("never stands two trees, or a tree and a flower bed, in one spot", async () => {
+    const place = (await loadPlace(id))!;
+    const TREE = /^(round|birch|pine|blossom|fir|firlow|flametree|palm)$/;
+    for (let t = 5; t < 9; t++) {
+      const p = townPlan(size(t), place.plan);
+      const stand = [...p.green, ...p.things].filter((g) => TREE.test(g.kind) || g.kind === "bed" || g.kind === "topiary");
+      const both = stand.filter((a, i) => TREE.test(a.kind) && stand.some((b, k) => k !== i && Math.hypot(a.x - b.x, a.z - b.z) < 0.9));
+      expect(both.map((a) => `${a.kind} ${a.x.toFixed(1)},${a.z.toFixed(1)}`), `size ${t}`).toEqual([]);
+    }
+  });
+
   it("stands nothing in its water but what floats or has legs", async () => {
     const place = (await loadPlace(id))!;
     for (let t = 0; t < 9; t++) {
