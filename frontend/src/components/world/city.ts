@@ -43,6 +43,7 @@ export interface Parcel {
   /** Its cloth stirs in the wind. */
   cloth?: boolean;
   rust?: boolean;
+  aged?: boolean;
 }
 
 const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -130,7 +131,7 @@ export class Crowd {
 
   private mats = new Map<Skin, ReturnType<Lux["material"]>>();
   private mat(s: Skin) {
-    const m = this.mats.get(s) ?? this.lux.material(s, null, { tint: true, rooms: this.parcel.rooms, moves: this.parcel.moves, cloth: this.parcel.cloth, rust: this.parcel.rust });
+    const m = this.mats.get(s) ?? this.lux.material(s, null, { tint: true, rooms: this.parcel.rooms, moves: this.parcel.moves, cloth: this.parcel.cloth, rust: this.parcel.rust, aged: this.parcel.aged });
     this.mats.set(s, m);
     return m;
   }

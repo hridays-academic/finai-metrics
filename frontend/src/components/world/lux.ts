@@ -119,7 +119,7 @@ ${BONES_GLSL}
 #ifdef TINTED
 attribute vec4 iTint; varying float vPart;
 #endif
-#ifdef RUST
+#if defined(RUST) || defined(AGED)
 varying vec3 vSelf;
 #endif
 #if defined(SWAY) || defined(CLOTH)
@@ -152,7 +152,7 @@ void main() {
   // Cloth hangs still where it is tied (3.5 up) and moves most at its lower edge; what is stretched or strung higher ripples all over.
   { float L_ = floor(_mat.x * 64.0); if (L_ == 10.0 || L_ == 25.0) { float free_ = p.y > 3.55 ? 0.45 : clamp((3.5 - p.y) * 0.42, 0.0, 1.0); float gust = 0.55 + 0.45 * sin(uTime * 0.43 + w.x * 0.05); float s_ = sin(uTime * 2.3 + w.x * 1.5 + p.y * 2.1) + 0.5 * sin(uTime * 3.7 + w.z * 2.1 + p.y * 3.3); w.xyz += vec3(0.05, 0.05, 0.11) * s_ * free_ * gust; vN = normalize(vN + vec3(0.0, 0.0, 0.16) * cos(uTime * 2.3 + w.x * 1.5 + p.y * 2.1) * free_); } }
   #endif
-  #ifdef RUST
+  #if defined(RUST) || defined(AGED)
   vSelf = position;
   #endif
   vAt = w.xyz; vCol = color;
@@ -193,7 +193,7 @@ float dance(vec2 p) { vec2 a = textureLod(uNoise, p * 0.11 + uTime * 0.012, 1.0)
 varying vec2 vLight; uniform sampler2D uDay; uniform sampler2D uDark; uniform float uDarkMax;
 #endif
 uniform sampler2D uBase; uniform vec4 uBaseAt;
-#ifdef RUST
+#if defined(RUST) || defined(AGED)
 varying vec3 vSelf;
 #endif
 #ifdef CUT
@@ -377,6 +377,10 @@ void main() {
   float soft = floor(glow * 32.0 + 0.5); glow = 0.0;
   #endif
   if (rough > 0.9995) rough = 0.55;
+  #ifdef AGED
+  // (Walls keep where rain runs in "metal", and their bare edges in "glow": models/depth.py aged.)
+  float old_ = float((layer == 8.0 || layer == 1.0 || layer == 2.0) && metal < 0.5 && glow < 0.02); float stain = old_ * metal * 2.0; float worn = old_ * min(glow / 0.0115, 1.0); if (old_ > 0.5) { metal = 0.0; glow = 0.0; }
+  #endif
   vec2 tx = vTile * 64.0; vec2 dx = dFdx(tx), dy = dFdy(tx);
   #ifdef ROOMS
   vec2 vTile_ = vTile; float layer_ = layer;
@@ -465,6 +469,29 @@ void main() {
     #ifdef USE_ROUGH
     rough = clamp(rough + (n2.b - 0.5) * 0.22 * step(0.12, rough), 0.03, 1.0);
     #endif
+  }
+  #endif
+  #if defined(AGED) && defined(USE_NOISE)
+  // Walls that have stood in the sun for a hundred years: paint gone pale in clouds, plaster fallen off the brick, rain run
+  // down from the sills, a damp foot, bare edges.
+  if (old_ > 0.5 && uPlain < 0.5 && abs(vN.y) < 0.6) {
+    vec3 sd = normalize(vec3(vN.z, 0.0, -vN.x)); vec2 q = vec2(dot(vAt, sd), vAt.y); float seed_ = vSeed * 7.0;
+    vec4 a1 = texture2D(uNoise, q * vec2(0.034, 0.045) + seed_); vec4 a2 = texture2D(uNoise, q * 0.27 + seed_);
+    float cloud = (a1.r - 0.5) * 1.1 + (a2.g - 0.5) * 0.5; float grey = dot(col, vec3(0.3, 0.55, 0.15));
+    col = mix(col, vec3(grey) * vec3(1.16, 1.08, 0.94), clamp(cloud * 0.7, 0.0, 0.34)); col *= 1.0 + cloud * 0.3;
+    if (layer == 8.0) {
+      float low_ = smoothstep(2.2, 0.0, vSelf.y) * 0.07 + worn * 0.05 + stain * 0.03; float keep = a1.b * 0.66 + a2.r * 0.24 + texture2D(uNoise, q * 1.9).a * 0.1 + low_; float up_ = texture2D(uNoise, (q + vec2(0.05, 0.09)) * vec2(0.034, 0.045) + seed_).b * 0.66 + texture2D(uNoise, (q + vec2(0.05, 0.09)) * 0.27 + seed_).r * 0.24 + texture2D(uNoise, (q + vec2(0.05, 0.09)) * 1.9).a * 0.1 + low_;
+      float gone = smoothstep(FALLEN, FALLEN + 0.008, keep); float lip = gone * (1.0 - smoothstep(FALLEN, FALLEN + 0.02, up_)); float rim = smoothstep(FALLEN - 0.022, FALLEN, keep) * (1.0 - gone);
+      vec3 brick_ = pixelAt(tx, 1.0, dx, dy).rgb * 2.0 * vec3(0.36, 0.135, 0.075); col = mix(col, brick_ * (1.0 - 0.45 * lip), gone); col = mix(col, vec3(0.62, 0.55, 0.45), rim * 0.4); rough = mix(rough, 0.92, gone);
+    }
+    float run = texture2D(uNoise, vec2(q.x * 0.55, q.y * 0.03) + seed_).g * 0.6 + texture2D(uNoise, vec2(q.x * 1.7, q.y * 0.06)).r * 0.4; col *= 1.0 - vec3(0.44, 0.48, 0.52) * stain * (0.35 + 0.65 * smoothstep(0.38, 0.66, run));
+    float damp = smoothstep(1.5, 0.0, vSelf.y + (a2.b - 0.5) * 1.7); col *= mix(vec3(1.0), vec3(0.66, 0.62, 0.55), damp * 0.75);
+    col = mix(col, col * 1.2 + 0.035, worn * smoothstep(0.42, 0.6, a2.a) * 0.6);
+  }
+  // Roofs: no two of one age. Some gone dark, some dusty, moss where the rain sits.
+  if (layer == 5.0 && uPlain < 0.5) {
+    float r1 = fract(vSeed * 13.7), r2 = fract(vSeed * 29.3); vec4 a1 = texture2D(uNoise, vAt.xz * 0.07 + vSeed * 7.0);
+    col *= mix(vec3(0.72, 0.7, 0.74), vec3(1.1, 1.04, 0.92), r1); col = mix(col, vec3(dot(col, vec3(0.4, 0.5, 0.1))) * vec3(1.25, 1.08, 0.88), r2 * 0.4); col *= 1.0 + (a1.r - 0.5) * 0.55; col = mix(col, vec3(0.16, 0.17, 0.08), smoothstep(0.6, 0.8, a1.g) * 0.4);
   }
   #endif
   #ifdef RUST
@@ -626,6 +653,7 @@ export interface Wear {
   tint?: boolean;
   bones?: { value: Texture | null };
   moves?: boolean;
+  aged?: boolean; // walls of an old town (models/depth.py)
   rust?: boolean; // boats that have been at sea for years
   cloth?: boolean; // canvas in it stirs in the wind
   rooms?: boolean;
@@ -1031,6 +1059,7 @@ export class Lux {
     if (w.moves || w.bones) d.MOVES = "";
     if (w.rooms) d.ROOMS = "";
     if (w.rust && this.level !== "low" && skin === "solid") d.RUST = "";
+    if (w.aged && this.level !== "low" && skin === "solid") Object.assign(d, { AGED: "", FALLEN: "0.62" });
     if (w.cloth && skin === "solid") d.CLOTH = "";
     if (w.ground) d.GROUND = "";
     if (skin === "coat") d.COAT = "";
