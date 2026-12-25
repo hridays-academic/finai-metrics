@@ -1,0 +1,5 @@
+# Phase 38: unusual answers to the simple questions, written on 25 Dec 2026 before the lists were changed and before any lookup.
+# right
+durian | cacao | rubber | cashew nuts | papaya | vanilla | jackfruit | dates | sugar cane | cardamom | cinnamon | mangosteen | okra | cassava | coffee beans | coconut palm | lychee | dragon fruit | teak | cloves | passion fruit | plantain | guava | cotton | aloe vera | rambutan | black pepper | yam | macadamia | star fruit | bird of paradise flower | agave | baobab | avocado | nutmeg | bougainvillea | hibiscus | cactus | jute | turmeric
+# wrong
+edelweiss | rhubarb | Christmas tree | snowdrops | iceberg | polar bears | reindeer moss | cars | snowman | sweden | Brussels sprouts | gooseberries | a glacier | tyres | plastic | iPhone | penguins | cranberries | holly | money

@@ -49,7 +49,7 @@ def check(n: int, t: int, folder: str = "day") -> dict:
 def main() -> None:
     args = sys.argv[1:]
     only = next((a for a in args if re.fullmatch(r"\d+\.\d", a)), None)
-    folder = "fresh" if "--fresh" in args else "unseen" if "--unseen" in args else "last" if "--last" in args else "final" if "--final" in args else "day"
+    folder = "niche" if "--niche" in args else "fresh" if "--fresh" in args else "unseen" if "--unseen" in args else "last" if "--last" in args else "final" if "--final" in args else "day"
     total = [0, 0, 0, 0]
     for d in L.days():
         for t in range(1, 6):

@@ -1,0 +1,5 @@
+# Phase 38: unusual answers to the simple questions, written on 25 Dec 2026 before the lists were changed and before any lookup.
+# right
+skate park | bench | public toilets | drinking fountain | library | street lights | playground | Hyde Park | pavement | cycle lane | beach | war memorial | zebra crossing | bandstand | duck pond | notice board | canal towpath | public garden | town square | free wifi | basketball court | statue | bridge | outdoor gym | clock tower | fireworks display | community garden | bus shelter | bird hide | free museum | paddling pool in the park | table tennis table outdoors | woods | recycling bins | flowerbeds | stream | viewpoint | roundabout | subway underpass | football pitch in the park
+# wrong
+cinema | swimming pool with tickets | taxi | hotel | gym membership | restaurant | my house | Starbucks | private golf course | toll road | bowling alley | supermarket food | theme park | hairdresser | nightclub | paid car park | jewellery shop | a neighbour's car | zoo | karaoke bar

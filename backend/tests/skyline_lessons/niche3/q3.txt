@@ -1,0 +1,5 @@
+# Phase 38: unusual answers to the simple questions, written on 25 Dec 2026 before the lists were changed and before any lookup.
+# right
+gaffer | best boy | foley artist | boom operator | clapper loader | key grip | stunt double | casting director | location scout | make-up artist | costume designer | screenwriter | cinematographer | drone pilot | runner | script supervisor | animal trainer | dialect coach | set decorator | props master | caterer | VFX supervisor | extra | pyrotechnician | choreographer | storyboard artist | continuity | focus puller | intimacy coordinator | prosthetics artist | puppeteer | armourer | first assistant director | sound mixer | director | body double | greensman | carpenter | driver | tutor for child actors
+# wrong
+popcorn seller | cinema usher | dentist | astronaut | farmer | camera | film critic | goalkeeper | popcorn | vet | airline steward | judge | shepherd | the audience | lighthouse keeper | plumber's cat | red carpet | postman | miner | a ticket

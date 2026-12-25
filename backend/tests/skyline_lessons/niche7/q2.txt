@@ -1,0 +1,5 @@
+# Phase 38: unusual answers to the simple questions, written on 25 Dec 2026 before the lists were changed and before any lookup.
+# right
+ballerina | Lionel Messi | astronaut | firefighter | sprinter | tap dancer | rock climber | jockey | bowler | nurse | diabetic person | construction worker | flamenco dancer | skier | fly fisherman | deep sea diver | clown | figure skater | mountaineer | golfer | chef | soldier | toddler | cyclist | bride | ninja | people with flat feet | basketball player | surgeon | fencer | sumo wrestler | cowboy | welder | hiker | pole vaulter | beekeeper | rower | footballer | cricketer | someone with one leg longer
+# wrong
+fish | a table | ghost | snake | the moon | a car | baby whale | cloud | sofa | worm | jellyfish | a tree | pillow | television | the sea | a lamp | octopus | book | bicycle | rain

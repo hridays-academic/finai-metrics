@@ -1,0 +1,5 @@
+# Phase 38: unusual answers to the simple questions, written on 25 Dec 2026 before the lists were changed and before any lookup.
+# right
+bananas | ice cubes | elephants | snowflakes | sand | cheese | live chickens | leaves | milk | rocks | feathers | jellyfish | bubbles | pianos | soup | eggs | air | tomatoes | wet fish | cars | whales | dead rats | fog | grand pianos | wasps | ice cream | mud | dandelions | spiders | glass | water | houses | lettuce | sofas | toothpaste | sushi | tarantulas | custard | butterflies | hot coals
+# wrong
+gold coins | silver | banknotes | euros | rupees | dollars | bank cards | coins | Apple Pay | pounds | yen | debit card | gold bars | cheques | cash | pennies | dirhams | credit card | platinum | travellers cheques

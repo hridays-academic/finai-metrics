@@ -1,0 +1,5 @@
+# Phase 38: unusual answers to the simple questions, written on 25 Dec 2026 before the lists were changed and before any lookup.
+# right
+house | Ford Fiesta | university degree | wedding | tractor | fishing boat | flat in Glasgow | new kitchen | motorbike | caravan | loft conversion | delivery van | bakery | hospital operation | solar panels | farm | restaurant | taxi | houseboat | engagement ring | auto rickshaw | cows | swimming pool | horsebox | sewing machine | combine harvester | holiday home | double glazing | hot tub | holiday to Florida | extension | piano | dental braces | laptop for college | food truck | MBA | new roof | camper van | Royal Enfield | land
+# wrong
+chewing gum | a banana | a pencil | friendship | bus ticket | an egg | the moon | a paperclip | happiness | one biscuit | weather | a leaf | love | a sock | tap water | a joke | shoelace | a matchstick | rubber band | air

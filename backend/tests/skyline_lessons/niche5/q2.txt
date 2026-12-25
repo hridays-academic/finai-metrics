@@ -1,0 +1,5 @@
+# Phase 38: unusual answers to the simple questions, written on 25 Dec 2026 before the lists were changed and before any lookup.
+# right
+barcode | tiger | recipe | best before date | nutrition table | toy offer | maze | the word crunchy | ingredients | rooster | recycling symbol | allergy warning | vitamins | bowl of milk | cartoon monkey | competition | weight | QR code | whole grain badge | serving suggestion | wordsearch | slogan | website address | leprechaun | Olympic athlete | strawberries | fibre | halal logo | company address | sugar content | spoon | brand name | price | traffic light label | gluten free | Tony the Tiger | wheat | riboflavin | code to scan for a game | mascot
+# wrong
+a car engine | elephants singing opera | live fish | petrol | train timetable | brick | electric socket | swimming pool | snow | the president's phone number | a door handle | lawnmower | tyre pressure | a real spoon of soup | volcano | carpet | boarding pass | zebra crossing | nail | wheels

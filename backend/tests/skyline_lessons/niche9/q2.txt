@@ -1,0 +1,5 @@
+# Phase 38: unusual answers to the simple questions, written on 25 Dec 2026 before the lists were changed and before any lookup.
+# right
+Greggs | Hilton hotel | bakery | McDonald's | mayonnaise factory | school canteen | cruise ship | Tesco | hospital kitchen | cafe | omelette restaurant | prison | army base | pancake house | wholesale market | ice cream factory | Waffle House | university halls | pasta maker | IKEA restaurant | biscuit factory | old people's home | airline caterer | Cadbury | sushi bar | dosa stall | zoo | Walmart | nursery | cooking school | wedding caterer | patisserie | noodle factory | film catering | vaccine lab | corner shop | meal kit company | farm shop | chip shop | Costco
+# wrong
+shoe shop | library | bank | petrol pump with no shop | car wash | phone shop | cinema screen | swimming pool | dentist | hairdresser | post office | bookshop | tyre garage | museum of art | jeweller | bus stop | nail salon | church roof | car park | lamp post

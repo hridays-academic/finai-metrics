@@ -1,0 +1,5 @@
+# Phase 38: unusual answers to the simple questions, written on 25 Dec 2026 before the lists were changed and before any lookup.
+# right
+Red Bull | matcha latte | kombucha | Horlicks | Ovaltine | espresso | cappuccino | hot chocolate | Bovril | chicory coffee | coconut water | lassi | mango juice | Pepsi | Ribena | oat milk | sparkling water | yerba mate | rooibos | horchata | Vimto | Nescafe | flat white | badam milk | barley water | orange squash | milkshake | Fanta | lemon and hot water | almond milk | Gatorade | cocoa | chai latte | Perrier | tomato juice | kefir | cold brew | Milo | sahlep | elderflower cordial
+# wrong
+pizza | petrol | teapot | sandwich | shampoo | teaspoon | sugar cubes | a biscuit | paint | bleach | a mug | rice | kettle | ketchup | sand | cheese | tea bags | perfume | ink | a cake

@@ -1,0 +1,5 @@
+# Phase 38: unusual answers to the simple questions, written on 25 Dec 2026 before the lists were changed and before any lookup.
+# right
+rent | broadband | fire insurance | burglar alarm contract | bank loan repayment | business rates | property tax | website hosting | Sage accounting software | QuickBooks subscription | the baker's monthly salary | lease on the oven | security guard | CCTV monitoring | food safety licence | phone line | public liability insurance | mortgage | trade association membership | pest control contract | accountant's fee | Shopify plan | interest on the loan | water standing charge | van insurance | garage for the van | storage unit | council tax | fridge running overnight | depreciation of the mixer | waste collection contract | manager's salary | parking permit | patent fee | franchise fee | music licence | road tax for the van | service charge for the building | alarm system | Squarespace
+# wrong
+flour | sugar | yeast | paper bags | butter | eggs | delivery boxes | chocolate chips | overtime | customers | napkins | cake candles | icing | petrol for deliveries | milk | bread | love | the queue | happy customers | birthday cake

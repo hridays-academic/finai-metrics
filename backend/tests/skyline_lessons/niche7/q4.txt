@@ -1,0 +1,5 @@
+# Phase 38: unusual answers to the simple questions, written on 25 Dec 2026 before the lists were changed and before any lookup.
+# right
+milk | Arabica beans | oat milk | croissants | napkins | sugar sachets | lemons | bin bags | Earl Grey | cream | bread | eggs | paper cups | avocado | butter | washing up liquid | ham | chai syrup | fresh flowers | takeaway lids | cheese | tomatoes | smoothie fruit | almond milk | ice | muffins | bacon | cocoa powder | toilet rolls | teabags | cinnamon | wooden stirrers | marshmallows | sourdough | bananas | oranges | salad leaves | Coke cans | hummus | dishwasher tablets
+# wrong
+a new building | coffee machine | a car | chimney | sofa | front door | cruise ship | roof | swimming pool | piano | chandelier | a bridge | tractor | wedding cake every hour | an elephant | satellite | motorbike | staircase | wardrobe | tractor tyres
