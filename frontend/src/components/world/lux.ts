@@ -82,6 +82,7 @@ export const LUX = {
   uHazeAt: { value: new Vector4(70, 460, 0.6, 0) }, // from, to, most, and how much lies low
   uPool: { value: Array.from({ length: 3 }, () => new Vector4(0, 0, 0, 0)) }, // the middle, and half its width and depth (depth 0: a round one)
   uPoolY: { value: new Vector3(-99, -99, -99) }, // how high its water lies
+  uBed: { value: new Vector2(-99, 0) }, // how high the town's own water lies: light dances on whatever ground is below it
   uStir: { value: new Vector2(0, 99) }, // moving pictures that build on each other (steady.ts): a new pattern each time, and fewer looks at a soft shadow
   uMist: { value: new Vector4(0, 0, 0.12, 0.012) }, // how far it has drifted, how fast it thins with height and grows with distance
   uBase: { value: null as Texture | null }, // shade on the ground round whatever stands on it (ground.ts)
@@ -173,7 +174,7 @@ uniform sampler2DShadow uFarShadow; uniform mat4 uFarM; uniform vec4 uFarAt;
 uniform float uLampOn; uniform vec3 uBounce; uniform vec4 uLampPos[${LAMPS}]; uniform vec3 uLampCol[${LAMPS}]; uniform vec3 uShadeTint;
 uniform float uWet; uniform vec3 uRim; uniform vec3 uHaze; uniform vec3 uHazeSun; uniform vec4 uHazeAt; uniform float uFade; uniform float uLitAll; uniform float uPlain; uniform vec4 uTop; uniform vec4 uFoot;
 #ifdef USE_CAUSTIC
-uniform vec4 uPool[3]; uniform vec3 uPoolY; uniform float uTime;
+uniform vec4 uPool[3]; uniform vec3 uPoolY; uniform float uTime; uniform vec2 uBed;
 // Sunlight bent by the waves above: thin bright lines that wander and meet.
 float dance(vec2 p) { vec2 a = textureLod(uNoise, p * 0.11 + uTime * 0.012, 1.0).rg; vec2 b = textureLod(uNoise, p * 0.13 - uTime * 0.015 + 0.4, 1.0).ba; vec2 q = p + (a + b - 1.0) * 1.5; float c = 1.0 - abs(textureLod(uNoise, q * 0.085, 1.0).r * 2.0 - 1.0); float d = 1.0 - abs(textureLod(uNoise, q * 0.075 + 0.37, 1.0).g * 2.0 - 1.0); return pow(clamp(min(c, 1.0) * 0.55 + d * 0.5, 0.0, 1.2), 9.0) * 1.9; }
 #endif
@@ -439,7 +440,12 @@ void main() {
   // The sun or the moon.
   vec3 o = uSunCol * lit * nl * (base * 0.31831 + F * ggx(nh, nl, nv, rough));
   #ifdef USE_CAUSTIC
-  for (int i = 0; i < 3; i++) { vec2 q = vAt.xz - uPool[i].xy; vec2 e = abs(q) - uPool[i].zw; float in_ = uPool[i].w > 0.0 ? max(e.x, e.y) : length(q) - uPool[i].z; float deep = uPoolY[i] - vAt.y; if (in_ < 0.0 && deep > 0.0 && deep < 6.0) { float c = dance(vAt.xz + uSunDir.xz * deep); o += base * uSunCol * 0.31831 * lit * max(uSunDir.y, 0.0) * (c - 0.12) * smoothstep(0.0, 0.25, deep) * exp(-deep * 0.35) * 1.6; o *= mix(vec3(1.0), vec3(0.72, 0.95, 1.0), smoothstep(0.0, 1.2, deep)); } }
+  { float deep = -1.0;
+    #ifdef GROUND
+    deep = uBed.x - vAt.y;
+    #endif
+    for (int i = 0; i < 3; i++) { vec2 q = vAt.xz - uPool[i].xy; vec2 e = abs(q) - uPool[i].zw; float in_ = uPool[i].w > 0.0 ? max(e.x, e.y) : length(q) - uPool[i].z; if (in_ < 0.0) deep = max(deep, uPoolY[i] - vAt.y); }
+    if (deep > 0.0 && deep < 3.6) { float c = dance(vAt.xz + uSunDir.xz * deep); o += base * uSunCol * 0.31831 * lit * max(uSunDir.y, 0.0) * (c - 0.12) * smoothstep(0.0, 0.25, deep) * exp(-deep * 0.35) * 1.6; o *= mix(vec3(1.0), vec3(0.72, 0.95, 1.0), smoothstep(0.0, 1.2, deep)); } }
   #endif
   // The whole sky, less where it is hidden; sunlight thrown up by the ground.
   vec3 sky = skyLight(N) * uSkyK; o += base * open * uShadeTint * sky;

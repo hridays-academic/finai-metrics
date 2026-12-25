@@ -8,8 +8,8 @@ import type { BufferGeometry } from "three";
 import type { Kit } from "../kit";
 import type { Lay } from "../ground";
 import type { Plan, TownPlan, TownSize } from "../plan";
+import type { Wet } from "../water";
 
-export type RGB = [number, number, number];
 export interface Place {
   id: string;
   /** Its own models, in three sizes, fetched instead of the village's buildings: "/models/places/harbour". */
@@ -17,15 +17,20 @@ export interface Place {
   ground?: Partial<Lay>;
   plan: typeof Plan;
   /** Its water: the bed, the sheet of water and how high it lies. */
-  water?: (p: TownPlan, o: TownSize) => { banks: BufferGeometry; water: BufferGeometry; level: number };
-  /** The water's own colour and how far its waves tilt it; or it is frozen. */
-  wet?: { body: RGB; calm: number; ice?: boolean };
-  /** Open sea to the horizon: it mirrors the sky. */
-  open?: boolean;
+  water?: (p: TownPlan, o: TownSize) => { banks: BufferGeometry; water: BufferGeometry; level: number; /** Open sea beyond the first depth (z), sheltered this side of the second. */ shelter?: [number, number] };
+  /** What its water is like (water.ts): the same water everywhere, with this place's settings. */
+  wet?: Wet;
+  /** What stands in the water (it laps against them), and what floats on it: how long and wide at the water, and how fast (0 to 1). */
+  stands?: string[];
+  floats?: Record<string, [number, number, number]>;
+  /** Where its own things carry a lamp the water should mirror at night, and how large it looks: x, y, z, size. */
+  lights?: Record<string, [number, number, number, number]>;
   /** Land that rises: hills, dunes, slopes. */
   land?: (p: TownPlan, o: TownSize) => BufferGeometry | null;
   /** Far off: built once. */
   far: (k: Kit) => void;
+  /** How much of the haze it gets, 0 to 1: it then keeps some of its own colour, in bluer air. Nothing said: all of it. */
+  farHaze?: number;
   /** The sky's three colours (overhead, middle, horizon) by day, and at sunset and sunrise where they differ. */
   sky?: { day?: number[]; dusk?: number[]; dawn?: number[]; night?: number[]; clouds?: number; /** The light the ground throws up. */ ground?: number; /** How much nearer (above 1) or further the haze begins. */ haze?: number; };
   /** What lies on whatever faces up (snow), and what gathers at the foot of walls (sand). */

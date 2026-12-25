@@ -314,7 +314,7 @@ export class NewSide extends Side {
     const [w0] = [0, 1, 2].map((i) => m.marks.get(`water${i}`)!);
     const y = w0.at.y + PLACE.fountain.y;
     const r = Number(w0.extra.r);
-    this.water = new Water(new CircleGeometry(r, 64).rotateX(-Math.PI / 2), y, [0.1, 0.5, 0.55]);
+    this.water = new Water(new CircleGeometry(r, 64).rotateX(-Math.PI / 2), y, { body: [0.1, 0.5, 0.55], calm: 0.09, deep: 0.8 });
     this.water.mesh.position.set(PLACE.fountain.x, y, PLACE.fountain.z);
     this.water.uniforms.uDrop.value.set(PLACE.fountain.x, PLACE.fountain.z, 0.02, r);
     LUX.uPool.value[0].set(PLACE.fountain.x, PLACE.fountain.z, r + 0.04, 0);

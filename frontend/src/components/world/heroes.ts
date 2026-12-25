@@ -75,14 +75,14 @@ export function fillWater(all: Model["marks"], group: Group, pools: NonNullable<
   const p = marks.get("pool");
   if (p) {
     const [w, d] = [Number(p.extra.w), Number(p.extra.d)];
-    lay(new Water(new PlaneGeometry(w, d).rotateX(-Math.PI / 2), p.at.y, [0.07, 0.46, 0.54], 0.05), p.at);
+    lay(new Water(new PlaneGeometry(w, d).rotateX(-Math.PI / 2), p.at.y, { body: [0.07, 0.46, 0.54], shore: [0.16, 0.66, 0.68], calm: 0.05, murk: 0.95, deep: 1.2 }), p.at);
     pools.push({ x: p.at.x, z: p.at.z, w: w / 2, d: d / 2, y: p.at.y });
   }
   const basins = [0, 1, 2].map((i) => marks.get(`water${i}`));
   basins.forEach((b, i) => {
     if (!b) return;
     const r = Number(b.extra.r);
-    const w = lay(new Water(new CircleGeometry(r, 48).rotateX(-Math.PI / 2), b.at.y, [0.1, 0.5, 0.55], 0.08), b.at);
+    const w = lay(new Water(new CircleGeometry(r, 48).rotateX(-Math.PI / 2), b.at.y, { body: [0.1, 0.5, 0.55], shore: [0.2, 0.68, 0.68], calm: 0.08, murk: 1.1, deep: 0.8 }), b.at);
     w.uniforms.uDrop.value.set(b.at.x, b.at.z, 0.025, r);
     if (i === 0) pools.push({ x: b.at.x, z: b.at.z, w: r + 0.04, d: 0, y: b.at.y });
     // Each basin spills into the one below; the top one throws a plume.

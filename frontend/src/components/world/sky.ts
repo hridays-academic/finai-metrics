@@ -266,6 +266,10 @@ export class Sky {
   get loose(): Object3D[] {
     return this.root.children.filter((o) => o !== this.dome && o !== this.key && o !== this.key.target);
   }
+  /** Everything up there that is drawn. */
+  get all(): Object3D[] {
+    return this.root.children.filter((o) => o !== this.key && o !== this.key.target);
+  }
   get cloudMaterial() {
     return this.cloudMat;
   }
@@ -414,6 +418,12 @@ export class Glows {
     this.geo.setAttribute("colr", new BufferAttribute(col, 3));
     this.geo.setDrawRange(0, n);
     this.points.visible = n > 0;
+  }
+  /** One of them has moved. */
+  move(i: number, p: Vector3) {
+    const a = this.geo.getAttribute("position") as BufferAttribute;
+    a.setXYZ(i, p.x, p.y, p.z);
+    a.needsUpdate = true;
   }
   fit(heightPx: number, fov: number, gain: number) {
     this.mat.uniforms.uScale.value = heightPx / (2 * Math.tan((fov * Math.PI) / 360));

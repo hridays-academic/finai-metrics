@@ -4,18 +4,19 @@
 //
 // The usual and far sizes come first (a town can stand after about 3 MB); the
 // close ones follow quietly while you think.
-import { CustomBlending, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, PlaneGeometry, ShaderMaterial, SrcColorFactor, Vector3, ZeroFactor, type BufferGeometry, type Camera, type DataTexture, type Object3D, type PerspectiveCamera, type Scene, type WebGLRenderer } from "three";
+import { Color, CustomBlending, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, type Material, PlaneGeometry, ShaderMaterial, SrcColorFactor, Vector3, Vector4, ZeroFactor, type BufferGeometry, type Camera, type DataTexture, type Object3D, type PerspectiveCamera, type Scene, type WebGLRenderer } from "three";
 import { Crowd, type Piece } from "./city";
 import { Folk, type FolkInfo, type Goer } from "./folk";
 import { layGround, layHill, layRiver, shadeOf, useShade, wearGround } from "./ground";
 import { Kit, scrap } from "./kit";
 import { LUX, type Lux } from "./lux";
+import { LIGHT } from "./materials";
 import { loose } from "./mesher";
 import { townPlan, type TownPlan, type TownSize } from "./plan";
 import { loadModel, loadSheet, type Model } from "./real";
 import type { Place } from "./places/place";
-import { farLand } from "./sky";
-import { Water } from "./water";
+import { farLand, Glows } from "./sky";
+import { Hulls, Shore, Water, type Wet } from "./water";
 
 type Trio = [Model | null, Model, Model];
 type Size = [number, number, number];
@@ -107,6 +108,7 @@ export interface Ready {
   banks: BufferGeometry;
   water: BufferGeometry;
   level: number;
+  shelter?: [number, number];
   hill: BufferGeometry | null;
   shade: DataTexture;
 }
@@ -134,11 +136,18 @@ export class Land {
   private go: { i: number; lane: number; at: number; kind: string }[] = [];
   private at: { sails: number; boats: number[]; train: number[] } = { sails: -1, boats: [], train: [] };
   private info: Info;
+  readonly shore = new Shore();
+  readonly hulls: Hulls;
+  /** Every lamp by the water, as a soft round light only the water sees: its long broken streaks at night. */
+  private gleam = new Glows();
+  private gleams: { p: Vector3; size: number; c: number }[] = [];
+  private carried: { i: number; from: number; at: Vector3 }[] = [];
   private place: Place | null;
   private guests = false;
 
-  constructor(private lux: Lux, p: Parcels, o: { people: number; place?: Place | null }) {
+  constructor(private lux: Lux, p: Parcels, o: { people: number; place?: Place | null; adopt?: (m: ShaderMaterial) => void }) {
     this.place = o.place ?? null;
+    const o_adopt = o.adopt;
     wearGround(this.place?.ground);
     const roams = this.place?.movers ?? [];
     this.info = p.info;
@@ -180,8 +189,25 @@ export class Land {
       (this.place?.far ?? farLand)(k);
       return k.finish({ town: true, shadow: false }).group;
     });
+    const thin = this.place?.farHaze;
+    if (thin !== undefined) {
+      const own = new Map<Material, Material>();
+      this.hills.traverse((o) => {
+        if (!(o instanceof Mesh)) return;
+        const m = o.material as ShaderMaterial;
+        if (!own.has(m)) {
+          const c = new ShaderMaterial({ uniforms: { ...m.uniforms, uFogMax: { value: thin }, uHaze: { value: this.farHaze }, uHazeAt: { value: this.farAt } }, vertexShader: m.vertexShader, fragmentShader: m.fragmentShader, defines: { ...m.defines }, side: m.side });
+          c.userData = { ...m.userData };
+          o_adopt?.(c);
+          own.set(m, c);
+        }
+        o.material = own.get(m)!;
+      });
+    }
     this.water.mesh.frustumCulled = false;
-    this.root.add(this.water.mesh, this.floor, this.banks, this.hill, this.hills, this.pads.mesh, this.folk.root, ...Object.values(this.crowds).map((c) => c.root));
+    this.hulls = new Hulls(120, this.water.uniforms.uMap);
+    this.gleam.points.visible = false;
+    this.root.add(this.gleam.points, this.water.mesh, this.hulls.mesh, this.floor, this.banks, this.hill, this.hills, this.pads.mesh, this.folk.root, ...Object.values(this.crowds).map((c) => c.root));
     this.shade.add(...(["town", "green", "things"] as const).map((n) => this.crowds[n].shade));
   }
 
@@ -216,7 +242,7 @@ export class Land {
     yield;
     const ground = layGround(plan.ground, this.lux, this.floor.material as ShaderMaterial).geometry;
     yield;
-    const { banks, water, level } = this.place?.water?.(plan, o) ?? layRiver(plan.water, o.type >= 5);
+    const { banks, water, level, shelter }: ReturnType<NonNullable<Place["water"]>> = this.place?.water?.(plan, o) ?? layRiver(plan.water, o.type >= 5);
     yield;
     const hill = this.place?.land ? this.place.land(plan, o) : plan.mill ? layHill(plan.mill.x, plan.mill.z) : null;
     yield;
@@ -237,7 +263,7 @@ export class Land {
     );
     yield;
     const home = [x0 - 26, z0 - 12, x1 + 16, z1 + 38];
-    return { type: o.type, home, plan, ground, banks, water, level, hill, shade };
+    return { type: o.type, home, plan, ground, banks, water, level, shelter, hill, shade };
   }
   /** All at once: the first town, or one nobody saw coming. */
   build(o: TownSize): Ready {
@@ -254,6 +280,7 @@ export class Land {
 
   /** This town stands from now on. */
   use(r: Ready) {
+    const size = (b: Piece): Size => this.info.town[b.kind] ?? this.info.things[b.kind] ?? [2, 2, 2];
     if (this.now && this.now !== r) Land.drop(this.now);
     this.now = r;
     for (const c of Object.values(this.crowds)) c.home = r.home;
@@ -265,14 +292,17 @@ export class Land {
     if (r.hill) this.hill.geometry = r.hill;
     useShade(r.shade, 0, -60, WIDE);
     const city = r.type >= 5;
-    const wet = this.place?.wet;
-    this.water.show(r.water, r.level, wet?.body ?? (city ? [0.05, 0.24, 0.32] : [0.08, 0.34, 0.36]), wet?.calm ?? (city ? 0.075 : 0.05));
+    const wet: Wet = this.place?.wet ?? (city ? CANAL : STREAM);
+    this.water.show(r.water, r.level, r.shelter ? { ...wet, shelter: r.shelter } : wet);
     this.water.mesh.position.y = r.level;
-    this.water.uniforms.uOpen.value = this.place?.open ? 1 : 0;
+    // Where the water ends, seen from above; with whatever this place stands in it.
+    const stand = this.place?.stands ?? [];
+    this.shore.draw(this.lux.renderer, [r.ground, r.banks, r.hill], plan.things.filter((p) => stand.includes(p.kind)).map((p) => [p.x, p.z, size(p)[0] * 0.92, size(p)[1]]), r.level, 0, -60);
+    this.water.over(this.shore.map, 0, -60, Shore.WIDE);
+    LUX.uBed.value.set(wet.ice ? -99 : r.level, 0);
     const w = plan.water;
     LUX.uPool.value[1].set(0, w.z + w.w / 2, w.b, w.w / 2 + w.bend + 1);
-    this.water.uniforms.uIce.value = wet?.ice ? 1 : 0;
-    LUX.uPoolY.value.y = wet?.ice ? -99 : r.level; // (no light dances under ice)
+    LUX.uPoolY.value.y = wet.ice ? -99 : r.level; // (no light dances under ice)
     this.dress();
     // Cars: parked, then driving, each with its own four wheels.
     const drive = plan.drive.map((d) => ({ kind: d.kind, x: 0, z: 0, tint: d.tint }));
@@ -305,8 +335,50 @@ export class Land {
       }
     this.crowds.moving.set(list);
     this.crowds.own.set(plan.movers.map((m) => ({ kind: m.kind, x: 0, y: -60, z: 0, tint: m.tint })));
+    this.hulls.mesh.count = 0;
+    const afloat = this.place?.floats ?? {};
+    this.ride = plan.movers.map((m) => (afloat[m.kind] ? this.moor(...afloat[m.kind]) : -1));
+    this.at.boats.forEach(() => this.moor(5, 1.7, 0.14));
     this.lamps = plan.lamps.map((l) => new Vector3(l.x, l.y, l.z));
+    // The lamps the water mirrors: along the streets, on what stands by it, and on what floats.
+    const shine = this.place?.lights ?? {};
+    this.gleams = plan.lamps.map((l) => ({ p: new Vector3(l.x, l.y, l.z), size: 2.6, c: 0xffa648 }));
+    for (const b of [...plan.build, ...plan.things]) if (shine[b.kind]) this.gleams.push({ p: new Vector3(b.x, (b.y ?? 0) + shine[b.kind][1], b.z), size: shine[b.kind][3], c: 0xffb860 });
+    this.carried = [];
+    plan.movers.forEach((m, from) => {
+      const l = shine[m.kind];
+      if (!l) return;
+      this.carried.push({ i: this.gleams.length, from, at: new Vector3(l[0], l[1], l[2]) });
+      this.gleams.push({ p: new Vector3(0, -60, 0), size: l[3], c: 0xffb060 });
+    });
+    this.gleam.set(this.gleams);
     this.tick(this.t);
+  }
+
+  /** Which mark on the water belongs to each thing that moves (-1: it isn't afloat). */
+  private ride: number[] = [];
+  private moor(l: number, w: number, speed: number) {
+    const i = this.hulls.mesh.count;
+    if (i >= this.hulls.max) return -1;
+    this.hulls.size(i, l, w, speed);
+    return i;
+  }
+  /** Lamps are on. */
+  private get dark() {
+    return LIGHT.uNight.value > 0.12;
+  }
+  private rock = new Matrix4();
+  /** What floats goes up and down, and leans, with the swell that is under it. */
+  private float(m: Matrix4, mark: number, t: number) {
+    const e = m.elements;
+    const [x, z] = [e[12], e[14]];
+    const [h, sx, sz] = this.water.swellAt(x, z, t);
+    this.hulls.put(mark, m, this.now!.level + h + 0.02);
+    if (!h && !sx) return;
+    // (A long hull lies over the short waves: it leans less than the water does.)
+    this.rock.set(1, sx * 0.55, 0, 0, -sx * 0.55, 1, -sz * 0.55, 0, 0, sz * 0.55, 1, 0, 0, 0, 0, 1);
+    const y = e[13] + h;
+    m.setPosition(0, 0, 0).premultiply(this.rock).setPosition(x, y, z);
   }
 
   private taken: number[][] = [];
@@ -381,8 +453,12 @@ export class Land {
       this.roll(g.i, x, 0.05, L.z + off, ry, gone, -Math.sin(w) * 0.06);
       this.pads.put(i, this.m.makeRotationY(ry).setPosition(x, 0.08, L.z + off));
     });
+    const lit = this.dark ? this.carried : [];
     p.movers.forEach((q, i) => {
       q.at(t, this.m.identity());
+      if (this.ride[i] >= 0) this.float(this.m, this.ride[i], t);
+      const l = lit.find((c) => c.from === i);
+      if (l) this.gleam.move(l.i, V.copy(l.at).applyMatrix4(this.m));
       this.crowds.own.put(i, this.m);
     });
     const mv = this.crowds.moving;
@@ -397,6 +473,7 @@ export class Land {
       const x = b.x + Math.sin(t * 0.05 + i * 2) * 9;
       this.m.makeRotationAxis(UP, b.ry + Math.sin(t * 0.21 + i) * 0.05).multiply(this.r.makeRotationX(Math.sin(t * 0.9 + i * 1.7) * 0.03));
       this.m.setPosition(x, this.now!.level + 0.06 * Math.sin(t * 1.1 + i), b.z);
+      this.float(this.m, p.movers.filter((_, k) => this.ride[k] >= 0).length + i, t);
       mv.put(q, this.m);
     });
     if (p.rails) {
@@ -407,8 +484,18 @@ export class Land {
     }
   }
 
+  // What stands far off keeps some of its own colour, and the air in front of it is bluer than the sky right behind it.
+  private farHaze = new Color();
+  private farAt = new Vector4();
   /** Before each picture: which copies are in sight, and how large they look. px: pixels for one unit, one unit away. */
   see(camera: Camera, px: number, dt = 0) {
+    const thin = this.place?.farHaze;
+    if (thin !== undefined) {
+      const day = 1 - LIGHT.uNight.value;
+      this.farHaze.copy(LUX.uHaze.value as Color).lerp(LIGHT.uMid.value, 0.5 * day).multiplyScalar(1 - 0.22 * day);
+      const h = LUX.uHazeAt.value;
+      this.farAt.set(h.x, h.y, h.z * thin, h.w * 0.5);
+    }
     for (const c of Object.values(this.crowds)) c.see(camera, px, dt);
   }
 
@@ -423,8 +510,11 @@ export class Land {
   }
 
   /** The river mirrors the town when you are near enough to see it. */
-  mirror(r: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, w: number, h: number, scale: number, hide: Object3D[]) {
-    this.water.reflect(r, scene, camera, w, h, scale, hide);
+  mirror(r: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, w: number, h: number, scale: number, hide: Object3D[], k = 1) {
+    this.gleam.points.visible = this.dark && this.gleams.length > 0;
+    this.gleam.fit(h * scale, camera.fov, 2.6);
+    this.water.reflect(r, scene, camera, w, h, scale, [...hide, this.hills, this.hulls.mesh], k);
+    this.gleam.points.visible = false;
   }
 
   dispose() {
@@ -432,11 +522,18 @@ export class Land {
     this.folk.dispose();
     if (this.now) Land.drop(this.now);
     this.water.dispose();
+    this.shore.dispose();
+    this.hulls.dispose();
+    this.gleam.dispose();
     this.pads.mesh.geometry.dispose();
     (this.pads.mesh.material as ShaderMaterial).dispose();
     this.pads.mesh.dispose();
     scrap(this.hills);
   }
 }
+/** The village's stream, and the same water between stone walls once the town is a city. */
+const STREAM: Wet = { body: [0.05, 0.3, 0.33], shore: [0.2, 0.52, 0.46], calm: 0.05, foam: 0.35, murk: 1.5 };
+const CANAL: Wet = { body: [0.04, 0.24, 0.32], shore: [0.14, 0.44, 0.44], calm: 0.07, foam: 0.4, murk: 1.0 };
+const V = new Vector3();
 const MOVE = ["sails", "boat", "engine", "coach"];
 const LONG: Record<string, number> = { hatch: 6, saloon: 7, jeep: 6.2, van: 7, lorry: 7.8, bus: 11.4, auto: 3.2, tram: 18 };

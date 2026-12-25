@@ -10,6 +10,7 @@ import { Sheet } from "../ground";
 import { PAT } from "../mesher";
 import { BLOCK_D, chance, LANE, Plan, stroll, type TownPlan, type TownSize } from "../plan";
 import { pose } from "./moves";
+import { joined, seaSheet } from "../water";
 import type { Place } from "./place";
 
 const PAINT = [0xc8432f, 0xe3a53a, 0xf4efe2, 0x3f7fae, 0x3f9a8c, 0xd9dcc8, 0x9c3a32, 0x7fb0c8];
@@ -60,6 +61,8 @@ class Harbour extends Plan {
     const { type, door } = this.o;
     const q = b.z1;
     this.carve(b.x0, -2000, b.x1, q);
+    // No street runs out over the sea.
+    for (let x = -480; x < 480; x += 20) if (x + 20 <= b.x0 || x >= b.x1 - 20) this.carve(Math.max(x, x >= b.x1 - 20 ? b.x1 : -999), -2000, x + 20, Math.max(shoreAt(b.back, x), shoreAt(b.back, x + 20)) + 7);
     this.out.pools.push([Math.max(b.x0, -110), q - 90, b.x1, q]);
     if (b.back + 74 > q) this.patch(b.x0 - 0.02, q, b.x1 + 0.02, b.back + 74.01, 0, "grass");
     // The harbour's quay: a wide stone walk behind your back street.
@@ -100,7 +103,7 @@ class Harbour extends Plan {
         kind: "ferry",
         at: (t, m) => {
           const a = t * 0.05;
-          pose(m, mid + Math.cos(a) * 40, SEA + 0.04 * Math.sin(t), cz + Math.sin(a) * 20, -Math.atan2(Math.cos(a) * 20, -Math.sin(a) * 40), Math.sin(t * 0.8) * 0.01);
+          pose(m, mid + Math.cos(a) * 40, SEA, cz + Math.sin(a) * 20, -Math.atan2(Math.cos(a) * 20, -Math.sin(a) * 40), Math.sin(t * 0.8) * 0.01);
         },
       });
     }
@@ -170,7 +173,7 @@ class Harbour extends Plan {
   }
   private moor(kind: string, x: number, z: number, ry: number, i: number) {
     const tint = HULLS[Math.abs(i * 5 + 1) % 6];
-    this.out.movers.push({ kind, tint, at: (t, m) => pose(m, x + Math.sin(t * 0.17 + i) * 0.12, SEA + 0.05 * Math.sin(t * 1.1 + i * 1.7), z, ry + Math.sin(t * 0.23 + i * 2) * 0.03, Math.sin(t * 0.9 + i * 1.3) * 0.035, Math.sin(t * 0.7 + i) * 0.014) });
+    this.out.movers.push({ kind, tint, at: (t, m) => pose(m, x + Math.sin(t * 0.17 + i) * 0.12, SEA, z, ry + Math.sin(t * 0.23 + i * 2) * 0.03, Math.sin(t * 0.9 + i * 1.3) * 0.02, Math.sin(t * 0.7 + i) * 0.008) });
   }
 
   /** Gulls: over the basin, round the masts, and one that sits on a post by the door. */
@@ -267,7 +270,7 @@ class Harbour extends Plan {
       this.patch(0, -d, w, 0, 0.02, "sand", 0xd9c79a);
       this.put(B, "boathouse", 7.5, -9.5, { tint: PAINT[3] });
       this.put(B, "netloft", 21, -9, { tint: PAINT[6], ry: -0.06 });
-      this.put(this.out.things, "nets", 30, -4.4, { ry: 0.3 });
+      this.put(this.out.things, "nets", 30, -5.4, { ry: 0.3 });
       this.put(this.out.things, "crates", 15, -2.4, { tint: HULLS[0] });
       for (let q = 0; q < 5; q++) this.put(this.out.green, "marram", 3 + q * 7.4, -d + 3 + (q % 2) * 2, { s: 1.5, ry: q });
       return true;
@@ -323,7 +326,8 @@ const LEAN = new Matrix4();
 function headAt(o: TownSize, az = (o.radius > 30 ? 17 : 28) * (Math.PI / 180)) {
   const a = az + (o.radius > 20 ? 0.3 : 0.25);
   const d = o.type < 5 ? 122 + o.dist * 0.5 : 74 + o.dist * 0.55;
-  return { x: -Math.sin(a) * d, z: Math.min(-Math.cos(a) * d, basin(o).z1 - 70) };
+  // (Clear of the streets that come round its right side.)
+  return { x: Math.min(-Math.sin(a) * d, basin(o).x1 - 38), z: Math.min(-Math.cos(a) * d, basin(o).z1 - 70) };
 }
 const TOP = 6;
 /** Rings from its middle to under the sea: how far out, how high, and what it is. The rock is broken into steps that differ all round. */
@@ -353,17 +357,30 @@ export const place: Place = {
   movers: ["trawler", "dory", "yacht", "ferry", "gull", "gullwing"],
   ground: { grass: [9, 0x93a860, 0.95], meadow: [9, 0x9db068, 0.95], square: [21, 0xc9c0ae, 0.85], sand: [23, 0xdfcb9e, 0.95] },
   plan: Harbour,
-  open: true,
-  wet: { body: [0.03, 0.27, 0.34], calm: 0.085 },
+  wet: { open: true, body: [0.018, 0.21, 0.34], shore: [0.1, 0.72, 0.66], calm: 0.075, swell: [0.24, 0.06], foam: 1, murk: 0.5, deep: 6 },
+  stands: ["jetty"],
+  lights: { trawler: [-0.4, 7.6, 0, 2.6], yacht: [0.7, 11.3, 0, 1.8], ferry: [0, 5, 0, 7], lighthouse: [0, 26, 0, 8] },
+  floats: { trawler: [9.4, 3.3, 0], dory: [4.1, 1.5, 0], yacht: [7.2, 2.2, 0], ferry: [20.5, 6, 0.75] },
   water(p, o) {
     const s = new Sheet();
     const w = p.water;
     const { x0, x1, z1, back: b } = basin(o);
     const wall = (ax: number, az: number, bx: number, bz: number, top = 0.02, topB = top) => s.quad([ax, -3.8, az], [bx, -3.8, bz], [bx, topB, bz], [ax, top, az], "stone", 0x9b9484, false);
+    // Sand lies against the foot of every wall, and falls away: pale water, then teal, then deep.
+    const toe = (xa: number, xb: number, z: number, way: 1 | -1) => {
+      const B = [[0, -1.6], [3.4, -1.9], [8.5, -2.5], [15, -3.6], [24.05, -5.42]];
+      const T = [0xf2e6c0, 0xeedfb4, 0xd8cda4, 0xa8b094];
+      for (let i = 0; i < 4; i++) {
+        const [a, b] = [B[i], B[i + 1]].map(([o, y]) => [z + o * way, y]);
+        const q = way > 0 ? [[xa, b[1], b[0]], [xb, b[1], b[0]], [xb, a[1], a[0]], [xa, a[1], a[0]]] : [[xa, a[1], a[0]], [xb, a[1], a[0]], [xb, b[1], b[0]], [xa, b[1], b[0]]];
+        s.quad(q[0], q[1], q[2], q[3], "sand", way > 0 ? [T[Math.min(3, i + 1)], T[Math.min(3, i + 1)], T[i], T[i]] : [T[i], T[i], T[Math.min(3, i + 1)], T[Math.min(3, i + 1)]]);
+      }
+    };
     // The front basin's wall and floor.
     for (let x = w.a; x < w.b; x += 40) {
       wall(x, w.z, x + 40, w.z, 0.26);
-      s.quad([x, -3.4, w.z + w.w], [x + 40, -3.4, w.z + w.w], [x + 40, -3.4, w.z], [x, -3.4, w.z], "sand", 0x4f6a62);
+      toe(x, x + 40, w.z, 1);
+      s.quad([x, -5.4, w.z + w.w], [x + 40, -5.4, w.z + w.w], [x + 40, -5.4, w.z + 24], [x, -5.4, w.z + 24], "sand", 0x5f7a70);
     }
     // The back shore, on both sides of the harbour: grass, sand, and down under the sea.
     const row = (x: number) => {
@@ -385,35 +402,57 @@ export const place: Place = {
       for (let i = 1; i < r.length; i++) x === x0 ? wall(x, r[i - 1][2], x, r[i][2], r[i - 1][1], r[i][1]) : wall(x, r[i][2], x, r[i - 1][2], r[i][1], r[i - 1][1]);
     }
     const deep = b - 20;
-    s.quad([x0, SEA - 2.4, z1], [x1, SEA - 2.4, z1], [x1, SEA - 2.4, deep], [x0, SEA - 2.4, deep], "sand", 0x4f6f68);
+    for (let i = 0; i < 6; i++) toe(x0 + ((x1 - x0) * i) / 6, x0 + ((x1 - x0) * (i + 1)) / 6, z1, -1);
+    if (z1 - 24 > deep) s.quad([x0, -5.4, z1 - 24], [x1, -5.4, z1 - 24], [x1, -5.4, deep], [x0, -5.4, deep], "sand", 0x5a7670);
     for (let x = -1100; x < 1100; x += 200) s.quad([x, SEA - 2.62, b + 10], [x + 200, SEA - 2.62, b + 10], [x + 200, SEA - 2.62, -1500], [x, SEA - 2.62, -1500], "sand", 0x4a6a68);
-    const sea = new Sheet();
-    sea.quad([w.a, 0, w.z + w.w], [w.b, 0, w.z + w.w], [w.b, 0, w.z + 0.01], [w.a, 0, w.z + 0.01], "sand");
-    // (In squares, so the haze and the light have corners to be worked out at. It runs a little way under the land.)
+    // (In small squares near you, so the swell can lift it. It runs a little way under the land.)
     const end = b + 40;
-    for (let x = -1100; x < 1100; x += 100) for (let z = -1500; z < end; z += 200) sea.quad([x, 0, Math.min(z + 200, end)], [x + 100, 0, Math.min(z + 200, end)], [x + 100, 0, z], [x, 0, z], "sand");
-    if (z1 > end) sea.quad([x0 - 2, 0, z1 + 0.5], [x1 + 2, 0, z1 + 0.5], [x1 + 2, 0, end], [x0 - 2, 0, end], "sand");
-    return { banks: s.build(), water: sea.build(), level: SEA };
+    const parts = [seaSheet(-1100, 1100, -1500, end), seaSheet(w.a, w.b, w.z + 0.01, w.z + w.w)];
+    if (z1 > end) parts.push(seaSheet(x0 - 2, x1 + 2, end, z1 + 0.5));
+    const h = headAt(o);
+    return { banks: s.build(), water: joined(parts), level: SEA, shelter: [h.z - 34, h.z + 6] };
   },
   land(_p, o) {
     const { x, z } = headAt(o);
     return layHead(x, z);
   },
+  farHaze: 0.72,
   far(k: Kit) {
     // Islands on the horizon, one with its own small light, and the coast running away to the right.
-    const isle = (x: number, z: number, r: number, h: number, c: number) => {
-      k.m.use({ c: 0x8d8f8a, r: 0.95, p: PAT.none }).ball(x, -3, z, r * 1.06, h * 0.45, r * 0.55, 26, 7, 0);
-      k.m.use({ c, r: 0.95, p: PAT.leaf }).ball(x, -2, z, r, h, r * 0.5, 26, 8, 0);
+    // Each is a rough shore, a slope with woods on it and a broken back of rock: seen from high up it is land, never a flat oval.
+    const isle = (x: number, z: number, r: number, h: number, seed: number) => {
+      const n = 40;
+      const R = [1.0, 0.94, 0.8, 0.55, 0.3, 0.06];
+      const H = [-1.6, 0.5, 0.2, 0.52, 0.8, 1];
+      const at = (q: number, i: number): [number, number, number] => {
+        const a = ((i % n) / n) * Math.PI * 2;
+        const out = 1 + 0.16 * Math.sin(a * 2 + seed) + 0.12 * Math.sin(a * 5 + seed * 2) + 0.09 * (chance(i % n, seed) - 0.5);
+        const y = q < 2 ? H[q] : h * H[q] * (0.72 + 0.34 * Math.sin(a + seed * 1.7) ** 2 + 0.42 * (chance(i % n, q, seed) - 0.4));
+        return [x + Math.cos(a) * r * R[q] * out, y, z + Math.sin(a) * r * 0.46 * R[q] * out];
+      };
+      for (let q = 1; q < R.length; q++)
+        for (let i = 0; i < n; i++) {
+          const steep = chance(i, q * 7, seed);
+          const c = q === 1 ? 0xd9cfae : q === 2 ? (steep > 0.45 ? 0x8b8d86 : 0x7a9a5c) : steep > 0.78 ? 0x8f918a : [0x5f8a58, 0x6f9a60, 0x557f55][Math.floor(steep * 3.8) % 3];
+          k.m.use({ c, r: 0.95, p: PAT.none }).quad(at(q - 1, i + 1), at(q - 1, i), at(q, i), at(q, i + 1));
+        }
+      for (let i = 0; i < 26; i++) {
+        const a = chance(i, 3, seed) * 6.28;
+        const u = 0.25 + 0.5 * chance(i, 4, seed);
+        const [tx, tz] = [x + Math.cos(a) * r * u, z + Math.sin(a) * r * 0.46 * u];
+        const s = 2.2 + chance(i, 5, seed) * 2;
+        k.m.use(i % 3 ? S.leafDark : S.pine, 0.2).cyl(tx, h * (1 - u) * 0.75, tz, s, s * 2.2, 6, 0.2);
+      }
     };
-    isle(-330, -560, 90, 17, 0x7fa878);
-    isle(-215, -610, 52, 11, 0x8cb07f);
-    isle(120, -690, 120, 14, 0x82a886);
-    isle(420, -520, 160, 26, 0x7aa56f);
-    isle(560, -420, 170, 34, 0x6f9c68);
-    isle(-560, -480, 150, 30, 0x74a070);
-    k.m.use(S.white, 0).cyl(-215, 8, -610, 2.2, 13, 12, 1.6);
-    k.m.use(S.red, 0).cyl(-215, 21, -610, 2.4, 3, 12, 0.6);
-    for (let i = 0; i < 7; i++) k.box(395 + i * 13, 12 + (i % 3) * 2, -436 + i * 6, 6, 5 + (i % 2) * 2, 5, i % 2 ? S.white : S.cream, { bev: 0 });
+    isle(-330, -700, 92, 22, 1);
+    isle(-205, -790, 54, 15, 2);
+    isle(130, -860, 120, 19, 3);
+    isle(440, -700, 165, 34, 4);
+    isle(600, -560, 170, 40, 5);
+    isle(-590, -640, 150, 36, 6);
+    k.m.use(S.white, 0).cyl(-205, 11, -790, 2.4, 14, 12, 1.6);
+    k.m.use(S.red, 0).cyl(-205, 25, -790, 2.7, 3.4, 12, 0.6);
+    for (let i = 0; i < 7; i++) k.box(395 + i * 13, 9 + (i % 3) * 2, -655 + i * 5, 6, 5 + (i % 2) * 2, 5, i % 2 ? S.white : S.cream, { bev: 0 });
     // Sails far out.
     for (const [x, z] of [[-90, -420], [60, -520], [-20, -640], [210, -400]]) {
       k.box(x - 4, -1, z, 8, 1.2, 2.4, S.white, { bev: 0 });

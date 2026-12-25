@@ -336,7 +336,7 @@ export class WorldEngine {
     const [parcels] = await Promise.all([fetchLand(this.lux, place).catch(() => ((place = null), fetchLand(this.lux))), this.heroes.load(buildingFor(this.opts.level ?? 0))]);
     if (this.disposed) return;
     this.wearPlace(place);
-    this.land = new Land(this.lux, parcels, { people: 190, place });
+    this.land = new Land(this.lux, parcels, { people: 190, place, adopt: (m) => this.mats.adopt(m) });
     this.land.plain = this.bare;
     this.scene.add(this.land.root, this.land.shade);
     this.world({ level: this.opts.level ?? 0, features: [], tiers: [] });
@@ -2290,7 +2290,9 @@ export class WorldEngine {
     // Parked, it is a small thing on the grass; in the air it is the middle of the picture.
     this.plane?.look(!this.bare || this.inEffect > 0 || px / Math.max(1, camera.position.distanceTo(this.plane.root.position)) > 52);
     this.castShadows();
-    const alone = [this.glows.points, this.pools.mesh, this.cones.mesh, this.coins.sparks];
+    const alone = [this.glows.points, this.pools.mesh, this.cones.mesh, this.coins.sparks, land.hulls.mesh];
+    // (In the water lamps do have their glow: it is what makes the long streaks. The sky it works out itself.)
+    const wet = [this.pools.mesh, this.cones.mesh, this.coins.sparks, ...this.sky.all];
     if (this.stale > 0 && land.root.visible) {
       this.stale--;
       this.resting.spoil();
@@ -2301,7 +2303,7 @@ export class WorldEngine {
     if (land.root.visible) {
       this.near = this.quality === "high" && this.nearWater();
       // (Every other picture is enough for what the waves break up anyway.)
-      if (!this.near || !this.wet || (this.odd = !this.odd)) land.mirror(this.renderer, this.scene, camera, this.vw * this.fine, this.vh * this.fine, this.near ? 0.42 : 0, this.plane && !this.inEffect ? [...alone, this.plane.root] : alone);
+      if (!this.near || !this.wet || (this.odd = !this.odd)) land.mirror(this.renderer, this.scene, camera, this.vw * this.fine, this.vh * this.fine, this.near ? 0.42 : 0, this.plane && !this.inEffect ? [...wet, this.plane.root] : wet, 1 - clamp01((camera.position.y - 30) / 25));
     }
     this.wet = this.near;
     this.picture();
@@ -2313,7 +2315,7 @@ export class WorldEngine {
     const w = now.plan.water;
     const y = now.level;
     const p = this.camera.position;
-    if (p.y > 45) return false;
+    if (p.y > 55) return false;
     this.eye.setFromProjectionMatrix(this.eyeM.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse));
     return [[-90, w.z, 90, w.z + w.w], ...now.plan.pools].some(([x0, z0, x1, z1]) => {
       if (Math.max(0, p.z - z1, z0 - p.z) > 75) return false;
@@ -2338,7 +2340,7 @@ export class WorldEngine {
   private loose(): Object3D[] {
     const { land, sky } = this;
     const c = land.crowds;
-    const out: Object3D[] = [...sky.loose, land.folk.root, c.cars.root, c.wheels.root, c.moving.root, c.own.root, c.green.root, land.pads.mesh, land.water.mesh, this.ball, this.glows.points, this.pools.mesh, this.cones.mesh, this.coins.sparks];
+    const out: Object3D[] = [...sky.loose, land.folk.root, c.cars.root, c.wheels.root, c.moving.root, c.own.root, c.green.root, land.pads.mesh, land.water.mesh, land.hulls.mesh, this.ball, this.glows.points, this.pools.mesh, this.cones.mesh, this.coins.sparks];
     if (this.near) out.push(land.banks);
     if (this.air) out.push(this.air.points);
     if (this.plane) out.push(this.plane.root);
