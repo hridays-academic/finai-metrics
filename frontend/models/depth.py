@@ -41,7 +41,7 @@ def shape(x, y, w, h, kind="rect", q=0):
         return [(x - r, y), (x + r, y), (x + r, y + h), (x - r, y + h)]
     tall = {"round": 1.0, "low": 0.45, "point": 1.25, "foil": 1.2}[kind] * r
     sp = y + h - tall
-    k = (9, 5, 3)[q]
+    k = (6, 3, 3)[q]
     t = np.linspace(0, 1, k + 1)
     a = t * math.pi / 2
     if kind in ("round", "low"):
@@ -50,7 +50,7 @@ def shape(x, y, w, h, kind="rect", q=0):
         px, py = r * np.cos(a) ** 0.9, tall * (0.8 * np.sin(a) + 0.2 * t ** 3)
     if kind == "foil" and q < 2:  # small scoops along the arch
         n = 3 if w > 0.9 else 2
-        k = n * (5 if q == 0 else 3)
+        k = n * (3 if q == 0 else 2)
         t = np.linspace(0, 1, k + 1)
         a = t * math.pi / 2
         b = 0.88 + 0.12 * np.abs(np.sin(t * n * math.pi)) ** 0.7
@@ -97,7 +97,7 @@ def aged(s, ops, y0, y1, worn=True):
     p["M"] = M
 
 
-def wall(s, W, y0, y1, ops=(), tone=PSTUCCO, deep=0.38, x=0.0, trim=LIME):
+def wall(s, W, y0, y1, ops=(), tone=PSTUCCO, deep=0.38, x=0.0, trim=LIME, soft=True):
     """A thick wall along x, its outside at z 0, with its openings and what is in them."""
     if s.q == 2:
         s.quad((x - W / 2, y0, 0), (x + W / 2, y0, 0), (x + W / 2, y1, 0), (x - W / 2, y1, 0), tone)
@@ -110,7 +110,7 @@ def wall(s, W, y0, y1, ops=(), tone=PSTUCCO, deep=0.38, x=0.0, trim=LIME):
                 s.awning(o["w"] + 0.5, o["y"] + o["h"] + 0.3, 1.35, o["cloth"], drop=0.6, x=o["x"], z=0.05)
         return
     holes = [shape(o["x"], o["y"], o["w"], o["h"], o["kind"], s.q) for o in ops]
-    s.m.slab(rect(x - W / 2, y0, x + W / 2, y1), -deep, deep, tone, holes=holes, b=0.045 if s.q == 0 else 0.0, r=0.0, n=1, bn=1, back=False, cut=0.95 if s.q == 0 else 2.4)
+    s.m.slab(rect(x - W / 2, y0, x + W / 2, y1), -deep, deep, tone, holes=holes, b=0.045 if s.q == 0 and s.fine and soft else 0.0, r=0.0, n=1, bn=1, back=False, cut=1.5 if s.q == 0 else 0)
     aged(s, ops, y0, y1)
     for o, line in zip(ops, holes):
         {"win": window, "shop": stall_in, "door": leaf, "gap": lambda *_: None}[o["what"]](s, o, line, deep)
@@ -123,11 +123,11 @@ def band_round(s, o, line, tone, t=0.13, out=0.07):
     if s.q == 2:
         return
     x, y, w, h = o["x"], o["y"], o["w"], o["h"]
-    big = shape(x, y - 0.01, w + 2 * t, h + t * (1.2 if o["kind"] != "rect" else 1), "point" if o["kind"] == "foil" else o["kind"], s.q)
+    big = shape(x, y - 0.01, w + 2 * t, h + t * (1.2 if o["kind"] != "rect" else 1), "point" if o["kind"] == "foil" else o["kind"], 1)
     if s.q == 1:
         return
     with s.trim():
-        s.m.slab(big, -0.02, out + 0.02, tone, holes=[line], b=0.02, r=0.0, n=1, bn=1, back=False)
+        s.m.slab(big, 0.0, out, tone, holes=[line], b=0.0 if t < 0.15 else 0.025, r=0.0, n=1, bn=1, back=False)
 
 
 def window(s, o, line, deep):
@@ -140,17 +140,18 @@ def window(s, o, line, deep):
     if o.get("screen"):  # stone or wood lace
         lace(s, x, y, w, h, -0.16, o["screen"], line)
     else:
-        if o["kind"] == "rect":
+        if o["kind"] == "rect" and fine:
             for q in (-1, 1):
-                s.box(x + q * (w / 2 - 0.045) - 0.045, y, z, 0.09, h, 0.12, tone, b=0.015, n=n_(s), skip="z")
-            s.box(x - w / 2, y + h - 0.09, z, w, 0.09, 0.12, tone, b=0.015, n=n_(s), skip="z")
+                s.box(x + q * (w / 2 - 0.045) - 0.045, y, z, 0.09, h, 0.12, tone, n=0, skip="z")
+            s.box(x - w / 2, y + h - 0.09, z, w, 0.09, 0.12, tone, n=0, skip="z")
         elif fine:
-            s.rod([(a, b, z + 0.08) for a, b in line[1:]], r, tone, seg=5)
+            s.rod([(a, b, z + 0.08) for a, b in line[1::2]], r, tone, seg=4, caps=False)
             s.box(x - w / 2 + 0.02, y, z, 0.07, h * 0.5, 0.12, tone, n=0, skip="z")
             s.box(x + w / 2 - 0.09, y, z, 0.07, h * 0.5, 0.12, tone, n=0, skip="z")
-        s.box(x - w / 2, y, z, w, 0.09, 0.14, tone, b=0.015, n=n_(s), skip="z")
+        if fine:
+            s.box(x - w / 2, y, z, w, 0.09, 0.14, tone, n=0, skip="z")
         s.box(x - 0.035, y, z, 0.07, h - (0.06 if o["kind"] == "rect" else w * 0.12), 0.1, tone, n=0, skip="z")
-        if h > 1.3:
+        if h > 1.3 and fine:
             s.box(x - w / 2, y + h * 0.62, z, w, 0.07, 0.1, tone, n=0, skip="z")
     bars = o.get("bars")
     if bars and fine:
@@ -163,7 +164,7 @@ def window(s, o, line, deep):
         s.box(x - w / 2 - 0.2, y - 0.13, -0.04, w + 0.4, 0.13, 0.3, st, b=0.03, n=n_(s), skip="z")
         if fine:
             for q in (-1, 1):
-                s.box(x + q * (w / 2) - 0.07, y - 0.3, 0, 0.14, 0.18, 0.17, st, b=0.03, n=1, skip="z")
+                s.box(x + q * (w / 2) - 0.07, y - 0.3, 0, 0.14, 0.18, 0.17, st, n=0, skip="zY")
     if o.get("hood"):
         hood(s, x, y + h + (0.2 if o["kind"] == "rect" else 0.24), w + 0.7, o.get("hood_out", 0.5), o["hood"])
     sh = o.get("shut")
@@ -188,11 +189,11 @@ def shutter(s, q, w, h, tone):
         s.box(a, 0, -0.03, w, h, 0.06, tone, n=0)
         return
     t = 0.075
-    s.box(a, 0, -0.03, t, h, 0.06, tone, b=0.012, n=1)
-    s.box(a + w - t, 0, -0.03, t, h, 0.06, tone, b=0.012, n=1)
+    s.box(a, 0, -0.03, t, h, 0.06, tone, n=0)
+    s.box(a + w - t, 0, -0.03, t, h, 0.06, tone, n=0)
     for v in (0.0, h * 0.5 - t / 2, h - t):
         s.box(a + t, v, -0.03, w - 2 * t, t, 0.06, tone, b=0.012, n=0, skip="xX")
-    k = max(4, int(h / 0.17))
+    k = max(4, int(h / 0.2))
     for i in range(k):
         v = t + (h - 2 * t) * (i + 0.5) / k
         with s.at(a + w / 2, v, 0, rx=0.6):
@@ -264,13 +265,13 @@ def leaf(s, o, line, deep):
         return
     s.box(x - w / 2 - 0.04, y, z - 0.1, w + 0.08, h + 0.04, 0.12, tone, n=0, skip="z")
     if s.q == 0:
-        for q in (-1, 1):
+        for q in (-1, 1) if not o.get("plain") else ():
             for j, (a, b) in enumerate(((0.08, 0.3), (0.42, 0.22), (0.68, 0.16))):
                 s.box(x + q * w * 0.25 - w * 0.17, y + h * a, z, w * 0.34, h * b, 0.06, tone, b=0.03, n=1, skip="z")
             for j in range(4):
                 for k in (-1, 1):
-                    s.ball(x + q * w * 0.25 + k * w * 0.19, y + h * (0.05 + 0.27 * j), z + 0.03, 0.035, IRONB, seg=6, rings=4)
-            s.torus(x + q * 0.12, y + h * 0.4, z + 0.07, 0.075, 0.018, IRONB, seg=10, tube=4)
+                    s.ball(x + q * w * 0.25 + k * w * 0.19, y + h * (0.05 + 0.27 * j), z + 0.03, 0.035, IRONB, seg=5, rings=3)
+            s.torus(x + q * 0.12, y + h * 0.4, z + 0.07, 0.075, 0.018, IRONB, seg=8, tube=3)
         s.box(x - 0.035, y, z, 0.07, h * 0.95, 0.07, tone, n=0, skip="z")
 
 
@@ -288,9 +289,14 @@ def stall_in(s, o, line, deep):
     s.quad((b, y, back), (b, y, -deep), (b, y + h, -deep), (b, y + h, back), wood)
     s.quad((a, y + h, back), (b, y + h, back), (b, y + h, 0), (a, y + h, 0), wood)
     s.quad((a, y + 0.005, 0), (b, y + 0.005, 0), (b, y + 0.005, back), (a, y + 0.005, back), FLOOR)
-    fine = s.q == 0
+    fine = s.q == 0 and s.fine
     kind = o.get("sells", ("spice", "cloth", "pots", "fruit", "lamps")[int(rng.integers(5))])
     ch = 0.72
+    if s.q == 1:
+        s.box(a + 0.1, y, -deep - 0.75, w - 0.16, ch + 0.2, 0.62, Tone(int(HEAPS[int(rng.integers(8))]), "gravel", 0.9), n=0, skip="yz")
+        if o.get("cloth") is not None:
+            shade(s, x, y + h + o.get("up", 0.28), w + o.get("wide", 0.5), o.get("out", 1.5), o["cloth"], o.get("drop", 0.62), plain=o.get("plain", False), tilt=o.get("tilt", 0.0))
+        return
     s.box(a + 0.1, y, -deep - 0.75, w - 0.16, ch, 0.62, TEAK, b=0.025, n=n_(s), skip="yz")
     if fine:
         k = max(2, int(w / 0.8))
@@ -307,14 +313,14 @@ def stall_in(s, o, line, deep):
             if yy > y + h - 0.35:
                 break
             s.box(a + 0.05, yy, back + 0.05, w - 0.06, 0.05, 0.34, TEAK, n=0, skip="z")
-            m = int(w / 0.3)
+            m = int(w / 0.36)
             for i in range(m):
                 c = Tone(int(HEAPS[int(rng.integers(8))] if kind != "cloth" else DYES[int(rng.integers(8))]), "clean", 0.45)
                 gx = a + 0.2 + i * (w - 0.35) / max(1, m - 1)
                 if kind == "cloth":
                     s.box(gx - 0.12, yy + 0.05, back + 0.08, 0.24, 0.2 + 0.12 * (i % 2), 0.26, c.but(layer="weave", r=0.9), b=0.03, n=1, skip="z")
                 else:
-                    s.cyl(gx, yy + 0.05, back + 0.22, 0.09, 0.24 + 0.05 * (i % 3), c, seg=7, n=1)
+                    s.cyl(gx, yy + 0.05, back + 0.22, 0.09, 0.24 + 0.05 * (i % 3), c, seg=6, n=0, b=0)
         for i in range(max(1, int(w / 0.75))):  # on hooks under the lintel
             hx, L = a + 0.4 + i * 0.75, 0.3 + 0.18 * float(rng.random())
             if hx > b - 0.2:
@@ -344,7 +350,7 @@ COPPERY = Tone(0xb8663a, "clean", 0.35, 0.9)
 
 def goods(s, x, y, z, kind, i, rng):
     """One heap, bolt or bowl on a counter."""
-    n = seg(s, 11, 6, 4)
+    n = seg(s, 9 if s.fine else 6, 6, 4)
     if kind == "cloth":
         for j in range(3):
             s.box(x - 0.24, y + j * 0.11, z - 0.2, 0.48, 0.1, 0.42, Tone(DYES[(i * 3 + j * 2) % 8], "weave", 0.9), b=0.035, n=n_(s))
@@ -355,12 +361,12 @@ def goods(s, x, y, z, kind, i, rng):
             s.lathe([(r * 0.6, 0), (r, r * 0.9), (r * 0.7, r * 1.7), (r * 0.45, r * 1.9), (r * 0.6, r * 2.2), (0, r * 2.2)], [BRASSY, CLAY, COPPERY][i % 3], r=0.03, n=1, seg=n)
             return
         s.lathe([(0.17, 0), (0.25, 0.14), (0, 0.14)], ROPE, r=0.02 if s.q == 0 else 0, n=1, seg=n)
-        if kind == "fruit" and s.q == 0:
+        if kind == "fruit" and s.q == 0 and s.fine:
             c = Tone([0xf28a1e, 0xc8322a, 0x8fae3a, 0xf0c02e][i % 4], "clean", 0.45)
             for j, (r, m) in enumerate(((0.14, 6), (0.07, 3), (0.0, 1))):
                 for k in range(m):
                     a = k / m * TAU + j
-                    s.ball(math.cos(a) * r, 0.18 + j * 0.095, math.sin(a) * r, 0.072, c, seg=7, rings=5)
+                    s.ball(math.cos(a) * r, 0.18 + j * 0.095, math.sin(a) * r, 0.075, c, seg=6, rings=4)
         else:
             s.lathe([(0.23, 0.14), (0.02, 0.42), (0, 0.42)], Tone(HEAPS[int(rng.integers(8))], "gravel", 0.9), r=0.02 if s.q == 0 else 0, n=1, seg=n)
 
@@ -498,8 +504,12 @@ def storey(s, w, d, y0, y1, tone=PSTUCCO, ops=None, cz=0.0, cx=0.0, deep=0.38, s
     with s.at(cx, 0, cz):
         for side in sides:
             at, W = s.face(side, w, d)
+            q = s.q
+            if side == "b" and q == 0:
+                s.q = 1  # (nobody stands behind it)
             with at:
-                wall(s, W, y0, y1, (ops or {}).get(side, ()), tone, deep, trim=trim)
+                wall(s, W, y0, y1, (ops or {}).get(side, ()), tone, deep, trim=trim, soft=side == "f")
+            s.q = q
 
 
 def lid(s, w, d, y, tone=FLOOR, cx=0.0, cz=0.0):
@@ -521,7 +531,7 @@ def edge(s, w, d, y, tone=PSTUCCO, h=0.9, t=0.26, kind="solid", cx=0.0, cz=0.0, 
                     W -= 2 * t
                 line, holes = rect(-W / 2, y - 0.02, W / 2, y + h), []
                 if kind == "stepped":
-                    n = max(2, int(round(W / 1.15)))
+                    n = max(2, int(round(W / 1.45)))
                     c = W / n
                     pts = [(W / 2, y - 0.02)]
                     for i in range(n)[::-1]:
@@ -529,9 +539,9 @@ def edge(s, w, d, y, tone=PSTUCCO, h=0.9, t=0.26, kind="solid", cx=0.0, cz=0.0, 
                         pts += [(m + c * 0.5, y + h * 0.55), (m + c * 0.36, y + h * 0.55), (m + c * 0.36, y + h * 0.8), (m + c * 0.2, y + h * 0.8), (m + c * 0.2, y + h), (m - c * 0.2, y + h), (m - c * 0.2, y + h * 0.8), (m - c * 0.36, y + h * 0.8), (m - c * 0.36, y + h * 0.55)]
                     line = [(-W / 2, y - 0.02), *pts, (-W / 2, y + h * 0.55)]
                 elif kind == "pierced":
-                    n = max(2, int(W / 0.52))
-                    holes = [shape(-W / 2 + (i + 0.5) * W / n, y + 0.24, 0.26, h - 0.44, "round", s.q) for i in range(n)] if s.q == 0 else []
-                s.m.slab(line, -t, t, tone, holes=holes, b=0.035 if s.q == 0 else 0, r=0.0, n=1, bn=1, cut=1.6 if s.q == 0 and kind != "stepped" else 0)
+                    n = max(2, int(W / (0.6 if s.fine else 0.95)))
+                    holes = [shape(-W / 2 + (i + 0.5) * W / n, y + 0.24, 0.26, h - 0.44, "round", 2) for i in range(n)] if s.q == 0 else []
+                s.m.slab(line, -t, t, tone, holes=holes, b=0.035 if s.q == 0 and s.fine and kind == "solid" and side in "fr" else 0, r=0.0, n=1, bn=1, cut=1.6 if s.q == 0 and kind != "stepped" else 0)
                 aged(s, (), y - 0.4, y + h)
                 if kind in ("solid", "pierced") and cap is not None:
                     s.box(-W / 2 - (0.05 if side in "fb" else 0), y + h, -t - 0.05, W + (0.1 if side in "fb" else 0), 0.1, t + 0.1, cap, b=0.03, n=n_(s))
@@ -548,11 +558,11 @@ def course(s, w, d, y, out=0.16, h=0.18, tone=LIME, teeth=0.0, cx=0.0, cz=0.0, s
             with at:
                 s.box(-W / 2 - e, y, -0.02, W + 2 * e, h, out + 0.02, tone, b=0.03, n=n_(s), skip="z")
                 if s.q == 0:
-                    s.box(-W / 2 - e * 0.5, y - 0.08, -0.02, W + e, 0.08, out * 0.55 + 0.02, tone, b=0.02, n=1, skip="zY")
+                    s.box(-W / 2 - e * 0.5, y - 0.08, -0.02, W + e, 0.08, out * 0.55 + 0.02, tone, n=0, skip="zY")
                     if teeth:
                         n = int(W / teeth)
                         for i in range(n):
-                            s.box(-W / 2 + (i + 0.5) * W / n - 0.07, y - 0.24, -0.02, 0.14, 0.17, out * 0.8, tone, b=0.02, n=0, skip="zY")
+                            s.box(-W / 2 + (i + 0.5) * W / n - 0.08, y - 0.24, 0, 0.16, 0.17, out * 0.8, tone, n=0, skip="zY")
 
 
 def beams(s, w, y, z=0.0, out=0.35, step=0.62, tone=DARKWOOD):

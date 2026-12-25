@@ -13,6 +13,7 @@ from places import export_place  # noqa: E402
 from desert import cloth, plain  # noqa: E402
 import kit  # noqa: E402
 from bazaar_town import NEAR  # noqa: E402
+from bazaar_far import FAR, TOWERS  # noqa: E402
 
 LIMEW = Tone(0xfaf1df, "concrete", 0.8)
 SAND = Tone(0xd98f62, "concrete", 0.85)
@@ -65,6 +66,35 @@ def canopy(s):
         s.rod([(0, 3.85, 0), (0, 3.3, 0)], 0.015, IRON, seg=3)
         s.lathe([(0.05, 3.3), (0.24, 3.05), (0.2, 2.75), (0.05, 2.62)], LAMP, r=0.02, n=1, seg=sg(s, 10, 6))
     s.lay(8.0, 4.6, 5)
+
+
+def laneCloth(s):
+    """Cloth tied between two house fronts, 5.2 apart along x: no poles, so nothing stands in the way."""
+    k = (8, 4, 2)[s.q]
+    f = lambda u, v: np.stack([(u - 0.5) * 4.9, 4.75 - 0.5 * np.sin(np.pi * u) * (0.75 + 0.25 * np.sin(np.pi * v)) + 0.25 * (v - 0.5) * (u - 0.4), (0.5 - v) * 3.1], -1)
+    s.sheet(f, k, k, PCLOTH)
+    s.sheet(lambda u, v: f(u, 1 - v) - np.stack([0 * u, 0 * u + 0.03, 0 * u], -1), k, k, PCLOTH)
+    if s.q < 2:
+        for u in (0.0, 1.0):
+            for v in (0.0, 1.0):
+                p = f(np.array(u), np.array(v))
+                s.rod([p, p + ((u - 0.5) * 1.0, 0.25, 0)], 0.02, ROPE, seg=3)
+    s.lay(5.6, 3.2, 5)
+
+
+def laneLamps(s):
+    """Lamps and small flags on a rope from wall to wall, 5.2 apart along x."""
+    n = (9, 5, 3)[s.q]
+    at = lambda u: np.array([(u - 0.5) * 5.4, 4.9 - 0.7 * math.sin(math.pi * u), 0.0])
+    s.rod([at(i / 10) for i in range(11)] if s.q < 2 else [at(0), at(0.5), at(1)], 0.018, ROPE, seg=3)
+    for i in range(n):
+        p = at((i + 0.7) / (n + 0.4))
+        if i % 2 == 0:
+            s.ball(p[0], p[1] - 0.2, 0, 0.13, Tone(0xffd98a, "clean", 0.4, g=1.0), seg=(9, 6, 4)[s.q], rings=(6, 4, 3)[s.q])
+        elif s.q < 2:
+            c = Tone(CLOTHS[(i // 2) % 6], "canvas", 0.9)
+            s.box(p[0] - 0.12, p[1] - 0.34, -0.01, 0.24, 0.32, 0.02, c, n=0)
+    s.lay(5.4, 0.3, 5)
 
 
 def garland(s):
@@ -269,7 +299,8 @@ def kite(s):
 
 # ---------- The city ----------
 
-THINGS = {f.__name__: (f, True) for f in (*NEAR, canopy, garland, spicestall, dyed, handcart, brass, jali, kiosk, shikara, flametree, kite)}
+THINGS = {f.__name__: (f, True) for f in (*NEAR, *FAR, laneCloth, laneLamps, canopy, garland, spicestall, dyed, handcart, brass, jali, kiosk, shikara, flametree, kite)}
+THINGS.update({f.__name__: (f, False) for f in (*TOWERS, FAR[3], FAR[4])})
 
 if __name__ == "__main__":
     export_place("bazaar", THINGS)

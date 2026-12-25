@@ -171,13 +171,15 @@ def courtHouse(s):
     at, W = s.face("f", w, d)
     with at:
         if s.q < 2:  # the passage: its walls and its ceiling of beams
+            n = len(big)
+            for i in range(n):
+                (x0, y0), (x1, y1) = big[i], big[(i + 1) % n]
+                if max(y0, y1) > 0.1:
+                    s.quad((x1, y1, -f + 0.3), (x1, y1, -0.3), (x0, y0, -0.3), (x0, y0, -f + 0.3), PSTUCCO, cut=2 if s.q == 0 and abs(y0 - y1) > 2 else 1)
             for q in (-1, 1):
-                pts = [(q * 1.72, 0, -0.35), (q * 1.72, 0, -f + 0.35), (q * 1.72, 4.9, -f + 0.35), (q * 1.72, 4.9, -0.35)]
-                s.quad(*(pts if q < 0 else pts[::-1]), PSTUCCO, cut=3 if s.q == 0 else 1)
                 s.box(q * 1.72 - 0.25, 0, -f * 0.75, 0.5, 0.5, f * 0.5, SANDST, b=0.04, n=n_(s), skip="y")
-            s.quad((-1.72, 4.9, -f), (1.72, 4.9, -f), (1.72, 4.9, 0), (-1.72, 4.9, 0), SOOT)
             for i in range(5 if s.q == 0 else 0):
-                s.box(-1.7, 4.62, -0.5 - i * 0.52, 3.4, 0.22, 0.16, DARKWOOD, n=0, skip="xX")
+                s.box(-1.5, 3.7, -0.5 - i * 0.52, 3.0, 0.16, 0.14, DARKWOOD, n=0)
             o = dict(x=0, y=0.02, w=3.4, h=4.7, kind="foil")
             band_round(s, o, big, SANDST, 0.3, 0.16)
             for q in (-1, 1):  # its doors, thrown open
@@ -187,7 +189,7 @@ def courtHouse(s):
                         for a in range(3):
                             for b in range(5):
                                 s.ball((0.35 + a * 0.45) * (1 if q < 0 else -1), 0.35 + b * 0.62, 0.07, 0.05, BRASSY, seg=6, rings=4)
-            lantern(s, 0, 4.5, -f * 0.5, 0.3, 0)
+            lantern(s, 0, 3.35, -f * 0.5, 0.3, 0)
             s.box(-2.35, 0, 0.0, 0.42, 2.3, 0.34, SANDST, b=0.05, n=n_(s), skip="z")
             s.box(1.93, 0, 0.0, 0.42, 2.3, 0.34, SANDST, b=0.05, n=n_(s), skip="z")
         else:
@@ -394,6 +396,10 @@ def galleryHall(s):
                 s.quad((-W / 2 + 0.4, y, -0.4), (W / 2 - 0.4, y, -0.4), (W / 2 - 0.4, y, -0.6 - back), (-W / 2 + 0.4, y, -0.6 - back), FLOOR)
             for y in (g - 0.12, h - 0.05):
                 s.quad((-W / 2 + 0.4, y, -0.6 - back), (W / 2 - 0.4, y, -0.6 - back), (W / 2 - 0.4, y, -0.4), (-W / 2 + 0.4, y, -0.4), SOOT)
+            for q in (-1, 1):
+                x = q * (W / 2 - 0.42)
+                pts = [(x, 0.04, -0.4), (x, 0.04, -0.6 - back), (x, h, -0.6 - back), (x, h, -0.4)]
+                s.quad(*(pts if q < 0 else pts[::-1]), PSTUCCO, cut=2)
             for x in xs:
                 lantern(s, x, 3.5, -0.5 - back * 0.5, 0.24, int(x))
                 if s.q == 0:

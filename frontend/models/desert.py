@@ -728,9 +728,11 @@ def towerGate(s):
     s.lay(17, d + 1.6, H + 5)
 
 
+from desert_town import BLOCKS, FAR, NEAR  # noqa: E402
+
 THINGS = {f.__name__: (f, True) for f in (
-    mudA, mudB, windhouse, soukrow, serai, tent, fort, camel, camelleg, camelrest, palm, scrub, reeds, mudwall, rugs, pots, well)}
-for f in (riad, palace, towerStar, towerGate):
+    *NEAR, *FAR, tent, fort, camel, camelleg, camelrest, palm, scrub, reeds, mudwall, rugs, pots, well)}
+for f in BLOCKS:
     THINGS[f.__name__] = (f, False)
 
 if __name__ == "__main__":
