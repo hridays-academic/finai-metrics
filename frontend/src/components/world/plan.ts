@@ -287,7 +287,9 @@ export class Plan {
             const s = b.s ?? 1;
             return Math.abs(b.x - x) < (turned ? d : w) * s + 2.5 && Math.abs(b.z - z) < (turned ? w : d) * s + 2.3;
           }) || T.some((t) => Math.abs(t.x - x) < 3.3 && Math.abs(t.z - z) < 3.1)) continue;
-          this.yard(x, z, chance(x, z, 91), i + j * 7);
+          // (Never in rows: some places stay empty, the rest shift a little.)
+          if (chance(x, z, 93) < 0.3) continue;
+          this.yard(x + (chance(x, z, 94) - 0.5) * 1.5, z + (chance(x, z, 95) - 0.5) * 1.4, chance(x, z, 91), i + j * 7);
         }
     }
   }

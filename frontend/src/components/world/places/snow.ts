@@ -373,7 +373,7 @@ export const place: Place = {
     ]);
   },
   far() {},
-  sky: { day: [0x1a66cc, 0x74b6ee, 0xe4f0fa], dusk: [0x2c3a8e, 0xc06a9a, 0xffb070], ground: 0xb9c8de, clouds: 6, lift: 0.34, haze: 0.42 },
+  sky: { day: [0x1a66cc, 0x74b6ee, 0xe4f0fa], dusk: [0x2c3a8e, 0xc06a9a, 0xffb070], ground: 0xb9c8de, clouds: 6, lift: 1.15, haze: 0.42 },
   top: { colour: 0xe4edf9, much: 1 },
   air: { kind: "snow", many: 1100, colour: 0xffffff },
   globe: { land: 0xe9eff6 },

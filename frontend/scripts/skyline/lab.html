@@ -14,6 +14,7 @@
       else localStorage.removeItem("stackly-graphics");
       const { TECH } = await import("/src/components/world/lux.ts");
       for (const k of (q.get("off") ?? "").split(",")) if (k) TECH[k] = false; // one technique away: noise, normal, rough, ao, ...
+      for (const k of (q.get("on") ?? "").split(",")) if (k) TECH[k] = true;
       const { WorldEngine } = await import("/src/components/world/engine.ts");
       const b = (q.get("box") ?? "0,0.1,1,0.86").split(",").map(Number);
       const e = new WorldEngine(document.getElementById("host"), { level: Number(q.get("level") ?? 0), reduced: q.has("still"), trade: q.get("trade") ?? undefined, named: q.has("named"), place: q.get("place") ?? undefined, frame: () => new DOMRect(b[0] * innerWidth, b[1] * innerHeight, b[2] * innerWidth, b[3] * innerHeight) });
