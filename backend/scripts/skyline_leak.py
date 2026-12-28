@@ -15,10 +15,13 @@ def get(u,body=None):
 BOOK=json.loads((Path(__file__).resolve().parent.parent/"data"/"skyline_lessons.json").read_text())
 IDEAS={t["idea"]:BOOK["ideas"][t["idea"]] for d in BOOK["days"] for t in d["turns"]}
 NAME=re.compile(r"nirma|nirupama|karsanbhai|ferrero|nutella|supercrema|giandujot|\bkinder\b|nintendo|yamauchi|game ?boy|famicom|ultra hand",re.I); bad=[]
+# A loading-screen fact, only this sentence (lib/businessFacts.ts). Take it out of both if the hidden Nintendo day is ever played again.
+FACT="Nintendo began in 1889, making playing cards."
 html=get(U+"/"); files=set(re.findall(r'/assets/[\w.-]+\.(?:js|css)',html)); seen=set(); total=0
 while files-seen:
     f=(files-seen).pop(); seen.add(f); t=get(U+f); total+=len(t)
     files|={"/assets/"+x for x in re.findall(r'[\w-]+-[\w-]{8}\.(?:js|css)',t)}
+    t=t.replace(FACT,"")
     if NAME.search(t): bad.append(("name in",f, NAME.search(t).group(0)))
     for w in ("skyline_ideas","sasta bazaar","Families wait there while their grain","dhobi ghat","let the shopkeeper use it","money back guarantee","nut paste","seal of quality","swing the controller","calculator screen","for lazy people","hazelnut paste"):
         if w.lower() in t.lower(): bad.append((w,f))
