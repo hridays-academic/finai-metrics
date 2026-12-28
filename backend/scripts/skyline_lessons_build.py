@@ -6,9 +6,13 @@ with facts; a question's "facts:" lines say what each fact means for it. The rec
 """
 import json
 import re
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent / "skyline_lessons"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from app.services.skyline_meaning import meaning  # noqa: E402
+
 OUT = Path(__file__).resolve().parent.parent / "data" / "skyline_lessons.json"
 LEVELS = {"100": 0, "85": 1, "50": 2, "25": 3, "no": 9}
 LEAST = 60  # right answers for each question
@@ -106,7 +110,7 @@ def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
                 tr["answers"].append({"id": f"a{len(tr['answers']) + 1:03d}", "tier": LEVELS[level], "why": why, "say": ways(cell)})
         else:
             key, _, value = line.partition(": ")
-            assert key in ("question", "hint", "lack", "makes", "link", "kinds") and value and not BANNED.search(value), at
+            assert key in ("question", "hint", "lack", "makes", "link", "kinds", "apart") and value and not BANNED.search(value), at
             tr[key] = value
     assert len(turns) == 5, path.name
     assert len({ideas[t["idea"]]["family"] for t in turns}) == 5, (path.name, "five different families")
@@ -122,6 +126,18 @@ def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
         for a in tr["answers"]:
             for s in a["say"]:
                 assert seen.setdefault(s, a["id"]) == a["id"], (where, "twice", s)
+        # Said another way, an answer means the same and must score the same. "apart:" names the ways that only look the same
+        # ("pizza cutter" is a tool, "cutting pizza" a job); they are matched just as they are said.
+        apart = [w for w in tr.get("apart", "").split(" ; ") if w]
+        listed = {s for a in tr["answers"] for s in a["say"]}
+        assert set(apart) <= listed, (where, "apart, but not an answer", set(apart) - listed)
+        held: dict[frozenset, tuple[int, str]] = {}
+        for a in tr["answers"]:
+            for s in a["say"]:
+                m = meaning(s)
+                if m and s not in apart:
+                    level, first = held.setdefault(m, (a["tier"], s))
+                    assert level == a["tier"], (where, f"the same meaning with two scores: {first!r} and {s!r}")
         more = []
         for says, facts in book:
             rule = next((r for r in tr["facts"] if r[0] in facts), None)
@@ -135,7 +151,7 @@ def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
             assert low <= n <= high, (where, n, "answers at level", level, "it must be", low, "to", high)
         out.append({"kind": "typed", "idea": tr["idea"], "title": tr["title"], "stage": i, "question": tr["question"], "hint": tr["hint"],
                     "link": link(tr["link"], idea, where), "answers": tr["answers"], "more": more,
-                    **({"kinds": {"why": tr["kinds"], "fits": tr["fits"], "never": tr["never"]}} if tr["fits"] else {}), **({"lack": True} if tr.get("lack") else {}), **({"makes": makes(tr["makes"])} if "makes" in tr else {}), "real": {k: real[tr["idea"]][k] for k in ("text", "source")}})
+                    **({"kinds": {"why": tr["kinds"], "fits": tr["fits"], "never": tr["never"]}} if tr["fits"] else {}), **({"lack": True} if tr.get("lack") else {}), **({"apart": apart} if apart else {}), **({"makes": makes(tr["makes"])} if "makes" in tr else {}), "real": {k: real[tr["idea"]][k] for k in ("text", "source")}})
     return {"turns": out}
 
 

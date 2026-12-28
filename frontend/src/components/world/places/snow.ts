@@ -5,7 +5,7 @@
 // under copper roofs, larch towers, towers like peaks of ice.
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { layLand, layRange, layRiver, SOFT, wild, type Bank } from "../ground";
-import { BLOCK_D, chance, LANE, Plan, riverMid, stroll, type Homes, type TownSize } from "../plan";
+import { BLOCK_D, chance, LANE, Plan, riverMid, stroll, type Gear, type Homes, type TownSize } from "../plan";
 import { pose, reach, track } from "./moves";
 import type { Piece } from "../city";
 import type { Place } from "./place";
@@ -215,6 +215,13 @@ class Snow extends Plan {
     if (own) x = Math.max(this.out.plot[0] + 2.2 + 2.6 * k, Math.min(this.out.plot[2] - 2.2 - 2.6 * k, x)); // (clear of the hedge)
     if (this.clear(x, z)) this.put(this.out.green, "fir", x, z, { s: k, ry: i + chance(z, x) });
   }
+  protected gear() {
+    return {
+      yard: [["hut", COATS[0], 0.12], ["woodpile", undefined, 0.1], ["sleigh", undefined, 0.5], ["skirack", undefined, 0.2]] as Gear[],
+      green: [["snowman", undefined, 0.3], ["bench", undefined, Math.PI]] as Gear[],
+      side: [["woodpile", undefined, 1.5], ["skirack", undefined, 1.57]] as Gear[],
+    };
+  }
   protected own(i: number, j: number, w: number, d: number, r: number, v: number): boolean {
     const { type } = this.o;
     const B = this.out.build;
@@ -224,7 +231,7 @@ class Snow extends Plan {
       const x = type < 5 ? 1.5 : 8;
       this.put(B, "clocktower", x, -11, { tint: 0xf6efe0, s: type < 2 ? 0.74 : 1 });
       this.put(this.out.things, "sleigh", x + 14, -2.4, { ry: 0.2 });
-      this.chalets(x + 9.5, w - 0.4, -1.8, 0, 1);
+      this.chalets(x + 11.8, w - 0.4, -1.8, 0, 1);
       return true;
     }
     if (this.far > 1.2 + type * 0.75 + (r - 0.5) * 0.7 && !(j === 0 && Math.abs(i) < 3)) {

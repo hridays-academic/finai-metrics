@@ -8,7 +8,7 @@ import type { Kit } from "../kit";
 import { S } from "../kit";
 import { SOFT, Sheet } from "../ground";
 import { PAT } from "../mesher";
-import { BLOCK_D, chance, LANE, Plan, stroll, type Homes, type TownPlan, type TownSize } from "../plan";
+import { BLOCK_D, chance, LANE, Plan, stroll, type Gear, type Homes, type TownPlan, type TownSize } from "../plan";
 import { pose } from "./moves";
 import { joined, seaSheet } from "../water";
 import type { Piece } from "../city";
@@ -266,6 +266,13 @@ class Harbour extends Plan {
     if (this.at[0] === 0 && this.at[1] === 0 && Math.abs(i) % 3 === 0) return super.tree(x, z, s, i);
     const own = this.at[0] === 0 && this.at[1] === 0 && z < this.out.plot[3] + 2; // (your own plot, not the bank)
     if (this.clear(x, z)) this.put(this.out.green, "shorepine", x, z, { s: s * (own ? 0.58 : 1) * (0.85 + 0.25 * chance(x, z)), ry: (chance(z, x) - 0.5) * 0.9 });
+  }
+  protected gear() {
+    return {
+      yard: [["nets", undefined, 0.15], ["crates", HULLS[0], 0.1], ["dory", HULLS[1], 1.2], ["crates", HULLS[3], 1.4]] as Gear[],
+      green: [["buoys", undefined, 0.2], ["bench", undefined, Math.PI]] as Gear[],
+      side: [["crates", HULLS[2], 0.4], ["buoys", undefined, 1.4]] as Gear[],
+    };
   }
   protected own(i: number, j: number, w: number, d: number, r: number, v: number): boolean {
     const { type } = this.o;

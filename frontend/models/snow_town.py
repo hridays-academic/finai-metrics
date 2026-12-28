@@ -11,7 +11,7 @@ from places import PPLANK
 BEAM = Tone(0x4c3322, "wood", 0.7)
 LOG = Tone(0x8a5c36, "wood", 0.7)
 OLDLOG = Tone(0x6f4a30, "wood", 0.8)
-PSTONE = Tone(0xd2ccc4, "stone", 0.95)
+PSTONE = Tone(0xd9d4cc, "stone", 0.9)
 FIELD = Tone(0x8b8f96, "stone", 0.85)
 PALEW = Tone(0xf5efe2, "planks", 0.6)
 CREAM = Tone(0xf6efe0, "concrete", 0.85)

@@ -9,13 +9,13 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Kit } from "../kit";
 import { layLand, layRange, layRiver, Sheet, SOFT, wild, type Bank } from "../ground";
 import { PAT } from "../mesher";
-import { BLOCK_D, BLOCK_W, chance, LANE, Plan, type Homes, type TownSize } from "../plan";
+import { BLOCK_D, BLOCK_W, chance, LANE, Plan, type Gear, type Homes, type TownSize } from "../plan";
 import { pose, track } from "./moves";
 import type { Piece } from "../city";
 import type { Place } from "./place";
 
 const MUD = [0xd9a06a, 0xcf9058, 0xe2b482, 0xc98350, 0xe8c398];
-const PALE = [0xf0dcb8, 0xe2b98a, 0xe9c9a0, 0xd9a878, 0xf3e6cc, 0xcf9a72];
+const PALE = [0xf6ead2, 0xe2b98a, 0xf0c2a4, 0xd9a878, 0xf8f0de, 0xcf8a66, 0xe8d49c, 0xe3a88c];
 const GLASS = [0x7fc0c8, 0x9fc8d0, 0xd8b878, 0x8fb4c8];
 const CLOTH = [0xc8372d, 0x1f8a8a, 0xe89a2c, 0x7a2f6a, 0x2f5fa8];
 
@@ -23,8 +23,8 @@ const TOWN: Homes = {
   size: { towerHouse: [11.6, 9.8], terraceHome: [11.6, 8.4], windHouse: [9.9, 9], soukRow: [17, 8], potterHouse: [9.8, 10.6], weaverHouse: [7.8, 7.4], granary: [11.6, 8], teaHouse: [12, 9], caravanInn: [15.8, 14.4] },
   order: ["towerHouse", "weaverHouse", "caravanInn", "windHouse", "soukRow", "granary", "teaHouse", "terraceHome", "potterHouse"],
   walls: {
-    towerHouse: [0xc07a48, 0xd2955f, 0xb86e44], terraceHome: [0xe6bf8c, 0xd9a068, 0xeed6b0], windHouse: [0xe2b27c, 0xf0dcb8, 0xd49a66], soukRow: [0xd49c66, 0xe4bc8a, 0xc98a58], potterHouse: [0xc9855a, 0xdca676],
-    weaverHouse: [0xe9d2a8, 0xd8a470, 0xdfae8a], granary: [0xd9a670, 0xcf9560], teaHouse: [0xf0dfc0, 0xe0b080, 0xd8b090], caravanInn: [0xd08c58, 0xdca878],
+    towerHouse: [0xc07a48, 0xd2955f, 0xb86e44], terraceHome: [0xf6ead2, 0xe9b89a, 0xf0dcb0], windHouse: [0xe2b27c, 0xf6ead2, 0xe8c48c], soukRow: [0xd49c66, 0xe4bc8a, 0xc98a58], potterHouse: [0xc9855a, 0xdca676],
+    weaverHouse: [0xe3a88c, 0xf4e4c4, 0xe6c878], granary: [0xd9a670, 0xcf9560], teaHouse: [0xf8f0de, 0xf0c2a4, 0xe8d49c], caravanInn: [0xd08c58, 0xdca878],
   },
   aside: { terraceHome: 0.6, granary: 0.3 },
 };
@@ -233,6 +233,13 @@ class Desert extends Plan {
     if (own) x = Math.max(this.out.plot[0] + 3.2, Math.min(this.out.plot[2] - 3.2, x));
     if (this.clear(x, z)) this.put(this.out.green, "palm", x, z, { s: s * (own ? 0.72 : 0.95) * (0.8 + 0.4 * chance(x, z)), ry: i * 1.7 + chance(z, x) });
   }
+  protected gear() {
+    return {
+      yard: [["tent", CLOTH[0], 0.2, 0.8], ["rugs", undefined, 0.1], ["camelrest", CLOTH[1], 0.5], ["pots", undefined, 0.3]] as Gear[],
+      green: [["pots", undefined, 0.5], ["bench", undefined, Math.PI]] as Gear[],
+      side: [["rugs", undefined, 1.57], ["pots", undefined, 1.5]] as Gear[],
+    };
+  }
   protected own(i: number, j: number, w: number, d: number, r: number, v: number): boolean {
     const { type } = this.o;
     const B = this.out.build;
@@ -253,12 +260,12 @@ class Desert extends Plan {
     this.patch(0, -d, w, 0, 0.03, type >= 2 ? "square" : "meadow");
     const tower = type >= 5 && TOWERS[`${i},${j}`];
     if (tower) {
-      this.put(B, tower, w * 0.36, -d / 2, { tint: tower === "windTower" ? PALE[v % 6] : GLASS[v % 4] });
+      this.put(B, tower, w * 0.36, -d / 2, { tint: tower === "windTower" ? PALE[v % 8] : GLASS[v % 4] });
       for (let q = 0; q < 4; q++) this.tree(w * 0.72 + (q % 2) * 7, -5 - q * 5, 0.9, q + v);
       return true;
     }
     if ((type >= 5 && this.far > 1.6 && r < 0.75) || (type >= 3 && this.far > 1.2 && r > 0.5)) {
-      for (let q = 0; q < 2; q++) this.put(B, (v + q) % 2 ? "archFlats" : "shadeFlats", w * (0.25 + q * 0.5), -7.4, { tint: PALE[(v + q * 2) % 6], s: 0.98 });
+      for (let q = 0; q < 2; q++) this.put(B, (v + q) % 2 ? "archFlats" : "shadeFlats", w * (0.25 + q * 0.5), -7.4, { tint: PALE[(v + q * 3) % 8], s: 0.98 });
       if (d > 24) this.earth(0.4, w - 0.4, -d + 1.4, Math.PI, v + 3);
       return true;
     }
@@ -307,7 +314,7 @@ class Desert extends Plan {
     super.bank(this.out.road[1]);
   }
   protected instead(n: number): Partial<Piece> {
-    return { kind: n % 2 ? "archFlats" : "shadeFlats", tint: PALE[n % 6], s: 0.98 };
+    return { kind: n % 2 ? "archFlats" : "shadeFlats", tint: PALE[n % 8], s: 0.98 };
   }
   protected yard(x: number, z: number, n: number, i: number) {
     if (n < 0.45) this.tree(x, z, 0.8, i);
@@ -369,7 +376,7 @@ export const place: Place = {
     field: [9, 0x7fa04a, 0.95],
   },
   plan: Desert,
-  walls: { under: [0.4, 0.21, 0.1], keep: 0.655 },
+  walls: { under: [0.4, 0.21, 0.1], keep: 0.685 },
   wet: { body: [0.02, 0.24, 0.27], shore: [0.2, 0.66, 0.6], calm: 0.045, foam: 0.25, murk: 0.75, deep: 1.1 },
   water(p, o) {
     const river = layRiver(p.water, o.type >= 5, o.type >= 5 ? QUAY : STREAM);

@@ -6,7 +6,7 @@
 import { Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { SOFT, layRange, wild, layLand, layRiver, type Bank } from "../ground";
-import { BLOCK_D, BLOCK_W, chance, LANE, Plan, ROAD, type Homes, type TownPlan, type TownSize } from "../plan";
+import { BLOCK_D, BLOCK_W, chance, LANE, Plan, ROAD, type Gear, type Homes, type TownPlan, type TownSize } from "../plan";
 import { pose, track } from "./moves";
 import type { Piece } from "../city";
 import type { Place } from "./place";
@@ -297,7 +297,8 @@ class Bazaar extends Plan {
     }
     // Sellers and buyers.
     for (const [r, s, side, turn] of [[0, 4.4, 1.5, 0], [0, 10.6, -1.7, 2.6], [0, 11.4, -1.1, -0.6], [1, 3, 1.7, 0.4], [1, 8.2, -1.6, 2], [2, 3.4, 1.4, 0.2], [2, 4.2, 0.6, 3.2]]) this.out.still.push({ at: [runs[r].at(s, side)[0], 0, runs[r].at(s, side)[1]], face: turn });
-    this.way = [P[0], P[1], P[2], runs[2].at(9, 0)];
+    // (Clear of the steps at the first bend and of the last house on the other side.)
+    this.way = [P[0], runs[0].at(15.6, -0.75), runs[1].at(14.6, 0.1), runs[2].at(8.4, 0.7)];
     this.lined = T.slice(mine);
     // (The street has its own paving, over the crossing's.)
     this.patch(px0 - 9, pz0 - 80, px0 + 1.5, pz0 - 2, 0.075, "square");
@@ -309,6 +310,13 @@ class Bazaar extends Plan {
     const go = (q: number) => this.way.map(([x, z], i) => [x + (i > 1 ? 0 : q), 0, z - (i > 1 ? q : 0)] as [number, number, number]);
     const path = [...go(0.55), ...go(-0.55).reverse()];
     for (let i = 0; i < (this.o.lean ? 2 : 5); i++) this.out.walks.push({ path, speed: 1.05, start: (i + 0.1 * Math.sin(i * 2.4)) / 5, drift: 1.2 });
+  }
+  protected gear() {
+    return {
+      yard: [["spicestall", CLOTH[0], 0.12], ["dyed", undefined, 0.05], ["brass", undefined, 0.4], ["handcart", CLOTH[1], 0.7]] as Gear[],
+      green: [["brass", undefined, 0.2], ["bench", undefined, Math.PI]] as Gear[],
+      side: [["spicestall", CLOTH[2], -1.57], ["handcart", CLOTH[3], 1.5]] as Gear[],
+    };
   }
   protected own(i: number, j: number, w: number, d: number, r: number, v: number): boolean {
     const { type } = this.o;

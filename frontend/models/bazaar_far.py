@@ -117,6 +117,9 @@ def stepFlats(s):
     storey(s, w, d, 0, 4.0, PSTUCCO, {"f": [shop(x, 0.05, 2.9, 2.9, "low", seed=70 + i, cloth=DYES[(i * 3) % 8], out=1.5, tilt=0.08 * (i % 3 - 1)) for i, x in enumerate((-5.9, -2.4, 2.4, 5.9))] + [door(0, 0.1, 1.4, 2.6, "round", tone=GREENW, band=True)], "r": [win(-2.5, 1.2, 1.1, 1.5, bars=True), win(2.5, 1.2, 1.1, 1.5, bars=True)], "l": [win(0, 1.2, 1.1, 1.5, bars=True)], "b": [win(x, 1.2, 1.2, 1.5) for x in (-5, 0, 5)]})
     y = 4.0
     for i, (ww, cx) in enumerate(((16.0, 0), (16.0, 0), (12.4, -1.8), (8.6, -3.7))):
+        fine = s.q
+        if i > 1:  # (high up, nobody sees the bevels)
+            s.q = max(1, fine)
         with s.at(cx, 0, 0):
             flat_floor(s, ww, d - (1.6 if i > 1 else 0), y, 3.0, i, PSTUCCO, (GREENW, BLUEW, REDW, GREENW)[i], (6, 6, 4, 3)[i])
             with s.at(0, 0, (d - (1.6 if i > 1 else 0)) / 2):
@@ -126,6 +129,7 @@ def stepFlats(s):
                         carved(s, x, y + 0.05, 3.2, 2.3, 1.05, 2, TEAK, None, "cross", TERRA, drop=0.6)
                     else:
                         s.balcony(x, y + 0.1, 3.0, 1.1, rail=IRONB, slab=LIME, solid=None if (i + k) % 3 == 1 else PSTUCCO)
+        s.q = fine
         y += 3.0
         if i == 1:
             edge(s, 16.0, d, y, PSTUCCO, 0.8, kind="pierced")
@@ -148,6 +152,9 @@ def galleryFlats(s):
     storey(s, w, d, 0, 3.8, PBRICK, {"f": [shop(x, 0.05, 2.7, 2.8, "round", seed=80 + i, cloth=DYES[(i * 5 + 2) % 8] if i != 2 else None, out=1.3) for i, x in enumerate((-5.7, -2.0, 1.7, 5.4))], "r": [win(0, 1.2, 1.2, 1.5, "round")], "l": [win(-2, 1.2, 1.2, 1.5, "round"), win(2, 1.2, 1.2, 1.5, "round")], "b": [win(x, 1.2, 1.1, 1.5) for x in (-5, 0, 5)]})
     y = 3.8
     for i in range(n):
+        fine = s.q
+        if i > 1:
+            s.q = max(1, fine)
         flat_floor(s, w, d, y, fh, i + 3, PSTUCCO, (BLUEW, GREENW)[i % 2], 6)
         with s.at(0, 0, d / 2):
             s.box(-w / 2, y - 0.16, 0, w, 0.18, 1.6, LIME, b=0.03, n=n_(s), skip="z")
@@ -164,6 +171,7 @@ def galleryFlats(s):
                         s.box(-6 + k * 1.05 + i, y + 0.35, 1.56, 0.8, 0.75, 0.04, Tone(DYES[(k * 3 + i) % 8], "canvas", 0.9), n=0)
             else:
                 s.box(-w / 2, y, 1.4, w, 0.85, 0.1, LIME, n=0, skip="y")
+        s.q = fine
         y += fh
     with s.at(0, 0, d / 2):
         for k in range(6):

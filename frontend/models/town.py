@@ -16,6 +16,7 @@ import numpy as np  # noqa: E402
 import kit  # noqa: E402
 from arch import *  # noqa: E402,F403
 from arch import Site  # noqa: E402
+from flats import FLATS  # noqa: E402
 from fronts import FRONTS  # noqa: E402
 from folk import _Shift  # noqa: E402
 
@@ -63,41 +64,6 @@ def shopA(s):
     s.parapet(w, d, top + 0.3, 0.7, tone=PBRICK, cap=STONE)
     s.clutter(w, d, top + 0.36, tank=True, vents=1, stair=False, plant=2)
     s.lay(w, d, top + 1)
-
-
-# ---------- Flats ----------
-
-def flatsA(s):
-    """Five floors of painted flats: balconies with plants and washing, tanks on the roof."""
-    w, d, fh, n = 15.4, 9.0, 3.1, 5
-    b = 6
-    door = {"f": {(2, 0), (3, 0)}}
-    s.body(w, d, 0, n, fh, b, 3, PSTUCCO, style=PAIR, skip=door)
-    at, W = s.face("f", w, d)
-    cw = W / b
-    with at:
-        s.door(0, 0.02, 2.0, 2.6, tone=WOOD, steps=1, hood=WHITE)
-        for j in range(1, n):
-            for i in (0.5, 4.5) if s.q < 2 else (0.5, 4.5):
-                s.balcony(-W / 2 + (i + 0.5) * cw, j * fh + 0.12, cw * 1.86, 1.15, solid=WHITE if j % 2 else None)
-        for x in (-cw, cw):  # two piers from the ground to the top
-            if s.q < 2:
-              with s.trim():
-                s.box(x - 0.16, 0, 0, 0.32, n * fh, 0.28, WHITE, b=0.04, n=1 if s.q == 0 else 0, skip="z")
-    at, W = s.face("b", w, d)
-    with at:
-        if s.q < 2:
-            for x in (-W * 0.3, W * 0.3):  # rainwater pipes, and a cooler under some windows
-                s.rod([(x, 0, 0.1), (x, n * fh, 0.1)], 0.07, WHITE, seg=8 if s.q == 0 else 4)
-            for j in range(1, n):
-                for i in range(0, b, 2):
-                    x = -W / 2 + (i + (j % 2) + 0.5) * cw
-                    s.box(x - 0.42, j * fh + 0.12, 0, 0.84, 0.56, 0.36, STEEL, b=0.04, n=1 if s.q == 0 else 0, skip="z")
-    top = n * fh
-    s.ledge(w, d, top - 0.04, 0.26, 0.3, WHITE)
-    s.parapet(w, d, top + 0.2, 0.85, tone=PSTUCCO, cap=WHITE)
-    s.clutter(w, d, top + 0.26, vents=2, plant=3)
-    s.lay(w, d, top + 1.1)
 
 
 # ---------- Offices ----------
@@ -152,7 +118,9 @@ def towerA(s):
     s.lay(w, d, y2 + 1.5)
 
 
-BUILDINGS = {f.__name__: (f, fine) for f, fine in [(houseA, True), (shopA, True), (flatsA, False), (officeA, False), (towerA, False), *FRONTS]}
+BUILDINGS = {f.__name__: (f, fine) for f, fine in [(houseA, True), (shopA, True), (officeA, False), (towerA, False), *FRONTS]}
+for _k, _f in FLATS.items():
+    BUILDINGS[_k] = (_f, False)
 
 
 def export(out, draft=False, only=None, file="town", every=BUILDINGS):

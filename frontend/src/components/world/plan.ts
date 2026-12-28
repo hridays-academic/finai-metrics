@@ -41,6 +41,8 @@ export interface Walk {
   /** How far ahead of or behind their place they wander: never enough to reach the next one. */
   drift?: number;
 }
+/** One small thing: its kind, colour, how far it is turned, its size. */
+export type Gear = [string, number?, number?, number?];
 export interface TownPlan {
   build: Piece[];
   green: Piece[];
@@ -266,7 +268,7 @@ export class Plan {
     const own = Math.min(this.o.radius, 13) / Math.hypot(cx, cz);
     const [bare, slope] = this.room();
     this.out.build.forEach((b, n) => {
-      if (!b.kind.startsWith("tower")) return;
+      if (!/^tower(?!House)/.test(b.kind)) return;
       const [dx, dz] = [b.x - cx, b.z - cz];
       const away = Math.hypot(dx, dz);
       const turn = Math.abs(Math.atan2(dx, -dz) - Math.atan2(-cx, cz)) - (8.5 * (b.s ?? 1)) / away - own;
@@ -279,7 +281,7 @@ export class Plan {
   /** Between and behind the city's buildings: gardens and trees, not bare paving. */
   private yards() {
     const { build, green, things, still, ground } = this.out;
-    const half = (k: string) => (/^tower/.test(k) ? [8.7, 8.4] : /gate|mahal|fort|palace|fishhall|hall/.test(k) ? [11, 9] : /quay[AB]|gasse|hav|cottage|mud|chalet|house|shop[ABC]$/.test(k) ? [5.2, 5.2] : [8, 6]);
+    const half = (k: string) => (/^tower(?!House)/.test(k) ? [8.7, 8.4] : /gate|mahal|fort|palace|fishhall|hall/.test(k) ? [11, 9] : /quay[AB]|gasse|hav|cottage|mud|chalet|house|shop[ABC]$/.test(k) ? [5.2, 5.2] : [8, 6]);
     for (const l of this.lots) {
       if (l.far > (this.o.lean ? 2.4 : 6.4) || Math.max(Math.abs(l.x0), Math.abs(l.x1)) > 320) continue;
       // (As while the block was filled: a place's trees keep to your own plot when no block is.)
@@ -497,6 +499,7 @@ export class Plan {
       const cz = Math.min(z0 + 6, -2);
       for (const [dx, dz, c] of [[-2.6, -1.6, 0xd8432f], [2.4, 0.6, 0xf0a52e], [-1.6, 3.4, 0x2f9a78]]) this.put(this.out.spare, "table", cx + dx, cz + dz, { tint: c, ry: dx });
     }
+    if (!grand && type >= 2) this.furnish(px0, px1, front);
     if (!grand) {
       this.hedge(px0 + 0.65, pz0, px0 + 0.65, z1 - 2, 1);
       this.hedge(px1 - 0.65, pz0, px1 - 0.65, z1 - 2, 1);
@@ -507,6 +510,30 @@ export class Plan {
     for (let i = 0; i < n; i++) this.tree(px0 + 2.5 + ((i + 0.5) * (px1 - px0 - 5)) / n + (chance(i, type) - 0.5) * 3, pz0 + 3 + chance(i, 7) * 1.4, (0.85 + chance(i, 2) * 0.35) * (radius > 30 ? 1.3 : 1), i * 2 + type);
     this.tree(px0 + 3, z0 + 0.5, grand ? 1.3 : 0.95, type + 1);
     this.tree(px1 - 2.6, z0 - 1.5, grand ? 1.3 : 0.95, type);
+  }
+
+  /** What stands about on your plot, in the yard to the left and on the lawn or paving to the right: small, and gone where an upgrade needs the space. */
+  private furnish(px0: number, px1: number, front: number) {
+    const { foot, door, type } = this.o;
+    const [x0, z0, x1, z1] = foot;
+    const { yard, green, side } = this.gear();
+    const put = (g: Gear | undefined, x: number, z: number) => g && this.put(this.out.things, g[0], x, z, { ry: g[2] ?? 0, tint: g[1], s: g[3] ?? 1 });
+    const w = x0 - px0 - 3.6;
+    const spots: [number, number][] = [[0.24, 0.12], [0.76, 0.1], [0.24, 0.5], [0.78, 0.46]];
+    spots.forEach(([u, v], i) => put(yard[i], px0 + 2 + w * u, z0 + 2 + (z1 - z0 - 5) * v));
+    const mid = Math.min(front - 3.2, z1 + 3.4);
+    const right = Math.max(door.x + 7, x1 - 6);
+    [right, Math.min(px1 - 5.4, right + 7.5)].forEach((x, i) => (type < 4 || i) && put(green[i], x, mid));
+    put(side[0], px1 - 3.6, z0 + 3.4);
+    put(side[1], x1 + 3.4, z1 - 3.2);
+  }
+  /** Which things those are: [kind, colour, turned, size]. */
+  protected gear(): { yard: Gear[]; green: Gear[]; side: Gear[] } {
+    return {
+      yard: [["stall", 0xd8432f, 0.12], ["stall", 0x2f7fc0, -0.08], ["bench", undefined, Math.PI / 2], ["topiary"]],
+      green: [["bed", undefined, 0, 1.4], ["bench", undefined, Math.PI]],
+      side: [["topiary"], ["bed", undefined, Math.PI / 2, 1.2]],
+    };
   }
 
   protected estate(px0: number, px1: number, pz0: number, front: number) {
@@ -628,6 +655,8 @@ export class Plan {
 
   // ---------- Blocks ----------
 
+  /** The last row laid that faces you: the block it is in, and how far back each of its houses reaches. */
+  declare private row?: { at: [number, number]; homes: { x0: number; x1: number; z: number }[] };
   /**
    * Houses side by side from x0 to x1, fronts at z, facing `ry` (0 or half a turn): as many as fit, never two of a kind next
    * to each other, at least `gap` between them and what is left over shared out as alleys. ok: whether the ground is free.
@@ -641,9 +670,12 @@ export class Plan {
     const got: string[] = [];
     const m = H.order.length;
     let w = 0;
+    // A row that looks away from you backs on to the one before it, so its houses are no deeper than the ground behind those.
+    const behind = ry && this.row?.at === this.at ? this.row.homes : [];
     for (let k = n; got.length < 12; k += 1 + (got.length % 3 === 2 ? 1 : 0)) {
       const last = got[got.length - 1];
-      const fits = (q: string) => q !== last && w + H.size[q][0] + gap <= x1 - x0;
+      const room = (q: string) => behind.every((b) => b.x1 < x0 + w - 1.5 || b.x0 > x0 + w + H.size[q][0] + 3 || z + H.size[q][1] + 0.35 + gap * 0.5 < b.z);
+      const fits = (q: string) => q !== last && w + H.size[q][0] + gap <= x1 - x0 && room(q);
       let kind = H.order[k % m];
       if (!fits(kind)) kind = H.order.find((q) => !got.includes(q) && fits(q)) ?? "";
       if (!kind) break;
@@ -652,12 +684,15 @@ export class Plan {
     }
     const each = gap + (x1 - x0 - w) / Math.max(1, got.length);
     let s = x0;
+    const homes: { x0: number; x1: number; z: number }[] = [];
+    if (!ry) this.row = { at: this.at, homes };
     return got.map((kind, i) => {
       const [W, D] = H.size[kind];
       const back = D / 2 + (i % 3 === 1 ? 0.35 + gap * 0.5 : 0);
       const x = s + each / 2 + W / 2;
       this.put(this.out.build, kind, x - Math.cos(ry) * (H.aside?.[kind] ?? 0), z - Math.cos(ry) * back, { ry, tint: H.walls[kind][Math.floor(chance(n, i, 81) * H.walls[kind].length)] });
       s += W + each;
+      homes.push({ x0: x - W / 2, x1: x + W / 2, z: z - back - D / 2 });
       return { kind, x, edge: s, w: W, d: D };
     });
   }

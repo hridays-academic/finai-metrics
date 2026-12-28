@@ -8,6 +8,7 @@ link: Somebody has to dig it up, catch it or grow it before anyone can use it. J
 kinds: all of that comes from nature, before any factory touches it.
 fits 25: mineral metal gemstone rock fruit vegetable nut grain plant tree flower wood seafood animal weather water_body herb spice meat fuel natural_fibre mushroom landform dairy fur_thing
 never: device machine vehicle clothing toy furniture public_building appliance tool software plastic person job
+apart: fish
 answers:
 100 | It's older or stranger than anything in a shop. | fossils = fossil = dinosaur bones ; meteorite = meteorites ; peat ; obsidian = pumice = volcanic rock = lava ; ideas for inventions = inspiration
 85 | Few people know where it really comes from. | pearls = pearl ; maple syrup = tree sap = sap ; seaweed = kelp = algae ; sponges = natural sponge = sea sponge ; beeswax = wax ; truffles = truffle ; cork ; amber ; lithium = cobalt = uranium
@@ -26,6 +27,7 @@ link: Tickets aren't the only money a cinema takes. Everything it earns by selli
 kinds: some cinemas sell that beside the popcorn.
 fits 25: snack sweet soft_drink frozen_dessert sandwich_dish alcohol juice toy hot_drink
 never: vehicle public_building animal furniture tool appliance weapon footwear
+apart: games
 answers:
 100 | Someone always forgets one. | earplugs for the loud bits = earplugs = ear plugs ; tissues for sad films = tissues = umbrellas = umbrella
 100 | It's worth more to a fan than to the cinema. | old seats = old cinema seats = old film reels = used posters = film reels = old posters = props = signed photos = autographs = film props
@@ -47,8 +49,8 @@ answers:
 50 | A film's story lives on in other shapes. | dvds = dvd = blu ray = blu rays
 50 | Drivers pay to leave the car close to the door. | parking = car park = parking spaces = parking tickets = valet parking
 50 | Someone always forgets one. | glow sticks = pyjamas = slippers = hats = caps = bags = tote bags = film costumes = costumes = masks
-50 | It earns extra on people who are already there. | toy = film merchandise ; popcorn bucket = collectable buckets = refill ; film night membership = loyalty card = subscription = unlimited card ; voucher ; party bags = kids parties ; screen hire = rent the screen = private hire
-25 | It costs little to make and people pay a lot for it. Cinemas love it. | popcorn = pop corn = giant popcorn = caramel popcorn = pop corns = salted popcorn = cheese popcorn = popcorn buckets = corn
+50 | It earns extra on people who are already there. | toy = film merchandise ; popcorn bucket = collectable buckets = refill ; film night membership = loyalty card = subscription = unlimited card ; voucher ; party bags = kids parties ; private hire
+25 | It costs little to make and people pay a lot for it. Cinemas love it. | popcorn = pop corn = giant popcorn = caramel popcorn = pop corns = salted popcorn = cheese popcorn = corn
 25 | Salty snacks make people thirsty, so the two sell together. | drinks = cold drinks = coke = cola = soft drinks = drink = thums up = soda = fizzy drinks = pepsi = beverages = sprite ; water = bottled water = water bottles
 25 | A long film makes people hungry. | snacks = food = food for eat during the film = snack = things to eat = food court = food and drink = snack packs ; sweets = candy = sweats = pick and mix = gummy bears = lollipops ; chocolate = choclate = chocolates = chocolate bars ; ice cream = ice creem = ice creams = ice lollies
 25 | Hot food turns a film into an evening out. | hot dogs = hotdogs = hot dog = sausages ; nachos = nachoes = tortilla chips ; pizza = pizzas ; burgers = burger = burgurs ; wraps ; fries = chips = french fries = crisps = wafers ; sushi = noodles = pasta = meals
@@ -100,7 +102,7 @@ answers:
 25 | Everybody could pick some up for nothing, so it wouldn't be worth anything. | leaves = leafs = leaf = leaves of the trees because everybody can take ; sand = sand of the beach = sandcastles ; stones = rocks = stone = pebbles = rock ; grass ; sticks = sticks from the garden = twigs = dirt = mud = dust = soil
 25 | It would go bad before you could spend it. | food = fruit = food because it goes bad = fresh food ; bananas = banana = bannana ; milk = milk because it goes sour = curd = yoghurt = cream ; eggs = egg ; bread = sandwiches = toast
 25 | You'd lose it as soon as you opened your hand. | water = wotter = sea water ; rain = rain water ; air = wind = oxygen = gas
-25 | It rots, so nobody could save it for next year. | tomatoes = tomatos = vegetables = salad = lettuce = potatoes ; mangoes ; apples = oranges = strawberries = grapes = apple = pumpkins = watermelon ; cheese = smelly cheese ; fish ; meat = chicken = sausages = dead fish ; cake = cakes = biscuits = cookies ; pizza = samosas = idli = pasta = doughnuts = burger ; flowers = flowers that die = roses = plants
+25 | It rots, so nobody could save it for next year. | tomatoes = tomatos = vegetables = salad = lettuce = potatoes ; mangoes ; apples = oranges = strawberries = grapes = apple = pumpkins = watermelon ; cheese = smelly cheese ; fish ; meat = sausages = dead fish ; cake = cakes = biscuits = cookies ; pizza = samosas = idli = pasta = doughnuts = burger ; flowers = flowers that die = roses = plants
 25 | You couldn't carry enough of it to go shopping. | piano = pianos = a piano
 25 | It would run away, or need feeding. | cats = cat = cats because they run away ; dogs = dog = kittens = hamsters
 25 | It grows by itself, so there'd be far too much of it. | hair = toenails = fingernails = nails
@@ -110,9 +112,9 @@ answers:
 25 | It blows away in the first breeze. | flour = sugar = salt = rice = powder = confetti = cotton wool
 25 | Nobody would want to take it from you. | poo = gobar = cow dung = snot = rubbish = garbage = trash = spit = vomit = pee = ear wax = boogers = bogeys ; babies = husbands = teachers
 25 | There aren't any left, so nobody could ever pay. | unicorns = dodos = dragons = mammoths
-25 | It's dangerous to keep under the bed. | lions = tigers = crocodiles = sharks = uranium = nuclear waste
+25 | It's dangerous to keep under the bed. | lions = tigers = crocodiles = uranium = nuclear waste
 25 | It would rot, melt or break before you could spend it. | melons = peaches ; carrots = onions ; sandwich = burgers = chips = crisps ; custard = jam ; bacon = raw meat = raw chicken ; snowflakes = icicles ; coke ; spaghetti
-25 | It's everywhere, so nobody would swap anything for it. | gravel ; litter ; acorns ; fog ; seaweed = dandelions = daisies ; used tissues = tissue
+25 | It's everywhere, so nobody would swap anything for it. | gravel ; litter ; acorns ; fog ; seaweed = dandelions = daisies ; used tissues
 25 | Try getting that into a purse. | bears = wild animals
 25 | You couldn't split it, count it or keep it. | maths books
 no | That works well. It lasts, it's easy to carry, and there isn't too much of it. | gold = silver = coins = gold coins = silver coins = platinum = copper coins = bronze coins = pennies = cents = copper = diamonds = jewels = bronze
@@ -127,6 +129,7 @@ link: When prices in general keep rising, the same money buys less than before. 
 kinds: prices like that have gone up over the years.
 fits 25: food_all drink vehicle clothing footwear house furniture fruit vegetable meat dairy sweet snack bread alcohol jewellery metal
 never: computer_thing phone_thing weather
+apart: water bottle
 answers:
 100 | It's so small that few people notice it creeping up. | matches = box of matches = candles = pencils = needles = buttons = string = nails ; public toilets = phone box call = shoe shine = plastic bags = carrier bags
 100 | Pay is a price as well: the price of somebody's time. | pocket money = tooth fairy money ; tips
@@ -144,7 +147,7 @@ answers:
 50 | The bill for keeping a home running grows too. | electricity = electricity bill = heating = coal = lpg cylinder = gas cylinder = light bill = firewood
 50 | Skilled people are paid more than they were. | school fees = school = the school of the children = education = tuition ; university = college = college fees = degree = university fees ; doctor = the doctor = hospital visit = a hospital visit = dentist = hospital = operations = healthcare
 50 | Taxes and makers' costs have both pushed it up. | cigarettes = tobacco = cigars
-50 | Someone's wages are part of the price, and wages have gone up. | bus fares = train fares = flight tickets ; childcare = nursery = babysitters ; gym membership = swimming = swimming lessons ; theme parks = festival tickets ; car repairs = mot ; prescriptions = vets = vet bills ; school trips = school dinners = school lunches ; builders = plumbers = cleaners ; delivery
+50 | Someone's wages are part of the price, and wages have gone up. | bus fares = train fares = flight tickets ; childcare = nursery = babysitters ; gym membership = swimming = swimming lessons ; theme parks = festival tickets ; car repairs = mot ; prescriptions = vets = vet bills ; school trips = school dinners = school lunches ; delivery
 50 | There isn't much more of it, but more people want it. | gold rings ; football players = footballers = transfer fees ; trading cards = pokemon cards = lego = lego sets ; vintage clothes ; land in the city = office space = houses in london
 25 | Almost everything does. The same coin buys less each year. | everything = all things = most things = food = groceries = everything you buy = almost everything = everything in shops
 25 | It's still the same loaf, but the price has gone up many times. | bread = bred = loaf of bread = a loaf of bread = price of the bread = roti = a loaf = loaf ; milk = milc = pint of milk = bottle of milk
@@ -152,10 +155,10 @@ answers:
 25 | Oil prices have risen a long way since then. | petrol = pertol = fuel = gas for the car = the gas for the car = diesel = gas = gasoline = filling the car
 25 | A treat that cost a coin now costs a note. | sweets = candy = lollies = toffees = bubblegum = penny sweets ; chocolate = choclate = mars bar = a mars bar = chocolate bar = chocolate bars ; biscuits = snacks
 25 | Farms, trucks and shops all pay more now, so shoppers do too. | eggs = egg ; rice = flour = wheat = atta = pasta ; sugar = kilo of sugar = a kilo of sugar = salt = spices ; vegetables = vegtables ; potatoes = potatos = onions = tomatoes = carrots ; fruit = apples = bananas = mangoes = oranges ; meat = chicken = mutton ; fish = beef ; butter ; cheese = ghee = oil ; cooking oil = dal = yoghurt
-25 | Tickets go up a little every few years, and it adds up. | bus tickets = ticket of the bus = bus fare = auto fare = bus ticket = bus rides = bus ride = the bus
+25 | Tickets go up a little every few years, and it adds up. | bus tickets = ticket of the bus = auto fare = bus ticket = bus rides = bus ride = the bus
 25 | Newer ones do more, and prices in general have risen as well. | cars = car = new car = motorbike
 25 | It used to take a few coins, and now it takes a card. | toys = toy = dolls = marbles = games
-25 | Investors want it when prices rise, so its price rises too. | gold = gold jewellery = jewellery = silver = gold ring = diamonds
+25 | Investors want it when prices rise, so its price rises too. | gold = gold jewellery = jewellery = silver = diamonds
 25 | Prices of the things that make it have gone up. | clothes = dresses = shirts = saris = jeans = dress = suits = uniforms ; shoes = my school shoes = school shoes = boots = trainers ; shampoo = toothpaste = washing powder
 25 | Skilled people are paid more than they were. | medicine = medicines = tablets
 25 | A big day has always been dear, and it's dearer now. | flowers = roses = bouquet = presents = christmas trees
@@ -163,9 +166,9 @@ answers:
 25 | Taxes and makers' costs have both pushed it up. | beer = wine = whisky = alcohol = pint of beer
 25 | Pay is a price as well: the price of somebody's time. | wages = salary = salaries = pay = hiring people = workers = a day's work = maid
 25 | There's only so much of it, and more people want it each year. | beach house = land by the sea = parking space = farm = burial plot = grave ; ivory ; saffron = vanilla = caviar = lobster = oysters
-25 | The price tag has climbed year after year. | shopping = the weekly shop ; freddo = snickers = kit kat ; mcdonalds = big mac = fast food = takeaway = kfc ; crisps packet = coke = fizzy drinks = water bottle ; energy = energy bills = bills ; a home ; bread and butter ; garlic ; lpg ; playstation = video games = ps5 = xbox games ; football shirts = nikes = school uniform ; tv licence = netflix = spotify = streaming ; phone = phones = iphone = iphones ; private school = tuition fees ; olive oil = avocado = avocados ; toilet paper = nappies
+25 | The price tag has climbed year after year. | shopping = the weekly shop ; freddo = snickers = kit kat ; mcdonalds = big mac = fast food = takeaway = kfc ; coke = fizzy drinks = water bottle ; energy = energy bills = bills ; a home ; bread and butter ; garlic ; lpg ; playstation = video games = ps5 = xbox games ; football shirts = nikes = school uniform ; tv licence = netflix = spotify = streaming ; phone = phones = iphone = iphones ; private school = tuition fees ; olive oil = avocado = avocados ; toilet paper = nappies
 25 | There isn't much more of it, but more people want it. | pint ; coffee beans = cocoa = orange juice
-no | That's cheaper now. Better machines cut the price. | computers = calculators = phone calls = televisions = tv = tvs = laptops = digital cameras = international calls = calling abroad = memory cards = long distance calls = colour television = a colour television = dvd players = cd players = video recorders = trunk calls = black and white tv = pocket calculator = radio = emails = the internet = computer = calculator = solar panels = mobile phones
+no | That's cheaper now. Better machines cut the price. | computers = calculators = phone calls = televisions = tv = tvs = laptops = digital cameras = international calls = calling abroad = memory cards = long distance calls = colour television = a colour television = dvd players = cd players = video recorders = trunk calls = black and white tv = pocket calculator = radio = emails = the internet = computer = calculator = solar panels
 no | That was free then, and it's free now. | air = love = sunshine = happiness = rain = hug = a hug = smiles = fresh air = friends = time = sleep = gravity = wikipedia = nothing
 
 [5] competitive-market | Stall after stall
@@ -195,7 +198,7 @@ answers:
 25 | One seller's is as good as the next, so a high price sends you to the next stall. | vegetables = vegtables = veg = fruits and vegetables = fresh vegetables = fruit and veg ; fruit = fruits = fresh fruit ; tomatoes = tomatos = tomato ; potatoes = potatoe = potato ; onions = onyons = onion ; apples = apple ; bananas = bannanas = banana
 25 | Shoppers can compare ten of them in two minutes. | clothes = cheap clothes = clothing = shirts = kurtis = dresses = tops = trousers ; t shirts = t-shirts = tshirts = i love london t shirts = tourist t shirts
 25 | It's fresh this morning and worth nothing tonight, so nobody can wait for a high price. | fish = fresh fishes = fresh fish = seafood = prawns ; meat = chicken = beef = sausages = mutton ; flowers = roses = flower = garlands = bunches of flowers
-25 | They grow in many fields, so many farmers bring them. | carrots = carrot ; oranges ; peas
+25 | They grow in many fields, so many farmers bring them. | carrots = carrot ; peas
 25 | They all buy from the same few factories. | socks = underwear = sock = tights ; shoes = slippers = sandals = chappals = flip flops = trainers ; bags = handbags ; purses = wallets = backpacks = leather bags ; hats = caps = scarves ; coats ; toys = light up toys = bubble guns = fidget toys = plastic toys = dolls ; slime = balloons
 25 | It looks the same on every stall, so the cheapest one wins. | phone cases = cover for mobile = phone covers = mobile covers = phone case = phone accessories = phone things ; jewellery = jewelery = cheap jewellery = earrings
 25 | The recipes are nearly the same, so sellers watch each other's prices. | street food = food = snacks = hot food ; hot dogs = burgers = kebabs = kebab = chips = pizza ; pani puri = chaat = samosas = momos = vada pav = golgappa = bhel puri ; juice = fresh juice = tea = coffee = chai = lemonade = sugarcane juice = drinks = water bottles ; sweets = ice cream = popcorn = candy = cotton candy = doughnuts
@@ -204,6 +207,6 @@ answers:
 25 | Second-hand things come from everywhere, but one table looks like the next. | second hand clothes = old clothes = vintage clothes = dvds = cds = records = old toys = video games
 25 | People buy it without asking who made it. | pens = notebooks = pencils = stickers ; stationery = greeting cards
 25 | Every fishing or farming town has its own version. | seaweed = oysters = crabs = shrimp = dried fish ; live chickens = goats = chicks = goldfish
-25 | It's cheap, and easy to carry home. | fried chicken ; jacket = dress = scarf = saris = sari = shoes and bags ; cake = biscuits = cookies = pastries = pies ; smoothies = water ; pineapple = lemons and limes = pears ; necklace = beads ; kulfi = churros = ice lollies ; shampoo = toothbrushes ; curtains = cloth = fabric = sheets
+25 | It's cheap, and easy to carry home. | fried chicken ; dress = scarf = saris = sari = shoes and bags ; biscuits = cookies = pastries = pies ; smoothies = water ; lemons and limes = pears ; beads ; kulfi = churros = ice lollies ; shampoo = toothbrushes ; curtains = cloth = fabric = sheets
 25 | It looks good on a stall, so people stop. | leather goods ; puppets = wooden toys ; games ; tools
 no | You won't find a row of stalls selling that. Think of small, everyday things. | yacht = house = planes = famous painting = rocket = swimming pools = train = bridge = submarine = mona lisa = insurance = hospital = cinema = castle = electricity = school = roads = lighthouse = factory = trains = space ship = stadium = cars = car = diamonds as big as eggs = lions = elephants

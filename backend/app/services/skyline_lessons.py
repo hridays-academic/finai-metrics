@@ -16,7 +16,7 @@ from typing import Optional
 
 from pydantic import BaseModel
 
-from app.services import skyline_match, skyline_rules, skyline_things
+from app.services import skyline_match, skyline_meaning, skyline_rules, skyline_things
 
 DATA = Path(__file__).resolve().parent.parent.parent / "data" / "skyline_lessons.json"
 WRONG = 9  # the tier on file for a common mistake
@@ -53,17 +53,8 @@ def days() -> list[dict]:
 NOT = frozenset("no not never without less fewer nobody none isnt doesnt dont cant wont".split())
 
 
-def _letters(s: str) -> list[str]:
-    return "".join(c if c.isalnum() else " " for c in s.lower().replace("'", "")).split()
-
-
-def _root(word: str) -> str:
-    """The bare word: sewing, sews and sewed are all "sew"."""
-    for end in ("ing", "ion", "ies", "ed", "es", "s", "e"):
-        if word.endswith(end) and len(word) - len(end) >= 3:
-            word = word[: -len(end)] + ("y" if end == "ies" else "")
-            break
-    return word[:-1] if len(word) > 3 and word[-1] == word[-2] and word[-1] not in "sl" else word.removesuffix("e")
+_letters = skyline_meaning.letters
+_root = skyline_meaning.root
 
 
 # "Bottle maker", "making bottles", "a man who builds boats": what is made.
@@ -123,6 +114,41 @@ def _by_roots(day_n: int, t: int) -> tuple[tuple[frozenset[str], str, int, str],
     return tuple((_roots(s), a["id"], a["tier"], s) for a in tr["answers"] for s in a["say"] if _roots(s))
 
 
+@lru_cache(maxsize=64)
+def _by_meaning(day_n: int, t: int) -> tuple[dict[tuple[str, ...], str], dict[frozenset[str], str], dict[frozenset[str], str]]:
+    """Every listed answer by what the whole of it means, after the ways this question keeps apart ("apart:" in the day file),
+    which are found only as they are said. The question's own lines come before the dictionary's."""
+    tr = days_by_n()[day_n]["turns"][t]
+    alone, out, deeds = {}, {}, {}
+    for a in (*tr["answers"], *tr["more"]):
+        for s in a["say"]:
+            if s in tr.get("apart", ()):
+                alone[skyline_meaning.said(s)] = a["id"]
+            elif skyline_meaning.meaning(s):
+                out.setdefault(skyline_meaning.meaning(s), a["id"])
+                # One word on its own is a deed when it says so: "dancing" is what a dancer does, "trains" isn't what trainers do.
+                if s.endswith("ing"):
+                    deeds.setdefault(skyline_meaning.meaning(s), a["id"])
+                elif skyline_meaning.alone(s):
+                    deeds.setdefault(skyline_meaning.alone(s), a["id"])
+    return alone, out, deeds
+
+
+def _whole(tr: dict, text: str) -> Optional[str]:
+    """The answer that means the whole of what was typed, whatever its form: "cake tester" is "testing the cake"."""
+    alone, held, deeds = _by_meaning(tr["day"], tr["stage"])
+    if skyline_meaning.said(text) in alone:
+        return alone[skyline_meaning.said(text)]
+    ways = ((held, skyline_meaning.meaning(text)), (deeds, skyline_meaning.alone(text)), (held, skyline_meaning.meaning(text, person=True)))
+    return next((book[m] for book, m in ways if m and m in book), None)
+
+
+def _undone(m: skyline_match.Match, text: str) -> bool:
+    """True when one bare word was matched and what is done to it was left out: "cake" found in "cake juggler"."""
+    way = skyline_meaning.meaning(m.said or "")
+    return not m.corrected and len(way) == 1 and way != skyline_meaning.meaning(text) and bool({w for w in skyline_meaning.doing(text) - way if _root(w) not in SLIGHT})
+
+
 @lru_cache(maxsize=1)
 def days_by_n() -> dict[int, dict]:
     return {d["n"]: d for d in days()}
@@ -160,6 +186,7 @@ def _maybe(tr: dict, text: str) -> Optional[str]:
 def _allowed(day_n: int, t: int) -> dict[str, frozenset[str]]:
     """Rude words and names, less the ones this question's own answers need ("killing fish")."""
     own = {w for a in days_by_n()[day_n]["turns"][t]["answers"] for s in a["say"] for w in _letters(s)}
+    own |= {w + "s" for w in own}  # (More than one gate is not Bill Gates.)
     return {k: v - own for k, v in skyline_rules.blocked().items()}
 
 
@@ -245,6 +272,11 @@ def _read(tr: dict, text: str) -> tuple[skyline_match.Match, dict[str, dict]]:
     common, rest = skyline_rules.real_words()
     by_id = {a["id"]: a for a in (*tr["answers"], *tr["more"], *([tr["makes"]] if "makes" in tr else []))}
     m = skyline_match.grade(tr["answers"], tr["more"], None, text, common, rest, _allowed(tr["day"], tr["stage"]))
+    # The whole meaning first, before any single word of it.
+    whole = None if m.status == "blocked" or _letters(m.said or "") == _letters(text) else _whole(tr, text)
+    if whole:
+        wrong = by_id[whole]["tier"] == WRONG
+        return Match("real" if wrong else "accepted", answer=whole, said=None if wrong else " ".join(text.split())), by_id
     if m.status in ("real", "unknown") or m.status == "accepted" and by_id[m.answer]["tier"] == WRONG and _roots(m.said or "") != _roots(text):
         near = _same_roots(tr, text)
         if near:
@@ -273,7 +305,7 @@ def _read(tr: dict, text: str) -> tuple[skyline_match.Match, dict[str, dict]]:
         # The reason is given only when the mistake is most of what was typed.
         mostly = len(_roots(m.said or "")) * 2 >= len(_roots(text))
         return Match("real", answer=m.answer if mostly else None), by_id
-    if _loose(tr, text, m):
+    if _loose(tr, text, m) or _undone(m, text):
         return Match("unsure", choices=[m.answer]), by_id
     return m, by_id
 

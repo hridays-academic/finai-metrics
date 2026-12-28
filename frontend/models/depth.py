@@ -436,7 +436,7 @@ def carved(s, x, y, w, h, out, bays=3, tone=TEAK, arch="foil", rail="turned", ro
             a = x - w / 2 + i * cw
             if arch:
                 line = shape(a + cw / 2, y + h - 1.0, cw - 0.2, 0.86, arch, s.q)
-                s.m.slab(rect(a, y + h - 0.95, a + cw, y + h), out - 0.11, 0.07, tone, holes=[], b=0, r=0, n=1, bn=1) if False else _valance(s, a, a + cw, y + h - 0.95, y + h, line, out - 0.11, tone)
+                _valance(s, a, a + cw, y + h - 0.95, y + h, line, out - 0.11, tone)
         rails(s, [(x - w / 2, 0.02), (x - w / 2, out - 0.08), (x + w / 2, out - 0.08), (x + w / 2, 0.02)] if ends else [(x - w / 2, out - 0.08), (x + w / 2, out - 0.08)], y, tone, rail)
         s.box(x - w / 2 - 0.02, y + h - 0.02, 0, w + 0.04, 0.12, out, tone, b=0.02, n=n, skip="z")
         if roof:

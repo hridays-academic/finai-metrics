@@ -187,76 +187,6 @@ def shopRow(s):
 
 # ---------- Flats ----------
 
-def flatsB(s):
-    """Six floors: a glass stair up the middle, long windows, corners that turn into balconies."""
-    w, d, fh, n, b = 15.4, 9.0, 3.05, 6, 7
-    s.body(w, d, 0, n, fh, b, 3, PSTUCCO, style=RIBBON, skip={"f": {(3, j) for j in range(n)} | {(2, 0), (4, 0)}})
-    at, W = s.face("f", w, d)
-    cw = W / b
-    top = n * fh
-    with at:
-        with s.at(0, 0, 0.7):  # the stair
-            s.cells(cw * 1.05, 2.9, n, fh - 0.25, 2, Tone(0xbcd3d8, "curtain", 0.3), kind="curtain")
-            for k in (-1, 1):
-                with s.at(k * cw * 0.525, 0, -0.35, ry=k * math.pi / 2):
-                    s.cells(0.7, 2.9, n, fh - 0.25, 1, Tone(0xbcd3d8, "curtain", 0.3), kind="curtain")
-        s.box(-cw * 0.62, 2.9 + n * (fh - 0.25), -0.4, cw * 1.24, 0.5, 1.3, WHITE, b=0.05, n=n_(s))
-        s.box(-cw * 0.9, 2.62, 0, cw * 1.8, 0.28, 1.7, WHITE, b=0.05, n=n_(s), skip="z")
-        s.door(0, 0.02, 1.7, 2.35, tone=NAVY, steps=1, light=True)
-        for j in range(1, n):
-            for k in (-1, 1):
-                s.balcony(k * (W / 2 - cw * 0.75), j * fh + 0.1, cw * 1.6, 1.05, solid=PSTUCCO.but(r=0.75, c=0xf7f1e4) if (j + (k > 0)) % 2 else None)
-    at, W = s.face("b", w, d)
-    with at:
-        if s.q < 2:
-            for x in (-W * 0.36, 0, W * 0.36):
-                s.rod([(x, 0, 0.1), (x, top, 0.1)], 0.07, STEEL, seg=8 if s.q == 0 else 4)
-    s.ledge(w, d, top - 0.04, 0.3, 0.2, WHITE)
-    s.parapet(w, d, top + 0.24, 0.7, tone=PSTUCCO, cap=WHITE)
-    s.clutter(w, d, top + 0.3, vents=3, plant=0)
-    if s.q < 2:  # a pergola on the roof
-        for x in (0.8, 3.0, 5.2):
-            for z in (0.4, 3.2):
-                s.cbox(x, top + 0.3, z, 0.14, 2.2, 0.14, WOOD, n=0)
-        for i in range(7):
-            s.box(0.5 + i * 0.78, top + 2.5, 0.1, 0.1, 0.14, 3.4, WOOD, n=0)
-    s.lay(w, d, top + 1)
-
-
-def flatsC(s):
-    """Ten floors of brick with white corners and a set-back top."""
-    w, d, fh, n = 13.4, 10.6, 3.05, 9
-    b = 5
-    s.cbox(0, 0, 0, w + 0.3, 0.4, d + 0.3, STONE, b=0.05, n=n_(s))
-    s.body(w, d, 0.4, 1, 3.3, b, 4, STONE.but(r=0.8), style=TALL, skip={"f": {(2, 0)}, "b": {(2, 0)}})
-    g = 3.7
-    s.body(w, d, g, n - 1, fh, b, 4, PSTUCCO, style=PAIR)
-    top = g + (n - 1) * fh
-    for side in "fb":
-        at, W = s.face(side, w, d)
-        cw = W / b
-        with at:
-            s.door(0, 0.4, 2.0, 2.5, tone=GREEN, steps=2, hood=WHITE)
-            for j in range(1, n - 1):
-                if side == "f" or j % 2:
-                    s.balcony(0, g + j * fh + 0.05, cw * 1.05, 1.1)
-            if s.q < 2:
-                for k in (-1, 1):
-                    with s.trim():
-                        s.box(k * (W / 2 - 0.32) - 0.34, g, 0, 0.68, (n - 1) * fh, 0.16, WHITE, b=0.04, n=n_(s), skip="z")
-    s.ledge(w, d, g - 0.04, 0.3, 0.2, WHITE)
-    s.ledge(w, d, top - 0.04, 0.34, 0.34, WHITE, teeth=0.8)
-    s.parapet(w, d, top + 0.26, 0.8, tone=PSTUCCO, cap=WHITE)
-    w2, d2 = w - 4.4, d - 4
-    s.body(w2, d2, top + 0.3, 1, 3.0, 4, 3, CREAM, style=RIBBON)
-    s.ledge(w2, d2, top + 3.3, 0.3, 0.6, WHITE)
-    if s.q == 2:
-        s.quad((-w2 / 2, top + 3.3, d2 / 2), (w2 / 2, top + 3.3, d2 / 2), (w2 / 2, top + 3.3, -d2 / 2), (-w2 / 2, top + 3.3, -d2 / 2), WHITE)
-    s.clutter(w2, d2, top + 3.6, vents=1, stair=False)
-    s.clutter(w * 1.5, d, top + 0.3, tank=False, vents=0, stair=False, plant=0)
-    s.lay(w, d, top + 4)
-
-
 # ---------- Offices ----------
 
 def officeB(s):
@@ -524,4 +454,4 @@ def barn(s):
     s.lay(w, d, h + 4)
 
 
-FRONTS = [(houseB, True), (houseC, True), (shopB, True), (shopC, True), (shopRow, False), (flatsB, False), (flatsC, False), (officeB, False), (towerB, False), (towerC, False), (towerD, False), (hall, False), (clock, True), (barn, True)]
+FRONTS = [(houseB, True), (houseC, True), (shopB, True), (shopC, True), (shopRow, False), (officeB, False), (towerB, False), (towerC, False), (towerD, False), (hall, False), (clock, True), (barn, True)]

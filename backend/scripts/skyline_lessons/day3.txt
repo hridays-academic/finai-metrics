@@ -40,7 +40,7 @@ answers:
 25 | It fills the same break in the day. | milkshake = milkshakes = shake = banana milk = strawberry milk = mango shake = banana shake = melted ice cream = drinking yoghurt = yoghurt drink ; cold coffee = iced coffee = frappe ; espresso = decaf coffee ; smoothie = smoothies ; latte = cappuccino = mocha ; filter coffee
 25 | Some grown-ups would choose it instead. | beer ; wine ; alcohol = whisky = vodka = rum = cider = gin
 25 | It's made from plants other than tea. | carrot juice = beetroot juice
-25 | It's warm, it comes in a cup, and it isn't tea. | miso = miso soup ; salep = sahlep = horchata = atole = champurrado ; hot honey water = honey water = lemon and honey = honey and hot water
+25 | It's warm, it comes in a cup, and it isn't tea. | miso = miso soup ; salep = sahlep = horchata = atole = champurrado ; hot honey water = honey water = honey and hot water
 25 | It fills a cup at break time, with no tea leaves in it. | kefir = kvass = ayran = kanji ; toddy = neera ; bubble milk = boba without tea = bubble drink ; hot marmite = bovril = marmite drink = beef tea
 25 | People choose it when they don't want tea. | orange squash ; americano = flat white = nescafe ; frappuccino ; coke zero = diet coke = dr pepper = mountain dew = seven up = irn bru = thums up ; slush = slushie ; champagne = cocktails = cocktail ; coconut milk = rice milk ; protein shake = protein shakes
 no | That's still tea, from the same plant. What isn't tea at all? | green tea = iced tea = ice tea = masala chai = black tea = tea = chai = milk tea = bubble tea = matcha = white tea = earl grey = oolong = cheaper tea = tea bags = lemon tea = boba = boba tea = darjeeling tea = other tea = assam tea
@@ -77,13 +77,13 @@ answers:
 25 | It's on nearly every pizza. | tomato sauce = sauce = pizza sauce = tomatoes = tomato = tomato puree = tomato paste = ketchup = tomato ketchup = passata = marinara
 25 | More pizzas use up more of everything that goes on them. | toppings = topping = ingredients = ingredient = raw materials = pizza toppings = pizza ingredients = food = vegetables = veggies = veg = vegetable toppings = the thing you put on top = things to put on top = stuff on top
 25 | Every pizza that leaves needs one. | pizza boxes = boxes = box = pizza box = packaging = cardboard boxes = packing = takeaway boxes = cardboard = delivery boxes = packets = packaging boxes
-25 | A favourite topping, used up pizza by pizza. | mushrooms = mushroom ; onions = onion ; peppers = capsicum = bell peppers = green pepper = red peppers = pepper slices ; pepperoni = salami = sausage = sausages = ham = bacon = meat = beef ; chicken = chicken pieces = tikka = chicken tikka ; olives = olive = black olives ; sweetcorn = corn = sweet corn ; pineapple = pineapples ; paneer
+25 | A favourite topping, used up pizza by pizza. | mushrooms = mushroom ; onions = onion ; capsicum = bell peppers = green pepper = red peppers = pepper slices ; pepperoni = salami = sausage = sausages = ham = bacon = meat = beef ; chicken = chicken pieces = tikka = chicken tikka ; olives = olive = black olives ; sweetcorn = corn = sweet corn ; pineapple = pineapples ; paneer
 25 | The oven burns more when it bakes more. | wood = firewood = charcoal = coal = wood for the oven
 25 | A little goes into every batch of dough. | yeast = baker's yeast = bakers yeast ; salt ; water ; oil = olive oil = cooking oil = vegetable oil ; milk = butter = garlic butter
 25 | More pizzas usually mean more thirsty people. | cold drinks = drinks = coke = cola = soft drinks = soda = cans of coke = pepsi = bottles of coke = water bottles = fizzy drinks
 25 | Few people think of it, but it runs out faster when it's busy. | hot bags = scooter tyres = tyres = delivery bag ; malt = vinegar = baking powder = bread improver = lemon
 25 | More orders need more hands. | staff = workers = people working = extra staff = more staff = employees = chefs = cooks ; delivery drivers = drivers = delivery riders = riders = delivery boys = delivery people ; waiters = waitresses
-25 | It goes on or into every pizza. | tinned tomatoes ; jalapeno = green chillies
+25 | It goes on or into every pizza. | tinned tomatoes ; green chillies
 25 | Busy days run through it fast. | heat = the oven heat = oven time ; coins for change = change ; time
 no | One can bake thousands. It doesn't need another for each pizza. | oven = ovens = pizza oven = new oven = fridge = mixer = machines = equipment = pizza cutter = knives = pans = trays = freezer = furniture = tables = chairs = scooters = bikes = pizza peel = delivery bikes = scooter = bike = uniforms = van = tools
 no | That costs the same on a quiet day and a busy one. | rent = insurance = shop = internet = licence = website = shop sign = sign = manager = bigger shop = building = manager's salary = managers salary = phone = wifi = music = tv = shop rent = loan
@@ -96,6 +96,7 @@ no | One lasts for thousands of pizzas. | menu board = menu boards = recipe book
 question: Name a job on a film set.
 hint: Type a job
 link: Nobody makes a film alone. Each person does one part of the work and gets very good at it, which is called *division of labour*.
+apart: film ; movie
 answers:
 100 | Animals and children need their own helpers. | tutor for child actors = teacher for child actors = child actor tutor = on set tutor = set teacher = chaperone = babysitter for child actors
 100 | One person brings one special skill, and nobody else has to learn it. | dialect coach = accent coach = acting coach = language coach = voice coach = acting teacher ; historian = history expert = science adviser = expert adviser = historical advisor = history advisor ; fitness trainer = gym trainer = personal trainer ; weather checker = weather person = rain machine operator = making rain = fog machine operator = wind machine operator = fake snow maker = making fake snow
@@ -118,7 +119,7 @@ answers:
 50 | People have to hear about the film before they come. | marketing = publicity = promotion = marketing manager = publicist = making the trailer = trailer maker = marketing team = trailer editor = promoter = pr = advertising ; poster designer = poster maker = making posters = still photographer = photographer = making the poster ; distributor = film distributor = distribution
 50 | Drawings come first, so everyone knows the plan. | storyboard artist = storyboard = storyboarding = concept artist = drawing the scenes = sketch artist
 50 | One person remembers which hand held the cup. | script supervisor = continuity = continuity person = continuity supervisor = continuity checker = script girl
-50 | The film would stop without somebody to do it. | cleaner of the set ; scene painter = joiner ; set dresser ; stills photographer ; interpreter ; nurse = doctor ; intern = trainee ; fight choreographer ; second unit director = first assistant director ; teacher for the child actors
+50 | The film would stop without somebody to do it. | cleaner of the set ; scene painter = joiner ; set dresser ; stills photographer ; interpreter ; nurse = doctor ; intern = trainee ; fight choreographer ; second unit director = first assistant director
 25 | One person decides how every scene should look. | director = directing = film director = the director = directors = movie director = directing the film
 25 | Actors only have to act, because others do the rest. | actor = actress = actors = acting = hero = heroine = main actor = film star = movie star = star = villain = hero and heroine = lead actor
 25 | While others act, someone else films it. | cameraman = camera man = camera operator = camera person = filming = cinematographer = camerawoman = camera = director of photography = cameramen = camera crew = videographer = dop = filming the scenes = recording the video = holding the camera
@@ -134,12 +135,12 @@ answers:
 25 | Some of it is made on a computer afterwards. | animator = animation = animators = cartoonist = 3d animator = drawing cartoons = 3d artist = cartoon drawer = draws the cartoons ; special effects = vfx artist = visual effects artist = special effects artist = vfx = visual effects = cgi artist = graphics = graphic designer = cgi = special effects person = vfx editor = computer graphics = green screen operator
 25 | One person plans every dance step. | choreographer = dance director = dance teacher = dance master = teaching dance = choreography ; dancer = dancers = background dancer = backup dancer = dancing = background dancers
 25 | Someone counts the money and checks the contracts. | lawyer = entertainment lawyer = film lawyer = contracts = agent = actor's agent
-25 | One person brings one special skill, and nobody else has to learn it. | colourist = colour grader = color grading = colour grading = colorist = colour editor ; cleaner = cleaning the set = sweeper = laundry = washing costumes = ironing costumes ; pilot = helicopter pilot = diver = underwater cameraman = stunt driver ; film loader = data manager = digital technician = teleprompter operator = projectionist for rushes
+25 | One person brings one special skill, and nobody else has to learn it. | colourist = colour grader = color grading = colour grading = colorist = colour editor ; cleaner = sweeper = laundry = washing costumes = ironing costumes ; pilot = helicopter pilot = diver = underwater cameraman = stunt driver ; film loader = data manager = digital technician = teleprompter operator = projectionist for rushes
 25 | Somebody has to look after this part, and only this part. | main character ; dresser
 25 | The film would stop without somebody to do it. | spark ; stand in
 no | That job happens long after the filming. Who works while the camera is rolling? | ticket seller = popcorn seller = usher = cinema manager = cinema worker = projectionist = audience = film critic = critic = selling tickets = selling popcorn = reviewer = watching it = watching the film = popcorn maker = ticket checker = watcher = viewer = film fan = movie fan = film lover
 no | That's what they use or make. Name a person's job. | film = movie = money = popcorn = screen = trailer = lights camera action
-no | That's a thing. Name the person who uses it. | a camera = microphone = studio = green screen
+no | That's a thing. Name the person who uses it. | microphone = studio = green screen
 
 [4] imports | Too cold to grow
 question: Name something that grows in hot countries.
@@ -180,7 +181,7 @@ answers:
 25 | It feeds people and factories far away. | sesame = sesame seeds
 25 | It comes from a hot-country plant most people never see. | jasmine = patchouli = ylang ylang = jasmine oil = citronella ; betel leaves = betel nuts = paan leaves = areca nuts ; hibiscus tea = rooibos = rooibos tea = moringa = yerba mate ; sugarcane juice = jaggery = molasses = rum
 25 | These like warm, dry fields. | chickpeas = chana = lentils = dal = pulses = mung beans = chick peas
-25 | It needs warm weather for most of the year. | cactus = cacti = cactuses ; palm tree = palms = coconut trees = coconut tree = date palms ; tomatoes = tomato ; mango trees = mango tree = banana trees = banana tree ; chocolate beans ; peppers = chilli peppers ; peanut ; corn = maize ; coffee plant = tea plants ; rainforest = jungle = rain forest = rainforest plants
+25 | It needs warm weather for most of the year. | cactus = cacti = cactuses ; palms = coconut trees = coconut tree = date palms ; tomatoes = tomato ; mango trees = mango tree = banana trees = banana tree ; chocolate beans ; chilli peppers ; peanut ; corn = maize ; coffee plant = tea plants ; rainforest = jungle = rain forest = rainforest plants
 25 | It's used to heat, and most cold gardens would kill it. | pistachio
 no | That grows well in cool countries too. | potatoes = potato ; wheat = flour ; apples = apple ; carrots = carrot ; milk = cheese = butter ; meat = beef = fish = eggs = chicken ; cabbage = cabbages = onions = onion = peas ; barley = oats ; strawberries = berries ; bread ; wool = sheep
 no | That's dug up or made, not grown. | oil = petrol = gold = diamonds = coal = gas = crude oil = salt = iron = minerals ; clothes = phones = cars = toys = computers = machines ; sunshine = sun = heat = sand = warm weather = water ; solar panels = electricity = medicine = plastic ; ice = snow = ice cream = fans = air conditioners
@@ -196,6 +197,7 @@ link: You'd need this before the first passenger ever got on, and that keeps mos
 kinds: an airline can't fly passengers without some.
 fits 50: aircraft
 never: animal instrument sports_gear boat toy bread
+apart: train
 answers:
 100 | It sounds small until the day it's missing. | de icing = de-icing = de icing fluid = deicer ; a paint job for the plane = paint = paint for the planes ; toilets = toilet ; sick bags = sick bag ; patience = years = time = lots of time
 85 | You hope never to use it, but you must have it. | life jackets = life jacket = life vests ; oxygen masks = oxygen ; black box = flight recorder ; emergency slides = emergency exits = emergency slide = fire extinguishers ; safety cards = safety video = safety demonstration
