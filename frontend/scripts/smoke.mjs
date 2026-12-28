@@ -29,6 +29,7 @@ import { chromium } from "playwright";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+const LOAD = Number(process.env.LOAD ?? 45000); // how long a page may take to load (more on a slow line)
 
 const [rawUrl, label, ...flags] = process.argv.slice(2);
 if (!rawUrl || !label) {
@@ -158,11 +159,11 @@ try {
         // A load that never goes quiet is retried once (a cold start), and the
         // retry is reported; console and page errors are never retried.
         try {
-          await page.goto(`${base}/${hash}`, { waitUntil: "networkidle", timeout: 45000 });
+          await page.goto(`${base}/${hash}`, { waitUntil: "networkidle", timeout: LOAD });
         } catch (e) {
           if (!String(e).includes("Timeout")) throw e;
           note = "load timed out once, passed on retry";
-          await page.goto(`${base}/${hash}`, { waitUntil: "networkidle", timeout: 45000 });
+          await page.goto(`${base}/${hash}`, { waitUntil: "networkidle", timeout: LOAD });
         }
         await page.waitForTimeout(1000);
         if (act) await act(page);
