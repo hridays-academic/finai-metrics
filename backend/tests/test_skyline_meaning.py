@@ -53,3 +53,27 @@ def test_no_meaning_has_two_scores_on_file():
                 for s in a["say"]:
                     if s not in tr.get("apart", ()) and sm.meaning(s):
                         assert held.setdefault(sm.meaning(s), a["tier"]) == a["tier"], (d["n"], tr["question"], s)
+
+
+# A word that narrows an answer is never thrown away (phase 41).
+@pytest.mark.parametrize("q, general, narrower", [
+    ("1.4", "benefits", "poverty benefits"), ("1.4", "schools", "village schools"), ("1.4", "hospitals", "cancer hospitals"),
+    ("1.4", "roads", "mountain roads"), ("1.4", "pensions", "disability pensions"), ("1.4", "hospital", "rural hospitals"),
+    ("5.3", "cake", "wedding cake"), ("5.3", "banner", "birthday banner"), ("1.4", "school", "electric school bus")])
+def test_a_narrower_answer_scores_higher(q, general, narrower):
+    """Straight away, or after "Did you mean": at least one level above the general answer."""
+    tr = TURNS[q]
+    m, by_id = lessons.read(tr, narrower)
+    found = by_id[m.answer] if m.status == "accepted" else lessons.lifted(tr, by_id[m.choices[0]], narrower)
+    assert check.SCORE[found["tier"]] > check.mark(tr, general)
+
+
+@pytest.mark.parametrize("general, same", [("roads", "big roads"), ("roads", "red roads"), ("benefits", "the benefits"), ("schools", "government schools")])
+def test_a_word_that_says_nothing_new_adds_nothing(general, same):
+    assert check.mark(TURNS["1.4"], same) == check.mark(TURNS["1.4"], general)
+
+
+@pytest.mark.parametrize("q, text", [("7.5", "traffic jams"), ("7.1", "football boots"), ("2.1", "car tyres"), ("1.4", "banana roads")])
+def test_an_added_word_never_lets_a_wrong_answer_straight_in(q, text):
+    m, _ = lessons.read(TURNS[q], text)
+    assert m.status != "accepted"

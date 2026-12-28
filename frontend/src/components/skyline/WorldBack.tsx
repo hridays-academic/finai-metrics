@@ -6,12 +6,13 @@ import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import { buildingFor, forcedStills } from "../../lib/skyline";
 import { useNight } from "../../lib/daylight";
 import { tellQuality } from "../../lib/graphics";
+import { skyLoad } from "../../lib/skyLoad";
 import type { WorldState } from "./Stage";
 
 // The one 3D world, behind the page (phase 25; shared by Home and the game
-// since phase 27). A picture of the same scene shows at once; the live world
-// fades in over it when its code has loaded. No WebGL, or too slow: the
-// picture stays and everything else works the same.
+// since phase 27). While it comes, the loading scene shows (phase 41,
+// LoadingScene.tsx); the live world fades in over that. No WebGL, or too
+// slow: a picture of the scene stays and everything else works the same.
 export interface WorldBackHandle {
   engine: () => WorldEngine | null;
   /** It was too slow and the picture took over: try the live world again (the next question does). */
@@ -43,19 +44,6 @@ export function worldStill(type: number, night: boolean, tall: boolean, trade = 
   return `/skyline/world/${place !== HOME ? `${place}-` : named ? "own-" : trade === "factory" ? "" : `${trade}-`}b${type}-${night ? "night" : "day"}-${tall ? "tall" : "wide"}.webp`;
 }
 
-/** Only the sky, while the day is still on its way: where it happens isn't known yet (phase 36), and one place turning into another would jump. */
-export function FirstStill() {
-  const night = useNight();
-  const shell = document.querySelector<HTMLElement>(".app-shell");
-  if (!shell) return null;
-  return createPortal(
-    <div className="world-back is-loading is-aside-left" aria-hidden="true">
-      <div className={`world-still world-sky ${night ? "is-night" : ""}`} />
-    </div>,
-    shell
-  );
-}
-
 const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state, frame, trade = "factory", named = false, place, quiet, asleep = false, aside = "middle", onMode }, ref) {
   const [shell, setShell] = useState<HTMLElement | null>(null);
   const [mode, setMode] = useState<"loading" | "3d" | "stills">(forcedStills() ? "stills" : "loading");
@@ -74,14 +62,17 @@ const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state,
 
   useEffect(() => {
     if (mode === "stills") {
+      skyLoad.done();
       onMode?.("stills");
       return;
     }
     if (!shell) return;
+    skyLoad.say("day", 1);
     let cancelled = false;
     let made: WorldEngine | null = null;
     import("../world/engine")
       .then(async ({ WorldEngine, webglAvailable }) => {
+        skyLoad.say("code", 1);
         if (cancelled || !host.current) return;
         if (!webglAvailable()) {
           setMode("stills");
@@ -101,12 +92,13 @@ const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state,
           },
         });
         if (ON_PREVIEW_HOST) (window as { sky?: WorldEngine }).sky = made; // (for scripts/skyline/real-browser.mjs)
-        // The picture stays until the town's models are here.
+        // The loading scene stays until the town's models are here.
         await made.ready;
         if (cancelled) return;
         made.world(latest.current);
         engine.current = made;
         setMode("3d");
+        skyLoad.done();
         onMode?.("3d");
       })
       .catch(() => !cancelled && setMode("stills"));
@@ -119,11 +111,13 @@ const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state,
   }, [mode === "stills", shell, trade, named, place]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => engine.current?.sleep(asleep), [asleep, mode]);
+  // Another world after this one starts from the shed again.
+  useEffect(() => () => skyLoad.again(), []);
 
   if (!shell) return null;
   return createPortal(
     <div className={`world-back is-${mode} is-aside-${aside}`} aria-hidden="true">
-      <img className="world-still" src={worldStill(buildingFor(state.level), night, tall, trade, named, place)} alt="" draggable={false} />
+      {(mode === "stills" || slow.current > 0) && <img className="world-still" src={worldStill(buildingFor(state.level), night, tall, trade, named, place)} alt="" draggable={false} />}
       <div ref={host} className="world-host" />
     </div>,
     shell

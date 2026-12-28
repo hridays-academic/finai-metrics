@@ -1,5 +1,5 @@
 import { asWritten } from "../../lib/properNames";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   ApiError,
   countEvent,
@@ -29,6 +29,7 @@ import { ON_PREVIEW_HOST } from "../../lib/features";
 import { BUILDING_NAMES, buildingFor, clockLeft, forcedStills, forgetRun, LEVEL_MAX, markPlayedHere, MAX_DAY, runKey, shareText, stillUrl, useNoClock, TIER_POINTS } from "../../lib/skyline";
 import { formatDay } from "../../lib/leagueFormat";
 import { getSound, setSound } from "../../lib/prefs";
+import { skyLoad } from "../../lib/skyLoad";
 import { toast } from "../../lib/toast";
 import { SOUND } from "../../lib/chip";
 import { SKY_SOUND } from "../../lib/skySound";
@@ -40,7 +41,6 @@ import SiteFooter from "../SiteFooter";
 import ActionButton from "../ActionButton";
 import { announcePoints } from "../Header";
 import Stage, { type StageHandle } from "./Stage";
-import { FirstStill } from "./WorldBack";
 import Pieces, { planSentence } from "./Pieces";
 import ResultBar from "./ResultBar";
 import BestAnswers from "./BestAnswers";
@@ -99,7 +99,7 @@ export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | n
     let cancelled = false;
     const asked = dayParam();
     // The day and the 3D code come at the same time as today's number, not after it.
-    if (!forcedStills()) void import("../world/engine").catch(() => {});
+    if (!forcedStills()) void import("../world/engine").then(() => skyLoad.say("code", 1)).catch(() => {});
     const early = asked !== null ? fetchSkylineDay(asked) : null;
     early?.catch(() => {});
     fetchSkylineToday()
@@ -110,19 +110,32 @@ export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | n
         if (n === null) {
           setDay(null);
           setNone(true);
+          skyLoad.done();
           return;
         }
         return (early ?? fetchSkylineDay(n)).then((d) => {
           if (cancelled) return;
           setNone(false);
+          skyLoad.say("day", 1);
           setDay(d);
         });
       })
-      .catch((e) => !cancelled && setError(e instanceof ApiError ? e.message : "We couldn't load today's Skyline."));
+      .catch((e) => {
+        if (cancelled) return;
+        skyLoad.done();
+        setError(e instanceof ApiError ? e.message : "We couldn't load today's Skyline.");
+      });
     return () => {
       cancelled = true;
     };
   }, [user?.id, hash]);
+
+  // The tab: what is happening while it loads, then which day this is (phase 41, DRAFT).
+  const { done } = useSyncExternalStore(skyLoad.subscribe, skyLoad.get, skyLoad.get);
+  const number = day ? day.number ?? day.n : null;
+  useEffect(() => {
+    document.title = !done ? "Building your skyline…" : number === null ? "Skyline" : `Skyline: day ${number}`;
+  }, [done, number]);
 
   const tools = !!today?.test_tools && ON_PREVIEW_HOST;
   // The test tools open any day from its intro, played or not.
@@ -153,7 +166,6 @@ export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | n
       )}
       {!day && !none && !error && (
         <div className="sky-game" aria-busy="true" aria-label="Loading today's Skyline">
-          <FirstStill />
           <div className="sky-stage sky-loading-stage" />
           <div className="sky-panel g-panel">
             <div className="sky-loading" />
@@ -987,10 +999,10 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
                 </a>
               )}
             </div>
-            <p className="sky-when">
+            {(more || !ideas) && <p className="sky-when">
               A new Skyline starts at midnight, India time.{day.date ? ` This was the Skyline for ${formatDay(day.date, false)}.` : ""}
               {mode === "stills" ? " Showing still pictures on this device." : ""}
-            </p>
+            </p>}
           </>
         )}
       </div>

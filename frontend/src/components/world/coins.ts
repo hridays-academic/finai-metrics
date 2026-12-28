@@ -12,6 +12,10 @@ export const COIN_R = 1.24;
 const COIN_T = 0.34;
 const MAX = 430; // coins lying on the largest heap
 const LOOSE = 170; // and in the air at once, at most
+/** Under those lie plainer ones, close together, so that between two coins there is always another: they are counted from here. */
+const UNDER = 5000;
+const DEEP = 640;
+const underFor = (score: number) => (score > 60 ? Math.round(DEEP * Math.min(1, (pileSize(score).r / 13.4) ** 1.6 * 1.1)) : 0);
 const SCORE = 500;
 
 /** Score, height, reach. Knee-high, a person, over the shop door, the first-floor windows, a hill, a house. */
@@ -64,7 +68,9 @@ const UP = new Vector3(0, 1, 0);
 export function lieOf(i: number, score: number, out: Lie = { at: new Vector3(), turn: new Quaternion() }): Lie {
   const { h, r } = pileSize(score);
   // (Two steps that never line up fill a circle evenly however many there are.)
-  const u = Math.sqrt((0.5 + (i + 1) * 0.7548776662) % 1) * 0.97;
+  const v = (0.5 + (i + 1) * 0.7548776662) % 1;
+  // (Of those underneath, two in five lie round its foot.)
+  const u = i < UNDER ? Math.sqrt(v) * 0.97 : i % 5 < 2 ? 0.86 + 0.14 * v : Math.sqrt(v);
   const a = ((0.5 + (i + 1) * 0.569840291) % 1) * Math.PI * 2;
   const at = (q: number, b: number, v: Vector3) => v.set(Math.cos(b) * q * reach(b, r, score), rise(q, b, h), Math.sin(b) * q * reach(b, r, score));
   const here = at(u, a, out.at);
@@ -79,7 +85,7 @@ export function lieOf(i: number, score: number, out: Lie = { at: new Vector3(), 
   N.z += Math.sin(w) * lean;
   N.normalize();
   out.turn.setFromUnitVectors(UP, N).multiply(Q.setFromAxisAngle(UP, hash(i + 13) * 6.283));
-  here.addScaledVector(N, COIN_T * (0.2 + 1.5 * ((i * 0.618034) % 1)));
+  here.addScaledVector(N, i < UNDER ? COIN_T * (0.2 + 1.5 * ((i * 0.618034) % 1)) : -COIN_T * 0.9 * hash(i + 17));
   // None goes into the ground: its lowest edge lies on it.
   here.y = Math.max(here.y, 0.03 + (COIN_T / 2) * N.y + COIN_R * Math.sqrt(Math.max(0, 1 - N.y * N.y)));
   return out;
@@ -102,13 +108,12 @@ const Q2 = new Quaternion();
 
 const GOLD = { c: 0xffb42a, r: 0.34, m: 0.9 };
 /** One coin: thick, a raised rim with a worn edge, a stamped tower standing on a line. */
-export function coinShape(light: boolean) {
+export function coinShape(light: boolean, seg = light ? 12 : 26) {
   const was = FIT.on;
   FIT.on = false;
   const m = new Mesher();
   const r = COIN_R;
   const h = COIN_T / 2;
-  const seg = light ? 12 : 26;
   m.use(GOLD);
   const side = (s: 1 | -1): [number, number, number, number][] => [
     [r, s * h * 0.62, 1, 0],
@@ -150,7 +155,7 @@ class Heap {
     const col = new Float32Array(n * 4);
     const surf = new Float32Array(n * 4);
     const uv = new Float32Array(n * 2);
-    const dark = new Color(0xa86f14);
+    const dark = new Color(0xd08a1c);
     for (let i = 0; i < n; i++) {
       const k = 0.62 + 0.3 * hash(i + 3);
       col.set([dark.r * k, dark.g * k, dark.b * k, 0.55], i * 4);
@@ -181,8 +186,8 @@ class Heap {
     const v = T1;
     // (A little below the coins' feet.)
     const put = (i: number, u: number, a: number) => {
-      const R = reach(a, r, score) * 0.9;
-      v.set(Math.cos(a) * u * R, rise(u, a, h) - 0.14 + 0.16 * hash(i + 900) * (1 - u), Math.sin(a) * u * R);
+      const R = reach(a, r, score) * 0.8;
+      v.set(Math.cos(a) * u * R, rise(u * 0.84, a, h) * (1 - 0.1 * u) - 0.5, Math.sin(a) * u * R);
       if (u >= 1) v.y = -0.2;
       dig(v);
       v.toArray(this.pos, i * 3);
@@ -261,6 +266,7 @@ export class CoinPile {
   /** How far in front of the pile's middle people walk. */
   room = 30;
 
+  private deep: InstancedMesh; // the coins under the coins
   constructor(private light: boolean, mats: { gold: ShaderMaterial; heap: Material }, look: { sun: IUniform; time: IUniform; night: IUniform }) {
     this.fade = mats.gold.uniforms.uFade;
     this.mesh = new InstancedMesh(coinShape(light), mats.gold, MAX + 46 + LOOSE);
@@ -273,6 +279,11 @@ export class CoinPile {
     }
     this.mesh.count = 0;
     this.mesh.frustumCulled = false;
+    this.deep = new InstancedMesh(coinShape(true, light ? 12 : 20), mats.gold, DEEP);
+    this.deep.instanceMatrix.setUsage(DynamicDrawUsage);
+    for (let i = 0; i < DEEP; i++) this.deep.setColorAt(i, c.setScalar(0.72 + 0.16 * hash(i + 51)));
+    this.deep.count = 0;
+    this.deep.frustumCulled = false;
     // Their shadow is thrown by plainer coins that only the shadow picture sees (lux.ts, layer 1): nobody can tell.
     this.shade = new InstancedMesh(coinShape(true), Object.assign(new MeshBasicMaterial(), { shadowSide: FrontSide }), this.mesh.instanceMatrix.count);
     this.shade.instanceMatrix = this.mesh.instanceMatrix;
@@ -283,7 +294,7 @@ export class CoinPile {
     this.heap.mesh.visible = false;
     this.sparks = glints(look.sun, look.time, look.night);
     this.sparks.visible = false;
-    this.root.add(this.mesh, this.shade, this.heap.mesh, this.sparks);
+    this.root.add(this.mesh, this.deep, this.shade, this.heap.mesh, this.sparks);
   }
 
   get count() {
@@ -433,6 +444,16 @@ export class CoinPile {
       }
       this.put(l.at, l.turn);
     }
+    const under = underFor(score);
+    for (let i = 0; i < under; i++) {
+      const l = lieOf(UNDER + i, score, this.lie);
+      if (stir) this.groove(l.at);
+      const gap = clear.some((c) => Math.hypot(l.at.x - c.x, l.at.z - c.z) < c.r);
+      this.deep.setMatrixAt(i, this.m.compose(l.at, l.turn, this.one.setScalar(gap ? 0.001 : 1)));
+    }
+    this.deep.count = under;
+    this.deep.visible = under > 0;
+    this.deep.instanceMatrix.needsUpdate = true;
     if (clear.length) {
       const chest = this.hoard!.children[0];
       chest.updateMatrix();
@@ -675,6 +696,7 @@ export class CoinPile {
   dispose() {
     this.mesh.geometry.dispose();
     this.shade.geometry.dispose();
+    this.deep.geometry.dispose();
     (this.shade.material as Material).dispose();
     this.heap.dispose();
     this.sparks.geometry.dispose();

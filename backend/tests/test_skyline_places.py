@@ -9,8 +9,8 @@ from tests.test_skyline_lessons import on  # noqa: F401 -- fixture
 
 
 @pytest.fixture(autouse=True)
-def five_made(monkeypatch):
-    monkeypatch.setattr(places, "MADE", ("village", "harbour", "snow", "desert", "bazaar"))
+def four_made(monkeypatch):
+    monkeypatch.setattr(places, "MADE", ("village", "harbour", "snow", "desert"))
 
 
 def test_no_place_comes_back_within_twenty_days_and_no_two_alike_follow():
@@ -23,13 +23,15 @@ def test_no_place_comes_back_within_twenty_days_and_no_two_alike_follow():
 
 
 def test_the_first_four_places_have_a_day_that_suits_them():
-    assert [places.planned(n) for n in (1, 2, 6, 9)] == ["snow", "bazaar", "harbour", "desert"]
+    assert [places.planned(n) for n in (1, 6, 9)] == ["snow", "harbour", "desert"]
     ideas = {d["n"]: [t["idea"] for t in d["turns"]] for d in lessons.days()}
     assert any("season" in i for i in ideas[1]) and any("primary" in i for i in ideas[6]) and any("scarc" in i for i in ideas[9])
 
 
-def test_a_place_that_is_not_made_shows_the_village_under_its_own_name():
+def test_one_of_the_first_four_stands_in_for_a_place_not_made_yet_under_its_own_name():
     assert places.out("moon").model_dump() == {"id": "village", "name": "the green village"}
+    shown = [places.out(places.planned(n), n).id for n in range(1, 11)]
+    assert not [i for i in range(9) if shown[i] == shown[i + 1]]
     assert places.out("harbour").id == "harbour"
 
 
@@ -57,7 +59,7 @@ def test_the_place_never_changes_a_question_or_a_score(client, on, conn, admin_e
 
 def test_places_played_in_only_grow_and_need_an_account(client, on, conn):  # noqa: F811
     assert client.get("/api/skyline/places").status_code == 401
-    got = places.visited(conn, [(6, "2026-12-01"), (1, "2026-12-02"), (26, "2026-12-21"), (7, "2026-12-22")])
+    got = places.visited(conn, [(6, "2026-12-01"), (1, "2026-12-02"), (26, "2026-12-21"), (8, "2026-12-22")])
     assert [(p.id, p.date) for p in got] == [("harbour", "2026-12-01"), ("snow", "2026-12-02"), ("village", "2026-12-22")]
     me = _signup(client, "places@example.com")
     assert client.get("/api/skyline/places", headers=me).json() == []

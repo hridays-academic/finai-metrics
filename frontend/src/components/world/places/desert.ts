@@ -6,7 +6,7 @@
 // its own shade: fins, deep balconies, archways, and three towers to the sides.
 import { BufferAttribute, BufferGeometry, Matrix4 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { layLand, layRiver, Sheet, SOFT, type Bank } from "../ground";
+import { layLand, layRange, layRiver, Sheet, SOFT, wild, type Bank } from "../ground";
 import { BLOCK_D, BLOCK_W, chance, LANE, Plan, type Gear, type Homes, type TownSize } from "../plan";
 import { pose, track } from "./moves";
 import type { Piece } from "../city";
@@ -53,7 +53,11 @@ function sands(o: TownSize, x: number, z: number) {
     h += k * high * big * (0.72 + 0.28 * Math.sin(x * 0.017 + long + d * 0.013));
   }
   const all = smooth(0, 70, d) * (1 - smooth(DEEP - 110, DEEP - 10, d)) * (1 - smooth(430, 560, Math.abs(x)));
-  return (h + d * 0.045 * big) * all - 0.3;
+  // (The fort's own dune: level on top, and as smooth as the rest.)
+  const f = fortAt(o);
+  const top = topOf(o);
+  const near = 1 - smooth(23, 23 + top * 1.6, Math.hypot(x - f.x, (z - f.z) * 1.1));
+  return ((h + d * 0.045 * big) * all - 0.3) * (1 - near) + top * near;
 }
 
 /** The water behind your building to the left: the square it lies in, where the first houses of that side would be. */
@@ -282,7 +286,7 @@ class Desert extends Plan {
       const k = Math.floor(chance(n, q, 87) * 5);
       const [x, zz] = [h.edge, z - f * 4.2];
       if (k === 0) this.put(this.out.things, "pots", x, zz, { ry: n + q });
-      else if (k < 3) this.tree(x, z - f * (5 + k), 0.72, q + n);
+      else if (k < 3) this.tree(x, z - f * (5 + k), 0.54, q + n); // (young ones: their leaves stay clear of the walls)
       else if (k === 3) this.put(this.out.things, "mudwall", x, z - f * 2.4, { s: 0.6 });
     });
   }
@@ -328,30 +332,11 @@ class Desert extends Plan {
     this.out.ground = this.out.ground.filter((g) => g.c !== 0x9aa0a6);
   }
 }
+
 const STEP = new Matrix4();
 
 const STREAM: Bank = [[-99, 0, "grass"], [-3, 0.03, "gravel"], [-1.3, 0.03, "sand"], [-0.5, 0.02, "sand", 0xd2a86c], [0.1, -0.14, "sand", 0xb58a55], [1.3, -0.62, "sand", 0x9a7a4e], [2.3, -0.85, "sand", 0x7d6f4c]];
 const QUAY: Bank = [[-99, 0, "grass"], [-5, 0.03, "paving"], [-1.1, 0.03, "stone"], [-1.1, 0.6, "stone"], [-0.5, 0.6, "stone"], [-0.5, 0.05, "stone"], [0, 0.05, "stone", 0xdcc49a], [0, -1.5, "stone", 0xa8895e], [2.4, -1.9, "sand", 0x8c7a56]];
-
-/** The rock the fort stands on: broken steps of red stone, sand up to its knees. */
-function rock(x: number, z: number, TOP: number) {
-  const s = new Sheet();
-  const n = 36;
-  const ring: [number, number, "sand" | "stone", number?][] = [[0, TOP, "sand"], [0.5, TOP, "sand"], [0.74, TOP - 0.1, "sand"], [0.8, TOP - 2.2, "stone", 0xc07a4c], [0.9, TOP - 3.4, "stone", 0xa8623c], [0.93, TOP - 7, "stone", 0xb86f44], [1.06, TOP - 8.6, "stone", 0x9c5836], [1.1 + TOP * 0.003, Math.min(0, TOP - 16) + (TOP > 20 ? 14 : 0), "stone", 0xb0683f], [1.2 + TOP * 0.006, -3, "stone", 0xa8623c]];
-  const P = ring.map(([r, y], k) =>
-    Array.from({ length: n }, (_, i) => {
-      const a = (i / n) * Math.PI * 2;
-      const out = 1 + 0.09 * Math.sin(a * 3 + 2) + 0.05 * Math.sin(a * 8) + (k > 2 ? (chance(i, k) - 0.5) * 0.09 : 0);
-      return [x + Math.cos(a) * 29 * r * out, y + (k > 2 && k < 8 ? (chance(i, k, 3) - 0.5) * 1.1 : 0), z + Math.sin(a) * 25 * r * out];
-    }),
-  );
-  for (let k = 1; k < ring.length; k++)
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n;
-      s.quad(P[k][j], P[k][i], P[k - 1][i], P[k - 1][j], ring[k][2], ring[k][3], k < 3);
-    }
-  return s.build();
-}
 
 export const place: Place = {
   id: "desert",
@@ -412,19 +397,19 @@ export const place: Place = {
     const step = o.lean ? 11 : 7.5;
     const wide = 75 * 7.5;
     const z1 = backOf(o) + 40;
-    const f = fortAt(o);
     const dunes = layLand(-wide, z1 - Math.ceil((DEEP + 60) / step) * step, wide, z1, step, (x, z) => sands(o, x, z), (_x, _z, y) => (y < -0.27 ? null : ["grass"]), (x, z) => {
       // The steep side under a crest is darker; the ripples run across the rest.
       const k = smooth(0.1, 2.6, rise(o, x, z - 2) - rise(o, x, z + 2));
       const mix = (a: number, b: number) => Math.round(a + (b - a) * k);
       return (mix(0xe6, 0xb8) << 16) | (mix(0xb6, 0x78) << 8) | mix(0x74, 0x44);
     });
-    return mergeGeometries([dunes, rock(f.x, f.z, topOf(o))]);
+    // Great dunes to the horizon.
+    const range = (z: number, h: number, deep: number, n: number, near: number) =>
+      layRange(z, deep, (x) => h * (0.42 + 0.9 * (wild(x / 170, n) + 0.5) ** 1.5), o.lean ? 26 : 15, 0.16, "meadow", 0, (steep) => (steep > 0.05 ? 0xc98d58 : near));
+    return mergeGeometries([dunes, range(-880, 74, 170, 3, 0xe8b47c), range(-700, 52, 150, 7, 0xe4a866), range(-560, 36, 120, 11, 0xe2a660)]);
   },
-  // Red table rocks in the last great dunes.
-  range: { rock: [0x9c4f30, 0xd99060], cover: [0xe6b06e, 0xd99b58], holds: 0.06, beds: 0.9 },
   far() {},
-  sky: { day: [0x2a7ccc, 0x86c0e6, 0xf4e2c2], dusk: [0x3a2f80, 0xd2587c, 0xffa23c], ground: 0xcfa36c, clouds: 3, lift: 0.5, haze: 0.8 },
+  sky: { day: [0x1f74d4, 0x62b0ec, 0xb8ddf2], dusk: [0x3a2f80, 0xd2587c, 0xffa23c], ground: 0xcfa36c, clouds: 3, lift: 0.5, haze: 0.8 },
   glows: ["tent", "camelrest"],
   farHaze: 0.88,
   foot: { colour: 0xd8ae72, much: 1, high: 0.45 },

@@ -1,6 +1,6 @@
 """
 Phase 36: three people of each place's own, made of the same parts as the town's (folk.py).
-blender -b -P models/place_folk.py -- <raw out> <harbour|snow|desert|bazaar> [draft]
+blender -b -P models/place_folk.py -- <raw out> <harbour|snow|desert> [draft]
 """
 import os
 import sys
@@ -209,63 +209,10 @@ def waterer(p):
         p.m.lathe([(0.0, 0.8), (0.12, 0.8), (0.27, 0.95), (0.27, 1.12), (0.12, 1.3), (0.16, 1.38), (0.0, 1.38)], Tone(0xb5653a, "clean", 0.75), r=0.03, n=1, seg=(20, 10, 6)[p.q])
 
 
-# ---------- The bazaar town ----------
-
-def spicer(p):
-    s = SKIN["d"]
-    p.shoes(0xd8432f, 0x7a3a20)
-    p.legs(0xfaf6ea, "canvas", wide=1.06, hips=False)
-    p.skirt(0xfaf0da, length=0.6, flare=0.07, k=0.85, top=1.18)
-    p.top(0xfaf0da, "canvas", "long", s, hem=1.12, collar="band", trim=0xe3ac3a)
-    p.m.bind = BODY
-    for x in (-1, 1):
-        p.box(x * 0.285, 1.16, 0.0, 0.44, 1.0, 0.655, Tone(0x7a2a5c, "canvas", 0.8), b=0.1)
-        p.box(x * 0.085, 1.18, 0.318, 0.04, 0.94, 0.03, Tone(0xe3ac3a, "canvas", 0.5), b=0.012)
-    p.head(s, moustache=0x1a110d)
-    p.hair("turban", 0xe8357a)
-
-
-def weaver(p):
-    s = SKIN["c"]
-    c, gold = 0xf0872e, 0xf4d23c
-    p.shoes(0xb98a3a, 0x8a5a34, bare=s)
-    p.top(0x7b2f9c, "dots", "half", s, hem=1.2, collar="round", trim=gold, cuff=gold)
-    p.skirt(c, "canvas", length=0.98, flare=0.24, border=gold, k=0.6, pleats=11, top=1.22)
-    p.skirt(0xd8357a, "canvas", length=0.36, flare=0.12, k=0.7, pleats=11, top=1.24)
-    p.head(s, lashes=True)
-    with on_head(p):
-        u = Tone(0x1fa89a, "canvas", 0.85)
-        p.box(0, 0.5, -0.04, 0.8, 0.27, 0.72, u, b=0.14)
-        p.box(0, -0.62, -0.31, 0.84, 1.24, 0.17, u, b=0.07)
-        for x in (-1, 1):
-            p.box(x * 0.38, -0.02, -0.12, 0.08, 0.68, 0.3, u, b=0.035)
-        p.ring(0, 0.5, -0.03, 0.83, 0.07, 0.75, 0.04, Tone(gold, "canvas", 0.5), r=0.15)
-        p.box(0, 0.46, 0.2, 0.72, 0.1, 0.22, Tone(0x1a110d, "knit", 0.7), b=0.04)
-
-
-def porter(p):
-    s = SKIN["e"]
-    p.shoes(0x8a5a34, 0x5a3420, bare=s)
-    p.legs(0xf4efe2, "canvas", length=0.9, wide=1.14, skin=s, hips=False)
-    p.skirt(0x2f7fd0, "plaid", length=0.56, flare=0.05, k=0.86, top=1.18)
-    p.top(0xf4efe2, "canvas", "short", s, hem=1.12, collar="round")
-    p.m.bind = BODY
-    p.box(0.3, 1.3, 0.0, 0.24, 0.94, 0.66, Tone(0xd8432f, "plaid", 0.85), b=0.05)
-    p.head(s, moustache=0x1a110d)
-    with on_head(p):  # a basket of oranges on a ring of cloth
-        back(p, 0x120c09)
-        p.box(0, 0.5, -0.01, 0.74, 0.2, 0.68, Tone(0x120c09, "knit", 0.7), b=0.1)
-        p.box(0, 0.68, 0, 0.5, 0.13, 0.48, Tone(0xd8432f, "plaid", 0.85), b=0.055)
-        p.m.lathe([(0.0, 0.8), (0.44, 0.8), (0.58, 1.06), (0.52, 1.06), (0.44, 0.96), (0.0, 0.96)], Tone(0xc79a5a, "weave", 0.85), r=0.02, n=1, seg=(22, 10, 6)[p.q])
-        for i, (x, z) in enumerate(((0, 0), (0.25, 0.08), (-0.24, 0.1), (0.06, 0.27), (-0.08, -0.26), (0.24, -0.2), (-0.27, -0.16)) if p.q < 2 else ((0, 0),)):
-            p.m.ball(x, 1.06 + 0.05 * (i == 0), z, 0.14 if p.q < 2 else 0.36, Tone(0xf28a1e if i % 3 else 0xf0b52e, "clean", 0.5), seg=(12, 7, 6)[p.q], rings=(8, 5, 4)[p.q])
-
-
 ALL = {
     "harbour": [(fisher, 1.03), (sailor, 1.0), (netter, 0.94)],
     "snow": [(parka, 1.0), (skier, 0.95), (woolcoat, 0.96)],
     "desert": [(robe, 1.02), (rider, 1.03), (waterer, 0.94)],
-    "bazaar": [(spicer, 1.0), (weaver, 0.95), (porter, 1.0)],
 }
 
 if __name__ == "__main__":

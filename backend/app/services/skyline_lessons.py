@@ -235,6 +235,54 @@ def by_kind(tr: dict, text: str, m: skyline_match.Match, by_id: dict[str, dict])
     return None
 
 
+# Words that describe a thing without making it another one: nobody's answer gets better for a colour or a size.
+DULL = frozenset(_root(w) for w in """red blue green yellow black white pink purple orange brown grey gray huge tiny giant long short tall wide round square soft hard heavy
+    normal usual basic simple regular random several few beautiful pretty lovely ugly cute amazing awesome cool perfect important useful boring modern old-fashioned main whole full empty
+    fake broken dirty bad worst lazy silly stupid weird funny crazy really super mega ultra public common popular bunch pair piece bit loads tons most many plenty other others another same any every each
+    here there where when now always sometimes maybe also only even still again more less their everybody everyone young new""".split())
+# What a word may be and still have nothing to do with the thing it stands before ("banana roads").
+CLASH = frozenset("fruit vegetable root_vegetable legume nut sweet dessert snack foodstuff food_all dish cheese meat drink soft_drink animal pet livestock pest_thing toy cosmetic toiletry".split())
+
+
+@lru_cache(maxsize=64)
+def _by_length(day_n: int, t: int) -> dict[tuple[frozenset[str], int], tuple[str, int, str]]:
+    """Every listed answer by its bare words and how many there are."""
+    ways: dict = {}
+    for roots, a, tier, s in _by_roots(day_n, t):
+        ways.setdefault((roots, len([w for w in _letters(s) if w not in skyline_match.FILLER])), (a, tier, s))
+    return ways
+
+
+def _narrowed(tr: dict, text: str) -> Optional[tuple[str, str, bool]]:
+    """A listed right answer with a word that makes it another thing: "poverty benefits" are benefits, but not any benefits.
+    What the thing is stands last, or before "for", "in" and the like. Returns the answer, the way of saying it that stands there,
+    and whether the added word belongs (a "banana road" is asked about)."""
+    raw = _letters(text)
+    if not 2 <= len(raw) <= 9 or NOT & set(raw) or skyline_things.SPOILT & set(raw) or skyline_things.SENTENCE & set(raw):
+        return None
+    head = [w for w in _letters(skyline_things.AFTER.split(" ".join(raw))[0]) if w not in skyline_match.FILLER]
+    ways = _by_length(tr["day"], tr["stage"])
+    hit = next((h for n in range(min(4, len(head)), 0, -1) if (h := ways.get((_roots(" ".join(head[-n:])), n))) and not _roots(h[2]) <= SLIGHT), None)
+    if not hit or hit[1] == WRONG:
+        return None
+    asked = _roots(tr["question"])
+    added = [w for w in raw if w not in skyline_match.FILLER and w not in skyline_meaning.SMALL and _root(w) not in _roots(hit[2]) | SLIGHT | DULL | asked]
+    common, rest = skyline_rules.real_words()
+    if not added or not all(len(w) > 2 and any(skyline_match.is_real(x, common, rest) for x in (w, *skyline_things._singles(w), _root(w))) for w in added):
+        return None
+    known = _known(tr["day"], tr["stage"])
+    odd = any(_root(w) not in known and any(k in CLASH and n < 4 for m in skyline_things.meanings(w)[:2] for k, n in m) for w in added)
+    return hit[0], hit[2], not odd or bool(skyline_things.meanings(" ".join(raw)))
+
+
+def lifted(tr: dict, found: dict, text: Optional[str]) -> dict:
+    """The answer picked after "Did you mean": still what the player typed, so a word that narrows it counts here too."""
+    near = _narrowed(tr, text) if text and found["tier"] != WRONG else None
+    if not near or near[0] != found["id"] or not near[2] or found["tier"] <= skyline_things.BEST:
+        return found
+    return _made(tr, found["tier"] - 1, found["why"], picked_words(text, found["say"][0]))
+
+
 def read(tr: dict, text: str) -> tuple[skyline_match.Match, dict[str, dict]]:
     """What the player meant: the question's own list, then everyday things by what they are (phase 38). What comes back is
     said in the player's own words. A mistake comes back as "real", with its answer's id when there is a reason to give."""
@@ -242,6 +290,15 @@ def read(tr: dict, text: str) -> tuple[skyline_match.Match, dict[str, dict]]:
     if m.status == "accepted" and not m.corrected and skyline_things.another(text, m.said or ""):
         m = skyline_match.Match("real")
     made = by_kind(tr, text, m, by_id)
+    # The list answers only when it means the whole of what was typed (phase 41): a word that narrows it earns one level more.
+    if (m.status == "accepted" or made) and not m.corrected and not (m.answer and _whole(tr, text) == m.answer) and _letters(m.said or "") != _letters(text):
+        near = _narrowed(tr, text)
+        if near and near[2]:
+            tier = max(skyline_things.BEST, by_id[near[0]]["tier"] - 1)
+            if not made or made["tier"] > tier:
+                made = _made(tr, tier, by_id[near[0]]["why"], " ".join(text.split()))
+        elif near:
+            return skyline_match.Match("unsure", choices=[near[0]]), by_id
     if made:
         return skyline_match.Match("accepted", answer=made["id"], said=made["say"][0]), by_id | {made["id"]: made}
     if m.status == "accepted":

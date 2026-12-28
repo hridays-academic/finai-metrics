@@ -198,87 +198,10 @@ def smooth(a, b, v):
     return t * t * (3 - 2 * t)
 
 
-def tables():
-    """The desert's: red table rocks with a foot of broken stone, standing in the last dunes. (x, z, height, how wide, how long)"""
-    rocks = [(-760, -640, 96, 88, 1.5), (-470, -760, 124, 78, 1.0), (-340, -800, 84, 30, 1.0), (-60, -900, 92, 70, 1.8), (150, -780, 128, 72, 1.2), (262, -720, 82, 24, 1.0), (560, -700, 112, 84, 1.7), (720, -800, 134, 60, 1.0), (960, -720, 96, 96, 1.6), (-1010, -800, 118, 74, 1.2)]
-
-    def shape(X, Z):
-        H = np.full(X.shape, -6.0)
-        for i, (px, pz, h, r, long) in enumerate(rocks):
-            a = np.arctan2(Z - pz, X - px)
-            d = np.hypot((X - px) / long, (Z - pz) * 1.1) + noise(X / 34, Z / 34, 500 + i) * r * 0.22 + noise(X / 13, Z / 13, 520 + i) * r * 0.08 + np.sin(a * 3 + i) * r * 0.08
-            k = r - d
-            top = h * (1 + 0.05 * noise(X / 40, Z / 40, 540 + i)) - smooth(r * 0.5, 0, k) * h * 0.06
-            # A foot of broken stone, a cliff, a shelf, a second cliff.
-            H = np.maximum(H, top * (0.36 * smooth(-r * 0.75, r * 0.02, k) ** 1.4 + 0.34 * smooth(0, r * 0.08, k) + 0.30 * smooth(r * 0.2, r * 0.28, k)) - 5)
-        return H
-
-    return Range(-1170, 1170, -990, -520, 3.6, [], 310, crags=3, drops=60000, shape=shape, life=40)
-
-
-def dunes():
-    """Great dunes to the horizon: a long side the wind climbs and a short steep one, crests that wander."""
-    def shape(X, Z):
-        far = smooth(-500, -1000, Z)
-        u = X / 210 + Z / 95 + noise(X / 260, Z / 180, 601) * 1.5
-        f = u - np.floor(u)
-        a = np.where(f < 0.72, f / 0.72, (1 - f) / 0.28)
-        size = 0.45 + 0.55 * (noise(X / 190, Z / 120, 602) + 0.5)
-        return -4 + (22 + 40 * far) * a ** 1.5 * size.clip(0.2, 1.2) + far * 16 + noise(X / 300, Z / 200, 603) * 14
-
-    return Range(-1300, 1300, -1100, -470, 7.0, [], 600, crags=0, shape=shape)
-
-
-def hills():
-    """Behind the bazaar: dry hills, one after the other, with rock showing through on their steep sides."""
-    return Range(-1170, 1170, -900, -500, 3.6, [
-        (-1060, -720, 118, 260), (-840, -690, 150, 280), (-600, -730, 104, 240), (-390, -680, 164, 300), (-150, -730, 112, 240), (60, -690, 138, 270), (300, -735, 100, 240), (520, -680, 172, 310), (770, -725, 116, 250), (1000, -690, 150, 280),
-    ], 700, crags=17, drops=70000, saddle=0.66)
-
-
-def hills_far():
-    return Range(-1500, 1500, -1400, -900, 10.0, [
-        (-1330, -1160, 200, 330), (-1010, -1130, 262, 340), (-700, -1170, 190, 300), (-420, -1130, 250, 330), (-90, -1170, 214, 310), (220, -1130, 276, 350), (560, -1170, 200, 300), (860, -1130, 258, 340), (1240, -1160, 220, 330),
-    ], 760, crags=30, drops=20000, saddle=0.7)
-
-
-def isles():
-    """The harbour's islands: a shore of rock, cliffs to the sea, a green back with woods on it."""
-    land = [(-330, -700, 100, 34, 1.0), (-205, -800, 58, 24, 1.0), (130, -870, 128, 40, 1.2), (440, -720, 160, 58, 1.2), (690, -590, 170, 72, 1.1), (-610, -680, 156, 66, 1.2), (-900, -620, 170, 84, 1.0), (930, -760, 200, 96, 1.1)]
-
-    def shape(X, Z):
-        H = np.full(X.shape, -9.0)
-        for i, (px, pz, r, h, long) in enumerate(land):
-            d = np.hypot((X - px) / long, (Z - pz) * 1.9) + noise(X / 46, Z / 46, 820 + i) * r * 0.3 + noise(X / 17, Z / 17, 840 + i) * r * 0.08
-            k = r - d
-            hump = (0.42 + 0.58 * smooth(0, r * 0.9, k)) * (1 + 0.35 * noise(X / 60, Z / 40, 860 + i))
-            H = np.maximum(H, -9 + (9 + h * hump) * smooth(-r * 0.03, r * 0.1, k) + 3 * smooth(-r * 0.12, 0, k))
-        return H
-
-    return Range(-1170, 1170, -1010, -440, 3.6, [], 800, crags=6, drops=30000, shape=shape, floor=-9.0, life=40)
-
-
-def green():
-    """Behind the village: wooded hills, and mountains of rock with a little snow on top."""
-    return Range(-1170, 1170, -800, -440, 6.0, [
-        (-1060, -640, 66, 240), (-820, -600, 84, 260), (-560, -640, 58, 220), (-330, -600, 76, 250), (-90, -640, 60, 230), (150, -605, 80, 260), (400, -640, 62, 230), (640, -600, 88, 270), (900, -640, 64, 240),
-    ], 900, crags=7, saddle=0.68, arms=(2, 3, 2))
-
-
-def green_far():
-    return Range(-1300, 1300, -1160, -760, 4.4, [
-        (-1150, -950, 150, 210), (-930, -930, 210, 230), (-720, -960, 160, 190), (-520, -930, 236, 240), (-300, -955, 172, 190), (-90, -935, 206, 220), (130, -960, 158, 190), (350, -930, 244, 240), (580, -955, 178, 200), (800, -935, 224, 230), (1050, -950, 170, 210),
-    ], 960, crags=27, drops=110000, saddle=0.56)
-
-
 # What stands round each place: (its name for the game, how it is made, how many triangles for most devices and for plain ones).
 # "faint" gets more air than "near" (range.ts). `woods`: where trees grow (which range, how many tries, how thick, from how high to how high).
 PLACES = {
     "snow": dict(ranges=[("near-peaks", alps, 34000, 9000), ("faint-peaks", faint, 5000, 2200), ("near-woods", woods, 7000, 2600)], woods=("near-woods", 9000, 0.36, 6, 130, 1.0)),
-    "desert": dict(ranges=[("near-tables", tables, 22000, 6000), ("near-dunes", dunes, 16000, 5000)], woods=None),
-    "bazaar": dict(ranges=[("near-hills", hills, 26000, 7000), ("faint-hills", hills_far, 6000, 2400)], woods=("near-hills", 7000, 0.3, 8, 120, 0.62)),
-    "harbour": dict(ranges=[("near-isles", isles, 24000, 7000)], woods=("near-isles", 26000, 0.42, 9, 70, 0.6)),
-    "village": dict(ranges=[("near-hills", green, 9000, 3000), ("faint-peaks", green_far, 26000, 7000)], woods=("near-hills", 9000, 0.42, 4, 90, 0.85)),
 }
 
 

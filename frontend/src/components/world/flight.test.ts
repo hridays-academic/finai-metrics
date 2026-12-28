@@ -32,7 +32,7 @@ describe("the flight", () => {
         for (let i = 0; i <= n * ROLL; i++) {
           const t = i / n;
           f.plane(t, p, q);
-          const unseen = tier < 2 && i > 0 && (i - 1) / n < f.swapAt && t >= f.swapAt; // above the clouds
+          const unseen = tier === 0 && i > 0 && (i - 1) / n < f.swapAt && t >= f.swapAt; // above the clouds
           if (i && !unseen) {
             const v = p.distanceTo(was) * 60;
             jolt = Math.max(jolt, Math.abs(v - speed) * 60);

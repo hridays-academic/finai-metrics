@@ -61,8 +61,8 @@ uniform vec3 uSunDir; uniform vec3 uSunGlow;
 uniform float uAmb; uniform float uNight; uniform float uTime; uniform float uDim; uniform float uExp; uniform float uPost;
 vec3 skyCol(float y) {
   float h = clamp(y, 0.0, 1.0);
-  vec3 c = mix(uHor, uMid, smoothstep(0.0, 0.26, h));
-  return mix(c, uTop, smoothstep(0.16, 0.8, h));
+  vec3 c = mix(uHor, uMid, smoothstep(0.0, 0.17, h));
+  return mix(c, uTop, smoothstep(0.12, 0.6, h));
 }
 float hash1(float n) { return fract(sin(n * 91.3458) * 47453.5453); }
 float hash2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -631,11 +631,10 @@ export function skyMaterial(): ShaderMaterial {
           // Beyond the air: black, and a thin bright line where the Earth ends.
           float e = max(d.y + SPACE_DIP, 0.0); float day = 1.0 - uNight;
           vec3 k = vec3(0.0015, 0.003, 0.013) + vec3(0.02, 0.11, 0.42) * exp(-e * 13.0) * mix(0.35, 1.0, day) + vec3(0.3, 0.62, 1.0) * exp(-e * 46.0) * mix(0.3, 1.0, day);
-          // (Deep blue first, then black: straight to black would be grey on the way.)
-          c = mix(mix(c, skyCol(1.0) * 0.8 + vec3(0.1, 0.24, 0.5) * exp(-e * 5.0) * mix(0.25, 1.0, day), min(1.0, uSpace * 2.2)), k, smoothstep(0.3, 1.0, uSpace));
+          c = mix(c, k, uSpace);
         }
         float s = max(dot(d, uSunDir), 0.0);
-        c += uSunGlow * (pow(s, 6.0) * 0.22 + pow(s, 42.0) * 0.4) * (1.0 - uSpace * 0.86);
+        c += uSunGlow * (pow(s, 8.0) * 0.12 + pow(s, 42.0) * 0.4) * (1.0 - uSpace * 0.86);
         c *= mix(1.0, uDim, 0.85);
         c += (hash2(gl_FragCoord.xy) - 0.5) / 255.0 * 1.5;
         gl_FragColor = vec4(uPost > 0.5 ? c : toScreen(c), 1.0); }`,

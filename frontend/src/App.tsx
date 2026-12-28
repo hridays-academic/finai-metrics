@@ -55,6 +55,7 @@ const DaysPage = lazy(() => import("./components/skyline/DaysPage"));
 const StudioPage = lazy(() => import("./components/skyline/StudioPage"));
 const SkylinePage = lazy(() => import("./components/skyline/SkylinePage"));
 import { markFirstRipple } from "./lib/firstRipple";
+import LoadingScene from "./components/skyline/LoadingScene";
 const ShopPage = lazy(() => import("./components/shop/ShopPage"));
 const MePage = lazy(() => import("./components/me/MePage"));
 const BoardsPage = lazy(() => import("./components/me/BoardsPage"));
@@ -445,6 +446,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      {route?.name === "skyline" && <LoadingScene />}
       {/* A4 (phase 9): keyboard users skip the top bar. Not a hash link: the
           hash is the router's. */}
       <a

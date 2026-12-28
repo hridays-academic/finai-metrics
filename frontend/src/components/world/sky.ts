@@ -30,7 +30,7 @@ import type { Place } from "./places/place";
 
 const C = (h: number) => new Color(h);
 // Day, night, and the two times between (Hriday's phase 26 colours, a touch richer).
-const DAY = [C(0x1f6fd8), C(0x5fb0f2), C(0xcdeafc)];
+const DAY = [C(0x1f6fd8), C(0x5fb0f2), C(0x9fd8fb)];
 const NIGHT = [C(0x060b24), C(0x14205a), C(0x33418f)];
 const DUSK = [C(0x3a2c86), C(0xd0528a), C(0xff8b3a)];
 // The 100's own evening: deep blue overhead, violet, a warm line at the horizon.
@@ -179,6 +179,7 @@ export class Sky {
   deepen = 0;
 
   private tones = { day: DAY, night: NIGHT, dusk: DUSK, dawn: DAWN };
+  private past = 1;
   private meadow = 0x9aa877;
   /** Another place's sky: its own colours where it has them, and fewer or more clouds. */
   wear(own: Place["sky"] = {}) {
@@ -187,6 +188,8 @@ export class Sky {
     this.clouds.forEach((c, i) => (c.visible = i < (own.clouds ?? 9)));
     this.few = own.clouds ?? 9;
     this.lift = own.lift ?? 0;
+    this.past = own.past ?? 1;
+    for (const c of this.clouds) (c.position.x *= this.past), (c.position.z *= this.past), c.scale.multiplyScalar(this.past);
   }
   /** How many of the clouds this sky has. */
   few = 9;
@@ -308,7 +311,7 @@ export class Sky {
     LIGHT.uFogMax.value = 0.94;
     this.cloudFog.value = 0.26 + 0.42 * p + 0.2 * du;
 
-    for (const c of this.clouds) c.position.y = 8 + Math.tan(((c.userData.high + this.lift) * up * Math.PI) / 180) * (away * 0.8 - c.position.z + this.slid.z);
+    for (const c of this.clouds) c.position.y = 8 + Math.tan(((c.userData.high + this.lift) * up * Math.PI) / 180) * (away * 0.8 - c.position.z);
     const b = bodies({ ...d, p });
     b.sun[1] += this.low * (1 - Math.min(1, b.sun[1]));
     b.moon[1] += this.low * (1 - Math.min(1, b.moon[1]));
@@ -318,7 +321,7 @@ export class Sky {
       const el = (((1 - at[1]) / 0.84) * up * Math.PI) / 180;
       const v = new Vector3(-Math.sin(a) * Math.cos(el), Math.sin(el), -Math.cos(a) * Math.cos(el));
       for (const x of s) {
-        x.position.copy(v).multiplyScalar(880).add(this.slid);
+        x.position.copy(v).multiplyScalar(880);
         x.visible = at[1] < 1.3;
       }
       return v;
@@ -363,21 +366,13 @@ export class Sky {
   }
   private starsWere = 0;
 
-  private slid = new Vector3();
-  /** Everything far off goes along with an 85, so it never jumps when the place below changes. */
-  slide(by: Vector3) {
-    if (by.equals(this.slid)) return;
-    for (const o of [...this.clouds, this.sun, this.moon]) o.position.add(by).sub(this.slid);
-    this.slid.copy(by);
-  }
-
   /** Follow the camera, and let clouds drift. */
   tick(camera: Camera, dt: number, still: boolean) {
     this.dome.position.copy(camera.position);
     if (still) return;
     for (const c of this.clouds) {
       c.position.x += c.userData.speed * dt;
-      if (c.position.x > 520) c.position.x = -520;
+      if (c.position.x > 520 * this.past) c.position.x = -520 * this.past;
     }
   }
 

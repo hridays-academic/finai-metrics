@@ -3,8 +3,8 @@ Where each Skyline day happens (phase 36). A day of ideas is played in one of tw
 changes, never a rule, a question or a score, and everybody gets the same one.
 
 PLAN is the order: a place whose life suits the day's questions, none twice within twenty days, and never two alike in a
-row (KIN; tests/test_skyline_places.py). A place without its scenery yet (not in MADE) shows the green village instead,
-under the village's own name. An admin may give a day another place: kept in site_switches, one row for each changed day,
+row (KIN; tests/test_skyline_places.py). A place without its scenery yet (not in MADE) is stood in for by one of the first
+four, under that one's own name. An admin may give a day another place: kept in site_switches, one row for each changed day,
 so nothing new is needed in the database.
 """
 from typing import Optional
@@ -22,27 +22,30 @@ PLACES: dict[str, tuple[str, str]] = {
     "snow": ("the snowy mountain town", "mountain"),
     "desert": ("the desert market town", "dry"),
     "island": ("the tropical island", "sea"),
-    "rice": ("the monsoon rice valley", "green"),
-    "canals": ("the canal city", "sea"),
-    "autumn": ("the autumn hills", "hills"),
-    "tea": ("the tea hills", "hills"),
-    "bazaar": ("the bazaar town", "town"),
-    "cliffs": ("the white cliff town", "sea"),
-    "blossom": ("the blossom town", "green"),
-    "mine": ("the mining valley", "mountain"),
-    "savannah": ("the savannah town", "dry"),
+    "moon": ("the moon base", "moon"),
+    "blossom": ("the blossom town", "blossom"),
+    "canals": ("the canal city", "town"),
+    "domes": ("the underwater dome city", "under"),
+    "canyon": ("the red canyon", "dry"),
     "fjord": ("the northern fjord", "mountain"),
-    "port": ("the container port", "sea"),
+    "skies": ("the sky islands", "sky"),
+    "jungle": ("the jungle treehouse town", "jungle"),
+    "cliffs": ("the white cliff town", "sea"),
+    "rice": ("the monsoon rice valley", "green"),
+    "crystal": ("the crystal cave town", "cave"),
+    "savannah": ("the savannah town", "dry"),
+    "autumn": ("the autumn hills", "hills"),
     "bay": ("the hill city by the bay", "hills"),
     "backwaters": ("the backwaters", "green"),
-    "canyon": ("the red canyon", "dry"),
-    "moon": ("the moon base", "moon"),
 }
-MADE = ("village", "harbour", "snow", "desert", "bazaar")
+MADE = ("village", "harbour", "snow", "desert")
 HOME = "village"
-# Day by day: 1 asks about seasons, 2 about offers and bargains, 6 about jobs that take from nature, 9 about having too little.
-PLAN = ("snow", "bazaar", "village", "autumn", "savannah", "harbour", "tea", "blossom", "desert", "bay",
-        "rice", "port", "canyon", "canals", "mine", "island", "backwaters", "cliffs", "fjord", "moon")
+# While a day's own place isn't made, these stand in for it by turns (so no two days in a row look alike).
+STAND_IN = ("village", "desert", "harbour", "snow")
+# Day by day, a place that suits the questions: 2 asks what goes with a bike, 3 what grows in hot countries, 4 what is free in a town, 6 about jobs that take
+# from nature, 7 what a house is built of, 8 what makes a street nicer, 9 about having too little.
+PLAN = ("snow", "canals", "island", "blossom", "skies", "harbour", "canyon", "village", "desert", "fjord",
+        "rice", "bay", "jungle", "cliffs", "autumn", "domes", "savannah", "crystal", "backwaters", "moon")
 KEY = "skyline_place_"
 
 
@@ -65,14 +68,14 @@ def wanted(conn: psycopg.Connection, n: int) -> str:
     return changed(conn).get(n) or planned(n)
 
 
-def out(place: str) -> PlaceOut:
-    """The place a day is really played in: the village until this one is made."""
-    at = place if place in MADE else HOME
+def out(place: str, n: int = 0) -> PlaceOut:
+    """The place day n is really played in: one of the first four until its own is made."""
+    at = place if place in MADE else STAND_IN[n % len(STAND_IN)]
     return PlaceOut(id=at, name=PLACES[at][0])
 
 
 def of_day(conn: psycopg.Connection, n: int) -> PlaceOut:
-    return out(wanted(conn, n))
+    return out(wanted(conn, n), n)
 
 
 def choices() -> list[PlaceOut]:
@@ -99,6 +102,6 @@ def visited(conn: psycopg.Connection, days: list[tuple[int, str]]) -> list[Visit
     """Every place these finished days were played in, once each, in the order they were met."""
     mine, seen = changed(conn), {}
     for n, day in days:
-        p = out(mine.get(n) or planned(n))
+        p = out(mine.get(n) or planned(n), n)
         seen.setdefault(p.id, Visited(id=p.id, name=p.name, date=day))
     return list(seen.values())

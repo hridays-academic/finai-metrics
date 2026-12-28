@@ -597,7 +597,9 @@ def _typed_answer(conn: Optional[psycopg.Connection], n: int, t: int, tr: dict, 
         found = next((a for a in every if _token(n, t, a["id"]) == body.pick), None)
         if found is None:
             raise LeagueError(422, "no_such_choice", "That choice isn't part of this turn.")
-        return found, skyline_lessons.picked_words(body.text, found["say"][0]) if "idea" in tr else None
+        if "idea" not in tr:
+            return found, None
+        return skyline_lessons.lifted(tr, found, body.text), skyline_lessons.picked_words(body.text, found["say"][0])
     if not body.text:
         return None, None
     m, by_id = read_typed(tr, body.text)

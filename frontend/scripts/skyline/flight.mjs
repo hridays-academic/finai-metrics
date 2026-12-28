@@ -23,7 +23,7 @@ await p.addInitScript(() => {
 });
 const box = width < height ? "0,0.06,1,0.5" : "0.02,0.12,0.6,0.8";
 await p.goto(`${process.env.BASE ?? "http://127.0.0.1:5173"}/scripts/skyline/lab.html?level=${level}&q=high&feats=&tiers=&box=${box}&mode=${mode}${process.env.PLACE ? `&place=${process.env.PLACE}` : ""}`);
-await p.waitForFunction("window.ready && window.world.plane", null, { timeout: 40000 });
+await p.waitForFunction("window.ready && window.world.plane", null, { timeout: 15000 });
 await p.waitForTimeout(Number(process.env.WAIT ?? 4000));
 await p.evaluate(async (s) => (await import("/src/lib/rise.ts")).setSeat(s), seat);
 await p.evaluate(() => window.hold());

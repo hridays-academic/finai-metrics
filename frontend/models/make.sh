@@ -5,7 +5,7 @@
 #   models/make.sh set <town|things|green|traffic> [draft] [only=a,b]     (three sizes, for copying)
 #   models/make.sh place <harbour|snow|...> [draft] [only=a,b]            (a day's place, phase 36: models/<name>.py)
 #   models/make.sh placefolk <harbour|snow|...> [draft]                   (three people of that place's own)
-#   models/make.sh far <snow|desert|bazaar|harbour|village>                                      (what stands on its horizon: models/peaks.py)
+#   models/make.sh far <snow>                                      (what stands on its horizon: models/peaks.py)
 #   models/make.sh windows                                                (after changing a hero's windows)
 # After any of these, run the two fault checks (npm run faults, with the dev server up): see docs/claude/design-system.md, "Phase 34".
 # A full hero bakes its light by day and by night (5 to 25 minutes); draft skips that. One at a time on a small machine.

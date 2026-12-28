@@ -7,11 +7,17 @@ import math
 from contextlib import contextmanager
 
 from arch import LEAFY
-from bazaar_far import painted
 from depth import *  # noqa: F401,F403
 from depth import _dim
 
 EARTH = PSTUCCO
+
+
+def painted(s, w, d, y, floors, bw, bd):
+    """Windows drawn by the shader, set back in its own way: high up and always far off."""
+    q, s.q = s.q, max(1, s.q)
+    s.body(w, d, y, floors, 3.2, bw, bd, PSTUCCO, style=1)
+    s.q = q
 WASH = Tone(0xf0e0c2, "concrete", 0.9)
 POLE = Tone(0x7a5434, "wood", 0.85)
 PALMW = Tone(0x8a6238, "planks", 0.85)

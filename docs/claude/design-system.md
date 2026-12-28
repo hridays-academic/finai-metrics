@@ -402,11 +402,18 @@ Full detail near you, painted detail only far off, and the change between them c
 `size` (wide, deep), `order`, `walls` (paints). `street()` in `plan.ts` sets a row, never two alike together, and a back row takes only houses shallow enough for the ground behind the front one.
 `gear()` says what stands outside the doors. Keep the largest file near 4 MB.
 
-**The Soaring sky (Phase 39, 28 Dec 2026).** The white block was one flat sheet 3,200 across, laid under the plane while the land was hidden: it covered a jump, because the way out ends
-behind the town and the way home starts in front of it. Now the land is always drawn. The jump happens in one picture, while a bank of clouds (`brow` in `engine.ts`) hides the ground;
-`Flight.hop` says how far it is, and the horizon, far clouds and sun slide along (`slide`) so nothing out there moves. The 85's clouds are `wide`; a 100 melts from ground to Earth and back
-(`keepPicture`), with no white. What lies between the town and the hills is each place's own: `afar()` in `plan.ts` (the village's fields), or its slopes and dunes.
-Look with `PLACE=<id> node scripts/skyline/flight.mjs <out> 1 8 light 1440x900 500` (`FROM`, `TO` in ms for a closer look).
+**The Soaring flight (Phase 41, 28 Dec 2026).** One unbroken path, a wide turn to the left (`flight.ts`, tier 1): up over the town, along its far side, and home again past your building's
+left. The camera always looks the same way, so it follows the plane out and backs away in front of it coming home: the sun and the horizon never move, and there is nothing to hide but the town
+itself, which changes with a new building type. For that one moment a field of brick clouds gathers under the plane over a second and parts over another (`engine.gather85`, `FIELD`); when the
+building only gets an upgrade there is no field. `wide` holds the clouds it passes. A 100 is exactly as in phase 37: white for a moment going through the clouds, the Earth above them.
+What lies between the town and the hills is each place's own: `afar()` in `plan.ts` (the village's fields), or its slopes and dunes.
+
+**A clear sky (Phase 41).** The blue begins right above the horizon (`skyCol`), the sun's glow is small, haze is far off and light. Nothing busy stands behind a town. Only a place that is about
+mountains has them (`range`, `models/peaks.py`); its clouds then stand behind them (`sky.past`).
+
+**Coins (Phase 41).** Under the coins you see lie plainer ones (`deep` in `coins.ts`), so no bare heap ever shows; the heap underneath is smaller than both.
+
+**Scroll bars (Phase 41).** One kind everywhere (`step.css`, end): 8 px, square, dark track, yellow handle with stepped ends; the page's own is violet over the moving picture.
 
 **Speed of a flight.** The town costs most, not the clouds or the mountains. While a result is flown, houses farther off switch to their plainest version 1.75 times sooner
 (`Crowd.hurry`, `city.ts`): it saves 1 to 3 ms a picture and doesn't show in stills side by side (at 2 the harbour's stepped gables lose their steps). `scripts/skyline/flight-cost.mjs`
@@ -447,7 +454,7 @@ The sun, moon and stars are drawn behind everything solid (`sky.ts`), however fa
 
 **Which technique each place uses, and what was left out** (a technique is used only where the switch shows a difference: `lab.html?off=<name>`):
 
-| Technique | Harbour | Snow | Desert | Bazaar | Village |
+| Technique | Harbour | Snow | Desert | Bazaar (deleted in phase 41) | Village |
 |---|---|---|---|---|---|
 | Procedural Noise | swell, ripples, patches of the sea; wet quay stones | drifts, trodden snow | dunes, fine sand | tiles and setts, no two alike | grass, river |
 | Normal mapping | ripples near you | wind ripples in the snow | wind ripples in the sand | joints and worn edges | river, stone |
@@ -464,7 +471,7 @@ The sun, moon and stars are drawn behind everything solid (`sky.ts`), however fa
 
 **Checked 25 Dec 2026, by looking** (start, middle, full city, a small and a full flight, day and night, 1440 x 900 and 390 x 844; Low at the start and the full city):
 
-| Rule | Harbour | Snow | Desert | Bazaar | Village |
+| Rule | Harbour | Snow | Desert | Bazaar (deleted in phase 41) | Village |
 |---|---|---|---|---|---|
 | 1 as detailed as the village | pass | pass | pass | pass | (the measure) |
 | 2 ground near you | partly | partly | partly | partly | partly |

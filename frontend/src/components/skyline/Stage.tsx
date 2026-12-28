@@ -6,6 +6,7 @@ import { forcedStills, stillUrl } from "../../lib/skyline";
 import { useNight } from "../../lib/daylight";
 import { SKY_SOUND } from "../../lib/skySound";
 import { ballSkinColours } from "../ripple/pixels";
+import { skyLoad } from "../../lib/skyLoad";
 import WorldBack, { type WorldBackHandle } from "./WorldBack";
 
 // The scene behind the game (phase 22). The first paint is a still picture
@@ -70,6 +71,7 @@ const VoxelStage = forwardRef<StageHandle, Props>(function VoxelStage({ initial,
 
   useEffect(() => {
     if (mode === "stills") {
+      skyLoad.done();
       onMode?.("stills");
       return;
     }
@@ -94,6 +96,7 @@ const VoxelStage = forwardRef<StageHandle, Props>(function VoxelStage({ initial,
         made.show(current.current, current.current.stage === 0 || current.current.grand);
         engine.current = made;
         setMode("3d");
+        skyLoad.done();
         onMode?.("3d");
       })
       .catch(() => !cancelled && setMode("stills"));

@@ -456,15 +456,48 @@ export const place: Place = {
     return layHead(x, z);
   },
   farHaze: 0.72,
-  // Islands: a rocky shore, a green back with woods on it.
-  range: { rock: [0x62635f, 0xb0aa98], cover: [0x7da254, 0x92ae62], holds: 0.12, trees: { colours: [0x35663f, 0x45763f, 0x2f5c44] } },
   far(k: Kit) {
+    // Islands on the horizon, one with its own small light, and the coast running away to the right.
+    // Each is a rough shore, a slope with woods on it and a broken back of rock: seen from high up it is land, never a flat oval.
+    const isle = (x: number, z: number, r: number, h: number, seed: number) => {
+      const n = 40;
+      const R = [1.0, 0.94, 0.8, 0.55, 0.3, 0.06];
+      const H = [-1.6, 0.5, 0.2, 0.52, 0.8, 1];
+      const at = (q: number, i: number): [number, number, number] => {
+        const a = ((i % n) / n) * Math.PI * 2;
+        const out = 1 + 0.16 * Math.sin(a * 2 + seed) + 0.12 * Math.sin(a * 5 + seed * 2) + 0.09 * (chance(i % n, seed) - 0.5);
+        const y = q < 2 ? H[q] : h * H[q] * (0.72 + 0.34 * Math.sin(a + seed * 1.7) ** 2 + 0.42 * (chance(i % n, q, seed) - 0.4));
+        return [x + Math.cos(a) * r * R[q] * out, y, z + Math.sin(a) * r * 0.46 * R[q] * out];
+      };
+      for (let q = 1; q < R.length; q++)
+        for (let i = 0; i < n; i++) {
+          const steep = chance(i, q * 7, seed);
+          const c = q === 1 ? 0xd9cfae : q === 2 ? (steep > 0.45 ? 0x8b8d86 : 0x7a9a5c) : steep > 0.78 ? 0x8f918a : [0x5f8a58, 0x6f9a60, 0x557f55][Math.floor(steep * 3.8) % 3];
+          k.m.use({ c, r: 0.95, p: PAT.none }).quad(at(q - 1, i + 1), at(q - 1, i), at(q, i), at(q, i + 1));
+        }
+      for (let i = 0; i < 26; i++) {
+        const a = chance(i, 3, seed) * 6.28;
+        const u = 0.25 + 0.5 * chance(i, 4, seed);
+        const [tx, tz] = [x + Math.cos(a) * r * u, z + Math.sin(a) * r * 0.46 * u];
+        const s = 2.2 + chance(i, 5, seed) * 2;
+        k.m.use(i % 3 ? S.leafDark : S.pine, 0.2).cyl(tx, h * (1 - u) * 0.75, tz, s, s * 2.2, 6, 0.2);
+      }
+    };
+    isle(-330, -700, 92, 22, 1);
+    isle(-205, -790, 54, 15, 2);
+    isle(130, -860, 120, 19, 3);
+    isle(440, -700, 165, 34, 4);
+    isle(600, -560, 170, 40, 5);
+    isle(-590, -640, 150, 36, 6);
+    k.m.use(S.white, 0).cyl(-205, 11, -790, 2.4, 14, 12, 1.6);
+    k.m.use(S.red, 0).cyl(-205, 25, -790, 2.7, 3.4, 12, 0.6);
+    for (let i = 0; i < 7; i++) k.box(395 + i * 13, 9 + (i % 3) * 2, -655 + i * 5, 6, 5 + (i % 2) * 2, 5, i % 2 ? S.white : S.cream, { bev: 0 });
     // Sails far out.
     for (const [x, z] of [[-90, -420], [60, -520], [-20, -640], [210, -400]]) {
       k.box(x - 4, -1, z, 8, 1.2, 2.4, S.white, { bev: 0 });
       k.m.use({ c: 0xfaf6ea, r: 0.9, p: PAT.none }).cyl(x, 0.6, z + 1, 2.6, 9, 4, 0.05);
     }
   },
-  sky: { day: [0x1c74d6, 0x63b6ef, 0xd9eef7], dusk: [0x2f3a8c, 0xc85a86, 0xffa04a], ground: 0x8fa9a4, clouds: 7 },
+  sky: { day: [0x1c74d6, 0x63b6ef, 0xa8dcf8], dusk: [0x2f3a8c, 0xc85a86, 0xffa04a], ground: 0x8fa9a4, clouds: 7 },
   globe: { land: 0x8fa85c, sea: true },
 };

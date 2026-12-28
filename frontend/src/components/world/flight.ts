@@ -120,10 +120,21 @@ export class Flight {
     const k = WAYS[(this.q - 1) % 5];
     const v = (x: number, y: number, z: number) => new Vector3(x, y, z);
     let way: Vector3[];
-    if (this.tier < 2) {
-      const top = C + (this.tier === 0 ? 26 : 19);
+    if (this.tier === 1) {
+      // One wide turn to the left: up over the town, along the far side with the clouds below, and home again past your
+      // building's other side. It is the same place in the air all the way, so nothing has to be hidden but what is built.
+      const o = this.site;
+      const [top, z, x, side] = [o.clouds + 19, -1.2 * o.radius - 150, 1.1 * o.radius + 9 * k, o.park.x - 5];
+      const mid = (x + side) / 2;
+      const w = Math.max(52, (x - side) / 2 + 12);
+      const zs = -1.2 * R - 20;
+      way = out
+        ? [p.clone(), v(p.x + 5, 0.45, p.z + 0.4), v(p.x + 12, 2.6, p.z + 1), v(0.35 * R, 9 + 0.06 * h, p.z - 1), v(0.86 * x, 17 + 0.12 * h, p.z - 0.55 * R - 7), v(x + 2, 0.36 * C, zs), v(mid + w, 0.76 * C, z + 72), v(mid + w - 4, top - 5, z + 30), v(mid + 0.55 * w, top, z + 4), v(mid + 14, top, z), v(mid, top, z)]
+        : [v(mid, top, z), v(mid - 14, top, z), v(mid - 0.55 * w, top, z + 4), v(mid - w + 4, top - 4, z + 32), v(mid - w, 0.8 * C + 4, z + 76), v(p.x - 12, 0.5 * C + 4, zs + 6), v(p.x - 9, 0.24 * C + 6, p.z - 0.6 * R - 16), v(p.x - 11, 13, p.z - 4), v(p.x - 9.5, 5.5, p.z + 6), v(p.x - 5.5, 1.1, p.z + 5.2), v(p.x - 2.6, 0.08, p.z + 1), p.clone()];
+    } else if (this.tier === 0) {
+      const top = C + 26;
       const x = 1.1 * R + 9 * k;
-      const far = this.tier === 0 ? 195 : 140;
+      const far = 195;
       if (out) {
         const z = -1.2 * R - 20;
         way = [p.clone(), v(p.x + 5, 0.45, p.z + 0.4), v(p.x + 12, 2.6, p.z + 1), v(0.35 * R, 9 + 0.06 * h, p.z - 1), v(0.86 * x, 17 + 0.12 * h, p.z - 0.55 * R - 7), v(x, 0.36 * C, z), v(x - 5, 0.72 * C, z - far * 0.36), v(x - 9, 0.96 * C + 4, z - far * 0.7), v(x - 11, top, z - far), v(x - 11, top, z - far - 84)];
@@ -203,16 +214,16 @@ export class Flight {
 
   /** Where the clouds stand: round the place it comes up through them, and the same distance on after the change. */
   clouds(after: boolean, C: number, at: Vector3) {
+    if (this.tier === 1) return void this.furthest(at);
     this.out.at(this.L1, at);
     if (after) this.back.at(0, at);
     at.add(this.a.set(0, 0, 124).applyAxisAngle(this.b.set(0, 1, 0), this.site.az));
     at.y = C;
   }
 
-  /** From where the way out ends to where the way home starts. */
-  hop(out: Vector3) {
-    this.out.at(this.L1, this.p);
-    return this.back.at(0, out).sub(this.p);
+  /** The furthest point, where the way out meets the way home. */
+  furthest(out: Vector3) {
+    return this.out.at(this.L1, out);
   }
 
   /** How much of the camera is with the plane (0 at home, 1 in flight). A 50 and a 25 are watched from home. */
@@ -232,7 +243,7 @@ export class Flight {
    * the moments just before and after, so its nose never twitches, not even as the wheels touch.
    */
   plane(t: number, at: Vector3, turn: Quaternion): { bank: number; climb: number; speed: number } {
-    const [lo, hi] = this.tier > 1 ? [0, ROLL] : t < this.swapAt ? [0, this.swapAt - 1e-6] : [this.swapAt, ROLL]; // (above the clouds the place changes)
+    const [lo, hi] = this.tier > 0 ? [0, ROLL] : t < this.swapAt ? [0, this.swapAt - 1e-6] : [this.swapAt, ROLL]; // (above the clouds the place changes)
     let [x, y, z, w, bank, climb, all] = [0, 0, 0, 0, 0, 0, 0];
     for (let i = -4; i <= 4; i++) {
       const k = 1 + Math.cos((i / 5) * Math.PI);
@@ -300,7 +311,7 @@ export class Flight {
     const Y = new Vector3(0, 1, 0).applyQuaternion(this.q4);
     if (seat === "behind") {
       // It comes round softly, a little after the plane: it goes by the way the plane pointed over the last moments.
-      const least = t < this.swapAt ? 0 : this.swapAt; // (never across the change: that is another place)
+      const least = t < this.swapAt || this.tier > 0 ? 0 : this.swapAt; // (never across a 100's change: that is another place)
       for (let i = 1; i <= 6; i++) {
         this.plane(Math.max(least, t - i * (0.1 / this.away)), this.lag, this.q5);
         const k = 1 - i / 7;
@@ -317,8 +328,9 @@ export class Flight {
     } else {
       // Behind it on the way it is mostly going, not on every little turn.
       const ahead = new Vector3(0, 0, -1).applyAxisAngle(new Vector3(0, 1, 0), this.site.az);
-      const flat = new Vector3(X.x, 0, X.z).normalize().lerp(ahead, 0.72).normalize();
-      const climb = Math.max(-0.42, Math.min(0.42, X.y * 0.62));
+      const flat = new Vector3(X.x, 0, X.z).normalize().lerp(ahead, this.tier === 1 ? 0.8 : 0.72).normalize();
+      // (An 85 looks a little down all the way: the ground it flies over is the point of it.)
+      const climb = this.tier === 1 ? -0.12 + 0.3 * X.y : Math.max(-0.42, Math.min(0.42, X.y * 0.62));
       const way = flat.multiplyScalar(Math.cos(climb)).setY(Math.sin(climb));
       const up = new Vector3(0, 1, 0).lerp(Y, 0.24).normalize();
       const look = new Vector3().copy(at).addScaledVector(way, 16 * scale).addScaledVector(up, 1.6 * scale);

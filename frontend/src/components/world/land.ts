@@ -4,6 +4,7 @@
 //
 // The usual and far sizes come first (a town can stand after about 3 MB); the
 // close ones follow quietly while you think.
+import { skyLoad } from "../../lib/skyLoad";
 import { Color, CustomBlending, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, type Material, PlaneGeometry, ShaderMaterial, SrcColorFactor, Vector3, Vector4, ZeroFactor, type BufferGeometry, type Camera, type DataTexture, type Object3D, type PerspectiveCamera, type Scene, type WebGLRenderer } from "three";
 import { Crowd, type Piece } from "./city";
 import { Folk, type FolkInfo, type Goer } from "./folk";
@@ -16,7 +17,7 @@ import { loose } from "./mesher";
 import { townPlan, type TownPlan, type TownSize } from "./plan";
 import { fetchRange, type Range } from "./range";
 import { loadModel, loadSheet, type Model } from "./real";
-import type { Crags, Place } from "./places/place";
+import type { Place } from "./places/place";
 import { farLand, Glows } from "./sky";
 import { Hulls, Shore, Water, type Wet } from "./water";
 
@@ -48,10 +49,10 @@ const fileOf = (n: string, place: Place | null) => (n === "town" && place ? plac
 
 /** What a town needs to stand at all: the usual and the far sizes. */
 export async function fetchLand(lux: Lux, place: Place | null = null, lean = false): Promise<Parcels> {
-  const far = fetchRange(lux, place?.base ?? "/models/places/village", lean, place?.range ?? (place ? null : VILLAGE_FAR));
+  const far = fetchRange(lux, place?.base ?? "", lean, place?.range ?? null);
   const base = "/models/";
-  const json = (n: string) => fetch(`${fileOf(n, place)}.json`).then((r) => r.json());
-  const pair = (n: string) => Promise.all([1, 2].map((q) => loadModel(`${fileOf(n, place)}${q}.glb`, lux)));
+  const json = (n: string) => skyLoad.wait("models", fetch(`${fileOf(n, place)}.json`).then((r) => r.json()));
+  const pair = (n: string) => Promise.all([1, 2].map((q) => skyLoad.wait("models", loadModel(`${fileOf(n, place)}${q}.glb`, lux))));
   const [, ...rest] = await Promise.all([loadSheet(`${base}sheet.png`), ...FILES.map(pair), json("town"), json("things"), json("traffic"), json("folk")]);
   const own = place?.folk ? `${place.base}-folk` : null;
   // (Without them the town's own people do.)
@@ -63,9 +64,6 @@ export async function fetchLand(lux: Lux, place: Place | null = null, lean = fal
   if (come) folk.looks = [...folk.looks, ...(come[0] as FolkInfo).looks];
   return { ...(Object.fromEntries(FILES.map((n, i) => [n, [null, sets[i][0], sets[i][1]]])) as unknown as Record<(typeof FILES)[number], Trio>), guests, range: await far, info: { town, things, traffic, folk } };
 }
-
-/** Beyond the green village: wooded hills, and grey rock with grass high up it. */
-const VILLAGE_FAR: Crags = { rock: [0x5b5f66, 0xa9a69e], cover: [0x7fa85a, 0x93b765], holds: 0.12, trees: { round: true, colours: [0x4f8a45, 0x5f9a4c, 0x3f7a48] } };
 
 /** Soft dark patches under what moves. */
 class Pads {
@@ -197,7 +195,7 @@ export class Land {
     for (const m of [this.floor, this.banks, this.hill]) m.frustumCulled = false;
     this.hills = loose(() => {
       const k = new Kit(5);
-      (this.place?.far ?? (p.range ? () => {} : farLand))(k);
+      (this.place?.far ?? farLand)(k);
       return k.finish({ town: true, shadow: false }).group;
     });
     const thin = this.place?.farHaze;
@@ -537,10 +535,6 @@ export class Land {
     this.gleam.points.visible = false;
   }
 
-  /** What stands on the horizon goes along with an 85 for a while. */
-  slide(by: Vector3) {
-    this.range?.root.position.copy(by);
-  }
   dispose() {
     for (const c of Object.values(this.crowds)) c.dispose();
     this.folk.dispose();

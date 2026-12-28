@@ -3,7 +3,7 @@
 //   shots: 0, 11, 25 (levels), f50, f100 (a moment in a flight)
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
-const [out, places = "village,harbour,snow,desert,bazaar", modes = "light,dark", shots = "0,11,25,f50,f100", size = "1440x900"] = process.argv.slice(2);
+const [out, places = "village,harbour,snow,desert", modes = "light,dark", shots = "0,11,25,f50,f100", size = "1440x900"] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const [width, height] = size.split("x").map(Number);
 const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args: ["--use-gl=angle", "--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"] });

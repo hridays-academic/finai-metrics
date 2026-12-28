@@ -35,6 +35,10 @@ before changing code there:
   off; its default engine is `answers` (approved text, no AI); `GUIDE_ENGINE=model`
   also needs `GUIDE_MODEL_APPROVAL` and is never used without an approved amount; the paid trial (G3) is paused
   indefinitely.
+  **No exceptions** (Hriday, 28 Dec 2026: "i havent approved any spending"): this includes AI grading of
+  Skyline answers, whatever the Phase 41 note says about $5 a month. Skyline grading is free only.
+  The free look-up may give stackslymetrics.com as its contact to Wikidata and Wikipedia; never send
+  anything about a player.
 - **Wording**: new or changed user-facing text is drafted in the vault for
   Hriday's approval first; approved text is copied word for word. Voice: a
   curious 14-year-old, formal not cute; no em dashes, exclamation marks,
@@ -168,7 +172,7 @@ Test speed in the real browsers (`scripts/skyline/real-browser.mjs`), not only t
 `world/coins.ts`, `engine.pileSpot`. Limits on how many 100s and 85s a question may have stop the build. `#/days` (previews) lists every day.
 **Phase 36 (a new place every day; branch `skyline`, preview only):** every day is five economics and business questions, numbered from 1
 (the old company days are hidden, not deleted), in its own invented place. A place is `world/places/<id>.ts` plus `models/<id>.py`; which day gets
-which is in `services/skyline_places.py` (`MADE` lists the finished ones: village, harbour, snow, desert, bazaar). How to add one, and the traps:
+which is in `services/skyline_places.py` (`MADE` lists the finished ones). How to add one, and the traps:
 docs/claude/design-system.md, "Phase 36". Run the faults with `PLACE=<id>`. The other fifteen places wait for Hriday's yes.
 **Phase 37 (the same quality in every place; branch `skyline`, preview only):** every place is checked against "The place standard"
 (docs/claude/design-system.md) before Hriday sees it: 12 rules, by looking at pictures from `scripts/skyline/standard.mjs`. All water is one material
@@ -183,6 +187,8 @@ must never be sent before a turn's result.
 Buildings follow "The building standard" and every horizon is a model from `models/peaks.py` (`models/make.sh far <id>`), both in docs/claude/design-system.md.
 **Phase 39 (the Soaring sky; branch `skyline`, preview only):** the ground is drawn all through an 85; the plane's jump from behind the town to in front of it hides behind a bank of clouds
 (`engine.fly`, `Flight.hop`). Every place must pass "From the air, the ground is clear and could only be this place."
+**Phase 41 (clean skies, new home, smart grading, 20 places; branch `skyline`, preview only):** the bazaar is gone; only the snowy town has mountains behind it; skies are clear blue.
+An 85 is one unbroken turn (`flight.ts`): no hidden jump. When the town below changes with the building, a field of clouds gathers under the plane and parts again (`engine.gather85`). A 100 is as in phase 37.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

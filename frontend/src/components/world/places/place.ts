@@ -53,7 +53,7 @@ export interface Place {
   /** How much of the haze it gets, 0 to 1: it then keeps some of its own colour, in bluer air. Nothing said: all of it. */
   farHaze?: number;
   /** The sky's three colours (overhead, middle, horizon) by day, and at sunset and sunrise where they differ. */
-  sky?: { day?: number[]; dusk?: number[]; dawn?: number[]; night?: number[]; clouds?: number; /** Clouds this much higher (0 to 0.5), where something tall stands on the horizon. */ lift?: number; /** The light the ground throws up. */ ground?: number; /** How much nearer (above 1) or further the haze begins. */ haze?: number; };
+  sky?: { day?: number[]; dusk?: number[]; dawn?: number[]; night?: number[]; clouds?: number; /** Clouds this much higher (0 to 0.5), where something tall stands on the horizon. */ lift?: number; /** Clouds this many times further off and larger: behind whatever stands on the horizon. */ past?: number; /** The light the ground throws up. */ ground?: number; /** How much nearer (above 1) or further the haze begins. */ haze?: number; };
   /** What lies on whatever faces up (snow), and what gathers at the foot of walls (sand). */
   top?: { colour: number; much: number };
   /** Old walls: what shows where the plaster has gone (as light, 0 to 1), and how much of it stays (0.6 a good deal gone, 0.75 hardly any). */
@@ -75,7 +75,6 @@ const ALL: Record<string, () => Promise<{ place: Place }>> = {
   harbour: () => import("./harbour"),
   snow: () => import("./snow"),
   desert: () => import("./desert"),
-  bazaar: () => import("./bazaar"),
 };
 /** Every place with scenery of its own. */
 export const PLACES = Object.keys(ALL);

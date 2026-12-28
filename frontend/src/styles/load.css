@@ -1,0 +1,168 @@
+/* Phase 41: the loading scene (components/skyline/LoadingScene.tsx). One grid
+   square is --u whole pixels, so every edge is sharp. Only transforms and
+   opacity move. */
+.sky-load {
+  --brick: #e2694f; --brick-side: #c24f3b; --brick-line: #f4efe2;
+  --stone: #f1dcae; --stone-side: #d9bd84; --stone-line: #fff6dc;
+  --glass: #37a7c4; --glass-side: #24829f; --glass-line: #d6f3fa;
+  --wood: #c98645; --wood-side: #a5682f;
+  --roof: #d24a37; --roof-dark: #a83426;
+  --pane: #dff4ff; --pane-off: #a9d3ea;
+  --leaf: #4fb35a; --leaf-dark: #37914a;
+  --sun: #ffd23f; --sun-deep: #eda91f; --white: #ffffff; --white-side: #d5deeb; --ink: #1b2748;
+  --load-sky: linear-gradient(#2f86e0, #6db4ee 62%, #a6d6f5);
+  --grass: #57b85b; --earth: #226b3a;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--load-sky);
+}
+.sky-load.is-night {
+  --brick: #a5484a; --brick-side: #7f3440; --brick-line: #d9c9b8;
+  --stone: #a9977f; --stone-side: #857462; --stone-line: #d8cbb0;
+  --glass: #2b6d96; --glass-side: #1d5075; --glass-line: #8fc4dc;
+  --wood: #8a5b38; --wood-side: #6a4428;
+  --roof: #96383a; --roof-dark: #722a30;
+  --pane: #ffd76a; --pane-off: #35507e;
+  --leaf: #2c7a55; --leaf-dark: #205f47;
+  --white: #d5dcf2; --white-side: #a3aed2; --ink: #0b1230;
+  --load-sky: linear-gradient(#0a1450, #15298c 62%, #2443ae);
+  --grass: #2d7d58; --earth: #123a3a;
+}
+.sky-load-sky i,
+.sky-load-sky b {
+  position: absolute;
+}
+.sky-load-sky i {
+  width: var(--u);
+  height: var(--u);
+  background: #dfe6ff;
+  display: none;
+}
+.is-night .sky-load-sky i {
+  display: block;
+}
+/* The sun, or the moon: a round of squares. */
+.sky-load-sky b {
+  --s: calc(var(--u) * 3);
+  right: 12%;
+  top: 15%;
+  width: calc(var(--s) * 3);
+  height: calc(var(--s) * 3);
+  background: #fff2b8;
+  box-shadow: 0 0 0 0 transparent;
+  clip-path: polygon(16.6% 0, 83.4% 0, 83.4% 16.6%, 100% 16.6%, 100% 83.4%, 83.4% 83.4%, 83.4% 100%, 16.6% 100%, 16.6% 83.4%, 0 83.4%, 0 16.6%, 16.6% 16.6%);
+}
+.is-night .sky-load-sky b {
+  background: #f1f4ff;
+}
+.sky-load.is-wide .sky-load-sky b {
+  right: auto;
+  left: 8%;
+}
+.sky-load-land {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--ground);
+  bottom: 0;
+  background: linear-gradient(var(--grass) 0 0) 0 0 / 100% calc(var(--u) * 3) no-repeat, var(--earth);
+}
+.sky-load-tower {
+  position: absolute;
+  left: calc(50% - var(--u) * 40);
+  bottom: calc(100% - var(--ground));
+  width: calc(var(--u) * 80);
+  overflow: visible;
+}
+.sky-load.is-wide .sky-load-tower {
+  left: calc(round(down, 34vw, 1px) - var(--u) * 40);
+}
+.sky-load-floor {
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.sky-load-plane {
+  position: absolute;
+  left: 0;
+  top: 17%;
+  width: calc(var(--u) * 22);
+  animation: sky-load-fly 11s linear infinite;
+}
+.sky-load-plane svg {
+  display: block;
+  width: 100%;
+}
+.sky-load-prop {
+  fill: var(--white-side);
+  transform-origin: 21.5px 6px;
+  animation: sky-load-spin 160ms steps(2) infinite;
+}
+@keyframes sky-load-fly {
+  from { transform: translate3d(-24vw, 0, 0); }
+  to { transform: translate3d(106vw, 0, 0); }
+}
+@keyframes sky-load-spin {
+  to { transform: scaleY(0.2); }
+}
+.sky-load-words {
+  position: absolute;
+  top: calc(var(--ground) + var(--u) * 3 + 12px);
+  left: 20px;
+  right: 20px;
+  text-align: center;
+}
+.sky-load.is-wide .sky-load-words {
+  left: 4vw;
+  right: auto;
+  width: 60vw;
+}
+.sky-load-fact {
+  max-width: 44ch;
+  margin: 0 auto;
+  font: 600 16px/1.35 "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+  color: #ffffff;
+  text-wrap: balance;
+  animation: sky-load-word 400ms ease both;
+}
+.sky-load.is-wide .sky-load-fact {
+  font-size: 19px;
+}
+@keyframes sky-load-word {
+  from { opacity: 0; }
+}
+.sky-load-bar {
+  width: min(280px, 70%);
+  height: 12px;
+  margin: 0 auto 12px;
+  border: 2px solid #ffffff;
+  background: var(--ink);
+}
+.sky-load-bar span {
+  display: block;
+  height: 100%;
+  background: var(--sun);
+  transform-origin: 0 50%;
+}
+.sky-load.is-still :is(.sky-load-plane, .sky-load-prop, .sky-load-fact) {
+  animation: none;
+}
+.sky-load.is-still .sky-load-plane {
+  transform: translate3d(12vw, 0, 0);
+}
+.sky-load.is-still .sky-load-floor {
+  transition: none;
+}
+/* Before the page's code is here: only the sky. */
+html[data-first="sky"] body:has(#root:empty) {
+  min-height: 100vh;
+  background: linear-gradient(#2f86e0, #6db4ee 62%, #a6d6f5);
+}
+html[data-first="sky"][data-mode="dark"] body:has(#root:empty) {
+  background: linear-gradient(#0a1450, #15298c 62%, #2443ae);
+}
+/* What the building is called, and the clock, come with the world. */
+.sky-stage.is-world.is-loading .sky-hud {
+  opacity: 0;
+}

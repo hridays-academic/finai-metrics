@@ -4,8 +4,8 @@ import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 const [out, base = "http://127.0.0.1:5173", modes = "light,dark"] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
-const SIZES = ["360x640", "390x844", "820x1180", "1280x720", "1440x900", "2560x1440"];
-const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args: ["--use-gl=angle", "--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"] });
+const SIZES = process.env.SIZES?.split(",") ?? ["360x640", "390x844", "820x1180", "1280x720", "1440x900", "2560x1440"];
+const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, ignoreDefaultArgs: ["--hide-scrollbars"], args: ["--use-gl=angle", "--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"] });
 let bad = 0;
 await Promise.all(modes.split(",").map(async (mode) => {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: "reduce" });
@@ -36,7 +36,7 @@ await Promise.all(modes.split(",").map(async (mode) => {
         const bar = [...document.querySelectorAll("nav")].map((n) => n.getBoundingClientRect()).find((n) => n.height > 30 && n.top > innerHeight - 90 && n.width > innerWidth * 0.8);
         const seen = (s) => { const x = box(s); const e = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2); return x.top >= panel.top && x.bottom <= panel.bottom + 1 && !!e?.closest(s); };
         const mid = document.querySelector(".sky-end-middle");
-        return { above: Math.round(panel.top - head.bottom), below: Math.round((bar?.top ?? innerHeight) - panel.bottom), h: Math.round(panel.height), name: seen(".sky-reveal"), score: seen(".sky-total"), share: seen(".sky-end-foot .btn-primary"), middle: Math.round(mid.clientHeight), scrolls: mid.scrollHeight > mid.clientHeight + 1, side: mid.scrollWidth > mid.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth + 1, page: document.querySelector(".app-shell-content")?.scrollTop ?? 0 };
+        return { above: Math.round(panel.top - head.bottom), below: Math.round((bar?.top ?? innerHeight) - panel.bottom), h: Math.round(panel.height), name: seen(".sky-reveal"), score: seen(".sky-total"), share: seen(".sky-end-foot .btn-primary"), middle: Math.round(mid.clientHeight), all: mid.scrollHeight, scrolls: mid.scrollHeight > mid.clientHeight + 1, side: mid.scrollWidth > mid.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth + 1, page: document.querySelector(".app-shell-content")?.scrollTop ?? 0 };
       });
       const ok = (width < 1024 ? r.above >= r.below && r.below >= 0 && r.above >= (height > 800 && tab === "day" ? 200 : 0) : Math.abs(r.above - r.below) <= 2 && r.above >= 0) && r.name && r.score && r.share && !r.side && r.middle > 150;
       if (!ok) bad++;

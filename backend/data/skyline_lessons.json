@@ -7701,6 +7701,27 @@
       },
       {
        "id": "a067",
+       "tier": 2,
+       "why": "Taxes help older people and people in need.",
+       "say": [
+        "poverty benefits",
+        "benefits for poverty",
+        "poverty relief",
+        "anti poverty schemes"
+       ]
+      },
+      {
+       "id": "a068",
+       "tier": 2,
+       "why": "Taxes help older people and people in need.",
+       "say": [
+        "electric school bus",
+        "electric school buses",
+        "electric buses"
+       ]
+      },
+      {
+       "id": "a069",
        "tier": 3,
        "why": "Taxes help older people and people in need.",
        "say": [
@@ -7711,7 +7732,7 @@
        ]
       },
       {
-       "id": "a068",
+       "id": "a070",
        "tier": 3,
        "why": "Taxes help older people and people in need.",
        "say": [
@@ -7733,7 +7754,7 @@
        ]
       },
       {
-       "id": "a069",
+       "id": "a071",
        "tier": 3,
        "why": "Tickets rarely cover the whole cost, so taxes pay the rest.",
        "say": [
@@ -7753,7 +7774,7 @@
        ]
       },
       {
-       "id": "a070",
+       "id": "a072",
        "tier": 3,
        "why": "Tickets rarely cover the whole cost, so taxes pay the rest.",
        "say": [
@@ -7768,7 +7789,7 @@
        ]
       },
       {
-       "id": "a071",
+       "id": "a073",
        "tier": 3,
        "why": "Tickets rarely cover the whole cost, so taxes pay the rest.",
        "say": [
@@ -7781,7 +7802,7 @@
        ]
       },
       {
-       "id": "a072",
+       "id": "a074",
        "tier": 3,
        "why": "People who run the country are paid from it.",
        "say": [
@@ -7805,7 +7826,7 @@
        ]
       },
       {
-       "id": "a073",
+       "id": "a075",
        "tier": 3,
        "why": "It keeps track of who lives here and who comes in.",
        "say": [
@@ -7818,7 +7839,7 @@
        ]
       },
       {
-       "id": "a074",
+       "id": "a076",
        "tier": 3,
        "why": "Trees and rivers have no wallet of their own.",
        "say": [
@@ -7829,7 +7850,7 @@
        ]
       },
       {
-       "id": "a075",
+       "id": "a077",
        "tier": 3,
        "why": "Trees and rivers have no wallet of their own.",
        "say": [
@@ -7839,7 +7860,7 @@
        ]
       },
       {
-       "id": "a076",
+       "id": "a078",
        "tier": 3,
        "why": "Somebody has to make it, and it's for everyone.",
        "say": [
@@ -7852,7 +7873,7 @@
        ]
       },
       {
-       "id": "a077",
+       "id": "a079",
        "tier": 3,
        "why": "Everyone is safer, even people who never travel.",
        "say": [
@@ -7863,7 +7884,7 @@
        ]
       },
       {
-       "id": "a078",
+       "id": "a080",
        "tier": 3,
        "why": "Streets, parks and celebrations belong to everyone.",
        "say": [
@@ -7875,7 +7896,7 @@
        ]
       },
       {
-       "id": "a079",
+       "id": "a081",
        "tier": 3,
        "why": "Streets, parks and celebrations belong to everyone.",
        "say": [
@@ -7888,7 +7909,7 @@
        ]
       },
       {
-       "id": "a080",
+       "id": "a082",
        "tier": 3,
        "why": "Streets, parks and celebrations belong to everyone.",
        "say": [
@@ -7897,7 +7918,7 @@
        ]
       },
       {
-       "id": "a081",
+       "id": "a083",
        "tier": 3,
        "why": "Countries pay for it together, from everyone's taxes.",
        "say": [
@@ -7906,7 +7927,7 @@
        ]
       },
       {
-       "id": "a082",
+       "id": "a084",
        "tier": 3,
        "why": "Countries pay for it together, from everyone's taxes.",
        "say": [
@@ -7916,7 +7937,7 @@
        ]
       },
       {
-       "id": "a083",
+       "id": "a085",
        "tier": 3,
        "why": "Countries pay for it together, from everyone's taxes.",
        "say": [
@@ -7926,7 +7947,7 @@
        ]
       },
       {
-       "id": "a084",
+       "id": "a086",
        "tier": 3,
        "why": "Countries pay for it together, from everyone's taxes.",
        "say": [
@@ -7936,7 +7957,7 @@
        ]
       },
       {
-       "id": "a085",
+       "id": "a087",
        "tier": 3,
        "why": "Countries pay for it together, from everyone's taxes.",
        "say": [
@@ -7944,7 +7965,7 @@
        ]
       },
       {
-       "id": "a086",
+       "id": "a088",
        "tier": 3,
        "why": "Countries pay for it together, from everyone's taxes.",
        "say": [
@@ -7953,7 +7974,7 @@
        ]
       },
       {
-       "id": "a087",
+       "id": "a089",
        "tier": 3,
        "why": "Countries pay for it together, from everyone's taxes.",
        "say": [
@@ -7961,7 +7982,7 @@
        ]
       },
       {
-       "id": "a088",
+       "id": "a090",
        "tier": 3,
        "why": "Countries pay for it together, from everyone's taxes.",
        "say": [
@@ -7970,7 +7991,7 @@
        ]
       },
       {
-       "id": "a089",
+       "id": "a091",
        "tier": 3,
        "why": "Somebody has to pay for the whole country's safety.",
        "say": [
@@ -7984,7 +8005,7 @@
        ]
       },
       {
-       "id": "a090",
+       "id": "a092",
        "tier": 3,
        "why": "Somebody has to pay for the whole country's safety.",
        "say": [
@@ -7993,7 +8014,7 @@
        ]
       },
       {
-       "id": "a091",
+       "id": "a093",
        "tier": 3,
        "why": "Everyone can use it, so everyone's taxes help pay for it.",
        "say": [
@@ -8002,7 +8023,7 @@
        ]
       },
       {
-       "id": "a092",
+       "id": "a094",
        "tier": 3,
        "why": "Everyone can use it, so everyone's taxes help pay for it.",
        "say": [
@@ -8011,7 +8032,7 @@
        ]
       },
       {
-       "id": "a093",
+       "id": "a095",
        "tier": 3,
        "why": "It helps people who'd find it hard to pay on their own.",
        "say": [
@@ -8019,7 +8040,7 @@
        ]
       },
       {
-       "id": "a094",
+       "id": "a096",
        "tier": 3,
        "why": "It helps people who'd find it hard to pay on their own.",
        "say": [
@@ -8027,7 +8048,7 @@
        ]
       },
       {
-       "id": "a095",
+       "id": "a097",
        "tier": 3,
        "why": "It keeps the country's government running.",
        "say": [
@@ -8036,7 +8057,7 @@
        ]
       },
       {
-       "id": "a096",
+       "id": "a098",
        "tier": 3,
        "why": "It keeps the country's government running.",
        "say": [
@@ -8044,7 +8065,7 @@
        ]
       },
       {
-       "id": "a097",
+       "id": "a099",
        "tier": 9,
        "why": "Taxes are the money that comes in. What does it get spent on?",
        "say": [
@@ -8057,7 +8078,7 @@
        ]
       },
       {
-       "id": "a098",
+       "id": "a100",
        "tier": 9,
        "why": "Taxes pay for a few meals, such as school lunches, but most people buy their own food.",
        "say": [
@@ -8070,7 +8091,7 @@
        ]
       },
       {
-       "id": "a099",
+       "id": "a101",
        "tier": 9,
        "why": "People usually buy that for themselves.",
        "say": [
@@ -8081,7 +8102,7 @@
        ]
       },
       {
-       "id": "a100",
+       "id": "a102",
        "tier": 9,
        "why": "People usually buy that for themselves.",
        "say": [
@@ -8092,7 +8113,7 @@
        ]
       },
       {
-       "id": "a101",
+       "id": "a103",
        "tier": 9,
        "why": "People usually buy that for themselves.",
        "say": [
@@ -8107,7 +8128,7 @@
        ]
       },
       {
-       "id": "a102",
+       "id": "a104",
        "tier": 9,
        "why": "People usually buy that for themselves.",
        "say": [
@@ -8117,7 +8138,7 @@
        ]
       },
       {
-       "id": "a103",
+       "id": "a105",
        "tier": 9,
        "why": "People usually buy that for themselves.",
        "say": [
@@ -8128,7 +8149,7 @@
        ]
       },
       {
-       "id": "a104",
+       "id": "a106",
        "tier": 9,
        "why": "People usually buy that for themselves.",
        "say": [
@@ -8140,7 +8161,7 @@
        ]
       },
       {
-       "id": "a105",
+       "id": "a107",
        "tier": 9,
        "why": "A business pays for that from what it earns.",
        "say": [

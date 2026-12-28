@@ -960,10 +960,12 @@
 .world-veil {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
   opacity: 0;
+  background: #f4f8ff;
   pointer-events: none;
+}
+:root[data-mode="dark"] .world-veil {
+  background: #93a3dc;
 }
 
 @keyframes step-climb {
@@ -1931,4 +1933,88 @@
       transition: opacity var(--glide), transform var(--glide), bottom var(--glide);
     }
   }
+}
+
+/* Phase 41: one scroll bar everywhere. Thin and square, a dark track, a yellow handle whose two ends step in like the
+   bricks. It is there only when there is more to see, and its space is kept, so no text moves when it comes. */
+:root[data-style="step"] {
+  --bar-hand: #ffd23f;
+  --bar-track: #15172a;
+  --bar-steps: linear-gradient(var(--bar-hand), var(--bar-hand)) 50% 50% / 100% calc(100% - 12px) no-repeat,
+    linear-gradient(var(--bar-hand), var(--bar-hand)) 50% 50% / calc(100% - 4px) calc(100% - 6px) no-repeat,
+    linear-gradient(var(--bar-hand), var(--bar-hand)) 50% 50% / 2px 100% no-repeat;
+}
+@supports selector(::-webkit-scrollbar) {
+  :root[data-style="step"] :is(.sky-end-middle, .sky-tools-scroll, .sounds-panel, .modal-card, .settings-panel, .table-wrap, [class*="-list"], [class*="-panel"], [class*="-body"], [class*="-scroll"], textarea, pre) {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+    &::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+      background: transparent;
+    }
+    &::-webkit-scrollbar-track {
+      border: 0;
+      border-radius: 0;
+      background: var(--bar-track);
+      box-shadow: none;
+    }
+    &::-webkit-scrollbar-thumb {
+      min-width: 0;
+      min-height: 40px;
+      border: 0;
+      border-radius: 0;
+      background: var(--bar-steps);
+      box-shadow: none;
+    }
+    &::-webkit-scrollbar-corner {
+      background: var(--bar-track);
+    }
+  }
+}
+@supports not selector(::-webkit-scrollbar) {
+  :root[data-style="step"] * {
+    scrollbar-color: var(--bar-hand) var(--bar-track);
+  }
+}
+:root[data-style="step"][data-look] {
+  & .page-scrollbar {
+    width: 8px;
+    right: 4px;
+    border: 0;
+    border-radius: 0;
+    background: var(--bar-track) !important;
+    box-shadow: none;
+  }
+  & .page-scrollbar-thumb {
+    left: 0;
+    width: 8px;
+    border: 0;
+    border-radius: 0;
+    background: var(--bar-steps);
+    box-shadow: none;
+  }
+}
+/* Over the moving picture the page's own bar is violet, so it is never taken for the panel's. */
+:root[data-style="step"]:has(.sky-stage) .page-scrollbar-thumb {
+  background: linear-gradient(#b9a7ff, #b9a7ff) 50% 50% / 100% calc(100% - 12px) no-repeat,
+    linear-gradient(#b9a7ff, #b9a7ff) 50% 50% / calc(100% - 4px) calc(100% - 6px) no-repeat,
+    linear-gradient(#b9a7ff, #b9a7ff) 50% 50% / 2px 100% no-repeat;
+}
+/* The whole day in one look, where the screen is tall enough. */
+.end-open .sky-end-middle {
+  gap: 10px;
+}
+.end-open .sky-end .sky-row {
+  min-height: 0;
+  padding-block: 3px;
+}
+.sky-end-links:empty {
+  display: none;
+}
+.end-open .sky-ideas {
+  gap: 5px;
+}
+.end-open .sky-ideas :is(li, p, dt, dd, div) {
+  line-height: 1.36;
 }

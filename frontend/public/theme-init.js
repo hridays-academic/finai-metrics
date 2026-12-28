@@ -26,6 +26,8 @@
   }
   document.documentElement.setAttribute("data-mode", mode);
   document.documentElement.setAttribute("data-sky", sky);
+  // Phase 41: Skyline's first paint is already its sky (styles/load.css).
+  if (/^#\/skyline/.test(location.hash)) document.documentElement.setAttribute("data-first", "sky");
   try {
     if (localStorage.getItem("stackly-motion") === "reduced") document.documentElement.setAttribute("data-motion", "reduced");
     if (localStorage.getItem("stackly-still-bg") === "on") document.documentElement.setAttribute("data-still-bg", "on");

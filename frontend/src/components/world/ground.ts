@@ -283,3 +283,22 @@ export function wild(x: number, z: number, n = 0): number {
   const v = s(z - j);
   return (chance(i, j, n) * (1 - u) + chance(i + 1, j, n) * u) * (1 - v) + (chance(i, j + 1, n) * (1 - u) + chance(i + 1, j + 1, n) * u) * v - 0.5;
 }
+/** A range far off: `ridge` says how high its crest is at x; `deep` how far its spurs come towards you. Gullies between them, like real mountains. */
+export function layRange(z: number, deep: number, ridge: (x: number) => number, step: number, wear: number, own: Tone, soft: number, tint: (steep: number, y: number) => number): BufferGeometry {
+  const back = deep * 0.3;
+  const high = (x: number, q: number) => {
+    const t = (q - z) / (q > z ? deep : back);
+    const fall = Math.max(0, 1 - Math.abs(t));
+    const spur = 1 - Math.abs(2 * wild(x / (deep * 0.52) + wild(x / 90, q / 60, 7) * 0.8, q / (deep * 2.2), 3));
+    const cut = 1 - Math.abs(2 * wild(x / (deep * 0.2), q / (deep * 0.6), 4));
+    const h = ridge(x);
+    return h * fall ** 1.25 * (1 - wear * Math.sin(Math.PI * Math.min(1, Math.abs(t))) * (1.3 - 1.1 * spur)) + h * wear * 0.22 * (cut - 0.5) * Math.min(1, fall * 3) - 6 * (1 - fall);
+  };
+  const colour = (x: number, q: number) => {
+    const e = step * 0.6;
+    const [a, b] = [high(x + e, q) - high(x - e, q), high(x, q + e) - high(x, q - e)];
+    return tint(1 - 1 / Math.hypot(a / (2 * e), 1, b / (2 * e)), high(x, q));
+  };
+  const n = Math.ceil((deep + back) / step);
+  return layLand(-1150, z - back, 1150, z - back + n * step, step, high, () => [own], colour, soft);
+}

@@ -44,8 +44,6 @@ export function titleForRoute(route: Route): string | null | undefined {
       return "Places";
     case "studio":
       return "Studio";
-    case "skyline":
-      return "Skyline";
     case "daily":
       return "Daily challenge";
     case "me":
@@ -72,6 +70,6 @@ export function titleForRoute(route: Route): string | null | undefined {
     case "workspace":
       return "Research workspace";
     default:
-      return undefined; // event, results: the page sets it with the company's name
+      return undefined; // event, results: the page sets it with the company's name; skyline: with the day
   }
 }

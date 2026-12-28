@@ -271,7 +271,7 @@ class Snow extends Plan {
       if (q === all.length - 1) return;
       const k = Math.floor(chance(n, q, 87) * 6);
       const t = ["snowman", "skirack", "drift", "sleigh"][k];
-      if (t) this.put(this.out.things, t, h.edge, z - f * (t === "sleigh" ? 0.2 : 0.6), { ry: ry + (t === "sleigh" ? 0.2 : 0) });
+      if (t) this.put(this.out.things, t, h.edge, z - f * (t === "sleigh" ? 0.2 : 0.6), { ry, s: t === "sleigh" ? 0.8 : 1 });
       else this.tree(h.edge, z - f * 8.5, 0.62, q + n);
     });
   }
@@ -359,7 +359,7 @@ export const place: Place = {
   // (Rock in cold greys, snow with the sky's blue in it.)
   range: { rock: [0x535964, 0x8e8c8c], cover: [0xdae1ee, 0xdae1ee], snow: true, trees: { colours: [0x24553c] } },
   far() {},
-  sky: { day: [0x1a66cc, 0x74b6ee, 0xe4f0fa], dusk: [0x2c3a8e, 0xc06a9a, 0xffb070], ground: 0xb9c8de, clouds: 6, lift: 1.15, haze: 0.42 },
+  sky: { day: [0x1a66cc, 0x64aeee, 0xaedafa], dusk: [0x2c3a8e, 0xc06a9a, 0xffb070], ground: 0xb9c8de, clouds: 6, lift: 1.15, past: 2.5, haze: 0.42 },
   top: { colour: 0xe4edf9, much: 1 },
   air: { kind: "snow", many: 1100, colour: 0xffffff },
   globe: { land: 0xe9eff6 },

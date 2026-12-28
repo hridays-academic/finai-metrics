@@ -12,9 +12,10 @@
 //   are decoration only: no points, counts or prizes, and taps never take
 //   the keyboard focus (pointerdown is cancelled outside the panels).
 // - Reduced motion: no drift, no effects; a result shows its end at once.
-import { BufferAttribute, AdditiveBlending, BasicShadowMap, Box3, CanvasTexture, Color, Frustum, Group, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Raycaster, RingGeometry, Scene, Vector4, SRGBColorSpace, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Vector2, Vector3, WebGLRenderer, type InstancedMesh, type Material, type Object3D } from "three";
+import { BufferAttribute, AdditiveBlending, BasicShadowMap, Box3, CanvasTexture, Color, Frustum, Group, InstancedMesh, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Raycaster, RingGeometry, Scene, Vector4, SRGBColorSpace, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Vector2, Vector3, WebGLRenderer, type Material, type Object3D } from "three";
 import { getDaylight, onDaylight, type Daylight } from "../../lib/daylight";
 import { getGraphics, onGraphics, tellQuality, type GraphicsPref, type Quality } from "../../lib/graphics";
+import { skyLoad } from "../../lib/skyLoad";
 import { SKY_SOUND } from "../../lib/skySound";
 import { BUILDING_NAMES, LEVEL_MAX, LEVEL_MOVE, TIER_COLOURS, TIER_POINTS } from "../../lib/skyline";
 import { MATS, S, piece, scrap, type Tap } from "./kit";
@@ -130,11 +131,25 @@ const STEP: Record<number, number> = { 0: 1.4, 2: 1.5, 4: 1.1, 5: 1.8, 7: 1.4 };
 const SIZES: readonly (readonly [number, number, number])[] = [[11, 7.8, 8], [12, 11, 8], [14, 15.4, 7.5], [17, 21.1, 7], [21, 22.6, 9], [22, 54.4, 5.5], [38, 32, 12], [36, 97, 5], [44, 97, 8]];
 
 /** How high the clouds are above a building this tall. */
+/** An 85's clouds, as seen from its furthest point: x, y, z, size. None stands on its way. */
+const WIDE_CLOUDS: [number, number, number, number][] = [
+  [-8, 14, -70, 0.55], [46, 20, -110, 0.7], [-62, 24, -130, 0.8], [104, 12, -150, 0.9], [-128, 16, -160, 1], [14, 40, -170, 0.8], [-30, 34, -230, 0.9], [84, 46, -240, 1.1],
+  [-104, 52, -250, 1.1], [168, 34, -260, 1.3], [-190, 38, -280, 1.4], [30, 66, -320, 1.2], [-60, 78, -360, 1.4], [120, 80, -390, 1.5],
+  [-112, -10, 60, 0.6], [118, -14, 74, 0.6], [6, -26, 96, 0.6], [-14, -34, 150, 0.55],
+];
+/** And the field of them below it: near ones small, far ones large, no gaps. They gather when it is above them and part again before it comes down. */
+const FIELD: [number, number, number, number][] = [];
+const FIELD_DOWN = 12; // (its highest tops, below the plane)
+for (let d = 30, j = 0; d < 560; j++) {
+  const k = 0.72 + d / 190;
+  const wide = 33 * k;
+  for (let x = -(d + 70) + (j % 2) * wide * 0.5; x < d + 50; x += wide) FIELD.push([x + 5 * Math.sin(j * 4.1 + x), -20.4 * k - 4.5 * (1 + Math.sin(x * 0.7 + j * 2.1)), 12 - d, k]);
+  d += 10.5 * k;
+}
 const cloudsOver = (height: number) => Math.max(74, height * 0.9 + 48);
 /** The Earth's size, as seen from above the clouds. */
 const GLOBE = 2200;
 /** How long one picture takes to melt into the other in a 100 (seconds). */
-const MELT = 0.45;
 const UP = new Vector3(0, 1, 0);
 
 /** The red ball on your grass: round from every side, a little darker underneath. */
@@ -189,8 +204,8 @@ export class WorldEngine {
   private deck = new Group(); // the clouds an 85 and a 100 fly through
   private high = new Group(); // a 100's
   private wide = new Group(); // an 85's
-  private brow = new Group(); // the row of clouds an 85 climbs over
-  private veil: HTMLCanvasElement; // the picture from before, melting away (a 100: from the ground to the Earth, and back)
+  private field = new Group(); // the clouds below an 85 at its furthest point
+  private veil: HTMLDivElement; // a 100: white for a moment, going through the clouds
   private starRow = new Group();
   private stars = 0;
   private ball: Mesh;
@@ -260,28 +275,28 @@ export class WorldEngine {
     MATS.current = this.mats;
     FIT.on = false; // clouds are few and their round edges are what makes them clouds
     this.sky = new Sky(this.mats);
-    // The clouds a 100 and an 85 go through: some close beside the way up, more farther off. The way itself is clear, and so is the ground below.
     const kinds = this.sky.clouds;
-    const stand = (group: Group, at: [number, number, number, number][]) =>
+    const stand = (group: Group, at: [number, number, number, number][], kind: (i: number) => number, turned: (i: number) => number) =>
       at.forEach(([x, y, z, k], i) => {
-        const c = kinds[(i * 4 + 1) % kinds.length].clone(true);
+        const c = kinds[kind(i) % kinds.length].clone(true);
         c.position.set(x, y, z);
-        c.rotation.y = [0.1, -0.5, 0.7, 3.0, -0.2, 2.5, 0.4][i % 7] + i * 0.05;
+        c.rotation.y = turned(i);
         c.scale.setScalar(k);
         c.visible = true;
         group.add(c);
       });
-    stand(this.high, [[-30, -7, 14, 0.55], [31, -3, 0, 0.6], [-46, 2, -36, 0.9], [44, -6, -48, 0.9], [-62, -4, -84, 1.1], [60, -5, -92, 1.2], [-96, -6, -130, 1.5], [104, -4, -136, 1.5], [-84, -8, -190, 1.8], [150, -8, -205, 2.1], [-190, -8, -220, 2.2], [92, -10, -270, 2.4], [-120, -12, -330, 2.6]]);
-    // An 85's: a few you pass close by, some in the middle and above, and the far ones are the sky's own.
-    stand(this.wide, [
-      [-33, 6, -62, 0.5], [36, 13, -96, 0.55], [-38, 17, -150, 0.6], [40, 4, -186, 0.5],
-      [-78, 22, -120, 0.95], [84, 30, -165, 1.05], [-66, 46, -205, 0.9], [112, 14, -250, 1.15], [-124, 12, -262, 1.25], [30, 56, -240, 0.9],
-      [-44, 27, -232, 0.55], [50, 31, -268, 0.65], [-62, 36, -306, 0.8], [76, 28, -318, 0.9], [-118, 33, -372, 1.1], [138, 36, -392, 1.2], [14, 44, -356, 0.7],
-      [-190, 44, -330, 1.6], [186, 40, -350, 1.7], [-60, 74, -390, 1.4], [96, 82, -420, 1.5],
-    ]);
-    // And the bank it climbs over, close together: behind it the place changes (fly).
-    stand(this.brow, [[-60, 0, -6, 1], [-6, 0, 0, 1], [52, 0, -5, 1], [-34, -2, -18, 1.05], [24, -2, -20, 1.05]]);
-    this.deck.add(this.high, this.wide, this.brow);
+    // The clouds a 100 goes through: some close beside the way up, a field of them to the horizon. The way itself is clear.
+    stand(this.high, [[-30, -7, 14, 0.55], [31, -3, 0, 0.6], [-46, 2, -36, 0.9], [44, -6, -48, 0.9], [-62, -4, -84, 1.1], [60, -5, -92, 1.2], [-96, -6, -130, 1.5], [104, -4, -136, 1.5], [-84, -8, -190, 1.8], [150, -8, -205, 2.1], [-190, -8, -220, 2.2], [92, -10, -270, 2.4], [-120, -12, -330, 2.6]], (i) => i, (i) => i * 1.3);
+    // An 85's: some it passes on the way, and at its furthest point a field of them below, close together as far as you see.
+    const wild = (i: number) => [0.1, -0.5, 0.7, 3.0, -0.2, 2.5, 0.4][i % 7] + i * 0.05;
+    stand(this.wide, WIDE_CLOUDS, (i) => i * 4 + 1, wild);
+    for (const [i, n] of [1, 5, 0].entries()) {
+      const o = kinds[n].getObjectByProperty("isMesh", true) as Mesh;
+      const m = new InstancedMesh(o.geometry, o.material, Math.ceil((FIELD.length - i) / 3)); // (no more than there are: a spare one would stand at full size where the plane turns)
+      m.frustumCulled = false;
+      this.field.add(m);
+    }
+    this.deck.add(this.high, this.wide, this.field);
     this.deck.visible = false;
     WEAR.lux = true;
     this.lux = new Lux(this.renderer, this.sky.key, this.shadowPx(), this.quality);
@@ -304,9 +319,8 @@ export class WorldEngine {
     this.ball.castShadow = true;
     this.scene.add(this.ball);
 
-    this.veil = document.createElement("canvas");
+    this.veil = document.createElement("div");
     this.veil.className = "world-veil";
-    Object.assign(this.veil.style, { width: "100%", height: "100%" });
     host.appendChild(this.veil);
 
     this.rebuild = new Rebuild(this.mats);
@@ -346,7 +360,7 @@ export class WorldEngine {
   private async settleIn() {
     // The day's place comes with its own things instead of the village's; if they can't be fetched, it's the village.
     let place = await loadPlace(this.opts.place);
-    const [parcels] = await Promise.all([fetchLand(this.lux, place, this.bare).catch(() => ((place = null), fetchLand(this.lux))), this.heroes.load(buildingFor(this.opts.level ?? 0))]);
+    const [parcels] = await Promise.all([fetchLand(this.lux, place, this.bare).catch(() => ((place = null), fetchLand(this.lux))), skyLoad.wait("models", this.heroes.load(buildingFor(this.opts.level ?? 0)))]);
     if (this.disposed) return;
     this.wearPlace(place);
     this.land = new Land(this.lux, parcels, { people: 190, place });
@@ -405,6 +419,7 @@ export class WorldEngine {
     r.setRenderTarget(null);
     for (const o of [this.scene, ...near]) asked.push(this.program(o));
     if (this.post) asked.push(r.compileAsync(cards(this.post.pageInks()), this.camera));
+    for (const a of asked) void skyLoad.wait("programs", a).catch(() => undefined);
     // (Never for ever: a device that can't say when a program is ready still starts.)
     await Promise.race([Promise.allSettled(asked), new Promise((ok) => window.setTimeout(ok, 15000))]);
     // The card finishes a program the first time something is drawn with it: a few a picture, still behind the still picture.
@@ -424,6 +439,7 @@ export class WorldEngine {
       const from = performance.now();
       for (const o of first.slice(i, i + n)) this.once(o);
       i += n;
+      skyLoad.say("pictures", (0.7 * i) / first.length);
       await this.drawn();
       n = performance.now() - from < 40 ? n * 2 : 1;
     }
@@ -432,6 +448,7 @@ export class WorldEngine {
       this.quiet = i > 1;
       this.placeCamera();
       this.draw();
+      skyLoad.say("pictures", 0.7 + 0.1 * i);
       await this.drawn();
     }
   }
@@ -1340,7 +1357,6 @@ export class WorldEngine {
     LIGHT.uDim.value = 1;
     LIGHT.uRing.value.set(0, 0, 0, 0);
     this.deck.visible = false;
-    this.slide(new Vector3());
     this.veil.style.opacity = "0";
     if (this.trim) this.trim.visible = true;
     this.shadowDirty = true;
@@ -1447,6 +1463,20 @@ export class WorldEngine {
    * the plane and at home, are mixed by how much it has joined, so it is a
    * single move from start to end.
    */
+  /** How far an 85's field of clouds has gathered: 0 none, 1 all, the far ones first. */
+  private gather85(k: number) {
+    if (k === this.gathered) return;
+    this.gathered = k;
+    this.field.visible = k > 0;
+    const [m, at, turn, size] = [new Matrix4(), new Vector3(), new Quaternion(), new Vector3()];
+    FIELD.forEach(([x, y, z, s], i) => {
+      const own = smooth(span(k, 0.4 * Math.max(0, 1 + z / 400), 0.6 + 0.4 * Math.max(0, 1 + z / 400)));
+      turn.setFromAxisAngle(UP, 0.22 * Math.sin(i * 2.7) + (i % 2) * Math.PI);
+      (this.field.children[i % 3] as InstancedMesh).setMatrixAt(Math.floor(i / 3), m.compose(at.set(x, y - 14 * (1 - own), z), turn, size.setScalar(Math.max(0.001, s * own))));
+    });
+    for (const c of this.field.children as InstancedMesh[]) c.instanceMatrix.needsUpdate = true;
+  }
+  private gathered = -1;
   private async fly(q: number, tier: number, to: number, onQuiet?: () => void) {
     const F = flightTimes(tier);
     const changed = buildingFor(to) !== this.builtType || this.fresh;
@@ -1473,28 +1503,16 @@ export class WorldEngine {
     this.deck.rotation.y = start.az;
     this.deck.visible = above;
     this.high.visible = tier === 0;
-    this.wide.visible = this.brow.visible = tier === 1;
-    // The way home starts in front of the town, not behind it where the way out ends. A 100 changes places far above; an 85 does it as it
-    // climbs over a bank of clouds that hides the ground for that one picture. From there on the way out is moved to where the way home starts,
-    // and what stands on the horizon goes along: a part of the way before, the rest after, so nothing out there jumps.
-    let change = swapAt;
-    const hop = new Vector3();
-    const before = new Vector3();
-    const gone = new Vector3();
+    this.wide.visible = tier === 1;
+    this.gather85(0);
+    // The field of clouds is there only when the town below changes with the building: it gathers over a second and parts over another.
     if (tier === 1) {
-      change = 0.3;
-      while (change < swapAt - 0.05 && flight.plane(change, pAt, pTurn) && pAt.y < C - 1.5) change += 0.002;
-      flight.camera(change, seat, this.planeSize * (seat === "behind" && this.vh > this.vw ? 1.8 : 1), at, turn);
-      const way = ahead(turn, new Vector3()).setY(0).normalize();
-      this.brow.position.copy(at).addScaledVector(way, 48).setY(at.y - 10.5);
-      this.brow.position.sub(this.deck.position).applyAxisAngle(UP, -start.az);
-      flight.hop(hop);
+      flight.furthest(at);
+      this.field.position.set(0, at.y - FIELD_DOWN - C, 0);
     }
     if (this.globe) {
       this.globe.visible = false;
     }
-    let high = false;
-    let melt = -MELT;
     let swapped = false;
     let quiet = false;
     let building = false;
@@ -1512,7 +1530,7 @@ export class WorldEngine {
     await this.run(all * 1000, (tt) => {
       const s = tt * all;
       const t = s / F.away;
-      if (!swapped && (t >= change || tt >= 1)) {
+      if (!swapped && (t >= swapAt || tt >= 1)) {
         swapped = true;
         this.keep = changed;
         const b = this.built!;
@@ -1528,10 +1546,9 @@ export class WorldEngine {
         const site = this.site();
         if (tier === 1) site.clouds = C;
         flight.land(site);
-        flight.hop(hop);
         new Flight(2, 1, site).plane(0, at, (parked = new Quaternion()));
         wall = wallsOf(this.built!);
-        if (above) {
+        if (tier === 0) {
           C = site.clouds;
           flight.clouds(true, C, this.deck.position);
         }
@@ -1555,7 +1572,6 @@ export class WorldEngine {
         if (parked) pTurn.slerp(parked, smooth(span(t, 0.93, ROLL)));
         this.plane.root.visible = true; // (the change below may have put it away)
         this.plane.root.position.copy(pAt);
-        if (tier === 1 && swapped && t < swapAt) this.plane.root.position.add(hop);
         this.plane.root.quaternion.copy(pTurn);
         this.plane.throttle = t < 1.02 ? 1 : 0;
         this.plane.pad.visible = pAt.y < 0.5;
@@ -1600,38 +1616,29 @@ export class WorldEngine {
         if (t < swapAt && w < 1) {
           const to = pAt.clone().sub(cam.position).normalize();
           look.lerp(to, smooth(Math.min(1, w * 2.2))).normalize().lerp(then, smooth(span(w, 0.72, 1)));
+        } else if (tier === 1 && w < 1) {
+          // (Coming home ahead of the plane, it keeps the plane in the picture until both are there.)
+          const home = look.clone();
+          look.lerp(then, w).lerp(pAt.clone().sub(cam.position).normalize(), 0.75 * smooth(span(w, 0, 0.35)) * (1 - smooth(span(w, 0.6, 1)))).normalize();
+          look.lerp(home, 1 - smooth(span(w, 0, 0.2)));
         } else look.lerp(then, w);
         chase.lookAt(cam.position, look.normalize().add(cam.position), up.normalize());
         cam.quaternion.setFromRotationMatrix(chase);
-        if (tier === 1 && swapped && t < swapAt) cam.position.add(hop);
         cam.updateMatrixWorld();
       }
-      if (tier === 1) {
-        if (!swapped) this.slide(before.copy(hop).setY(0).multiplyScalar(-0.7 * smooth(span(t, 0.04, change))));
-        else this.slide(gone.copy(before).add(hop).setY(0).multiplyScalar(1 - smooth(span(t, change, 1.05))));
-        // (They come down into the picture on the way up, and are gone while you look down at the town.)
-        this.wide.position.y = 52 * (1 - smooth(span(t, 0.02, 0.3)));
-        this.deck.visible = t < 0.8;
-      }
+      if (tier === 1) this.gather85(changed ? Math.min(span(t, swapAt - 0.19, swapAt - 0.015), 1 - span(t, swapAt + 0.015, swapAt + 0.2)) : 0);
+      if (tier === 1) this.wide.position.y = 52 * (1 - smooth(span(t, 0.02, 0.3))); // (They come down into the picture on the way up.)
       this.steered = true;
 
       if (tier === 0) {
-        // Above the clouds the ground melts into the Earth, and on the way down the Earth into the ground.
+        // Clouds: white for a moment going through them, the whole sky changed above.
         const y = cam.position.y;
-        const over = y > C + (swapped ? 6 : 15);
-        if (over !== high) {
-          high = over;
-          melt = s;
-          this.keepPicture();
-        }
-        const old = 1 - smooth(span(s, melt, melt + MELT));
-        this.veil.style.opacity = String(Math.round(old * 100) / 100);
-        const space = over ? smooth(span(s, F.out - 0.9, F.out + 0.7)) * (1 - smooth(span(s, F.out + F.top - 0.7, F.away - 0.9))) : 0;
+        this.veil.style.opacity = String(Math.round(smooth((1 - Math.abs(y - C - 3) / 15) * 1.35) * 50) / 50);
+        const over = y > C + 3;
         if (this.globe) {
           this.globe.visible = over;
-          // It keeps its distance: from up here the Earth is always far below, and farther the higher you are.
-          const dip = SPACE_DIP * (0.42 + 0.58 * space);
-          this.globe.position.set(cam.position.x, y - GLOBE / Math.sqrt(1 - dip * dip), cam.position.z);
+          // It keeps its distance: from up here the Earth is always far below.
+          this.globe.position.set(cam.position.x, y - GLOBE / Math.sqrt(1 - SPACE_DIP * SPACE_DIP), cam.position.z);
           if (this.globe.visible) {
             // Where you live lies ahead and to one side, and comes slowly nearer.
             const way = ahead(cam.quaternion, new Vector3());
@@ -1643,7 +1650,7 @@ export class WorldEngine {
           }
         }
         this.sky.clouds.forEach((c, i) => (c.visible = !over && i < this.sky.few));
-        this.sky.space(space);
+        this.sky.space(over ? smooth(span(s, F.out - 0.9, F.out + 0.7)) * (1 - smooth(span(s, F.out + F.top - 0.7, F.away - 0.9))) : 0);
         this.stage.visible = !over;
         this.land.root.visible = !over;
         for (const o of [this.featureRoot, this.coins.root, this.starRow, this.ball, this.glows.points, this.pools.mesh, this.cones.mesh, ...(this.air ? [this.air.points] : [])]) o.visible = !over;
@@ -1706,19 +1713,6 @@ export class WorldEngine {
   private rebuild!: Rebuild;
   private keep = false; // the old building stays until it has come apart
   private leaving: Built | null = null;
-  /** Moves what stands on the horizon, and the sun or moon, along with an 85. */
-  private slide(by: Vector3) {
-    this.sky.slide(by);
-    this.land.slide(by);
-  }
-  /** Keeps the picture as it is now, over the live one, to melt away (fly). */
-  private keepPicture() {
-    this.draw();
-    const from = this.renderer.domElement;
-    const v = this.veil;
-    [v.width, v.height] = [from.width >> 1, from.height >> 1];
-    v.getContext("2d")?.drawImage(from, 0, 0, v.width, v.height);
-  }
   /** What stands on the roof waits until there is a roof. */
   private roofReady(on: boolean) {
     for (const m of this.made) if (m.q === 4) m.f.group.visible = on;
