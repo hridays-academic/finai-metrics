@@ -3,8 +3,7 @@
 // firs, with a run for skiers and a cable car up it, and jagged peaks behind.
 // The stream in front is frozen. Grown, it is an alpine city: grand hotels
 // under copper roofs, larch towers, towers like peaks of ice.
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { layLand, layRange, layRiver, SOFT, wild, type Bank } from "../ground";
+import { layLand, layRiver, SOFT, wild, type Bank } from "../ground";
 import { BLOCK_D, chance, LANE, Plan, riverMid, stroll, type Gear, type Homes, type TownSize } from "../plan";
 import { pose, reach, track } from "./moves";
 import type { Piece } from "../city";
@@ -130,13 +129,15 @@ class Snow extends Plan {
     } });
     // The woods, thinner towards the top.
     const wide = Math.min(330, 150 + o.dist * 1.1);
-    const step = o.lean ? 19 : o.type >= 5 ? 16.5 : 13;
+    const step = o.lean ? 19 : o.type >= 5 ? 12 : 13;
     for (let x = -wide, i = 0; x < wide; x += step, i++)
       for (let d = 7, j = 0; d < 215; d += step, j++) {
         const px = x + (chance(i, j, 11) - 0.5) * step * 0.9;
         const pz = footAt(o, px) - d - (chance(j, i, 12) - 0.5) * step * 0.8;
         const dd = footAt(o, px) - pz;
-        if (dd < 5 || chance(i, j, 13) < 0.16 + dd / 420 || !this.inView(px, pz, az, o.dist)) continue;
+        // (A grown city has thick woods with clearings between them, so the slope isn't bare behind it.)
+        const thin = o.type >= 5 && !o.lean ? 0.32 - wild(px / 62, pz / 40, 3) * 1.5 : 0.16 + dd / 420;
+        if (dd < 5 || chance(i, j, 13) < thin || !this.inView(px, pz, az, o.dist)) continue;
         if (Math.abs(px - runX(c, dd) + 1) < RUN + 6.5 || besideCable(c, px, pz) < 9 || Math.hypot(px - c.a.x, pz - c.a.z) < 17 || Math.hypot(px - c.b.x, pz - c.b.z) < 16) continue;
         const clump = chance(j, i, 14) > 0.42;
         this.put(this.out.green, clump ? "firs" : "fir", px, pz, { y: rise(o, px, pz + (clump ? 3 : 0.5)) - 0.35, s: 0.8 + chance(i, j, 15) * 0.5, ry: chance(i, j, 16) * 6.28 });
@@ -147,7 +148,7 @@ class Snow extends Plan {
       const z = footAt(o, x) - d;
       if (Math.abs(x - runX(c, d)) < RUN + 9 || besideCable(c, x, z) < 12) continue;
       this.out.green = this.out.green.filter((t) => Math.hypot(t.x - x, t.z - z) > 11);
-      this.put(B, "logHut", x, z, { y: Math.min(rise(o, x - 3, z + 4), rise(o, x + 3, z + 4)) - 0.1, tint: TIMBER[Math.abs(k) % 5] });
+      this.put(B, "logHut", x, z, { y: rise(o, x, z - 1) - 0.1, tint: TIMBER[Math.abs(k) % 5] });
     }
   }
   private free(x: number, z: number, r: number) {
@@ -352,16 +353,10 @@ export const place: Place = {
     const step = o.lean ? 13 : 7;
     const wide = Math.ceil(567 / step) * step;
     const z1 = backOf(o) + 48;
-    const slope = layLand(-wide, z1 - Math.ceil(430 / step) * step, wide, z1, step, (x, z) => rise(o, x, z), (_x, _z, y) => (y < 0.01 ? null : ["meadow"]));
-    // Two ranges of peaks: rock where it is steep, snow on every ledge.
-    const range = (z: number, deep: number, peaks: number[][], low: number, n: number) =>
-      layRange(z, deep, (x) => Math.max(...peaks.map(([px, h, w]) => h * Math.max(0, 1 - Math.abs(x - px) / (w * 1.7)) ** 1.1), low) * (1 + 0.3 * wild(x / 36, n) + 0.16 * wild(x / 14, n + 5)) + 6, o.lean ? 16 : 9, 0.34, "meadow", SOFT.alp, (steep) => (steep > 0.42 ? 0x66728a : 0xdfe7f3));
-    return mergeGeometries([
-      slope,
-      range(-690, 150, [[-640, 190, 190], [-400, 224, 190], [-190, 170, 150], [40, 158, 180], [260, 180, 170], [470, 224, 190], [720, 190, 180]], 96, 1),
-      range(-565, 110, [[-760, 120, 170], [-500, 142, 160], [-290, 104, 130], [160, 116, 140], [390, 148, 160], [620, 122, 170]], 46, 9),
-    ]);
+    return layLand(-wide, z1 - Math.ceil(430 / step) * step, wide, z1, step, (x, z) => rise(o, x, z), (_x, _z, y) => (y < 0.01 ? null : ["meadow"]));
   },
+  // (Rock in cold greys, snow with the sky's blue in it.)
+  range: { rock: [0x535964, 0x8e8c8c], cover: [0xdae1ee, 0xdae1ee], snow: true, trees: { colours: [0x24553c] } },
   far() {},
   sky: { day: [0x1a66cc, 0x74b6ee, 0xe4f0fa], dusk: [0x2c3a8e, 0xc06a9a, 0xffb070], ground: 0xb9c8de, clouds: 6, lift: 1.15, haze: 0.42 },
   top: { colour: 0xe4edf9, much: 1 },

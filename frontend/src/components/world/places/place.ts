@@ -10,6 +10,21 @@ import type { Lay } from "../ground";
 import type { Plan, TownPlan, TownSize } from "../plan";
 import type { Wet } from "../water";
 
+/** The colours of what stands on the horizon. */
+export interface Crags {
+  /** Rock in shade and rock in the light. */
+  rock: [number, number];
+  /** What lies on it where it isn't too steep, and what that is in patches. */
+  cover: [number, number];
+  /** How much steeper it lies than snow does. */
+  holds?: number;
+  snow?: boolean;
+  /** How plainly the beds of rock differ, 0 to 1. */
+  beds?: number;
+  /** The trees: pointed or round, and their colour. */
+  trees?: { round?: boolean; colours: number[] };
+}
+
 export interface Place {
   id: string;
   /** Its own models, in three sizes, fetched instead of the village's buildings: "/models/places/harbour". */
@@ -31,6 +46,8 @@ export interface Place {
   smoke?: Record<string, [number, number, number, number][]>;
   /** Land that rises: hills, dunes, slopes. */
   land?: (p: TownPlan, o: TownSize) => BufferGeometry | null;
+  /** What stands on its horizon (<base>-far*.glb and .json: models/peaks.py, range.ts), and its colours. */
+  range?: Crags;
   /** Far off: built once. */
   far: (k: Kit) => void;
   /** How much of the haze it gets, 0 to 1: it then keeps some of its own colour, in bluer air. Nothing said: all of it. */

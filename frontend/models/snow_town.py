@@ -144,9 +144,9 @@ def greatChalet(s):
 
 
 def logHut(s):
-    """A cabin of whole logs with a porch on posts, a stone chimney up one end, a bench, a stack of wood, a sledge."""
+    """A cabin of whole logs with a porch on posts, a stone chimney up one end, a bench, a stack of wood, a sledge. (Its base goes deep: some stand on a slope.)"""
     w, d, h = 7.6, 5.8, 2.9
-    s.box(-w / 2 - 0.15, 0, -d / 2 - 0.15, w + 0.3, 0.45, d + 0.3 + 1.7, FIELD, b=0.05, n=n_(s), skip="y")
+    s.box(-w / 2 - 0.15, -3.4, -d / 2 - 0.15, w + 0.3, 3.85, d + 0.3 + 1.7, FIELD, b=0.05, n=n_(s), skip="y")
     storey(s, w, d, 0.45, h + 0.45, LOG, {"f": [door(0.2, 0.5, 1.05, 2.1, tone=BERRY, band=True), win(-2.2, 1.35, 1.2, 1.1, tone=PALEW, shut=(170, 172), shut_tone=BERRY), win(2.5, 1.35, 1.2, 1.1, tone=PALEW, shut=(172, 172), shut_tone=BERRY)], "r": [win(0, 1.35, 1.1, 1.1, tone=PALEW)], "l": [], "b": [win(0, 1.35, 1.1, 1.1)]}, trim=PALEW, deep=0.34)
     if s.q == 0:  # round logs on its walls, round the openings
         for z in (-d / 2, d / 2):

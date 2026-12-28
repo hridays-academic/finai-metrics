@@ -97,7 +97,7 @@ addEventListener("error", (e) => say({ error: String(e.message) }));
       await world.result(1 + (tier % 5), tier); done = true; clearInterval(iv); out.log = log.filter((_, i) => i % 3 === 0); Object.assign(out, sum(await got));
     } else { const log = [], t0 = performance.now(); const iv = setInterval(() => log.push(((performance.now() - t0) / 1000).toFixed(1) + " " + world.resting?.stats().step + " made" + world.resting?.stats().made), 500); Object.assign(out, sum(await gapsOf(W(), (t) => t > j.s * 1000))); clearInterval(iv); out.log = log; }
     at = j.name + " cost"; out.report = world.report(); out.cost = costs(world);
-    if (${!!process.env.SHOT}) out.shot = world.still?.();
+    if (${!!process.env.SHOT}) { world.step = 0; world.draw(); out.shot = world.renderer.domElement.toDataURL("image/png"); }
     if (covered) { n--; f.remove(); continue; } // (measured again)
     await say(out); f.remove(); await wait(300);
   }

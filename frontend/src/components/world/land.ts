@@ -14,8 +14,9 @@ import { LUX, type Lux } from "./lux";
 import { LIGHT } from "./materials";
 import { loose } from "./mesher";
 import { townPlan, type TownPlan, type TownSize } from "./plan";
+import { fetchRange, type Range } from "./range";
 import { loadModel, loadSheet, type Model } from "./real";
-import type { Place } from "./places/place";
+import type { Crags, Place } from "./places/place";
 import { farLand, Glows } from "./sky";
 import { Hulls, Shore, Water, type Wet } from "./water";
 
@@ -37,6 +38,7 @@ export interface Parcels {
   /** A place's own people. */
   guests?: Trio;
   info: Info;
+  range?: Range | null;
 }
 
 const FILES = ["town", "green", "things", "traffic", "folk"] as const;
@@ -45,7 +47,8 @@ const FILES = ["town", "green", "things", "traffic", "folk"] as const;
 const fileOf = (n: string, place: Place | null) => (n === "town" && place ? place.base : `/models/${n}`);
 
 /** What a town needs to stand at all: the usual and the far sizes. */
-export async function fetchLand(lux: Lux, place: Place | null = null): Promise<Parcels> {
+export async function fetchLand(lux: Lux, place: Place | null = null, lean = false): Promise<Parcels> {
+  const far = fetchRange(lux, place?.base ?? "/models/places/village", lean, place?.range ?? (place ? null : VILLAGE_FAR));
   const base = "/models/";
   const json = (n: string) => fetch(`${fileOf(n, place)}.json`).then((r) => r.json());
   const pair = (n: string) => Promise.all([1, 2].map((q) => loadModel(`${fileOf(n, place)}${q}.glb`, lux)));
@@ -58,8 +61,11 @@ export async function fetchLand(lux: Lux, place: Place | null = null): Promise<P
   const [town, things, traffic, folk] = rest.slice(5) as [Info["town"], Info["things"], Info["traffic"], FolkInfo];
   const guests: Trio | undefined = come ? [null, come[1] as Model, come[2] as Model] : undefined;
   if (come) folk.looks = [...folk.looks, ...(come[0] as FolkInfo).looks];
-  return { ...(Object.fromEntries(FILES.map((n, i) => [n, [null, sets[i][0], sets[i][1]]])) as unknown as Record<(typeof FILES)[number], Trio>), guests, info: { town, things, traffic, folk } };
+  return { ...(Object.fromEntries(FILES.map((n, i) => [n, [null, sets[i][0], sets[i][1]]])) as unknown as Record<(typeof FILES)[number], Trio>), guests, range: await far, info: { town, things, traffic, folk } };
 }
+
+/** Beyond the green village: wooded hills, and grey rock with grass high up it. */
+const VILLAGE_FAR: Crags = { rock: [0x5b5f66, 0xa9a69e], cover: [0x7fa85a, 0x93b765], holds: 0.12, trees: { round: true, colours: [0x4f8a45, 0x5f9a4c, 0x3f7a48] } };
 
 /** Soft dark patches under what moves. */
 class Pads {
@@ -133,6 +139,7 @@ export class Land {
   readonly banks: Mesh;
   private hill: Mesh;
   private hills: Group;
+  private range: Range | null;
   private cars: Piece[] = [];
   private go: { i: number; lane: number; at: number; kind: string }[] = [];
   private at: { sails: number; boats: number[]; train: number[] } = { sails: -1, boats: [], train: [] };
@@ -156,7 +163,7 @@ export class Land {
     const kinds = Object.keys(p.info.traffic);
     const small = Object.keys(p.info.things);
     this.crowds = {
-      town: new Crowd({ sizes: p.town, rooms: true, aged: this.place?.walls ?? null }, Object.keys(p.info.town).filter((n) => !roams.includes(n) && !stirs.includes(n)), lux, this.place ? 1300 : 700),
+      town: new Crowd({ sizes: p.town, rooms: true, aged: this.place?.walls ?? null }, Object.keys(p.info.town).filter((n) => !roams.includes(n) && !stirs.includes(n)), lux, this.place ? 2000 : 700),
       green: new Crowd({ sizes: p.green }, ["round", "birch", "pine", "blossom", "bush", "hedge"], lux, 1700),
       things: new Crowd({ sizes: p.things, rooms: true }, small.filter((n) => !MOVE.includes(n)), lux, 700),
       cars: new Crowd({ sizes: p.traffic, moves: true }, kinds, lux, 60, "live"),
@@ -190,7 +197,7 @@ export class Land {
     for (const m of [this.floor, this.banks, this.hill]) m.frustumCulled = false;
     this.hills = loose(() => {
       const k = new Kit(5);
-      (this.place?.far ?? farLand)(k);
+      (this.place?.far ?? (p.range ? () => {} : farLand))(k);
       return k.finish({ town: true, shadow: false }).group;
     });
     const thin = this.place?.farHaze;
@@ -203,6 +210,8 @@ export class Land {
         o.material = own.get(m)!;
       });
     }
+    this.range = p.range ?? null;
+    if (this.range) this.root.add(this.range.root);
     this.water.mesh.frustumCulled = false;
     this.hulls = new Hulls(120, this.water.uniforms.uMap);
     this.gleam.points.visible = false;
@@ -506,6 +515,7 @@ export class Land {
       const h = LUX.uHazeAt.value;
       this.farAt.set(h.x, h.y, h.z * thin, h.w * 0.5);
     }
+    this.range?.see();
     for (const c of Object.values(this.crowds)) c.see(camera, px, dt);
   }
 

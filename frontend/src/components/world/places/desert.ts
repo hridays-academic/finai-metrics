@@ -6,9 +6,7 @@
 // its own shade: fins, deep balconies, archways, and three towers to the sides.
 import { BufferAttribute, BufferGeometry, Matrix4 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { Kit } from "../kit";
-import { layLand, layRange, layRiver, Sheet, SOFT, wild, type Bank } from "../ground";
-import { PAT } from "../mesher";
+import { layLand, layRiver, Sheet, SOFT, type Bank } from "../ground";
 import { BLOCK_D, BLOCK_W, chance, LANE, Plan, type Gear, type Homes, type TownSize } from "../plan";
 import { pose, track } from "./moves";
 import type { Piece } from "../city";
@@ -420,27 +418,11 @@ export const place: Place = {
       const mix = (a: number, b: number) => Math.round(a + (b - a) * k);
       return (mix(0xe6, 0xb8) << 16) | (mix(0xb6, 0x78) << 8) | mix(0x74, 0x44);
     });
-    // Great dunes to the horizon.
-    const range = (z: number, h: number, deep: number, n: number, near: number) =>
-      layRange(z, deep, (x) => h * (0.42 + 0.9 * (wild(x / 170, n) + 0.5) ** 1.5), o.lean ? 26 : 15, 0.16, "meadow", 0, (steep) => (steep > 0.05 ? 0xc98d58 : near));
-    return mergeGeometries([dunes, rock(f.x, f.z, topOf(o)), range(-880, 74, 170, 3, 0xe8b47c), range(-700, 52, 150, 7, 0xe4a866), range(-560, 36, 120, 11, 0xe2a660)]);
+    return mergeGeometries([dunes, rock(f.x, f.z, topOf(o))]);
   },
-  far(k: Kit) {
-    // Red table rocks standing out of the furthest dunes.
-    const mesa = (x: number, z: number, r: number, h: number) => {
-      const c = [0xb5673e, 0xc47a4c, 0xa85a36, 0xcf8a58];
-      let y = -4;
-      [[1.32, 0.3], [1.12, 0.16], [1, 0.4], [0.92, 0.14]].forEach(([w, t], i) => {
-        k.m.use({ c: c[i], r: 0.95, p: PAT.none }).cyl(x, y, z, r * w, h * t, 11, r * w * (i % 2 ? 0.97 : 0.86));
-        y += h * t;
-      });
-    };
-    mesa(-470, -640, 62, 92);
-    mesa(150, -760, 74, 100);
-    mesa(270, -650, 28, 62);
-    mesa(560, -600, 80, 86);
-    mesa(-760, -560, 90, 80);
-  },
+  // Red table rocks in the last great dunes.
+  range: { rock: [0x9c4f30, 0xd99060], cover: [0xe6b06e, 0xd99b58], holds: 0.06, beds: 0.9 },
+  far() {},
   sky: { day: [0x2a7ccc, 0x86c0e6, 0xf4e2c2], dusk: [0x3a2f80, 0xd2587c, 0xffa23c], ground: 0xcfa36c, clouds: 3, lift: 0.5, haze: 0.8 },
   glows: ["tent", "camelrest"],
   farHaze: 0.88,

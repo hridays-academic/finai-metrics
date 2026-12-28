@@ -88,6 +88,13 @@ export const LUX = {
   uMist: { value: new Vector4(0, 0, 0.12, 0.012) }, // how far it has drifted, how fast it thins with height and grows with distance
   uBase: { value: null as Texture | null }, // shade on the ground round whatever stands on it (ground.ts)
   uBaseAt: { value: new Vector4(0, 0, 0, 0) },
+  // Rock far off (range.ts): its darkest and lightest, what lies on it where it is flat and what that is in patches, and
+  // (uCragBy) how much steeper it lies than snow, whether it is snow, and how plainly the beds differ in colour.
+  uCragA: { value: new Vector3(0.085, 0.098, 0.13) },
+  uCragB: { value: new Vector3(0.27, 0.262, 0.262) },
+  uCragC: { value: new Vector3(0.7, 0.755, 0.86) },
+  uCragD: { value: new Vector3(0.7, 0.755, 0.86) },
+  uCragBy: { value: new Vector3(0, 1, 0) },
   uTop: { value: new Vector4(1, 1, 1, 0) }, // what lies on whatever faces up in this place (snow), and how much
   uFoot: { value: new Vector4(1, 1, 1, 0) }, // what gathers at the foot of walls (sand), and how high
   uPlain: { value: 0 }, // 1 while the river's picture is drawn: small and broken up by waves, so it can do without the fine work
@@ -290,7 +297,7 @@ const vec4 STYLES[4] = vec4[4](vec4(0.27, 0.22, 0.82, 0.0), vec4(0.16, 0.26, 0.8
 #endif
 
 #if defined(GROUND) && defined(USE_NOISE)
-uniform sampler2D uWind;
+uniform sampler2D uWind; uniform vec3 uCragA; uniform vec3 uCragB; uniform vec3 uCragC; uniform vec3 uCragD; uniform vec3 uCragBy;
 #ifndef USE_CAUSTIC
 uniform vec2 uBed;
 #endif
@@ -300,6 +307,7 @@ float swell(vec2 p) { return texture2D(uNoise, p * 0.0113).r * 1.5 + texture2D(u
 vec2 swellBy(vec2 p, float e) { float h = swell(p); return vec2(swell(p + vec2(e, 0.0)) - h, swell(p + vec2(0.0, e)) - h) / e; }
 // One small thing in some of the squares of a grid: where from its middle (xy, -1 to 1 across it), which one (z), and whether there is one (w).
 vec4 strewn(vec2 p, float cell, float some, vec2 size) { vec2 i = floor(p / cell); float h = hash(i + 17.3); if (h > some) return vec4(9.0, 9.0, h, 0.0); vec2 c = (i + 0.25 + 0.5 * vec2(hash(i + 3.1), hash(i + 7.7))) * cell; float a = hash(i + 11.9) * 6.2832; vec2 d = p - c; d = vec2(d.x * cos(a) + d.y * sin(a), d.y * cos(a) - d.x * sin(a)); return vec4(d / size, h / some, 1.0); }
+float gPast = 1.0; // how much of the sun gets past what stands too far off to throw a real shadow
 void softly(float kind, inout vec3 col, inout float rough, inout vec3 N, float away, float pix, out float snow, out float glint) {
   snow = 0.0; glint = 0.0; bool along = kind > 15.5; if (along) kind -= 16.0; vec2 p = vAt.xz; vec2 g = vec2(0.0); float close = 1.0 - smoothstep(0.012, 0.06, pix); float mid_ = 1.0 - smoothstep(0.05, 0.35, pix);
   vec4 n1 = texture2D(uNoise, p * 0.017); vec4 n2 = texture2D(uNoise, p * 0.21);
@@ -338,11 +346,29 @@ void softly(float kind, inout vec3 col, inout float rough, inout vec3 N, float a
     float near_ = 1.0 - smoothstep(1.5, 11.0, edge); float low = n1.g * 0.62 + n2.r * 0.38; float wet = near_ * smoothstep(0.62 - 0.3 * near_, 0.72 - 0.26 * near_, low); float pool = smoothstep(0.62, 0.68, low) * (0.35 + 0.65 * near_);
     col *= 1.0 - 0.5 * max(wet, pool); col = mix(col, col * vec3(0.86, 1.0, 0.88), near_ * 0.5); rough = mix(mix(rough, 0.22, wet), 0.05, pool); if (pool > 0.01) N = normalize(mix(N, normalize(vN), pool)); col = mix(col, vec3(0.7, 0.68, 0.63), smoothstep(0.6, 0.85, n1.b) * 0.22 * (1.0 - near_));
   } else if (kind < 8.5) {
-    // Rock and snow: snow stays where it isn't too steep, in lines along the ledges.
-    vec3 m = vAt; float t1 = texture2D(uNoise, vec2(m.x * 0.0052, m.y * 0.006 + m.z * 0.003)).g; float t2 = texture2D(uNoise, vec2(m.x * 0.034 + m.y * 0.006, m.y * 0.0085)).r; float t3 = texture2D(uNoise, vec2(m.x * 0.06 + m.y * 0.02, m.y * 0.03)).g;
-    float ledge = 0.5 + 0.5 * sin(m.y * 0.55 + t1 * 11.0 + t2 * 3.0);
-    float lies = smoothstep(0.47, 0.57, N.y + (t1 - 0.5) * 0.3 + (t2 - 0.5) * 0.5 + (t3 - 0.5) * 0.34 + ledge * 0.07 - smoothstep(90.0, 0.0, m.y) * 0.05); snow = lies;
-    N = normalize(N + vec3(t2 - 0.5, 0.0, (t1 - 0.5) * 0.8) * mix(1.0, 0.35, lies)); col = mix(mix(vec3(0.115, 0.135, 0.185), vec3(0.24, 0.245, 0.28), t2 * 0.6 + ledge * 0.4), vec3(0.62, 0.69, 0.8), lies); rough = 0.9;
+    // Rock and snow on a mountain (models/peaks.py): the rock lies in beds, broken into blocks like big bricks, each turned a
+    // little its own way. Snow lies wherever it is flat enough: whole fields high up, and the tops of blocks on a steep face.
+    // vCol: how much sun gets past the other ridges, how much snow gathers here, how far off it stands, the open sky.
+    vec3 m = vAt; vec3 w = normalize(vN); float dot_ = max(length(dFdx(m)), length(dFdy(m))) * 0.75; gPast = vCol.r;
+    bool side = abs(w.x) > abs(w.z) * 1.25; float u = side ? m.z : m.x; vec2 wall_ = vec2(u, m.y);
+    float b1 = texture2D(uNoise, m.xz * 0.0037 + m.y * 0.0021).r - 0.5; float b2 = texture2D(uNoise, wall_ * vec2(0.021, 0.017)).g - 0.5; float b3 = texture2D(uNoise, wall_ * vec2(0.09, 0.12) + 0.37).b - 0.5;
+    float up = w.y + (vCol.g - 0.5) * 0.42; vec3 tilt = vec3(0.0); float shine = 0.0, gap = 0.0, bonus = 0.0;
+    for (int k = 0; k < 2; k++) {
+      // (Big beds, then smaller ones inside them. Each fades before it is smaller than a dot.)
+      float high = k == 0 ? 11.0 : 3.7; float seen = 1.0 - smoothstep(high * 0.11, high * 0.3, dot_); if (seen <= 0.0) continue;
+      float y = (m.y + u * 0.16 + b1 * 46.0 + b2 * high * 1.5) / high; float row = floor(y), v = y - row; float h1 = hash(vec2(row, k == 0 ? 3.1 : 8.7));
+      float x = (u + b3 * high * 0.7) / (high * mix(0.9, 2.3, h1)) + h1 * 17.0; float col_ = floor(x), q = x - col_; float id = hash(vec2(row * 1.37 + 0.5, col_ + (side ? 51.0 : 7.0)));
+      float e = dot_ / high; float wide_ = 0.05 + e; float top_ = smoothstep(0.74, 0.8 + e, v); float foot_ = 1.0 - smoothstep(0.03, 0.03 + wide_, v); float crack = 1.0 - smoothstep(0.02, 0.02 + wide_ * 0.6, min(q, 1.0 - q) * mix(0.9, 2.3, h1));
+      float much = seen * (k == 0 ? 1.0 : 0.6);
+      tilt += vec3(side ? 0.0 : id - 0.5, (hash(vec2(id * 91.0, row)) - 0.5) * 0.5, side ? id - 0.5 : 0.0) * 0.95 * much; tilt.y += top_ * 1.05 * much; shine += (id - 0.5) * 0.9 * much; gap = max(gap, max(foot_ * 0.75, crack * 0.6) * much);
+      bonus += (top_ * (0.12 + 0.3 * h1) + (id - 0.5) * 0.2 - foot_ * 0.1) * much;
+    }
+    float bed = hash(vec2(floor((m.y + u * 0.16 + b1 * 46.0 + b2 * 16.5) / 11.0), 5.3)) - 0.5;
+    float field = up + bonus + b2 * 0.24 + b1 * 0.2 + b3 * 0.07 + smoothstep(40.0, 260.0, m.y) * 0.05 * uCragBy.y - 0.665 + uCragBy.x; float lies = clamp(field / clamp(fwidth(field), 0.012, 0.12) + 0.5, 0.0, 1.0);
+    snow = lies * uCragBy.y; vec3 rock = mix(uCragA, uCragB, clamp(0.42 + shine * 0.75 + b2 * 0.7 + b1 * 0.5 + bed * uCragBy.z, 0.0, 1.0)); rock = mix(rock, rock * vec3(1.16, 0.98, 0.84), smoothstep(0.0, 0.3, b1)) * (1.0 - gap * 0.72);
+    // (A lip of snow or turf is thick: its edge is in shade.)
+    float lip = lies * (1.0 - smoothstep(0.0, 0.07, field)); vec3 cover = mix(uCragC, uCragD, smoothstep(-0.12, 0.2, b2 + b1 * 0.8 + b3 * 0.5)) * (1.0 + b3 * 0.05) * (1.0 - lip * 0.2);
+    N = normalize(w + tilt * (1.0 - lies) + vec3(b2 * 0.5, 0.0, b3 * 0.35) * lies); col = mix(rock, cover, lies); rough = mix(0.82, mix(0.95, 0.8, uCragBy.y), lies);
   } else {
     // Stone underfoot: every slab a little different, worn at its edges, dust in the corners, petals blown about.
     float big = kind < 9.5 ? 1.0 : 0.5; vec2 cell = floor(p / big); float h = hash(cell); col *= 0.9 + 0.2 * h; col = mix(col, col * vec3(1.08, 0.94, 0.84), hash(cell + 31.0) * 0.6);
@@ -558,6 +584,9 @@ void main() {
   if (nl > 0.0 || th > 0.0) lit = shade(normalize(vN), max(flat_, 0.0), away);
   #else
   if (nl > 0.0) lit = shade(normalize(vN), max(flat_, 0.0), away);
+  #endif
+  #if defined(GROUND) && defined(USE_NOISE)
+  lit *= gPast;
   #endif
   vec3 base = col * (1.0 - metal); vec3 f0 = mix(vec3(0.04), col, metal);
   vec3 H = normalize(L + V); float nh = clamp(dot(N, H), 0.0, 1.0); vec3 F = f0 + (1.0 - f0) * pow(1.0 - clamp(dot(V, H), 0.0, 1.0), 5.0);

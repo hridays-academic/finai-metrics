@@ -36,7 +36,7 @@ import { lightAt, type HourLight } from "./hours";
 import { Heroes } from "./heroes";
 import { Land, fetchLand, type Ready } from "./land";
 import { FRONT, NEAR_SIDE, groundAt, stroll } from "./plan";
-import { wearHour, worldHour } from "./light";
+import { HAZE, wearHour, worldHour } from "./light";
 import { LAMPS, LUX, Lux, type Skin } from "./lux";
 import { Cones } from "./mist";
 import { flightTimes, getSeat } from "../../lib/rise";
@@ -333,7 +333,7 @@ export class WorldEngine {
   private async settleIn() {
     // The day's place comes with its own things instead of the village's; if they can't be fetched, it's the village.
     let place = await loadPlace(this.opts.place);
-    const [parcels] = await Promise.all([fetchLand(this.lux, place).catch(() => ((place = null), fetchLand(this.lux))), this.heroes.load(buildingFor(this.opts.level ?? 0))]);
+    const [parcels] = await Promise.all([fetchLand(this.lux, place, this.bare).catch(() => ((place = null), fetchLand(this.lux))), this.heroes.load(buildingFor(this.opts.level ?? 0))]);
     if (this.disposed) return;
     this.wearPlace(place);
     this.land = new Land(this.lux, parcels, { people: 190, place });
@@ -733,8 +733,8 @@ export class WorldEngine {
     this.camera.lookAt(tx, ty, tz);
     // However far back it stands (a small space for the picture on a phone), the haze begins behind the building.
     this.haze = Math.max(0, d - 230);
-    LUX.uHazeAt.value.x = 210 / this.reach + this.haze;
-    LUX.uHazeAt.value.y = 1000 / this.reach + this.haze;
+    LUX.uHazeAt.value.x = HAZE[0] / this.reach + this.haze;
+    LUX.uHazeAt.value.y = HAZE[1] / this.reach + this.haze;
     this.camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h);
     this.camera.updateMatrixWorld();
     this.camera.updateProjectionMatrix();
@@ -779,7 +779,7 @@ export class WorldEngine {
     // The sign is lit by a lamp at night, not a lamp itself.
     if (this.plate) (this.plate.material as MeshBasicMaterial).color.setRGB(1 - 0.5 * this.night, 1 - 0.58 * this.night, 1 - 0.7 * this.night);
     const h = (this.hour = lightAt(worldHour(d)));
-    wearHour(h, this.sky, this.post, [210 / this.reach + this.haze, 1000 / this.reach + this.haze]);
+    wearHour(h, this.sky, this.post, [HAZE[0] / this.reach + this.haze, HAZE[1] / this.reach + this.haze]);
     if (this.quality !== "high") this.post?.beam.setRGB(0, 0, 0);
     this.cones.set(this.quality === "high" ? h.lamps * h.beamsLamp : 0);
     this.nightOnly();

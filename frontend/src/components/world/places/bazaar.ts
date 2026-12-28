@@ -4,8 +4,7 @@
 // near you, never two alike side by side; behind them the homes climb a hill,
 // with kites over the roofs. The water before you is a long tank with steps.
 import { Vector3 } from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { SOFT, layRange, wild, layLand, layRiver, type Bank } from "../ground";
+import { SOFT, layLand, layRiver, type Bank } from "../ground";
 import { BLOCK_D, BLOCK_W, chance, LANE, Plan, ROAD, type Gear, type Homes, type TownPlan, type TownSize } from "../plan";
 import { pose, track } from "./moves";
 import type { Piece } from "../city";
@@ -456,17 +455,16 @@ export const place: Place = {
     const step = o.lean ? 11 : 7.5;
     const wide = 75 * 7.5;
     const z1 = backOf(o) + 40;
-    // Round green hills behind it, one after the other.
-    const range = (z: number, h: number, deep: number, n: number, lit: number, dark: number) =>
-      layRange(z, deep, (x) => h * (0.4 + 0.85 * (wild(x / 230, n) + 0.5)) + h * 0.12 * wild(x / 70, n + 1), o.lean ? 26 : 15, 0.2, "grass", 0, (steep) => (steep > 0.06 ? dark : lit));
     const slopes = layLand(-wide, z1 - Math.ceil((DEEP + 60) / step) * step, wide, z1, step, (x, z) => slope(o, x, z), (_x, _z, y) => (y < -0.27 ? null : ["grass"]), (x, z) => {
       // Trodden earth where the houses are, green higher up.
       const k = smooth(60, 170, footAt(o, x) - z + 18 * Math.sin(x * 0.05));
       const mix = (a: number, b: number) => Math.round(a + (b - a) * k);
       return (mix(0xd2, 0x93) << 16) | (mix(0xa6, 0xac) << 8) | mix(0x7a, 0x58);
     });
-    return mergeGeometries([slopes, range(-900, 170, 210, 5, 0x9fb7a8, 0x8ba698), range(-730, 104, 180, 9, 0x9ab583, 0x7f9f70), range(-590, 52, 130, 13, 0xa2b468, 0x869c52)]);
+    return slopes;
   },
+  // Dry hills behind it, one after the other, with rock showing through.
+  range: { rock: [0x7a5a44, 0xc09a74], cover: [0xb3b06a, 0x94a35a], holds: 0.13, trees: { round: true, colours: [0x5f8a3e, 0x6f9440, 0x4f7a42] } },
   far() {},
   sky: { day: [0x2c86cf, 0x98cce8, 0xfdeace], dusk: [0x452a86, 0xe0507a, 0xffb04a], ground: 0xcf9f80, clouds: 7, haze: 0.8 },
   foot: { colour: 0xd9ab8c, much: 0.6, high: 0.3 },

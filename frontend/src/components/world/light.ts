@@ -12,8 +12,10 @@ import type { Sky } from "./sky";
 
 const WHITE = new Color(1, 1, 1);
 
+/** Where haze starts and where it is thickest: far off, so that even the last houses keep their edges. */
+export const HAZE = [300, 1350];
 /** After the sky's own colours are set (sky.set). `reach`: where haze starts and where it ends. */
-export function wearHour(h: HourLight, sky: Sky, post: Post | null, reach: [number, number] = [210, 1000]) {
+export function wearHour(h: HourLight, sky: Sky, post: Post | null, reach: [number, number] = [HAZE[0], HAZE[1]]) {
   const night = h.daylight.p;
   sky.key.color.copy(h.colour);
   sky.key.intensity = Math.PI;
@@ -23,7 +25,7 @@ export function wearHour(h: HourLight, sky: Sky, post: Post | null, reach: [numb
   REAL.uLampOn.value = h.lamps;
   REAL.uHaze.value.copy(LIGHT.uHor.value).lerp(LIGHT.uMid.value, 0.12);
   LUX.uHazeSun.value.copy(REAL.uHaze.value).lerp(h.colour, 0.22);
-  LUX.uHazeAt.value.set(reach[0], reach[1], 0.95 - 0.3 * night, h.mist);
+  LUX.uHazeAt.value.set(reach[0], reach[1], 0.74 - 0.2 * night, h.mist);
   LUX.uRim.value.copy(LIGHT.uMid.value).lerp(WHITE, 0.25).multiplyScalar(0.42 - 0.2 * night);
   REAL.uShadeTint.value.setRGB(1.14, 1.0, 0.86).lerp(WHITE, night);
   REAL.uBounce.value.copy(h.bounce);
