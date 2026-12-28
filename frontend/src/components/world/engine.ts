@@ -900,6 +900,8 @@ export class WorldEngine {
     const real = LAMPS - this.warmFull.length;
     for (const p of street.slice(0, real)) put(p, 18, 1);
     while (this.warmFull.length < LAMPS) put(new Vector3(0, -100, 0), 1, 0);
+    const on = REAL.uLampPos.value.filter((l) => l.y > -50);
+    LUX.uLampsIn.value.set(Math.min(...on.map((l) => l.x - l.w)), Math.min(...on.map((l) => l.z - l.w)), Math.max(...on.map((l) => l.x + l.w)), Math.max(...on.map((l) => l.z + l.w)));
     // The rest only paint a pool on the ground.
     this.pools.set(street.slice(real));
     this.cones.put(street.filter((p) => p.y > 2.5 && p.y < 12));
@@ -2352,6 +2354,7 @@ export class WorldEngine {
     const px = (this.bare ? h : Math.max(h, this.vh * 1.5)) / (2 * Math.tan((this.camera.fov * DEG) / 2));
     const { land, camera } = this;
     if (land.root.visible) {
+      land.crowds.town.hurry = this.inEffect ? 1.75 : 1;
       land.see(camera, this.thrift.moving && this.bare ? px * 0.2 : px, this.step);
       land.folk.tick(this.clock, this.step, camera, false, px);
       this.step = 0;

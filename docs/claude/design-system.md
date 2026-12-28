@@ -408,6 +408,11 @@ behind the town and the way home starts in front of it. Now the land is always d
 (`keepPicture`), with no white. What lies between the town and the hills is each place's own: `afar()` in `plan.ts` (the village's fields), or its slopes and dunes.
 Look with `PLACE=<id> node scripts/skyline/flight.mjs <out> 1 8 light 1440x900 500` (`FROM`, `TO` in ms for a closer look).
 
+**Speed of a flight.** The town costs most, not the clouds or the mountains. While a result is flown, houses farther off switch to their plainest version 1.75 times sooner
+(`Crowd.hurry`, `city.ts`): it saves 1 to 3 ms a picture and doesn't show in stills side by side (at 2 the harbour's stepped gables lose their steps). `scripts/skyline/flight-cost.mjs`
+holds a flight at a moment and says what each part costs. When timing Chrome on this Mac, rest 45 seconds before every run: it has no fan, and the same picture took 19 ms cool and 30 ms
+after ten minutes of flights. The end-to-end test rebuilds `dist` without Skyline, so build again before timing.
+
 **The horizon.** `models/peaks.py` makes it: a height at every point, ridges, rain cutting gullies, then light and open sky worked out once and kept in the points.
 `models/make.sh far <id>` writes `<id>-far1.glb`, `-far2.glb` (plain devices) and `-far.json` (where trees stand); run the file alone with a folder to draw quick pictures.
 A place says only its colours (`range` in its file: rock, cover, how steep the cover holds, snow, beds, trees). `range.ts` draws it with its own thin air; the shader is "crag" (kind 8) in `lux.ts`.

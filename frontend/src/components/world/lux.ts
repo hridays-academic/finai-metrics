@@ -75,6 +75,7 @@ export const LUX = {
   uBounce: REAL.uBounce,
   uLampPos: REAL.uLampPos,
   uLampCol: REAL.uLampCol,
+  uLampsIn: { value: new Vector4(-1e5, -1e5, 1e5, 1e5) }, // none of them reaches out of this (x0, z0, x1, z1): most of the picture needn't ask
   uShadeTint: REAL.uShadeTint,
   uWet: { value: 0 },
   uRim: { value: new Color(0, 0, 0) },
@@ -189,7 +190,7 @@ uniform sampler2DArray uSheet; uniform sampler2DArray uFine; uniform sampler2D u
 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform samplerCube uSky; uniform float uSkyK; uniform samplerCube uEnv;
 uniform sampler2DShadow uShadow; uniform highp sampler2D uShadowD; uniform mat4 uShadowM; uniform vec4 uShadowAt;
 uniform sampler2DShadow uFarShadow; uniform mat4 uFarM; uniform vec4 uFarAt;
-uniform float uLampOn; uniform vec3 uBounce; uniform vec4 uLampPos[${LAMPS}]; uniform vec3 uLampCol[${LAMPS}]; uniform vec3 uShadeTint;
+uniform float uLampOn; uniform vec3 uBounce; uniform vec4 uLampPos[${LAMPS}]; uniform vec3 uLampCol[${LAMPS}]; uniform vec4 uLampsIn; uniform vec3 uShadeTint;
 uniform float uWet; uniform vec3 uRim; uniform vec3 uHaze; uniform vec3 uHazeSun; uniform vec4 uHazeAt; uniform float uFade; uniform float uLitAll; uniform float uPlain; uniform vec4 uTop; uniform vec4 uFoot;
 #ifdef USE_CAUSTIC
 uniform vec4 uPool[3]; uniform vec3 uPoolY; uniform float uTime; uniform vec2 uBed;
@@ -557,7 +558,7 @@ void main() {
   open = vec3(ao);
   #ifdef GROUND
   // (r: shade at the foot of things. g: light from the windows round about, for the night.)
-  { vec2 g = (vAt.xz - uBaseAt.xy) * uBaseAt.z; vec2 e = abs(g - 0.5) * 2.0; if (uBaseAt.w > 0.5) { vec2 b = mix(texture2D(uBase, g).rg, vec2(0.94, 0.0), smoothstep(0.9, 1.0, max(e.x, e.y))); open *= b.r; float lit_ = b.g * b.g * (0.55 + 0.9 * texture2D(uNoise, vAt.xz * 0.055).g); dark += vec3(1.0, 0.56, 0.24) * lit_ * smoothstep(3.0, 0.0, vAt.y) * 1.9 * uLampOn; } }
+  { vec2 g = (vAt.xz - uBaseAt.xy) * uBaseAt.z; vec2 e = abs(g - 0.5) * 2.0; if (uBaseAt.w > 0.5 && max(e.x, e.y) >= 1.0) open *= 0.94; else if (uBaseAt.w > 0.5) { vec2 b = mix(texture2D(uBase, g).rg, vec2(0.94, 0.0), smoothstep(0.9, 1.0, max(e.x, e.y))); open *= b.r; float lit_ = b.g * b.g * (0.55 + 0.9 * texture2D(uNoise, vAt.xz * 0.055).g); dark += vec3(1.0, 0.56, 0.24) * lit_ * smoothstep(3.0, 0.0, vAt.y) * 1.9 * uLampOn; } }
   #endif
   #endif
   #if !defined(GROUND) && !defined(BAKED) && !defined(BONES) && !defined(GLASSY)
@@ -624,7 +625,7 @@ void main() {
   #else
   bool any_ = uLampOn > 0.001;
   #endif
-  if (any_) for (int i = 0; i < ${LAMPS}; i++) {
+  if (any_ && all(greaterThan(vec4(vAt.xz, uLampsIn.zw), vec4(uLampsIn.xy, vAt.xz)))) for (int i = 0; i < ${LAMPS}; i++) {
     vec3 to = uLampPos[i].xyz - vAt; float d2 = dot(to, to); float rr = uLampPos[i].w; if (d2 >= rr * rr) continue; float fall = clamp(1.0 - d2 * d2 / (rr * rr * rr * rr), 0.0, 1.0); fall = fall * fall / (d2 + 0.6);
     { vec3 l = normalize(to); float k = clamp(dot(N, l), 0.0, 1.0); vec3 c = uLampCol[i] * fall * uLampOn;
       #ifndef BAKED
