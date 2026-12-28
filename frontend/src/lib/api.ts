@@ -972,6 +972,8 @@ export const skylineAnswer = (n: number, t: number, body: SkylineAnswerIn) =>
 export interface SkylineTry { status: "scored" | "unsure" | "unknown" | "real" | "blocked"; reason?: "rude" | "people" | null; corrected: string | null; why?: string | null; choices: { id: string; text: string }[]; result: SkylineResult | null }
 export const skylineTry = (n: number, t: number, body: SkylineAnswerIn) =>
   leagueRequest<SkylineTry>("POST", `/skyline/days/${n}/turns/${t}/try`, body);
+/** "Too low?": asks for a second look at an answer's score. Says nothing about who asked; today's score stays. */
+export const skylineTooLow = (n: number, t: number, text: string) => leagueRequest<void>("POST", `/skyline/days/${n}/turns/${t}/too-low`, { text });
 export const skylineFinish = (n: number, body: SkylineFinishIn) => leagueRequest<SkylinePlay>("POST", `/skyline/days/${n}/finish`, body);
 export const fetchSkylineStats = (n: number) => leagueRequest<{ players: number; average: number } | null>("GET", `/skyline/days/${n}/stats`);
 export const fetchSkylineStreet = () => leagueRequest<SkylineHouse[]>("GET", "/skyline/street");
@@ -982,7 +984,7 @@ export interface SkylineAdminDay { n: number; number: number | null; date: strin
 export interface SkylineAdminState { start: string | null; today: string; places: SkylinePlace[]; days: SkylineAdminDay[] }
 export const adminSkylineDays = () => leagueRequest<SkylineAdminState>("GET", "/admin/skyline");
 export interface SkylineReviewRow { n: number; t: number; question: string; typed: string; times: number; kind: string | null; points: number | null }
-export interface SkylineReview { unknown: SkylineReviewRow[]; looked_up: SkylineReviewRow[] }
+export interface SkylineReview { too_low: SkylineReviewRow[]; unknown: SkylineReviewRow[]; looked_up: SkylineReviewRow[] }
 export const adminSkylineReview = () => leagueRequest<SkylineReview>("GET", "/admin/skyline/review");
 export const adminSetSkylineStart = (date: string) => leagueRequest<void>("PUT", "/admin/skyline/start", { date });
 export const adminMoveSkylineDay = (n: number, date: string) => leagueRequest<void>("PUT", `/admin/skyline/${n}/date`, { date });

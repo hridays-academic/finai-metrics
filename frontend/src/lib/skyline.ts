@@ -15,7 +15,11 @@ export const TIER_ICON = ["star", "sun", "half", "dot", "shut"] as const;
 // the page title, link previews (vite.config.ts repeats it) and the footer.
 export const SKYLINE_LINE = "Build an enterprise. The better your choices, the bigger your skyline.";
 
-/** Phase 33, DRAFT: the small line under it on Home, in link previews (vite.config.ts repeats it) and in shared text. */
+/** Phase 41, DRAFT: Home's one headline and one line. */
+export const HOME_TITLE = "Play the daily Skyline";
+export const HOME_LINE = "Answer five quick business questions and grow a shed into a city.";
+
+/** Phase 33, DRAFT: the small line in link previews (vite.config.ts repeats it) and in shared text. */
 export const IDEAS_LINE = "Five quick questions on business and economics, every day.";
 
 export const LEVEL_MOVE = [5, 3, 2, 1, 0] as const; // by tier: 100, 85, 50, 25, 0

@@ -152,6 +152,8 @@ function Review() {
       {failed && <ErrorState message="Couldn't load the answers to check." onRetry={load} />}
       {review && (
         <>
+          <p>Answers a player thought were scored too low, most often sent first. Nobody's score has changed.</p>
+          {list(review.too_low, "None yet.", (r) => `(${r.points}, ${r.times === 1 ? "once" : `${r.times} times`})`)}
           <p>Answers we didn't know, most common first. Add the good ones to the question's list.</p>
           {list(review.unknown, "None yet.", (r) => `(${r.times === 1 ? "once" : `${r.times} times`})`)}
           <p>Answers a lookup accepted, best first. A lookup never gives more than 85. The best can be raised to 100 by hand.</p>

@@ -4,7 +4,7 @@
 // Same inputs and same colours as lux.ts, without shadows, bumps or sheen.
 import { SCREEN_GLSL } from "./materials";
 
-export const leanVert = (bones: string, lamps: number) => /* glsl */ `
+export const leanVert = (bones: string, lamps: number, grow: string) => /* glsl */ `
 attribute vec4 _mat; attribute vec4 color;
 varying vec3 vCol; varying vec3 vTile; varying vec4 vFog; varying vec3 vLit; varying vec4 vShine;
 #ifdef BAKED
@@ -26,6 +26,7 @@ uniform vec3 uSunDir; uniform vec3 uSunCol; uniform samplerCube uSky; uniform fl
 uniform vec4 uTop; uniform vec4 uFoot;
 uniform float uLampOn; uniform vec4 uLampPos[${lamps}]; uniform vec3 uLampCol[${lamps}];
 uniform vec3 uHaze; uniform vec3 uHazeSun; uniform vec4 uHazeAt; uniform vec4 uMist;
+${grow}
 void main() {
   mat4 m = modelMatrix; float seed = 0.0;
   #ifdef USE_INSTANCING
@@ -34,7 +35,7 @@ void main() {
   #ifdef BONES
   m = m * boneMix();
   #endif
-  vec4 w = m * vec4(position, 1.0);
+  vec4 w = grown(m * vec4(position, 1.0));
   vec3 n = normalize(mat3(m) * (normal / vec3(dot(m[0].xyz, m[0].xyz), dot(m[1].xyz, m[1].xyz), dot(m[2].xyz, m[2].xyz))));
   vCol = color.rgb; float rough = _mat.y; float metal = _mat.z; float glow = _mat.w; float layer = floor(_mat.x * 64.0);
   #ifdef GROUND

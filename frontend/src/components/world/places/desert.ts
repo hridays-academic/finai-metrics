@@ -223,6 +223,13 @@ class Desert extends Plan {
 
   // ---------- Blocks ----------
 
+  protected keep() {
+    return { ...TOWN, round: { palm: 3, pots: 1.1, mudwall: 2 } };
+  }
+  protected tidy() {
+    super.tidy();
+    for (const b of this.out.build) if (b.kind === "caravanInn") b.y = (b.y ?? 0) + 0.03; // (its gateway's floor lies on the square, not in it)
+  }
   protected hedge(x0: number, z0: number, x1: number, z1: number) {
     const L = Math.hypot(x1 - x0, z1 - z0);
     const n = Math.floor((L + 0.4) / 4);
@@ -238,7 +245,7 @@ class Desert extends Plan {
   }
   protected gear() {
     return {
-      yard: [["tent", CLOTH[0], 0.2, 0.8], ["rugs", undefined, 0.1], ["camelrest", CLOTH[1], 0.5], ["pots", undefined, 0.3]] as Gear[],
+      yard: [["tent", CLOTH[0], 0.2, 0.6], ["rugs", undefined, 0.1], ["camelrest", CLOTH[1], 0.5], ["pots", undefined, 0.3]] as Gear[],
       green: [["pots", undefined, 0.5], ["bench", undefined, Math.PI]] as Gear[],
       side: [["rugs", undefined, 1.57], ["pots", undefined, 1.5]] as Gear[],
     };
@@ -414,5 +421,6 @@ export const place: Place = {
   farHaze: 0.88,
   foot: { colour: 0xd8ae72, much: 1, high: 0.45 },
   air: { kind: "dust", many: 260, colour: 0xf0d4a0 },
+  plot: { earth: [0xc98f52, 0xb06f44], path: "track" },
   globe: { land: 0xd9a866 },
 };

@@ -32,7 +32,7 @@ from app.services import skyline_things
 
 SECONDS = 1.5
 GAP = 0.2
-SPARQL = "https://query.wikidata.org/sparql"
+API = "https://www.wikidata.org/w/api.php"
 VIEWS = "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/{title}/monthly/{first}/{last}"
 # Reads a year of an English Wikipedia article: from WELL on the thing is a famous one of its kind, under RARE few people
 # look it up, and under FEW there is too little to judge by.
@@ -115,19 +115,18 @@ def _get(url: str, until: float, params: Optional[dict] = None) -> dict:
         _one.release()
 
 
-def _items() -> dict[str, str]:
-    """The kind each Wikidata item stands for."""
-    return {q: name for name, k in skyline_things.kinds().items() for q in k["items"]}
+CLASSES_FILE = skyline_things.DATA.with_name("skyline_classes.json")
+IS_A, KIND_OF, PERSON = "P31", "P279", "Q5"
 
 
-ASK = """SELECT ?item ?num ?name ?kind ?title ?human WHERE {
-  SERVICE wikibase:mwapi { bd:serviceParam wikibase:endpoint "www.wikidata.org"; wikibase:api "EntitySearch"; mwapi:search %s; mwapi:language "en"; mwapi:limit "7".
-    ?item wikibase:apiOutputItem mwapi:item. ?num wikibase:apiOrdinal true. }
-  ?item rdfs:label ?name. FILTER(LANG(?name) = "en")
-  BIND(EXISTS { ?item wdt:P31 wd:Q5 } AS ?human)
-  OPTIONAL { VALUES ?kind { %s } ?item wdt:P31?/wdt:P279* ?kind. }
-  OPTIONAL { ?page schema:about ?item; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?title. }
-}"""
+@lru_cache(maxsize=1)
+def _classes() -> dict[str, tuple[str, ...]]:
+    """The kinds each Wikidata class belongs to, worked out once (scripts/skyline_classes_build.py): walking up their tree live is slow."""
+    out: dict[str, list[str]] = {}
+    for kind, ids in (json.loads(CLASSES_FILE.read_text(encoding="utf-8")) if CLASSES_FILE.exists() else {}).items():
+        for q in ids.split():
+            out.setdefault("Q" + q, []).append(kind)
+    return {q: tuple(k) for q, k in out.items()}
 
 
 @dataclass
@@ -137,20 +136,37 @@ class Thing:
     kinds: set[str]
     title: Optional[str]
     human: bool
+    known: int = 0  # how many languages' Wikipedias have an article on it
 
 
-def search(text: str, kinds: list[str], until: float) -> list[Thing]:
-    """Things called this, best match first, with the kinds each belongs to."""
-    items = _items()
-    wanted = " ".join(f"wd:{q}" for q, k in items.items() if k in kinds)
-    rows = _get(SPARQL, until, {"query": ASK % (json.dumps(text), wanted), "format": "json"}).get("results", {}).get("bindings", [])
-    out: dict[str, Thing] = {}
-    for r in sorted(rows, key=lambda r: int(r["num"]["value"])):
-        q = r["item"]["value"].rsplit("/", 1)[-1]
-        t = out.setdefault(q, Thing(q, r["name"]["value"], set(), r.get("title", {}).get("value"), r["human"]["value"] == "true"))
-        if "kind" in r:
-            t.kinds.add(items[r["kind"]["value"].rsplit("/", 1)[-1]])
-    return list(out.values())
+def _called(name: str, typed: str) -> bool:
+    """Only a thing really called this counts: a search also finds longer names that start the same way."""
+    n = key(name)
+    return bool(n) and (n == typed or n.replace(" ", "") == typed.replace(" ", "") or typed.endswith(" " + n) or n.endswith(" " + typed) and len(typed) > 3)
+
+
+def _points_to(claims: dict, prop: str) -> list[str]:
+    said = [c.get("mainsnak", {}).get("datavalue", {}).get("value", {}) for c in claims.get(prop, []) if c.get("rank") != "deprecated"]
+    return [v["id"] for v in said if isinstance(v, dict) and "id" in v]
+
+
+def search(text: str, until: float) -> list[Thing]:
+    """Things called this, best known first, with the kinds each belongs to: two small requests."""
+    found = _get(API, until, {"action": "wbsearchentities", "search": text, "language": "en", "uselang": "en", "limit": "10", "format": "json"}).get("search", [])
+    named = {f["id"]: f.get("match", {}).get("text") or f.get("label", "") for f in found}
+    ids = [q for q, name in named.items() if _called(name, key(text)) or _called(next((f.get("label", "") for f in found if f["id"] == q), ""), key(text))][:6]
+    if not ids:
+        return []
+    got = _get(API, until, {"action": "wbgetentities", "ids": "|".join(ids), "props": "labels|claims|sitelinks", "languages": "en", "format": "json"}).get("entities", {})
+    out = []
+    for q in ids:
+        e = got.get(q, {})
+        links, claims = e.get("sitelinks", {}), e.get("claims", {})
+        is_a = _points_to(claims, IS_A)
+        label = e.get("labels", {}).get("en", {}).get("value") or named[q]
+        out.append(Thing(q, label if _called(label, key(text)) else named[q], {k for c in [q, *is_a, *_points_to(claims, KIND_OF)] for k in _classes().get(c, ())},
+                         links.get("enwiki", {}).get("title"), PERSON in is_a, sum(1 for w in links if w.endswith("wiki"))))
+    return sorted(out, key=lambda t: -t.known)  # (equal ones keep Wikidata's own order)
 
 
 def views(title: str, until: float, today: Optional[date] = None) -> Optional[int]:
@@ -188,13 +204,12 @@ def ask(tr: dict, text: str, seconds: float = SECONDS) -> Found:
         return Found("unknown")
     typed = key(text)
     try:
-        things = search(text, [*rule["fits"], *rule["never"]], until)
-        # Only a thing really called this counts: a search also finds longer names that start the same way.
-        called = [t for t in things if key(t.name) == typed or key(t.name).replace(" ", "") == typed.replace(" ", "")
-                  or typed.endswith(" " + key(t.name)) or key(t.name).endswith(" " + typed) and len(typed) > 3]
-        fits = [(t, k) for t in called if not t.human and (k := _closest(rule, t.kinds)) and k in rule["fits"]]
+        things = search(text, until)
+        # What most people mean by a name decides. Another meaning counts only when it is nearly as well known.
+        meant = [t for t in things if t.known * 3 >= things[0].known]
+        fits = [(t, k) for t in meant if not t.human and (k := _closest(rule, t.kinds)) and k in rule["fits"]]
         if not fits:
-            return Found("no" if any(t.kinds or t.human for t in called) else "unknown")
+            return Found("no" if any(t.kinds or t.human for t in meant) else "unknown")
         thing, kind = fits[0]  # several meanings: the first that fits the question
     except Late:
         return Found("late")

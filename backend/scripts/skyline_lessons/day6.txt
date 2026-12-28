@@ -50,6 +50,7 @@ answers:
 50 | Drivers pay to leave the car close to the door. | parking = car park = parking spaces = parking tickets = valet parking
 50 | Someone always forgets one. | glow sticks = pyjamas = slippers = hats = caps = bags = tote bags = film costumes = costumes = masks
 50 | It earns extra on people who are already there. | toy = film merchandise ; popcorn bucket = collectable buckets = refill ; film night membership = loyalty card = subscription = unlimited card ; voucher ; party bags = kids parties ; private hire
+50 | It makes the seat right for somebody small. | a seat for a baby = seat for a child = child seat = booster cushion
 25 | It costs little to make and people pay a lot for it. Cinemas love it. | popcorn = pop corn = giant popcorn = caramel popcorn = pop corns = salted popcorn = cheese popcorn = corn
 25 | Salty snacks make people thirsty, so the two sell together. | drinks = cold drinks = coke = cola = soft drinks = drink = thums up = soda = fizzy drinks = pepsi = beverages = sprite ; water = bottled water = water bottles
 25 | A long film makes people hungry. | snacks = food = food for eat during the film = snack = things to eat = food court = food and drink = snack packs ; sweets = candy = sweats = pick and mix = gummy bears = lollipops ; chocolate = choclate = chocolates = chocolate bars ; ice cream = ice creem = ice creams = ice lollies

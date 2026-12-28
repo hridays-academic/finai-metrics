@@ -731,6 +731,26 @@ def _try_typed(conn: psycopg.Connection, n: int, t: int, body: AnswerIn) -> TryO
     return TryOut(status="real" if m.status == "real" else "unknown", why=skyline_lessons.why_not(m, by_id) if "idea" in tr else None)
 
 
+LOW_KEPT = 300  # different answers kept for one question: plenty to read by hand
+
+
+def too_low(conn: psycopg.Connection, n: int, t: int, text: str) -> None:
+    """A player thinks this answer deserved more: it goes on the admin's list, without who sent it. No score moves, and only an
+    answer that really was accepted for less than 100 is kept, so the list can't be filled with anything else."""
+    tr = turn(_check(conn, n), t)
+    if tr["kind"] != "typed" or not text.strip():
+        return
+    found, _ = _typed_answer(conn, n, t, tr, AnswerIn(text=text))
+    if found is None or found["tier"] == 0:
+        return
+    conn.execute("""INSERT INTO skyline_too_low (day_n, turn, typed, tier)
+                    SELECT %(n)s, %(t)s, %(typed)s, %(tier)s
+                    WHERE (SELECT count(*) FROM skyline_too_low WHERE day_n = %(n)s AND turn = %(t)s) < %(kept)s
+                       OR EXISTS (SELECT 1 FROM skyline_too_low WHERE day_n = %(n)s AND turn = %(t)s AND typed = %(typed)s)
+                    ON CONFLICT (day_n, turn, typed) DO UPDATE SET times = skyline_too_low.times + 1, tier = EXCLUDED.tier, at = now()""",
+                 {"n": n, "t": t, "typed": " ".join(text.lower().split())[:60], "tier": found["tier"], "kept": LOW_KEPT})
+
+
 def answer(conn: psycopg.Connection, n: int, t: int, body: AnswerIn) -> TurnResult:
     _check(conn, n)
     late = _clock_late(conn, body.clock, n, t)
@@ -971,6 +991,7 @@ class ReviewRow(BaseModel):
 
 
 class ReviewOut(BaseModel):
+    too_low: list[ReviewRow]  # a player asked for a second look at the score: most often asked first
     unknown: list[ReviewRow]  # most often typed first: add the good ones to the lists
     looked_up: list[ReviewRow]  # accepted by a lookup, best first: the best can be raised to 100 by hand
 
@@ -981,7 +1002,11 @@ def review(conn: psycopg.Connection) -> ReviewOut:
                              GROUP BY 1, 2, 3 ORDER BY times DESC, day_n, turn, typed LIMIT 200""").fetchall()
     found = conn.execute("""SELECT day_n, turn, shown, kind, tier FROM skyline_lookups WHERE status = 'fits'
                             ORDER BY tier, at DESC LIMIT 200""").fetchall()
+    low = conn.execute("""SELECT day_n, turn, typed, tier, times FROM skyline_too_low
+                          ORDER BY times DESC, at DESC LIMIT 200""").fetchall()
     return ReviewOut(
+        too_low=[ReviewRow(n=r["day_n"], t=r["turn"], question=ask[r["day_n"], r["turn"]], typed=r["typed"], times=r["times"], points=TIER_POINTS[r["tier"]])
+                 for r in low if (r["day_n"], r["turn"]) in ask],
         unknown=[ReviewRow(n=r["day_n"], t=r["turn"], question=ask[r["day_n"], r["turn"]], typed=r["typed"], times=r["times"]) for r in misses if (r["day_n"], r["turn"]) in ask],
         looked_up=[ReviewRow(n=r["day_n"], t=r["turn"], question=ask[r["day_n"], r["turn"]], typed=r["shown"], kind=r["kind"], points=TIER_POINTS[r["tier"]])
                    for r in found if (r["day_n"], r["turn"]) in ask])

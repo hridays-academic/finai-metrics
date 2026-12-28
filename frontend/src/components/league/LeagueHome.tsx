@@ -440,7 +440,7 @@ export default function LeagueHome({ user, onOpenAuth, visible, mode = "league" 
   if (mode === "home") {
     return (
       <div className="page home home-games">
-        {SKYLINE_ENABLED ? <SkylineHome /> : <RippleCard hero />}
+        {SKYLINE_ENABLED ? <SkylineHome userId={user?.id ?? null} /> : <RippleCard hero />}
         <div className="home-rest">
         {user && <PointsStrip onLoaded={() => setPointsDone(true)} />}
         {SKYLINE_ENABLED && user && <SkylineStreet title="Your street" onLoaded={() => setStreetDone(true)} />}

@@ -44,7 +44,7 @@ import {
   type Object3D,
   type WebGLRenderer,
 } from "three";
-import { LUX } from "./lux";
+import { GROW_GLSL, LUX } from "./lux";
 import { LIGHT } from "./materials";
 
 export type RGB = [number, number, number];
@@ -86,9 +86,12 @@ vec3 swell(vec2 p) { // height, and how it slopes
 
 const VERT = /* glsl */ `
 varying vec3 vAt; varying vec4 vM; varying vec3 vRise; uniform mat4 uTexM;
+#define GROUND
+${GROW_GLSL}
 ${SWELL}
 void main() { vec4 w = modelMatrix * vec4(position, 1.0); vRise = vec3(0.0);
   if (uSwell.x + uSwell.y > 0.0) { vRise = swell(w.xz); w.y += vRise.x * (1.0 - smoothstep(120.0, 260.0, distance(w.xz, cameraPosition.xz))); }
+  w = grown(w);
   vAt = w.xyz; vM = uTexM * vec4(w.x, modelMatrix[3].y, w.z, 1.0); gl_Position = projectionMatrix * viewMatrix * w; }`;
 
 const FRAG = /* glsl */ `

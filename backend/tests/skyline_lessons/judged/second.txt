@@ -1,0 +1,50 @@
+1.1 | 25 ice lollies | 50 bug spray | 85 fly swatters | 0 woolly gloves
+1.2 | 25 bills | 50 the burglar alarm | 50 a man who checks the gas pipes | 0 a holiday for the customers
+1.3 | 25 televisions | 50 light switches | 85 false teeth | 0 rainbows
+1.4 | 25 teachers | 25 bin lorries | 85 guide dogs for blind people | 0 my netflix
+1.5 | 25 knowing everyone's name | 50 letting people order by phone | 85 lending you an umbrella when it rains | 0 selling out of everything
+2.1 | 25 a lock | 50 waterproof trousers | 50 a book of local cycle routes | 0 a toaster
+2.2 | 25 buy one get one free | 50 free wifi so you stay longer | 50 making you walk past the toys to reach the milk | 0 having no lights on
+2.3 | 25 friends at work | 50 wearing your own clothes | 50 seeing animals every day | 0 getting paid on time
+2.4 | 25 bad smells | 50 it wakes the baby up | 50 birds don't come to the garden any more | 0 my mum works there
+2.5 | 25 machines | 50 a list of its customers | 85 a mountain spring | 0 happiness
+3.1 | 25 orange juice | 25 mango lassi | 85 barley water | 0 soup spoons
+3.2 | 25 boxes | 50 paper bags | 50 change for the till | 0 snow
+3.3 | 25 camera operator | 50 person who feeds the crew | 50 animal trainer | 0 astronaut
+3.4 | 25 pineapples | 50 cashew nuts | 50 aloe vera | 0 icebergs
+3.5 | 25 pilots | 85 sick bags | 50 a deal to buy fuel cheaply | 0 train tracks
+4.1 | 25 pizza | 50 apple crumble | 85 salt dough decorations | 0 a milkshake
+4.2 | 25 play outside | 50 teach my grandpa chess | 50 count how many birds visit the garden | 0 look at instagram
+4.3 | 25 vhs tapes | 85 tape measures made of paper | 85 smelling salts | 0 forks
+4.4 | 25 bread | 25 toothpaste | 85 hearing aid batteries | 0 a private island
+4.5 | 25 benches | 50 the skate park | 50 the war memorial | 0 a hotel room
+5.1 | 25 a sports car | 50 a house for my parents | 85 a season ticket for my whole class | 0 homework
+5.2 | 25 the price | 50 a picture of a farm | 50 a little story about how it is made | 0 a goldfish
+5.3 | 25 make the playlist | 25 blow up the balloons | 85 write down who gave which present | 0 dentist
+5.4 | 25 cups | 50 a cake display case | 50 high chairs for babies | 0 a football stadium
+5.5 | 25 a lunchbox | 50 a chess set | 50 a hot water bottle | 0 a firework
+6.1 | 25 fruit | 50 cork | 50 beeswax | 0 mobile phones
+6.2 | 25 fizzy drinks | 50 posters of the film | 85 a seat for a baby | 0 school uniforms
+6.3 | 25 leaves | 25 eggs | 85 shadows | 0 silver coins
+6.4 | 25 houses | 50 train tickets | 50 school shoes | 0 breathing
+6.5 | 25 fruit | 50 handmade candles | 50 old coins | 0 a hospital
+7.1 | 25 cement | 50 scaffolding | 50 a measuring tape | 0 popcorn
+7.2 | 25 dancers | 50 chefs in slippery kitchens | 50 deep sea divers | 0 a snake
+7.3 | 25 it's damaged | 50 it came too late for the party | 85 it was made for left handed people | 0 it works perfectly
+7.4 | 25 coffee beans | 25 paper napkins | 85 cat food for the cafe cat | 0 a new oven
+7.5 | 25 tea | 50 cricket bats | 50 carved wooden toys | 0 sunshine
+8.1 | 25 sweep the pavement | 50 paint their fence | 85 put a little library outside | 0 park on the grass
+8.2 | 25 how to cook the pizza | 50 what's in each pizza | 85 which streets are quickest on the scooter | 0 how to cut hair
+8.3 | 25 parts are missing | 50 the paint comes off | 50 it's too loud for babies | 0 children love it
+8.4 | 25 a car | 50 a new boiler | 50 a violin | 0 a sandwich
+8.5 | 50 collecting old keys | 85 racing snails | 50 making tiny furniture | 0 eating dinner
+9.1 | 25 a rollercoaster | 50 passport control | 50 a haircut before a festival | 0 an empty shop
+9.2 | 25 a restaurant | 50 a school kitchen | 50 a noodle maker | 0 a library
+9.3 | 25 the airport | 25 the zoo | 50 a train that only comes once a day | 0 my grandma's house
+9.4 | 25 medicine | 50 bus travel for old people | 50 a stairlift | 0 designer handbags
+9.5 | 25 my family is here | 25 the rent is higher there | 85 my team would lose their goalkeeper | 0 the new city is great
+10.1 | 25 a calculator | 50 doing the hard bit first | 50 a drink so i don't get up | 0 watching a film
+10.2 | 25 cheap pasta | 50 frozen veg | 50 a bus pass for the year | 0 a gold watch
+10.3 | 25 friendly staff | 50 a clean toilet | 50 a ramp for wheelchairs | 0 dirty floors
+10.4 | 25 the language on the menu | 50 whether it serves pork | 50 which side the queue is on | 0 the sun
+10.5 | 25 big ovens | 50 forklift trucks | 50 a lab to taste new cakes | 0 bread

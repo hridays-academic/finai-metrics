@@ -16,6 +16,8 @@ interface Props {
   answer?: string | null;
   continueLabel: string;
   onContinue: () => void;
+  /** Sends the answer to be looked at again (phase 41). Not given when there is nothing to ask about. */
+  onLow?: () => Promise<void>;
   busy?: boolean;
 }
 
@@ -24,12 +26,13 @@ function Link({ text }: { text: string }) {
   return <>{text.split("*").map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</>;
 }
 
-export default function ResultBar({ result: r, answer, continueLabel, onContinue, busy = false }: Props) {
+export default function ResultBar({ result: r, answer, continueLabel, onContinue, onLow, busy = false }: Props) {
   const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     btn.current?.focus({ preventScroll: true });
   }, [r.t]);
   const [more, setMore] = useState(false);
+  const [low, setLow] = useState<"" | "sent" | "failed">("");
   const move = r.kind === "move";
   const typed = r.kind === "typed";
   return (
@@ -80,10 +83,18 @@ export default function ResultBar({ result: r, answer, continueLabel, onContinue
           ))}
         </div>
       )}
+      <p className="sky-low" role="status">
+        {low === "sent" ? "Sent. We will look at this score again. Today's score stays the same." : low === "failed" ? "That didn't send. Try again." : ""}
+      </p>
       <div className="answer-bar-foot">
         {typed && (
           <button type="button" className="sky-more" aria-expanded={more} aria-controls="sky-details" onClick={() => setMore(!more)}>
             {more ? "Less" : "Details"}
+          </button>
+        )}
+        {typed && onLow && low !== "sent" && (
+          <button type="button" className="sky-more" onClick={() => void onLow().then(() => (setLow("sent"), btn.current?.focus({ preventScroll: true })), () => setLow("failed"))}>
+            Too low?
           </button>
         )}
         {!typed && <span className="sky-foot-notes">

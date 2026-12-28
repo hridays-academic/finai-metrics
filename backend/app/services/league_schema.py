@@ -806,4 +806,17 @@ LEAGUE_SCHEMA_STATEMENTS = [
         PRIMARY KEY (day_n, turn, answer)
     )
     """,
+    # Phase 41 (v30): answers a player thought were scored too low, for the
+    # admin's review list. The answer and how often, never who sent it.
+    """
+    CREATE TABLE IF NOT EXISTS skyline_too_low (
+        day_n INTEGER NOT NULL,
+        turn INTEGER NOT NULL,
+        typed TEXT NOT NULL,
+        tier INTEGER NOT NULL,
+        times INTEGER NOT NULL DEFAULT 1,
+        at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        PRIMARY KEY (day_n, turn, typed)
+    )
+    """,
 ]

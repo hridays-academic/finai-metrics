@@ -8,6 +8,7 @@ import type { BufferGeometry } from "three";
 import type { Kit } from "../kit";
 import type { Lay } from "../ground";
 import type { Plan, TownPlan, TownSize } from "../plan";
+import type { Plot } from "../tiny";
 import type { Wet } from "../water";
 
 /** The colours of what stands on the horizon. */
@@ -67,6 +68,8 @@ export interface Place {
   stirs?: string[];
   /** Who walks about: three of its own (<base>-folk*.glb, models/place_folk.py) and those of the town's who fit in. */
   folk?: { own: string[]; town: string[] };
+  /** Its little block of land on Home (tiny.ts). */
+  plot?: Plot;
   /** What the Earth looks like where you live, from the top of a 100. */
   globe?: { land: number; sea?: boolean };
 }

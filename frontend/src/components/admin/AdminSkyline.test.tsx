@@ -12,6 +12,7 @@ vi.mock("../../lib/api", async (orig) => ({
     places: [{ id: "village", name: "the green village" }, { id: "harbour", name: "the fishing harbour" }],
   }),
   adminSkylineReview: vi.fn().mockResolvedValue({
+    too_low: [{ n: 5, t: 1, question: "Name something you'd buy if you got rich.", typed: "a glass lift", times: 2, kind: null, points: 50 }],
     unknown: [{ n: 5, t: 1, question: "Name something you'd buy if you got rich.", typed: "a zorb", times: 3, kind: null, points: null }], looked_up: [],
   }),
   adminSetSkylinePlace: (...a: unknown[]) => place(...a),
@@ -43,5 +44,7 @@ describe("Admin > Skyline (phase 22)", () => {
     fireEvent(box, new Event("toggle"));
     expect(await screen.findByText("a zorb")).toBeTruthy();
     expect(screen.getByText(/\(3 times\)/)).toBeTruthy();
+    expect(screen.getByText("a glass lift")).toBeTruthy(); // "Too low?" (phase 41)
+    expect(screen.getByText(/\(50, 2 times\)/)).toBeTruthy();
   });
 });

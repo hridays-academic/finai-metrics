@@ -11,6 +11,7 @@ import {
   skylineAnswer,
   skylineFinish,
   skylineReady,
+  skylineTooLow,
   skylineTry,
   type SkylineAnswerIn,
   type SkylineBrief,
@@ -40,6 +41,8 @@ import ErrorState from "../ErrorState";
 import SiteFooter from "../SiteFooter";
 import ActionButton from "../ActionButton";
 import { announcePoints } from "../Header";
+import { forgetToday, takeToday } from "../../lib/skyToday";
+import PanelMove from "./PanelMove";
 import Stage, { type StageHandle } from "./Stage";
 import Pieces, { planSentence } from "./Pieces";
 import ResultBar from "./ResultBar";
@@ -83,8 +86,11 @@ function dayParam(): number | null {
 }
 
 export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | null; onOpenAuth: () => void }) {
-  const [today, setToday] = useState<SkylineToday | null>(null);
-  const [day, setDay] = useState<SkylineDay | null>(null);
+  // Coming from Home, today's day is already here (phase 41).
+  const [known] = useState(() => takeToday(user?.id ?? null, dayParam()));
+  const [today, setToday] = useState<SkylineToday | null>(known?.today ?? null);
+  const [day, setDay] = useState<SkylineDay | null>(known?.day ?? null);
+  const had = useRef(known !== null);
   const [none, setNone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hash, setHash] = useState(() => window.location.hash);
@@ -96,6 +102,11 @@ export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | n
   }, []);
 
   useEffect(() => {
+    forgetToday();
+    if (had.current) {
+      had.current = false;
+      return;
+    }
     let cancelled = false;
     const asked = dayParam();
     // The day and the 3D code come at the same time as today's number, not after it.
@@ -215,7 +226,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
   const [busy, setBusy] = useState(false);
   const [away, setAway] = useState(false);
   const [mode, setMode] = useState<"3d" | "stills">("3d");
-  const [ending, setEnding] = useState<EndPhase>("show");
+  const [ending, setEnding] = useState<EndPhase>(!ideas ? "show" : day.played ? "open" : "card");
   const live = useRef<HTMLParagraphElement>(null);
   const hiddenAt = useRef<number | null>(null);
   const tiers = results.map((r) => r.tier);
@@ -280,8 +291,33 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
 
   // ---------- Turns ----------
 
+  // Each question is asked for a step early, so its panel comes straight from the one before (phase 41).
+  const briefs = useRef(new Map<number, Promise<SkylineBrief>>());
+  const askTurn = (n: number) => {
+    let b = briefs.current.get(n);
+    if (!b) {
+      b = fetchSkylineTurn(day.n, n);
+      briefs.current.set(n, b);
+      b.catch(() => briefs.current.delete(n));
+    }
+    return b;
+  };
+  useEffect(() => {
+    if (!typed) return;
+    if (step === "intro") void askTurn(1).catch(() => {});
+    else if (step === "result" && t < turns) void askTurn(t + 1).catch(() => {});
+  }, [step, t]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const goTurn = useCallback(
     async (n: number, pre?: SkylineBrief, back?: LiveTurn) => {
+      if (typed && !pre && !back) {
+        try {
+          pre = await askTurn(n);
+        } catch {
+          toast.error("The next turn didn't load", "Check your connection and try again.", () => void goTurn(n));
+          return;
+        }
+      }
       setT(n);
       stage.current?.retry?.();
       setReady(null);
@@ -569,7 +605,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
   }
 
   async function finish() {
-    setStep("finishing");
+    if (!ideas || step !== "result") setStep("finishing"); // (the last result stays until its panel becomes the ideas)
     setBusy(true);
     try {
       const body: SkylineFinishIn = {
@@ -612,6 +648,8 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
   const result = results.find((r) => r.t === t) ?? null;
   const sentence = ready && brief?.kind === "move" ? planSentence(ready.what, ready.how, pick) : null;
   const placeName = typed ? BUILDING_NAMES[buildingFor(step === "end" && play?.levels?.length ? play.levels[play.levels.length - 1] : grown)] : STAGE_NAMES[Math.min(5, built)];
+  // Which panel this is: when it changes, the old one becomes the new one in one move (PanelMove).
+  const panelAt = step === "end" ? `end-${ending === "open" ? "open" : "card"}` : step === "finishing" ? "result" : step === "brief" ? `brief${t}${brief ? "" : "-"}` : step;
   const sceneLabel = ideas ? `${placeName}.` : `${placeName} in ${year}.`;
 
   return (
@@ -639,7 +677,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
       {effect && typed && <RiseWord key={effect.key} tier={effect.tier} now={!!effect.quiet} still={prefersReducedMotion() || mode === "stills"} />}
       <p className="visually-hidden" aria-live="polite" ref={live} />
 
-      <div className="sky-panel g-panel">
+      <PanelMove className="sky-panel g-panel" at={panelAt}>
         {day.preview && !typed && <p className="sky-note" role="note">{NOT_SAVED.preview}</p>}
         {day.archive && !day.played && <p className="sky-note" role="note">A past day: it plays once, for no points.</p>}
         {away && step === "result" && (
@@ -762,12 +800,13 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
         )}
 
         {step === "result" && result && (
-          <ResultBar result={result} answer={result.tier < 4 ? result.plan ?? answers.current.find((a) => a.t === t)?.text : null} continueLabel={t < turns ? (typed ? "Next" : "Grow the business") : typed ? "Finish" : "See who it was"} onContinue={next} busy={busy} />
+          <ResultBar result={result} answer={result.tier < 4 ? result.plan ?? answers.current.find((a) => a.t === t)?.text : null} continueLabel={t < turns ? (typed ? "Next" : "Grow the business") : typed ? "Finish" : "See who it was"} onContinue={next} busy={busy}
+            onLow={ideas && result.tier > 0 && result.tier < 4 ? () => skylineTooLow(day.n, t, answers.current.find((a) => a.t === t)?.text ?? result.plan ?? "") : undefined} />
         )}
         {step === "finishing" && <div className="sky-turn-skeleton" aria-busy="true" aria-label="Saving your day" />}
 
         {step === "end" && play && <SkylineEnd day={day} play={play} user={user} onOpenAuth={onOpenAuth} stage={stage} mode={mode} phase={ending} onPhase={setEnding} say={say} />}
-      </div>
+      </PanelMove>
 
       {tools && <TestTools day={day} onDay={onDay} onPlace={onPlace} onJump={jumpTo} stage={typed ? stage : null} onLevel={setGrown} onPlay={(tier, play) => {
         setEffect({ tier, key: Date.now() });
@@ -799,7 +838,7 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
   const number = day.number ?? day.n;
   const text = shareText(number, play.tiers, play.total, !!ideas);
   const ref = useRef<HTMLElement>(null);
-  const from = useRef<DOMRect | null>(null);
+  const grew = useRef(false);
   const alive = useRef(true);
   const middle = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<"day" | "best">("day");
@@ -819,11 +858,11 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
       if (!typed && user) fetchSkylineStreet().then((h) => alive.current && void stage.current?.street(others(h))).catch(() => {});
     } else {
       // The camera settles on the finished building and the cloth drops; then the card.
-      stage.current?.place?.("whole");
+      // (A day of ideas has nothing to uncover: its five ideas are there at once, beside the building.)
+      if (!ideas) stage.current?.place?.("whole");
       const card = () => {
         if (!alive.current) return;
-        if (ideas) stage.current?.place?.("beside");
-        onPhase("card");
+        if (!ideas) onPhase("card");
         say(ideas ? `${IDEAS_TITLE}. ${ideas.map((i) => `${i.name}. ${i.meaning}`).join(" ")}` : `Company: ${play.company}. ${background(play).join(" ")}`);
       };
       const least = new Promise((ok) => window.setTimeout(ok, 500));
@@ -857,7 +896,7 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
   };
 
   function grow() {
-    from.current = panel()?.getBoundingClientRect() ?? null;
+    grew.current = true;
     stage.current?.place?.("beside");
     onPhase("open");
   }
@@ -865,17 +904,12 @@ function SkylineEnd({ day, play, user, onOpenAuth, stage, mode, phase, onPhase, 
   // It slides back to the side and grows downwards into the score.
   useLayoutEffect(() => {
     const el = panel();
-    const was = from.current;
-    from.current = null;
+    const was = grew.current;
+    grew.current = false;
     if (!open || !el || !was) return;
     document.querySelector(".app-shell-content")?.scrollTo({ top: 0, behavior: "auto" });
     ref.current?.focus({ preventScroll: true });
-    if (prefersReducedMotion() || !el.animate) return;
     el.style.translate = "";
-    const now = el.getBoundingClientRect();
-    const slide = { duration: 620, easing: "cubic-bezier(0.3, 0.7, 0.2, 1)" };
-    el.animate([{ translate: `${was.left - now.left}px ${was.top - now.top}px` }, { translate: "0 0" }], slide);
-    el.animate([{ height: `${was.height}px`, overflow: "hidden" }, { height: `${now.height}px`, overflow: "hidden" }], slide);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Wordle's pattern: the rows come in one at a time, then the share moment. A tap skips it.

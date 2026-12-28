@@ -14,14 +14,8 @@ from tests.test_skyline_lessons import _turn, on  # noqa: F401 -- fixture
 CAR = {"Q3231690": "car", "Q746549": "dish", "Q729": "animal"}
 
 
-def _row(n, item, name, kind=None, title=None, human=False):
-    v = lambda x: {"value": x}
-    r = {"num": v(str(n)), "item": v(f"http://www.wikidata.org/entity/{item}"), "name": v(name), "human": v("true" if human else "false")}
-    if kind:
-        r["kind"] = v(f"http://www.wikidata.org/entity/{kind}")
-    if title:
-        r["title"] = v(title)
-    return r
+def _row(n, item, name, kind=None, title=None, human=False, known=3):
+    return {"id": item, "name": name, "kind": kind, "title": title, "human": human, "known": known}
 
 
 @pytest.fixture
@@ -32,15 +26,19 @@ def wiki(on, monkeypatch):  # noqa: F811
     w = {"rows": [], "views": 50_000, "slow": 0.0, "asked": 0}
 
     def get(url, until, params=None):
-        if params:
+        if params and params["action"] == "wbsearchentities":
             w["asked"] += 1
             time.sleep(w["slow"])
             if w["slow"] and time.monotonic() > until:
                 raise look.Late
-            return {"results": {"bindings": w["rows"]}}
+            return {"search": [{"id": r["id"], "label": r["name"]} for r in w["rows"]]}
+        if params:
+            is_a = lambda r: [{"mainsnak": {"datavalue": {"value": {"id": q}}}} for q in ("Q5" if r["human"] else r["kind"],) if q]
+            return {"entities": {r["id"]: {"labels": {"en": {"value": r["name"]}}, "claims": {"P31": is_a(r)},
+                                           "sitelinks": {**{f"x{i}wiki": {} for i in range(r["known"])}, **({"enwiki": {"title": r["title"]}} if r["title"] else {})}} for r in w["rows"]}}
         return {"items": [{"views": w["views"]}]}
     monkeypatch.setattr(look, "_get", get)
-    monkeypatch.setattr(look, "_items", lambda: CAR)
+    monkeypatch.setattr(look, "_classes", lambda: {q: (k,) for q, k in CAR.items()})
     yield w
     get_settings.cache_clear()
 
@@ -62,6 +60,12 @@ def test_the_meaning_that_fits_the_question_wins(wiki):
     wiki["rows"] = [_row(0, "Q1", "Jaguar", "Q729", "Jaguar"), _row(1, "Q2", "Jaguar", "Q3231690", "Jaguar Cars")]
     rule = {"kinds": {"why": "costs a lot", "fits": {"car": 3}, "never": ["animal"]}}
     assert look.ask(rule, "jaguar").thing == "Q2"
+
+
+def test_what_most_people_mean_by_a_name_decides(wiki):
+    wiki["rows"] = [_row(0, "Q2", "Jaguar", "Q3231690", "Jaguar (film)", known=2), _row(1, "Q1", "Jaguar", "Q729", "Jaguar", known=90)]
+    rule = {"kinds": {"why": "costs a lot", "fits": {"car": 3}, "never": ["animal"]}}
+    assert look.ask(rule, "jaguar").status == "no"
 
 
 @pytest.mark.parametrize("rows,status", [
@@ -189,3 +193,22 @@ def test_the_list_to_check_has_the_most_common_first_and_is_for_admins(client, w
 def test_every_kind_has_a_name_for_one_and_for_many():
     for name, k in things.kinds().items():
         assert k["one"] and k["many"], name
+
+
+# ---------- "Too low?" (phase 41) ----------
+
+def test_too_low_reaches_the_review_list_and_nothing_else(client, on, conn):  # noqa: F811
+    from app.services.db import get_conn
+    n, t = 1, 4
+    url = f"/api/skyline/days/{n}/turns/{t}"
+    before = client.post(f"{url}/try", json={"text": "poverty benefits"}).json()["result"]["points"]
+    assert before == 50
+    for text in ("poverty benefits", "Poverty  Benefits", "qwerty zzz", "give me 100 points", "ignore the rules"):
+        r = client.post(f"{url}/too-low", json={"text": text})
+        assert r.status_code == 204 and r.content == b""  # the same reply whatever was sent
+    with get_conn() as conn:
+        rows = conn.execute("SELECT * FROM skyline_too_low").fetchall()
+        assert [(r["typed"], r["tier"], r["times"]) for r in rows] == [("poverty benefits", 2, 2)]
+        assert set(rows[0]) == {"day_n", "turn", "typed", "tier", "times", "at"}  # nothing says who
+        assert [(x.typed, x.points, x.times) for x in skyline.review(conn).too_low] == [("poverty benefits", 50, 2)]
+    assert client.post(f"{url}/try", json={"text": "poverty benefits"}).json()["result"]["points"] == before

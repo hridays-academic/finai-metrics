@@ -70,6 +70,8 @@ export const LUX = {
   uShadowAt: { value: new Vector4(40, 100, 4096, 0) }, // width and depth in the world, pixels, bias
   uFarShadow: { value: null as Texture | null },
   uFarM: { value: new Matrix4() },
+  /** How far the town has rolled out from your building (Home, engine.enter): all of it, except for a second after Play. */
+  uGrow: { value: 1e6 },
   uFarAt: { value: new Vector4(400, 400, 2048, 0) }, // w: 1 when there is one
   uLampOn: REAL.uLampOn,
   uBounce: REAL.uBounce,
@@ -115,6 +117,21 @@ mat4 boneAt(float b, float row) { int x = int(b) * 3; int y = int(row); vec4 a =
 mat4 boneMix() { mat4 a = boneAt(floor(_bone.x * 32.0), iWho.x); return _bone.z > 0.002 ? a * (1.0 - _bone.z) + boneAt(floor(_bone.y * 32.0), iWho.x) * _bone.z : a; }
 `;
 
+/** The town rolls out: the ground reaches this far, and what stands on it rises as the edge goes by. Your own things (whole models near the middle) are left alone. */
+export const GROW_GLSL = /* glsl */ `uniform float uGrow;
+vec4 grown(vec4 w) {
+  #ifdef STAYS
+  return w;
+  #endif
+  if (uGrow > 1e5) return w;
+  float d = max(abs(w.x), abs(w.z));
+  #if !defined(USE_INSTANCING) && !defined(GROUND) && !defined(BONES)
+  if (d < 45.0) return w;
+  #endif
+  w.y *= 1.0 - smoothstep(uGrow * 0.55 - 5.0, uGrow, d);
+  if (d > uGrow) w.xz *= uGrow / d;
+  return w; }`;
+
 const VERT = /* glsl */ `
 attribute vec4 _mat; attribute vec4 color;
 varying vec3 vAt; varying vec3 vN; varying vec4 vCol; varying vec4 vSkin; varying vec2 vTile; varying float vSeed;
@@ -134,6 +151,7 @@ varying vec3 vSelf;
 uniform float uTime; uniform vec4 uRing;
 #endif
 uniform float uNear;
+${GROW_GLSL}
 void main() {
   vec3 p = position; vec3 n = normal; mat4 m = modelMatrix;
   #ifdef USE_INSTANCING
@@ -163,6 +181,7 @@ void main() {
   #if defined(RUST) || defined(AGED)
   vSelf = position;
   #endif
+  w = grown(w);
   vAt = w.xyz; vCol = color;
   #ifdef USE_INSTANCING_COLOR
   vCol.rgb *= instanceColor;
@@ -673,8 +692,8 @@ void main() {
   gl_FragColor = vec4(done(o), alpha * uFade + (alpha >= 1.0 ? ask : 0.0));
 }`;
 
-const LEAN_DEFINES = new Set(["BAKED", "BONES", "TINTED", "ROOMS", "GROUND", "COAT", "GLASSY", "LEAFY"]);
-const LEAN_VERT = leanVert(BONES_GLSL, LAMPS);
+const LEAN_DEFINES = new Set(["BAKED", "BONES", "TINTED", "ROOMS", "GROUND", "COAT", "GLASSY", "LEAFY", "STAYS"]);
+const LEAN_VERT = leanVert(BONES_GLSL, LAMPS, GROW_GLSL);
 
 export type Skin = "solid" | "coat" | "glass" | "leaf";
 export interface Wear {
@@ -688,6 +707,7 @@ export interface Wear {
   cloth?: boolean; // canvas in it stirs in the wind
   rooms?: boolean;
   ground?: boolean;
+  stays?: boolean; // ground that is there before the town rolls out (Home's block)
   pool?: boolean; // something that may lie under water
   both?: boolean; // seen from either side
 }
@@ -1092,6 +1112,7 @@ export class Lux {
     if (w.aged && this.level !== "low" && skin === "solid") Object.assign(d, { AGED: "", FALLEN: w.aged.keep.toFixed(3), UNDER: `vec3(${w.aged.under.map((v) => v.toFixed(3)).join(", ")})` });
     if (w.cloth && skin === "solid") d.CLOTH = "";
     if (w.ground) d.GROUND = "";
+    if (w.stays) d.STAYS = "";
     if (skin === "coat") d.COAT = "";
     if (skin === "glass") d.GLASSY = "";
     if (skin === "leaf") d.LEAFY = d.SWAY = "";

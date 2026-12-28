@@ -1,0 +1,21 @@
+// One tree on its own, for Home's little block of land (phase 41): node models/tree.mjs <place> <tree's name>  (the village's trees are in green0.glb)
+import { NodeIO } from "@gltf-transform/core";
+import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
+import { meshopt, prune } from "@gltf-transform/functions";
+import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer";
+import { statSync } from "node:fs";
+const [place, name] = process.argv.slice(2);
+await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder, "meshopt.decoder": MeshoptDecoder });
+const own = place !== "village";
+const doc = await io.read(own ? `public/models/places/${place}0.glb` : "public/models/green0.glb");
+const keep = new Set();
+const all = (n, f) => (f(n), n.listChildren().forEach((c) => all(c, f)));
+const root = doc.getRoot().listNodes().find((n) => n.getName() === `${name}-body`);
+if (!root) throw new Error(`no ${name} in ${place}`);
+all(root, (n) => keep.add(n));
+for (const n of doc.getRoot().listNodes()) if (!keep.has(n) && ![...keep].some((k) => { for (let p = k.getParentNode(); p; p = p.getParentNode()) if (p === n) return true; return false; })) n.dispose();
+await doc.transform(prune({ keepAttributes: true, keepExtras: true }), meshopt({ encoder: MeshoptEncoder, level: "high", quantizePosition: 14, quantizeNormal: 8, quantizeColor: 8, quantizeTexcoord: 14, quantizeGeneric: 10 }));
+const to = own ? `public/models/places/${place}-tree.glb` : "public/models/tree.glb";
+await io.write(to, doc);
+console.log(to, Math.round(statSync(to).size / 1024), "KB");

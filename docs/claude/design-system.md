@@ -359,7 +359,6 @@ sparkles on thin edges, no row of them in one place. Anything else is a fault.
   `lab.html?place=<id>&level=0..25&mode=dark&hour=18.2` and `place-cam.mjs`.
 - **What tells two places apart** is the shape of the land, the houses' outline and what stands behind your building, never colour
   alone. Harbour: open sea, a lighthouse, stilts. Snow: steep slopes, chalets, a cable car. Desert: dunes, an oasis, a fort, camels.
-  Bazaar: houses wall to wall, a clock gate, a hill of homes, kites.
 - **Traps.** Land must dip below the ground where it ends, or the two flicker (`sands`, `slope`). Trees far off must be light: heavy
   firs cost 12 pictures a second. After `carve` or `free` the lists are new ones: read them again. Parts that lie on a wall need
   more room at the far size (`s.q == 2`). A graphics program that is first asked for in a flight stops the picture for a second or

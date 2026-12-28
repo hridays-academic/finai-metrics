@@ -77,14 +77,21 @@ An answer is marked in this order, and the first that knows it wins:
 2. **Everyday things by what they are** (`skyline_things.py`, no internet). `data/skyline_things.json` holds 83,000 words and their kinds,
    built from WordNet by `scripts/skyline_things_build.py`. `kinds.txt` names 181 kinds; `fits` and `never` in the day file say which
    count. A specific thing earns one level more than its category, 85 at most.
-3. **A live look-up** (`skyline_lookup.py`: Wikidata for what it is, Wikipedia's page views for how well known it is). **OFF** until
-   `SKYLINE_LOOKUP_CONTACT` is set: Wikimedia refuses programs that give no way to reach their owner. Before it can be used, each kind
-   in `kinds.txt` needs its Wikidata items (last column, empty now), checked on Wikidata itself; then measure the page-view cut-offs
-   into `data/skyline_views.json`. Results are kept in `skyline_lookups` (question, answer, result; never who).
+3. **A free live look-up** (`skyline_lookup.py`, phase 41): two small requests to Wikidata (what is called this, and what is it?), then one for
+   Wikipedia's page views (how well known is it?). 1.5 seconds at most, and the clock waits. On when `SKYLINE_LOOKUP_CONTACT` is set
+   (`https://stackslymetrics.com`, allowed by Hriday for Wikidata and Wikipedia only); only the typed words are sent, never anything about a player.
+   What most people mean by a name decides: a film called "Bora Bora" can't answer for the island. Each kind's Wikidata items are the last column
+   of `kinds.txt`; `scripts/skyline_classes_build.py` walks their tree once into `data/skyline_classes.json`, because doing that live took six seconds.
+   Results are kept in `skyline_lookups` (question, answer, result; never who).
 4. **A smarter grader**: none, and off. See `skyline-smart-grader.md`.
 
 `SKYLINE_REAL_COUNTS` (off) lets real answer counts replace our estimate once a question has 200 plays, never for the day being played.
-Admin > Skyline > "Answers to check" lists what nobody knew, most common first.
+Admin > Skyline > "Answers to check" lists what nobody knew, and what players sent with "Too low?" (`skyline_too_low`, schema v30: the answer and how
+often, never who; today's score doesn't move).
+
+**How good free marking is (28 Dec 2026).** On 200 unseen answers judged by hand first: 82% accepted or refused correctly (87% when a sensible "Did you
+mean ...?" counts), 57% on the same level. The aim was 90% and 80%. It knows things; it can't read phrases ("a drink so I don't get up").
+Both sets are in `tests/skyline_lessons/judged/`. Don't mend the level gap by raising levels: at most ten 85s a question is Hriday's rule (phase 35).
 
 A `kinds` rule knows things, not phrases: "it broke after a day" still needs a row in the list. When you add a `fits` kind, ask what odd
 members it has ("vehicle" has wheelchairs and tanks) and whether the `kinds:` line is still true of them.

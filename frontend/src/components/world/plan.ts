@@ -229,9 +229,43 @@ export class Plan {
       this.stepBack();
       this.yards();
     }
+    this.tidy();
     settle(this.out.ground);
     const near = (this.o.radius + 34) ** 2;
     this.out.trees = this.out.green.filter((g) => g.kind !== "bush" && g.kind !== "hedge" && g.x * g.x + g.z * g.z < near).map((g) => ({ x: g.x, z: g.z, s: g.s ?? 1 }));
+  }
+
+  /** A place's own: its houses, and how far its trees and small things reach round their middle at full size. */
+  protected keep(): { size: Record<string, [number, number]>; aside?: Record<string, number>; round: Record<string, number> } | null {
+    return null; // (a method: the town is laid out before a place's own fields are filled in)
+  }
+  /** Nothing grows or stands into a wall: what would reach into a house is made smaller, or left out when it would be tiny. */
+  protected tidy() {
+    const keep = this.keep();
+    if (!keep) return;
+    const { size, aside, round } = keep;
+    const homes = this.out.build.concat(this.out.things).filter((b) => size[b.kind]);
+    for (const list of [this.out.green, this.out.things]) {
+      for (let i = list.length - 1; i >= 0; i--) {
+        const p = list[i];
+        const r = round[p.kind];
+        if (!r) continue;
+        let room = Infinity;
+        for (const h of homes) {
+          const [dx, dz] = [p.x - h.x, p.z - h.z];
+          if (h === p || dx * dx + dz * dz > 400) continue;
+          const [c, s, k] = [Math.cos(h.ry ?? 0), Math.sin(h.ry ?? 0), h.s ?? 1];
+          const [w, d] = size[h.kind];
+          const x = Math.abs(dx * c - dz * s - (aside?.[h.kind] ?? 0) * k) - (w / 2) * k;
+          const z = Math.abs(dx * s + dz * c) - (d / 2) * k;
+          room = Math.min(room, Math.hypot(Math.max(0, x), Math.max(0, z)) - 0.12);
+        }
+        const now = p.s ?? 1;
+        if (r * now <= room) continue;
+        if (room / r < now * 0.55) list.splice(i, 1);
+        else p.s = room / r;
+      }
+    }
   }
 
   /** The water before you. */

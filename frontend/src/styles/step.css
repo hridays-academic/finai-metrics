@@ -486,9 +486,14 @@
     line-height: 0.98;
     color: var(--g-text);
   }
+  & .sky-home.is-world {
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
   & .sky-home.is-world .sky-home-lede {
     margin: 0 0 28px;
-    font-size: 19px;
+    font-size: 21px;
     line-height: 1.45;
     color: var(--g-text-2);
   }
@@ -1190,7 +1195,15 @@
 .sky-game.end-card .sky-panel.g-panel {
   position: relative;
   z-index: 4;
+}
+.sky-game.end-card .sky-panel.g-panel:has(.sky-card:not(.is-ideas)) {
   animation: card-in var(--glide) both;
+}
+/* A panel that becomes the next one (PanelMove.tsx): the old words lie over the new for a moment and fade. */
+.panel-was {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 @keyframes card-in {
   from {
@@ -1766,6 +1779,13 @@
   background: var(--panel, var(--card));
   border: 2px solid var(--line, var(--hairline));
   color: var(--text);
+}
+/* What became of "Too low?": nothing, and no room, until it is tapped. */
+.sky-low {
+  margin: 10px 0 0;
+}
+.sky-low:empty {
+  margin: 0;
 }
 .sky-more {
   justify-self: start;

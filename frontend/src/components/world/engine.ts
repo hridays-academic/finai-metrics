@@ -43,11 +43,13 @@ import { Cones } from "./mist";
 import { flightTimes, getSeat } from "../../lib/rise";
 import { Birds } from "./birds";
 import { Air } from "./air";
+import { Circuit, MIDDLE, Tiny, TINY } from "./tiny";
 import { loadPlace, type Place } from "./places/place";
+import { wearGround } from "./ground";
 import { Flight, ROLL, type Site } from "./flight";
 import { earth, home } from "./globe";
 import { Plane } from "./plane";
-import { REAL, loadModel, type Baked } from "./real";
+import { REAL, loadModel, loadSheet, type Baked } from "./real";
 import { Rebuild, wallsOf } from "./rebuild";
 
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -71,8 +73,10 @@ export interface WorldOptions {
   named?: boolean;
   /** Where the day happens (phase 36, world/places): none, or one that didn't arrive, is the green village. */
   place?: string;
-  /** Home: just the world, nothing to tap. */
+  /** Just the world, nothing to tap. */
   quiet?: boolean;
+  /** Home (phase 41): only the shed, a tree and the plane on a block of land, until `enter`. */
+  tiny?: boolean;
   /** Where the building stands to begin with, so its model is fetched first. */
   level?: number;
 }
@@ -188,6 +192,15 @@ export class WorldEngine {
   private heroes: Heroes;
   /** The world can be shown from here on: its town has arrived. */
   readonly ready: Promise<void>;
+  /** Home: the town has arrived too, though it isn't seen yet. */
+  readonly whole: Promise<void>;
+  isWhole = false;
+  private tiny: Tiny | null = null;
+  private circuit: Circuit | null = null;
+  private entering = false;
+  private shown: () => void = () => undefined;
+  private wanted: () => void = () => undefined;
+  private spin = 0;
   private post: Post | null = null;
   private quality: Quality = "high";
   private density = 1; // canvas pixels per CSS pixel
@@ -350,34 +363,182 @@ export class WorldEngine {
       on("pointerdown", this.onDown, { capture: true });
       on("pointermove", this.onMove, { passive: true });
       on("pointerup", this.onUp);
+      on("pointercancel", () => (this.drag = null));
     }
     document.addEventListener("visibilitychange", this.onVisible);
     this.offs.push(() => document.removeEventListener("visibilitychange", this.onVisible));
-    this.ready = this.settleIn();
+    const shown = new Promise<void>((ok) => (this.shown = ok));
+    this.whole = this.settleIn();
+    this.ready = opts.tiny ? Promise.race([shown, this.whole]) : this.whole;
+    if (opts.tiny) this.whole.catch(() => undefined);
   }
 
   /** The town's models arrive, then the world stands. The close-up ones follow while nothing is moving. */
   private async settleIn() {
     // The day's place comes with its own things instead of the village's; if they can't be fetched, it's the village.
     let place = await loadPlace(this.opts.place);
+    if (this.opts.tiny) {
+      const wanted = new Promise<void>((ok) => (this.wanted = ok));
+      await this.settleTiny(place);
+      if (this.disposed) return;
+      this.shown();
+      await wanted;
+      if (this.disposed) return;
+    }
     const [parcels] = await Promise.all([fetchLand(this.lux, place, this.bare).catch(() => ((place = null), fetchLand(this.lux))), skyLoad.wait("models", this.heroes.load(buildingFor(this.opts.level ?? 0)))]);
     if (this.disposed) return;
-    this.wearPlace(place);
+    if (!this.tiny || place !== this.where) this.wearPlace(place);
     this.land = new Land(this.lux, parcels, { people: 190, place });
     this.land.plain = this.bare;
     this.scene.add(this.land.root, this.land.shade);
-    this.world({ level: this.opts.level ?? 0, features: [], tiers: [] });
+    if (this.tiny) this.land.root.visible = this.land.shade.visible = false;
+    if (this.tiny) await this.layTown();
+    if (this.disposed) return;
+    this.stand({ level: this.opts.level ?? 0, features: [], tiers: [] });
+    if (this.tiny) this.land.root.visible = this.land.shade.visible = false;
     await this.prime();
     if (this.disposed) return;
-    this.lastTick = 0;
-    if (!document.hidden && !this.asleep) {
-      cancelAnimationFrame(this.raf);
-      this.raf = requestAnimationFrame(this.frame);
-    }
-    if (!this.opts.quiet) void this.board().catch(() => undefined); // (no plane: the camera still flies)
+    this.isWhole = true;
+    if (!this.tiny) this.begin();
+    if (!this.opts.quiet && !this.plane) void this.board().catch(() => undefined); // (no plane: the camera still flies)
     if (!this.opts.quiet) void this.upgrades.load().then(() => this.shelve(), () => undefined);
     if (!this.bare) window.setTimeout(() => void this.land.closer(this.calm, () => (this.cold = [...(this.cold ?? this.effects()), ...this.land.samples()])), 300);
   }
+  private begin() {
+    this.lastTick = 0;
+    if (document.hidden || this.asleep) return;
+    cancelAnimationFrame(this.raf);
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  // ---------- Home: a block of land in the sky (phase 41) ----------
+
+  /** The shed, a tree, the plane and what they stand on: all that Home waits for. */
+  private async settleTiny(place: Place | null) {
+    wearGround(place?.ground);
+    const [, , plane] = await Promise.all([loadSheet("/models/sheet.png"), skyLoad.wait("models", this.heroes.load(0)), this.board(true).catch(() => undefined), skyLoad.wait("models", Tiny.load(this.lux, place).then((t) => (this.tiny = t)))]);
+    void plane;
+    if (this.disposed) return;
+    this.lux.detail();
+    this.wearPlace(place);
+    this.scene.add(this.tiny!.root);
+    this.ball.visible = false;
+    const b = this.heroes.make(0) ?? makeBuilding(0);
+    this.built = b;
+    this.builtType = 0;
+    this.stage.add(b.group);
+    this.pour(b);
+    this.cover(b);
+    this.mend();
+    this.openSky(0);
+    this.circuit = new Circuit();
+    if (this.plane) this.scene.add(this.plane.root);
+    this.parkPlane();
+    this.resize();
+    this.lights();
+    this.lux.stillOld = true;
+    this.stale = 2;
+    await this.prime();
+    if (this.disposed) return;
+    this.begin();
+  }
+  /** How much of the usual sky there is: around the block it is clear, and blue below as well. */
+  private openSky(k: number) {
+    LIGHT.uLift.value = 0.5 * (1 - k);
+    this.sky.clouds.forEach((c, i) => {
+      const full = (c.userData.full ??= c.scale.x) as number;
+      c.visible = k > 0 && i < this.sky.few;
+      c.scale.setScalar(full * Math.max(0.001, k));
+    });
+  }
+  /** What only lies over the town, and is drawn its own way: it comes once the ground is there. */
+  private dressing(on: boolean) {
+    const { land } = this;
+    for (const o of [land.pads.mesh, land.hulls.mesh, land.smoke.points, land.folk.root, this.pools.mesh, this.cones.mesh]) o.visible = on;
+  }
+  /** Play is likely: the town may come now, while nobody waits for it. */
+  prepare() {
+    this.wanted();
+  }
+  /** Works the first town out a step a picture, so the block never stops turning. */
+  private async layTown() {
+    const b = this.heroes.make(0) ?? makeBuilding(0);
+    const g = this.land.make(this.townSize(0, b));
+    for (;;) {
+      const r = g.next();
+      if (r.done) {
+        this.stock.set(0, { b, town: r.value });
+        return;
+      }
+      await this.drawn();
+      if (this.disposed) return;
+    }
+  }
+  /** Another page has the world now. */
+  adopt(o: Partial<WorldOptions>) {
+    Object.assign(this.opts, o);
+    this.kick();
+  }
+  /** Play: the town rolls out from under the block while the camera comes in, in one move. `still`: it is simply there. */
+  async enter(still = false): Promise<void> {
+    this.prepare();
+    await this.whole;
+    const tiny = this.tiny;
+    if (!tiny || this.entering || this.disposed) return;
+    this.entering = true;
+    this.inEffect++;
+    this.drag = null;
+    document.documentElement.style.cursor = "";
+    this.land.root.visible = this.land.shade.visible = true;
+    this.resize();
+    this.lights();
+    this.lux.stillOld = this.farOld = true;
+    this.stale = Math.max(1, this.stale);
+    if (this.circuit) this.circuit.last = true;
+    const turn = Math.atan2(Math.sin(this.yaw), Math.cos(this.yaw));
+    const full = this.ball.scale.x;
+    this.ball.visible = !this.opts.quiet;
+    await this.run(still ? 0 : 1000 + 300 * (Math.abs(turn) / Math.PI), (t) => {
+      const e = smooth(t);
+      this.framed = e;
+      this.yaw = turn * (1 - e);
+      LUX.uGrow.value = t >= 1 ? 1e6 : 2 * 1300 ** t;
+      this.openSky(e);
+      this.dressing(t > 0.55);
+      this.ball.scale.setScalar(Math.max(0.001, full * smooth(span(t, 0.3, 0.7))));
+      tiny.leave(smooth(span(t, 0.05, 0.4)));
+    });
+    this.framedWas = null;
+    this.framed = 1;
+    this.yaw = 0;
+    this.tiny = null;
+    tiny.dispose();
+    this.entering = false;
+    this.inEffect--;
+    this.builtAt = performance.now();
+    this.shadowDirty = this.lux.stillOld = true;
+    this.stale = Math.max(1, this.stale);
+    this.lights();
+    this.begin();
+  }
+  private drawTiny() {
+    const { lux } = this;
+    this.plane?.look(!this.bare);
+    if (this.renderer.shadowMap.enabled) {
+      this.aimSun();
+      if (lux.stillOld) {
+        lux.casters = [];
+        for (const g of [this.stage, this.tiny!.root]) g.traverseVisible((o) => o.castShadow && lux.casters.push(o));
+      }
+      lux.shadows(this.scene, this.plane ? [this.plane.root] : [], true);
+    }
+    if (this.stale > 0) {
+      this.stale--;
+      lux.reflect(this.scene, new Vector3(0, 6, 22), [this.glows.points]);
+    }
+    this.paint();
+  }
+
   /** Its sky, and what it leaves on things and in the air. */
   private where: Place | null = null;
   private wearPlace(p: Place | null) {
@@ -407,6 +568,7 @@ export class WorldEngine {
   private async prime() {
     const r = this.renderer;
     if (this.bare) return;
+    const behind = !!this.tiny && !!this.land;
     const cards = (list: Material[]) => {
       const g = new Group();
       for (const m of list) g.add(new Mesh(this.card, m));
@@ -414,7 +576,7 @@ export class WorldEngine {
     };
     const inside = [...(this.post?.inks() ?? []), ...this.resting.inks(), ...this.lux.inks()];
     r.setRenderTarget(this.post?.target ?? null);
-    const near = this.land.samples(); // (the close-up kinds that come later wear these)
+    const near = (this.land as Land | undefined)?.samples() ?? []; // (the close-up kinds that come later wear these)
     const asked: Promise<unknown>[] = [r.compileAsync(cards(inside), this.camera)];
     r.setRenderTarget(null);
     for (const o of [this.scene, ...near]) asked.push(this.program(o));
@@ -441,7 +603,17 @@ export class WorldEngine {
       i += n;
       skyLoad.say("pictures", (0.7 * i) / first.length);
       await this.drawn();
-      n = performance.now() - from < 40 ? n * 2 : 1;
+      // (Behind Home's block a few at a time, for it is turning meanwhile.)
+      n = performance.now() - from < (behind ? 9 : 40) ? n * 2 : 1;
+    }
+    if (behind) {
+      // One whole picture of the town, drawn over by the block's own before anybody sees it.
+      this.land.root.visible = this.land.shade.visible = this.entering = true;
+      this.draw();
+      this.entering = this.land.root.visible = this.land.shade.visible = false;
+      this.lux.stillOld = this.farOld = true;
+      this.draw();
+      return;
     }
     // Then a whole picture, and a few more while the light and the first kept picture are made.
     for (let i = 0; i < 4 && !this.disposed; i++) {
@@ -610,6 +782,7 @@ export class WorldEngine {
     const h = this.vh;
     // On High the page always has its own fineness: what changes with the pace is how finely the world is drawn while it moves (rest.ts).
     this.fine = this.photo?.density ?? this.pace.step.density;
+    if (this.tiny && !this.entering && this.quality === "high") this.fine = Math.max(this.fine, Math.min(2, window.devicePixelRatio || 1)); // (so little is drawn that it can always be sharp)
     this.density = this.photo || this.quality !== "high" ? this.fine : Math.max(this.fine, Math.min(2, window.devicePixelRatio || 1));
     const pw = Math.ceil(w * this.density);
     const ph = Math.ceil(h * this.density);
@@ -649,6 +822,10 @@ export class WorldEngine {
     const high = b?.height ?? 10;
     this.dist = this.fit(radius, high, box, tan, h);
     this.aside = this.withPile(box, tan, h);
+    if (this.tiny && !this.entering) {
+      this.framedWas = { dist: this.fit(TINY.radius * (h > this.vw ? 1.16 : 1), TINY.height, box, tan, h), pitch: TINY.pitch, height: 5, radius: TINY.radius, x: 0, y: 0 };
+      this.framed = 0;
+    }
     return { cx: box.left + box.width / 2, cy: box.top + box.height / 2, w, h };
   }
 
@@ -756,9 +933,10 @@ export class WorldEngine {
     ay += (this.heapAt.y - ay) * 0.3 * v.heap;
     const high = F ? F.height + ((b?.height ?? 10) - F.height) * k : b?.height ?? 10;
     const wide = F ? F.radius + ((b?.radius ?? 10) - F.radius) * k : b?.radius ?? 10;
-    const tx = v.pan + ax * Math.cos(az);
+    const home = this.tiny ? 1 - k : 0;
+    const tx = v.pan + ax * Math.cos(az) + MIDDLE.x * home;
     const ty = high * 0.46 - wide * 0.05 + v.lift + ay;
-    const tz = -ax * Math.sin(az);
+    const tz = -ax * Math.sin(az) + MIDDLE.z * home;
     this.camera.position.set(tx + Math.sin(az) * Math.cos(beta) * d, Math.max(1.5, ty + Math.sin(beta) * d), tz + Math.cos(az) * Math.cos(beta) * d);
     this.camera.lookAt(tx, ty, tz);
     // However far back it stands (a small space for the picture on a phone), the haze begins behind the building.
@@ -899,7 +1077,7 @@ export class WorldEngine {
     if (!b) return;
     const own = b.lamps.map((l) => l.clone().applyMatrix4(b.group.matrixWorld));
     for (const { f } of this.made) for (const l of f.lamps ?? []) own.push(l.clone().applyMatrix4(f.group.matrixWorld));
-    const street = this.land.lamps.slice().sort((p, q) => p.distanceTo(b.door) - q.distanceTo(b.door));
+    const street = (this.tiny && !this.entering ? [] : this.land.lamps.slice()).sort((p, q) => p.distanceTo(b.door) - q.distanceTo(b.door));
     const size = b.radius > 24 ? 4 : 3.2;
     this.glows.set([...own, ...street].map((p) => ({ p, size })));
     const near = own.slice().sort((p, q) => p.distanceTo(b.door) - q.distanceTo(b.door));
@@ -1258,6 +1436,14 @@ export class WorldEngine {
 
   /** Straight to a scene (a refresh, the test tools, Home, or the end). */
   world(state: WorldState) {
+    if (this.tiny) {
+      // (Home's block becomes the shed's own town: the first question starts there anyway.)
+      if (!this.isWhole) this.opts.level = state.level;
+      if (!this.isWhole || (state.level === this.level && !state.features.some((f) => f != null))) return;
+    }
+    this.stand(state);
+  }
+  private stand(state: WorldState) {
     this.stop();
     this.level = Math.max(0, Math.min(LEVEL_MAX, state.level));
     this.fresh = true; // repairs, cloth and sign start again
@@ -1405,7 +1591,7 @@ export class WorldEngine {
   private cough: Puffs | null = null;
   private readonly planeSize = 0.8;
 
-  private async board() {
+  private async board(first = false) {
     const paint = { material: (skin: Skin, baked: Baked | null) => this.lux.material(skin, baked, { moves: true }) };
     const low = this.bare;
     const m = await loadModel(low ? "/models/plane-far.glb" : "/models/plane.glb", paint);
@@ -1417,12 +1603,12 @@ export class WorldEngine {
     this.cough = new Puffs(4, [[0, 0, 0]], 2.2, 0.42, -0.9, 0x8a8f99, 1);
     this.cough.mesh.visible = false;
     // (Nothing joins the picture before its programs are there: the page would stop for them.)
-    await this.ready;
+    if (!first) await this.ready;
     await Promise.all([plane.root, this.birds.root, this.cough.mesh].map((o) => this.program(o)));
     if (this.disposed) return;
     this.plane = plane;
     this.plane.root.scale.setScalar(this.planeSize);
-    this.parkPlane();
+    if (!first) this.parkPlane();
     this.scene.add(this.plane.root, this.birds.root, this.cough.mesh);
     this.cold = [...(this.cold ?? this.effects()), this.birds.root, this.cough.mesh, this.plane.root];
     this.shadowDirty = true;
@@ -1442,8 +1628,9 @@ export class WorldEngine {
   }
 
   private parkPlane() {
-    if (!this.plane || !this.built) return;
+    if (!this.plane || !this.built || this.circuit?.flying) return;
     new Flight(2, 1, this.site()).plane(0, this.plane.root.position, this.plane.root.quaternion);
+    this.circuit?.home.copy(this.plane.root.position);
     this.plane.pad.visible = true;
     this.plane.root.scale.setScalar(this.planeSize);
     this.plane.root.visible = !this.taken();
@@ -1478,6 +1665,10 @@ export class WorldEngine {
   }
   private gathered = -1;
   private async fly(q: number, tier: number, to: number, onQuiet?: () => void) {
+    if (this.circuit) {
+      this.circuit = null;
+      this.parkPlane();
+    }
     const F = flightTimes(tier);
     const changed = buildingFor(to) !== this.builtType || this.fresh;
     const start = this.site();
@@ -1955,6 +2146,7 @@ export class WorldEngine {
   private worldTarget(e: PointerEvent): boolean {
     const el = e.target as Element | null;
     if (!el || !(el instanceof Element)) return false;
+    if (this.tiny && !el.closest(".sky-home")) return false;
     return !el.closest("button, a, input, textarea, select, label, summary, [role=dialog], .g-panel, .app-header, .sky-hud, .tab-bar, .site-footer, .sky-clock, .toast-stack, .sg-panel");
   }
 
@@ -2020,7 +2212,15 @@ export class WorldEngine {
         }
         return;
       }
-      if (this.drag.moved && !this.reduced) {
+      if (this.drag.moved && this.tiny && !this.entering) {
+        const yaw = this.drag.yaw - dx * 0.0075;
+        this.spin = this.spin * 0.6 + ((yaw - this.yaw) / Math.max(0.004, (performance.now() - this.lastHover) / 1000)) * 0.4;
+        this.lastHover = performance.now();
+        this.yaw = yaw;
+        this.kick();
+        return;
+      }
+      if (this.drag.moved && !this.reduced && !this.tiny) {
         this.yaw = Math.max(-24 * DEG, Math.min(24 * DEG, this.drag.yaw - dx * 0.004));
         this.kick();
       }
@@ -2031,7 +2231,11 @@ export class WorldEngine {
     const now = performance.now();
     if (now - this.lastHover < 60) return;
     this.lastHover = now;
-    const over = this.worldTarget(e) ? this.pick(e.clientX, e.clientY) : null;
+    const over = !this.tiny && this.worldTarget(e) ? this.pick(e.clientX, e.clientY) : null;
+    if (this.tiny) {
+      document.documentElement.style.cursor = this.worldTarget(e) ? "grab" : "";
+      return;
+    }
     document.documentElement.style.cursor = over && over.kind !== "grass" ? "pointer" : "";
   };
   private tiltTo = new Vector2();
@@ -2039,7 +2243,7 @@ export class WorldEngine {
   private onUp = (e: PointerEvent) => {
     const d = this.drag;
     this.drag = null;
-    if (!d) return;
+    if (!d || this.tiny) return;
     if (d.coins && d.moved) return;
     if (d.moved) {
       const from = this.yaw;
@@ -2297,7 +2501,18 @@ export class WorldEngine {
       for (const { f } of this.made) f.tick?.(t);
       LUX.uTime.value = t;
       if (!this.resting.on) LUX.uMist.value.x += dt * this.timeScale * 0.004; // (too slow to see, and the kept picture has one mist)
-      this.land.tick(t);
+      if (this.tiny && !this.entering) {
+        // Slowly round, at its own pace again soon after a push.
+        this.spin = Math.max(-2.2, Math.min(2.2, this.spin));
+        this.spin += (0.075 - this.spin) * (1 - Math.exp(-dt * 1.6));
+        if (!this.drag) this.yaw += this.spin * dt;
+      } else this.land.tick(t);
+      if (this.circuit && this.plane) {
+        const c = this.circuit;
+        if (c.tick(this.plane, dt * (c.last ? 1.8 : 1))) this.shadowDirty = true;
+        else if (c.last) this.circuit = null;
+        this.planeMove = { ...this.planeMove, bank: c.bank, climb: c.climb };
+      }
       if (this.plane?.tick(t, dt * this.timeScale, this.planeMove.bank, this.planeMove.climb, this.planeMove.roll)) this.shadowDirty = true;
       // (It arrives, instead of coming closer for ever: only then does the camera rest.)
       const left = this.tilt.distanceTo(this.tiltTo);
@@ -2308,7 +2523,8 @@ export class WorldEngine {
     this.coins.tick(this.reduced ? 0 : dt * this.timeScale);
     if (this.steered) this.steered = false;
     else this.placeCamera();
-    if (!this.settled && !this.reduced && !this.opts.quiet) {
+    const home = !!this.tiny;
+    if (!home && !this.settled && !this.reduced && !this.opts.quiet) {
       if (!busy && !this.inEffect && now - this.builtAt > 900) this.warm();
       else if (now - this.builtAt > 250) this.ask(1);
     }
@@ -2318,9 +2534,10 @@ export class WorldEngine {
       this.fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
     }
-    this.watch(now);
+    if (home) this.pace.forget();
+    else this.watch(now);
     // Between answers: the next buildings, a few milliseconds a picture.
-    if (this.job && !busy && !this.inEffect && now - this.builtAt > 300) this.work();
+    if (this.job && !home && !busy && !this.inEffect && now - this.builtAt > 300) this.work();
     this.lastDraw = now;
     this.canvas.dataset.drawn ??= String(Math.round(performance.now()));
     // Sharpness changes only while the camera rests, never inside an effect.
@@ -2343,6 +2560,7 @@ export class WorldEngine {
   private wet = false; // the water had its mirror in the last picture
   private step = 0; // seconds since the last picture, for people's feet
   private draw() {
+    if (this.tiny && !this.entering) return this.drawTiny();
     const h = this.vh * this.fine;
     // How large things look decides which version of them is drawn: by the page's size, never by how sharp the canvas is.
     const px = (this.bare ? h : Math.max(h, this.vh * 1.5)) / (2 * Math.tan((this.camera.fov * DEG) / 2));
@@ -2603,6 +2821,8 @@ export class WorldEngine {
     this.post?.dispose();
     this.rebuild.dispose();
     this.land?.dispose();
+    this.tiny?.dispose();
+    LUX.uGrow.value = 1e6;
     this.air?.dispose();
     this.heroes.dispose();
     this.upgrades.dispose();

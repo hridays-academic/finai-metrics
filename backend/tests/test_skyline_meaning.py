@@ -77,3 +77,22 @@ def test_a_word_that_says_nothing_new_adds_nothing(general, same):
 def test_an_added_word_never_lets_a_wrong_answer_straight_in(q, text):
     m, _ = lessons.read(TURNS[q], text)
     assert m.status != "accepted"
+
+
+def test_two_hundred_answers_judged_by_hand_twice():
+    """Phase 41: 400 answers with the verdict and level written down before any marking (0: doesn't fit). On its first, unseen run the second
+    set had 82% accepted or refused correctly and 57% on the same level; missed ones were then added to the lists, so this only guards against
+    getting worse. To measure free marking again, write a new set."""
+    from pathlib import Path
+    turns = dict(check.turns())
+    for name, floor in (("first", 180), ("second", 170)):
+        right = let_in = 0
+        for line in (Path(__file__).parent / "skyline_lessons" / "judged" / f"{name}.txt").read_text(encoding="utf-8").splitlines():
+            at, *said = [x.strip() for x in line.split("|")]
+            for x in said:
+                level, text = x.split(" ", 1)
+                got = check.mark(turns[at], text)
+                fits = isinstance(got, int) and got > 0
+                right += fits == (level != "0") and got != "asks"
+                let_in += fits and level == "0"
+        assert right >= floor and let_in <= 1, (name, right, let_in)

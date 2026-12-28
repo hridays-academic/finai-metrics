@@ -1,0 +1,50 @@
+1.1 | 25 iced coffee | 50 citronella candles | 85 after sun lotion for dogs | 0 heaters
+1.2 | 25 the rent | 50 insurance | 85 renting the card machine | 0 more customers
+1.3 | 25 biscuits | 50 contact lenses | 85 fake snow | 0 thunder
+1.4 | 25 the army | 50 lighthouse keepers | 85 counting people in a census | 0 my birthday presents
+1.5 | 25 being friendly | 50 letting you taste cheese first | 85 fixing what they sold you for free | 0 having more shops than them
+2.1 | 25 helmet | 50 a repair kit for punctures | 85 a tiny trailer for my dog | 0 a bus ticket
+2.2 | 25 50% off sale | 50 putting sweets next to the till | 85 making the trolleys bigger | 0 closing early
+2.3 | 25 nice coworkers | 50 being able to work from home | 85 you get to bring your dog | 0 a higher salary
+2.4 | 25 noise | 50 lorries going past all night | 85 dust on the washing | 0 it makes nice toys
+2.5 | 25 a building | 50 a famous logo | 85 a secret recipe | 0 the weather
+3.1 | 25 coffee | 50 hot lemon and honey | 85 birch sap | 0 tea bags
+3.2 | 25 cheese | 50 napkins | 85 paper order slips | 0 swimming pools
+3.3 | 25 actor | 50 the person who holds the boom mic | 85 dialect coach | 0 dentist
+3.4 | 25 mangoes | 50 cinnamon | 85 vanilla orchids | 0 snowmen
+3.5 | 25 planes | 50 permission to land at airports | 85 a simulator to train pilots | 0 a submarine
+4.1 | 25 bread | 50 a pavlova | 85 clay beads | 0 ice cubes
+4.2 | 25 read a book | 50 learn to juggle | 85 write a letter to my grandma | 0 watch tiktok
+4.3 | 25 fax machines | 50 phone boxes | 85 a slide rule | 0 toothbrushes
+4.4 | 25 my medicine | 50 nappies | 85 contact lens solution | 0 a yacht
+4.5 | 25 the park | 50 the drinking fountain | 85 the town clock | 0 taxi
+5.1 | 25 a mansion | 50 a racehorse | 85 a telescope with its own dome | 0 a free sample
+5.2 | 25 the logo | 50 a maze for kids | 85 how to recycle the box | 0 a live tiger
+5.3 | 25 dj | 50 the one who takes coats | 85 keeping the dog away from the cake | 0 airline pilot
+5.4 | 25 coffee machine | 50 a dishwasher | 85 a sign for the toilet | 0 a tank
+5.5 | 25 water bottle | 50 rechargeable batteries | 85 cloth nappies | 0 a used match
+6.1 | 25 wood | 50 wool | 85 amber | 0 plastic bottles
+6.2 | 25 popcorn | 50 3d glasses | 85 renting the screen for birthday parties | 0 car tyres
+6.3 | 25 ice cream | 50 bananas | 85 live chickens | 0 gold coins
+6.4 | 25 petrol | 50 olive oil | 85 stamps | 0 air
+6.5 | 25 vegetables | 50 second hand books | 85 sharpened knives | 0 aeroplanes
+7.1 | 25 bricks | 50 planning permission | 85 a spirit level | 0 a cricket bat
+7.2 | 25 a footballer | 50 a nurse who stands all day | 85 tightrope walker | 0 a fish
+7.3 | 25 it was broken | 50 it was the wrong size | 85 a piece of the jigsaw was missing | 0 i liked it
+7.4 | 25 milk | 50 oat milk | 85 flowers for the tables | 0 a new roof
+7.5 | 25 oil | 50 films | 85 saffron | 0 the moon
+8.1 | 25 pick up litter | 50 plant flowers outside | 85 paint a mural on the wall | 0 play loud music at night
+8.2 | 25 how to make the dough | 50 how to use the till | 85 how to fold the boxes | 0 how to fly a plane
+8.3 | 25 it doesn't work | 50 a sharp edge | 85 the instructions are in the wrong language | 0 it's really fun
+8.4 | 25 a house | 50 a wedding | 85 a tractor for the farm | 0 a pencil
+8.5 | 50 extreme ironing | 85 collecting traffic cones | 50 train spotting | 0 breathing
+9.1 | 25 a concert | 50 the new iphone | 85 getting a book signed | 0 sleeping in bed
+9.2 | 25 a bakery | 50 a hotel that does breakfast | 85 a mayonnaise factory | 0 a shoe shop
+9.3 | 25 cinema | 50 airport | 85 a motorway service station | 0 my kitchen
+9.4 | 25 school | 50 solar panels on the roof | 85 hearing aids | 0 a second yacht
+9.5 | 25 it's too expensive | 50 leaving my friends | 85 my grandparents need looking after | 0 it has lots of jobs
+10.1 | 25 turning my phone off | 50 making a list first | 85 noise cancelling headphones | 0 starting tomorrow
+10.2 | 25 own brand food | 50 second hand clothes | 85 seeds to grow their own veg | 0 a diamond ring
+10.3 | 25 lower prices | 50 a play corner for kids | 85 a chair for tired people | 0 rude staff
+10.4 | 25 the menu | 50 how spicy the food is | 85 the opening hours during ramadan | 0 gravity
+10.5 | 25 lots of workers | 50 delivery vans | 85 a conveyor belt | 0 flour

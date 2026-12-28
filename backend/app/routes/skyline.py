@@ -3,7 +3,7 @@ from datetime import date
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.config import get_settings
 from app.routes.deps import optional_user, require_admin, require_user
@@ -121,6 +121,7 @@ PLAY_LIMITS = [(60, 1600), (3600, 12000)]
 TURN_TRIES = [(60, 20), (3600, 60)]
 LOOSE_TRIES = [(60, 60), (3600, 600)]
 ALL_TRIES = [(60, 400), (3600, 4000)]
+LOW_LIMITS = [(60, 40), (3600, 300)]
 
 
 def _hold(scope: str, value: str, windows: list[tuple[int, int]]) -> None:
@@ -159,6 +160,19 @@ def try_typed(n: int, t: int, body: skyline.AnswerIn, request: Request) -> skyli
     _try_limit(request, n, t, body)
     with get_conn() as conn:
         return skyline.try_typed(conn, n, t, body)
+
+
+class LowIn(BaseModel):
+    text: str = Field(min_length=1, max_length=60)
+
+
+@router.post("/api/skyline/days/{n}/turns/{t}/too-low", status_code=204, dependencies=[Depends(_on)])
+def too_low(n: int, t: int, body: LowIn, request: Request) -> None:
+    """Always the same empty reply: it says nothing about the answer."""
+    if get_settings().auth_rate_limits_enabled:
+        _hold("skyline_low", _ip(request), LOW_LIMITS)
+    with get_conn() as conn:
+        skyline.too_low(conn, n, t, body.text)
 
 
 @router.post("/api/skyline/days/{n}/finish", response_model=skyline.PlayOut, dependencies=[Depends(_on)])

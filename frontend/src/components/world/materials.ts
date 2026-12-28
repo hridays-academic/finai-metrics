@@ -30,6 +30,8 @@ export const WARM_LIGHTS = 6;
 
 /** The light, shared by every material: change a value here and everything follows. */
 export const LIGHT = {
+  /** Home: the block floats in the sky, so the blue goes on below it. */
+  uLift: { value: 0 },
   uSpace: { value: 0 }, // 1 above the air, in a 100
   uKeyDir: { value: new Vector3(0.4, 0.8, 0.4) },
   uKeyCol: { value: new Color(1, 1, 1) },
@@ -626,7 +628,7 @@ export function skyMaterial(): ShaderMaterial {
     vertexShader: "varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.99999; }",
     fragmentShader: `${SKY_GLSL}
       #define SPACE_DIP ${SPACE_DIP}
-      varying vec3 vD; uniform float uSpace; void main(){ vec3 d = normalize(vD); vec3 c = skyCol(max(d.y, 0.0));
+      varying vec3 vD; uniform float uSpace; uniform float uLift; void main(){ vec3 d = normalize(vD); vec3 c = skyCol(max(d.y + uLift, 0.0));
         if (uSpace > 0.0) {
           // Beyond the air: black, and a thin bright line where the Earth ends.
           float e = max(d.y + SPACE_DIP, 0.0); float day = 1.0 - uNight;

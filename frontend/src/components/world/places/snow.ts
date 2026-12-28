@@ -202,6 +202,9 @@ class Snow extends Plan {
 
   // ---------- Blocks ----------
 
+  protected keep() {
+    return { ...TOWN, size: { ...TOWN.size, hut: [4.2, 3.8] as [number, number] }, round: { fir: 2.8, sleigh: 1.6 } };
+  }
   protected hedge(x0: number, z0: number, x1: number, z1: number, s = 1) {
     if (this.at[0] === 0 && this.at[1] === 0) return super.hedge(x0, z0, x1, z1, s);
     const L = Math.hypot(x1 - x0, z1 - z0);
@@ -362,5 +365,6 @@ export const place: Place = {
   sky: { day: [0x1a66cc, 0x64aeee, 0xaedafa], dusk: [0x2c3a8e, 0xc06a9a, 0xffb070], ground: 0xb9c8de, clouds: 6, lift: 1.15, past: 2.5, haze: 0.42 },
   top: { colour: 0xe4edf9, much: 1 },
   air: { kind: "snow", many: 1100, colour: 0xffffff },
+  plot: { earth: [0x7f6a58, 0x8b95a6], path: "track" },
   globe: { land: 0xe9eff6 },
 };

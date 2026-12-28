@@ -1,33 +1,46 @@
 import { useEffect, useRef, useState } from "react";
-import { fetchSkylineDay, fetchSkylineStreet, fetchSkylineToday, type SkylineDay, type SkylineHouse } from "../../lib/api";
-import { IDEAS_LINE, LEVEL_MAX, playedHere, SKYLINE_LINE, stillUrl } from "../../lib/skyline";
+import { fetchSkylineStreet, type SkylineDay, type SkylineHouse } from "../../lib/api";
+import { HOME_LINE, HOME_TITLE, runKey, stillUrl } from "../../lib/skyline";
 import WorldBack from "./WorldBack";
 import type { WorldState } from "./Stage";
+import { leavePanel } from "./PanelMove";
 import { useNight } from "../../lib/daylight";
+import { loadToday } from "../../lib/skyToday";
 import { formatDay } from "../../lib/leagueFormat";
 
-// Home's opening (phase 27; the words are Hriday's): the 3D world with a
-// finished skyline at this time of day, the name, one line and Play. A
-// picture shows at once and the live world fades in over it.
-const FINISHED: WorldState = { level: LEVEL_MAX, features: [1, 0, 1, 1, 2], tiers: [] };
+// Home's opening (phase 41): one tiny world, a block of land floating in a
+// clear sky with only the shed, a tree and the plane on it, in today's place.
+// Never a later building: what it can grow into is for the game to show.
+// Play is one movement: the panel slides across while the block grows into
+// the whole town (engine.enter, PanelMove, lib/worldHand). Every line is DRAFT.
+const SHED: WorldState = { level: 0, features: [null, null, null, null, null], tiers: [] };
 
-export default function SkylineHome() {
+/** A day already begun in this tab opens where it was left, not at the shed. */
+function begun(n: number) {
+  try {
+    return sessionStorage.getItem(runKey(n)) !== null;
+  } catch {
+    return false;
+  }
+}
+
+export default function SkylineHome({ userId = null }: { userId?: number | null }) {
   const [day, setDay] = useState<SkylineDay | null>(null);
+  const [asked, setAsked] = useState(false);
   const hero = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const [away, setAway] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    fetchSkylineToday()
-      .then((t) => {
-        const n = t.n ?? t.preview_n;
-        return n === null || n === undefined ? null : fetchSkylineDay(n);
-      })
-      .then((d) => !cancelled && setDay(d))
-      .catch(() => {});
+    void import("../world/engine").then(() => import("./SkylinePage")).catch(() => {}); // (the 3D code comes while we ask which place it is, then the game's)
+    loadToday(userId)
+      .then(({ day: d }) => !cancelled && setDay(d))
+      .catch(() => {})
+      .finally(() => !cancelled && setAsked(true));
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [userId]);
   // Scrolled past: the world behind the page rests.
   useEffect(() => {
     const el = hero.current;
@@ -36,29 +49,34 @@ export default function SkylineHome() {
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  const played = !!day && (!!day.played || playedHere().includes(day.n));
+  const played = !!day?.played; // (signed out, no day is kept to look at)
+  /** Where the block floats: beside the words on a wide screen, above them on a phone. */
+  const frame = () => {
+    const [w, h] = [window.innerWidth, window.innerHeight];
+    const bar = document.querySelector(".app-header")?.getBoundingClientRect().bottom ?? 64;
+    if (w >= 1024) return new DOMRect(w * 0.38, bar, w * 0.6, h - bar - 8);
+    const [box, card] = [hero.current?.getBoundingClientRect(), panel.current?.getBoundingClientRect()];
+    return new DOMRect(0, bar, w, box && card ? Math.max(120, card.top - box.top - 4) : h * 0.5);
+  };
   return (
     <section className="sky-home is-world" aria-labelledby="sky-home-title" ref={hero}>
-      <div className="sky-home-copy g-panel">
+      <div className="sky-home-copy g-panel" ref={panel}>
         <h1 className="sky-home-title" id="sky-home-title">
-          Skyline
+          {HOME_TITLE}
         </h1>
-        <p className="sky-home-lede">{SKYLINE_LINE}</p>
-        <p className="sky-home-small">{IDEAS_LINE}</p>
-        <a className="btn btn-primary btn-play" href="#/skyline" data-main-action>
+        <p className="sky-home-lede">{HOME_LINE}</p>
+        <a
+          className="btn btn-primary btn-play"
+          href="#/skyline"
+          data-main-action
+          onClick={(e) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.button) && leavePanel(panel.current)}
+        >
           {played ? "See your day" : "Play"}
         </a>
       </div>
-      <WorldBack state={FINISHED} named quiet asleep={away} frame={homeFrame} />
+      {asked && <WorldBack state={SHED} named tiny place={day?.place?.id} asleep={away} frame={frame} hand={!!day && !day.played && !begun(day.n)} />}
     </section>
   );
-}
-
-/** Beside the words on a wide screen, above them on a phone. */
-function homeFrame(): DOMRect {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  return w >= 1024 ? new DOMRect(w * 0.36, h * 0.1, w * 0.62, h * 0.84) : new DOMRect(0, h * 0.09, w, h * 0.46);
 }
 
 // Your street (Home and Me): every building you've finished, side by side.

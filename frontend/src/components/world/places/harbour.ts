@@ -499,5 +499,6 @@ export const place: Place = {
     }
   },
   sky: { day: [0x1c74d6, 0x63b6ef, 0xa8dcf8], dusk: [0x2f3a8c, 0xc85a86, 0xffa04a], ground: 0x8fa9a4, clouds: 7 },
+  plot: { earth: [0xb99a68, 0x9a948c], path: "paving", sea: true },
   globe: { land: 0x8fa85c, sea: true },
 };
