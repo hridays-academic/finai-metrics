@@ -79,13 +79,13 @@ def test_an_added_word_never_lets_a_wrong_answer_straight_in(q, text):
     assert m.status != "accepted"
 
 
-def test_two_hundred_answers_judged_by_hand_twice():
-    """Phase 41: 400 answers with the verdict and level written down before any marking (0: doesn't fit). On its first, unseen run the second
-    set had 82% accepted or refused correctly and 57% on the same level; missed ones were then added to the lists, so this only guards against
+def test_answers_judged_by_hand():
+    """Phase 41: 500 answers with the verdict and level written down before any marking (0: doesn't fit). On its first, unseen run the second
+    set had 82% accepted or refused correctly and 57% on the same level, and the third (100) had 87% and 59%; missed ones were then added to the lists, so this only guards against
     getting worse. To measure free marking again, write a new set."""
     from pathlib import Path
     turns = dict(check.turns())
-    for name, floor in (("first", 180), ("second", 170)):
+    for name, floor in (("first", 180), ("second", 170), ("third", 96)):
         right = let_in = 0
         for line in (Path(__file__).parent / "skyline_lessons" / "judged" / f"{name}.txt").read_text(encoding="utf-8").splitlines():
             at, *said = [x.strip() for x in line.split("|")]

@@ -1,4 +1,4 @@
-// One tree on its own, for Home's little block of land (phase 41): node models/tree.mjs <place> <tree's name>  (the village's trees are in green0.glb)
+// One tree on its own, for Home's little block of land (phase 41): node models/tree.mjs <place> <tree's name>  (the village's trees are in green0.glb) SIZE=1 takes the lighter one.
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { meshopt, prune } from "@gltf-transform/functions";
@@ -8,7 +8,7 @@ const [place, name] = process.argv.slice(2);
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder, "meshopt.decoder": MeshoptDecoder });
 const own = place !== "village";
-const doc = await io.read(own ? `public/models/places/${place}0.glb` : "public/models/green0.glb");
+const doc = await io.read(own ? `public/models/places/${place}${process.env.SIZE ?? 0}.glb` : "public/models/green0.glb");
 const keep = new Set();
 const all = (n, f) => (f(n), n.listChildren().forEach((c) => all(c, f)));
 const root = doc.getRoot().listNodes().find((n) => n.getName() === `${name}-body`);

@@ -70,6 +70,7 @@ answers:
 25 | It's there to make you pick it up. | big letters ; tony the tiger = coco the monkey = coco monkey = snap crackle and pop ; cereal = cornflakes = flakes = the cereal ; splash of milk = bowl of milk ; spoon of cereal ; kelloggs = nestle ; sports person ; orange = green
 25 | The law makes the company print it. | nutrition label ; expiry ; contains milk = allergy ; carbs ; how much is in it = 500 grams
 25 | There's plenty of room, so the company uses it. | join the dots ; prizes = win a holiday ; frog = dinosaur
+50 | It gives children something to do at breakfast. | a maze for kids = puzzle for kids = colouring for kids
 no | That isn't on a cereal box. What's printed there to help sell it? | car engine = my homework = water = moon = shoes = phone = my mum = table = sand = petrol = rain = music = bed = trousers = real dog = tree = hospital = glass = swimming pool = internet = lock = train = snow = metal = air conditioning = key = bank = wood = sea = battery = a window that opens onto the garden = football match = elephant that is alive
 
 [3] delegation | The party plan
@@ -116,6 +117,7 @@ answers:
 25 | A friend with a talent can use it. | clown = being the clown = be the clown ; juggling = tell jokes = comedian ; puppet show = mascot ; mehendi = henna = hair and makeup = nails = hairstyles = balloon animals
 25 | Nobody ever thinks of this job until it's too late. | pinata = the piñata = piñata = make a pinata ; photo booth = make a photo booth
 25 | It's one less thing for you to worry about. | balloon blower ; music person = pick the music = music player ; baking = baker = bringing the cake ; cooking the food = making food ; taking pictures = camera person ; pouring drinks = drinks person = bartender = barman ; greeter = opening the door = doorman = welcoming people ; party host = in charge ; organiser = planner = party planner = games master = running the games ; sending invites ; setting up = set up = help set up = helper ; security guard
+50 | Someone has to keep small children safe. | watching the little ones = looking after the little ones = minding the children = watching the kids
 no | Only you can do that one. What could somebody else do for you? | being born = getting older = having the birthday = turning twelve = be the birthday girl = be the birthday boy = blow out my candles = getting presents = open my presents
 no | That isn't a job for this party. | my homework = homework = maths = going to school = driving a train = fishing = building a house = farming = mining = reading a book = brushing my teeth = doctor = dentist = the president = flying to mars = swimming = sleeping at home = bank robber = ironing my shirt for monday = eating breakfast
 

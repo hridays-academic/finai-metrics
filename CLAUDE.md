@@ -173,7 +173,7 @@ Test speed in the real browsers (`scripts/skyline/real-browser.mjs`), not only t
 **Phase 36 (a new place every day; branch `skyline`, preview only):** every day is five economics and business questions, numbered from 1
 (the old company days are hidden, not deleted), in its own invented place. A place is `world/places/<id>.ts` plus `models/<id>.py`; which day gets
 which is in `services/skyline_places.py` (`MADE` lists the finished ones). How to add one, and the traps:
-docs/claude/design-system.md, "Phase 36". Run the faults with `PLACE=<id>`. The other fifteen places wait for Hriday's yes.
+docs/claude/design-system.md, "Phase 36". Run the faults with `PLACE=<id>`.
 **Phase 37 (the same quality in every place; branch `skyline`, preview only):** every place is checked against "The place standard"
 (docs/claude/design-system.md) before Hriday sees it: 12 rules, by looking at pictures from `scripts/skyline/standard.mjs`. All water is one material
 (`world/water.ts`); snow, sand, rock and worn stone are shaped by the shader (`softly()` in `lux.ts`), never by a picture. A place only gives settings.
@@ -189,6 +189,8 @@ Buildings follow "The building standard" and every horizon is a model from `mode
 (`engine.fly`, `Flight.hop`). Every place must pass "From the air, the ground is clear and could only be this place."
 **Phase 41 (clean skies, new home, smart grading, 20 places; branch `skyline`, preview only):** the bazaar is gone; only the snowy town has mountains behind it; skies are clear blue.
 An 85 is one unbroken turn (`flight.ts`): no hidden jump. When the town below changes with the building, a field of clouds gathers under the plane and parts again (`engine.gather85`). A 100 is as in phase 37.
+All twenty places are made; how, and the traps: docs/claude/design-system.md, "Twenty places". Free marking is checked against answers judged by hand first
+(`backend/tests/skyline_lessons/judged/`): to measure it again, write a new set before marking. The free look-up is on in previews only.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

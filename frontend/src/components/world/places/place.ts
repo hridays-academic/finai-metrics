@@ -20,6 +20,8 @@ export interface Crags {
   /** How much steeper it lies than snow does. */
   holds?: number;
   snow?: boolean;
+  /** Green below, snow from about this height on. */
+  line?: number;
   /** How plainly the beds of rock differ, 0 to 1. */
   beds?: number;
   /** The trees: pointed or round, and their colour. */
@@ -49,12 +51,14 @@ export interface Place {
   land?: (p: TownPlan, o: TownSize) => BufferGeometry | null;
   /** What stands on its horizon (<base>-far*.glb and .json: models/peaks.py, range.ts), and its colours. */
   range?: Crags;
+  /** The same colours for rock of its own (ground tone with SOFT.alp), where nothing stands on the horizon. */
+  rock?: Crags;
   /** Far off: built once. */
   far: (k: Kit) => void;
   /** How much of the haze it gets, 0 to 1: it then keeps some of its own colour, in bluer air. Nothing said: all of it. */
   farHaze?: number;
   /** The sky's three colours (overhead, middle, horizon) by day, and at sunset and sunrise where they differ. */
-  sky?: { day?: number[]; dusk?: number[]; dawn?: number[]; night?: number[]; clouds?: number; /** Clouds this much higher (0 to 0.5), where something tall stands on the horizon. */ lift?: number; /** Clouds this many times further off and larger: behind whatever stands on the horizon. */ past?: number; /** The light the ground throws up. */ ground?: number; /** How much nearer (above 1) or further the haze begins. */ haze?: number; };
+  sky?: { day?: number[]; dusk?: number[]; dawn?: number[]; night?: number[]; clouds?: number; /** Clouds this much higher (0 to 0.5), where something tall stands on the horizon. */ lift?: number; /** Clouds this many times further off and larger: behind whatever stands on the horizon. */ past?: number; /** The light the ground throws up. */ ground?: number; /** No air: stars by day as well, and the Earth where the moon would be. */ airless?: boolean; /** Under the sea: no moon or stars, light in shafts. */ under?: boolean; /** In a cave: glow-worms for stars at any hour, no moon, light through a hole far up. */ cave?: boolean; /** Northern lights at night. */ aurora?: boolean; /** How much nearer (above 1) or further the haze begins. */ haze?: number; };
   /** What lies on whatever faces up (snow), and what gathers at the foot of walls (sand). */
   top?: { colour: number; much: number };
   /** Old walls: what shows where the plaster has gone (as light, 0 to 1), and how much of it stays (0.6 a good deal gone, 0.75 hardly any). */
@@ -70,14 +74,30 @@ export interface Place {
   folk?: { own: string[]; town: string[] };
   /** Its little block of land on Home (tiny.ts). */
   plot?: Plot;
-  /** What the Earth looks like where you live, from the top of a 100. */
-  globe?: { land: number; sea?: boolean };
+  /** What the Earth looks like where you live, from the top of a 100 (bare: it is the Moon you look down on). */
+  globe?: { land: number; sea?: boolean; bare?: boolean };
 }
 
 const ALL: Record<string, () => Promise<{ place: Place }>> = {
   harbour: () => import("./harbour"),
   snow: () => import("./snow"),
   desert: () => import("./desert"),
+  island: () => import("./island"),
+  moon: () => import("./moon"),
+  blossom: () => import("./blossom"),
+  canals: () => import("./canals"),
+  domes: () => import("./domes"),
+  canyon: () => import("./canyon"),
+  fjord: () => import("./fjord"),
+  skies: () => import("./skies"),
+  jungle: () => import("./jungle"),
+  rice: () => import("./rice"),
+  cliffs: () => import("./cliffs"),
+  crystal: () => import("./crystal"),
+  savannah: () => import("./savannah"),
+  autumn: () => import("./autumn"),
+  bay: () => import("./bay"),
+  backwaters: () => import("./backwaters"),
 };
 /** Every place with scenery of its own. */
 export const PLACES = Object.keys(ALL);

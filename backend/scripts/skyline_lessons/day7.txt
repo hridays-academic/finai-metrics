@@ -10,7 +10,7 @@ fits 25: building_material tool rock wood plumbing metal builder_job door_thing 
 never: food_all fruit instrument toy animal clothing sports_gear jewellery cosmetic drink
 answers:
 100 | Hungry builders work slowly, so even the sandwich shop gets busier. | tea for the builders = sandwiches for the workers = lunch = food for the workers = tea = snacks for the workers = sandwiches = biscuits = food
-100 | Paper comes before bricks: no plan, no house. | planning permission = permits = permission = plans = blueprints = drawings = building permits = maps = licences
+100 | Paper comes before bricks: no plan, no house. | planning permission = permits = permission = plans = blueprints = drawings = permission from the council = council permission = building permits = maps = licences
 100 | A building site has needs of its own. | portable toilets = site cabins ; skips = skip = dumpsters = portaloos ; safety signs = traffic cones = cones = security guards = signs = fences for the site
 85 | Bathrooms and kitchens are bought only when there's a home to put them in. | radiators = boilers = heaters = air conditioners = radiator
 85 | It keeps the heat in and the rain out. | gutters = drains = drain pipes = tar = sealant = waterproofing

@@ -120,13 +120,17 @@ IS_A, KIND_OF, PERSON = "P31", "P279", "Q5"
 
 
 @lru_cache(maxsize=1)
-def _classes() -> dict[str, tuple[str, ...]]:
-    """The kinds each Wikidata class belongs to, worked out once (scripts/skyline_classes_build.py): walking up their tree live is slow."""
-    out: dict[str, list[str]] = {}
-    for kind, ids in (json.loads(CLASSES_FILE.read_text(encoding="utf-8")) if CLASSES_FILE.exists() else {}).items():
-        for q in ids.split():
-            out.setdefault("Q" + q, []).append(kind)
-    return {q: tuple(k) for q, k in out.items()}
+def _told() -> dict:
+    """Each kind's Wikidata classes, and which kinds are wider than which, worked out once (scripts/skyline_classes_build.py): walking up their tree live is slow."""
+    told = json.loads(CLASSES_FILE.read_text(encoding="utf-8")) if CLASSES_FILE.exists() else {}
+    wider = told.pop("_wider", {})
+    return {"wider": wider, "classes": {kind: f" {ids} " for kind, ids in told.items()}}
+
+
+@lru_cache(maxsize=4096)
+def _kinds_of(q: str) -> tuple[str, ...]:
+    """The kinds one class belongs to. (Searched as text, a few milliseconds: unpacked, 350,000 of them would fill the memory.)"""
+    return tuple(kind for kind, ids in _told()["classes"].items() if f" {q[1:]} " in ids)
 
 
 @dataclass
@@ -141,7 +145,7 @@ class Thing:
 
 def _called(name: str, typed: str) -> bool:
     """Only a thing really called this counts: a search also finds longer names that start the same way."""
-    n = key(name)
+    n, typed = key(name).replace("-", " "), typed.replace("-", " ")
     return bool(n) and (n == typed or n.replace(" ", "") == typed.replace(" ", "") or typed.endswith(" " + n) or n.endswith(" " + typed) and len(typed) > 3)
 
 
@@ -164,7 +168,7 @@ def search(text: str, until: float) -> list[Thing]:
         links, claims = e.get("sitelinks", {}), e.get("claims", {})
         is_a = _points_to(claims, IS_A)
         label = e.get("labels", {}).get("en", {}).get("value") or named[q]
-        out.append(Thing(q, label if _called(label, key(text)) else named[q], {k for c in [q, *is_a, *_points_to(claims, KIND_OF)] for k in _classes().get(c, ())},
+        out.append(Thing(q, label if _called(label, key(text)) else named[q], {k for c in [q, *is_a, *_points_to(claims, KIND_OF)] for k in _kinds_of(c)},
                          links.get("enwiki", {}).get("title"), PERSON in is_a, sum(1 for w in links if w.endswith("wiki"))))
     return sorted(out, key=lambda t: -t.known)  # (equal ones keep Wikidata's own order)
 
@@ -186,7 +190,7 @@ def _above() -> dict[str, frozenset[str]]:
     for name, k in skyline_things.kinds().items():
         told = {x for word in (k["one"], k["many"]) for w in (word.split(" ", 1)[-1], word) for m in skyline_things.meanings(w)[:1]
                 for x, n in m if n and any(y == name for y, _ in m)}
-        out[name] = frozenset(told - {name})
+        out[name] = frozenset((told | set(_told()["wider"].get(name, []))) - {name})
     return out
 
 
@@ -209,7 +213,8 @@ def ask(tr: dict, text: str, seconds: float = SECONDS) -> Found:
         meant = [t for t in things if t.known * 3 >= things[0].known]
         fits = [(t, k) for t in meant if not t.human and (k := _closest(rule, t.kinds)) and k in rule["fits"]]
         if not fits:
-            return Found("no" if any(t.kinds or t.human for t in meant) else "unknown")
+            # (Something else only when it is surely that: Wikidata's own labels are too loose to refuse an answer by silence.)
+            return Found("no" if any(t.human or _closest(rule, t.kinds) for t in meant) else "unknown")
         thing, kind = fits[0]  # several meanings: the first that fits the question
     except Late:
         return Found("late")

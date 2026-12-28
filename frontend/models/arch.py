@@ -97,6 +97,7 @@ class Site:
         m = s.m
         z = -deep
         r = int(s.rng.integers(0, 30)) + 0.004
+        z += (0, 0.03, 0.1)[s.q]  # (far off, a pane this close to its wall would flicker with it)
         P = np.array([[x - w / 2, y, z], [x + w / 2, y, z], [x + w / 2, y + h, z], [x - w / 2, y + h, z]], float)
         m.add(P, np.tile([0, 0, 1.0], (4, 1)), np.array([[r, 7.004], [r + 0.992, 7.004], [r + 0.992, 7.996], [r, 7.996]], float), np.array([[0, 1, 2], [0, 2, 3]]), Tone(0xffffff, "room", 0.1))
         t = 0.09

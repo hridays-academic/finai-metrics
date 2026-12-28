@@ -38,7 +38,7 @@ def wiki(on, monkeypatch):  # noqa: F811
                                            "sitelinks": {**{f"x{i}wiki": {} for i in range(r["known"])}, **({"enwiki": {"title": r["title"]}} if r["title"] else {})}} for r in w["rows"]}}
         return {"items": [{"views": w["views"]}]}
     monkeypatch.setattr(look, "_get", get)
-    monkeypatch.setattr(look, "_classes", lambda: {q: (k,) for q, k in CAR.items()})
+    monkeypatch.setattr(look, "_kinds_of", lambda q: (CAR[q],) if q in CAR else ())
     yield w
     get_settings.cache_clear()
 

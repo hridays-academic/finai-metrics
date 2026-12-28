@@ -8,10 +8,11 @@ import { chance, hillAt, riverMid, type Patch, type Tone, type TownPlan } from "
 import type { Piece } from "./city";
 
 /** Ground that isn't a picture: the shader (lux.ts) shapes it, so it never repeats. `road` has the tyre lines of whatever drives there. */
-export const SOFT = { snow: 1, snowPath: 2, snowTrack: 3, snowRoad: 4, sand: 5, sandPath: 6, sandTrack: 7, alp: 8, tiles: 9, setts: 10, quay: 11 } as const;
+export const SOFT = { snow: 1, snowPath: 2, snowTrack: 3, snowRoad: 4, sand: 5, sandPath: 6, sandTrack: 7, alp: 8, tiles: 9, setts: 10, quay: 11, dust: 12, dustPath: 13, dustTrack: 14, reef: 15, cloud: 16, falls: 31 } as const;
 // Which picture each wears (models/sheet.py), its colour, how rough, and which of SOFT it is.
 export type Lay = Record<Tone, [number, number, number, number?]>;
 const VILLAGE: Lay = {
+  cloud: [33, 0xf4f8ff, 1, SOFT.cloud],
   grass: [9, 0x86ab58, 0.95],
   lawn: [9, 0x79ad4a, 0.95],
   meadow: [9, 0x8cb458, 0.95],

@@ -43,3 +43,22 @@ export function track(p: [number, number, number][], round = false) {
     },
   };
 }
+/** Round and round a long loop: where something is, `q` metres round its loop: out along z0, back along z1, half a circle at each end. */
+export function lap(m: Matrix4, q: number, s: number, z0: number, z1: number, t: number, shake = 1, at = 0.05, mid0 = 0) {
+  const r = (z1 - z0) / 2;
+  const mid = (z0 + z1) / 2;
+  const L = 2 * s;
+  const arc = Math.PI * r;
+  const all = 2 * L + 2 * arc;
+  const u = ((q / (2 * L)) * all) % all;
+  const y = at + 0.03 * shake * Math.abs(Math.sin(t * 5));
+  if (u < L) pose(m, mid0 - s + u, y, z0, 0, 0, 0.012 * shake * Math.sin(t * 5));
+  else if (u < L + arc) {
+    const a = (u - L) / r;
+    pose(m, mid0 + s + Math.sin(a) * r, y, mid - Math.cos(a) * r, -a);
+  } else if (u < 2 * L + arc) pose(m, mid0 + s - (u - L - arc), y, z1, Math.PI, 0, 0.012 * shake * Math.sin(t * 5));
+  else {
+    const a = (u - 2 * L - arc) / r;
+    pose(m, mid0 - s - Math.sin(a) * r, y, mid + Math.cos(a) * r, Math.PI - a);
+  }
+}

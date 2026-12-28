@@ -58,9 +58,12 @@ def main() -> None:
                 f.write_text(json.dumps(ask(name, item, agent)))
                 print(f"{name} {item} {len(json.loads(f.read_text()))} in {time.monotonic() - began:.1f}s", flush=True)
                 time.sleep(0.5)
-    told = {name: " ".join(sorted({q[1:] for item in items for q in json.loads((work / f"{item}.json").read_text())}, key=int)) for name, items in kinds.items()}
+    inside = {name: {q for item in items for q in json.loads((work / f"{item}.json").read_text())} for name, items in kinds.items()}
+    told: dict = {name: " ".join(sorted((q[1:] for q in qs), key=int)) for name, qs in inside.items()}
+    # Which kinds are wider than which: everything a drink can be is also inside food, so "drink" says more than "food".
+    told["_wider"] = {name: wider for name, items in kinds.items() if (wider := [o for o in kinds if o != name and set(items) <= inside[o] and not set(kinds[o]) <= inside[name]])}
     OUT.write_text(json.dumps(told, separators=(",", ":")) + "\n")
-    print(f"{OUT.name}: {len({q for t in told.values() for q in t.split()})} classes, {OUT.stat().st_size // 1024} KB")
+    print(f"{OUT.name}: {len({q for qs in inside.values() for q in qs})} classes, {OUT.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":

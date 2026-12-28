@@ -504,8 +504,8 @@ def tiles(s, x, y, w, out, up, tone=TERRA, z=0.0):
 
 # ---------- Whole storeys and roofs ----------
 
-def storey(s, w, d, y0, y1, tone=PSTUCCO, ops=None, cz=0.0, cx=0.0, deep=0.38, sides="fbrl", trim=LIME):
-    """Four thick walls, each with its own openings; cz moves it towards the street."""
+def storey(s, w, d, y0, y1, tone=PSTUCCO, ops=None, cz=0.0, cx=0.0, deep=0.38, sides="fbrl", trim=LIME, room=0.0):
+    """Four thick walls, each with its own openings; cz moves it towards the street. `room`: how deep it is behind an open arch."""
     with s.at(cx, 0, cz):
         for side in sides:
             at, W = s.face(side, w, d)
@@ -513,8 +513,24 @@ def storey(s, w, d, y0, y1, tone=PSTUCCO, ops=None, cz=0.0, cx=0.0, deep=0.38, s
             if side == "b" and q == 0:
                 s.q = 1  # (nobody stands behind it)
             with at:
-                wall(s, W, y0, y1, (ops or {}).get(side, ()), tone, deep, trim=trim, soft=side == "f")
+                mine = (ops or {}).get(side, ())
+                wall(s, W, y0, y1, mine, tone, deep, trim=trim, soft=side == "f")
+                if room and s.q < 2:
+                    lined(s, W, y1, [o for o in mine if o["what"] == "gap"], tone, deep, room)
             s.q = q
+
+
+def lined(s, W, y1, gaps, tone, deep, room):
+    """What you see through an open arch: the walls and ceiling of the room behind it."""
+    if not gaps:
+        return
+    a = max(-W / 2 + deep, min(o["x"] - o["w"] / 2 for o in gaps) - 0.5)
+    b = min(W / 2 - deep, max(o["x"] + o["w"] / 2 for o in gaps) + 0.5)
+    y0, h = min(o["y"] for o in gaps) - 0.05, min(y1 - 0.05, max(o["y"] + o["h"] for o in gaps) + 0.2)
+    z0, z1 = -deep + 0.01, -deep - room
+    t = tone.but(c=sum(int(((tone.c >> q) & 255) * 0.62) << q for q in (16, 8, 0)))
+    for q in (((a, y0, z1), (b, y0, z1), (b, h, z1), (a, h, z1)), ((a, y0, z0), (a, y0, z1), (a, h, z1), (a, h, z0)), ((b, y0, z1), (b, y0, z0), (b, h, z0), (b, h, z1)), ((a, h, z1), (b, h, z1), (b, h, z0), (a, h, z0))):
+        s.quad(*q, t, cut=4 if s.q == 0 else 1)
 
 
 def lid(s, w, d, y, tone=FLOOR, cx=0.0, cz=0.0):

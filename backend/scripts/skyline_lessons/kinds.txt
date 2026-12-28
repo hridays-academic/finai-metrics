@@ -32,7 +32,7 @@ machine | a machine | machines | machine#1 mechanical_device#1 | Q11019
 device | a device | devices | electronic_device#1 electronic_equipment#1 timepiece#1 optical_device#1 | Q2858615 Q1751850
 instrument | a musical instrument | musical instruments | musical_instrument#1 | Q34379
 medical_device | a medical device | medical devices | medical_instrument#1 prosthesis#1 hearing_aid#1 wheelchair#1 | Q6554101 Q181802 Q323808 Q191931
-tool | a tool | tools | tool#1 hand_tool#1 power_tool#1 | Q39546 Q2578402 Q1327701
+tool | a tool | tools | tool#1 hand_tool#1 power_tool#1 | Q2578402 Q1327701
 weapon | a weapon | weapons | weapon#1 explosive_device#1 | Q728
 toy | a toy | toys | plaything#1 | Q11422
 game_thing | a game | games | board_game#1 card_game#1 computer_game#1 | Q131436 Q142714 Q7889
@@ -131,7 +131,7 @@ body_part | a part of the body | parts of the body | body_part#1 | Q4936952
 landform | a part of the land | parts of the land | geological_formation#1 natural_elevation#1 | Q271669
 island | an island | islands | island#1 | Q23442
 water_body | a body of water | bodies of water | body_of_water#1 | Q15324
-weather | weather | weather | weather#1 natural_phenomenon#1 | Q11663 Q1322005
+weather | weather | weather | weather#1 natural_phenomenon#1 | Q11663
 land | land | land | land#1 farm#1 | Q131596
 house | a home | homes | house#1 dwelling#1 housing#1 | Q3947 Q699405
 home_room | a room at home | rooms at home | bedroom#1 kitchen#1 | Q193837 Q43164

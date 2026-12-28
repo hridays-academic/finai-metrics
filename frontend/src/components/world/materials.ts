@@ -33,6 +33,7 @@ export const LIGHT = {
   /** Home: the block floats in the sky, so the blue goes on below it. */
   uLift: { value: 0 },
   uSpace: { value: 0 }, // 1 above the air, in a 100
+  uAir: { value: 1 }, // 0 on the Moon: nothing to glow along its edge
   uKeyDir: { value: new Vector3(0.4, 0.8, 0.4) },
   uKeyCol: { value: new Color(1, 1, 1) },
   uTop: { value: new Color() },
@@ -628,15 +629,32 @@ export function skyMaterial(): ShaderMaterial {
     vertexShader: "varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.99999; }",
     fragmentShader: `${SKY_GLSL}
       #define SPACE_DIP ${SPACE_DIP}
-      varying vec3 vD; uniform float uSpace; uniform float uLift; void main(){ vec3 d = normalize(vD); vec3 c = skyCol(max(d.y + uLift, 0.0));
+      varying vec3 vD; uniform float uSpace; uniform float uAir; uniform float uLift; void main(){ vec3 d = normalize(vD); vec3 c = skyCol(max(d.y + uLift, 0.0));
         if (uSpace > 0.0) {
           // Beyond the air: black, and a thin bright line where the Earth ends.
           float e = max(d.y + SPACE_DIP, 0.0); float day = 1.0 - uNight;
-          vec3 k = vec3(0.0015, 0.003, 0.013) + vec3(0.02, 0.11, 0.42) * exp(-e * 13.0) * mix(0.35, 1.0, day) + vec3(0.3, 0.62, 1.0) * exp(-e * 46.0) * mix(0.3, 1.0, day);
+          vec3 k = vec3(0.0015, 0.003, 0.013) + uAir * (vec3(0.02, 0.11, 0.42) * exp(-e * 13.0) * mix(0.35, 1.0, day) + vec3(0.3, 0.62, 1.0) * exp(-e * 46.0) * mix(0.3, 1.0, day));
           c = mix(c, k, uSpace);
         }
         float s = max(dot(d, uSunDir), 0.0);
         c += uSunGlow * (pow(s, 8.0) * 0.12 + pow(s, 42.0) * 0.4) * (1.0 - uSpace * 0.86);
+        #ifdef AURORA
+        // Northern lights, only at night: three curtains hanging in slow folds, green at the foot and violet above.
+        if (uNight > 0.55 && d.y > 0.02 && uSpace < 0.99) {
+          vec2 q = d.xz / (d.y + 0.34); vec3 a = vec3(0.0);
+          for (int i = 0; i < 3; i++) {
+            float n = float(i); float fold = sin(q.x * (1.5 + n * 0.5) + n * 2.1) * 0.24 + sin(q.x * (3.7 - n * 0.6) + n) * 0.09; float far = -q.y - 1.0 - n * 0.42 - fold;
+            float on = smoothstep(0.0, 0.035, far) * exp(-max(far, 0.0) * 4.6); float ray = 0.72 + 0.28 * sin(q.x * 31.0 + n * 5.0 + sin(q.x * 9.0) * 2.0);
+            a += on * ray * mix(vec3(0.06, 0.85, 0.42), vec3(0.42, 0.16, 0.75), smoothstep(0.02, 0.4, far)) * (0.5 - n * 0.11) * (0.55 + 0.45 * sin(q.x * 0.9 + n * 1.7));
+          }
+          c += a * a * 1.5 * smoothstep(0.55, 0.95, uNight) * smoothstep(0.02, 0.16, d.y) * (1.0 - uSpace);
+        }
+        #endif
+        #ifdef UNDER
+        // Under the sea: light comes down in broad slanting shafts from the bright water overhead.
+        { float an = atan(d.x + 0.42, 1.3 - d.y * 0.8); float sh = sin(an * 23.0) * 0.5 + sin(an * 41.0 + 1.3) * 0.3 + sin(an * 9.0 + 0.4) * 0.5; float day = (1.0 - uNight * 0.86) * (1.0 - uSpace);
+          c += vec3(0.1, 0.34, 0.42) * smoothstep(0.1, 1.1, sh) * smoothstep(0.02, 0.6, d.y) * step(d.z, 0.4) * 0.34 * day; c += vec3(0.2, 0.5, 0.55) * smoothstep(0.35, 1.0, d.y) * 0.5 * day; }
+        #endif
         c *= mix(1.0, uDim, 0.85);
         c += (hash2(gl_FragCoord.xy) - 0.5) / 255.0 * 1.5;
         gl_FragColor = vec4(uPost > 0.5 ? c : toScreen(c), 1.0); }`,

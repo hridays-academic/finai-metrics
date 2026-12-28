@@ -86,6 +86,7 @@ answers:
 25 | More orders need more hands. | staff = workers = people working = extra staff = more staff = employees = chefs = cooks ; delivery drivers = drivers = delivery riders = riders = delivery boys = delivery people ; waiters = waitresses
 25 | It goes on or into every pizza. | tinned tomatoes ; green chillies
 25 | Busy days run through it fast. | heat = the oven heat = oven time ; coins for change = change ; time
+50 | Ovens are very hot. | oven gloves = oven mitts = oven glove
 no | One can bake thousands. It doesn't need another for each pizza. | oven = ovens = pizza oven = new oven = fridge = mixer = machines = equipment = pizza cutter = knives = pans = trays = freezer = furniture = tables = chairs = scooters = bikes = pizza peel = delivery bikes = scooter = bike = uniforms = van = tools
 no | That costs the same on a quiet day and a busy one. | rent = insurance = shop = internet = licence = website = shop sign = sign = manager = bigger shop = building = manager's salary = managers salary = phone = wifi = music = tv = shop rent = loan
 no | Ads are paid for before the pizzas sell. What gets used up by each pizza? | ads = advertising = marketing = posters = adverts

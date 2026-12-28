@@ -92,12 +92,12 @@ export const LUX = {
   uBase: { value: null as Texture | null }, // shade on the ground round whatever stands on it (ground.ts)
   uBaseAt: { value: new Vector4(0, 0, 0, 0) },
   // Rock far off (range.ts): its darkest and lightest, what lies on it where it is flat and what that is in patches, and
-  // (uCragBy) how much steeper it lies than snow, whether it is snow, and how plainly the beds differ in colour.
+  // (uCragBy) how much steeper it lies than snow, whether it is snow, how plainly the beds differ in colour, and from what height on it is snow after all.
   uCragA: { value: new Vector3(0.085, 0.098, 0.13) },
   uCragB: { value: new Vector3(0.27, 0.262, 0.262) },
   uCragC: { value: new Vector3(0.7, 0.755, 0.86) },
   uCragD: { value: new Vector3(0.7, 0.755, 0.86) },
-  uCragBy: { value: new Vector3(0, 1, 0) },
+  uCragBy: { value: new Vector4(0, 1, 0, 0) },
   uTop: { value: new Vector4(1, 1, 1, 0) }, // what lies on whatever faces up in this place (snow), and how much
   uFoot: { value: new Vector4(1, 1, 1, 0) }, // what gathers at the foot of walls (sand), and how high
   uPlain: { value: 0 }, // 1 while the river's picture is drawn: small and broken up by waves, so it can do without the fine work
@@ -317,7 +317,7 @@ const vec4 STYLES[4] = vec4[4](vec4(0.27, 0.22, 0.82, 0.0), vec4(0.16, 0.26, 0.8
 #endif
 
 #if defined(GROUND) && defined(USE_NOISE)
-uniform sampler2D uWind; uniform vec3 uCragA; uniform vec3 uCragB; uniform vec3 uCragC; uniform vec3 uCragD; uniform vec3 uCragBy;
+uniform sampler2D uWind; uniform vec3 uCragA; uniform vec3 uCragB; uniform vec3 uCragC; uniform vec3 uCragD; uniform vec4 uCragBy;
 #ifndef USE_CAUSTIC
 uniform vec2 uBed;
 #endif
@@ -329,8 +329,17 @@ vec2 swellBy(vec2 p, float e) { float h = swell(p); return vec2(swell(p + vec2(e
 vec4 strewn(vec2 p, float cell, float some, vec2 size) { vec2 i = floor(p / cell); float h = hash(i + 17.3); if (h > some) return vec4(9.0, 9.0, h, 0.0); vec2 c = (i + 0.25 + 0.5 * vec2(hash(i + 3.1), hash(i + 7.7))) * cell; float a = hash(i + 11.9) * 6.2832; vec2 d = p - c; d = vec2(d.x * cos(a) + d.y * sin(a), d.y * cos(a) - d.x * sin(a)); return vec4(d / size, h / some, 1.0); }
 float gPast = 1.0; // how much of the sun gets past what stands too far off to throw a real shadow
 void softly(float kind, inout vec3 col, inout float rough, inout vec3 N, float away, float pix, out float snow, out float glint) {
-  snow = 0.0; glint = 0.0; bool along = kind > 15.5; if (along) kind -= 16.0; vec2 p = vAt.xz; vec2 g = vec2(0.0); float close = 1.0 - smoothstep(0.012, 0.06, pix); float mid_ = 1.0 - smoothstep(0.05, 0.35, pix);
+  snow = 0.0; glint = 0.0; bool reef = abs(kind - 15.0) < 0.5; if (reef) kind = 5.0; bool along = kind > 15.5; if (along) kind -= 16.0; vec2 p = vAt.xz; vec2 g = vec2(0.0); float close = 1.0 - smoothstep(0.012, 0.06, pix); float mid_ = 1.0 - smoothstep(0.05, 0.35, pix);
   vec4 n1 = texture2D(uNoise, p * 0.017); vec4 n2 = texture2D(uNoise, p * 0.21);
+  if (kind < 0.5) {
+    // A sea of cloud seen from above: white where it swells, blue in the folds, its edges soft.
+    float fold = clamp(N.y * 1.5 - 0.62 + (n1.g - 0.5) * 0.5 + (n2.r - 0.5) * 0.12 + vCol.a * 0.0, 0.0, 1.0); col = mix(vec3(0.5, 0.63, 0.86), vec3(0.97, 0.98, 1.0), fold); N = normalize(mix(N, vec3(0.0, 1.0, 0.0), 0.45)); rough = 1.0; return;
+  }
+  if (kind > 14.5) {
+    // Water falling: long threads, whiter at the edges of each, thinner on the way down.
+    float x_ = dot(vAt.xz, normalize(vec2(vN.z, -vN.x) + 1e-4)); float run = texture2D(uNoise, vec2(x_ * 0.21, vAt.y * 0.012)).r * 0.6 + texture2D(uNoise, vec2(x_ * 0.83, vAt.y * 0.03 + 0.4)).g * 0.4;
+    col = mix(vec3(0.42, 0.62, 0.78), vec3(0.96, 0.98, 1.0), smoothstep(0.34, 0.62, run)); rough = 0.35; return;
+  }
   // Two lines of tyres each way, wandering a little; and how far across one of them this is.
   vec2 r = along ? p.yx : p; float lane = r.y + (texture2D(uNoise, vec2(r.x * 0.013, 0.2)).r - 0.5) * 1.6; float ru = abs(fract(lane / 1.9) - 0.5) * 1.9; float rut = 1.0 - smoothstep(0.13, 0.24, ru);
   if (kind < 4.5) {
@@ -360,6 +369,14 @@ void softly(float kind, inout vec3 col, inout float rough, inout vec3 N, float a
     col = mix(col, vec3(dot(col, vec3(0.3, 0.55, 0.15))) * vec3(0.9, 1.0, 1.22), 0.62 * uLampOn);
     // Small stones, each with its own shade.
     if (close > 0.0) { vec4 f = strewn(p, 0.85, 0.34, vec2(0.05, 0.036) * (0.7 + n2.a)); float d = length(f.xy); if (d < 1.9) { float on = 1.0 - smoothstep(0.9, 1.0 + pix * 14.0, d); col *= 1.0 - 0.3 * (1.0 - smoothstep(0.9, 1.9, d)) * close; col = mix(col, mix(vec3(0.42, 0.26, 0.15), vec3(0.6, 0.5, 0.4), f.z), on * close); g = mix(g, f.xy * 0.8, on * close); } }
+  } else if (kind > 11.5) {
+    // Moon dust: no wind and no water, so no ripples. Soft swells, small round pits with a raised rim, prints that never fade.
+    g += swellBy(p, 0.75) * 0.3; col *= 1.0 + (n1.r - 0.5) * 0.2 + (n2.g - 0.5) * 0.08 * mid_; rough = 0.96;
+    for (int k = 0; k < 2; k++) { float big = k == 0 ? 3.4 : 1.15; if (k == 1 && mid_ <= 0.0) break; vec4 f = strewn(p + float(k) * 0.53, big, k == 0 ? 0.3 : 0.15, vec2(big * 0.19) * (0.55 + 0.45 * hash(floor((p + float(k) * 0.53) / big) + 2.2))); if (f.w > 0.5) { float d = length(f.xy); float on = (k == 0 ? 1.0 - smoothstep(0.1, 0.6, pix) : mid_); if (d < 1.5) { float in_ = 1.0 - smoothstep(0.7, 1.0, d); col *= 1.0 - 0.12 * in_ * on; g += normalize(f.xy + 1e-4) * (smoothstep(0.2, 0.9, d) * (1.0 - smoothstep(0.9, 1.05, d)) - 0.55 * smoothstep(1.0, 1.12, d) * (1.0 - smoothstep(1.15, 1.5, d))) * 0.55 * on; } } }
+    float deep = 0.0;
+    if (kind > 12.5 && kind < 13.5 && mid_ > 0.0) for (int k = 0; k < 2; k++) { vec4 f = strewn(p + float(k) * 0.41, 0.74, 0.5, vec2(0.2, 0.1)); if (f.w > 0.5) { float d = length(f.xy); float in_ = 1.0 - smoothstep(0.75, 1.0, d); deep = max(deep, in_ * (0.6 + 0.4 * step(0.5, fract(f.x * 2.2)) * close)); g += normalize(f.xy + 1e-4) * smoothstep(0.6, 0.88, d) * (1.0 - smoothstep(0.88, 1.2, d)) * 0.4 * mid_; } }
+    if (kind > 13.5) { deep = rut * (0.7 + 0.3 * step(0.5, fract(r.x * 4.0)) * close); float side = sign(fract(lane / 1.9) - 0.5); vec2 q = vec2(0.0, side * smoothstep(0.1, 0.18, ru) * (1.0 - smoothstep(0.18, 0.3, ru)) * -0.35) * mid_; g += along ? q.yx : q; }
+    col *= 1.0 - 0.2 * deep * mid_; g *= 1.5;
   } else if (kind > 10.5) {
     // A quay: wet by the water's edge, with puddles in the low places, weed-dark joints and salt further back.
     float edge = abs(p.y - uBed.y); vec2 cell = floor(p); float h = hash(cell); col *= 0.9 + 0.18 * h;
@@ -388,6 +405,8 @@ void softly(float kind, inout vec3 col, inout float rough, inout vec3 N, float a
     snow = lies * uCragBy.y; vec3 rock = mix(uCragA, uCragB, clamp(0.42 + shine * 0.75 + b2 * 0.7 + b1 * 0.5 + bed * uCragBy.z, 0.0, 1.0)); rock = mix(rock, rock * vec3(1.16, 0.98, 0.84), smoothstep(0.0, 0.3, b1)) * (1.0 - gap * 0.72);
     // (A lip of snow or turf is thick: its edge is in shade.)
     float lip = lies * (1.0 - smoothstep(0.0, 0.07, field)); vec3 cover = mix(uCragC, uCragD, smoothstep(-0.12, 0.2, b2 + b1 * 0.8 + b3 * 0.5)) * (1.0 + b3 * 0.05) * (1.0 - lip * 0.2);
+    // (Where it snows only high up: from this height on what lies there is white.)
+    if (uCragBy.w > 0.0) { float white = smoothstep(-9.0, 9.0, m.y - uCragBy.w + b1 * 90.0 + b2 * 60.0 + (vCol.g - 0.5) * 40.0); cover = mix(cover, vec3(0.72, 0.77, 0.87) * (1.0 - lip * 0.2), white); snow = lies * white; }
     N = normalize(w + tilt * (1.0 - lies) + vec3(b2 * 0.5, 0.0, b3 * 0.35) * lies); col = mix(rock, cover, lies); rough = mix(0.82, mix(0.95, 0.8, uCragBy.y), lies);
   } else {
     // Stone underfoot: every slab a little different, worn at its edges, dust in the corners, petals blown about.
@@ -395,6 +414,13 @@ void softly(float kind, inout vec3 col, inout float rough, inout vec3 N, float a
     float dust = smoothstep(0.42, 0.8, n1.g * 0.65 + n2.r * 0.4); col = mix(col, vec3(0.62, 0.43, 0.28), dust * 0.34); rough = mix(rough - 0.3 * smoothstep(0.45, 0.8, n1.b) , 0.95, dust); col *= 1.0 - 0.16 * smoothstep(0.62, 0.9, n1.r * 0.6 + n2.b * 0.4);
     if (h > 0.9 && close > 0.0) { float c = abs(p.x / big - cell.x - 0.5 + (n2.a - 0.5) * 0.7 + (p.y / big - cell.y - 0.5) * (h - 0.95) * 14.0); col *= 1.0 - 0.32 * (1.0 - smoothstep(0.006, 0.014 + pix, c)) * close; }
     if (mid_ > 0.0) for (int k = 0; k < 2; k++) { vec4 f = strewn(p + float(k) * 0.53, 0.8, 0.1 + 0.34 * n1.a, vec2(0.062, 0.034)); float d = length(f.xy); if (d < 1.8) { float on = 1.0 - smoothstep(0.85, 1.0 + pix * 16.0, d); col *= 1.0 - 0.22 * (1.0 - smoothstep(0.9, 1.8, d)) * mid_; col = mix(col, f.z < 0.5 ? vec3(0.86, 0.3, 0.02) : f.z < 0.8 ? vec3(0.9, 0.52, 0.04) : vec3(0.62, 0.05, 0.16), on * mid_); rough = mix(rough, 0.8, on); } }
+  }
+  if (reef) {
+    // The net of light that waves throw on a sea floor: brightest where its lines cross; far off, only its glow.
+    vec2 q = mod(p * 0.85 + (n1.rg - 0.5) * 7.0, 6.28318) - 250.0; vec2 w = q; float c = 1.0;
+    for (int k = 0; k < 3; k++) { float t = 1.9 * (1.0 - 3.5 / float(k + 1)); w = q + vec2(cos(t - w.x) + sin(t + w.y), sin(t - w.y) + cos(t + w.x)); c += 1.0 / length(vec2(q.x / (sin(w.x + t) / 0.005), q.y / (cos(w.y + t) / 0.005))); }
+    float net = clamp(pow(abs(1.17 - pow(c / 3.0, 1.4)), 8.0), 0.0, 1.0); float seen = 1.0 - smoothstep(0.12, 0.5, pix);
+    col *= vec3(0.77, 0.9, 0.91) * (1.0 + mix(0.22, net * 1.5, seen) * (1.0 - 0.75 * uLampOn));
   }
   N = normalize(N + vec3(-g.x, 0.0, -g.y));
 }

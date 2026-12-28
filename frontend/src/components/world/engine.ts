@@ -1837,7 +1837,7 @@ export class WorldEngine {
             const far = 0.235 - 0.055 * span(s, F.out, F.out + F.top);
             const off = -0.036;
             const g = this.where?.globe ?? { land: 0x6fae3c };
-            home(this.globe.material, [(way.x * far - way.z * off) / l, (way.z * far + way.x * off) / l], g.land, "sea" in g && g.sea);
+            home(this.globe.material, [(way.x * far - way.z * off) / l, (way.z * far + way.x * off) / l], g.land, "sea" in g && g.sea, "bare" in g && g.bare);
           }
         }
         this.sky.clouds.forEach((c, i) => (c.visible = !over && i < this.sky.few));

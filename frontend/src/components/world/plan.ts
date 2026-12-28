@@ -17,7 +17,7 @@ export interface TownSize {
   dist: number; // how far back the camera stands
   lean: boolean; // slow machines: fewer things
 }
-export type Tone = "grass" | "lawn" | "meadow" | "asphalt" | "track" | "paving" | "square" | "gravel" | "soil" | "line" | "court" | "stone" | "kerb" | "sand" | "field";
+export type Tone = "grass" | "lawn" | "meadow" | "asphalt" | "track" | "paving" | "square" | "gravel" | "soil" | "line" | "court" | "stone" | "kerb" | "sand" | "field" | "cloud";
 export interface Patch {
   x0: number;
   z0: number;
@@ -236,7 +236,7 @@ export class Plan {
   }
 
   /** A place's own: its houses, and how far its trees and small things reach round their middle at full size. */
-  protected keep(): { size: Record<string, [number, number]>; aside?: Record<string, number>; round: Record<string, number> } | null {
+  protected keep(): { size: Record<string, [number, number]>; aside?: Record<string, number>; round: Record<string, number>; /** Trees people walk under: only the trunk is in the way. */ under?: string[] } | null {
     return null; // (a method: the town is laid out before a place's own fields are filled in)
   }
   /** Nothing grows or stands into a wall: what would reach into a house is made smaller, or left out when it would be tiny. */
@@ -266,6 +266,41 @@ export class Plan {
         else p.s = room / r;
       }
     }
+    this.apart(round);
+    this.clearWays(round, keep.under ?? []);
+  }
+  /** No small thing grows through another: of two different ones too close together the green one goes. */
+  private apart(round: Record<string, number>) {
+    const cell = (v: number) => Math.floor(v / 6);
+    const kept = new Map<string, Piece[]>();
+    for (const k of ["things", "green"] as const) this.out[k] = this.out[k].filter((p) => {
+      const r = (round[p.kind] ?? 0) * (p.s ?? 1);
+      if (!r) return true;
+      const [i, j] = [cell(p.x), cell(p.z)];
+      for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++)
+        for (const q of kept.get(`${a},${b}`) ?? [])
+          if (q.kind !== p.kind && Math.abs((q.y ?? 0) - (p.y ?? 0)) < 1.5 && Math.hypot(q.x - p.x, q.z - p.z) < 0.72 * (r + round[q.kind] * (q.s ?? 1))) return false;
+      const at = `${i},${j}`;
+      if (!kept.has(at)) kept.set(at, []);
+      kept.get(at)!.push(p);
+      return true;
+    });
+  }
+  /** Nothing small stands where people walk, and nobody waits on a road bridge. */
+  private clearWays(round: Record<string, number>, under: string[]) {
+    const legs = this.out.walks.flatMap(({ path }) => path.map((a, i) => [a, path[(i + 1) % path.length]] as const));
+    const inWay = (x: number, z: number, r: number) =>
+      legs.some(([a, b]) => {
+        const [dx, dz] = [b[0] - a[0], b[2] - a[2]];
+        const k = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[2]) * dz) / (dx * dx + dz * dz || 1)));
+        return Math.hypot(x - a[0] - k * dx, z - a[2] - k * dz) < r;
+      });
+    for (const k of ["green", "things"] as const) this.out[k] = this.out[k].filter((p) => !round[p.kind] || !inWay(p.x, p.z, (under.includes(p.kind) ? 0.45 : round[p.kind] * (p.s ?? 1)) + 0.5));
+    // (Whoever stands about stands beside things, and out of the others' way.)
+    const by = [...this.out.things, ...this.out.green].filter((p) => round[p.kind]);
+    this.out.still = this.out.still.filter(({ at: [x, , z] }) => !inWay(x, z, 0.9) && !by.some((p) => Math.hypot(p.x - x, p.z - z) < (under.includes(p.kind) ? 0.6 : round[p.kind] * (p.s ?? 1) * 0.8 + 0.3)));
+    const over = this.out.things.filter((t) => t.kind === "bridgeL");
+    if (over.length) this.out.still = this.out.still.filter((s) => !over.some((b) => Math.abs(s.at[0] - b.x) < 6 && Math.abs(s.at[2] - b.z) < this.out.water.w / 2 + 15));
   }
 
   /** The water before you. */

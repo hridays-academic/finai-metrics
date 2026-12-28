@@ -158,7 +158,7 @@ answers:
 100 | Everyone hears the forecast, whoever paid. | gps = gps satellites
 100 | Everyone is safer, even people who never travel. | air traffic control = air traffic controllers
 100 | Streets, parks and celebrations belong to everyone. | sign language interpreters = braille books ; police dogs = police horses = sniffer dogs ; fireworks on national day = republic day parade = independence day parade = national celebrations = flags = national flag
-85 | It protects people from illness before they get sick. | food inspectors = food safety inspectors = health inspectors = hygiene inspectors
+85 | It protects people from illness before they get sick. | food inspectors = people who inspect restaurants = restaurant inspections = food safety inspectors = health inspectors = hygiene inspectors
 85 | Whole towns are safer with it. | coastguard = coast guard = lifeguards = lifeguard
 85 | It keeps track of who lives here and who comes in. | census = counting people = the census
 85 | Trees and rivers have no wallet of their own. | planting trees = tree planting = trees = tree plantation ; wildlife protection = protecting animals = tiger reserves = animal shelters = animal protection

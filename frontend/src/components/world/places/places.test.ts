@@ -82,3 +82,13 @@ describe.each(PLACES)("%s", (id) => {
         }
   });
 });
+
+it("nobody in the sky town walks past the edge of the island", async () => {
+  const { isle } = await import("./skies");
+  const place = (await loadPlace("skies"))!;
+  for (let t = 0; t < 9; t++) {
+    const p = townPlan(size(t), place.plan);
+    expect(p.walks.length, `size ${t}`).toBeGreaterThan(1);
+    for (const w of p.walks) for (const [x, , z] of w.path) expect(isle(size(t)).inside(x, z), `size ${t}: ${x.toFixed(0)}, ${z.toFixed(0)}`).toBeGreaterThan(2.4);
+  }
+});

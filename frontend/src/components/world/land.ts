@@ -15,7 +15,7 @@ import { LUX, type Lux } from "./lux";
 import { LIGHT } from "./materials";
 import { loose } from "./mesher";
 import { townPlan, type TownPlan, type TownSize } from "./plan";
-import { fetchRange, type Range } from "./range";
+import { fetchRange, wearCrags, type Range } from "./range";
 import { loadModel, loadSheet, type Model } from "./real";
 import type { Place } from "./places/place";
 import { farLand, Glows } from "./sky";
@@ -212,6 +212,7 @@ export class Land {
     if (this.range) this.root.add(this.range.root);
     this.water.mesh.frustumCulled = false;
     this.hulls = new Hulls(120, this.water.uniforms.uMap);
+    this.hulls.foam.value = this.place?.wet ? Math.min(1, 0.2 + (this.place.wet.foam ?? 0)) : 0.6;
     this.gleam.points.visible = false;
     this.root.add(this.smoke.points, this.gleam.points, this.water.mesh, this.hulls.mesh, this.floor, this.banks, this.hill, this.hills, this.pads.mesh, this.folk.root, ...Object.values(this.crowds).map((c) => c.root));
     this.shade.add(...(["town", "green", "things", "stirs"] as const).map((n) => this.crowds[n].shade));
@@ -514,6 +515,7 @@ export class Land {
       this.farAt.set(h.x, h.y, h.z * thin, h.w * 0.5);
     }
     this.range?.see();
+    if (!this.range && this.place?.rock) wearCrags(this.place.rock);
     for (const c of Object.values(this.crowds)) c.see(camera, px, dt);
   }
 

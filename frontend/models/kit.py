@@ -437,6 +437,8 @@ class Model:
         a = np.arange(seg) / seg * TAU
         c = np.stack([np.cos(a), np.sin(a)], -1)
         path = np.asarray(path, float)
+        if scale is not None and len(scale) != len(path):  # (widths at its ends and between, spread along it)
+            scale = np.interp(np.linspace(0, 1, len(path)), np.linspace(0, 1, len(scale)), scale)
         s.sweep(path, c * r, tone, sn=c, closed=closed, scale=scale, caps=caps)
 
     def stud(s, x, y, z, tone, r=0.3, h=0.17, seg=16):

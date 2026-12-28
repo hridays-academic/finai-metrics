@@ -3,7 +3,7 @@ Where each Skyline day happens (phase 36). A day of ideas is played in one of tw
 changes, never a rule, a question or a score, and everybody gets the same one.
 
 PLAN is the order: a place whose life suits the day's questions, none twice within twenty days, and never two alike in a
-row (KIN; tests/test_skyline_places.py). A place without its scenery yet (not in MADE) is stood in for by one of the first
+row (KIN; tests/test_skyline_places.py). All twenty are made (phase 41); one left out of MADE is stood in for by one of the first
 four, under that one's own name. An admin may give a day another place: kept in site_switches, one row for each changed day,
 so nothing new is needed in the database.
 """
@@ -38,9 +38,10 @@ PLACES: dict[str, tuple[str, str]] = {
     "bay": ("the hill city by the bay", "hills"),
     "backwaters": ("the backwaters", "green"),
 }
-MADE = ("village", "harbour", "snow", "desert")
+MADE = ("village", "harbour", "snow", "desert", "island", "moon", "blossom", "canals", "domes", "canyon", "fjord", "skies",
+        "jungle", "cliffs", "rice", "crystal", "savannah", "autumn", "bay", "backwaters")
 HOME = "village"
-# While a day's own place isn't made, these stand in for it by turns (so no two days in a row look alike).
+# If a place is taken out again (not in MADE), these stand in for it by turns (so no two days in a row look alike).
 STAND_IN = ("village", "desert", "harbour", "snow")
 # Day by day, a place that suits the questions: 2 asks what goes with a bike, 3 what grows in hot countries, 4 what is free in a town, 6 about jobs that take
 # from nature, 7 what a house is built of, 8 what makes a street nicer, 9 about having too little.

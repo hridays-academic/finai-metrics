@@ -80,6 +80,12 @@ function woods(trees: number[], lean: boolean, like: NonNullable<Crags["trees"]>
   return g;
 }
 
+/** The colours of a place's rock, given to the ground's shader. */
+export function wearCrags(k: Crags) {
+  [LUX.uCragA, LUX.uCragB, LUX.uCragC, LUX.uCragD].forEach((u, i) => u.value.fromArray(lin([...k.rock, ...k.cover][i])));
+  LUX.uCragBy.value.set(k.holds ?? 0, k.snow ? 1 : 0, k.beds ?? 0, k.line ?? 0);
+}
+
 export class Range {
   readonly root = new Group();
   private airs: { at: Vector4; k: (typeof AIR)[keyof typeof AIR] }[] = [];
@@ -108,9 +114,7 @@ export class Range {
   }
   /** Before each picture: the same air as everywhere else, only thinner. */
   see() {
-    const k = this.like;
-    [LUX.uCragA, LUX.uCragB, LUX.uCragC, LUX.uCragD].forEach((u, i) => u.value.fromArray(lin([...k.rock, ...k.cover][i])));
-    LUX.uCragBy.value.set(k.holds ?? 0, k.snow ? 1 : 0, k.beds ?? 0);
+    wearCrags(this.like);
     const h = LUX.uHazeAt.value;
     for (const { at, k } of this.airs) at.set(k[0], k[1], h.z * k[2], h.w * 0.25);
   }

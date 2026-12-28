@@ -198,10 +198,72 @@ def smooth(a, b, v):
     return t * t * (3 - 2 * t)
 
 
+def canyon_walls():
+    """The red canyon's: walls that go up in great steps, a slab, a shelf, a slab, with side canyons cut into them and a way through the middle."""
+    def shape(X, Z):
+        wander = noise(X / 190, Z * 0 + 1.5, 31) * 60 + noise(X / 70, Z / 70, 32) * 26
+        notch = np.exp(-((X - 60 - (Z + 700) * 0.18) / 78) ** 2)  # (where the river comes through)
+        side = np.maximum(0, noise(X / 105, X * 0 + 4.2, 33)) * 120
+        t = (-Z - 520 + wander - side) / 330 - notch * 1.25
+        out = 0
+        for at, high, slope in ((0.02, 0.36, 0.05), (0.2, 0.3, 0.045), (0.46, 0.34, 0.05)):
+            out = out + high * smooth(at, at + slope, t) + 0.05 * smooth(at - 0.12, at, t)
+        # (Not one level rim: whole lengths of the wall have lost their top slab, others stand higher.)
+        lost = smooth(0.02, 0.1, noise(X / 150, Z / 260, 35)) * 0.3
+        return -14 + 206 * np.minimum(out, 1.02 - lost) * (1 + 0.16 * noise(X / 230, Z * 0 + 2.2, 36))
+    return Range(-1170, 1170, -1000, -470, 3.4, [], 500, crags=9, drops=26000, shape=shape, rough=0.5, life=40)
+
+
+def canyon_tables():
+    """Far off: flat tables of rock standing alone."""
+    def shape(X, Z):
+        H = np.full(X.shape, -14.0)
+        for px, pz, w, d, h in ((-980, -1180, 210, 90, 250), (-520, -1230, 120, 80, 300), (-270, -1170, 46, 46, 276), (40, -1240, 170, 80, 236), (330, -1190, 60, 50, 306), (640, -1230, 190, 90, 270), (1060, -1190, 150, 90, 240)):
+            q = np.hypot((X - px) / w, (Z - pz) / d) + noise(X / 60, Z / 60, 51) * 0.12
+            H = np.maximum(H, h * (0.62 * smooth(1.12, 1.0, q) + 0.38 * smooth(1.9, 1.05, q)))
+        return H
+    return Range(-1500, 1500, -1400, -1050, 8.0, [], 510, crags=8, drops=6000, shape=shape, rough=0.4)
+
+
+def fjord_walls():
+    """Two walls of rock and green that run away from you with deep water between them: steep at the water, meadows on their shoulders."""
+    def shape(X, Z):
+        far = (-Z - 440) / 700
+        mid = 0.42 * Z + 34 * np.sin(far * 4.4 + 0.4)  # (it runs away from you past your building's shoulder, where the sky is seen)
+        half = 214 - 104 * np.clip(far, 0, 1) + noise(X * 0 + np.sign(X - mid) * 3, Z / 90, 61) * 34
+        t = np.abs(X - mid) - half
+        # (Towards you each wall comes down in spurs, one before another.)
+        front = (-Z - 470) * 0.8 - np.maximum(0, noise(X / 120, X * 0 + 7.7, 63)) * 130
+        t = np.where(t > 0, np.minimum(t, np.maximum(front, 0.5)), t)
+        wall = 150 * smooth(0, 74, t) + 60 * smooth(70, 190, t)
+        return np.where(t < 0, -14, -8 + wall * (0.86 + 0.22 * noise(X / 160, Z / 160, 62)))
+    tops = [(-1010, -760, 270, 230), (-760, -860, 330, 240), (-640, -680, 262, 190), (-150, -960, 322, 210), (-690, -1080, 340, 190), (110, -760, 270, 190), (430, -720, 292, 200), (600, -900, 352, 240), (840, -760, 300, 230), (1050, -880, 330, 220), (180, -1080, 318, 170)]
+    r = Range(-1170, 1170, -1180, -440, 3.6, [], 600, crags=24, drops=90000, shape=lambda X, Z: _joined(X, Z, shape(X, Z), tops, 600))
+    return r
+
+
+def _joined(X, Z, H, tops, seed):
+    """Summits on top of a shape, only where it is already high."""
+    S_ = np.full(X.shape, -1e3)
+    for i, (px, pz, h, w) in enumerate(tops):
+        S_ = np.maximum(S_, summit(X, Z, px, pz, h, w, seed + i * 11, 3 + i % 3, i * 1.3))
+    on = smooth(40, 170, H)
+    return np.maximum(H, S_ * on - 14 * (1 - on))
+
+
+def fjord_end():
+    """Where it bends out of sight: high snow behind snow."""
+    return Range(-1500, 1500, -1500, -1130, 9.0, [
+        (-1200, -1330, 236, 260), (-820, -1310, 262, 260), (-470, -1340, 240, 240), (-150, -1320, 250, 250), (150, -1340, 226, 230), (460, -1310, 284, 260), (820, -1340, 250, 250), (1200, -1320, 262, 270),
+    ], 620, crags=40, drops=20000, saddle=0.66)
+
+
 # What stands round each place: (its name for the game, how it is made, how many triangles for most devices and for plain ones).
 # "faint" gets more air than "near" (range.ts). `woods`: where trees grow (which range, how many tries, how thick, from how high to how high).
 PLACES = {
     "snow": dict(ranges=[("near-peaks", alps, 34000, 9000), ("faint-peaks", faint, 5000, 2200), ("near-woods", woods, 7000, 2600)], woods=("near-woods", 9000, 0.36, 6, 130, 1.0)),
+    "canyon": dict(ranges=[("near-walls", canyon_walls, 30000, 9000), ("faint-tables", canyon_tables, 5000, 2200)], woods=None),
+    "fjord": dict(ranges=[("near-walls", fjord_walls, 38000, 11000), ("faint-end", fjord_end, 5000, 2200)], woods=("near-walls", 15000, 0.5, 2, 150, 0.8)),
 }
 
 

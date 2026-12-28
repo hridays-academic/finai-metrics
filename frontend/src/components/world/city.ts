@@ -106,6 +106,9 @@ export function write(a: InstancedBufferAttribute, at: number, size: number, v: 
   a.needsUpdate = true;
 }
 
+/** Far off and as large as hills: the shadow picture is too coarse for what these would throw over the town. */
+const AFAR = ["stoneArch"];
+
 export class Crowd {
   readonly root = new Group();
   /** The same things, plainer, seen only by the sun and the moon. */
@@ -325,7 +328,8 @@ export class Crowd {
       o.dispose();
     }
     const by = new Map<Kind, Matrix4[]>();
-    for (const o of this.list) by.set(o.k, [...(by.get(o.k) ?? []), o.m]);
+    const none = AFAR.map((n) => this.kinds.get(n));
+    for (const o of this.list) if (!none.includes(o.k)) by.set(o.k, [...(by.get(o.k) ?? []), o.m]);
     for (const [k, ms] of by)
       for (const p of k.parts[1]) {
         const mesh = new InstancedMesh(p.geo, this.nothing, ms.length);

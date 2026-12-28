@@ -488,20 +488,22 @@ export class Shore {
 export class Hulls {
   readonly mesh: InstancedMesh;
   private at: InstancedBufferAttribute;
+  /** How white the line round a boat at rest is: hardly there on still water. */
+  readonly foam = { value: 1 };
   constructor(readonly max: number, map: IUniform) {
     const g = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
     this.at = new InstancedBufferAttribute(new Float32Array(max * 4), 4).setUsage(DynamicDrawUsage) as InstancedBufferAttribute;
     g.setAttribute("iAt", this.at);
     void map;
     const m = new ShaderMaterial({
-      uniforms: { ...LUX, uNoise: LUX.uNoise },
+      uniforms: { ...LUX, uNoise: LUX.uNoise, uFoam: this.foam },
       vertexShader: "attribute vec4 iAt; varying vec2 vP; varying vec4 vS; varying vec2 vW; void main(){ vS = iAt; float tail = iAt.z * 9.0; vP = position.xz * (iAt.xy + 2.6); vP.x = position.x < 0.0 ? vP.x - tail : vP.x; if (iAt.z > 0.01) vP.y *= 1.0 + 1.6 * iAt.z * step(position.x, 0.0); vec4 w = instanceMatrix * vec4(vP.x, 0.0, vP.y, 1.0); vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }",
-      fragmentShader: `precision highp float; varying vec2 vP; varying vec4 vS; varying vec2 vW; uniform sampler2D uNoise; uniform samplerCube uSky; uniform float uSkyK; uniform vec3 uSunCol; uniform float uTime;
+      fragmentShader: `precision highp float; varying vec2 vP; varying vec4 vS; varying vec2 vW; uniform sampler2D uNoise; uniform samplerCube uSky; uniform float uSkyK; uniform vec3 uSunCol; uniform float uTime; uniform float uFoam;
         void main(){ float px = max(length(dFdx(vP)), length(dFdy(vP))); vec2 q = px < 0.25 ? (floor(vP / 0.16) + 0.5) * 0.16 : vP; vec2 h = vS.xy * 0.5;
           // A hull: straight sides, a pointed bow, a blunt stern.
           float bow = smoothstep(h.x * 0.15, h.x, vP.x); float half_ = h.y * (1.0 - bow * bow * 0.94); float bq = smoothstep(h.x * 0.15, h.x, q.x); float hq = h.y * (1.0 - bq * bq * 0.94);
           float d = max(abs(vP.y) - half_, abs(vP.x) - h.x), e = max(abs(q.y) - hq, abs(q.x) - h.x); vec2 n = texture2D(uNoise, vW * 0.09 + uTime * 0.012).rg;
-          float dark = exp(-max(d, 0.0) * 2.2) * 0.62; float wide = 0.06 + 0.24 * n.r * n.g * 2.0 + 0.05 * sin(uTime * 1.1 + n.g * 12.0) + 0.16 * vS.z; float foam = (1.0 - smoothstep(wide, wide + 0.03 + px * 0.6, e)) * step(0.3, n.g + vS.z);
+          float dark = exp(-max(d, 0.0) * 2.2) * 0.62; float wide = 0.06 + 0.24 * n.r * n.g * 2.0 + 0.05 * sin(uTime * 1.1 + n.g * 12.0) + 0.16 * vS.z; float foam = (1.0 - smoothstep(wide, wide + 0.03 + px * 0.6, e)) * step(0.3, n.g + vS.z) * mix(uFoam, 1.0, min(vS.z * 4.0, 1.0)) / (1.0 + px * 2.0);
           // Behind it: two lines that part, and broken water between them.
           if (vS.z > 0.01) { float back = -h.x - q.x + h.x * 0.8; if (back > 0.0) { float arm = h.y * 0.85 + back * 0.2; float on = 1.0 - smoothstep(0.0, vS.z * 9.0 + h.x * 0.7, back); float line_ = 1.0 - smoothstep(0.1, 0.3, abs(abs(q.y) - arm)); float churn = step(abs(q.y), h.y * 0.75) * step(0.5, texture2D(uNoise, vec2(back * 0.1 + uTime * 0.25, q.y * 0.2)).g) * step(0.0, back - h.x * 0.8); foam = max(foam, max(line_ * step(0.32, n.r), churn * 0.8) * on * on); } }
           vec3 light = textureLod(uSky, vec3(0.0, 1.0, 0.0), 0.0).rgb * uSkyK * 0.62 + uSunCol * 0.12; dark *= step(-0.2, d + 0.4); float a = max(dark, foam); gl_FragColor = vec4(light * foam, a); }`,

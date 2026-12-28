@@ -93,6 +93,22 @@ const MOON = `${BODY_GLSL}
     float glow = (0.34 * exp(-e * 2.6) + 0.12 * exp(-e * 0.9) + 0.07 * (1.0 - smoothstep(0.5, 0.56, e))) * smoothstep(2.6, 1.4, r);
     float a = max(ball, glow);
     give(mix(vec3(0.66, 0.77, 1.0), c, ball), a * uOn); }`;
+/** From the moon, the Earth hangs where the moon would be: sea, land, ice and cloud, a line of thin air round it (phase 41). */
+const EARTH = `${BODY_GLSL}
+  void main(){ float r = length(vP); float fw = fwidth(r);
+    float ball = 1.0 - smoothstep(1.0 - fw, 1.0 + fw, r);
+    vec2 q = cell(vP); float d = min(length(q), 0.999); vec3 n = vec3(q, sqrt(1.0 - d * d));
+    float a0 = uTime * 0.006; vec2 g = vec2(atan(n.x, n.z) + a0, asin(n.y));
+    float land = n2(g * 2.1 + 3.0) * 0.62 + n2(g * 5.2 + 11.0) * 0.38;
+    float white = n2(vec2(g.x * 2.6 + a0, g.y * 6.5) + 21.0) * 0.6 + n2(vec2(g.x * 6.0, g.y * 13.0) + 5.0) * 0.4;
+    vec3 c = land > 0.54 ? (land > 0.66 ? vec3(0.62, 0.52, 0.3) : vec3(0.16, 0.46, 0.16)) : land > 0.5 ? vec3(0.1, 0.5, 0.72) : vec3(0.03, 0.2, 0.62);
+    if (abs(n.y) > 0.86) c = vec3(0.92, 0.96, 1.0);
+    if (white > 0.6) c = mix(c, vec3(1.0), 0.85);
+    float lit = dot(n, normalize(vec3(0.62, 0.42, 0.66)));
+    c *= lit > 0.55 ? 1.12 : lit > 0.28 ? 0.86 : lit > 0.06 ? 0.5 : 0.16;
+    float e = max(r - 1.0, 0.0);
+    float glow = (0.5 * exp(-e * 5.0) + 0.1 * exp(-e * 1.2)) * smoothstep(2.6, 1.3, r);
+    give(mix(vec3(0.36, 0.66, 1.0), c, ball), max(ball, glow) * uOn); }`;
 
 /** Something in the sky that always faces you, `size` across. */
 function body(frag: string, size: number, reach: number): Mesh<PlaneGeometry, ShaderMaterial> {
@@ -189,13 +205,44 @@ export class Sky {
     this.few = own.clouds ?? 9;
     this.lift = own.lift ?? 0;
     this.past = own.past ?? 1;
+    this.airless = !!own.airless;
+    LIGHT.uAir.value = own.airless ? 0 : 1;
+    this.under = !!own.under;
+    this.cave = !!own.cave;
+    if (own.aurora || own.under) {
+      this.domeMat.defines = own.under ? { UNDER: "" } : { AURORA: "" };
+      this.domeMat.needsUpdate = true;
+    }
+    if (own.under) {
+      // From below, the sun is a patch of light on the water, with no edge.
+      this.sun.material.fragmentShader = SUN.replace("give(mix(halo, c, ball), a * uOn);", "float s = exp(-r * r * 0.55) * 0.5 + exp(-r * r * 2.4) * 0.45; give(vec3(0.74, 1.0, 0.98) * uTone, s * smoothstep(4.4, 2.6, r) * uOn);");
+      this.sun.material.needsUpdate = true;
+    }
+    if (own.cave) {
+      this.sun.material.fragmentShader = SUN.replace("give(mix(halo, c, ball), a * uOn);", "float s = exp(-r * r * 0.7) * 0.42 + exp(-r * r * 3.0) * 0.5; give(vec3(1.0, 0.94, 1.0) * uTone, s * smoothstep(4.4, 2.6, r) * uOn);");
+      this.sun.material.needsUpdate = true;
+      this.starMat.fragmentShader = this.starMat.fragmentShader.replace("vec3(0.9, 0.94, 1.0)", "vec3(0.5, 1.0, 0.9)");
+      this.starMat.needsUpdate = true;
+    }
+    if (own.airless) {
+      this.moon.material.fragmentShader = EARTH;
+      this.moon.material.needsUpdate = true;
+      this.moon.userData.size = 84;
+      // A hard white sun: a thin bright rim and four fine rays, no haze.
+      this.sun.material.fragmentShader = SUN.replace(/float glow = 0\.55[^;]*;/, "float glow = 0.7 * exp(-e * 7.0) + 0.05 * exp(-e * 2.0);").replace("glow = (glow + ray * 0.2)", "glow = (glow + ray * 0.07)").replace("vec3 halo = vec3(1.0, 0.82, 0.46)", "vec3 halo = vec3(1.0, 0.95, 0.84)");
+      this.sun.material.needsUpdate = true;
+    }
     for (const c of this.clouds) (c.position.x *= this.past), (c.position.z *= this.past), c.scale.multiplyScalar(this.past);
   }
   /** How many of the clouds this sky has. */
   few = 9;
   private lift = 0;
+  private airless = false;
+  private under = false;
+  private cave = false;
 
   constructor(mats: Materials) {
+    LIGHT.uAir.value = 1; // (shared by every world: the last one may have been the Moon)
     this.key.layers.enableAll(); // (a pass that couldn't see the lamp would need every program a second time)
     this.domeMat = skyMaterial();
     this.dome = new Mesh(new SphereGeometry(1, 32, 20), this.domeMat);
@@ -284,7 +331,7 @@ export class Sky {
     this.low = portrait ? 0.24 : 0.17; // clear of the header and the time label
     const k = (Math.tan((fov * Math.PI) / 360) / Math.tan((34 * Math.PI) / 360)) * (portrait ? 0.72 : 1);
     for (const s of this.bodies) s.scale.setScalar((s.userData.size as number) * k);
-    this.starMat.uniforms.uPx.value = px;
+    this.starMat.uniforms.uPx.value = px * (this.airless ? 1.7 : this.cave ? 1.5 : 1);
   }
 
   /**
@@ -316,6 +363,7 @@ export class Sky {
     b.sun[1] += this.low * (1 - Math.min(1, b.sun[1]));
     b.moon[1] += this.low * (1 - Math.min(1, b.moon[1]));
     if (this.low < 0.2) b.moon[0] += 0.07; // beside the time label, not behind it
+    if (this.airless) b.moon = [0.86, 0.36]; // seen from the moon, the Earth never moves
     const place = (at: [number, number], ...s: Object3D[]) => {
       const a = az - (at[0] - 0.5) * hf * 0.86;
       const el = (((1 - at[1]) / 0.84) * up * Math.PI) / 180;
@@ -330,11 +378,12 @@ export class Sky {
     const mv = place(b.moon, this.moon);
     (this.sun.material.uniforms.uTone.value as Color).set(0xffffff).lerp(C(dawn ? 0xffc9a0 : 0xff8440), du * 0.8);
     this.sun.material.uniforms.uOn.value = 1;
-    this.moon.visible = this.moon.visible && this.deepen < 0.02;
-    this.moon.material.uniforms.uOn.value = smooth(0.35, 0.8, p);
+    this.moon.visible = this.moon.visible && this.deepen < 0.02 && !this.under && !this.cave;
+    this.moon.material.uniforms.uOn.value = this.airless ? 1 : smooth(0.35, 0.8, p);
     LIGHT.uSunDir.value.copy(p < 0.62 ? sv : mv);
     LIGHT.uSunGlow.value.set(dawn ? 0xffc8a0 : 0xff8a40).multiplyScalar(du * 1.5 * (1 - this.deepen * 0.8)).add(C(0xffe9b8).multiplyScalar(0.34 * (1 - p))).add(C(0x9db8ff).multiplyScalar(0.3 * smooth(0.6, 1, p)));
-    this.starMat.uniforms.uOn.value = smooth(0.5, 0.95, p);
+    if (this.airless) LIGHT.uSunGlow.value.multiplyScalar(0.12); // no air to glow
+    this.starMat.uniforms.uOn.value = this.under ? 0 : this.cave ? 0.75 + 0.25 * p : this.airless ? 0.85 + 0.15 * p : smooth(0.5, 0.95, p);
 
     // The key light. Its side follows the sun (left at sunset, right at
     // sunrise) or the moon; the two hand over while both are faint.

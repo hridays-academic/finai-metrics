@@ -364,6 +364,24 @@ sparkles on thin edges, no row of them in one place. Anything else is a fault.
   more room at the far size (`s.q == 2`). A graphics program that is first asked for in a flight stops the picture for a second or
   two: `prime()` and `post.inks()` ask for all of them at the start.
 
+## Twenty places (Phase 41, 29 Dec 2026)
+
+Village, harbour, snow, desert, island, moon, blossom, canals, domes, canyon, fjord, skies, jungle, cliffs, rice, crystal, savannah, autumn, bay, backwaters. All are in `MADE`.
+
+- **Different at a glance.** Put a new place beside all the others in one sheet of small pictures, by day and by night, at level 3 and level 11. If it could be mistaken for another, change its
+  land or its houses, not its colours. Each has its own land, houses, plants, one landmark made only for it and one gentle moving thing.
+- **Two starting points.** `places/upland.ts` for land that rises behind you, `places/quarter.ts` for a flat town with blocks. A place overrides getters and methods, never fields: the plan is laid
+  in the parent's constructor, before a subclass's fields exist. `keep()` says how much room each kind needs; `apart` and `clearWays` then move or drop what stands in another thing or on a road.
+- **`bed`** scales what stands in for flower beds, for places whose own plants are large.
+- **Colours of copies.** One model can be painted differently per copy only if that surface is white and its roughness is exactly 1.0 (the shader reads 1.0 as "take the copy's colour" and shows
+  0.55 gloss). At 0.9 every house stays white.
+- **Faces.** `s.sheet(f)` faces du x dv: x to the right and z from + to - faces up. Look at every roof from above: three landmarks were inside out and vanished in flights.
+- **Islands.** `layIsle` gives angles from 0 to 2 pi, `insideOf` uses -pi to pi: wrap the difference before comparing.
+- **Sky.** `cave: true` gives glow-worms all day, no moon, and soft light instead of a sun (crystal).
+- **Large far shapes** go in `AFAR` (`city.ts`), or their shadows fall over the whole town in blocks. The white line round a boat follows the water's `foam`.
+- **Limits** (`places.test.ts`): 96 moving things, 2,000 of its own that stand still, 900 that stir, 700 shared, 1,700 shared green. The model file stays near 3 MB.
+- **Never bake two at once** on this Mac, and never while the fault checks run.
+
 ## The place standard (Phase 37, 25 Dec 2026)
 
 Every place, now and later, is checked against this before it is shown to Hriday: by looking at its pictures, not by assuming.

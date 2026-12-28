@@ -57,6 +57,7 @@ answers:
 25 | It makes riding safer or easier. | protection ; combination lock ; helmet light ; hooter = bike horn
 25 | It keeps the bike running. | spare tubes
 25 | It turns a bike ride into something more. | heart rate monitor
+50 | Others hear you coming. | frog bell = a bell shaped like a frog = funny bell
 no | People buy that instead of a bicycle, not with it. | scooter = scooty = motorbike = motorcycle = car = bus ticket = skateboard = train ticket = roller skates = bus pass = another bicycle = car keys = e scooter = tricycle = electric bike = unicycle
 no | A bicycle doesn't use any. Its fuel is the rider. | petrol = diesel = fuel = engine oil = gas
 no | That's the thing itself. What goes with it? | bicycle = bike = cycle = bicycles
@@ -212,7 +213,7 @@ answers:
 50 | Land can be sold, even with nothing on it. | farm = farmland = field = a field ; car park = parking lot
 50 | Its materials are worth money too. | scrap metal = scrap = metal = old metal = steel ; spare parts = parts
 50 | A part of another business can be sold in a day. | shares = shares in other companies = stocks = stock in other companies = its shares = another company = smaller company = subsidiary = part of the business = part of the company = a branch = a brand it owns = part of itself = shares in another company = smaller companies = other companies ; gold = gold bars = silver = precious metals = gold and silver ; bonds = investments = investment = mutual funds ; diamonds = jewellery
-50 | You can't touch it, but people pay millions for it. | patent = patents = invention = inventions = a patent ; brand name = brand = trademark = trade mark = its name = company name = trademarks = brand names = name = its brand = famous name = the brand name ; copyright = copyrights = rights = book rights = licences = licence = game rights ; recipe = secret recipe = recipes = formula = secret formula = secret recipes ; logo
+50 | You can't touch it, but people pay millions for it. | patent = patents = invention = inventions = a patent ; brand name = brand = trademark = trade mark = its name = company name = trademarks = brand names = name = its brand = famous name = the brand name ; copyright = copyrights = rights = book rights = licences = licence = game rights ; recipe = secret recipe = a recipe nobody else knows = recipe nobody knows = recipes = formula = secret formula = secret recipes ; logo
 50 | A good web address is worth real money. | website = domain name = web address = domain = its website = websites = domain names ; software = code = computer program = programs
 50 | Kitchens and shops change hands with everything inside. | oven = ovens = kitchen equipment = cooker = air conditioner = ac = fans = air conditioners = kitchen = pots and pans = washing machines ; till = tills = cash register = shop fittings = signs = trolleys = shopping trolleys = mannequins = shop sign ; fridge = fridges = freezer = freezers = refrigerator ; coffee machine = vending machine = vending machines
 50 | Travel companies own very big things. | plane = planes = aeroplane = aeroplanes = airplane = aircraft = airplanes = private jet = jet ; ship = ships = boat = boats = yacht ; crane = cranes = forklift = forklifts = digger = bulldozer = tractor = tractors
