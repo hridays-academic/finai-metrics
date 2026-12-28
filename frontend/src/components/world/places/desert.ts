@@ -1,23 +1,35 @@
 // Phase 36, place 4: the desert market town. Everything stands on sand. Left
 // behind your building lies the water the town lives from, with palms, tents
 // and resting camels round it; behind the last houses the dunes begin, a
-// caravan crosses them, and a fort looks down from its rock. Grown, it is a
-// shining city: white arcades, a palace with a gold dome, towers of white and gold.
+// caravan crosses them, and a fort looks down from its rock. (Phase 38: its
+// houses built again, nine kinds near you.) Grown, it is a city that makes
+// its own shade: fins, deep balconies, archways, and three towers to the sides.
 import { BufferAttribute, BufferGeometry, Matrix4 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Kit } from "../kit";
 import { layLand, layRange, layRiver, Sheet, SOFT, wild, type Bank } from "../ground";
 import { PAT } from "../mesher";
-import { BLOCK_D, BLOCK_W, chance, LANE, Plan, type TownSize } from "../plan";
+import { BLOCK_D, BLOCK_W, chance, LANE, Plan, type Homes, type TownSize } from "../plan";
 import { pose, track } from "./moves";
 import type { Piece } from "../city";
 import type { Place } from "./place";
 
 const MUD = [0xd9a06a, 0xcf9058, 0xe2b482, 0xc98350, 0xe8c398];
-const WHITE = [0xf6efe0, 0xf3e4c8, 0xf6e9d8, 0xefe6d8];
+const PALE = [0xf0dcb8, 0xe2b98a, 0xe9c9a0, 0xd9a878, 0xf3e6cc, 0xcf9a72];
 const GLASS = [0x7fc0c8, 0x9fc8d0, 0xd8b878, 0x8fb4c8];
 const CLOTH = [0xc8372d, 0x1f8a8a, 0xe89a2c, 0x7a2f6a, 0x2f5fa8];
 
+const TOWN: Homes = {
+  size: { towerHouse: [11.6, 9.8], terraceHome: [11.6, 8.4], windHouse: [9.9, 9], soukRow: [17, 8], potterHouse: [9.8, 10.6], weaverHouse: [7.8, 7.4], granary: [11.6, 8], teaHouse: [12, 9], caravanInn: [15.8, 14.4] },
+  order: ["towerHouse", "weaverHouse", "caravanInn", "windHouse", "soukRow", "granary", "teaHouse", "terraceHome", "potterHouse"],
+  walls: {
+    towerHouse: [0xc07a48, 0xd2955f, 0xb86e44], terraceHome: [0xe6bf8c, 0xd9a068, 0xeed6b0], windHouse: [0xe2b27c, 0xf0dcb8, 0xd49a66], soukRow: [0xd49c66, 0xe4bc8a, 0xc98a58], potterHouse: [0xc9855a, 0xdca676],
+    weaverHouse: [0xe9d2a8, 0xd8a470, 0xdfae8a], granary: [0xd9a670, 0xcf9560], teaHouse: [0xf0dfc0, 0xe0b080, 0xd8b090], caravanInn: [0xd08c58, 0xdca878],
+  },
+  aside: { terraceHome: 0.6, granary: 0.3 },
+};
+/** The towers, by block: to the sides, no two of a kind near each other. */
+const TOWERS: Record<string, string> = { "-3,2": "windTower", "4,2": "sailTower", "-5,4": "ringTower", "6,4": "windTower", "-2,6": "sailTower", "3,6": "ringTower", "-7,2": "sailTower", "8,2": "ringTower", "6,8": "windTower", "-5,8": "windTower" };
 const ROWS = [2, 2, 2, 3, 3, 4, 5, 6, 7];
 const smooth = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
@@ -116,6 +128,13 @@ class Desert extends Plan {
       if (!this.inView(x, z, az, o.dist) || Math.hypot(x - f.x, (z - f.z) * 1.2) < 34) continue;
       if (i % 9 === 0 && d < 60) this.put(G, "palm", x, z, { y: rise(o, x, z) - 0.2, s: 0.8 + chance(i, 23) * 0.4, ry: i });
       else this.put(G, "scrub", x, z, { y: rise(o, x, z) - 0.08, s: 1 + chance(i, 24) * 1.1, ry: i });
+    }
+    // The last homes, where the sand begins: alone and in pairs.
+    for (let i = 0; i < (o.lean ? 7 : 16); i++) {
+      const x = -150 + i * 20 + (chance(i, 41) - 0.5) * 10;
+      const z = footAt(o, x) - 3 - chance(i, 42) * 10;
+      if (Math.abs(x - f.x) < 34 || !this.inView(x, z, az, o.dist) || this.out.build.some((b) => Math.hypot(b.x - x, b.z - z) < 13)) continue;
+      this.put(this.out.build, chance(i, 43) > 0.4 ? "cubeHome" : "strongHome", x, z, { y: Math.max(0, rise(o, x, z)) + 0.1, ry: (chance(i, 44) - 0.5) * 0.9, tint: MUD[i % 5] });
     }
     // A caravan: out along the first dune, and back along the next.
     const mid = (w.cx + f.x) / 2 + 10;
@@ -217,14 +236,13 @@ class Desert extends Plan {
   protected own(i: number, j: number, w: number, d: number, r: number, v: number): boolean {
     const { type } = this.o;
     const B = this.out.build;
-    const T = this.out.things;
-    if (type >= 5 && i === -1 && j === (type === 5 ? 3 : 3)) {
+    if (type >= 5 && i === -1 && j === 3) {
       this.patch(0, -d, w, 0, 0.03, "square");
-      this.put(B, "palace", w / 2, -d / 2 - 1);
-      for (const x of [3, w - 3]) for (const z of [-3, -d + 3]) this.tree(x, z, 0.8, x + z);
+      this.put(B, "waterPalace", w / 2, -d / 2 - 1, { tint: 0xe9c08c });
+      for (const x of [2.4, w - 2.4]) for (const z of [-3, -d + 3]) this.tree(x, z, 0.8, x + z);
       return true;
     }
-    if (this.far > 1.2 + type * 0.75 + (r - 0.5) * 0.7 && !(j === 0 && Math.abs(i) < 3) && !(j === 1 && i === 0)) {
+    if (this.far > 1.5 + type * 0.75 + (r - 0.5) * 0.7 && !(j === 0 && Math.abs(i) < 3) && !(j === 1 && Math.abs(i) < 2)) {
       this.wild(w, d, v);
       return true;
     }
@@ -232,51 +250,35 @@ class Desert extends Plan {
       this.bazaar(w, d);
       return true;
     }
-    const tall = type >= 5 && this.far < [0, 0, 0, 0, 0, 1.9, 2.5, 4.4, 5.5][type] && !(j === 0 && Math.abs(i) === 1);
-    if (tall) {
-      this.patch(0, -d, w, 0, 0.03, "square");
-      const beside = Math.abs(i) <= 1 && j <= 1.2;
-      for (let q = 0; q < 2; q++) {
-        const h = chance(i * 3 + q, j, 8);
-        const kind = beside || (type < 7 && this.far < 2.4 && Math.abs(i) < 2) ? (q ? "riad" : "serai") : h > 0.8 ? "towerStar" : h > 0.46 ? "towerGate" : "riad";
-        this.put(B, kind, w * (0.255 + q * 0.49), -8.6 - chance(q, i + j) * 1.2, { tint: /tower/.test(kind) ? GLASS[(v + q * 3) % 4] : kind === "serai" ? MUD[(v + q) % 5] : WHITE[(v + q) % 4], s: kind === "towerStar" ? 0.6 + (h - 0.8) * 1.1 : kind === "towerGate" ? 0.92 : 0.98 });
-      }
-      if (j > 1.4) for (let q = 0; q < 2; q++) this.put(B, (v + q) % 3 ? "riad" : "soukrow", w * (0.255 + q * 0.49), -20.6, { tint: (v + q) % 3 ? WHITE[(v + q) % 4] : MUD[(v + q) % 5], ry: Math.PI, s: 0.95 });
-      else for (let q = 0; q < 3; q++) this.tree(5 + q * ((w - 10) / 2), -d + 3.4, 0.85, q + v);
+    this.patch(0, -d, w, 0, 0.03, type >= 2 ? "square" : "meadow");
+    const tower = type >= 5 && TOWERS[`${i},${j}`];
+    if (tower) {
+      this.put(B, tower, w * 0.36, -d / 2, { tint: tower === "windTower" ? PALE[v % 6] : GLASS[v % 4] });
+      for (let q = 0; q < 4; q++) this.tree(w * 0.72 + (q % 2) * 7, -5 - q * 5, 0.9, q + v);
       return true;
     }
-    if (type >= 4 || (type >= 3 && r > 0.4)) {
-      this.patch(0, -d, w, 0, 0.03, "paving");
-      for (let q = 0; q < 2; q++) {
-        const kind = ["soukrow", "serai", "riad"][(v + q * 2) % (this.far < 1.7 && type < 5 ? 2 : 3)];
-        this.put(B, kind, w * (0.255 + q * 0.49), kind === "soukrow" ? -9.4 : -7.6, { tint: kind === "riad" ? WHITE[(v + q) % 4] : MUD[(v + q * 2) % 5], s: 0.98 });
-      }
-      for (let q = 0; q < 4; q++) this.tree(4 + q * ((w - 8) / 3), -d + 5, 0.8 + (q % 2) * 0.2, q + v);
+    if ((type >= 5 && this.far > 1.6 && r < 0.75) || (type >= 3 && this.far > 1.2 && r > 0.5)) {
+      for (let q = 0; q < 2; q++) this.put(B, (v + q) % 2 ? "archFlats" : "shadeFlats", w * (0.25 + q * 0.5), -7.4, { tint: PALE[(v + q * 2) % 6], s: 0.98 });
+      if (d > 24) this.earth(0.4, w - 0.4, -d + 1.4, Math.PI, v + 3);
       return true;
     }
-    if (type >= 2 && (r > 0.5 || (j === 0 && Math.abs(i) === 1))) {
-      this.patch(0, -d, w, 0, 0.03, "square");
-      for (let q = 0; q < 2; q++) this.put(B, "soukrow", w * (0.255 + q * 0.49), -9.4, { tint: MUD[(v + q * 2) % 5], s: 0.98 });
-      if (d > 19) for (let q = 0; q < 3; q++) this.tree(5 + q * ((w - 10) / 2), -d + 3, 0.75, q + v);
-      return true;
-    }
-    // Homes of mud and lime, close together, with walls between them.
-    this.patch(0, -d, w, 0, 0.02, "meadow");
-    const n = Math.max(2, Math.round(w / 13));
-    const lot = w / n;
-    for (let q = 0; q < n; q++) {
-      const k = v + q * 3 + (j > 0 ? 1 : 0);
-      const kind = ["mudA", "windhouse", "mudB", "mudA"][k % 4];
-      const x = (q + 0.5) * lot;
-      this.put(B, kind, x, -8 - chance(q, v) * 1.6, { tint: MUD[k % 5], s: 0.94, ry: (chance(v, q) - 0.5) * 0.12 });
-      this.patch(x - 1.9, -3.6, x - 0.4, 0, 0.05, "gravel");
-      this.hedge(q * lot + 0.4, -0.7, x - 2.4, -0.7);
-      this.hedge(x + 0.4, -0.7, (q + 1) * lot - 0.4, -0.7);
-      if (k % 3 === 0) this.put(T, "pots", x + lot * 0.3, -2.4, { ry: k });
-    }
-    if (type >= 1 && v % 4 === 0) this.put(T, "camelrest", w * 0.5, -d + 4.4, { ry: 0.5, tint: CLOTH[v % 5] });
-    if (d > 20) for (let q = 0; q < 4; q++) if (q !== 2 || v % 4) this.tree(3 + ((q + r) * (w - 5)) / 4, -d + 4, 0.85 + chance(q, v) * 0.4, q + v);
+    // Homes of earth, close together, each its own; alleys with pots and palms between them.
+    this.earth(0.6, w - 0.6, j === 0 ? -2.8 : -1.6, 0, i === 0 && j === 1 ? 0 : v);
+    if (d > 24) this.earth(0.6, w - 0.6, -d + 1.6, Math.PI, v + 4);
+    else for (let q = 0; q < 4; q++) this.tree(3 + ((q + r) * (w - 5)) / 4, -d + 3, 0.85 + chance(q, v) * 0.4, q + v);
     return true;
+  }
+  /** A row of them, and what stands in the gaps. */
+  private earth(x0: number, x1: number, z: number, ry: number, n: number) {
+    const f = Math.cos(ry);
+    this.street(TOWN, x0, x1, z, ry, n, 1.2).forEach((h, q, all) => {
+      if (q === all.length - 1) return;
+      const k = Math.floor(chance(n, q, 87) * 5);
+      const [x, zz] = [h.edge, z - f * 4.2];
+      if (k === 0) this.put(this.out.things, "pots", x, zz, { ry: n + q });
+      else if (k < 3) this.tree(x, z - f * (5 + k), 0.72, q + n);
+      else if (k === 3) this.put(this.out.things, "mudwall", x, z - f * 2.4, { s: 0.6 });
+    });
   }
   /** The market beside your plot: tents, stalls, rugs on poles, camels waiting, the well in the middle. */
   private bazaar(w: number, d: number) {
@@ -305,7 +307,7 @@ class Desert extends Plan {
     super.bank(this.out.road[1]);
   }
   protected instead(n: number): Partial<Piece> {
-    return { kind: "riad", tint: WHITE[n % 4], s: 0.98 };
+    return { kind: n % 2 ? "archFlats" : "shadeFlats", tint: PALE[n % 6], s: 0.98 };
   }
   protected yard(x: number, z: number, n: number, i: number) {
     if (n < 0.45) this.tree(x, z, 0.8, i);
@@ -367,6 +369,7 @@ export const place: Place = {
     field: [9, 0x7fa04a, 0.95],
   },
   plan: Desert,
+  walls: { under: [0.4, 0.21, 0.1], keep: 0.655 },
   wet: { body: [0.02, 0.24, 0.27], shore: [0.2, 0.66, 0.6], calm: 0.045, foam: 0.25, murk: 0.75, deep: 1.1 },
   water(p, o) {
     const river = layRiver(p.water, o.type >= 5, o.type >= 5 ? QUAY : STREAM);

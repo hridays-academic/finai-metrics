@@ -156,7 +156,7 @@ export class Land {
     const kinds = Object.keys(p.info.traffic);
     const small = Object.keys(p.info.things);
     this.crowds = {
-      town: new Crowd({ sizes: p.town, rooms: true, aged: !!this.place }, Object.keys(p.info.town).filter((n) => !roams.includes(n) && !stirs.includes(n)), lux, this.place ? 1300 : 700),
+      town: new Crowd({ sizes: p.town, rooms: true, aged: this.place?.walls ?? null }, Object.keys(p.info.town).filter((n) => !roams.includes(n) && !stirs.includes(n)), lux, this.place ? 1300 : 700),
       green: new Crowd({ sizes: p.green }, ["round", "birch", "pine", "blossom", "bush", "hedge"], lux, 1700),
       things: new Crowd({ sizes: p.things, rooms: true }, small.filter((n) => !MOVE.includes(n)), lux, 700),
       cars: new Crowd({ sizes: p.traffic, moves: true }, kinds, lux, 60, "live"),

@@ -96,6 +96,14 @@ export const FAR_SIDE = [0.75, 2.2];
 export function stroll(a: number, b: number, z0: number, z1: number, i: number, n: number, speed: number): Walk {
   return { path: [[a, 0, z0], [b, 0, z0], [b, 0, z1], [a, 0, z1]], speed, start: (i + 0.15 * Math.sin(i * 2.4)) / n, drift: Math.min(1.5, (0.24 * (b - a)) / n) };
 }
+/** The houses that stand near you in a place: how wide and deep each is, in which order they come, the colours each may have. */
+export interface Homes {
+  size: Record<string, [number, number]>;
+  order: string[];
+  walls: Record<string, number[]>;
+  /** Some need room on their right (a stair, an awning): how far they stand to the left of their ground's middle. */
+  aside?: Record<string, number>;
+}
 export const BLOCK_W = 36;
 export const BLOCK_D = 27;
 /** How many blocks out the built-up part reaches, for each building. */
@@ -619,6 +627,40 @@ export class Plan {
   }
 
   // ---------- Blocks ----------
+
+  /**
+   * Houses side by side from x0 to x1, fronts at z, facing `ry` (0 or half a turn): as many as fit, never two of a kind next
+   * to each other, at least `gap` between them and what is left over shared out as alleys. ok: whether the ground is free.
+   */
+  protected street(H: Homes, x0: number, x1: number, z: number, ry: number, n: number, gap = 0, ok: (x: number, z: number) => boolean = () => true) {
+    const deep = [1, 5, 9].map((q) => this.at[1] + z - Math.cos(ry) * q);
+    const clear = (x: number) => deep.every((q) => ok(this.at[0] + x, q));
+    while (x0 < x1 && !clear(x0)) x0 += 0.5;
+    while (x1 > x0 && !clear(x1)) x1 -= 0.5;
+    for (let x = x0; x < x1; x += 0.5) if (!clear(x)) x1 = x;
+    const got: string[] = [];
+    const m = H.order.length;
+    let w = 0;
+    for (let k = n; got.length < 12; k += 1 + (got.length % 3 === 2 ? 1 : 0)) {
+      const last = got[got.length - 1];
+      const fits = (q: string) => q !== last && w + H.size[q][0] + gap <= x1 - x0;
+      let kind = H.order[k % m];
+      if (!fits(kind)) kind = H.order.find((q) => !got.includes(q) && fits(q)) ?? "";
+      if (!kind) break;
+      got.push(kind);
+      w += H.size[kind][0] + gap;
+    }
+    const each = gap + (x1 - x0 - w) / Math.max(1, got.length);
+    let s = x0;
+    return got.map((kind, i) => {
+      const [W, D] = H.size[kind];
+      const back = D / 2 + (i % 3 === 1 ? 0.35 + gap * 0.5 : 0);
+      const x = s + each / 2 + W / 2;
+      this.put(this.out.build, kind, x - Math.cos(ry) * (H.aside?.[kind] ?? 0), z - Math.cos(ry) * back, { ry, tint: H.walls[kind][Math.floor(chance(n, i, 81) * H.walls[kind].length)] });
+      s += W + each;
+      return { kind, x, edge: s, w: W, d: D };
+    });
+  }
 
   protected block(i: number, j: number, w: number, d: number) {
     const { type } = this.o;

@@ -5,7 +5,7 @@
 // under copper roofs, larch towers, towers like peaks of ice.
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { layLand, layRange, layRiver, SOFT, wild, type Bank } from "../ground";
-import { BLOCK_D, chance, LANE, Plan, riverMid, stroll, type TownSize } from "../plan";
+import { BLOCK_D, chance, LANE, Plan, riverMid, stroll, type Homes, type TownSize } from "../plan";
 import { pose, reach, track } from "./moves";
 import type { Piece } from "../city";
 import type { Place } from "./place";
@@ -15,6 +15,17 @@ const WALLS = [0xf6efe0, 0xf0c98e, 0xe9a98a, 0xa9c8c4, 0xf3e0b0, 0xc3cfe4, 0xe6b
 const GLASS = [0xa9d0e4, 0xb8dce4, 0x9cc4e0, 0xc4dcec];
 const COATS = [0xd0402e, 0x2f7fd0, 0xf0a52e, 0x2f9a78, 0x7b4fb8];
 
+const TOWN: Homes = {
+  size: { greatChalet: [13.4, 12.4], logHut: [10.6, 10.4], hayStore: [9.8, 9.8], paintedHouse: [9.0, 11.2], frozenMill: [11.6, 9.8], sledgeWorks: [11.2, 11], turretHouse: [11, 11.6], guestHouse: [12.2, 13] },
+  order: ["turretHouse", "greatChalet", "hayStore", "paintedHouse", "guestHouse", "frozenMill", "logHut", "sledgeWorks"],
+  walls: {
+    greatChalet: [0xb98352, 0xa06a3e, 0xc79a68], logHut: [0xffffff], hayStore: [0xffffff], paintedHouse: [0xf0c98e, 0xe9a98a, 0xa9c8c4, 0xf3e0b0, 0xe6b8a8], frozenMill: [0xb0774a, 0x8a5a38], sledgeWorks: [0xa9c8c4, 0xf0c98e, 0xe6b8a8],
+    turretHouse: [0xc79a68, 0xb0774a], guestHouse: [0x8a5a38, 0xb98352],
+  },
+  aside: { logHut: -0.6, frozenMill: 1.1, turretHouse: 0.3 },
+};
+/** The towers, by block: to the sides, never two of a kind near each other. */
+const TOWERS: Record<string, string> = { "-3,2": "towerLarch", "4,2": "towerPeak", "-5,3": "towerPeak", "5,4": "towerLarch", "-7,3": "towerLarch", "3,6": "towerPeak", "8,2": "towerLarch", "7,5": "towerPeak", "-4,6": "towerPeak" };
 /** Which row of blocks is the last before the slope, for each building. */
 const ROWS = [2, 2, 2, 3, 3, 4, 5, 6, 7];
 const smooth = (a: number, b: number, v: number) => {
@@ -136,7 +147,7 @@ class Snow extends Plan {
       const z = footAt(o, x) - d;
       if (Math.abs(x - runX(c, d)) < RUN + 9 || besideCable(c, x, z) < 12) continue;
       this.out.green = this.out.green.filter((t) => Math.hypot(t.x - x, t.z - z) > 11);
-      this.put(B, "chaletB", x, z, { y: Math.min(rise(o, x - 3, z + 4), rise(o, x + 3, z + 4)) - 0.1, tint: TIMBER[Math.abs(k) % 5] });
+      this.put(B, "logHut", x, z, { y: Math.min(rise(o, x - 3, z + 4), rise(o, x + 3, z + 4)) - 0.1, tint: TIMBER[Math.abs(k) % 5] });
     }
   }
   private free(x: number, z: number, r: number) {
@@ -213,8 +224,7 @@ class Snow extends Plan {
       const x = type < 5 ? 1.5 : 8;
       this.put(B, "clocktower", x, -11, { tint: 0xf6efe0, s: type < 2 ? 0.74 : 1 });
       this.put(this.out.things, "sleigh", x + 14, -2.4, { ry: 0.2 });
-      const m = Math.max(1, Math.floor((w - x - 14) / 13));
-      for (let q = 0; q < m; q++) this.put(B, type < 3 ? (q % 2 ? "chaletB" : "chaletA") : "inn", x + 21 + q * (type < 3 ? 13 : 16.5), -9.5, { tint: type < 3 ? TIMBER[(v + q) % 5] : WALLS[(v + q) % 7] });
+      this.chalets(x + 9.5, w - 0.4, -1.8, 0, 1);
       return true;
     }
     if (this.far > 1.2 + type * 0.75 + (r - 0.5) * 0.7 && !(j === 0 && Math.abs(i) < 3)) {
@@ -225,64 +235,36 @@ class Snow extends Plan {
       this.square(w, d);
       return true;
     }
-    const tall = type >= 5 && this.far < [0, 0, 0, 0, 0, 1.9, 2.5, 4.4, 5.5][type] && !(j === 0 && Math.abs(i) === 1);
-    if (tall) {
-      this.patch(0, -d, w, 0, 0.03, "square");
-      const beside = Math.abs(i) <= 1 && j <= 1.2;
+    this.patch(0, -d, w, 0, 0.03, type >= 3 ? "paving" : "meadow");
+    const tower = type >= 5 && TOWERS[`${i},${j}`];
+    if (tower) {
+      this.put(B, tower, w * 0.36, -d / 2, { tint: GLASS[v % 4], s: tower === "towerPeak" ? 0.8 : 0.95 });
+      for (let q = 0; q < 4; q++) this.tree(w * 0.72 + (q % 2) * 7, -5 - q * 5, 0.9, q + v);
+      return true;
+    }
+    if ((type >= 5 && this.far > 1.6 && r < 0.75) || (type >= 3 && this.far > 1.2 && r > 0.5)) {
       for (let q = 0; q < 2; q++) {
-        const h = chance(i * 3 + q, j, 8);
-        const kind = beside || (type < 7 && this.far < 2.4 && Math.abs(i) < 2) ? (q ? "lodge" : "hotel") : h > 0.64 ? "towerPeak" : h > 0.32 ? "towerLarch" : q ? "lodge" : "hotel";
-        this.put(B, kind, w * (0.255 + q * 0.49), -8.8 - chance(q, i + j) * 1.6, { tint: /tower/.test(kind) ? GLASS[(v + q * 3) % 4] : kind === "hotel" ? WALLS[(v + q) % 7] : TIMBER[(v + q * 2) % 5], s: kind === "towerPeak" ? 0.72 + h * 0.2 : kind === "hotel" ? 0.86 : 1 });
+        const flats = (v + q) % 2;
+        this.put(B, flats ? "larchFlats" : "grandHotel", w * (0.25 + q * 0.5), -7.8, { tint: flats ? TIMBER[(v + q) % 5] : WALLS[(v + q * 5) % 7], s: 0.94 });
       }
-      if (j > 1.4) for (let q = 0; q < 2; q++) {
-        const k = (v + q) % 3;
-        this.put(B, ["lodge", "inn", "hotel"][k], w * (0.25 + q * 0.5), -20.8, { tint: k ? WALLS[(v + q) % 7] : TIMBER[(v + q) % 5], ry: Math.PI, s: k === 2 ? 0.8 : 0.95 });
-      }
-      else for (let q = 0; q < 3; q++) this.tree(5 + q * ((w - 10) / 2), -d + 2.6, 0.7, q + v);
+      if (d > 26) this.chalets(0.4, w - 0.4, -d + 1.2, Math.PI, v + 3);
       return true;
     }
-    if (type >= 4 || (type >= 3 && r > 0.4)) {
-      this.patch(0, -d, w, 0, 0.03, "paving");
-      for (let q = 0; q < 2; q++) {
-        const kind = ["inn", "lodge", "hotel"][(v + q * 2) % (this.far < 1.7 && type < 5 ? 2 : 3)];
-        this.put(B, kind, w * (0.26 + q * 0.48), -8, { tint: kind === "lodge" ? TIMBER[(v + q) % 5] : WALLS[(v + q * 5) % 7], s: kind === "hotel" ? 0.82 : 0.98 });
-      }
-      for (let q = 0; q < 4; q++) this.tree(4 + q * ((w - 8) / 3), -d + 5, 0.7 + (q % 2) * 0.2, q + v);
-      return true;
-    }
-    if (type >= 2 && (r > 0.5 || (j === 0 && Math.abs(i) === 1))) {
-      this.patch(0, -d, w, 0, 0.03, "paving");
-      const n = 5;
-      for (let q = 0; q < n; q++) this.put(B, (v + q) % 2 ? "gasseA" : "gasseB", 0.5 + ((q + 0.5) * (w - 1)) / n, -6.4, { s: 0.92, tint: WALLS[(v + q * 3) % 7] });
-      if (d > 19) for (let q = 0; q < 3; q++) this.tree(5 + q * ((w - 10) / 2), -d + 3, 0.6, q + v);
-      return true;
-    }
-    // Chalets, each turned a little, in deep snow.
-    this.patch(0, -d, w, 0, 0.02, "meadow");
-    if (type >= 1 && v % 5 === 0) {
-      this.put(B, "inn", w * 0.3, -9.4, { tint: WALLS[v % 7] });
-      this.put(this.out.things, "skirack", w * 0.3 + 4.2, -2.6);
-      this.put(this.out.things, "sleigh", w * 0.3 - 4.4, -2.2, { ry: 0.3 });
-      this.put(B, "chaletB", w * 0.78, -9, { tint: TIMBER[v % 5], ry: -0.1 });
-      this.put(this.out.things, "woodpile", w * 0.78 + 1, -3);
-      if (d > 20) for (let q = 0; q < 4; q++) this.tree(4 + q * ((w - 8) / 3), -d + 4, 0.7 + (q % 2) * 0.3, q + v);
-      return true;
-    }
-    const n = Math.max(2, Math.round(w / 14.5));
-    const lot = w / n;
-    for (let q = 0; q < n; q++) {
-      const k = v + q * 3 + (j > 0 ? 1 : 0);
-      const kind = k % 5 < 3 ? "chaletA" : "chaletB";
-      const x = (q + 0.5) * lot;
-      this.put(B, kind, x, -8.6 - chance(q, v) * 2, { tint: TIMBER[k % 5], ry: (chance(v, q) - 0.5) * 0.24 });
-      this.patch(x - 1.9, -4.6, x - 0.4, 0, 0.05, "gravel");
-      this.hedge(q * lot + 0.4, -0.6, x - 2.4, -0.6);
-      this.hedge(x + 0.4, -0.6, (q + 1) * lot - 0.4, -0.6);
-      const t = ["snowman", "woodpile", "skirack", "drift"][k % 4];
-      this.put(this.out.things, t, x + lot * 0.33, -2.5, { ry: k % 4 === 0 ? 0.4 : 0.1 });
-    }
-    if (d > 20) for (let q = 0; q < 4; q++) this.tree(3 + ((q + r) * (w - 5)) / 4, -d + 4, 0.75 + chance(q, v) * 0.45, q + v);
+    this.chalets(0.4, w - 0.4, j === 0 ? -2.8 : -1.8, 0, i === 0 && j === 1 ? 1 : v);
+    if (d > 27) this.chalets(0.4, w - 0.4, -d + 1.4, Math.PI, v + 4);
+    else for (let q = 0; q < 4; q++) this.tree(3 + ((q + r) * (w - 5)) / 4, -d + 3.6, 0.75 + chance(q, v) * 0.45, q + v);
     return true;
+  }
+  /** A row of the town's houses, and what stands before them. */
+  private chalets(x0: number, x1: number, z: number, ry: number, n: number) {
+    const f = Math.cos(ry);
+    this.street(TOWN, x0, x1, z, ry, n, 0.8).forEach((h, q, all) => {
+      if (q === all.length - 1) return;
+      const k = Math.floor(chance(n, q, 87) * 6);
+      const t = ["snowman", "skirack", "drift", "sleigh"][k];
+      if (t) this.put(this.out.things, t, h.edge, z - f * (t === "sleigh" ? 0.2 : 0.6), { ry: ry + (t === "sleigh" ? 0.2 : 0) });
+      else this.tree(h.edge, z - f * 8.5, 0.62, q + n);
+    });
   }
   /** The square beside your plot: market huts round the tall fir, lamps on lines above them. */
   private square(w: number, d: number) {
@@ -312,11 +294,11 @@ class Snow extends Plan {
     if (v % 4 === 0 && this.clear(w * 0.5, -14)) {
       const [x, z] = [this.at[0] + w * 0.5, this.at[1] - 14];
       this.out.green = this.out.green.filter((t) => Math.hypot(t.x - x, t.z - z) > 11);
-      this.put(this.out.build, "chaletB", w * 0.5, -14, { tint: TIMBER[v % 5], ry: 0.2 });
+      this.put(this.out.build, "logHut", w * 0.5, -14, { tint: TIMBER[v % 5], ry: 0.2 });
     }
   }
   protected instead(n: number): Partial<Piece> {
-    return { kind: "lodge", tint: TIMBER[n % 5], s: 0.98 };
+    return { kind: "larchFlats", tint: TIMBER[n % 5], s: 0.96 };
   }
   protected yard(x: number, z: number, n: number, i: number) {
     if (n < 0.5) this.tree(x, z, 0.8, i);
@@ -353,10 +335,11 @@ export const place: Place = {
     kerb: [29, 0xc3c9d2, 0.75],
     court: [33, 0xc4dff0, 0.16],
   },
+  walls: { under: [0.34, 0.3, 0.27], keep: 0.72 },
   plan: Snow,
   wet: { body: [0.16, 0.36, 0.5], shore: [0.5, 0.68, 0.78], calm: 0.004, murk: 0.8, deep: 0.8, ice: true },
   glows: ["hut", "lightfir", "garland"],
-  smoke: { chaletA: [[2.26, 12.3, -1.2, 1]], inn: [[-3.5, 16, -1.5, 1.1]], lodge: [[2.6, 23.2, -1.6, 1.1]], gasseA: [[2.24, 18, -1.4, 0.9]], hut: [[0.6, 2.8, 0, 0.5]] },
+  smoke: { greatChalet: [[2.6, 12.8, -1.4, 1]], paintedHouse: [[2, 13.9, -1.8, 0.9]], turretHouse: [[-2.4, 13.8, -0.8, 0.9]], guestHouse: [[2.6, 13.6, -2, 1]], logHut: [[-4.35, 6.7, 0.15, 0.9]], hut: [[0.6, 2.8, 0, 0.5]] },
   water: (p, o) => layRiver(p.water, o.type >= 5, o.type >= 5 ? QUAY : ICE),
   land(_p, o) {
     const step = o.lean ? 13 : 7;

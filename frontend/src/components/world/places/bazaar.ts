@@ -6,7 +6,7 @@
 import { Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { SOFT, layRange, wild, layLand, layRiver, type Bank } from "../ground";
-import { BLOCK_D, BLOCK_W, chance, LANE, Plan, ROAD, type TownPlan, type TownSize } from "../plan";
+import { BLOCK_D, BLOCK_W, chance, LANE, Plan, ROAD, type Homes, type TownPlan, type TownSize } from "../plan";
 import { pose, track } from "./moves";
 import type { Piece } from "../city";
 import type { Place } from "./place";
@@ -32,6 +32,7 @@ const WALLS: Record<string, number[]> = {
 const HOMES = ["hillA", "hillB", "hillC"];
 /** The city's few towers, by block: all well to the sides, no two of a kind near each other. */
 const TOWERS: Record<string, string> = { "-3,2": "terraceTower", "4,2": "finTower", "-5,4": "drumTower", "6,4": "terraceTower", "-2,6": "finTower", "3,6": "drumTower", "-7,2": "finTower", "-4,8": "terraceTower", "8,2": "drumTower", "6,8": "finTower", "1,9": "terraceTower" };
+const TOWN: Homes = { size: NEAR, order: ORDER, walls: WALLS, aside: ASIDE };
 const ROWS = [2, 2, 2, 3, 3, 4, 5, 6, 7];
 const smooth = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
@@ -227,37 +228,6 @@ class Bazaar extends Plan {
     if (own) x = Math.max(this.out.plot[0] + 3.4, Math.min(this.out.plot[2] - 3.4, x));
     if (this.clear(x, z)) this.put(this.out.green, i % 3 ? "flametree" : "round", x, z, { s: s * (own ? 0.7 : 0.9) * (0.85 + 0.3 * chance(x, z)), ry: chance(z, x) * 6.28 });
   }
-  /**
-   * Houses shoulder to shoulder from x0 to x1, fronts at z, facing `ry` (0 or half a turn): as many as fit, never two of a
-   * kind side by side, what is left over shared out as alleys.
-   */
-  private street(x0: number, x1: number, z: number, ry: number, n: number) {
-    // (Only where the market street leaves room.)
-    const deep = [1, 5, 9].map((q) => this.at[1] + z - Math.cos(ry) * q);
-    const ok = (x: number) => deep.every((q) => this.free(this.at[0] + x, q, 0.4));
-    while (x0 < x1 && !ok(x0)) x0 += 0.5;
-    while (x1 > x0 && !ok(x1)) x1 -= 0.5;
-    for (let x = x0; x < x1; x += 0.5) if (!ok(x)) x1 = x;
-    const L = x1 - x0;
-    const got: string[] = [];
-    let w = 0;
-    for (let k = n; got.length < 12; k += 1 + (got.length % 3 === 2 ? 1 : 0)) {
-      const last = got[got.length - 1];
-      let kind = ORDER[k % 8];
-      if (kind === last || w + NEAR[kind][0] > L) kind = ORDER.find((q) => q !== last && !got.includes(q) && w + NEAR[q][0] <= L) ?? "";
-      if (!kind) break;
-      got.push(kind);
-      w += NEAR[kind][0];
-    }
-    const gap = (L - w) / Math.max(1, got.length);
-    let s = x0;
-    got.forEach((kind, i) => {
-      const [W, D] = NEAR[kind];
-      const back = D / 2 + (i % 3 === 1 ? 0.35 : 0);
-      this.put(this.out.build, kind, s + gap / 2 + W / 2 - Math.cos(ry) * (ASIDE[kind] ?? 0), z - Math.cos(ry) * back, { ry, tint: WALLS[kind][Math.floor(chance(n, i, 81) * 4)] });
-      s += W + gap;
-    });
-  }
   /** The ground the market street stands on: middle, half width, half depth, turn. (Declared only: the town is laid out by the parent's constructor, before a field of ours could be set.) */
   declare private taken: [number, number, number, number, number][];
   declare private lined: Piece[];
@@ -353,14 +323,14 @@ class Bazaar extends Plan {
     this.patch(0, -d, w, 0, 0.03, "square");
     if (i === -1 && j === 1) {
       this.lane();
-      this.street(0.3, w * 0.6, -1.3, 0, 5);
-      this.street(w * 0.4, w - 0.3, -d + 1.3, Math.PI, 3);
+      this.street(TOWN, 0.3, w * 0.6, -1.3, 0, 5, 0, (x, z) => this.free(x, z, 0.4));
+      this.street(TOWN, w * 0.4, w - 0.3, -d + 1.3, Math.PI, 3, 0, (x, z) => this.free(x, z, 0.4));
       return true;
     }
     if (i === -1 && j === 2) {
       // The Lantern Gate, over the roofs at the street's end.
       this.put(this.out.build, "lanternGate", w * 0.42, -11, { ry: 0.1, tint: 0xe2b48a });
-      this.street(0.2, w - 0.2, -d + 1.3, Math.PI, v + 3);
+      this.street(TOWN, 0.2, w - 0.2, -d + 1.3, Math.PI, v + 3, 0, (x, z) => this.free(x, z, 0.4));
       for (const x of [w - 6, w - 2.4]) this.tree(x, -4 - (x % 3) * 2, 0.9, 1);
       return true;
     }
@@ -373,13 +343,13 @@ class Bazaar extends Plan {
     if ((type >= 5 && this.far > 1.6 && r < 0.72) || (type >= 3 && this.far > 1.2 && r > 0.55)) {
       // Flats on the street, old houses behind them.
       for (let q = 0; q < 2; q++) this.put(this.out.build, (v + q) % 2 ? "stepFlats" : "galleryFlats", w * (0.25 + q * 0.5), -6.8, { tint: ROSY[(v + q * 2) % 7], s: 0.98 });
-      if (d > 24) this.street(0.2, w - 0.2, -d + 1.3, Math.PI, v + 3);
+      if (d > 24) this.street(TOWN, 0.2, w - 0.2, -d + 1.3, Math.PI, v + 3, 0, (x, z) => this.free(x, z, 0.4));
       return true;
     }
     // Two rows, back to back with a yard between them.
     // (On the main road, back from where people walk.)
-    this.street(0.2, w - 0.2, j === 0 ? -2.6 : -1.3, 0, v);
-    if (d > 24) this.street(0.2, w - 0.2, -d + 1.3, Math.PI, v + 3);
+    this.street(TOWN, 0.2, w - 0.2, j === 0 ? -2.6 : -1.3, 0, v, 0, (x, z) => this.free(x, z, 0.4));
+    if (d > 24) this.street(TOWN, 0.2, w - 0.2, -d + 1.3, Math.PI, v + 3, 0, (x, z) => this.free(x, z, 0.4));
     else for (let q = 0; q < 4; q++) this.tree(4 + (q * (w - 8)) / 3, -d + 3.4, 0.8, q + v);
     return true;
   }
@@ -469,6 +439,7 @@ export const place: Place = {
     kerb: [29, 0xe6cbb0, 0.8],
   },
   plan: Bazaar,
+  walls: { under: [0.36, 0.135, 0.075], keep: 0.62 },
   glows: ["canopy", "garland", "spicestall"],
   smoke: { handcart: [[0, 1.75, 0, 0.42]] },
   wet: { body: [0.03, 0.2, 0.19], shore: [0.2, 0.46, 0.38], calm: 0.035, foam: 0.2, murk: 1.1, deep: 1 },

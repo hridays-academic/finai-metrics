@@ -704,10 +704,12 @@ def towerLarch(s):
     s.lay(w, d, y + 9.5)
 
 
+import snow_town as town  # noqa: E402
+
 THINGS = {f.__name__: (f, True) for f in (
-    chaletA, chaletB, inn, gasseA, gasseB, clocktower, station, pylon, cabin, span, skirun,
+    *town.NEAR, clocktower, station, pylon, cabin, span, skirun,
     fir, firs, lightfir, drift, railfence, snowman, woodpile, skirack, sleigh, hut, garland)}
-for f in (inn, gasseA, clocktower, hotel, lodge, towerPeak, towerLarch):
+for f in (*town.BLOCKS, clocktower, towerPeak, towerLarch):
     THINGS[f.__name__] = (f, False)
 
 if __name__ == "__main__":

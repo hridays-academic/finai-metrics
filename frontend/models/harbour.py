@@ -683,10 +683,14 @@ def gullwing(s):
     s.lay(1, 1.9, 0.2)
 
 
+import harbour_town as town  # noqa: E402
+
 THINGS = {f.__name__.rstrip("_"): (f, True) for f in (
-    cottageA, cottageB, netloft, boathouse, fishhall, quayA, quayB, quayRow, store_, flatsSea, towerSail, towerDeck, lighthouse, crane,
+    *town.NEAR, fishhall, lighthouse, crane,
     trawler, dory, yacht, ferry, nets, crates, bollard, buoys, jetty, picket, marram, shorepine, gull, gullwing)}
-for k in ("quayRow", "store", "flatsSea", "towerSail", "towerDeck", "ferry", "crane"):
+for f in (*town.BLOCKS, towerSail, towerDeck):
+    THINGS[f.__name__] = (f, False)
+for k in ("ferry", "crane"):
     THINGS[k] = (THINGS[k][0], False)
 
 if __name__ == "__main__":

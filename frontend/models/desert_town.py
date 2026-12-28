@@ -21,6 +21,8 @@ GREENW = Tone(0x4a7a4a, "planks", 0.65)
 RUSTW = Tone(0x8f3f28, "planks", 0.65)
 REED = Tone(0xc9a262, "weave", 0.95)
 ROOFM = Tone(0xb98a5c, "concrete", 0.95)
+# (Towers are new: their walls keep their plaster.)
+SMOOTH = Tone(0xffffff, "stone", 1.0)
 SANDS = Tone(0xe0c294, "stone", 0.9)
 CURTAIN = Tone(0xffffff, "curtain", 1.0)
 
@@ -34,11 +36,11 @@ def leaning(s, k=0.02, cx=0.0, cz=0.0):
     A = np.linalg.inv(M)
     yield
     for p in parts[n:]:
-        P = p["P"] @ A[:3, :3].T + A[:3, 3]
+        P = (p["P"] - (off(s), 0, 0)) @ A[:3, :3].T + A[:3, 3]
         f = 1 - k * np.maximum(P[:, 1], 0)
         P[:, 0] = cx + (P[:, 0] - cx) * f
         P[:, 2] = cz + (P[:, 2] - cz) * f
-        p["P"] = P @ M[:3, :3].T + M[:3, 3]
+        p["P"] = P @ M[:3, :3].T + M[:3, 3] + (off(s), 0, 0)
 
 
 def poles(s, W, y, n, out=0.5, r=0.08):
@@ -618,14 +620,14 @@ def windTower(s):
                     ww = 1.5 if i in (0, 6) else (0.9 if i % 2 == 0 else 0.5)
                     if i in (0, 6):
                         x += 0.75 if i == 0 else -0.75
-                    s.box(x - ww / 2, 6.0, -0.7, ww, H - 6.0, 0.7 + (0.0 if i in (0, 6) else 0.35), EARTH, n=0, skip="yYz")
+                    s.box(x - ww / 2, 6.0, -0.7, ww, H - 6.0, 0.7 + (0.0 if i in (0, 6) else 0.35), SMOOTH, n=0, skip="yYz")
                 for j in range(0, n + 1, (3, 3, 6)[s.q]):
                     y = 6.0 + j * fh
-                    s.box(-W / 2, y - 0.3, -0.7, W, 0.7, 0.75, EARTH, n=0, skip="xXz")
+                    s.box(-W / 2, y - 0.3, -0.7, W, 0.7, 0.75, SMOOTH, n=0, skip="xXz")
                     if s.q < 2 and 0 < j < n:
                         k = (j // 3) % 3 * 2 + 0
                         x = -W / 2 + (k + 1) * W / 6
-                        s.box(x - W / 6 + 0.3, y + 0.4, -0.6, W / 3 - 0.6, 0.3, 1.6, WASH, n=0, skip="z")
+                        s.box(x - W / 6 + 0.3, y + 0.4, -0.6, W / 3 - 0.6, 0.3, 1.6, SANDS, n=0, skip="z")
                         for g in range(3 if s.q == 0 else 2):
                             s.ball(x - 1.4 + g * 1.4, y + 1.2, 0.35, 0.75, LEAFY.but(c=[0x4f8a35, 0x7aa04a, 0x3f7a3a][g]), seg=7 if s.q == 0 else 5, rings=5 if s.q == 0 else 3, sy=0.8)
         for side in "fbrl":  # the crown
@@ -633,11 +635,11 @@ def windTower(s):
             with at:
                 for i in range(9):
                     x = -W / 2 + 0.4 + i * (W - 0.8) / 8
-                    s.box(x - 0.35, H, -0.8, 0.7, 6.0, 0.8, EARTH, n=0, skip="yY")
+                    s.box(x - 0.35, H, -0.8, 0.7, 6.0, 0.8, SMOOTH, n=0, skip="yY")
                     if s.q < 2 and i % 2 == 0:
                         s.rod([(x, H + 2.0, -0.1), (x, H + 2.0, 0.9)], 0.13, POLE, seg=5 if s.q == 0 else 3)
         s.box(-w / 2 + 1.4, H, -w / 2 + 1.4, w - 2.8, 5.8, w - 2.8, SOOT, n=0, skip="y")
-        s.box(-w / 2 - 0.2, H + 6.0, -w / 2 - 0.2, w + 0.4, 0.9, w + 0.4, WASH, b=0.08, n=n_(s))
+        s.box(-w / 2 - 0.2, H + 6.0, -w / 2 - 0.2, w + 0.4, 0.9, w + 0.4, SANDS, b=0.08, n=n_(s))
     s.lay(w + 1, w + 1, H + 7)
 
 

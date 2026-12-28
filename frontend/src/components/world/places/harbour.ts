@@ -8,17 +8,26 @@ import type { Kit } from "../kit";
 import { S } from "../kit";
 import { SOFT, Sheet } from "../ground";
 import { PAT } from "../mesher";
-import { BLOCK_D, chance, LANE, Plan, stroll, type TownPlan, type TownSize } from "../plan";
+import { BLOCK_D, chance, LANE, Plan, stroll, type Homes, type TownPlan, type TownSize } from "../plan";
 import { pose } from "./moves";
 import { joined, seaSheet } from "../water";
 import type { Piece } from "../city";
 import type { Place } from "./place";
 
 const PAINT = [0xc8432f, 0xe3a53a, 0xf4efe2, 0x3f7fae, 0x3f9a8c, 0xd9dcc8, 0x9c3a32, 0x7fb0c8];
-const LIME = [0xf6f1e6, 0xf3dcb0, 0xcfe0e6, 0xf6f1e6, 0xf0c9b4, 0xe2ead2];
 const BRICKS = [0xa4523c, 0x8f4638, 0xb5694a, 0x9c5a48];
 const GLASS = [0x7fb0cc, 0x9cc8c8, 0x86a8d0, 0xa8c4d4];
 const HULLS = [0x2f6fae, 0xd0402e, 0x2f8f7a, 0xf0a52e, 0xf4efe2, 0x24406e];
+const TOWN: Homes = {
+  size: { netTower: [7, 7.4], slipHouse: [11.2, 15.8], masterHouse: [9.7, 10.2], smokeHouse: [8.2, 10.8], sailLoft: [10.6, 11.2], quayInn: [10.6, 14], stepGable: [6.5, 12], stoneCottage: [10.6, 10] },
+  order: ["stepGable", "quayInn", "netTower", "sailLoft", "stoneCottage", "masterHouse", "smokeHouse", "slipHouse"],
+  walls: {
+    netTower: [0xffffff], slipHouse: [0x4f8f8c, 0xd8d2c0, 0x9c3a32], masterHouse: [0xffffff], smokeHouse: [0x9c5a48, 0x8f4638], sailLoft: [0xb8c4c0, 0xe3c06a, 0x7fa8b8], quayInn: [0xf0c9b4, 0xf3dcb0, 0xcfe0e6],
+    stepGable: [0xa4523c, 0xb87a4c, 0x8f4638], stoneCottage: [0xc9c0b0, 0xd9cdb8],
+  },
+};
+/** The towers, by block: to the sides, never two of a kind near each other. */
+const TOWERS: Record<string, string> = { "-3,2": "towerDeck", "3,2": "towerSail", "4,4": "towerDeck", "-5,2": "towerSail", "6,3": "towerSail", "-7,3": "towerDeck", "3,6": "towerDeck", "8,2": "towerDeck", "6,6": "towerSail" };
 /** How high the water lies. */
 const SEA = -1.0;
 
@@ -37,12 +46,20 @@ function basin(o: TownSize) {
   const back = pz0 - LANE - 2 - (ROWS[o.type] - 1) * (BLOCK_D + LANE) - 13;
   return { x0: px0 - 135, x1: o.type < 5 ? px1 + 0.05 : px0 - LANE - 2.05, z1: pz0 - 13.6, back };
 }
+/** The old piers: stone fingers out into the harbour with houses along one side, their fronts to the lane on the other. */
+function piers(o: TownSize) {
+  const b = basin(o);
+  const x = o.door.x;
+  return o.type < 5
+    ? [{ x0: x + 1.5, x1: x + 17, z1: b.z1, z0: b.z1 - 41, on: ["quayInn", "netTower", "smokeHouse", "stepGable"] }, { x0: x - 47, x1: x - 32, z1: b.z1, z0: b.z1 - 31, on: ["sailLoft", "netTower", "stepGable"] }]
+    : [{ x0: b.x1 - 39, x1: b.x1 - 23.5, z1: b.z1, z0: b.z1 - 41, on: ["quayInn", "netTower", "smokeHouse", "stepGable"] }];
+}
 /** Where the back shore runs at x: its middle is `back`; to the right the sea comes nearer, to the left it draws away. */
 const shoreAt = (z: number, x: number) => z + 26 * smooth(90, 240, x) + Math.sin(x * 0.045) * 4 + Math.sin(x * 0.017 + 2) * 6;
 
 class Harbour extends Plan {
   protected instead(n: number): Partial<Piece> {
-    return n % 2 ? { kind: "flatsSea", tint: LIME[n % 6], s: 1 } : { kind: "store", tint: BRICKS[n % 4], s: 1 };
+    return n % 2 ? { kind: "bayFlats", tint: PAINT[n % 8], s: 1 } : { kind: "wharfHouse", tint: BRICKS[n % 4], s: 1 };
   }
   protected river(wide: number, m1: number): TownPlan["water"] {
     // The basin: from the quay's edge to far behind you.
@@ -73,20 +90,41 @@ class Harbour extends Plan {
     this.patch(b.x0, q, b.x1, q + 6.6, 0.052, "square");
     this.patch(b.x0, q, b.x1, q + 0.55, 0.06, "kerb", undefined, 0.24);
     const T = this.out.things;
+    const P = piers(this.o);
+    const on = (x: number, r = 4) => P.some((p) => x > p.x0 - r && x < p.x1 + r);
+    P.forEach((p, n) => {
+      this.patch(p.x0, p.z0, p.x1, q + 0.02, 0.052, "square");
+      for (const [a, c, e, f] of [[p.x0, p.z0, p.x0 + 0.5, q], [p.x1 - 0.5, p.z0, p.x1, q], [p.x0 + 0.5, p.z0, p.x1 - 0.5, p.z0 + 0.5]]) this.patch(a, c, e, f, 0.06, "kerb", undefined, 0.24);
+      let z = q - 0.8;
+      p.on.forEach((kind, i) => {
+        const [W, D] = TOWN.size[kind];
+        const w = W - 0.7;
+        this.put(this.out.build, kind, p.x0 + D / 2 - (kind === "quayInn" ? 2.1 : kind === "stepGable" ? 0.6 : 0.5) + 0.5, z - w / 2, { ry: Math.PI / 2, tint: TOWN.walls[kind][(i + n) % TOWN.walls[kind].length] });
+        if (i % 2) this.put(T, "crates", p.x1 - 2.2, z - w / 2, { ry: Math.PI / 2, tint: HULLS[(i + n * 2) % 6] });
+        z -= w;
+      });
+      for (let z = q - 6, i = 0; z > p.z0 + 2; z -= 7, i++) {
+        this.put(T, "bollard", p.x1 - 1.0, z);
+        if (i % 2 === n % 2) this.moor(i % 4 ? "dory" : "trawler", p.x1 + (i % 4 ? 1.6 : 2.3), z - 2.5, Math.PI / 2 + 0.03, i * 3 + n);
+      }
+      this.moor("trawler", p.x0 - 2.4, p.z0 + 9, -Math.PI / 2, n + 1);
+    });
     const long = this.o.lean ? 90 : 120;
     for (let x = b.x1 - 3, i = 0; x > Math.max(b.x0 + 3, b.x1 - long); x -= 6, i++) {
+      if (on(x, 1)) continue;
       this.put(T, "bollard", x, q + 1.1);
+      if (on(x - 3, 1)) continue;
       const v = i % 4;
       if (v === 0) this.put(T, "crates", x - 3, q + 2.4, { tint: HULLS[(i * 5) % 6], ry: Math.PI + (i % 3) * 0.2 });
       if (v === 1) this.put(T, type < 5 ? "nets" : "bench", x - 3, q + 2.3, { ry: Math.PI + (i % 2 ? 0.1 : -0.12) });
       if (v === 2) this.put(T, "buoys", x - 3, q + 1.7, { ry: Math.PI });
     }
     // Jetties straight out from it, two boats a side.
-    const n = type < 5 ? 5 : 4;
-    const gap = type < 5 ? 25 : 30;
-    const first = type < 5 ? door.x + 9 : b.x1 - 16;
-    for (let i = 0; i < n; i++) {
-      const x = first - i * gap;
+    const gap = 30;
+    const first = b.x1 - 16;
+    const rows = type < 5 ? [-24, -58, -84].map((x) => door.x + x) : [0, 1, 2, 3].map((i) => first - i * gap);
+    if (type < 5) for (const x of [-9, -104]) this.put(this.out.build, "stiltHuts", door.x + x, q - 4.7, { y: -1.72, tint: PAINT[x === -9 ? 4 : 1] });
+    for (const [i, x] of rows.entries()) {
       const L = 2 + ((i + 1) % 3 ? 1 : 0);
       for (let k = 0; k < L; k++) this.put(T, "jetty", x, q - 4 - k * 8, { y: 0.02 });
       for (let k = 0; k < L; k++) for (const s of [-1, 1]) {
@@ -232,7 +270,17 @@ class Harbour extends Plan {
   protected own(i: number, j: number, w: number, d: number, r: number, v: number): boolean {
     const { type } = this.o;
     const B = this.out.build;
-    if (this.far > 1.2 + type * 0.75 + (r - 0.5) * 0.7 && !(j === 0 && Math.abs(i) < 3)) {
+    if (type < 3 && i === 1 && j === 1) {
+      // By the water: the boat shed, and a cottage.
+      this.patch(0, -d, w, 0, 0.02, "sand", 0xd9c79a);
+      this.put(B, "slipHouse", 7.2, -9.6, { tint: TOWN.walls.slipHouse[0] });
+      this.put(B, "stoneCottage", 21.5, -7.4, { tint: TOWN.walls.stoneCottage[0] });
+      this.put(this.out.things, "nets", 30.5, -5.4, { ry: 0.3 });
+      this.put(this.out.things, "crates", 14.4, -2.4, { tint: HULLS[0] });
+      for (let q = 0; q < 5; q++) this.put(this.out.green, "marram", 3 + q * 7.4, -d + 3 + (q % 2) * 2, { s: 1.5, ry: q });
+      return true;
+    }
+    if (this.far > 1.2 + type * 0.75 + (r - 0.5) * 0.7 && !(j === 0 && Math.abs(i) < 3) && !(j < 2 && i === 1)) {
       this.wild(w, d, v);
       return true;
     }
@@ -240,63 +288,35 @@ class Harbour extends Plan {
       this.fishMarket(w, d);
       return true;
     }
-    const tall = type >= 5 && this.far < [0, 0, 0, 0, 0, 1.9, 2.5, 4.4, 5.5][type] && !(j === 0 && Math.abs(i) === 1);
-    if (tall) {
-      this.patch(0, -d, w, 0, 0.03, "square");
-      const beside = Math.abs(i) <= 1 && j <= 1.2;
+    this.patch(0, -d, w, 0, 0.03, type >= 2 ? "square" : "gravel");
+    const tower = type >= 5 && TOWERS[`${i},${j}`];
+    if (tower) {
+      this.put(B, tower, w * 0.36, -d / 2, { tint: GLASS[v % 4], s: tower === "towerSail" ? 0.92 : 1 });
+      for (let q = 0; q < 4; q++) this.tree(w * 0.72 + (q % 2) * 7, -5 - q * 5, 0.9, q + v);
+      return true;
+    }
+    if ((type >= 5 && this.far > 1.6 && r < 0.75) || (type >= 3 && this.far > 1.2 && r > 0.5)) {
       for (let q = 0; q < 2; q++) {
-        const h = chance(i * 3 + q, j, 8);
-        const kind = beside || (type < 7 && this.far < 2.4 && Math.abs(i) < 2) ? (q ? "flatsSea" : "store") : h > 0.62 ? "towerSail" : h > 0.3 ? "towerDeck" : q ? "flatsSea" : "store";
-        this.put(B, kind, w * (0.26 + q * 0.48), -8.6 - chance(q, i + j) * 2, { tint: /tower/.test(kind) ? GLASS[(v + q * 3) % 4] : kind === "store" ? BRICKS[(v + q) % 4] : LIME[(v + q * 2) % 6], s: kind === "towerSail" ? 0.85 + h * 0.35 : 1 });
+        const flats = (v + q) % 2;
+        this.put(B, flats ? "bayFlats" : "wharfHouse", w * (0.25 + q * 0.5), -7.6, { tint: flats ? PAINT[(v + q * 3) % 8] : BRICKS[(v + q) % 4], s: 0.98 });
       }
-      if (j > 1.4) for (let q = 0; q < 2; q++) this.put(B, ["quayRow", "store", "flatsSea"][(v + q) % 3], w * (0.24 + q * 0.52), -20.8, { tint: (v + q) % 3 === 1 ? BRICKS[(v + q) % 4] : (v + q) % 3 ? LIME[(v + q) % 6] : PAINT[(v + q * 3) % 8], ry: Math.PI });
-      else for (let q = 0; q < 3; q++) this.tree(5 + q * ((w - 10) / 2), -d + 2.6, 0.7, q + v);
+      if (d > 24) this.quays(0.4, w - 0.4, -d + 1.2, Math.PI, v + 3);
       return true;
     }
-    if (type >= 4 || (type >= 3 && r > 0.4)) {
-      this.patch(0, -d, w, 0, 0.03, "paving");
-      for (let q = 0; q < 2; q++) {
-        const kind = ["quayRow", "store", "flatsSea"][(v + q * 2) % (this.far < 1.7 && type < 5 ? 2 : 3)];
-        this.put(B, kind, w * (0.26 + q * 0.48), -7.2, { tint: kind === "store" ? BRICKS[(v + q) % 4] : kind === "flatsSea" ? LIME[(v + q) % 6] : PAINT[(v + q * 5) % 8] });
-      }
-      for (let q = 0; q < 4; q++) this.tree(4 + q * ((w - 8) / 3), -d + 5, 0.7 + (q % 2) * 0.2, q + v);
-      return true;
-    }
-    if (type >= 2 && (r > 0.5 || (j === 0 && Math.abs(i) === 1))) {
-      this.patch(0, -d, w, 0, 0.03, "paving");
-      const n = 5;
-      for (let q = 0; q < n; q++) this.put(B, (v + q) % 2 ? "quayA" : "quayB", 0.5 + ((q + 0.5) * (w - 1)) / n, -6.4, { s: 0.965, tint: (v + q) % 2 ? PAINT[(v + q * 3) % 8] : LIME[(v + q) % 6] });
-      if (d > 19) for (let q = 0; q < 3; q++) this.tree(5 + q * ((w - 10) / 2), -d + 3, 0.6, q + v);
-      return true;
-    }
-    if (type < 3 && i === 1 && j === 1) {
-      // By the water: the boathouse and a net loft.
-      this.patch(0, -d, w, 0, 0.02, "sand", 0xd9c79a);
-      this.put(B, "boathouse", 7.5, -9.5, { tint: PAINT[3] });
-      this.put(B, "netloft", 21, -9, { tint: PAINT[6], ry: -0.06 });
-      this.put(this.out.things, "nets", 30, -5.4, { ry: 0.3 });
-      this.put(this.out.things, "crates", 15, -2.4, { tint: HULLS[0] });
-      for (let q = 0; q < 5; q++) this.put(this.out.green, "marram", 3 + q * 7.4, -d + 3 + (q % 2) * 2, { s: 1.5, ry: q });
-      return true;
-    }
-    // Cottages, each turned a little, on grass and sand.
-    this.patch(0, -d, w, 0, 0.02, "meadow");
-    const n = Math.max(2, Math.round(w / 12.5));
-    const lot = w / n;
-    for (let q = 0; q < n; q++) {
-      const k = v + q * 3 + (j > 0 ? 1 : 0);
-      const kind = ["cottageA", "cottageB", "netloft", "cottageA", "cottageB"][k % 5];
-      const x = (q + 0.5) * lot;
-      this.put(B, kind, x, -8 - chance(q, v) * 2.5, { tint: kind === "cottageB" ? LIME[k % 6] : PAINT[k % 8], ry: (chance(v, q) - 0.5) * 0.24 });
-      this.patch(x - 1.6, -4.6, x - 0.2, 0, 0.05, "gravel");
-      this.hedge(q * lot + 0.4, -0.6, x - 2.2, -0.6);
-      this.hedge(x + 0.4, -0.6, (q + 1) * lot - 0.4, -0.6);
-      if (k % 2) this.put(this.out.things, "nets", x + lot * 0.32, -2.8, { ry: 0.2 });
-      else this.put(this.out.things, "crates", x + lot * 0.34, -3, { ry: k, tint: HULLS[k % 6] });
-      this.put(this.out.green, "marram", q * lot + 0.5, -14.6, { s: 1.1, ry: k });
-    }
-    if (d > 20) for (let q = 0; q < 4; q++) q % 2 ? this.tree(3 + ((q + r) * (w - 5)) / 4, -d + 4, 0.8 + chance(q, v) * 0.35, q + v) : this.put(this.out.green, "marram", 3 + ((q + r) * (w - 5)) / 4, -d + 5, { s: 1.6 });
+    this.quays(0.5, w - 0.5, j === 0 ? -2.4 : -1.2, 0, i === 1 && j === 0 ? 0 : v);
+    if (d > 26) this.quays(0.5, w - 0.5, -d + 1.2, Math.PI, v + 4);
+    else for (let q = 0; q < 4; q++) q % 2 ? this.tree(3 + ((q + r) * (w - 5)) / 4, -d + 3.4, 0.8 + chance(q, v) * 0.35, q + v) : this.put(this.out.things, "nets", 3 + ((q + r) * (w - 5)) / 4, -d + 4);
     return true;
+  }
+  /** A row of the harbour's houses, and what stands in the gaps. */
+  private quays(x0: number, x1: number, z: number, ry: number, n: number) {
+    const f = Math.cos(ry);
+    this.street(TOWN, x0, x1, z, ry, n, 0.5).forEach((h, q, all) => {
+      if (q === all.length - 1) return;
+      const k = Math.floor(chance(n, q, 87) * 4);
+      if (k === 0) this.put(this.out.things, "crates", h.edge, z - f * 0.6, { ry: n + q, tint: HULLS[(n + q) % 6], s: 0.8 });
+      else if (k === 1) this.put(this.out.things, "buoys", h.edge, z - f * 0.6, { ry });
+    });
   }
   private fishMarket(w: number, d: number) {
     this.patch(0, -d, w, 0, 0.03, "square");
@@ -316,7 +336,7 @@ class Harbour extends Plan {
       if (q % 3 === 0) this.tree(x, z, 0.8 + chance(q, v, 6) * 0.5, q + v);
       else this.put(this.out.green, "marram", x, z, { s: 1 + chance(q, v, 7) * 0.9, ry: q });
     }
-    if (v % 4 === 0 && this.clear(w * 0.5, -14)) this.put(this.out.build, v % 8 ? "cottageB" : "boathouse", w * 0.5, -14, { tint: v % 8 ? LIME[v % 6] : PAINT[v % 8], ry: 0.2 });
+    if (v % 4 === 0 && this.clear(w * 0.5, -14)) this.put(this.out.build, v % 8 ? "stoneCottage" : "slipHouse", w * 0.5, -14, { tint: v % 8 ? TOWN.walls.stoneCottage[1] : TOWN.walls.slipHouse[1], ry: 0.2 });
   }
   protected traffic() {
     super.traffic();
@@ -360,6 +380,8 @@ export const place: Place = {
   folk: { own: ["fisher", "sailor", "netter"], town: ["plaid", "saree", "tee", "hoodie", "baker", "kurta", "denim", "granny", "schoolgirl"] },
   movers: ["trawler", "dory", "yacht", "ferry", "gull", "gullwing"],
   ground: { grass: [9, 0x93a860, 0.95], meadow: [9, 0x9db068, 0.95], square: [21, 0xc9c0ae, 0.85, SOFT.quay], paving: [7, 0xd5c8b2, 0.8, SOFT.quay], stone: [2, 0xddd2bd, 0.75, SOFT.quay], sand: [33, 0xe6d2a4, 0.95, SOFT.sand] },
+  walls: { under: [0.36, 0.17, 0.11], keep: 0.7 },
+  smoke: { smokeHouse: [[0.4, 9.1, 0, 1.2]], quayInn: [[3, 12.5, 0.7, 0.8]], stoneCottage: [[-4.1, 7.8, 0, 0.8]] },
   plan: Harbour,
   wet: { open: true, body: [0.018, 0.21, 0.34], shore: [0.1, 0.72, 0.66], calm: 0.075, swell: [0.24, 0.06], foam: 1, murk: 0.5, deep: 6 },
   stands: ["jetty"],
@@ -404,6 +426,11 @@ export const place: Place = {
     for (const x of [x0, x1]) {
       const r = [[x, 0.02, z1], ...row(x).filter((p) => p[2] < z1 - 0.5)];
       for (let i = 1; i < r.length; i++) x === x0 ? wall(x, r[i - 1][2], x, r[i][2], r[i - 1][1], r[i][1]) : wall(x, r[i][2], x, r[i - 1][2], r[i][1], r[i - 1][1]);
+    }
+    for (const p of piers(o)) {
+      wall(p.x0, p.z0, p.x0, z1);
+      wall(p.x1, z1, p.x1, p.z0);
+      wall(p.x1, p.z0, p.x0, p.z0);
     }
     const deep = b - 20;
     for (let i = 0; i < 6; i++) toe(x0 + ((x1 - x0) * i) / 6, x0 + ((x1 - x0) * (i + 1)) / 6, z1, -1);

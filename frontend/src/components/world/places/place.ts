@@ -39,6 +39,8 @@ export interface Place {
   sky?: { day?: number[]; dusk?: number[]; dawn?: number[]; night?: number[]; clouds?: number; /** Clouds this much higher (0 to 0.5), where something tall stands on the horizon. */ lift?: number; /** The light the ground throws up. */ ground?: number; /** How much nearer (above 1) or further the haze begins. */ haze?: number; };
   /** What lies on whatever faces up (snow), and what gathers at the foot of walls (sand). */
   top?: { colour: number; much: number };
+  /** Old walls: what shows where the plaster has gone (as light, 0 to 1), and how much of it stays (0.6 a good deal gone, 0.75 hardly any). */
+  walls?: { under: [number, number, number]; keep: number };
   foot?: { colour: number; much: number; high: number };
   /** What falls or drifts through the air. */
   air?: { kind: "snow" | "dust" | "petal"; many: number; colour: number };

@@ -78,11 +78,16 @@ def gap(x, y, w, h, kind="rect", **k):
     return dict(x=x, y=y, w=w, h=h, kind=kind, what="gap", **k)
 
 
+def off(s):
+    """How far aside this model is built from the others (folk.py _Shift)."""
+    return getattr(s.m, "_x", 0.0)
+
+
 def aged(s, ops, y0, y1, worn=True):
     """Marks the wall just made: rain below sills and ledges, bare edges."""
     p = s.m.nodes[s.m.node][-1]
     A = np.linalg.inv(s.m.M[-1])
-    P = p["P"] @ A[:3, :3].T + A[:3, 3]
+    P = (p["P"] - (off(s), 0, 0)) @ A[:3, :3].T + A[:3, 3]
     N = p["N"] @ A[:3, :3].T
     M = p["M"].copy()
     run = np.clip(1 - (y1 - P[:, 1]) / 1.3, 0, 1) * 0.7

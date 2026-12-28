@@ -43,7 +43,7 @@ export interface Parcel {
   /** Its cloth stirs in the wind. */
   cloth?: boolean;
   rust?: boolean;
-  aged?: boolean;
+  aged?: { under: [number, number, number]; keep: number } | null;
 }
 
 const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);

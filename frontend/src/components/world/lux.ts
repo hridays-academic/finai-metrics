@@ -482,7 +482,7 @@ void main() {
     if (layer == 8.0) {
       float low_ = smoothstep(2.2, 0.0, vSelf.y) * 0.07 + worn * 0.05 + stain * 0.03; float keep = a1.b * 0.66 + a2.r * 0.24 + texture2D(uNoise, q * 1.9).a * 0.1 + low_; float up_ = texture2D(uNoise, (q + vec2(0.05, 0.09)) * vec2(0.034, 0.045) + seed_).b * 0.66 + texture2D(uNoise, (q + vec2(0.05, 0.09)) * 0.27 + seed_).r * 0.24 + texture2D(uNoise, (q + vec2(0.05, 0.09)) * 1.9).a * 0.1 + low_;
       float gone = smoothstep(FALLEN, FALLEN + 0.008, keep); float lip = gone * (1.0 - smoothstep(FALLEN, FALLEN + 0.02, up_)); float rim = smoothstep(FALLEN - 0.022, FALLEN, keep) * (1.0 - gone);
-      vec3 brick_ = pixelAt(tx, 1.0, dx, dy).rgb * 2.0 * vec3(0.36, 0.135, 0.075); col = mix(col, brick_ * (1.0 - 0.45 * lip), gone); col = mix(col, vec3(0.62, 0.55, 0.45), rim * 0.4); rough = mix(rough, 0.92, gone);
+      vec3 brick_ = pixelAt(tx, 1.0, dx, dy).rgb * 2.0 * UNDER; col = mix(col, brick_ * (1.0 - 0.45 * lip), gone); col = mix(col, vec3(0.62, 0.55, 0.45), rim * 0.4); rough = mix(rough, 0.92, gone);
     }
     float run = texture2D(uNoise, vec2(q.x * 0.55, q.y * 0.03) + seed_).g * 0.6 + texture2D(uNoise, vec2(q.x * 1.7, q.y * 0.06)).r * 0.4; col *= 1.0 - vec3(0.44, 0.48, 0.52) * stain * (0.35 + 0.65 * smoothstep(0.38, 0.66, run));
     float damp = smoothstep(1.5, 0.0, vSelf.y + (a2.b - 0.5) * 1.7); col *= mix(vec3(1.0), vec3(0.66, 0.62, 0.55), damp * 0.75);
@@ -653,7 +653,7 @@ export interface Wear {
   tint?: boolean;
   bones?: { value: Texture | null };
   moves?: boolean;
-  aged?: boolean; // walls of an old town (models/depth.py)
+  aged?: { under: [number, number, number]; keep: number } | null; // walls of an old town (models/depth.py)
   rust?: boolean; // boats that have been at sea for years
   cloth?: boolean; // canvas in it stirs in the wind
   rooms?: boolean;
@@ -1059,7 +1059,7 @@ export class Lux {
     if (w.moves || w.bones) d.MOVES = "";
     if (w.rooms) d.ROOMS = "";
     if (w.rust && this.level !== "low" && skin === "solid") d.RUST = "";
-    if (w.aged && this.level !== "low" && skin === "solid") Object.assign(d, { AGED: "", FALLEN: "0.62" });
+    if (w.aged && this.level !== "low" && skin === "solid") Object.assign(d, { AGED: "", FALLEN: w.aged.keep.toFixed(3), UNDER: `vec3(${w.aged.under.map((v) => v.toFixed(3)).join(", ")})` });
     if (w.cloth && skin === "solid") d.CLOTH = "";
     if (w.ground) d.GROUND = "";
     if (skin === "coat") d.COAT = "";
