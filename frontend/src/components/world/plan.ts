@@ -207,6 +207,7 @@ export class Plan {
           this.at = [left, z];
           this.far = Math.hypot(Math.abs(i) * 0.94, jj * 0.94);
           this.block(i, jj, w, d);
+          this.laid.push([left - 3, z - d - 3, left + w + 3, z + 3]);
           if (city && this.far > 1.2) this.lots.push({ x0: left, z0: z - d, x1: left + w, z1: z, far: this.far });
           this.at = [0, 0];
           if (s) this.patch(left - 2, z + 0.5, left + w + 2, z + LANE - 0.5, 0.045, "asphalt");
@@ -219,6 +220,7 @@ export class Plan {
     this.nearBank();
     if (city) this.bridges([px0 - LANE / 2 - 1, colX(-4) - ROAD / 2 - 8]);
     this.behind(rowZ, az, wide);
+    this.afar(rowZ(Math.min(nz, Math.ceil(REACH[type]) + 1)) - BLOCK_D - LANE);
     for (const dir of [1, -1] as const) this.out.lanes.push({ z: m0 + (dir > 0 ? 1.85 : ROAD - 1.85), dir, from: -wide * 0.9, to: wide * 0.9 });
     this.passersBy(px0, px1, m0);
     this.traffic();
@@ -247,6 +249,38 @@ export class Plan {
   /** Whether a block may stand here at all. */
   protected dry(_x0: number, _z0: number, _x1: number, _z1: number) {
     return true;
+  }
+  /** What lies between the last row and the hills, as seen from the air: a patchwork of fields, hedges between them, and woods. */
+  private laid: [number, number, number, number][] = [];
+  protected afar(z: number) {
+    const crops = [0xd9bf62, 0x8fb84e, 0xc79f58, 0xe6d27a, 0x6fae4c, 0xb9c763, 0x9cc254];
+    const { lean } = this.o;
+    for (let j = 0; z > -470; j++) {
+      const deep = 27 + chance(j, 1, 91) * 20;
+      for (let x = -900 + chance(j, 2, 91) * 40, i = 0; x < 420; i++) {
+        const w = 30 + chance(i, j, 92) * 42;
+        if (this.laid.some(([x0, z0, x1, z1]) => x < x1 && x + w > x0 && z - deep < z1 && z > z0)) {
+          x += 7; // (the town has this ground)
+          continue;
+        }
+        const kind = chance(i, j, 93);
+        const bend = (chance(i, j, 94) - 0.5) * 3;
+        if (kind < 0.7) {
+          this.patch(x, z - deep, x + w - 2, z - 2, 0.03, "field", crops[Math.floor(chance(i, j, 95) * 7)]);
+          this.patch(x + w - 1.6, z - deep - bend, x + w - 0.5, z - 1.4, 0.03, "field", 0x4d8a3f, 1.5);
+          this.patch(x, z - 1.5, x + w - 1.6, z - 0.5, 0.03, "field", 0x4d8a3f, 1.3);
+          if (chance(i, j, 96) > 0.35) this.put(this.out.green, "round", x + w - 1, z - deep * chance(i, j, 97), { s: 1 + chance(i, j, 98) * 0.5, ry: i });
+        } else {
+          // (A wood, close together in its middle.)
+          const n = lean ? 4 : kind > 0.86 ? 13 : 6;
+          for (let q = 0; q < n; q++) this.put(this.out.green, q % 3 ? "pine" : "round", x + w * (0.12 + 0.76 * chance(q, i, j + 40)), z - deep * (0.12 + 0.76 * chance(q, j, i + 60)), { s: 1.1 + chance(q, i, 99) * 0.6, ry: q });
+        }
+        x += w;
+      }
+      z -= deep + 1;
+      // (A lane now and then.)
+      if (j % 3 === 1) this.patch(-900, z - 4, 420, z - 0.6, 0.035, "gravel"), (z -= 5);
+    }
   }
   /** What closes the view behind the town. */
   protected behind(rowZ: (j: number) => number, az: number, wide: number) {

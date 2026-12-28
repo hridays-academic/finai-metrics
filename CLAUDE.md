@@ -181,6 +181,8 @@ Schema v29 adds `skyline_lookups` and `skyline_answer_counts` (no player in eith
 must never be sent before a turn's result.
 "Same meaning, same score" (28 Dec): the whole meaning is compared before single words (`skyline_meaning.py`; `tests/test_skyline_meaning.py` fails the build).
 Buildings follow "The building standard" and every horizon is a model from `models/peaks.py` (`models/make.sh far <id>`), both in docs/claude/design-system.md.
+**Phase 39 (the Soaring sky; branch `skyline`, preview only):** the ground is drawn all through an 85; the plane's jump from behind the town to in front of it hides behind a bank of clouds
+(`engine.fly`, `Flight.hop`). Every place must pass "From the air, the ground is clear and could only be this place."
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

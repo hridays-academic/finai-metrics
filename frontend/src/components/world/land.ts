@@ -537,6 +537,10 @@ export class Land {
     this.gleam.points.visible = false;
   }
 
+  /** What stands on the horizon goes along with an 85 for a while. */
+  slide(by: Vector3) {
+    this.range?.root.position.copy(by);
+  }
   dispose() {
     for (const c of Object.values(this.crowds)) c.dispose();
     this.folk.dispose();

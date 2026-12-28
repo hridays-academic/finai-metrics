@@ -77,6 +77,7 @@ class Harbour extends Plan {
     if (x0 < b.x1 && x1 > b.x0 && z1 < b.z1 + 14) return false;
     return z0 > Math.max(shoreAt(b.back, x0), shoreAt(b.back, x1)) + 9;
   }
+  protected afar() {}
   protected behind(_rowZ: (j: number) => number, az: number) {
     const b = basin(this.o);
     const { type, door } = this.o;

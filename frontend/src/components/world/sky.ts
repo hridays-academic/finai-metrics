@@ -308,7 +308,7 @@ export class Sky {
     LIGHT.uFogMax.value = 0.94;
     this.cloudFog.value = 0.26 + 0.42 * p + 0.2 * du;
 
-    for (const c of this.clouds) c.position.y = 8 + Math.tan(((c.userData.high + this.lift) * up * Math.PI) / 180) * (away * 0.8 - c.position.z);
+    for (const c of this.clouds) c.position.y = 8 + Math.tan(((c.userData.high + this.lift) * up * Math.PI) / 180) * (away * 0.8 - c.position.z + this.slid.z);
     const b = bodies({ ...d, p });
     b.sun[1] += this.low * (1 - Math.min(1, b.sun[1]));
     b.moon[1] += this.low * (1 - Math.min(1, b.moon[1]));
@@ -318,7 +318,7 @@ export class Sky {
       const el = (((1 - at[1]) / 0.84) * up * Math.PI) / 180;
       const v = new Vector3(-Math.sin(a) * Math.cos(el), Math.sin(el), -Math.cos(a) * Math.cos(el));
       for (const x of s) {
-        x.position.copy(v).multiplyScalar(880);
+        x.position.copy(v).multiplyScalar(880).add(this.slid);
         x.visible = at[1] < 1.3;
       }
       return v;
@@ -362,6 +362,14 @@ export class Sky {
     this.starMat.uniforms.uOn.value = this.starsWere + (1 - this.starsWere) * k;
   }
   private starsWere = 0;
+
+  private slid = new Vector3();
+  /** Everything far off goes along with an 85, so it never jumps when the place below changes. */
+  slide(by: Vector3) {
+    if (by.equals(this.slid)) return;
+    for (const o of [...this.clouds, this.sun, this.moon]) o.position.add(by).sub(this.slid);
+    this.slid.copy(by);
+  }
 
   /** Follow the camera, and let clouds drift. */
   tick(camera: Camera, dt: number, still: boolean) {

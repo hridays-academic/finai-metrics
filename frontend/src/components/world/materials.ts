@@ -631,7 +631,8 @@ export function skyMaterial(): ShaderMaterial {
           // Beyond the air: black, and a thin bright line where the Earth ends.
           float e = max(d.y + SPACE_DIP, 0.0); float day = 1.0 - uNight;
           vec3 k = vec3(0.0015, 0.003, 0.013) + vec3(0.02, 0.11, 0.42) * exp(-e * 13.0) * mix(0.35, 1.0, day) + vec3(0.3, 0.62, 1.0) * exp(-e * 46.0) * mix(0.3, 1.0, day);
-          c = mix(c, k, uSpace);
+          // (Deep blue first, then black: straight to black would be grey on the way.)
+          c = mix(mix(c, skyCol(1.0) * 0.8 + vec3(0.1, 0.24, 0.5) * exp(-e * 5.0) * mix(0.25, 1.0, day), min(1.0, uSpace * 2.2)), k, smoothstep(0.3, 1.0, uSpace));
         }
         float s = max(dot(d, uSunDir), 0.0);
         c += uSunGlow * (pow(s, 6.0) * 0.22 + pow(s, 42.0) * 0.4) * (1.0 - uSpace * 0.86);

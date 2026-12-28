@@ -3,6 +3,7 @@
 // and lamps, between old houses that lean over it. Eight kinds of house stand
 // near you, never two alike side by side; behind them the homes climb a hill,
 // with kites over the roofs. The water before you is a long tank with steps.
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Vector3 } from "three";
 import { SOFT, layLand, layRiver, type Bank } from "../ground";
 import { BLOCK_D, BLOCK_W, chance, LANE, Plan, ROAD, type Gear, type Homes, type TownPlan, type TownSize } from "../plan";
@@ -104,6 +105,7 @@ class Bazaar extends Plan {
     for (const x of [px0 - 17, px0 - 41, px1 + 17, px1 + 41]) this.put(T, "garland", x, m0 + 4.65, { s: 1.19, ry: Math.PI / 2 });
   }
 
+  protected afar() {}
   protected behind(_rowZ: (j: number) => number, az: number) {
     const o = this.o;
     // Nothing of the market's stands in the street, or in its houses.
@@ -120,7 +122,7 @@ class Bazaar extends Plan {
       for (let i = -34; i <= 34; i++) {
         const x = i * 8.6 * k + (r % 2) * 4.3 + (chance(i, r, 51) - 0.5) * 1.6;
         const z = footAt(o, x) - (7 + r * 11.5) * k - chance(i, r, 52) * 2;
-        if (!this.inView(x, z, az, o.dist) || Math.abs(x) > 250 * k) continue;
+        if (Math.abs(x) > 250 * k) continue;
         const here = rise(o, x, z);
         const full = Math.min(0.95, 0.5 + o.type * 0.16) - r * 0.035 - Math.abs(x + 62) / (520 * k);
         if (chance(i, r, 53) > full) {
@@ -128,6 +130,15 @@ class Bazaar extends Plan {
           continue;
         }
         this.put(B, HOMES[(i * 2 + r + 90 + (chance(i, r, 60) > 0.6 ? 1 : 0)) % 3], x, z, { y: here + 0.1, s: k * (0.86 + chance(i, r, 57) * 0.16), ry: (chance(i, r, 58) - 0.5) * 0.7, tint: PALER[Math.floor(chance(i, r, 59) * 8)] });
+      }
+    // Trees along the dry fields, to the left as far as you see from the air.
+    if (o.type >= 3)
+      for (let i = 0; i < (o.lean ? 60 : 190); i++) {
+        const x = -540 + 480 * chance(i, 81);
+        const z = footAt(o, x) - 20 - 290 * chance(i, 82);
+        const y = rise(o, x, z);
+        if (y < 0.4 || B.some((b) => Math.hypot(b.x - x, b.z - z) < 9)) continue;
+        this.put(G, chance(i, 83) > 0.3 ? "round" : "flametree", x, z, { y: y - 0.2, s: 0.95 + chance(i, 84) * 0.5, ry: i });
       }
     // Kites over the roofs.
     const many = o.lean ? 4 : 9;
@@ -455,13 +466,26 @@ export const place: Place = {
     const step = o.lean ? 11 : 7.5;
     const wide = 75 * 7.5;
     const z1 = backOf(o) + 40;
-    const slopes = layLand(-wide, z1 - Math.ceil((DEEP + 60) / step) * step, wide, z1, step, (x, z) => slope(o, x, z), (_x, _z, y) => (y < -0.27 ? null : ["grass"]), (x, z) => {
+    const z0 = z1 - Math.ceil((DEEP + 60) / step) * step;
+    // Dry fields beyond the last homes, each a colour of its own.
+    const k = o.type >= 5 ? 1.5 : 1;
+    const crops = [0xd8b25e, 0xc4924a, 0xa3a64c, 0xb98a4e, 0xe0c47a, 0x8f9f48];
+    const field = (x: number, z: number) => {
+      const d = footAt(o, x) - z;
+      if (d < 16 || (d < 155 * k + 20 * Math.sin(x * 0.04) && Math.abs(x + 20) < 236 * k)) return 0;
+      const j = Math.floor(z / (step * 3));
+      const i = Math.floor((x + chance(j, 3, 71) * 60) / (step * (4 + Math.floor(chance(j, 4, 71) * 3))));
+      return chance(i, j, 72) < 0.68 ? crops[Math.floor(chance(i, j, 73) * 6)] : 0;
+    };
+    const high = (x: number, z: number) => slope(o, x, z);
+    const fields = layLand(-wide, z0, wide, z1, step, high, (x, z, y) => (y >= -0.27 && field(x, z) ? ["field", field(x, z)] : null));
+    const slopes = layLand(-wide, z0, wide, z1, step, high, (x, z, y) => (y < -0.27 || field(x, z) ? null : ["grass"]), (x, z) => {
       // Trodden earth where the houses are, green higher up.
       const k = smooth(60, 170, footAt(o, x) - z + 18 * Math.sin(x * 0.05));
       const mix = (a: number, b: number) => Math.round(a + (b - a) * k);
       return (mix(0xd2, 0x93) << 16) | (mix(0xa6, 0xac) << 8) | mix(0x7a, 0x58);
     });
-    return slopes;
+    return mergeGeometries([slopes, fields]);
   },
   // Dry hills behind it, one after the other, with rock showing through.
   range: { rock: [0x7a5a44, 0xc09a74], cover: [0xb3b06a, 0x94a35a], holds: 0.13, trees: { round: true, colours: [0x5f8a3e, 0x6f9440, 0x4f7a42] } },

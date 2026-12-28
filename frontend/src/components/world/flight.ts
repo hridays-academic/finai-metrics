@@ -209,6 +209,12 @@ export class Flight {
     at.y = C;
   }
 
+  /** From where the way out ends to where the way home starts. */
+  hop(out: Vector3) {
+    this.out.at(this.L1, this.p);
+    return this.back.at(0, out).sub(this.p);
+  }
+
   /** How much of the camera is with the plane (0 at home, 1 in flight). A 50 and a 25 are watched from home. */
   joined(t: number) {
     return this.tier < 2 ? smooth(span(t, 0.02, 0.45)) * (1 - smooth(span(t, 0.72, this.tier === 0 ? 1.12 : 1.14))) : 0;

@@ -87,6 +87,7 @@ class Desert extends Plan {
     if (a < w.x0 - 9) super.backStreet(a, w.x0 - 0.8, z, j);
     super.backStreet(w.x1 + 0.8, b, z, j);
   }
+  protected afar() {}
   protected behind(_rowZ: (j: number) => number, az: number) {
     const o = this.o;
     const w = oasis(o);

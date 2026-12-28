@@ -77,6 +77,7 @@ const runX = (c: ReturnType<typeof cable>, d: number) => c.a.x - 32 + d * 0.3 + 
 const RUN = 8.5;
 
 class Snow extends Plan {
+  protected afar() {}
   protected behind(_rowZ: (j: number) => number, az: number) {
     const o = this.o;
     const c = cable(o);
@@ -130,14 +131,14 @@ class Snow extends Plan {
     // The woods, thinner towards the top.
     const wide = Math.min(330, 150 + o.dist * 1.1);
     const step = o.lean ? 19 : o.type >= 5 ? 12 : 13;
-    for (let x = -wide, i = 0; x < wide; x += step, i++)
+    for (let x = o.type >= 5 && !o.lean ? -540 : -wide, i = 0; x < wide; x += step, i++)
       for (let d = 7, j = 0; d < 215; d += step, j++) {
         const px = x + (chance(i, j, 11) - 0.5) * step * 0.9;
         const pz = footAt(o, px) - d - (chance(j, i, 12) - 0.5) * step * 0.8;
         const dd = footAt(o, px) - pz;
         // (A grown city has thick woods with clearings between them, so the slope isn't bare behind it.)
         const thin = o.type >= 5 && !o.lean ? 0.32 - wild(px / 62, pz / 40, 3) * 1.5 : 0.16 + dd / 420;
-        if (dd < 5 || chance(i, j, 13) < thin || !this.inView(px, pz, az, o.dist)) continue;
+        if (dd < 5 || chance(i, j, 13) < thin || (!this.inView(px, pz, az, o.dist) && (o.type < 4 || o.lean))) continue;
         if (Math.abs(px - runX(c, dd) + 1) < RUN + 6.5 || besideCable(c, px, pz) < 9 || Math.hypot(px - c.a.x, pz - c.a.z) < 17 || Math.hypot(px - c.b.x, pz - c.b.z) < 16) continue;
         const clump = chance(j, i, 14) > 0.42;
         this.put(this.out.green, clump ? "firs" : "fir", px, pz, { y: rise(o, px, pz + (clump ? 3 : 0.5)) - 0.35, s: 0.8 + chance(i, j, 15) * 0.5, ry: chance(i, j, 16) * 6.28 });

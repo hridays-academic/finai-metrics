@@ -383,6 +383,7 @@ Every place, now and later, is checked against this before it is shown to Hriday
 12. 60 pictures a second in Chrome at rest, at least 58 in flights, every pixel drawn. No blur to buy speed. A place still downloads about 2 MB at most and the whole game stays near 17 MB. On Medium and Low, drop effects before sharpness.
 
 13. The horizon is made, not painted: real ridges, cliffs or shores, sharp at full size, with thin air only on the farthest (phase 38).
+14. From the air, the ground is clear and could only be this place (phase 39).
 
 **The building standard (Phase 38, 28 Dec 2026).** Always judged in one picture with your own shed or store. "A building fails if it looks like it came from a cheaper game."
 
@@ -400,6 +401,12 @@ Full detail near you, painted detail only far off, and the change between them c
 `models/make.sh place <id> [draft] [only=a,b]` builds three levels of detail (`only=` keeps nothing else, so end with a full build). The place's file gives a `Homes`:
 `size` (wide, deep), `order`, `walls` (paints). `street()` in `plan.ts` sets a row, never two alike together, and a back row takes only houses shallow enough for the ground behind the front one.
 `gear()` says what stands outside the doors. Keep the largest file near 4 MB.
+
+**The Soaring sky (Phase 39, 28 Dec 2026).** The white block was one flat sheet 3,200 across, laid under the plane while the land was hidden: it covered a jump, because the way out ends
+behind the town and the way home starts in front of it. Now the land is always drawn. The jump happens in one picture, while a bank of clouds (`brow` in `engine.ts`) hides the ground;
+`Flight.hop` says how far it is, and the horizon, far clouds and sun slide along (`slide`) so nothing out there moves. The 85's clouds are `wide`; a 100 melts from ground to Earth and back
+(`keepPicture`), with no white. What lies between the town and the hills is each place's own: `afar()` in `plan.ts` (the village's fields), or its slopes and dunes.
+Look with `PLACE=<id> node scripts/skyline/flight.mjs <out> 1 8 light 1440x900 500` (`FROM`, `TO` in ms for a closer look).
 
 **The horizon.** `models/peaks.py` makes it: a height at every point, ridges, rain cutting gullies, then light and open sky worked out once and kept in the points.
 `models/make.sh far <id>` writes `<id>-far1.glb`, `-far2.glb` (plain devices) and `-far.json` (where trees stand); run the file alone with a folder to draw quick pictures.

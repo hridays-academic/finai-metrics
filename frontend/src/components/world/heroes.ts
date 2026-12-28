@@ -109,6 +109,9 @@ export function fillWater(all: Model["marks"], group: Group, pools: NonNullable<
   group.userData.wet = wet;
 }
 
+/** How tall each building is, before it is loaded. */
+export const heightOf = (type: number) => (HEROES[type] ?? HEROES[HEROES.length - 1]).height;
+
 /** Middle, width, height, turn and lean of each window (models/windows.py). */
 type Pane = [number, number, number, number, number, number, number];
 const PANE = new PlaneGeometry(1, 1);

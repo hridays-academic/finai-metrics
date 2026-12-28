@@ -1,6 +1,6 @@
 // Phase 30: one flight as a strip of pictures, taken on a clock of our own, so
 // every picture is exact however slow the machine is. Local dev server only.
-// node scripts/skyline/flight.mjs <out dir> <tier 0..4> <level> [mode=light|dark] [WxH] [every ms] [seat] [q]
+// node scripts/skyline/flight.mjs <out dir> <tier 0..4> <level> [mode=light|dark] [WxH] [every ms] [seat] [q]  (PLACE=harbour for another place)
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 const [out, tier, level, mode = "light", size = "1280x800", every = "250", seat = "behind", q = "1"] = process.argv.slice(2);
@@ -22,7 +22,7 @@ await p.addInitScript(() => {
   window.step = (ms) => { now += ms; const run = queue; queue = []; for (const [, f] of run) f(now); };
 });
 const box = width < height ? "0,0.06,1,0.5" : "0.02,0.12,0.6,0.8";
-await p.goto(`${process.env.BASE ?? "http://127.0.0.1:5173"}/scripts/skyline/lab.html?level=${level}&q=high&feats=&tiers=&box=${box}&mode=${mode}`);
+await p.goto(`${process.env.BASE ?? "http://127.0.0.1:5173"}/scripts/skyline/lab.html?level=${level}&q=high&feats=&tiers=&box=${box}&mode=${mode}${process.env.PLACE ? `&place=${process.env.PLACE}` : ""}`);
 await p.waitForFunction("window.ready && window.world.plane", null, { timeout: 40000 });
 await p.waitForTimeout(Number(process.env.WAIT ?? 4000));
 await p.evaluate(async (s) => (await import("/src/lib/rise.ts")).setSeat(s), seat);
@@ -37,8 +37,10 @@ const { all } = await p.evaluate(async ([t, q, l]) => {
 }, [Number(tier), Number(q), Number(level)]);
 let n = 0;
 const fine = 1000 / 60;
-for (let t = 0; t <= all + 250; ) {
-  await p.screenshot({ path: `${out}/f${String(n++).padStart(3, "0")}.png` });
+const [from, to] = [Number(process.env.FROM ?? 0), Number(process.env.TO ?? 1e9)]; // only between these two moments (ms)
+const last = Math.min(all + 250, to);
+for (let t = 0; t <= last; ) {
+  if (t >= from && t <= to) await p.screenshot({ path: `${out}/f${String(n++).padStart(3, "0")}.png` });
   const k = Math.round(Number(every) / fine);
   await p.evaluate(([k, f]) => { for (let i = 0; i < k; i++) window.step(f); }, [k, fine]);
   t += k * fine;
