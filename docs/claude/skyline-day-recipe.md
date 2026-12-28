@@ -198,3 +198,14 @@ scripts/test_local.sh -q tests/test_skyline_days.py                  # checks ev
 
 `tests/test_skyline_days.py` finds new day files by itself. It checks the length of each question, that every way of saying an
 answer leads to that answer, that nothing sent before the finish has a word from `secret`, and the 95% and 2% marks.
+
+## Same meaning, same score (phase 38, 28 Dec 2026)
+
+"Testing the cake", "cake tester" and "taste the cake" are one answer. `services/skyline_meaning.py` turns an answer into its meaning (who does it, small words,
+plurals and word order don't matter; a few plain twins such as repair and mend do count as one), and the marking compares the whole meaning before any single word.
+
+- One meaning may stand at one score only. The build stops and names the two rows if it doesn't.
+- `apart: a ; b` under a question names ways that only look the same ("colours" on a box is not "colouring"). Read every merge before trusting it.
+- An answer three or more of the test answers lead to can't be worth 85 or 100 (`test_the_hard_levels_are_hard_to_get`).
+- After changing a list: `.venv/bin/python scripts/skyline_lessons_build.py`, then `scripts/skyline_forms_check.py` (every answer as an action, a person and a phrase, about 25 seconds),
+  then `scripts/test_local.sh -q tests/test_skyline_lessons.py tests/test_skyline_meaning.py`.

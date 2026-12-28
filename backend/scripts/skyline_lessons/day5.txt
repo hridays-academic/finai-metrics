@@ -35,7 +35,7 @@ link: The box has jobs to do. It keeps the food safe, gives you the facts and tr
 kinds: cereal boxes often show one to catch your eye.
 fits 50: animal vitamin fruit nut
 never: vehicle machine public_building furniture
-apart: colour
+apart: colour ; colours ; color ; colors
 answers:
 100 | It fills the back of the box, so people read it at breakfast. | mask to cut out = a mask to cut out = cut out = cut outs = stickers
 100 | The factory can trace one bad box back to one morning. | batch number = lot number = batch code = serial number = numbers = code = batch no ; patent number = copyright sign = registered mark
@@ -44,11 +44,11 @@ answers:
 85 | A few well chosen words can sell a box. | health claims = healthy = healthy sign = low fat = no added sugar = natural = organic = good for your heart ; gluten free = high in fibre = no artificial colours ; new recipe sign = new = new sign = new improved = new flavour sign = original
 85 | It shows how to use it, store it or get rid of it. | storage advice = keep in a cool dry place = store in a dry place = storage instructions
 85 | People who follow a rule about food can see at once if it's for them. | green dot for veg = green dot = vegetarian sign = veg mark = vegan sign = vegan label = vegetarian symbol ; halal sign = halal = kosher sign = kosher ; fssai number = licence number = food licence = quality mark = safety mark = certificate = fair trade mark
-85 | It fills the back of the box, so people read it at breakfast. | fun facts = facts = a story = story = joke = comic = comic strip = animal facts = did you know = history of the brand ; cards to collect = map = a map = colouring = things to cut out
+85 | It fills the back of the box, so people read it at breakfast. | fun facts = facts = a story = story = joke = comic = comic strip = animal facts = did you know = history of the brand ; map = a map = colouring = colouring page = colouring in = things to cut out
 85 | A face people trust can lend that trust to the box. | sports star = famous sports person = famous person = footballer = athlete = celebrity = cricketer = olympic athlete = superhero = film characters = movie characters = disney characters
 50 | The law says buyers must be able to see what's inside. | allergy warning = allergy information = allergens = alergy info = allergy info = contains nuts = may contain nuts
 50 | The till reads it in a second. | qr code = qr codes
-50 | Something to win or to do makes people pick this box. | competition = contest = win a prize = a competition ; crossword ; quiz = a game or puzzle = colouring page = spot the difference ; riddles
+50 | Something to win or to do makes people pick this box. | competition = contest = win a prize = a competition ; cards to collect ; crossword ; quiz = a game or puzzle = spot the difference ; riddles
 50 | The numbers help people choose what's good for them. | calories = calorys = energy = kcal = kilojoules ; vitamins = vitamens = minerals = iron ; vitamin d = calcium ; sugar content = quantity of sugar = amount of sugar = salt = fat ; fibre ; protein = carbohydrates = fiber = whole grain = salt content ; serving size = portion size = how much to eat = portion
 50 | A few well chosen words can sell a box. | slogan = slogen = tagline = catchphrase ; extra free = 20% extra free = more free = family size = bigger box = value pack ; coupon = voucher = money off coupon = discount = offer = special offer = coupons = save money sign
 50 | If something is wrong, the buyer knows whom to ask. | address = maker's address = adress = company address = where it is made = factory address = address of the company ; phone number = customer service number = toll free number = telephone number = telephone of the company = helpline = contact number = customer care ; website = web address ; email = social media names = social media = instagram = internet address = email address ; country it was made in = made in india = country = made in = country of origin = where it comes from
@@ -61,7 +61,7 @@ answers:
 25 | It tells you how long the food stays good. | best before date = expiry date = date = expirey date = use by date = sell by date = the date until you can eat it = expiration date = best before = manufacturing date = dates = packed on date
 25 | The till reads it in a second. | barcode = bar code = bar kode = barcodes = scan code = lines you scan
 25 | Buyers compare it with the box next to it. | price = mrp = price tag = the cost = cost ; weight = net weight = how many grams = grams = size = the size = quantity = weight in grams = 500g = amount = how much it weighs
-25 | Bright boxes stand out in a long row. | bright colours = colour ; red = yellow = blue = design = pattern = patterns ; flavour = flavor = the flavour = type of cereal = taste = chocolate flavour = type
+25 | Bright boxes stand out in a long row. | colours = bright colours = colour = colors = color ; red = yellow = blue = design = pattern = patterns ; flavour = flavor = the flavour = type of cereal = taste = chocolate flavour = type
 25 | Something to win or to do makes people pick this box. | free toy = free toy inside sign = free gift = toy = prize offer = prize = gift inside = toys = free gift inside ; game = puzzle = puzzles ; maze = games = word search = a maze
 25 | A face people trust can lend that trust to the box. | signature = maker's signature = founder's picture = founder
 25 | The factory can trace one bad box back to one morning. | small print = r in a circle = printer's mark = copyright = tiny colour dots
@@ -69,7 +69,7 @@ answers:
 25 | Part of the look is the box itself. | window = plastic window = cardboard
 25 | It's there to make you pick it up. | big letters ; tony the tiger = coco the monkey = coco monkey = snap crackle and pop ; cereal = cornflakes = flakes = the cereal ; splash of milk = bowl of milk ; spoon of cereal ; kelloggs = nestle ; sports person ; orange = green
 25 | The law makes the company print it. | nutrition label ; expiry ; contains milk = allergy ; carbs ; how much is in it = 500 grams
-25 | There's plenty of room, so the company uses it. | join the dots = colouring in ; prizes = win a holiday ; frog = dinosaur
+25 | There's plenty of room, so the company uses it. | join the dots ; prizes = win a holiday ; frog = dinosaur
 no | That isn't on a cereal box. What's printed there to help sell it? | car engine = my homework = water = moon = shoes = phone = my mum = table = sand = petrol = rain = music = bed = trousers = real dog = tree = hospital = glass = swimming pool = internet = lock = train = snow = metal = air conditioning = key = bank = wood = sea = battery = a window that opens onto the garden = football match = elephant that is alive
 
 [3] delegation | The party plan
@@ -79,7 +79,7 @@ link: You can't do everything yourself, so you trust somebody with one part. In 
 apart: getting presents
 answers:
 100 | Nobody ever thinks of this job until it's too late. | popping balloons afterwards = pop balloons ; first aid = first aid kit = check allergies = ask about allergies = allergies ; keep my brother away from the cake = keeping my brother away from the cake = tell the neighbours ; warn the neighbours = lost property = check the weather = plan b for rain = refill the toilet paper = keep the toilet clean
-85 | Your friend can decide, as long as you've agreed how much to spend. | choosing a theme = theme = choose the theme = costumes = fancy dress = choose costumes ; rent a bouncy castle = bouncy castle = book a bouncy castle = book a magician = book a clown = hire a band = booking the dhol = dhol = book a band = entertainment = entertainer = hire a clown
+85 | Your friend can decide, as long as you've agreed how much to spend. | choosing a theme = theme = choose the theme = costumes = fancy dress = choose costumes ; book a magician = book a clown = hire a band = booking the dhol = dhol = book a band = entertainment = entertainer = hire a clown
 85 | You trust one friend, and the rest is a surprise. | keeping it a secret = keep the secret = distracting me for the surprise = distract me = surprise = keep it secret = surprise planning
 85 | It's a small job, but people remember it. | thank you cards = writing the thank you cards = write thank you notes
 85 | It keeps the party moving at the right time. | making a speech = speech = give a speech = toast = host = presenter = announcer = compere = mc ; lead the singing ; sing happy birthday = singing = start the singing = sing = singer
@@ -92,7 +92,7 @@ answers:
 50 | Many hands make the end of a party much shorter. | washing the dishes = wash dishes = dishes = do the dishes ; sweeping the floor = sweep = mopping = sweep the floor = vacuum = taking out the rubbish = rubbish = take out the trash = throw the rubbish = bins = garbage
 50 | It's quick to explain and easy to check. | setting the table = set the table = table = lay the table = arrange the table ; bringing chairs = arranging chairs ; chairs = arrange chairs = bring chairs = tables = set up chairs ; hanging the banner = banner = put up the banner = make a banner = make a poster = posters = banners = signs ; bunting
 50 | Guests feel welcome while you're busy somewhere else. | looking after the coats = coats = take the coats = coat check
-50 | Your friend can decide, as long as you've agreed how much to spend. | booking the hall = book the hall = find a place = search the place = venue = find the venue = book a venue = hall = choose the place ; budget = look after the money = collect the money = treasurer = keep the receipts
+50 | Your friend can decide, as long as you've agreed how much to spend. | rent a bouncy castle = bouncy castle = book a bouncy castle ; booking the hall = book the hall = find a place = search the place = venue = find the venue = book a venue = hall = choose the place ; budget = look after the money = collect the money = treasurer = keep the receipts
 50 | It's a small job, but people remember it. | wrapping presents = wrap presents = wrapping gifts = wrap gifts = collecting the presents ; making party bags = party bags = goody bags = return gifts = distributing return gifts = make goody bags = gift bags = give out party bags
 50 | It keeps the party moving at the right time. | testing the cake = taste the cake = try the cake = sample the cake = taste tester = test the food = tasting = check the cake tastes good ; cut the cake = cutting the cake = lighting the candles = light the candles = bring out the cake = carry the cake = collecting the cake = pick up the cake = fetch the cake
 50 | Food tastes better when one person watches the heat. | prepare the sandwiches = make sandwiches = sandwiches = cut the fruit = make salad = make the salad = cutting vegetables = make popcorn = popcorn

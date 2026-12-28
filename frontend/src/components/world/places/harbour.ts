@@ -98,7 +98,7 @@ class Harbour extends Plan {
       let z = q - 0.8;
       p.on.forEach((kind, i) => {
         const [W, D] = TOWN.size[kind];
-        const w = W - 0.7;
+        const w = W - (kind === "smokeHouse" ? -0.3 : 0.1);
         this.put(this.out.build, kind, p.x0 + D / 2 - (kind === "quayInn" ? 2.1 : kind === "stepGable" ? 0.6 : 0.5) + 0.5, z - w / 2, { ry: Math.PI / 2, tint: TOWN.walls[kind][(i + n) % TOWN.walls[kind].length] });
         if (i % 2) this.put(T, "crates", p.x1 - 2.2, z - w / 2, { ry: Math.PI / 2, tint: HULLS[(i + n * 2) % 6] });
         z -= w;

@@ -382,6 +382,30 @@ Every place, now and later, is checked against this before it is shown to Hriday
 11. Your building is still the first thing the eye goes to.
 12. 60 pictures a second in Chrome at rest, at least 58 in flights, every pixel drawn. No blur to buy speed. A place still downloads about 2 MB at most and the whole game stays near 17 MB. On Medium and Low, drop effects before sharpness.
 
+13. The horizon is made, not painted: real ridges, cliffs or shores, sharp at full size, with thin air only on the farthest (phase 38).
+
+**The building standard (Phase 38, 28 Dec 2026).** Always judged in one picture with your own shed or store. "A building fails if it looks like it came from a cheaper game."
+
+1. Real depth: windows and doors are cut in, at least 0.25 back, with frames, sills and a dark room behind; balconies, ledges, awnings, stairs and roof edges stick out and throw shadows.
+2. Three sizes of detail: the big shape, its parts, and small things such as brackets, pots and hinges.
+3. An outline worth looking at, never a box.
+4. Materials that can be told apart, with grain, stains under sills, worn corners and faded paint.
+5. At least 8 different buildings near you and 5 more farther off in each place. Never two the same side by side; a new colour is not a new building.
+6. Life: open shutters, goods outside, lit rooms at night.
+7. Layers: things overlap in front, middle and back. No wide empty paving.
+
+Full detail near you, painted detail only far off, and the change between them can't be seen. No copies of real buildings and no places of worship.
+
+**How a town is made.** `models/depth.py` has the parts (cut-in windows and doors, sills, brackets, stains); `models/<id>_town.py` puts them together, one function a house, and
+`models/make.sh place <id> [draft] [only=a,b]` builds three levels of detail (`only=` keeps nothing else, so end with a full build). The place's file gives a `Homes`:
+`size` (wide, deep), `order`, `walls` (paints). `street()` in `plan.ts` sets a row, never two alike together, and a back row takes only houses shallow enough for the ground behind the front one.
+`gear()` says what stands outside the doors. Keep the largest file near 4 MB.
+
+**The horizon.** `models/peaks.py` makes it: a height at every point, ridges, rain cutting gullies, then light and open sky worked out once and kept in the points.
+`models/make.sh far <id>` writes `<id>-far1.glb`, `-far2.glb` (plain devices) and `-far.json` (where trees stand); run the file alone with a folder to draw quick pictures.
+A place says only its colours (`range` in its file: rock, cover, how steep the cover holds, snow, beds, trees). `range.ts` draws it with its own thin air; the shader is "crag" (kind 8) in `lux.ts`.
+The old way (a coarse smooth sheet with a small picture stretched over it, behind thick haze) is what looked blurry. Haze now starts at 300 m (`HAZE` in `light.ts`).
+
 **How to check it.** `node scripts/skyline/standard.mjs <out> [places] [light,dark] [0,11,25,f50,f100] [WxH]` (with `npx vite` up) takes the
 same pictures of every place and of the village: start, middle, full city and in a flight. Put them side by side. Close looks:
 `place-cam.mjs` (take each shot twice; the first can hold a trace of the shot before it). Then `PLACE=<id> npm run faults`,
@@ -392,8 +416,8 @@ same pictures of every place and of the village: start, middle, full city and in
 | Part | Where | What a place says |
 |---|---|---|
 | Water | `water.ts` | `wet`: its deep colour, `shore` colour, `calm`, `swell`, `foam`, `murk`, `deep`, `ice`, `open`. `stands`, `floats`, `lights` for what laps, rides and is mirrored |
-| Ground that isn't a picture | `softly()` in `lux.ts`, `SOFT` in `ground.ts` | the fourth number of a tone in `ground`: snow, snowPath, snowTrack, snowRoad, sand, sandPath, sandTrack, alp (rock and snow), tiles, setts, quay |
-| Far hills and peaks | `layRange` in `ground.ts` | how high the ridge is at x, how deep the spurs, its colours |
+| Ground that isn't a picture | `softly()` in `lux.ts`, `SOFT` in `ground.ts` | the fourth number of a tone in `ground`: snow, snowPath, snowTrack, snowRoad, sand, sandPath, sandTrack, tiles, setts, quay |
+| Far hills and peaks | `models/peaks.py`, `range.ts` | `range`: its colours, trees, snow or not |
 | Light round things at night | the green part of the shade picture (`shadeOf`) | nothing for buildings; `glows` for stalls, lanterns, tents |
 | Smoke and steam | `Smoke` in `air.ts` | `smoke`: where on which model, and how large |
 | Cloth and palms in the wind | the crowd `stirs` in `land.ts` | `stirs`: which kinds |

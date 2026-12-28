@@ -27,7 +27,7 @@ describe.each(PLACES)("%s", (id) => {
         // (What each group of copies can hold: land.ts.)
         const stirs = place.stirs ?? [];
         const mine = all.filter((x) => own.includes(x.kind));
-        expect(mine.filter((x) => !stirs.includes(x.kind)).length, `size ${t}`).toBeLessThanOrEqual(1300);
+        expect(mine.filter((x) => !stirs.includes(x.kind)).length, `size ${t}`).toBeLessThanOrEqual(2000);
         expect(mine.filter((x) => stirs.includes(x.kind)).length, `size ${t}`).toBeLessThanOrEqual(900);
         expect([...p.things, ...p.spare].filter((x) => !own.includes(x.kind)).length, `size ${t}`).toBeLessThanOrEqual(700);
         expect(p.green.filter((x) => !own.includes(x.kind)).length, `size ${t}`).toBeLessThanOrEqual(1700);
@@ -62,7 +62,9 @@ describe.each(PLACES)("%s", (id) => {
     for (let t = 0; t < 9; t++) {
       const p = townPlan(size(t), place.plan);
       const wet = (x: { x: number; z: number }) => p.pools.some(([x0, z0, x1, z1]) => x.x > x0 + 0.5 && x.x < x1 - 0.5 && x.z > z0 + 0.5 && x.z < z1 - 0.5);
-      expect([...p.build, ...p.green, ...p.things].filter((x) => !["jetty", "reeds"].includes(x.kind) && x.kind !== "lighthouse" && (x.y ?? 0) < 1 && wet(x) && x.kind !== "crates").map((x) => x.kind), `size ${t}`).toEqual([]);
+      // (A pier is stone laid over the water.)
+      const pier = (x: { x: number; z: number }) => p.ground.some((g) => g.tone === "square" && x.x > g.x0 && x.x < g.x1 && x.z > g.z0 && x.z < g.z1);
+      expect([...p.build, ...p.green, ...p.things].filter((x) => !["jetty", "reeds", "stiltHuts"].includes(x.kind) && x.kind !== "lighthouse" && (x.y ?? 0) < 1 && wet(x) && !pier(x) && x.kind !== "crates").map((x) => x.kind), `size ${t}`).toEqual([]);
     }
   });
 

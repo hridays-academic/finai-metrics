@@ -29606,10 +29606,11 @@
        "tier": 1,
        "why": "It fills the back of the box, so people read it at breakfast.",
        "say": [
-        "cards to collect",
         "map",
         "a map",
         "colouring",
+        "colouring page",
+        "colouring in",
         "things to cut out"
        ]
       },
@@ -29671,7 +29672,7 @@
        "tier": 2,
        "why": "Something to win or to do makes people pick this box.",
        "say": [
-        "crossword"
+        "cards to collect"
        ]
       },
       {
@@ -29679,10 +29680,7 @@
        "tier": 2,
        "why": "Something to win or to do makes people pick this box.",
        "say": [
-        "quiz",
-        "a game or puzzle",
-        "colouring page",
-        "spot the difference"
+        "crossword"
        ]
       },
       {
@@ -29690,11 +29688,21 @@
        "tier": 2,
        "why": "Something to win or to do makes people pick this box.",
        "say": [
-        "riddles"
+        "quiz",
+        "a game or puzzle",
+        "spot the difference"
        ]
       },
       {
        "id": "a022",
+       "tier": 2,
+       "why": "Something to win or to do makes people pick this box.",
+       "say": [
+        "riddles"
+       ]
+      },
+      {
+       "id": "a023",
        "tier": 2,
        "why": "The numbers help people choose what's good for them.",
        "say": [
@@ -29706,7 +29714,7 @@
        ]
       },
       {
-       "id": "a023",
+       "id": "a024",
        "tier": 2,
        "why": "The numbers help people choose what's good for them.",
        "say": [
@@ -29717,7 +29725,7 @@
        ]
       },
       {
-       "id": "a024",
+       "id": "a025",
        "tier": 2,
        "why": "The numbers help people choose what's good for them.",
        "say": [
@@ -29726,7 +29734,7 @@
        ]
       },
       {
-       "id": "a025",
+       "id": "a026",
        "tier": 2,
        "why": "The numbers help people choose what's good for them.",
        "say": [
@@ -29738,7 +29746,7 @@
        ]
       },
       {
-       "id": "a026",
+       "id": "a027",
        "tier": 2,
        "why": "The numbers help people choose what's good for them.",
        "say": [
@@ -29746,7 +29754,7 @@
        ]
       },
       {
-       "id": "a027",
+       "id": "a028",
        "tier": 2,
        "why": "The numbers help people choose what's good for them.",
        "say": [
@@ -29758,7 +29766,7 @@
        ]
       },
       {
-       "id": "a028",
+       "id": "a029",
        "tier": 2,
        "why": "The numbers help people choose what's good for them.",
        "say": [
@@ -29769,7 +29777,7 @@
        ]
       },
       {
-       "id": "a029",
+       "id": "a030",
        "tier": 2,
        "why": "A few well chosen words can sell a box.",
        "say": [
@@ -29780,7 +29788,7 @@
        ]
       },
       {
-       "id": "a030",
+       "id": "a031",
        "tier": 2,
        "why": "A few well chosen words can sell a box.",
        "say": [
@@ -29793,7 +29801,7 @@
        ]
       },
       {
-       "id": "a031",
+       "id": "a032",
        "tier": 2,
        "why": "A few well chosen words can sell a box.",
        "say": [
@@ -29808,7 +29816,7 @@
        ]
       },
       {
-       "id": "a032",
+       "id": "a033",
        "tier": 2,
        "why": "If something is wrong, the buyer knows whom to ask.",
        "say": [
@@ -29822,7 +29830,7 @@
        ]
       },
       {
-       "id": "a033",
+       "id": "a034",
        "tier": 2,
        "why": "If something is wrong, the buyer knows whom to ask.",
        "say": [
@@ -29837,7 +29845,7 @@
        ]
       },
       {
-       "id": "a034",
+       "id": "a035",
        "tier": 2,
        "why": "If something is wrong, the buyer knows whom to ask.",
        "say": [
@@ -29846,7 +29854,7 @@
        ]
       },
       {
-       "id": "a035",
+       "id": "a036",
        "tier": 2,
        "why": "If something is wrong, the buyer knows whom to ask.",
        "say": [
@@ -29859,7 +29867,7 @@
        ]
       },
       {
-       "id": "a036",
+       "id": "a037",
        "tier": 2,
        "why": "If something is wrong, the buyer knows whom to ask.",
        "say": [
@@ -29872,7 +29880,7 @@
        ]
       },
       {
-       "id": "a037",
+       "id": "a038",
        "tier": 2,
        "why": "It shows how to use it, store it or get rid of it.",
        "say": [
@@ -29884,7 +29892,7 @@
        ]
       },
       {
-       "id": "a038",
+       "id": "a039",
        "tier": 2,
        "why": "It shows how to use it, store it or get rid of it.",
        "say": [
@@ -29902,7 +29910,7 @@
        ]
       },
       {
-       "id": "a039",
+       "id": "a040",
        "tier": 2,
        "why": "It shows how to use it, store it or get rid of it.",
        "say": [
@@ -29916,7 +29924,7 @@
        ]
       },
       {
-       "id": "a040",
+       "id": "a041",
        "tier": 2,
        "why": "There's plenty of room, so the company uses it.",
        "say": [
@@ -29925,7 +29933,7 @@
        ]
       },
       {
-       "id": "a041",
+       "id": "a042",
        "tier": 2,
        "why": "There's plenty of room, so the company uses it.",
        "say": [
@@ -29933,7 +29941,7 @@
        ]
       },
       {
-       "id": "a042",
+       "id": "a043",
        "tier": 2,
        "why": "There's plenty of room, so the company uses it.",
        "say": [
@@ -29947,7 +29955,7 @@
        ]
       },
       {
-       "id": "a043",
+       "id": "a044",
        "tier": 2,
        "why": "There's plenty of room, so the company uses it.",
        "say": [
@@ -29957,7 +29965,7 @@
        ]
       },
       {
-       "id": "a044",
+       "id": "a045",
        "tier": 2,
        "why": "There's plenty of room, so the company uses it.",
        "say": [
@@ -29966,7 +29974,7 @@
        ]
       },
       {
-       "id": "a045",
+       "id": "a046",
        "tier": 2,
        "why": "There's plenty of room, so the company uses it.",
        "say": [
@@ -29974,7 +29982,7 @@
        ]
       },
       {
-       "id": "a046",
+       "id": "a047",
        "tier": 2,
        "why": "There's plenty of room, so the company uses it.",
        "say": [
@@ -29982,7 +29990,7 @@
        ]
       },
       {
-       "id": "a047",
+       "id": "a048",
        "tier": 2,
        "why": "There's plenty of room, so the company uses it.",
        "say": [
@@ -29990,7 +29998,7 @@
        ]
       },
       {
-       "id": "a048",
+       "id": "a049",
        "tier": 2,
        "why": "There's plenty of room, so the company uses it.",
        "say": [
@@ -29999,7 +30007,7 @@
        ]
       },
       {
-       "id": "a049",
+       "id": "a050",
        "tier": 2,
        "why": "There's plenty of room, so the company uses it.",
        "say": [
@@ -30008,7 +30016,7 @@
        ]
       },
       {
-       "id": "a050",
+       "id": "a051",
        "tier": 3,
        "why": "A shopper has a few seconds to find it on the shelf.",
        "say": [
@@ -30027,7 +30035,7 @@
        ]
       },
       {
-       "id": "a051",
+       "id": "a052",
        "tier": 3,
        "why": "A shopper has a few seconds to find it on the shelf.",
        "say": [
@@ -30039,7 +30047,7 @@
        ]
       },
       {
-       "id": "a052",
+       "id": "a053",
        "tier": 3,
        "why": "A good picture makes people hungry before they've opened it.",
        "say": [
@@ -30057,7 +30065,7 @@
        ]
       },
       {
-       "id": "a053",
+       "id": "a054",
        "tier": 3,
        "why": "A good picture makes people hungry before they've opened it.",
        "say": [
@@ -30072,7 +30080,7 @@
        ]
       },
       {
-       "id": "a054",
+       "id": "a055",
        "tier": 3,
        "why": "A good picture makes people hungry before they've opened it.",
        "say": [
@@ -30081,7 +30089,7 @@
        ]
       },
       {
-       "id": "a055",
+       "id": "a056",
        "tier": 3,
        "why": "A good picture makes people hungry before they've opened it.",
        "say": [
@@ -30090,7 +30098,7 @@
        ]
       },
       {
-       "id": "a056",
+       "id": "a057",
        "tier": 3,
        "why": "A good picture makes people hungry before they've opened it.",
        "say": [
@@ -30102,7 +30110,7 @@
        ]
       },
       {
-       "id": "a057",
+       "id": "a058",
        "tier": 3,
        "why": "Children remember a character, and ask for it by name.",
        "say": [
@@ -30117,7 +30125,7 @@
        ]
       },
       {
-       "id": "a058",
+       "id": "a059",
        "tier": 3,
        "why": "Children remember a character, and ask for it by name.",
        "say": [
@@ -30125,7 +30133,7 @@
        ]
       },
       {
-       "id": "a059",
+       "id": "a060",
        "tier": 3,
        "why": "Children remember a character, and ask for it by name.",
        "say": [
@@ -30133,7 +30141,7 @@
        ]
       },
       {
-       "id": "a060",
+       "id": "a061",
        "tier": 3,
        "why": "Children remember a character, and ask for it by name.",
        "say": [
@@ -30141,7 +30149,7 @@
        ]
       },
       {
-       "id": "a061",
+       "id": "a062",
        "tier": 3,
        "why": "Children remember a character, and ask for it by name.",
        "say": [
@@ -30161,7 +30169,7 @@
        ]
       },
       {
-       "id": "a062",
+       "id": "a063",
        "tier": 3,
        "why": "Children remember a character, and ask for it by name.",
        "say": [
@@ -30169,7 +30177,7 @@
        ]
       },
       {
-       "id": "a063",
+       "id": "a064",
        "tier": 3,
        "why": "The law says buyers must be able to see what's inside.",
        "say": [
@@ -30185,7 +30193,7 @@
        ]
       },
       {
-       "id": "a064",
+       "id": "a065",
        "tier": 3,
        "why": "The law says buyers must be able to see what's inside.",
        "say": [
@@ -30202,7 +30210,7 @@
        ]
       },
       {
-       "id": "a065",
+       "id": "a066",
        "tier": 3,
        "why": "It tells you how long the food stays good.",
        "say": [
@@ -30221,7 +30229,7 @@
        ]
       },
       {
-       "id": "a066",
+       "id": "a067",
        "tier": 3,
        "why": "The till reads it in a second.",
        "say": [
@@ -30234,7 +30242,7 @@
        ]
       },
       {
-       "id": "a067",
+       "id": "a068",
        "tier": 3,
        "why": "Buyers compare it with the box next to it.",
        "say": [
@@ -30246,7 +30254,7 @@
        ]
       },
       {
-       "id": "a068",
+       "id": "a069",
        "tier": 3,
        "why": "Buyers compare it with the box next to it.",
        "say": [
@@ -30264,16 +30272,19 @@
        ]
       },
       {
-       "id": "a069",
+       "id": "a070",
        "tier": 3,
        "why": "Bright boxes stand out in a long row.",
        "say": [
+        "colours",
         "bright colours",
-        "colour"
+        "colour",
+        "colors",
+        "color"
        ]
       },
       {
-       "id": "a070",
+       "id": "a071",
        "tier": 3,
        "why": "Bright boxes stand out in a long row.",
        "say": [
@@ -30286,7 +30297,7 @@
        ]
       },
       {
-       "id": "a071",
+       "id": "a072",
        "tier": 3,
        "why": "Bright boxes stand out in a long row.",
        "say": [
@@ -30300,7 +30311,7 @@
        ]
       },
       {
-       "id": "a072",
+       "id": "a073",
        "tier": 3,
        "why": "Something to win or to do makes people pick this box.",
        "say": [
@@ -30316,7 +30327,7 @@
        ]
       },
       {
-       "id": "a073",
+       "id": "a074",
        "tier": 3,
        "why": "Something to win or to do makes people pick this box.",
        "say": [
@@ -30326,7 +30337,7 @@
        ]
       },
       {
-       "id": "a074",
+       "id": "a075",
        "tier": 3,
        "why": "Something to win or to do makes people pick this box.",
        "say": [
@@ -30337,7 +30348,7 @@
        ]
       },
       {
-       "id": "a075",
+       "id": "a076",
        "tier": 3,
        "why": "A face people trust can lend that trust to the box.",
        "say": [
@@ -30348,7 +30359,7 @@
        ]
       },
       {
-       "id": "a076",
+       "id": "a077",
        "tier": 3,
        "why": "The factory can trace one bad box back to one morning.",
        "say": [
@@ -30360,7 +30371,7 @@
        ]
       },
       {
-       "id": "a077",
+       "id": "a078",
        "tier": 3,
        "why": "A warning keeps the buyer safe, and the maker out of trouble.",
        "say": [
@@ -30374,7 +30385,7 @@
        ]
       },
       {
-       "id": "a078",
+       "id": "a079",
        "tier": 3,
        "why": "Part of the look is the box itself.",
        "say": [
@@ -30384,7 +30395,7 @@
        ]
       },
       {
-       "id": "a079",
+       "id": "a080",
        "tier": 3,
        "why": "It's there to make you pick it up.",
        "say": [
@@ -30392,7 +30403,7 @@
        ]
       },
       {
-       "id": "a080",
+       "id": "a081",
        "tier": 3,
        "why": "It's there to make you pick it up.",
        "say": [
@@ -30403,7 +30414,7 @@
        ]
       },
       {
-       "id": "a081",
+       "id": "a082",
        "tier": 3,
        "why": "It's there to make you pick it up.",
        "say": [
@@ -30414,7 +30425,7 @@
        ]
       },
       {
-       "id": "a082",
+       "id": "a083",
        "tier": 3,
        "why": "It's there to make you pick it up.",
        "say": [
@@ -30423,7 +30434,7 @@
        ]
       },
       {
-       "id": "a083",
+       "id": "a084",
        "tier": 3,
        "why": "It's there to make you pick it up.",
        "say": [
@@ -30431,7 +30442,7 @@
        ]
       },
       {
-       "id": "a084",
+       "id": "a085",
        "tier": 3,
        "why": "It's there to make you pick it up.",
        "say": [
@@ -30440,7 +30451,7 @@
        ]
       },
       {
-       "id": "a085",
+       "id": "a086",
        "tier": 3,
        "why": "It's there to make you pick it up.",
        "say": [
@@ -30448,7 +30459,7 @@
        ]
       },
       {
-       "id": "a086",
+       "id": "a087",
        "tier": 3,
        "why": "It's there to make you pick it up.",
        "say": [
@@ -30457,7 +30468,7 @@
        ]
       },
       {
-       "id": "a087",
+       "id": "a088",
        "tier": 3,
        "why": "The law makes the company print it.",
        "say": [
@@ -30465,7 +30476,7 @@
        ]
       },
       {
-       "id": "a088",
+       "id": "a089",
        "tier": 3,
        "why": "The law makes the company print it.",
        "say": [
@@ -30473,7 +30484,7 @@
        ]
       },
       {
-       "id": "a089",
+       "id": "a090",
        "tier": 3,
        "why": "The law makes the company print it.",
        "say": [
@@ -30482,7 +30493,7 @@
        ]
       },
       {
-       "id": "a090",
+       "id": "a091",
        "tier": 3,
        "why": "The law makes the company print it.",
        "say": [
@@ -30490,7 +30501,7 @@
        ]
       },
       {
-       "id": "a091",
+       "id": "a092",
        "tier": 3,
        "why": "The law makes the company print it.",
        "say": [
@@ -30499,16 +30510,15 @@
        ]
       },
       {
-       "id": "a092",
+       "id": "a093",
        "tier": 3,
        "why": "There's plenty of room, so the company uses it.",
        "say": [
-        "join the dots",
-        "colouring in"
+        "join the dots"
        ]
       },
       {
-       "id": "a093",
+       "id": "a094",
        "tier": 3,
        "why": "There's plenty of room, so the company uses it.",
        "say": [
@@ -30517,7 +30527,7 @@
        ]
       },
       {
-       "id": "a094",
+       "id": "a095",
        "tier": 3,
        "why": "There's plenty of room, so the company uses it.",
        "say": [
@@ -30526,7 +30536,7 @@
        ]
       },
       {
-       "id": "a095",
+       "id": "a096",
        "tier": 9,
        "why": "That isn't on a cereal box. What's printed there to help sell it?",
        "say": [
@@ -30583,7 +30593,10 @@
       ]
      },
      "apart": [
-      "colour"
+      "colour",
+      "colours",
+      "color",
+      "colors"
      ],
      "real": {
       "text": "Coca-Cola asked for a bottle that you'd know by touch in the dark, or even from broken pieces on the ground.",
@@ -30661,9 +30674,6 @@
        "tier": 1,
        "why": "Your friend can decide, as long as you've agreed how much to spend.",
        "say": [
-        "rent a bouncy castle",
-        "bouncy castle",
-        "book a bouncy castle",
         "book a magician",
         "book a clown",
         "hire a band",
@@ -30967,6 +30977,16 @@
        "tier": 2,
        "why": "Your friend can decide, as long as you've agreed how much to spend.",
        "say": [
+        "rent a bouncy castle",
+        "bouncy castle",
+        "book a bouncy castle"
+       ]
+      },
+      {
+       "id": "a032",
+       "tier": 2,
+       "why": "Your friend can decide, as long as you've agreed how much to spend.",
+       "say": [
         "booking the hall",
         "book the hall",
         "find a place",
@@ -30979,7 +30999,7 @@
        ]
       },
       {
-       "id": "a032",
+       "id": "a033",
        "tier": 2,
        "why": "Your friend can decide, as long as you've agreed how much to spend.",
        "say": [
@@ -30991,7 +31011,7 @@
        ]
       },
       {
-       "id": "a033",
+       "id": "a034",
        "tier": 2,
        "why": "It's a small job, but people remember it.",
        "say": [
@@ -31003,7 +31023,7 @@
        ]
       },
       {
-       "id": "a034",
+       "id": "a035",
        "tier": 2,
        "why": "It's a small job, but people remember it.",
        "say": [
@@ -31018,7 +31038,7 @@
        ]
       },
       {
-       "id": "a035",
+       "id": "a036",
        "tier": 2,
        "why": "It keeps the party moving at the right time.",
        "say": [
@@ -31033,7 +31053,7 @@
        ]
       },
       {
-       "id": "a036",
+       "id": "a037",
        "tier": 2,
        "why": "It keeps the party moving at the right time.",
        "say": [
@@ -31049,7 +31069,7 @@
        ]
       },
       {
-       "id": "a037",
+       "id": "a038",
        "tier": 2,
        "why": "Food tastes better when one person watches the heat.",
        "say": [
@@ -31065,7 +31085,7 @@
        ]
       },
       {
-       "id": "a038",
+       "id": "a039",
        "tier": 2,
        "why": "Small children and pets need somebody's full attention.",
        "say": [
@@ -31084,7 +31104,7 @@
        ]
       },
       {
-       "id": "a039",
+       "id": "a040",
        "tier": 2,
        "why": "Guests have to get there and find the door.",
        "say": [
@@ -31100,7 +31120,7 @@
        ]
       },
       {
-       "id": "a040",
+       "id": "a041",
        "tier": 2,
        "why": "A friend with a talent can use it.",
        "say": [
@@ -31114,7 +31134,7 @@
        ]
       },
       {
-       "id": "a041",
+       "id": "a042",
        "tier": 2,
        "why": "Every party needs somebody to remember this.",
        "say": [
@@ -31122,7 +31142,7 @@
        ]
       },
       {
-       "id": "a042",
+       "id": "a043",
        "tier": 2,
        "why": "Every party needs somebody to remember this.",
        "say": [
@@ -31132,7 +31152,7 @@
        ]
       },
       {
-       "id": "a043",
+       "id": "a044",
        "tier": 2,
        "why": "Every party needs somebody to remember this.",
        "say": [
@@ -31140,7 +31160,7 @@
        ]
       },
       {
-       "id": "a044",
+       "id": "a045",
        "tier": 2,
        "why": "Every party needs somebody to remember this.",
        "say": [
@@ -31149,7 +31169,7 @@
        ]
       },
       {
-       "id": "a045",
+       "id": "a046",
        "tier": 2,
        "why": "Every party needs somebody to remember this.",
        "say": [
@@ -31163,7 +31183,7 @@
        ]
       },
       {
-       "id": "a046",
+       "id": "a047",
        "tier": 2,
        "why": "Every party needs somebody to remember this.",
        "say": [
@@ -31172,7 +31192,7 @@
        ]
       },
       {
-       "id": "a047",
+       "id": "a048",
        "tier": 2,
        "why": "Every party needs somebody to remember this.",
        "say": [
@@ -31182,7 +31202,7 @@
        ]
       },
       {
-       "id": "a048",
+       "id": "a049",
        "tier": 2,
        "why": "Every party needs somebody to remember this.",
        "say": [
@@ -31190,7 +31210,7 @@
        ]
       },
       {
-       "id": "a049",
+       "id": "a050",
        "tier": 2,
        "why": "Every party needs somebody to remember this.",
        "say": [
@@ -31198,7 +31218,7 @@
        ]
       },
       {
-       "id": "a050",
+       "id": "a051",
        "tier": 2,
        "why": "Every party needs somebody to remember this.",
        "say": [
@@ -31206,7 +31226,7 @@
        ]
       },
       {
-       "id": "a051",
+       "id": "a052",
        "tier": 2,
        "why": "Every party needs somebody to remember this.",
        "say": [
@@ -31215,7 +31235,7 @@
        ]
       },
       {
-       "id": "a052",
+       "id": "a053",
        "tier": 2,
        "why": "Every party needs somebody to remember this.",
        "say": [
@@ -31224,7 +31244,7 @@
        ]
       },
       {
-       "id": "a053",
+       "id": "a054",
        "tier": 2,
        "why": "Every party needs somebody to remember this.",
        "say": [
@@ -31233,7 +31253,7 @@
        ]
       },
       {
-       "id": "a054",
+       "id": "a055",
        "tier": 2,
        "why": "Every party needs somebody to remember this.",
        "say": [
@@ -31242,7 +31262,7 @@
        ]
       },
       {
-       "id": "a055",
+       "id": "a056",
        "tier": 2,
        "why": "Every party needs somebody to remember this.",
        "say": [
@@ -31252,7 +31272,7 @@
        ]
       },
       {
-       "id": "a056",
+       "id": "a057",
        "tier": 2,
        "why": "Nobody thinks of it until it goes wrong.",
        "say": [
@@ -31262,7 +31282,7 @@
        ]
       },
       {
-       "id": "a057",
+       "id": "a058",
        "tier": 2,
        "why": "Nobody thinks of it until it goes wrong.",
        "say": [
@@ -31271,7 +31291,7 @@
        ]
       },
       {
-       "id": "a058",
+       "id": "a059",
        "tier": 2,
        "why": "Nobody thinks of it until it goes wrong.",
        "say": [
@@ -31280,7 +31300,7 @@
        ]
       },
       {
-       "id": "a059",
+       "id": "a060",
        "tier": 3,
        "why": "It's a clear job, so a friend can do it without asking you every minute.",
        "say": [
@@ -31296,7 +31316,7 @@
        ]
       },
       {
-       "id": "a060",
+       "id": "a061",
        "tier": 3,
        "why": "It's a clear job, so a friend can do it without asking you every minute.",
        "say": [
@@ -31310,7 +31330,7 @@
        ]
       },
       {
-       "id": "a061",
+       "id": "a062",
        "tier": 3,
        "why": "It's a clear job, so a friend can do it without asking you every minute.",
        "say": [
@@ -31329,7 +31349,7 @@
        ]
       },
       {
-       "id": "a062",
+       "id": "a063",
        "tier": 3,
        "why": "It's a clear job, so a friend can do it without asking you every minute.",
        "say": [
@@ -31339,7 +31359,7 @@
        ]
       },
       {
-       "id": "a063",
+       "id": "a064",
        "tier": 3,
        "why": "One person cooks while you do something else.",
        "say": [
@@ -31356,7 +31376,7 @@
        ]
       },
       {
-       "id": "a064",
+       "id": "a065",
        "tier": 3,
        "why": "One person cooks while you do something else.",
        "say": [
@@ -31374,7 +31394,7 @@
        ]
       },
       {
-       "id": "a065",
+       "id": "a066",
        "tier": 3,
        "why": "One person cooks while you do something else.",
        "say": [
@@ -31390,7 +31410,7 @@
        ]
       },
       {
-       "id": "a066",
+       "id": "a067",
        "tier": 3,
        "why": "A list and some money are all your friend needs.",
        "say": [
@@ -31406,7 +31426,7 @@
        ]
       },
       {
-       "id": "a067",
+       "id": "a068",
        "tier": 3,
        "why": "A list and some money are all your friend needs.",
        "say": [
@@ -31418,7 +31438,7 @@
        ]
       },
       {
-       "id": "a068",
+       "id": "a069",
        "tier": 3,
        "why": "A list and some money are all your friend needs.",
        "say": [
@@ -31431,7 +31451,7 @@
        ]
       },
       {
-       "id": "a069",
+       "id": "a070",
        "tier": 3,
        "why": "Someone with a good list won't forget anybody.",
        "say": [
@@ -31451,7 +31471,7 @@
        ]
       },
       {
-       "id": "a070",
+       "id": "a071",
        "tier": 3,
        "why": "Someone with a good list won't forget anybody.",
        "say": [
@@ -31464,7 +31484,7 @@
        ]
       },
       {
-       "id": "a071",
+       "id": "a072",
        "tier": 3,
        "why": "You'll be in the photos, so somebody else has to take them.",
        "say": [
@@ -31481,7 +31501,7 @@
        ]
       },
       {
-       "id": "a072",
+       "id": "a073",
        "tier": 3,
        "why": "Games go better when one person is in charge of them.",
        "say": [
@@ -31498,7 +31518,7 @@
        ]
       },
       {
-       "id": "a073",
+       "id": "a074",
        "tier": 3,
        "why": "Many hands make the end of a party much shorter.",
        "say": [
@@ -31516,7 +31536,7 @@
        ]
       },
       {
-       "id": "a074",
+       "id": "a075",
        "tier": 3,
        "why": "It's quick to explain and easy to check.",
        "say": [
@@ -31530,7 +31550,7 @@
        ]
       },
       {
-       "id": "a075",
+       "id": "a076",
        "tier": 3,
        "why": "Guests feel welcome while you're busy somewhere else.",
        "say": [
@@ -31546,7 +31566,7 @@
        ]
       },
       {
-       "id": "a076",
+       "id": "a077",
        "tier": 3,
        "why": "Guests feel welcome while you're busy somewhere else.",
        "say": [
@@ -31563,7 +31583,7 @@
        ]
       },
       {
-       "id": "a077",
+       "id": "a078",
        "tier": 3,
        "why": "It's a small job, but people remember it.",
        "say": [
@@ -31577,7 +31597,7 @@
        ]
       },
       {
-       "id": "a078",
+       "id": "a079",
        "tier": 3,
        "why": "It's a small job, but people remember it.",
        "say": [
@@ -31587,7 +31607,7 @@
        ]
       },
       {
-       "id": "a079",
+       "id": "a080",
        "tier": 3,
        "why": "It keeps the party moving at the right time.",
        "say": [
@@ -31601,7 +31621,7 @@
        ]
       },
       {
-       "id": "a080",
+       "id": "a081",
        "tier": 3,
        "why": "Guests have to get there and find the door.",
        "say": [
@@ -31615,7 +31635,7 @@
        ]
       },
       {
-       "id": "a081",
+       "id": "a082",
        "tier": 3,
        "why": "A friend with a talent can use it.",
        "say": [
@@ -31625,7 +31645,7 @@
        ]
       },
       {
-       "id": "a082",
+       "id": "a083",
        "tier": 3,
        "why": "A friend with a talent can use it.",
        "say": [
@@ -31635,7 +31655,7 @@
        ]
       },
       {
-       "id": "a083",
+       "id": "a084",
        "tier": 3,
        "why": "A friend with a talent can use it.",
        "say": [
@@ -31644,7 +31664,7 @@
        ]
       },
       {
-       "id": "a084",
+       "id": "a085",
        "tier": 3,
        "why": "A friend with a talent can use it.",
        "say": [
@@ -31657,7 +31677,7 @@
        ]
       },
       {
-       "id": "a085",
+       "id": "a086",
        "tier": 3,
        "why": "Nobody ever thinks of this job until it's too late.",
        "say": [
@@ -31668,7 +31688,7 @@
        ]
       },
       {
-       "id": "a086",
+       "id": "a087",
        "tier": 3,
        "why": "Nobody ever thinks of this job until it's too late.",
        "say": [
@@ -31677,7 +31697,7 @@
        ]
       },
       {
-       "id": "a087",
+       "id": "a088",
        "tier": 3,
        "why": "It's one less thing for you to worry about.",
        "say": [
@@ -31685,7 +31705,7 @@
        ]
       },
       {
-       "id": "a088",
+       "id": "a089",
        "tier": 3,
        "why": "It's one less thing for you to worry about.",
        "say": [
@@ -31695,7 +31715,7 @@
        ]
       },
       {
-       "id": "a089",
+       "id": "a090",
        "tier": 3,
        "why": "It's one less thing for you to worry about.",
        "say": [
@@ -31705,7 +31725,7 @@
        ]
       },
       {
-       "id": "a090",
+       "id": "a091",
        "tier": 3,
        "why": "It's one less thing for you to worry about.",
        "say": [
@@ -31714,7 +31734,7 @@
        ]
       },
       {
-       "id": "a091",
+       "id": "a092",
        "tier": 3,
        "why": "It's one less thing for you to worry about.",
        "say": [
@@ -31723,7 +31743,7 @@
        ]
       },
       {
-       "id": "a092",
+       "id": "a093",
        "tier": 3,
        "why": "It's one less thing for you to worry about.",
        "say": [
@@ -31734,7 +31754,7 @@
        ]
       },
       {
-       "id": "a093",
+       "id": "a094",
        "tier": 3,
        "why": "It's one less thing for you to worry about.",
        "say": [
@@ -31745,7 +31765,7 @@
        ]
       },
       {
-       "id": "a094",
+       "id": "a095",
        "tier": 3,
        "why": "It's one less thing for you to worry about.",
        "say": [
@@ -31754,7 +31774,7 @@
        ]
       },
       {
-       "id": "a095",
+       "id": "a096",
        "tier": 3,
        "why": "It's one less thing for you to worry about.",
        "say": [
@@ -31766,7 +31786,7 @@
        ]
       },
       {
-       "id": "a096",
+       "id": "a097",
        "tier": 3,
        "why": "It's one less thing for you to worry about.",
        "say": [
@@ -31774,7 +31794,7 @@
        ]
       },
       {
-       "id": "a097",
+       "id": "a098",
        "tier": 3,
        "why": "It's one less thing for you to worry about.",
        "say": [
@@ -31785,7 +31805,7 @@
        ]
       },
       {
-       "id": "a098",
+       "id": "a099",
        "tier": 3,
        "why": "It's one less thing for you to worry about.",
        "say": [
@@ -31793,7 +31813,7 @@
        ]
       },
       {
-       "id": "a099",
+       "id": "a100",
        "tier": 9,
        "why": "Only you can do that one. What could somebody else do for you?",
        "say": [
@@ -31809,7 +31829,7 @@
        ]
       },
       {
-       "id": "a100",
+       "id": "a101",
        "tier": 9,
        "why": "That isn't a job for this party.",
        "say": [
@@ -52155,7 +52175,9 @@
        "tier": 2,
        "why": "It holds a few people at a time, so everyone else waits.",
        "say": [
-        "water slides"
+        "water slides",
+        "water slide",
+        "waterslide"
        ]
       },
       {
@@ -52443,8 +52465,6 @@
        "say": [
         "chair lift",
         "cable car",
-        "waterslide",
-        "water slide",
         "swimming pool"
        ]
       },

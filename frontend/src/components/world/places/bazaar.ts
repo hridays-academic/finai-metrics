@@ -296,8 +296,8 @@ class Bazaar extends Plan {
     }
     // Sellers and buyers.
     for (const [r, s, side, turn] of [[0, 4.4, 1.5, 0], [0, 10.6, -1.7, 2.6], [0, 11.4, -1.1, -0.6], [1, 3, 1.7, 0.4], [1, 8.2, -1.6, 2], [2, 3.4, 1.4, 0.2], [2, 4.2, 0.6, 3.2]]) this.out.still.push({ at: [runs[r].at(s, side)[0], 0, runs[r].at(s, side)[1]], face: turn });
-    // (Clear of the steps at the first bend and of the last house on the other side.)
-    this.way = [P[0], runs[0].at(15.6, -0.75), runs[1].at(14.6, 0.1), runs[2].at(8.4, 0.7)];
+    // (Clear of the steps at the first bend, and back again before the second, where the houses lean in.)
+    this.way = [P[0], runs[0].at(15.6, -0.75), runs[1].at(3.4, 0.35), runs[1].at(9, 0.35)];
     this.lined = T.slice(mine);
     // (The street has its own paving, over the crossing's.)
     this.patch(px0 - 9, pz0 - 80, px0 + 1.5, pz0 - 2, 0.075, "square");
@@ -308,7 +308,7 @@ class Bazaar extends Plan {
     if (!this.way) return;
     const go = (q: number) => this.way.map(([x, z], i) => [x + (i > 1 ? 0 : q), 0, z - (i > 1 ? q : 0)] as [number, number, number]);
     const path = [...go(0.55), ...go(-0.55).reverse()];
-    for (let i = 0; i < (this.o.lean ? 2 : 5); i++) this.out.walks.push({ path, speed: 1.05, start: (i + 0.1 * Math.sin(i * 2.4)) / 5, drift: 1.2 });
+    for (let i = 0; i < (this.o.lean ? 2 : 5); i++) this.out.walks.push({ path, speed: 1.05, start: (i + 0.1 * Math.sin(i * 2.4)) / 5, drift: 0.7 });
   }
   protected gear() {
     return {

@@ -179,6 +179,8 @@ everyday things by kind (`skyline_things.py`, WordNet, no internet), then a live
 `SKYLINE_LOOKUP_CONTACT` is set with Hriday's yes), then a smarter grader (none, off: docs/claude/skyline-smart-grader.md). Only the list gives 100.
 Schema v29 adds `skyline_lookups` and `skyline_answer_counts` (no player in either). The link line on the result card (`link`) names the idea, so it
 must never be sent before a turn's result.
+"Same meaning, same score" (28 Dec): the whole meaning is compared before single words (`skyline_meaning.py`; `tests/test_skyline_meaning.py` fails the build).
+Buildings follow "The building standard" and every horizon is a model from `models/peaks.py` (`models/make.sh far <id>`), both in docs/claude/design-system.md.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel
