@@ -11,7 +11,10 @@ U=sys.argv[1]
 def get(u,body=None):
     """The answer as text, less the random notes for a turn in play (they can spell anything)."""
     c=["curl","-s","--max-time","30",u]+(["-X","POST","-H","content-type: application/json","-d",json.dumps(body)] if body is not None else [])
-    return re.sub(r'"(clock|game)":"[^"]*"',r'"\1":""',subprocess.run(c,capture_output=True,text=True).stdout)
+    # (An empty reply is a dropped line, not an answer: asked again, three times at most.)
+    for _ in range(3):
+        if t:=subprocess.run(c,capture_output=True,text=True).stdout: break
+    return re.sub(r'"(clock|game)":"[^"]*"',r'"\1":""',t)
 BOOK=json.loads((Path(__file__).resolve().parent.parent/"data"/"skyline_lessons.json").read_text())
 IDEAS={t["idea"]:BOOK["ideas"][t["idea"]] for d in BOOK["days"] for t in d["turns"]}
 NAME=re.compile(r"nirma|nirupama|karsanbhai|ferrero|nutella|supercrema|giandujot|\bkinder\b|nintendo|yamauchi|game ?boy|famicom|ultra hand",re.I); bad=[]

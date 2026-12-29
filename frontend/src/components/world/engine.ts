@@ -373,6 +373,7 @@ export class WorldEngine {
   private async settleIn() {
     // The day's place comes with its own things instead of the village's; if they can't be fetched, it's the village.
     let place = await loadPlace(this.opts.place);
+    this.heroes.dress(place?.id); // (some have buildings of their own)
     if (this.opts.tiny) {
       const wanted = new Promise<void>((ok) => (this.wanted = ok));
       await this.settleTiny(place);
@@ -1434,7 +1435,7 @@ export class WorldEngine {
       if (this.builtType === 0 && this.features[q - 1] === 3) x.group.visible = false;
       // (Beside the mansion's dome there is no room for a sign: it stands on the terrace next to it.)
       const beside = q === 4 && this.builtType === 6 && (this.features[3] === 1 || this.features[3] === 2);
-      if (beside) x.group.position.add(new Vector3(-6.4, -4.3, -0.5));
+      if (beside && !b.deck) x.group.position.add(new Vector3(-6.4, -4.3, -0.5));
       x.group.scale.setScalar(beside ? 0.75 : q === 4 && b.radius > 30 ? 1.5 : 1);
       x.group.updateMatrixWorld(true);
     }

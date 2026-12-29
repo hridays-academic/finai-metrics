@@ -29,6 +29,8 @@ export interface Built {
   sign: { x: number; y: number; z: number; w: number; h: number };
   /** The roof upgrade stands here. */
   roof: Vector3;
+  /** There are boards on the roof for it. */
+  deck?: boolean;
   tick?: (t: number) => void;
   /** The shed's crooked sign: any answer on the first question straightens it. */
   crooked?: Object3D;

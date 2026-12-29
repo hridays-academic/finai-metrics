@@ -1,6 +1,6 @@
 """
 Where the windows of the nine buildings are, for tapping: built without baking, only the places are kept.
-blender -b -P models/windows.py -- <out.json>
+blender -b -P models/windows.py -- <out.json> [style=blossom]
 Each one: middle x y z, width, height, turn about y, lean back.
 """
 import json
@@ -60,9 +60,17 @@ spy(H2, "pane", lambda m, x, y, w, h, z=-0.2: keep(m, x, y, w, h, z + 0.05))
 spy(H3, "glazing", cells)
 spy(H4, "rooms", lambda m, x, y, w, h, z=-0.3: keep(m, x, y, w, h, z + 0.04))
 
+style = next((q[6:] for q in sys.argv if q.startswith("style=")), "")
+BOOK = heroes.STYLES[style] if style else heroes.HEROES
+if style == "blossom":
+    import heroes_blossom as HB  # noqa: E402
+
+    real = HB.screen
+    HB.screen = lambda s, x, y, w, h, z=0.05, *a, **k: (keep(s.m, x - w / 2, y, w, h, z + 0.1), real(s, x, y, w, h, z, *a, **k))[1]
+
 out = {}
 for name in ("shed", "stall", "shop", "store", "factory", "tower", "mansion", "spire"):
-    fn, seed = heroes.HEROES[name]
+    fn, seed = BOOK[name]
     found.clear()
     kit.fresh()
     m = heroes.Game(seed)

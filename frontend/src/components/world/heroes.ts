@@ -25,6 +25,7 @@ interface Facts {
   still?: boolean; // no studs, no emblem
   cars?: boolean; // the four supercars stand on its drive
   wet?: boolean; // there is water in its grounds
+  deck?: boolean; // its roof has boards for whatever stands there
 }
 
 const HEROES: Facts[] = [
@@ -37,6 +38,23 @@ const HEROES: Facts[] = [
   { name: "mansion", door: [0, 0, 12.4], foot: [-36, -16, 36, 47], height: 32, radius: 38, pitch: 12, roof: [-9.6, 15.2, -4], cars: true, wet: true, taps: [["door", [-1.8, 1.6, 0, 1.8, 6, 1.4]], ["water", [-4, 0, 23, 4, 8, 31]], ["water", [18.8, 0, 17.5, 29.4, 0.8, 25.1]]] },
   { name: "spire", door: [0, 0, 18.1], foot: [-17.4, -15.4, 17.4, 19.4], height: 97, radius: 36, pitch: 5, roof: [0, 89.3, 0], wet: true, taps: [["door", [-1.7, 0.45, 7.4, 1.7, 5, 11]]] },
 ];
+
+/**
+ * Places whose own builders put your buildings up (phase 44: models/heroes_blossom.py, public/models/blossom/). Same plan, doors, signs and
+ * sizes; only what differs is here. No other place fetches them, and this one doesn't fetch the usual ones.
+ */
+const LOCAL: Record<string, Partial<Facts>[]> = {
+  blossom: [
+    { roof: [1.6, 6.9, -1.6] },
+    { roof: [0, 11.2, -1.2] },
+    { roof: [0, 14.5, -1.65] },
+    { roof: [2.1, 19.35, -3.2] },
+    { roof: [-6, 11.5, -1.05] },
+    { roof: [0, 50.5, -3.45] },
+    { roof: [-7.6, 17.6, -2.55] },
+    { roof: [0, 88.85, 0] },
+  ].map((f) => ({ ...f, still: true, deck: true }) as Partial<Facts>),
+};
 
 /** The two blues of models/parts.py, which become the day's company's colours. */
 const DYES: [number, () => number][] = [[0x2f7fe6, () => S.blue.c as number], [0x2358b8, () => S.blueDark.c as number]];
@@ -147,10 +165,17 @@ export class Heroes {
   private asked = new Map<string, Promise<boolean>>();
   /** Slow machines: the plain versions. */
   lean = false;
+  private facts = HEROES;
   constructor(private lux: Lux, private base = "/models/") {}
+  /** The day's place, before anything is fetched: some have buildings of their own. */
+  dress(place?: string) {
+    const own = place ? LOCAL[place] : undefined;
+    this.facts = own ? HEROES.map((f, i) => ({ ...f, ...own[i] })) : HEROES;
+    this.base = own ? `/models/${place}/` : "/models/";
+  }
 
   private key(type: number) {
-    const f = HEROES[type];
+    const f = this.facts[type];
     return f ? f.name + (this.lean ? "-lean" : "") : "";
   }
   private light = new Map<string, number>();
@@ -182,7 +207,7 @@ export class Heroes {
         .catch(() => undefined);
     const baked = lean ? null : await fetch(`${b}${name}.json`).then((r) => r.json() as Promise<{ max: number }>).then((i) => loadBaked(`${b}${name}`, i.max, this.lux.renderer, this.kept.size ? 20 : 0));
     if (HEROES.find((f) => f?.name === name)?.cars && !this.kept.has("supercars")) {
-      const c = await loadModel(`${b}supercars${lean ? "-lean" : ""}.glb`, this.lux);
+      const c = await loadModel(`/models/supercars${lean ? "-lean" : ""}.glb`, this.lux);
       c.root.traverse((o) => (o.userData.sharedGeo = true));
       this.kept.set("supercars", c);
     }
@@ -221,7 +246,7 @@ export class Heroes {
 
   make(type: number): Built | null {
     if (type === 8) return this.skyline();
-    const f = HEROES[type];
+    const f = this.facts[type];
     const m = this.kept.get(this.key(type));
     if (!f || !m) return null;
     const group = new Group();
@@ -319,6 +344,7 @@ export class Heroes {
       crooked,
       repairs: repairs[0].good ? repairs.map((r) => ({ good: r.good!, bad: r.bad })) : undefined,
       doorPivot: door,
+      deck: f.deck,
     };
   }
 

@@ -1,6 +1,6 @@
 """
 Your nine buildings. Each stands where phase 28's did (front near z = 1 to 3), with the same size and plan.
-blender -b -P models/heroes.py -- <raw out> <name> [draft] [lean]
+blender -b -P models/heroes.py -- <raw out> <name> [draft] [lean] [style=blossom]
 Close: <name>.glb with two baked light pictures. lean: <name>-lean.glb, fewer corners, shade in the corners.
 """
 import json
@@ -341,10 +341,16 @@ if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "upgr
     HEROES.update(UPS)
 
 
-def export(out, name, draft=False, lean=False):
+STYLES = {}
+if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "heroes_blossom.py")):
+    from heroes_blossom import WA  # noqa: E402
+    STYLES["blossom"] = WA
+
+
+def export(out, name, draft=False, lean=False, style=""):
     t0 = time.time()
     say = lambda *a: print("==", *a, f"{time.time() - t0:.0f}s", flush=True)
-    fn, seed = HEROES[name]
+    fn, seed = (STYLES[style] if style else HEROES)[name]
     kit.fresh()
     m = (Lean if lean else Game if name in THRIFT else kit.Model)(seed)
     if name not in ("supercars", "upgrades"):
@@ -392,4 +398,4 @@ THRIFT = {"supercars", "upgrades", "shop", "store", "factory", "tower", "mansion
 
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:]
-    export(a[0], a[1], "draft" in a, "lean" in a)
+    export(a[0], a[1], "draft" in a, "lean" in a, next((q[6:] for q in a if q.startswith("style=")), ""))
