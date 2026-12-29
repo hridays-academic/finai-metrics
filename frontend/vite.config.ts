@@ -21,9 +21,9 @@ const GAME_DESCRIPTION =
   "A free daily puzzle. One real event sent ripples around the world: find it from five clues, then forecast three of its effects. About three minutes.";
 const GAME_SHORT = "One real event, five clues, three forecasts. A free daily puzzle, about three minutes.";
 
-// Phase 27 (Hriday's words): Skyline is the front page, so it is what a shared link says.
-const SKY_TITLE = "Skyline: build an enterprise";
-const SKY_LINE = "Build an enterprise. The better your choices, the bigger your skyline. Five quick questions on business and economics, every day.";
+// Phase 42: Skyline is the front page, so a shared link says what Home says (lib/skyline.ts, HOME_TITLE and HOME_LINE).
+const SKY_TITLE = "Play the daily Skyline";
+const SKY_LINE = "Answer five quick business questions and grow a shed into a city.";
 
 function gamesFirstMeta(on: boolean, skyline: boolean): Plugin {
   const t = skyline ? SKY_TITLE : GAME_TITLE;

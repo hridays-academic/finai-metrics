@@ -43,11 +43,19 @@ export default function PageScrollbar() {
     const room = () => Math.max(1, track.clientHeight - thumbH);
     const max = () => Math.max(0, box.scrollHeight - box.clientHeight);
 
+    // Home and the game fill the first screen, and what is below is in the menu as well: with the whole card in view there is
+    // no bar until the player scrolls (phase 42).
+    const atRest = () => {
+      const card = document.documentElement.dataset.scene === "full" && box.scrollTop <= 2 ? box.querySelector(".sky-panel, .sky-home-copy") : null;
+      return !!card && card.getBoundingClientRect().bottom <= box.getBoundingClientRect().top + box.clientHeight;
+    };
+
     const layout = () => {
       frame = 0;
       const m = max();
-      track.classList.toggle("is-hidden", m <= 1);
-      if (m <= 1) return;
+      const bare = m <= 1 || atRest();
+      track.classList.toggle("is-hidden", bare);
+      if (bare) return;
       thumbH = Math.max(MIN_THUMB, (track.clientHeight * box.clientHeight) / box.scrollHeight);
       thumb.style.height = `${thumbH.toFixed(1)}px`;
       thumb.style.transform = `translateY(${((box.scrollTop / m) * room()).toFixed(1)}px)`;

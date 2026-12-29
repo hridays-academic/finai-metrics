@@ -4,12 +4,13 @@
 import type { Route } from "./router";
 
 import { DAILY_GAME, RIPPLE_ENABLED, SKYLINE_ENABLED } from "./features";
+import { HOME_TITLE as SKYLINE_HOME_TITLE } from "./skyline";
 
 export const LEAGUE_HOME_TITLE = "Stackly: forecast Indian companies' results";
 // Phase 19 (games first): with Ripple on, Home pitches the game. DRAFT.
 // Phase 22 (DRAFT): Skyline replaces Ripple.
 export const HOME_TITLE = SKYLINE_ENABLED
-  ? "Skyline: build an enterprise"
+  ? SKYLINE_HOME_TITLE
   : RIPPLE_ENABLED
     ? "Stackly Ripple: find the event, forecast what it did next"
     : LEAGUE_HOME_TITLE;

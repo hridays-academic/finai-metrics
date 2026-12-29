@@ -1,0 +1,66 @@
+# Day 16 (phase 42). DRAFT. The other answers, judged by hand, are in wide/day16.txt.
+
+[1] oligopoly | Only a few can make it
+question: Name something only a few big companies make.
+hint: Type one thing
+link: Making it costs so much that only a few big sellers are left. A market like that is an *oligopoly*.
+kinds: it takes huge factories, or years of work, to make one.
+fits 25: vehicle aircraft phone_thing computer_thing ship
+fits 50: appliance medicine spacecraft weapon warship camera_thing metal fuel
+never: food_all animal plant furniture handicraft weather body_part clothing bread
+answers:
+100 | One company in the Netherlands makes the machines, and every chip needs them. | machines that make chips = chip making machines = machines for making computer chips
+100 | A few companies own nearly all the brands on the shelf. | glasses frames = eyeglasses = glasses = sunglasses brands = spectacle lenses ; contact lenses = contact lens
+100 | Every bank in the world buys from a handful of printers and makers. | paper for banknotes = banknote paper = ink for banknotes = banknotes ; cash machines = atms = atm
+
+[2] market-price | Up and down, all day long
+question: Name something with a price that keeps changing.
+hint: Type one thing
+link: It moves until the people who want one match what's for sale. The price where they meet is the *market price*.
+kinds: some weeks there's plenty, and some weeks there isn't.
+fits 25: precious_metal fuel vegetable fruit seafood
+fits 50: metal grain meat flower spice currency nut
+never: book_thing weather body_part furniture animal crime
+answers:
+100 | It costs nearly double when it rains, although it's the same umbrella. | umbrellas in the rain = umbrella in the rain = umbrellas on a rainy day ; a taxi in the rain = taxi when it rains = taxis on new year's eve = taxi on new year's eve
+100 | It's cheap all year, except for one evening. | roses on valentine's day = roses in february = red roses = valentine's roses
+100 | The price of the last seat depends on how many people looked at it. | electricity at night = electricity by the hour = electricity at different times ; a second hand concert ticket = resale tickets = concert ticket resale
+
+[3] indirect-tax | Not good for you
+question: Name something people buy that isn't good for them.
+hint: Type one thing
+link: Governments often add a bit to its price to make people buy less. A tax hidden in a price is an *indirect tax*.
+kinds: too much of it does harm.
+fits 25: tobacco_thing alcohol sweet snack soft_drink dessert
+fits 50: frozen_dessert sausage weapon cosmetic
+never: vegetable fruit footwear book_thing vitamin furniture plant herb
+answers:
+100 | They look good, and you feel them for years. | shoes that are too small = tight shoes = shoes that hurt = pointy shoes ; high heels = heels = very high heels
+100 | The box says it's healthy. The label says something else. | fruit yogurt full of sugar = sugary yogurt = sugary breakfast cereal = sugary cereal ; diet pills = slimming pills = slimming tea = detox tea = weight loss pills
+100 | You pay for it, and then it takes your sleep. | a new game at midnight = phones in bed = phone in bed = tv in the bedroom = tv for the bedroom
+
+[4] flow-production | All of them the same
+question: Name something made in millions, all exactly the same.
+hint: Type one thing
+link: The line never stops, and each step adds one thing. Making things that way is *flow production*.
+kinds: a machine makes one after another, day and night.
+fits 25: toy stationery packaging phone_thing vehicle soft_drink snack sweet medicine
+fits 50: tool device appliance tableware footwear plastic toiletry paper kitchenware sports_gear clothing cleaning
+never: artwork animal public_building weather house monument tree body_part
+answers:
+100 | Millions of trainers have them, and you only see one when it's lost. | the plastic tip on a shoelace = shoelace tips = aglets = plastic ends of shoelaces
+100 | It holds the world together, and it's always upside down in the drawer. | staples = staple ; paper clips = paperclips = paper clip = paperclip
+100 | They're made to be thrown away a minute later. | sim card pins = the pin for a sim card = the little bag in a shoe box = silica gel packets = silica gel ; tea bags = teabags = tea bag
+
+[5] tariff | A taste from far away
+question: Name a food that comes from another country.
+hint: Type a food
+link: If it's brought in from abroad, the country can put a tax on it at the border. That tax is a *tariff*.
+kinds: somewhere in the world it's everyday food.
+fits 25: dish pasta_dish cheese dessert bread fruit
+fits 50: spice sauce sweet soup_dish seafood nut meat sausage baked salad herb vegetable grain legume mushroom hot_drink snack pie_dish
+never: vehicle furniture clothing appliance house weather device person
+answers:
+100 | It came on a ship, and it's on every table. | salt from the himalayas = pink salt = himalayan salt = pepper = black pepper
+100 | It's a different drink in every country, and it grows in only a few. | cocoa beans = cocoa = cacao ; sesame seeds on a bun = sesame seeds = sesame
+100 | It takes a year and an orchid to make one pod. | vanilla pods = vanilla pod = vanilla beans

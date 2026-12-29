@@ -18,6 +18,7 @@ from app.services.skyline_near import words as near_words  # noqa: E402
 OUT = Path(__file__).resolve().parent.parent / "data" / "skyline_lessons.json"
 LEVELS = {"100": 0, "85": 1, "50": 2, "25": 3, "no": 9}
 MISTAKE = 9
+AGAIN = 10  # days before an idea comes back, with a new question (phase 42: the map has 86 ideas and twenty days ask 100 questions)
 LEAST = 60  # right answers for each question
 
 
@@ -283,7 +284,7 @@ def main() -> None:
     last: dict[str, int] = {}
     for d in days:
         for t in d["turns"]:
-            assert d["n"] - last.get(t["idea"], -99) > 30, (d["n"], t["idea"], "came up less than 30 days ago")
+            assert d["n"] - last.get(t["idea"], -99) >= AGAIN, (d["n"], t["idea"], f"came up less than {AGAIN} days ago")
             last[t["idea"]] = d["n"]
     for key, x in real.items():
         ideas[key] |= {"example": x["text"], "source": x["source"], "checked": x["checked"]}

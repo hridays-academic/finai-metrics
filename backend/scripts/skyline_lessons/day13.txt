@@ -1,0 +1,62 @@
+# Day 13 (phase 42). DRAFT. The other answers, judged by hand, are in wide/day13.txt.
+
+[1] elastic-demand | Too expensive now
+question: Name something you'd stop buying if it got expensive.
+hint: Type one thing
+link: You like it, but you can live without it. When a small rise in price makes many people stop, that's *price elastic demand*.
+kinds: it's nice to have, and there's always something cheaper.
+fits 25: sweet snack soft_drink toy dessert cosmetic frozen_dessert
+fits 50: jewellery game_thing baked sauce alcohol flower
+never: medicine body_part weather water_body person crime
+answers:
+100 | A small charge was enough to make most people bring their own. | plastic bags = carrier bags = carrier bag = shopping bags = bags at the shop
+100 | The recipe works without it, and nobody will know. | vanilla pods = saffron = pine nuts
+100 | You'd write a message instead, and it's free. | birthday cards = greeting cards = cards = christmas cards ; bows for presents = wrapping paper = gift bags = gift wrap
+
+[2] break-even | Before the curtain goes up
+question: Name something a school play has to pay for.
+hint: Type one thing
+link: Tickets have to pay for all of that first. The number you must sell before you stop losing money is the *break-even point*.
+kinds: a show can need that on stage or behind it.
+fits 25: clothing furniture hat fabric cosmetic lamp_thing
+fits 50: footwear instrument device paper jewellery tool building_material
+never: house aircraft ship weather livestock landform
+answers:
+100 | You can't put on somebody's play or song without asking the writer. | the right to do the play = permission to use the play = paying the writer = royalties = rights = licence for the songs = copyright
+100 | Something always breaks an hour before the show. | things that break at the last minute = spare costumes = last minute repairs = emergency safety pins = safety pins
+100 | The school pays for it, and nobody claps for it. | the electricity for the hall = electricity = electricity bill ; insurance ; the caretaker staying late = caretaker = caretaker's extra hours = heating the hall
+
+[3] just-in-time | It won't wait for you
+question: Name something that goes bad quickly.
+hint: Type one thing
+link: Shops buy only what they'll sell soon, and it comes when it's needed. In a factory, working like that is called *just in time*.
+kinds: it's best within a few days.
+fits 25: fruit vegetable dairy seafood meat poultry flower
+fits 50: mushroom herb egg_food salad sausage dessert baked sandwich_dish
+never: metal vehicle building_material device clothing furniture gemstone spice tool toy appliance
+answers:
+100 | By tonight nobody wants it. Yesterday's is only good for wrapping. | yesterday's newspaper = newspapers = newspaper = the news = news
+100 | It only lasts until it melts or goes flat. | snowman = snowmen = a snowman = sandcastle ; soap bubbles = bubbles
+100 | Hospitals can keep it for only a few days. | blood for hospitals = donated blood = blood = blood platelets = organs for transplant
+
+[4] recruitment | Wanted: a babysitter
+question: Name something a good babysitter can do.
+hint: Type one thing
+link: You'd write that in the advert when you look for one. Finding the right person for a job is *recruitment*.
+answers:
+100 | It's the first question a worried parent has. | knows when to call the parents = call the parents if something is wrong = phone the parents in an emergency = ring the parents ; tell the truth about what broke = be honest about what happened = admit it if something breaks
+100 | It takes a second to miss it. | count the children at the park = keep counting heads = count heads ; spot a danger before it happens = see danger early = move dangerous things away
+100 | Nobody sleeps until the right one is found. | find the lost teddy = find the lost toy = find the missing teddy
+
+[5] economic-growth | A town that gets bigger
+question: Name something a growing town needs more of.
+hint: Type one thing
+link: More people build, sell and buy more every year. When a whole country makes more than before, that's *economic growth*.
+kinds: more people in one place use more of it.
+fits 25: house school_place hospital_place road park shop_place public_building food_shop
+fits 50: museum library_place bridge hotel_place restaurant_place cafe_place stadium theatre_place cinema_place station_place vehicle worker_job medical_job appliance food_all
+never: jewellery weapon toy animal pest_thing weather body_part clothing crime
+answers:
+100 | You flush, and it has to go somewhere. | sewers = sewage system = a sewage system = a bigger sewage system = sewer pipes = sewage pipes = drains = drainage = sewage works ; space for graves = graveyard = graveyards = cemetery = cemeteries = graves
+100 | You can't have two streets with one name. | street names = names for streets = names for new streets ; phone numbers = postcodes = house numbers
+100 | It has to be saved now, before the houses take it. | empty land for later = land for the future = green space saved for later

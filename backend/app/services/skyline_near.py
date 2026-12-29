@@ -50,7 +50,7 @@ def alike(a: str, b: str) -> float:
 
 
 # "Bottles of milk" are milk.
-HOLDS = re.compile(r"\b(?:bottles?|cups?|mugs?|glass(?:es)?|cans?|tins?|jars?|bags?|box(?:es)?|packets?|packs?|plates?|bowls?|trays?|bars?|slices?|pieces?|pairs?|piles?|kilos?|litres?|sacks?|tubs?|buckets?|bunch(?:es)?|sort|kind|type) of (?=\w)")
+HOLDS = re.compile(r"\b(?:bottles?|cups?|mugs?|glass(?:es)?|cans?|tins?|jars?|bags?|box(?:es)?|cartons?|packets?|packs?|plates?|bowls?|trays?|bars?|slices?|pieces?|pairs?|piles?|kilos?|litres?|sacks?|tubs?|buckets?|bunch(?:es)?|sort|kind|type) of (?=\w)")
 
 
 @lru_cache(maxsize=50000)
@@ -135,7 +135,9 @@ class Book:
             if score >= 0.8 * top[0]:
                 votes[tier] += score ** 6
         tier = max(votes, key=lambda t: (round(votes[t], 6), t))
-        return Near(True, max(1, tier), top[2], top[3], top[0], top[4])
+        # (The reason shown is the nearest answer's of that same level: a 25 never gives a 100's reason.)
+        own = max((f for f in right if f[1] == max(1, tier)), key=lambda f: f[0], default=top)
+        return Near(True, max(1, tier), own[2], own[3], top[0], top[4])
 
 
     def patchwork(self, typed: tuple[str, ...], weight: dict[str, float]) -> Optional[Near]:
@@ -143,7 +145,7 @@ class Book:
         poor children". The answers those words come from vote on the level."""
         if len(typed) < 2:
             return None
-        known, votes, best = 0.0, Counter(), None
+        known, votes, best = 0.0, Counter(), {}
         for t in typed:
             at = [(how, i) for v, how in self.related(t) if how >= 0.85 for i in self.at[v]]
             good = [(how, i) for how, i in at if self.ways[i][2] != WRONG]
@@ -153,14 +155,15 @@ class Book:
             weight_known = weight[t]
             for how, i in good:
                 share = how * self.weight(t) / self.heavy[i]
-                votes[self.ways[i][2]] += weight_known * share ** 2
-                if best is None or weight_known * share > best[0]:
-                    best = (weight_known * share, i)
+                level = self.ways[i][2]
+                votes[level] += weight_known * share ** 2
+                if level not in best or weight_known * share > best[level][0]:
+                    best[level] = (weight_known * share, i)
         told = sum(weight[t] for t in typed if any(how >= 0.85 for _, how in self.related(t)))
         if known < 2 or known < len(typed) - 1 or told < PATCH * sum(weight.values()):
             return None
         tier = max(votes, key=lambda t: (round(votes[t], 6), t))
-        way = self.ways[best[1]]
+        way = self.ways[best.get(max(1, tier), best[tier])[1]]
         return Near(True, max(1, tier), way[3], way[1], told / sum(weight.values()), int(known), pieces=True)
 
 

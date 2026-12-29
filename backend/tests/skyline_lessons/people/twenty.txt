@@ -1,0 +1,302 @@
+# Phase 42: days 11 to 20. What five people think each question asks, and the first three answers each gives, written before looking at the lists.
+# c = a 12-year-old, p = a parent, s = a shopkeeper, a = a student abroad, h = someone in a hurry.
+11.1 | what comes from a farm
+c | milk ; carrots ; pigs
+p | eggs from free range hens ; vegetables ; honey
+s | rice in sacks ; onions ; mangoes
+a | wheat ; goats ; sunflower oil
+h | corn ; milk ; potatoes
+11.2 | an extra thing for an umbrella
+c | lights ; a squirt gun ; unicorn horn
+p | a torch in the handle ; a clip for the pram ; reflective tape
+s | my shop's logo ; a stand ; a strap
+a | a fan ; phone holder ; pictures
+h | light ; pocket ; handle
+11.3 | somebody you pay to help you
+c | teacher ; babysitter ; doctor
+p | the plumber ; cleaning lady ; my son's tutor
+s | electrician ; accountant ; delivery boy
+a | taxi driver ; translator ; dentist
+h | doctor ; mechanic ; lawyer
+11.4 | something from next door
+c | a ball pump ; sugar ; their trampoline
+p | eggs ; a ladder ; jump leads
+s | a drill ; change for a big note ; extension cord
+a | wifi ; an iron ; salt
+h | sugar ; milk ; ladder
+11.5 | what a friend is good at
+c | football ; drawing anime ; minecraft
+p | cooking curry ; parking ; staying calm
+s | talking to customers ; maths ; bargaining
+a | speaking english ; swimming ; making friends
+h | running ; singing ; maths
+12.1 | a famous sign
+c | nike ; roblox ; mcdonalds
+p | apple ; ikea ; mercedes
+s | coca cola ; visa ; amul
+a | adidas ; google ; toyota
+h | apple ; nike ; bmw
+12.2 | a job with high pay
+c | footballer ; youtuber ; doctor
+p | lawyer ; surgeon ; airline pilot
+s | bank manager ; ceo ; politician
+a | software engineer ; doctor ; actor
+h | doctor ; lawyer ; ceo
+12.3 | what goes wrong in a big school
+c | getting lost ; long lunch line ; bullies
+p | classes are too big ; teachers don't know my child ; traffic at the gate
+s | noise ; too many students ; hard to control
+a | too crowded ; finding my classroom ; nobody speaks to you
+h | crowded ; noisy ; getting lost
+12.4 | a noise from next door
+c | play drums ; shout ; play loud music
+p | mow the lawn on sunday morning ; drill holes ; have a party
+s | honk the horn ; repair a motorbike ; hammering
+a | karaoke ; argue ; move furniture at night
+h | music ; party ; drilling
+12.5 | why you go back to a place to eat
+c | the chips ; free toy ; ice cream machine
+p | friendly waiters ; good prices ; high chairs
+s | clean plates ; fast service ; free tea
+a | it tastes like home ; cheap ; big portions
+h | good food ; cheap ; nice staff
+13.1 | what you'd give up if it cost more
+c | sweets ; robux ; slime
+p | coffee from the cafe ; takeaway ; magazines
+s | cold drinks ; branded biscuits ; cigarettes
+a | netflix ; bubble tea ; taxis
+h | chocolate ; crisps ; cinema
+13.2 | what a school play spends money on
+c | costumes ; fake swords ; popcorn
+p | programmes ; hall ; makeup
+s | posters ; lights ; renting speakers
+a | stage ; tickets printing ; music
+h | costumes ; props ; lights
+13.3 | food that rots
+c | bananas ; milk ; sandwich in my bag
+p | strawberries ; salad ; raw chicken
+s | tomatoes ; bread ; curd
+a | fish ; cooked rice ; avocado
+h | milk ; bread ; meat
+13.4 | what a babysitter does well
+c | play hide and seek ; make pizza ; tell scary stories
+p | change a nappy ; stay calm ; call me if there's a problem
+s | watch the children ; cook ; be on time
+a | sing songs ; put children to bed ; first aid
+h | play ; cook ; read stories
+13.5 | what a town must build when it grows
+c | parks ; schools ; swimming pools
+p | doctors ; houses people can afford ; school buses
+s | roads ; parking ; customers
+a | public transport ; hospitals ; jobs
+h | houses ; roads ; schools
+14.1 | what tourists buy
+c | ice cream ; a football shirt ; keyrings
+p | fridge magnets ; sun cream ; museum tickets
+s | souvenirs ; local sweets ; sim card
+a | postcards ; street food ; t-shirts
+h | souvenirs ; food ; magnets
+14.2 | what children make and sell
+c | slime ; friendship bracelets ; brownies
+p | lemonade ; christmas cards ; cakes
+s | paper bags ; diyas ; cold drinks
+a | cookies ; drawings ; key chains
+h | lemonade ; cookies ; bracelets
+14.3 | what friends share the cost of
+c | pizza ; minecraft server ; a trampoline
+p | a holiday house ; a gift for the teacher ; concert tickets
+s | a car ; a cricket kit ; food
+a | a flat ; a taxi ; a birthday cake
+h | pizza ; a present ; a game
+14.4 | what people at work want from the boss
+c | more money ; a day off ; a nap
+p | working from home ; flexible hours ; a pay rise
+s | holiday ; advance ; diwali bonus
+a | time off ; training ; more pay
+h | raise ; holiday ; break
+14.5 | a snack that's in all shops
+c | doritos ; haribo ; kitkat
+p | crisps ; cereal bars ; mints
+s | parle g ; lays ; chewing gum
+a | snickers ; oreo ; peanuts
+h | chips ; chocolate ; gum
+15.1 | what you can repair
+c | my bike ; lego spaceship ; a toy car
+p | the washing machine ; jeans ; a chair leg
+s | shoes ; a fan ; mobile phone
+a | laptop ; backpack zip ; headphones
+h | bike ; phone ; clothes
+15.2 | what to buy for camping
+c | marshmallows ; tent ; torch
+p | sleeping bags ; mosquito spray ; gas for the stove
+s | rope ; matches ; plastic plates
+a | tent ; warm jacket ; map
+h | tent ; food ; sleeping bag
+15.3 | a job with too little pay
+c | teacher ; nurse ; zookeeper
+p | carers ; nursery staff ; nurses
+s | delivery boys ; cleaners ; security guard
+a | farm workers ; waiters ; artists
+h | teacher ; nurse ; cleaner
+15.4 | what two shops use together
+c | car park ; a door ; workers
+p | toilets ; the rent ; a delivery van
+s | storage ; security guard ; electricity bill
+a | customers ; wifi ; the building
+h | parking ; building ; staff
+15.5 | how to say thanks
+c | hug ; draw a picture ; give them a sweet
+p | thank you card ; flowers ; bake a cake
+s | free cup of tea ; a box of sweets ; shake hands
+a | a small gift from my country ; a smile ; write a letter
+h | card ; hug ; flowers
+16.1 | what only giants make
+c | playstations ; planes ; iphones
+p | cars ; vaccines ; washing powder
+s | cola ; computer chips ; tyres
+a | rockets ; mobile phones ; microchips
+h | phones ; planes ; cars
+16.2 | a price that isn't fixed
+c | petrol ; fifa players ; ice cream
+p | plane tickets ; energy bills ; hotel rooms
+s | onions ; gold ; cooking oil
+a | flight tickets ; dollars ; rent
+h | petrol ; gold ; bitcoin
+16.3 | what people buy though it's bad
+c | vapes ; sweets ; fizzy drinks
+p | cigarettes ; wine ; ready meals
+s | pan masala ; cold drinks ; chips
+a | fast food ; alcohol ; energy drinks
+h | cigarettes ; alcohol ; sugar
+16.4 | the same thing many times
+c | lego ; pencils ; coke cans
+p | nappies ; yogurt pots ; light bulbs
+s | plastic bottles ; matchboxes ; soap
+a | iphones ; coins ; screws
+h | bottles ; pens ; coins
+16.5 | a foreign food
+c | pizza ; sushi ; croissants
+p | pasta ; hummus ; olives
+s | noodles ; burger ; olive oil
+a | tacos ; ramen ; cheddar cheese
+h | pizza ; sushi ; tacos
+17.1 | what a farm needs
+c | a tractor ; cows ; a barn
+p | land ; good weather ; a loan
+s | seeds ; workers ; water pump
+a | fertilizer ; machines ; animals
+h | land ; water ; tractor
+17.2 | work at home you'd do if paid
+c | clean my brother's room ; wash the dishes ; pick up dog poo
+p | clean the oven ; ironing ; wash the car
+s | clean the shop toilet ; sweeping ; carry boxes
+a | cook for everyone ; vacuum ; take out the trash
+h | dishes ; toilet ; laundry
+17.3 | when a family pays a lot
+c | christmas ; my birthday ; when we go to disneyland
+p | back to school in september ; when the car breaks ; summer holidays
+s | diwali ; weddings ; eid
+a | new year ; moving to a new house ; graduation
+h | christmas ; holidays ; weddings
+17.4 | what you'd try if nearly free
+c | skydiving ; driving a tank ; vr
+p | a spa day ; first class flight ; pottery class
+s | new restaurant ; helicopter ride ; gym
+a | skiing ; sushi ; piano lessons
+h | skydiving ; travel ; surfing
+17.5 | what children get only a bit of
+c | screen time ; coke ; staying up late
+p | sweets ; youtube ; fizzy drinks
+s | chocolate ; mobile phone ; ice cream
+a | video games ; coffee ; pocket money
+h | sweets ; phone ; tv
+18.1 | how youtubers get paid
+c | ads ; merch ; robux codes
+p | sponsors ; adverts ; selling books
+s | advertising companies ; paid reviews ; live shows
+a | subscribers ; donations ; brand deals
+h | ads ; sponsors ; views
+18.2 | what's gone quickly in a shop
+c | pokemon cards ; ps5 ; donuts
+p | concert tickets ; christmas toys ; school shoes
+s | milk ; cold water in summer ; newspapers
+a | new iphone ; cheap flights ; bubble tea
+h | tickets ; phones ; bread
+18.3 | what has a warning written on it
+c | bleach ; fireworks ; energy drinks
+p | medicine ; plastic bags ; dishwasher tablets
+s | cigarettes ; gas cylinder ; rat poison
+a | electric heater ; alcohol ; batteries
+h | cigarettes ; medicine ; poison
+18.4 | work a robot can do
+c | cleaning ; homework helper ; footballer
+p | vacuuming ; surgeon ; factory work
+s | cashier ; stacking shelves ; delivery
+a | driver ; waiter ; translator
+h | cleaner ; driver ; cook
+18.5 | what costs less next year
+c | playstation games ; iphone ; pokemon cards
+p | laptop ; winter coats ; toys
+s | tv ; mobile phones ; calendars
+a | airpods ; clothes ; cameras
+h | phone ; tv ; games
+19.1 | what you always want more of
+c | time to play ; sweets ; robux
+p | sleep ; time ; clean socks
+s | customers ; change in the till ; money
+a | money ; friends ; phone data
+h | time ; money ; sleep
+19.2 | what you trade with a friend
+c | pokemon cards ; snacks ; seats
+p | clothes ; recipes ; babysitting
+s | books ; tools ; shifts
+a | phone numbers ; clothes ; language lessons
+h | cards ; clothes ; food
+19.3 | a job you study long for
+c | doctor ; astronaut ; ninja
+p | surgeon ; violinist ; lawyer
+s | goldsmith ; pilot ; tailor
+a | doctor ; engineer ; interpreter
+h | doctor ; lawyer ; pilot
+19.4 | a question about food for a guest
+c | do you like pizza ; are you allergic to anything ; what's your favourite pudding
+p | is anyone vegetarian ; any food you don't like ; what time will you come
+s | veg or non veg ; how many people are coming ; spicy or not
+a | can you eat pork ; do you like my country's food ; what do you drink
+h | allergies ; what do you like ; vegetarian
+19.5 | what in your house is foreign
+c | my nintendo ; my trainers ; teddy
+p | the tv ; coffee beans ; the car
+s | phone ; fan ; watches
+a | rice cooker ; clothes ; tea
+h | tv ; phone ; shoes
+20.1 | what runs on batteries
+c | tv remote ; toy train ; xbox controller
+p | smoke alarm ; torch ; baby monitor
+s | calculator ; wall clock ; weighing scale
+a | mouse ; watch ; electric toothbrush
+h | remote ; torch ; clock
+20.2 | what you got good at by doing it often
+c | riding my bike ; kickflip ; reading
+p | driving ; plaiting my daughter's hair ; making bread
+s | counting money fast ; haggling ; wrapping gifts
+a | speaking english ; cooking ; playing the guitar
+h | swimming ; bike ; piano
+20.3 | what a family pays for
+c | wifi ; netflix ; electricity
+p | council tax ; nursery fees ; car insurance
+s | light bill ; rent ; gas cylinder
+a | phone bill ; water ; hospital
+h | electricity ; water ; rent
+20.4 | what to look at on an old bike
+c | brakes ; the bell ; does it go fast
+p | tyres ; is it the right size for my daughter ; rust
+s | chain ; the price ; is it stolen
+a | wheels ; lock ; how old it is
+h | brakes ; tyres ; chain
+20.5 | what people waste money on
+c | robux ; sweets ; makeup
+p | takeaways ; christmas presents ; new phones
+s | cigarettes ; weddings ; gold
+a | designer clothes ; going out ; coffee
+h | clothes ; phones ; food

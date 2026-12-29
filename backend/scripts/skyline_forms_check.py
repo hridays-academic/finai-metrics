@@ -83,11 +83,11 @@ def forms(say: str, others: frozenset[str]) -> list[str]:
     if got:
         verb, rest = got
         thing = " ".join(rest)
-        many = " ".join([*rest[:-1], _many(rest[-1])])
+        many = " ".join([*rest[:-1], _many(rest[-1])]) if rest[-1] not in ("no", "r", "sushi") else thing  # nobody says "say nos"
         out += [f"{_ing(verb)} the {thing}", f"{_ing(verb)} {thing}", f"{verb} the {thing}", f"{verb} {many}", f"{_ing(verb)} {many}",
                 f"someone to {verb} the {thing}", f"a person who {_does(verb)} the {thing}", f"the job of {_ing(verb)} the {thing}"]
         who = None if verb in NO_DOER else _person().get(verb)
-        if who and len(rest) == 1:
+        if who and len(rest) == 1 and thing not in ("them", "it", "me", "you", "us"):
             one = sm.single(thing)
             out += [f"{one} {who}", f"a {one} {who}", f"{one} {who}s", f"{one} {_ing(verb)}", f"{who} of the {thing}"]
     else:

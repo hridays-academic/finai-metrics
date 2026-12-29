@@ -1,0 +1,51 @@
+# Phase 42, days 11 to 20: 200 new answers, written and judged by each question's own rule before any marking.
+11.1 | 25 fresh milk in bottles | 25 baby chicks | 50 hay for horses | 0 mobile phones
+11.2 | 25 a light at the top | 25 cat ears | 50 a holder for my coffee | 0 a pizza
+11.3 | 25 the man who fixes our car | 25 my maths tutor | 50 someone to walk my dog | 0 my best friend
+11.4 | 25 a cup of sugar | 25 a big ladder | 50 a suitcase for my holiday | 0 their house
+11.5 | 25 she's better at drawing | 25 scoring goals | 50 remembering people's birthdays | 0 the moon
+12.1 | 25 the nike tick | 25 mcdonald's m | 50 the olympic rings | 0 my mum's face
+12.2 | 25 heart surgeon | 25 famous actor | 50 oil company engineer | 0 babysitter
+12.3 | 25 you can get lost | 25 too many kids in a class | 50 it takes ages to walk to the next lesson | 0 free lunch
+12.4 | 25 play loud music at night | 25 let their dog bark all day | 50 practise the trumpet | 0 sleep quietly
+12.5 | 25 really tasty food | 25 the waiter was so nice | 50 they remember my name | 0 rude staff
+13.1 | 25 chocolate bars | 25 cinema popcorn | 50 magazines about horses | 0 water from the tap
+13.2 | 25 the costumes | 25 painting the background | 50 photocopying the scripts | 0 the moon
+13.3 | 25 a carton of milk | 25 ripe bananas | 50 cut flowers in a vase | 0 a brick
+13.4 | 25 cook dinner for the kids | 25 play with the children | 50 deal with a tantrum | 0 fly a plane
+13.5 | 25 more houses | 25 another school | 50 a bigger sewage system | 0 fewer jobs
+14.1 | 25 little eiffel tower | 25 t-shirt with the city's name | 50 a scarf from the market | 0 a washing machine
+14.2 | 25 homemade lemonade | 25 beaded bracelets | 50 painted plant pots | 0 a real car
+14.3 | 25 a big pizza | 25 a football | 50 a tent for a festival | 0 the sun
+14.4 | 25 higher wages | 25 longer holidays | 50 better chairs in the office | 0 less pay
+14.5 | 25 packet of crisps | 25 a snickers bar | 50 salted peanuts in a bag | 0 roast turkey
+15.1 | 25 ripped jeans | 25 an old bike | 50 a wobbly table leg | 0 a sandwich
+15.2 | 25 a good tent | 25 a warm sleeping bag | 50 a tin opener | 0 a wardrobe
+15.3 | 25 teachers in primary school | 25 rubbish collectors | 50 people who pick fruit | 0 film stars
+15.4 | 25 the car park outside | 25 one big building | 50 a security camera system | 0 a customer's shoes
+15.5 | 25 give them a big hug | 25 send a card | 50 make them breakfast | 0 ignore them
+16.1 | 25 passenger planes | 25 smartphones | 50 lifts for tall buildings | 0 lemonade at a stall
+16.2 | 25 the price of petrol | 25 airline tickets | 50 fresh fish at the market | 0 free wifi
+16.3 | 25 a packet of cigarettes | 25 fizzy drinks | 50 high heels that hurt | 0 broccoli
+16.4 | 25 plastic water bottles | 25 lego bricks | 50 paper clips in a box | 0 paintings by an artist
+16.5 | 25 italian pasta | 25 sushi rolls | 50 swiss chocolate | 0 a fork
+17.1 | 25 a big tractor | 25 seeds to plant | 50 a fence to keep animals in | 0 a cinema
+17.2 | 25 cleaning the toilet | 25 washing all the dishes | 50 cleaning out the gutters | 0 watching tv
+17.3 | 25 at christmas time | 25 the summer holiday | 50 when a new baby comes | 0 when they're asleep
+17.4 | 25 jumping out of a plane | 25 a trip to japan | 50 riding a camel | 0 a broken leg
+17.5 | 25 time on the ipad | 25 sweets before dinner | 50 going out alone at night | 0 homework
+18.1 | 25 adverts before the video | 25 selling t-shirts | 50 people pay to join his channel | 0 brushing his teeth
+18.2 | 25 taylor swift concert tickets | 25 the new playstation | 50 sun cream in a heatwave | 0 the sky
+18.3 | 25 a bottle of bleach | 25 packet of cigarettes | 50 a ladder | 0 an apple
+18.4 | 25 cleaning floors | 25 driving taxis | 50 sorting parcels in a warehouse | 0 being a cat
+18.5 | 25 last year's iphone | 25 computer games | 50 winter boots | 0 love
+19.1 | 25 free time | 25 pocket money | 50 hot water in the shower | 0 homework
+19.2 | 25 football stickers | 25 my sandwich | 50 seats on the bus | 0 the sea
+19.3 | 25 brain surgeon | 25 airline pilot | 50 a judge in court | 0 paper boy
+19.4 | 25 if they have any allergies | 25 do you eat meat | 50 can i use your kitchen | 0 how tall are you
+19.5 | 25 the television | 25 my trainers | 50 a persian rug | 0 the garden soil
+20.1 | 25 the tv remote | 25 a toy robot | 50 a torch that goes on your head | 0 a wooden spoon
+20.2 | 25 riding a bicycle | 25 playing the piano | 50 doing a handstand | 0 being tall
+20.3 | 25 the electricity bill | 25 monthly rent | 50 dentist's bill | 0 sunshine
+20.4 | 25 if the brakes work | 25 the tyres aren't flat | 50 if the gears change smoothly | 0 the engine
+20.5 | 25 new clothes | 25 the latest phone | 50 birthday parties for toddlers | 0 breathing

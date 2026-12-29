@@ -43,9 +43,11 @@ def test_the_built_file_is_current(tmp_path, monkeypatch):
 
 
 def test_every_day_has_five_different_ideas_and_the_week_has_every_family():
-    assert [d["n"] for d in DAYS] == list(range(1, 11))
+    assert [d["n"] for d in DAYS] == list(range(1, 21))
     used = [tr["idea"] for _, _, tr in TURNS]
-    assert len(set(used)) == len(used) == 50  # no idea twice in 30 days
+    assert len(used) == 100 and len(set(used[:50])) == 50 and len(set(used[50:])) == 50  # no idea twice in ten days (phase 42)
+    asked = [tr["question"] for _, _, tr in TURNS]
+    assert len(set(asked)) == 100  # one that comes back has a new question
     family = {k: x["family"] for k, x in lessons.book()["ideas"].items()}
     for d in DAYS:
         assert len({family[t["idea"]] for t in d["turns"]}) == 5
@@ -185,10 +187,10 @@ def test_the_finish_gives_the_five_ideas_and_the_answers_without_mistakes(client
 
 def test_every_day_is_five_questions_from_day_1_and_the_company_days_wait_behind_a_switch(client, on, conn, monkeypatch):
     today = client.get("/api/skyline/today").json()
-    assert today["preview_n"] == 1 and today["preview_days"] == list(range(1, 11))
-    assert all(client.get(f"/api/skyline/days/{n}").json()["format"] == "ideas" for n in range(1, 11))
-    assert client.get("/api/skyline/days/11").status_code == 404
-    everything = json.dumps(client.get("/api/skyline/preview-days").json()) + json.dumps([client.get(f"/api/skyline/days/{n}").json() for n in range(1, 11)])
+    assert today["preview_n"] == 1 and today["preview_days"] == list(range(1, 21))
+    assert all(client.get(f"/api/skyline/days/{n}").json()["format"] == "ideas" for n in range(1, 21))
+    assert client.get("/api/skyline/days/21").status_code == 404
+    everything = json.dumps(client.get("/api/skyline/preview-days").json()) + json.dumps([client.get(f"/api/skyline/days/{n}").json() for n in range(1, 21)])
     assert not re.search("nirma|ferrero|nintendo|nutella", everything.lower())
     monkeypatch.setenv("SKYLINE_COMPANY_DAYS", "true")
     get_settings.cache_clear()
@@ -199,7 +201,7 @@ def test_every_day_is_five_questions_from_day_1_and_the_company_days_wait_behind
 
 def test_the_list_of_days_is_for_previews_only(client, on, conn, monkeypatch):
     days = client.get("/api/skyline/preview-days").json()
-    assert [d["n"] for d in days] == list(range(1, 11))
+    assert [d["n"] for d in days] == list(range(1, 21))
     assert all(d["label"] == skyline.day(d["n"])["turns"][0]["question"] for d in days)
     monkeypatch.setattr(skyline, "preview_allowed", lambda: False)  # the live site: names stay secret
     out = client.get("/api/skyline/preview-days")
@@ -224,7 +226,7 @@ def test_your_ideas_fill_from_finished_days_and_are_yours_alone(client, on, admi
     assert client.get("/api/skyline/street", headers=h).json()[0]["building"]
     other = _signup(client, "other@example.com")
     assert client.get("/api/skyline/ideas", headers=other).json() == []
-    assert len(client.get("/api/skyline/ideas?sample=true", headers=other).json()) == 50  # test databases only
+    assert len(client.get("/api/skyline/ideas?sample=true", headers=other).json()) == len({tr["idea"] for _, _, tr in TURNS})  # test databases only
 
 
 @pytest.mark.parametrize("text", ["what is the idea", "what is this", "were these", "been there", "whether or not", "since then"])

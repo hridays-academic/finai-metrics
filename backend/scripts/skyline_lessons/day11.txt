@@ -1,0 +1,66 @@
+# Day 11 (phase 42). DRAFT. The other answers, judged by hand, are in wide/day11.txt.
+
+[1] supply | From field to market
+question: Name something a farmer sells.
+hint: Type one thing
+link: When the price goes up, farmers want to sell more of it. How much sellers are ready to sell at each price is *supply*.
+kinds: farms grow or raise that, and a good price makes farmers bring more of it to market.
+fits 25: fruit vegetable root_vegetable grain legume nut dairy egg_food livestock poultry
+fits 50: spice herb flower natural_fibre mushroom
+never: vehicle device appliance clothing furniture jewellery footwear toy
+answers:
+100 | Wind farms pay to stand in the wheat, and the wheat still grows. | space for a wind turbine = room for wind turbines = land for wind turbines ; a night in the barn = camping in the field = farm stay = farm holidays
+100 | Bees are hired out to visit orchards when the trees flower. | bees for pollinating = hiring out bees = beehives for orchards = pollination
+100 | Gardeners pay for worms, because worms make good soil. | worms = earthworms = worm compost = worm castings
+
+[2] unique-selling-point | Only this one has it
+question: Name something you could add to an umbrella.
+hint: Type one thing
+link: Now your umbrella has something no other has. That one thing is its *unique selling point*.
+kinds: no other umbrella on the shelf would have that.
+fits 25: lamp_thing fabric
+fits 50: device instrument
+never: vehicle food_all building_material house aircraft ship livestock weather crime
+answers:
+100 | The drips stay in the cup, not on your shoes or the bus floor. | a cup to catch the drips = drip catcher = a drip tray = a cup for the drops ; an alarm if you leave it behind = beeps when you forget it = forget me alarm
+100 | The rain could water your plants or fill a bottle. | a bottle that collects the rain = a tube that collects rainwater = rain collector = rainwater tank
+100 | It could tell you to take it before the rain starts. | a handle that glows when rain is coming = a light that says it will rain = rain forecast light = weather forecast in the handle
+
+[3] tertiary-sector | Paid to help
+question: Name someone you pay for their help.
+hint: Type a job
+link: They sell you what they can do, not a thing you take home. Together, work like that is the *tertiary sector*.
+kinds: you pay for what they do for you.
+fits 25: medical_job
+fits 50: performer_job job
+never: animal toy food_all vehicle
+answers:
+100 | You pay to have somebody wait in the queue instead of you. | professional queuer = someone to stand in line for you = line stander = paid queuer ; bed warmer = someone to warm the bed
+100 | You lost it, and they know how to look. | ring finder = someone who finds lost rings = metal detectorist = pet detective = lost pet finder
+100 | They listen to the piano, not the song. | piano tuner = guitar tuner = organ tuner
+
+[4] trade-credit | Take it now, give it back later
+question: Name something you'd borrow from a neighbour.
+hint: Type one thing
+link: You take it today and give it back later. A shop does that with its supplier: goods now, money later. That's *trade credit*.
+kinds: you need it once, and next door has one.
+fits 25: tool appliance cookware kitchenware
+fits 50: spice herb grain root_vegetable vegetable sauce furniture sports_gear game_thing device instrument
+never: house jewellery body_part weather aircraft ship landform
+answers:
+100 | You need the whole street's chairs only when the whole family comes. | chairs for a party = extra chairs for guests = chairs for guests ; their driveway for a day = their parking space = parking space = their drive = parking spot
+100 | It lives next door, and it scares the mice on your side too. | their cat for the mice = cat to catch mice = cat for the mice
+100 | One picture and you'd know how to put it back. | their spare key = the spare key to my house = my spare key = spare key
+
+[5] specialisation | Your friend is better at it
+question: Name something a friend does better than you.
+hint: Type one thing
+link: Let your friend do that while you do what you're best at, and you both end up with more. That's *specialisation*.
+kinds: if one of you is better at it, it makes sense to let that one do it.
+fits 25: sport game instrument
+fits 50: dance hobby_craft martial_art handicraft
+never: food_all vehicle clothing furniture animal weather jewellery
+answers:
+100 | Somebody has to end the game kindly, and few people can. | losing = being a good loser = losing without getting angry = losing nicely ; saying no = saying no to people = telling people no
+100 | It isn't on any school report, and everybody needs one friend like that. | making new people feel welcome = talking to the new kid = including everyone = noticing when someone is sad = seeing that i'm upset
+100 | Everyone knows it when they've waited for the other kind of friend. | being on time = arriving on time = getting there on time = being early

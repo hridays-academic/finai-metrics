@@ -1,0 +1,62 @@
+# Day 14 (phase 42). DRAFT. The other answers, judged by hand, are in wide/day14.txt.
+
+[1] exchange-rate | Money from another country
+question: Name something people buy on holiday in another country.
+hint: Type one thing
+link: First they need that country's money. How much of it you get for your own is the *exchange rate*.
+kinds: visitors pay for it in the money of the place.
+fits 25: snack dish dessert soft_drink hat toy jewellery frozen_dessert
+fits 50: spice sweet clothing footwear bag alcohol pottery_thing handicraft fabric artwork tea_drink sauce seafood fruit cheese cosmetic
+never: appliance building_material body_part weather crime public_building farm_machine
+answers:
+100 | The plug at home doesn't fit the wall here. | plug adapter = travel adapter = adapter = adaptor = plug converter
+100 | It's sold at a shop with no taxes, just before you fly. | giant toblerone = duty free = duty free perfume = big toblerone
+100 | Local shops sell plain things that look new to you. | crisps in strange flavours = weird crisps = crisps we don't have = sweets we don't have at home = strange sweets ; things from a supermarket = supermarket food = local supermarket snacks
+
+[2] profit | What's left in the jar
+question: Name something kids can make and sell.
+hint: Type one thing
+link: First pay for what you used, like lemons and sugar. What's left in the jar is your *profit*.
+kinds: it's cheap to make, and somebody will buy it.
+fits 25: baked dessert handicraft frozen_dessert
+fits 50: snack sweet sandwich_dish toy soft_drink juice pottery_thing
+never: vehicle appliance house medicine alcohol tobacco_thing weapon aircraft
+answers:
+100 | It costs them nothing but time, and every grandparent buys it. | family newspaper = a street newspaper = a comic = comics = comic book ; tickets to their own show = a magic show = puppet show = backyard circus = a play in the garden
+100 | It's rubbish until somebody has an idea. | purses made of juice cartons = bags from old jeans = old t shirts made into bags = bags made from old clothes = things made of rubbish
+100 | Everyone with a garden needs it, and nobody wants to make it. | seed bombs = compost = worm compost = bird feeders = bird feeder = bird houses = birdhouse
+
+[3] share-capital | Too much for one person
+question: Name something friends could buy together.
+hint: Type one thing
+link: If each of you pays a part, you can buy something big. When a business sells small parts of itself, that money is its *share capital*.
+kinds: one person might not manage it, but five can.
+fits 25: game_thing toy vehicle game sports_gear boat
+fits 50: house instrument appliance furniture device dish dessert animal land island food_shop aircraft
+never: medicine weather body_part crime
+answers:
+100 | One horse, five owners, one leg and a bit each. | a racehorse = race horse = share in a racehorse ; a small part of a football club = shares in a football club = a football club
+100 | Each of you would use it once a year. | a bouncy castle = bouncy castle = a big party tent = marquee ; a snow machine = popcorn machine = candy floss machine
+100 | You'd all have to agree on who keeps the paper. | a lottery ticket = lottery ticket = lottery tickets
+
+[4] trade-union | Asking together
+question: Name something workers ask their boss for.
+hint: Type one thing
+link: One worker who asks can be ignored. When they join and ask together, they're a *trade union*.
+answers:
+100 | It's a hard question, and every worker should be able to ask it. | the same pay as men = equal pay = same pay for the same job ; to know what others earn = seeing what others earn
+100 | They want to know before it happens, not after. | a warning before people lose their jobs = notice before being fired = early warning about job cuts ; next month's rota early = the rota earlier = knowing their shifts early
+100 | Nobody wants to ask for that out loud. | permission to go to the toilet = more toilet breaks = toilet breaks = toilet break = time to pray = prayer room = room for prayer
+
+[5] market-share | You see it in every shop
+question: Name a snack every shop seems to sell.
+hint: Type one snack
+link: If it's on every shelf, a big part of all the snack money goes to one company. That part is its *market share*.
+kinds: it's on a shelf near the till almost everywhere.
+fits 25: snack sweet
+fits 50: nut baked
+never: furniture vehicle clothing animal medicine body_part weather appliance
+answers:
+100 | It has been by the till for a hundred years, and nobody writes it on a list. | tic tacs = tic tac = mints by the till = polo mints = mentos = mints
+100 | It grows on trees and comes in its own packet. | bananas by the till = single bananas = a banana = banana
+100 | It's sold to people who said they weren't hungry. | chocolate coins = chewing gum = gum = bubble gum = chupa chups

@@ -370,8 +370,10 @@ void softly(float kind, inout vec3 col, inout float rough, inout vec3 N, float a
     float blown = smoothstep(0.32, 0.7, n1.g) * (1.0 - walked); vec4 w = texture2D(uWind, p * vec2(0.058, 0.075) + n1.rb * 0.12); g += (w.rg - 0.5) * 0.34 * blown; float high = mix(0.5, w.b, blown);
     vec4 l = texture2D(uWind, p * 0.19); vec2 e = vec2(0.02, 0.0); if (mid_ > 0.0) { vec2 q = vec2(texture2D(uWind, p * 0.19 + e).a, texture2D(uWind, p * 0.19 + e.yx).a) - l.a; g += q * (0.35 + 1.5 * walked) * mid_; }
     float deep = 0.0;
-    // Footprints: many on a path, a few across fresh snow.
-    if (kind < 2.5 && mid_ > 0.0) for (int k = 0; k < 2; k++) { vec4 f = strewn(p + float(k) * 0.37, kind < 1.5 ? 1.7 : 0.62, kind < 1.5 ? 0.13 : 0.8, vec2(0.2, 0.105)); if (f.w > 0.5) { float d = length(f.xy); float in_ = 1.0 - smoothstep(0.72, 1.0, d); deep = max(deep, in_); g += normalize(f.xy + 1e-4) * smoothstep(0.55, 0.85, d) * (1.0 - smoothstep(0.85, 1.25, d)) * 0.7 * mid_; } }
+    // Footprints: many on a path, a few across fresh snow. (Too small to see from the air: there a path has only their shade.)
+    float foot = 1.0 - smoothstep(0.045, 0.085, pix);
+    if (kind < 2.5 && foot > 0.0) for (int k = 0; k < 2; k++) { vec4 f = strewn(p + float(k) * 0.37, kind < 1.5 ? 1.7 : 0.62, kind < 1.5 ? 0.13 : 0.8, vec2(0.2, 0.105)); if (f.w > 0.5) { float d = length(f.xy); float in_ = 1.0 - smoothstep(0.72, 1.0, d); deep = max(deep, in_); g += normalize(f.xy + 1e-4) * smoothstep(0.55, 0.85, d) * (1.0 - smoothstep(0.85, 1.25, d)) * 0.7 * foot; } }
+    if (kind < 2.5) deep = mix(walked * 0.3, deep, foot);
     if (kind > 2.5) { deep = max(deep, rut * (0.75 + 0.25 * step(0.5, fract(r.x * 5.0)) * close)); float side = sign(fract(lane / 1.9) - 0.5); vec2 q = vec2(0.0, side * smoothstep(0.1, 0.18, ru) * (1.0 - smoothstep(0.18, 0.3, ru)) * -0.5) * mid_; g += along ? q.yx : q; }
     if (kind > 3.5) { // a cleared road: asphalt in the ruts, packed snow between and at random
       float lies = smoothstep(0.42, 0.7, n1.b * 0.6 + n2.r * 0.35 + 0.18 - rut * 0.34); snow = lies * 0.9; col = mix(col * 0.82, vec3(0.6, 0.655, 0.74), lies * 0.86); g *= lies; rough = mix(0.42 + 0.4 * n2.b, 0.85, lies); }
@@ -610,7 +612,7 @@ void main() {
   #endif
   #if !defined(MOVES) && !defined(GROUND) && !defined(BONES) && !defined(GLASSY)
   // What this place leaves on things: snow on whatever faces up, sand at the foot of a wall.
-  if (uTop.w > 0.0) {
+  if (uTop.w > 0.0 && normalize(vN).y > 0.05) { // (nothing lies on a wall)
     float n = texture2D(uNoise, vAt.xz * 0.11 + vAt.y * 0.07).g + texture2D(uNoise, vAt.xz * 0.37).r - 1.0;
     float up = normalize(vN).y; float k = smoothstep(0.42, 0.62, up + n * 0.35) * uTop.w * smoothstep(0.02, 0.1, ao) * (1.0 - glow);
     col = mix(col, uTop.rgb, k); rough = mix(rough, 0.7, k); metal *= 1.0 - k; snow = k;

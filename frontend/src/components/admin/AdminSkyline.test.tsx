@@ -46,5 +46,12 @@ describe("Admin > Skyline (phase 22)", () => {
     expect(screen.getByText(/\(3 times\)/)).toBeTruthy();
     expect(screen.getByText("a glass lift")).toBeTruthy(); // "Too low?" (phase 41)
     expect(screen.getByText(/\(50, 2 times\)/)).toBeTruthy();
+    // Phase 42: the same rows as a file, for the script that adds them to the lists.
+    const made = vi.fn((_: Blob) => "blob:x");
+    Object.assign(URL, { createObjectURL: made, revokeObjectURL: vi.fn() });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    fireEvent.click(screen.getByRole("button", { name: "Save as a file" }));
+    expect(click).toHaveBeenCalledOnce();
+    expect(made.mock.calls[0][0].size).toBeGreaterThan(100);
   });
 });

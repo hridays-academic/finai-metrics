@@ -1,0 +1,56 @@
+# Day 12 (phase 42). DRAFT. The other answers, judged by hand, are in wide/day12.txt.
+
+[1] branding | One glance is enough
+question: Name a logo you could draw from memory.
+hint: Type a company
+link: You know it without reading a word. A name and a look that people remember like that is *branding*.
+kinds: its sign is easy to know again.
+fits 50: company_thing app sports_team
+never: food_all animal weather body_part crime
+answers:
+100 | It's on almost everything you own, and nobody thinks of it as a logo. | recycling symbol = recycling logo = recycle sign = the recycling arrows ; power button = power button sign = on off button ; bluetooth = bluetooth symbol = bluetooth logo
+100 | You see it every time you unplug something. | usb = usb symbol = usb logo ; wifi symbol = wifi sign = wifi logo
+
+[2] direct-tax | A big pay day
+question: Name a job that pays really well.
+hint: Type a job
+link: The government takes a part of what people earn, and usually a bigger part from people who earn more. That's a *direct tax*.
+kinds: some people earn a lot doing that.
+fits 25: medical_job athlete
+fits 50: performer_job
+never: animal food_all vehicle tool weather
+answers:
+100 | It's cold, high and dangerous, so they have to pay well. | wind turbine repair = wind turbine technician = offshore wind engineer ; fixing electricity cables under the sea = underwater welder = underwater welding = welding under water
+100 | Somebody has to tell planes where to go, and there aren't many who can. | air traffic controller = air traffic control = air controller
+100 | They decide how risky everything is, so insurers pay them well. | actuary = actuaries = insurance mathematician
+
+[3] diseconomies-of-scale | Too many people
+question: Name a problem with a very big school.
+hint: Type one thing
+link: A business can get too big as well. Messages get lost, and each thing it makes costs more. That's *diseconomies of scale*.
+answers:
+100 | Somebody has to pay for all the people who only manage other people. | too many meetings = meetings about meetings = more managers than teachers = too many bosses ; nobody knows who is in charge = nobody knows who to ask = not knowing who to ask
+100 | Everyone thinks that somebody else will do it. | everyone thinks someone else will pick up the litter = nobody feels responsible = nobody owns up
+100 | A message that passes through ten people isn't the same message. | messages get mixed up = messages get lost = nobody hears the news = the news doesn't reach everyone = bad communication
+
+[4] negative-externalities | You pay for their noise
+question: Name something noisy a neighbour might do.
+hint: Type one thing
+link: They have the fun, and you lose the sleep. Costs that land on somebody else are *negative externalities*.
+answers:
+100 | It's quiet for them. In your room it's an earthquake. | walking in heels upstairs = high heels on the floor above = heels on a wooden floor ; moving chairs all evening = dragging chairs = dragging furniture = scraping chairs
+100 | It goes off at night, and they're on holiday. | leaving an alarm on while they're away = alarm clock when they're away = alarm that nobody turns off = house alarm on holiday = burglar alarm
+100 | A phone on a table buzzes through a wall. | phone buzzing on a table = phone vibrating = snoring = snoring loudly
+
+[5] competitive-advantage | The one you go back to
+question: Name something that makes you go back to a restaurant.
+hint: Type one thing
+link: There are many places to eat, and you still choose that one. A reason to be chosen is a *competitive advantage*.
+kinds: if theirs is the best around, you'll want it again.
+fits 25: dish dessert soft_drink bread pie_dish
+fits 50: sauce snack hot_drink pasta_dish soup_dish salad sandwich_dish furniture
+never: vehicle weather crime animal clothing
+answers:
+100 | It costs them a minute, and you tell everybody. | the chef comes out to say hello = chef says hello = meeting the chef = owner says hello ; they gave us free food once = free pudding once = they said sorry with a free dessert
+100 | They saw you before you asked. | they remember what i order = they know my order = knows my usual = the waiter remembers me = they remember my name = they know my name ; no need to ask for water = they fill the water without asking
+100 | You left something there, and it was still there. | they kept my coat for me = they found my lost phone = they gave back my lost hat

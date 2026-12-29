@@ -10,6 +10,7 @@ the same as on company days: word lists only, no AI.
 """
 import json
 import re
+from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 from typing import Optional
@@ -71,7 +72,7 @@ PLAIN = frozenset("""good nice new old big small best better great more lots lot
 SLIGHT = frozenset(_root(w) for w in PLAIN)
 
 
-@lru_cache(maxsize=64)
+@lru_cache(maxsize=128)
 def _known(day_n: int, t: int) -> frozenset[str]:
     """Every word this question's right answers are made of."""
     return frozenset(r for roots, _, tier, _ in _by_roots(day_n, t) if tier != WRONG for r in roots) | SLIGHT
@@ -104,7 +105,7 @@ def _denied(text: str, said: str) -> bool:
     return any(w in NOT and {_root(x) for x in raw[i + 1 : i + 3]} & {_root(x) for x in way} for i, w in enumerate(raw))
 
 
-@lru_cache(maxsize=64)
+@lru_cache(maxsize=128)
 def _first_thoughts(day_n: int, t: int) -> frozenset[str]:
     """The words of this question's 25s. One of them in front of an answer doesn't make it a less usual one ("house with a pool")."""
     return frozenset(r for roots, _, tier, _ in _by_roots(day_n, t) if tier == 3 for r in roots)
@@ -114,13 +115,13 @@ def _roots(text: str) -> frozenset[str]:
     return frozenset(_root(w) for w in _letters(text) if w not in skyline_match.FILLER)
 
 
-@lru_cache(maxsize=64)
+@lru_cache(maxsize=128)
 def _by_roots(day_n: int, t: int) -> tuple[tuple[frozenset[str], str, int, str], ...]:
     tr = days_by_n()[day_n]["turns"][t]
     return tuple((_roots(s), a["id"], a["tier"], s) for a in tr["answers"] for s in a["say"] if _roots(s))
 
 
-@lru_cache(maxsize=64)
+@lru_cache(maxsize=128)
 def _by_meaning(day_n: int, t: int) -> tuple[dict[tuple[str, ...], str], dict[frozenset[str], str], dict[frozenset[str], str]]:
     """Every listed answer by what the whole of it means, after the ways this question keeps apart ("apart:" in the day file),
     which are found only as they are said. The question's own lines come before the dictionary's."""
@@ -169,7 +170,7 @@ def _same_roots(tr: dict, text: str) -> Optional[tuple[str, str]]:
     return (best[0][1], best[0][3]) if best and len({f[2] == WRONG for f in best}) == 1 else None
 
 
-@lru_cache(maxsize=64)
+@lru_cache(maxsize=128)
 def _tells(day_n: int, t: int) -> dict[str, str]:
     """Words that only one right answer uses, and no mistake does: "decorate" can only be the decorations."""
     at: dict[str, set[str]] = {}
@@ -188,7 +189,7 @@ def _maybe(tr: dict, text: str) -> Optional[str]:
     return next(iter(hit)) if len(hit) == 1 and 2 * sum(r in tells for r in typed) >= len(typed) else None
 
 
-@lru_cache(maxsize=64)
+@lru_cache(maxsize=128)
 def _allowed(day_n: int, t: int) -> dict[str, frozenset[str]]:
     """Rude words and names, less the ones this question's own answers need ("killing fish")."""
     own = {w for a in days_by_n()[day_n]["turns"][t]["answers"] for s in a["say"] for w in _letters(s)}
@@ -217,7 +218,17 @@ def own_words(text: str, m: skyline_match.Match) -> str:
     return m.corrected if lost and skyline_match.distance(a, b, 2) <= 2 else kept
 
 
+# "Nearly everybody would say it": a reason that is only true of the common answer itself.
+COMMON = re.compile(r"\bfirst (?:big )?(?:thing|packet)\b|\bfirst jobs\b|\bmost people (?:name|say|picture|think)\b|\bnearly everybody would\b|\beverybody can name\b", re.I)
+
+
 def _made(tr: dict, tier: int, why: str, shown: str) -> dict:
+    if tier == 2 and COMMON.search(why):
+        by_why = Counter()
+        for a in tr["answers"]:
+            if a["tier"] == 2 and not COMMON.search(a["why"]):
+                by_why[a["why"]] += len(a["say"])
+        why = by_why.most_common(1)[0][0] if by_why else why
     return {"id": "k001", "tier": tier, "why": why, "say": [shown]}
 
 
@@ -250,7 +261,7 @@ DULL = frozenset(_root(w) for w in """red blue green yellow black white pink pur
 CLASH = frozenset("fruit vegetable root_vegetable legume nut sweet dessert snack foodstuff food_all dish cheese meat drink soft_drink animal pet livestock pest_thing toy cosmetic toiletry".split())
 
 
-@lru_cache(maxsize=64)
+@lru_cache(maxsize=128)
 def _by_length(day_n: int, t: int) -> dict[tuple[frozenset[str], int], tuple[str, int, str]]:
     """Every listed answer by its bare words and how many there are."""
     ways: dict = {}
@@ -289,7 +300,7 @@ def lifted(tr: dict, found: dict, text: Optional[str]) -> dict:
     return _made(tr, found["tier"] - 1, found["why"], picked_words(text, found["say"][0]))
 
 
-@lru_cache(maxsize=64)
+@lru_cache(maxsize=128)
 def _listed(day_n: int, t: int) -> frozenset[tuple[str, ...]]:
     """Every listed way of saying something, right or wrong, as it is typed."""
     return frozenset(tuple(_letters(s)) for a in days_by_n()[day_n]["turns"][t]["answers"] for s in a["say"])
@@ -336,10 +347,19 @@ def _nearest(tr: dict, text: str, m: skyline_match.Match, by_id: dict[str, dict]
     return skyline_match.Match("accepted", answer=made["id"], said=shown), by_id | {made["id"]: made}
 
 
+@lru_cache(maxsize=128)
+def _takes_questions(day_n: int, t: int) -> bool:
+    """"Name something you'd ask a friend": the answers are questions themselves."""
+    asked = [s for a in days_by_n()[day_n]["turns"][t]["answers"] for s in a["say"] if skyline_near.ASKING.match(" ".join(_letters(s)))]
+    return len(asked) >= 3
+
+
 def read(tr: dict, text: str) -> tuple[skyline_match.Match, dict[str, dict]]:
     """What the player meant: the question's own list, then everyday things by what they are (phase 38). What comes back is
     said in the player's own words. A mistake comes back as "real", with its answer's id when there is a reason to give."""
     m, by_id = _read(tr, text)
+    if m.status in ("accepted", "unsure") and skyline_near.ASKING.match(" ".join(_letters(text)) + " ") and tuple(_letters(text)) not in _listed(tr["day"], tr["stage"]) and not _takes_questions(tr["day"], tr["stage"]):
+        return skyline_match.Match("real"), by_id  # a question to us ("what is the idea") is nobody's answer
     near = _nearest(tr, text, m, by_id)
     if near:
         return near

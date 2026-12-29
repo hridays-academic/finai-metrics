@@ -1,0 +1,62 @@
+# Day 18 (phase 42). DRAFT. The other answers, judged by hand, are in wide/day18.txt.
+
+[1] revenue | Where the money comes from
+question: Name a way a YouTuber makes money.
+hint: Type one way
+link: All the money that comes in, from every one of those, is their *revenue*. Costs aren't taken off yet.
+answers:
+100 | The old videos earn while they sleep. | old videos people still watch = old videos = videos from years ago = old videos that still get views ; selling their old videos to tv = selling clips to tv = selling clips to the news = selling footage
+100 | Other people's channels need what they know. | teaching other youtubers = teaching people how to be a youtuber = a course on making videos = youtube course ; editing videos for others = editing other people's videos
+100 | They sell the whole thing and start again. | selling the channel = sell their channel = selling their account
+
+[2] demand | Gone in a minute
+question: Name something that sells out fast.
+hint: Type one thing
+link: So many people want it at that price that it's gone. How much people want at each price is *demand*.
+kinds: when many people want one at once, the shelf is empty.
+fits 25: game_thing baked
+fits 50: toy footwear vegetable clothing dish seafood snack dessert medicine phone_thing
+never: furniture building_material weather body_part crime public_building
+answers:
+100 | The first cold night, and everybody remembers the pipes. | salt for icy roads = road salt before ice = snow shovels = snow shovel = ice scrapers ; candles in a power cut = candles during a power cut = batteries before a storm = torches before a storm
+100 | There are only so many, and everybody turns up on the same day. | school places = good school places = nursery places ; visa appointments = driving test slots = driving test = doctor's appointments = doctors appointments
+100 | It's the only food that nobody argues about. | the corner pieces of a cake = the vegetarian lunch = the last samosa at school
+
+[3] consumer-protection | Read this first
+question: Name something with a warning on the label.
+hint: Type one thing
+link: In many countries the law says you must be told what can hurt you. Rules like that are *consumer protection*.
+kinds: it can hurt somebody who doesn't know how to use it.
+fits 25: medicine cleaning chemical tobacco_thing alcohol weapon
+fits 50: appliance toy tool device machine fuel cosmetic building_material
+never: animal weather body_part clothing vegetable public_building
+answers:
+100 | Somebody must have tried, or they wouldn't write it. | hair dryer don't use in the bath = hair dryer = hairdryer = hair dryer warning ; sleeping tablets that may make you sleepy = sleeping pills = sleeping tablets
+100 | Somebody somewhere did try. | the little bag in a shoe box = silica gel = do not eat packet = silica gel packets
+100 | You can't eat it, but somebody might swallow it. | button batteries = coin batteries = magnets = small magnets ; a balloon packet = balloons = packet of balloons
+
+[4] unemployment | When a machine can do it
+question: Name a job a robot could do.
+hint: Type a job
+link: If the robot gets the job, somebody has to find another one. People who look for work and can't find it are in *unemployment*.
+kinds: some of that work is the same thing again and again.
+fits 25: worker_job
+fits 50: builder_job soldier_job medical_job job
+never: animal toy food_all weather vehicle
+answers:
+100 | It never gets bored, and it never blinks. | watching for sharks = shark spotter = lifeguard = pool lifeguard ; bird scarer = scarecrow = chasing birds off a runway = scaring birds at the airport
+100 | Nobody wants to be there when it goes wrong. | bomb disposal = defusing bombs = bomb squad = bomb disposal expert ; cleaning up a nuclear accident = cleaning a nuclear power station = nuclear cleaner
+100 | A robot can taste salt to the last grain. | food taster = tasting food = tea taster = wine taster
+
+[5] price-skimming | Wait for it
+question: Name something that's cheaper if you wait a year.
+hint: Type one thing
+link: At first it's dear, for the people who can't wait. Then the price comes down for everybody else: *price skimming*.
+kinds: next year there's a newer one, and this one costs less.
+fits 25: phone_thing computer_thing game_thing device camera_thing appliance clothing footwear vehicle
+fits 50: book_thing film_thing toy machine cosmetic furniture instrument sports_gear watch
+never: food_all precious_metal land medicine public_building body_part weather
+answers:
+100 | On the first of January it's the most useful thing you own. A year later it's paper. | a calendar = calendar = calendars = a diary = diary = planner = yearbook
+100 | Nobody waits for the second half of a mystery. | last year's exam book = exam guide = travel guide = last year's travel guide = guidebook = annuals = football annual = book of records = guinness world records
+100 | It has been worn for one evening. | a wedding dress = wedding dress = wedding dress second hand = prom dress = party dress worn once

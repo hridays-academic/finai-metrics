@@ -30,8 +30,8 @@ def test_the_first_four_places_have_a_day_that_suits_them():
 
 def test_one_of_the_first_four_stands_in_for_a_place_not_made_yet_under_its_own_name():
     assert places.out("moon").model_dump() == {"id": "village", "name": "the green village"}
-    shown = [places.out(places.planned(n), n).id for n in range(1, 11)]
-    assert not [i for i in range(9) if shown[i] == shown[i + 1]]
+    shown = [places.out(places.planned(n), n).id for n in range(1, 21)]
+    assert not [i for i in range(19) if shown[i] == shown[i + 1]]
     assert places.out("harbour").id == "harbour"
 
 

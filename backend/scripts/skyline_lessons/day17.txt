@@ -1,0 +1,57 @@
+# Day 17 (phase 42). DRAFT. The other answers, judged by hand, are in wide/day17.txt.
+
+[1] factors-of-production | What a farm runs on
+question: Name something you need to run a farm.
+hint: Type one thing
+link: Land, people, tools and good ideas: everything that is made needs a bit of each. They're the *factors of production*.
+kinds: a farm can't do its work without things like that.
+fits 25: farm_machine livestock tool land
+fits 50: machine truck_thing building_material footwear chemical water_body
+never: jewellery toy instrument aircraft dessert
+answers:
+100 | Without them, most fruit never grows. | bees = beehives = bees for the flowers = pollinators = insects for the flowers
+100 | Everything on a farm depends on it, and nobody can buy it. | luck with the weather = good luck = luck ; patience = being patient ; getting up at 4 am = waking up at 4 am = getting up before the sun
+
+[2] financial-motivation | Not for free
+question: Name a chore you'd only do for money.
+hint: Type a job at home
+link: You'd say no, and then somebody offers to pay. Using money to make people want to work is *financial motivation*.
+answers:
+100 | Somebody in every house has to do it, and nobody says so. | cleaning the hair out of the plughole = hair out of the drain = clean the shower drain = unblocking the drain = unblock the sink = unblocking the toilet = unblock the toilet
+100 | It's behind there somewhere, and it smells. | finding what smells in the fridge = clean behind the fridge = cleaning behind the fridge = cleaning under the fridge ; emptying the hoover bag = emptying the vacuum cleaner
+100 | You'd have to touch it. | picking up a dead mouse = dead mouse = taking out a dead rat = getting rid of a dead bird = emptying the mousetrap
+
+[3] cash-flow | The month the money runs out
+question: Name a time when families spend lots of money.
+hint: Type one time
+link: Money goes out quickly then, and it comes in slowly. How it moves in and out is called *cash flow*.
+answers:
+100 | It always happens the week before payday. | when three things break in the same week = when the fridge breaks = when the washing machine breaks = when the car breaks down = when the boiler breaks = when something breaks
+100 | Everybody in the class turns ten in the same month. | when everyone in the class has a birthday = month with lots of birthdays = when all the cousins have birthdays
+100 | Nobody buys only what's on the list. | when they go shopping hungry = shopping when hungry = supermarket when hungry
+
+[4] penetration-pricing | Almost free to start with
+question: Name something you'd try if it cost almost nothing.
+hint: Type one thing
+link: New shops know this. They start with a very low price so that people try it: *penetration pricing*.
+kinds: at that price, why not.
+fits 25: sport dish theme_park_ride
+fits 50: instrument dessert soft_drink game martial_art dance hobby_craft drink seafood fruit cosmetic vehicle aircraft
+never: weapon crime tobacco_thing pest_thing body_part
+answers:
+100 | You'd learn more in an hour than in a week online. | a flight in a simulator = flight simulator = pilot for a day ; a day in someone else's job = being a zookeeper for a day = zoo keeper for a day
+100 | Everyone says it's good, and it costs a fortune. | truffles = caviar = oysters ; a night in a treehouse hotel = ice hotel = night in an igloo = sleeping in a castle = night in a castle
+100 | You sit there for an hour, and nobody may talk to you. | floating in a dark tank = float tank = flotation tank = sensory deprivation tank = a silent retreat
+
+[5] quota | Only so much
+question: Name something kids are only allowed a little of.
+hint: Type one thing
+link: A country can do it too. When it lets in only so much of something from abroad, that limit is a *quota*.
+kinds: parents say that too much of it is bad.
+fits 25: sweet snack soft_drink dessert game_thing frozen_dessert device phone_thing
+fits 50: hot_drink sauce cosmetic drink
+never: vegetable fruit furniture house weather body_part medical_job crime
+answers:
+100 | It ends the minute the adults have to talk. | staying up with the adults = sitting with the grown ups = sitting with the adults = staying at the adults' party ; knowing the bad news = bad news = knowing about money problems = secrets the adults know
+100 | It's funny three times. Then somebody says stop. | knock knock jokes at dinner = jokes at dinner = jokes about toilets = toilet jokes = jokes about poo = fart jokes = burping at the table = burping
+100 | A bath can't take hours when four more people are waiting. | hot water = time in the bathroom = time in the shower = long showers = time in the bath = bubble bath

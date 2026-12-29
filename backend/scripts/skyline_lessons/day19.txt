@@ -1,0 +1,61 @@
+# Day 19 (phase 42). DRAFT. The other answers, judged by hand, are in wide/day19.txt.
+
+[1] scarcity | There's never enough
+question: Name something you never have enough of.
+hint: Type one thing
+link: There's less of it than you'd like, so you have to choose what to use it for. That's *scarcity*.
+kinds: however much you have, it runs out.
+fits 25: sweet dessert snack clothing footwear toy game_thing
+fits 50: stationery soft_drink bread cheese fruit book_thing jewellery pet cosmetic flower dish hot_drink
+never: pest_thing crime building_material weapon tobacco_thing
+answers:
+100 | You buy ten, and a week later there's one. | hair ties = hair bands = hair elastics = bobby pins ; matching socks = socks that match = pairs of socks = pens that work = working pens
+100 | You'd need it exactly when it's gone. | patience at bedtime = patience = self control = willpower ; courage = bravery = nerve
+100 | There's one fewer than people who need one. | chargers when friends come = plug sockets = sockets by the bed = wall sockets = plugs = parking spaces near home
+
+[2] functions-of-money | Swap you for it
+question: Name something you could swap with a friend.
+hint: Type one thing
+link: A swap works only if both of you want what the other one has. Money fixes that: it's one of the *functions of money*.
+kinds: you have one, your friend has one, and both of you are happy.
+fits 25: toy clothing sweet snack game_thing book_thing footwear
+fits 50: jewellery stationery hat bag fruit soft_drink dessert sports_gear instrument watch film_thing cosmetic phone_thing sandwich_dish
+never: body_part house public_building weather medicine crime land
+answers:
+100 | You'd each get a free day, and nobody pays. | babysitting nights = a babysitting night = looking after each other's kids = feeding each other's pets = pet sitting
+100 | You both get a new home for a week. | houses for a holiday = home swap = house swap = bedrooms for a week = rooms for a night = beds at a sleepover
+100 | You'd learn in an hour what took them a year. | skills = lessons = teaching each other = guitar lessons for maths help = language lessons = languages
+
+[3] barriers-to-entry | Years before the first day
+question: Name a job that takes years to learn.
+hint: Type a job
+link: You can't just start tomorrow. Things that keep newcomers out of a job or a market are *barriers to entry*.
+kinds: nobody lets a beginner do that alone.
+fits 25: medical_job
+fits 50: performer_job athlete builder_job job
+never: animal toy food_all weather vehicle
+answers:
+100 | People stand by one river for ten years to learn it. | water witch = perfume maker = perfumer = nose for a perfume company = perfume nose ; tea taster = coffee taster = wine taster = sommelier = cheese grader
+100 | Your first three years are only for the rice. | sushi chef = sushi master = sushi maker = sushi cook
+100 | It looks like magic because of all the practice. | sword maker = samurai sword maker = swordsmith ; violin maker = guitar maker = piano maker
+
+[4] market-research | Ask before you cook
+question: Name something you'd ask a friend before cooking for them.
+hint: Type a question
+link: You ask first, so you don't cook the wrong thing. When a business asks its buyers first, that's *market research*.
+answers:
+100 | They'd be too polite to tell you. | what did you hate last time = what went wrong last time = what they didn't like last time ; do you really like it or are you being polite = will you tell me if it's bad = promise to be honest
+100 | You'd only learn it when the food is on the table. | did you have it for lunch = what did you have for lunch = what have you eaten today = what they ate yesterday = did you eat already
+100 | It changes the whole plan. | can we cook it together = do you want to help = do you want to cook with me = will you wash up
+
+[5] imports | It came a long way
+question: Name something in your home that was made far away.
+hint: Type one thing
+link: It crossed a border in a box or on a ship. Things a country buys from others are its *imports*.
+kinds: a ship or a plane brought it, or its parts.
+fits 25: appliance device phone_thing computer_thing toy clothing footwear furniture game_thing
+fits 50: hot_drink instrument watch camera_thing bag jewellery fabric kitchenware tableware spice lamp_thing vehicle tool cosmetic pottery_thing fruit handicraft tea_drink sports_gear stationery medicine
+never: weather animal public_building landform body_part person crime
+answers:
+100 | You'd never ask where it's from. | the screws in the bed = screws = flat pack screws = allen key = allen keys ; the buttons on my shirt = buttons = zip on my jeans = zips
+100 | The smallest part has seen the most countries. | the chip in the fridge = the chip in the washing machine = chip in the oven = chips inside things = computer chip = microchip ; the battery in my phone = phone battery = batteries

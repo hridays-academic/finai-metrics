@@ -127,6 +127,15 @@ export default function AdminSkyline() {
 }
 
 /** Phase 38: answers worth a look by hand. What was typed and how often, never who typed it. */
+/** The answers to check, as a file for scripts/skyline_review.py (phase 42). It has the words and how often, never who. */
+function saveReview(review: SkylineReview) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(review, null, 1)], { type: "application/json" }));
+  a.download = "review.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
 function Review() {
   const [review, setReview] = useState<SkylineReview | null>(null);
   const [failed, setFailed] = useState(false);
@@ -158,6 +167,9 @@ function Review() {
           {list(review.unknown, "None yet.", (r) => `(${r.times === 1 ? "once" : `${r.times} times`})`)}
           <p>Answers a lookup accepted, best first. A lookup never gives more than 85. The best can be raised to 100 by hand.</p>
           {list(review.looked_up, "None yet.", (r) => `(${r.kind}, ${r.points})`)}
+          <button type="button" className="btn btn-secondary" onClick={() => saveReview(review)}>
+            Save as a file
+          </button>
         </>
       )}
     </details>

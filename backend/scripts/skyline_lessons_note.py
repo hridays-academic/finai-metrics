@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app.services import skyline_lessons as L  # noqa: E402
+from app.services import skyline_places as places  # noqa: E402
 from app.services.skyline_things import kinds  # noqa: E402
 
 HERE = Path(__file__).resolve().parent / "skyline_lessons"
@@ -32,13 +33,21 @@ def top(n: int, t: int, tr: dict) -> list[str]:
 
 def main() -> None:
     pages = {r[0]: r[2].split("||")[1].split() for r in rows("examples.txt")}
-    out = ["# Skyline questions (for approval)", "", "| | Question | Idea |", "|---|---|---|",
-           *(f"| {d['n']}.{t} | {tr['question']} | {L.idea(tr['idea']).name} |" for d in L.days() for t, tr in enumerate(d["turns"], 1)), "",
+    first: dict[str, int] = {}
+    table = []
+    for d in L.days():
+        for t, tr in enumerate(d["turns"], 1):
+            back = f"day {first[tr['idea']]}" if tr["idea"] in first else ""
+            first.setdefault(tr["idea"], d["n"])
+            table.append((d["n"], f"| {d['n']}.{t} | {places.out(places.planned(d['n']), d['n']).name} | {tr['question']} | {L.idea(tr['idea']).name} | {back} |"))
+    head = ["", "| | Place | Question | Idea | Comes back from |", "|---|---|---|---|---|"]
+    out = ["# Skyline questions (for approval)", "", "## New: days 11 to 20", *head, *(r for n, r in table if n > 10), "",
+           "## Days 1 to 10", *head, *(r for n, r in table if n <= 10), "",
            "Everything here is DRAFT until Hriday approves it. It is written by `backend/scripts/skyline_lessons_note.py` from the same file the game uses, so what you read is what players get.", "",
            *(f"- [ ] Day {d['n']} approved" for d in L.days()), "",
            "## The line on the result card", "", "One line takes the player from the question to the idea, with the idea in bold.", "",
            *(f"- {d['n']}.{t} {tr['link'].replace('*', '**')}" for d in L.days() for t, tr in enumerate(d["turns"], 1)), "",
-           "## Every Skyline (100) and Soaring (85) answer", "", "These are the hard ones to get. At most 5 and 10 for each question. Tell Claude about any that would come to mind quickly.", "",
+           "## Every Skyline (100) and Soaring (85) answer", "", "These are the hard ones to get. At most 5 Skylines for each question, and about one answer in ten is a Soaring. Tell Claude about any that would come to mind quickly.", "",
            *(line for d in L.days() for t, tr in enumerate(d["turns"], 1) for line in top(d["n"], t, tr)),
            "## Please check these first", "", "Things that are arguable, or that we couldn't read on the page itself.", "",
            *(f"- **{w}**: {why}" for w, why in rows("unsure.txt"))]

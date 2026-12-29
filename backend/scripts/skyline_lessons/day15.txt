@@ -1,0 +1,66 @@
+# Day 15 (phase 42). DRAFT. The other answers, judged by hand, are in wide/day15.txt.
+
+[1] sustainability | Mend it, keep it
+question: Name something you could fix instead of throwing away.
+hint: Type one thing
+link: Repair it, and nothing new has to be made. Using things for longer is part of *sustainability*.
+kinds: somebody can mend that, and it works for years more.
+fits 25: clothing footwear furniture toy vehicle appliance bag phone_thing computer_thing
+fits 50: machine device instrument tool jewellery watch lamp_thing sports_gear camera_thing pottery_thing kitchenware book_thing fabric plumbing door_thing
+never: food_all medicine animal weather packaging tobacco_thing stationery flower crime
+answers:
+100 | Japan mends broken bowls with gold, and they become worth more. | a broken cup with gold = cracked bowl = broken bowl = broken plate = kintsugi
+100 | A knife, some glue or a new tip, and it does its job again. | umbrella = a broken umbrella = an umbrella with one bent rib ; zip on a jacket = a broken zip = broken zip = zip = zipper = broken zipper
+100 | You can't buy a new old one. | old photos = torn photo = old photograph = grandma's photo album ; grandpa's radio = grandad's radio = grandfather's radio
+
+[2] start-up-costs | Before the first night outside
+question: Name something you need to buy before you go camping.
+hint: Type one thing
+link: You spend all that before the first night even starts. A new business does the same: its *start-up costs*.
+kinds: you'd want that packed before you leave.
+fits 25: food_all footwear sports_gear cookware
+fits 50: clothing medicine tableware tool device game_thing toiletry fuel
+never: building_material house appliance livestock jewellery public_building aircraft
+answers:
+100 | You only forget it once. | a hammer for the tent pegs = mallet = hammer for pegs = tent peg hammer ; tent pegs = spare tent pegs = pegs
+100 | It weighs nothing, and everything stays dry. | bin bags = bin liners = plastic bags for wet clothes = bags for wet clothes = waterproof bags = dry bag
+100 | You can't sleep on a slope with one shoe wet. | duct tape = tape for holes in the tent = repair kit for the tent = tent repair kit ; earplugs = ear plugs
+
+[3] minimum-wage | Worth more than that
+question: Name a job that should pay more.
+hint: Type a job
+link: In many countries the law sets the lowest pay there can be. That's the *minimum wage*.
+kinds: many people doing that earn little for what they do.
+fits 25: worker_job medical_job
+fits 50: builder_job soldier_job job
+never: animal toy food_all vehicle weather
+answers:
+100 | They're the last to touch somebody, and nobody thanks them. | grave digger = gravedigger = undertaker's assistant ; carer for the dying = hospice nurse = hospice worker
+100 | It stops only when somebody goes down there. | sewer cleaner = sewer worker = drain cleaner = manhole cleaner = manual scavenger = sewage worker
+100 | It's work, and nobody is paid at all. | being a mum = mum = mother = housewife = stay at home mum = full time parent = young carer = looking after your own mother
+
+[4] merger | Two shops, one roof
+question: Name something two shops could share.
+hint: Type one thing
+link: If they share everything, they can become one business. That's a *merger*.
+kinds: two shops could use one between them.
+fits 25: truck_thing vehicle public_building
+fits 50: appliance furniture device machine lamp_thing tool worker_job
+never: body_part weather animal medicine crime toy
+answers:
+100 | Each of them knows a half, and together it's worth more. | what customers like = information about customers = customer data = list of customers ; secret recipes = recipe = ideas
+100 | One of them sells coats and one sells swimsuits. | the same window by season = window display = shop window = one shop in summer and one in winter ; opening hours = different hours in the same shop = one in the morning and one in the evening
+100 | If the first shop hasn't got it, it sends you next door. | sending customers to each other = recommending each other = customers they can't help
+
+[5] nonfinancial-motivation | Thanks a lot
+question: Name a nice way to say thank you.
+hint: Type one thing
+link: It isn't money, and it still makes people want to help again. At work that's *non-financial motivation*.
+kinds: it shows somebody that you noticed.
+fits 25: flower sweet baked dessert
+fits 50: jewellery cosmetic tea_drink book_thing soft_drink dish plant toy fruit
+never: weapon vehicle medicine building_material weather crime pest_thing tobacco_thing house
+answers:
+100 | Everyone else forgets, and that makes it worth so much. | saying it again a year later = thank them a year later = telling them months later that it still helps
+100 | It reaches somebody who can really use it. | telling their boss = tell their boss = write to their boss = telling their mum how kind they were = tell their parents ; a good review = write a good review = five star review = leave a review
+100 | It says that their help went further. | helping someone else the same way = pass it on = pay it forward = do the same for someone else

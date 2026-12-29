@@ -1,0 +1,60 @@
+# Day 20 (phase 42). DRAFT. The other answers, judged by hand, are in wide/day20.txt.
+
+[1] complementary-goods | No good without them
+question: Name something that needs batteries.
+hint: Type one thing
+link: When people buy more torches, shops sell more batteries too. Things you use together are *complementary goods*.
+kinds: without power, it does nothing.
+fits 25: phone_thing camera_thing device
+fits 50: toy lamp_thing vehicle computer_thing medical_device tool game_thing watch appliance machine
+never: animal plant food_all clothing furniture house weather landform footwear body_part
+answers:
+100 | It beeps at 3 in the morning, and only then do you remember. | smoke alarm = smoke detector = fire alarm = carbon monoxide alarm = carbon monoxide detector
+100 | You put it in somebody's chest, and it works for ten years. | pacemaker = heart pacemaker = a heart pacemaker
+100 | It opens and closes a door or a lid all day, and nobody sees it. | soap dispenser = automatic soap dispenser = hotel door lock = electronic door lock = key card lock = safe = electronic safe = automatic bin = sensor bin
+
+[2] training | Again, and again, and again
+question: Name something you learned by practising.
+hint: Type one thing
+link: A good boss gives new workers time to do that. Teaching people the skills for their job is *training*.
+kinds: you were bad at it, and then you weren't.
+fits 25: sport instrument
+fits 50: dance martial_art hobby_craft game handicraft
+never: food_all vehicle furniture animal weather body_part clothing
+answers:
+100 | Nobody can teach it to you. You fall, and then you don't. | falling without getting hurt = how to fall = falling safely ; keeping my balance on ice = walking on ice
+100 | You were afraid of it, and then it was easy. | talking to people i don't know = talking to new people = talking to strangers = ordering food by myself = asking for help
+100 | You do it with your eyes closed now. | finding my way in the dark = finding the light switch in the dark = tying my hair without a mirror = plaiting my hair without a mirror
+
+[3] liabilities | It has to be paid
+question: Name a bill that a family has to pay.
+hint: Type one bill
+link: They owe it until it's paid. Everything that a business owes to others is its *liabilities*.
+answers:
+100 | It comes twenty years too late, and it still counts. | an old library fine = library fine = library fines = overdue library books ; a neighbour's window = paying for a broken window = broken window = the window my ball broke
+100 | Nobody asked you, and you still have to pay. | service charge in a restaurant = splitting the bill = sharing the bill = half of the neighbour's fence = neighbour's fence
+100 | Somebody dies, and the bill still comes. | funeral = funeral bill = a funeral = funeral costs = gravestone
+
+[4] quality-control | Look before you buy
+question: Name something you'd check on a used bike.
+hint: Type one thing
+link: A factory does the same before anything leaves the door. Checking each one is called *quality control*.
+kinds: if that's broken, you don't want it.
+fits 50: tool
+never: food_all animal weather furniture clothing house jewellery
+answers:
+100 | If it was stolen, it was never theirs to sell. | whether it's stolen = is it stolen = if it's stolen = stolen or not ; the serial number = frame number = serial number ; the receipt = proof they bought it = proof of purchase = original receipt = papers
+100 | A photo hides what a short ride shows. | a test ride = test ride it = test drive = try riding it = ride it round the block ; how it sounds = strange noises = squeaking = clicking noise = noises when you pedal
+
+[5] budget-deficit | More out than in
+question: Name something people spend too much money on.
+hint: Type one thing
+link: A government can do it as well. When it spends more in a year than it collects, that's a *budget deficit*.
+kinds: many people buy more of it than they need.
+fits 25: clothing footwear snack sweet phone_thing toy jewellery game_thing alcohol tobacco_thing cosmetic soft_drink
+fits 50: vehicle watch bag device furniture dish dessert hot_drink pet film_thing hat fabric camera_thing appliance artwork
+never: weather body_part public_building landform land crime
+answers:
+100 | Nobody thinks it's much. Then you add up a year. | small things they don't notice = lots of small things = little things every day = a coffee every morning = coffee every day ; bank charges = overdraft fees = late fees = interest on a credit card = credit card interest
+100 | They pay for it and never go. | gym they never go to = gym membership they don't use = unused gym membership = things they never use = subscriptions they forgot = forgotten subscriptions
+100 | The other people are the reason. | keeping up with the neighbours = trying to look rich = showing off = impressing people = looking rich

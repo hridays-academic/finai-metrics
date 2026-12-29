@@ -17,7 +17,7 @@ for Claude. Hriday's reading time isn't measured yet: a day has about 350 answer
 ## The steps
 
 1. **Pick five ideas** from `subject.txt` (85 ideas in 10 families), from five different families, none used in the last
-   30 days. The build stops if this is wrong. Easier ideas go first.
+   10 days. The build stops if this is wrong. Easier ideas go first.
 2. **Write five questions, all in the same plain shape** (Hriday's rule, phase 38). One short sentence of about 10 words, nearly always
    starting "Name something", "Name a place", "Name a job" or "Name a reason". A 12-year-old gets it in one reading. No story, no scene,
    no "you are the owner", no trick wording. Say it out loud to a friend in a corridor: if they'd ask "what do you mean?", write it
@@ -243,7 +243,7 @@ The marking before phase 42 scored 83% and 51% on round 3's set.
 
 ## After launch: judging what players typed
 
-1. Signed in as the admin, open `/api/admin/skyline/review` and save the page as `review.json`. It has the question, the words and how often; never who.
+1. Signed in as the admin, open Admin, Skyline, "Answers to check" and press "Save as a file". `review.json` has the question, the words and how often; never who.
 2. From `backend/`: `.venv/bin/python scripts/skyline_review.py review.json > judge.txt`. The most common come first.
 3. In a normal session, put 25, 50, 85 or no for each `?` and a short reason for `Why.`. Leave a row's `?` to skip it.
 4. `.venv/bin/python scripts/skyline_review.py --add judge.txt`, then `scripts/skyline_lessons_build.py`, then the Skyline tests.

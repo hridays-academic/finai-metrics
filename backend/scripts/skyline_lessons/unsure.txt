@@ -33,4 +33,15 @@ sources | For days 4 to 10 every fact was read on a page that opened. 21 of the 
 10.1 | Homework done in an hour stands in for goods made in an hour.
 10.2 | Whether a thing is bought more when money is tight differs between families. Nothing in the reasons calls anybody poor.
 10.5 | Penguin: the order for 63,000 books paid for the project. Low price and big order came together.
+11.3, 13.1, 14.5 | Real brand names (sweets, snacks, streaming) are accepted as answers. None is praised or run down in a reason.
+12.2 | "A job that pays really well" stands in for direct tax: people who earn more pay more. Which jobs pay well differs by country.
+13.5 | A growing town stands in for a growing economy. The card says so.
+14.4 | What workers ask the boss for stands in for what a trade union asks for together.
+15.3 | "Should pay more" is an opinion. Any job most people would name fits; no reason says that a job is worth little.
+16.3 | Cigarettes, alcohol and vapes are right answers, because those are what governments tax. A 12-year-old will type them. Tell Claude if you'd rather ask something else.
+17.4 | Trying something because it's nearly free stands in for a low price at the start (penetration pricing).
+18.4 | A job a robot could do stands in for one cause of unemployment. The reasons don't say anybody will lose their job.
+20.3 | Bills stand in for liabilities. A bill that is owed is one; a bill paid on the spot is not, strictly.
+20.5 | People spending too much stands in for a government's deficit. A person isn't a government, and the card says "can do it as well".
+repeats | 14 ideas come back at least 10 days later with a new question, because fewer than 50 good simple new ones were left. Each keeps the same real example as the first time.
 levels | Every level (100, 85, 50 or 25) is our estimate of how many people would think of the answer. No players have been counted.
