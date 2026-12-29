@@ -7,16 +7,28 @@ with facts; a question's "facts:" lines say what each fact means for it. The rec
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent / "skyline_lessons"
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app.services.skyline_meaning import meaning  # noqa: E402
+from app.services.skyline_near import words as near_words  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / "data" / "skyline_lessons.json"
 LEVELS = {"100": 0, "85": 1, "50": 2, "25": 3, "no": 9}
+MISTAKE = 9
 LEAST = 60  # right answers for each question
-MOST = {0: (2, 5), 1: (6, 10), 2: (15, 60)}  # phase 35, and phase 38: more 50s, because a specific answer now earns more than its category
+
+
+
+def most(right: int) -> dict[int, tuple[int, int]]:
+    """How many of the hard levels a question may have (phase 35). Since phase 42 the lists are far longer: 85s may be one in ten
+    of the right answers, never more. 100s stay at 5. Every everyday
+    answer that isn't a first thought is a 50, so those grow with the list; the first thoughts (25) are what most players type."""
+    return {0: (2, 5), 1: (6, max(10, right // 10)), 2: (15, max(60, right * 4 // 5))}
+
+
 BANNED = re.compile("[—–!]")
 SYLLABUSES = {"IGCSE-E", "IGCSE-B", "A-E", "A-B", "IB-E", "IB-B", "CBSE-E", "CBSE-B"}
 
@@ -86,6 +98,93 @@ def things() -> list[tuple[list[str], set[str]]]:
     return [(ways(line.split(" | ")[0]), set(line.split(" | ")[1].split())) for _, line in lines(HERE / "things.txt")]
 
 
+NOTES: list[str] = []
+
+
+def wide(path: Path, turns: list[dict]) -> set[int]:
+    """More answers for each question, judged by hand (phase 42): wide/day<n>.txt, the same rows under [1] to [5]. Every way of saying
+    something is judged on its own. What the day's own file already has, in these words or others, keeps its reason and takes the
+    level given here, because these were all judged by one written rule; a 100 and a mistake stay what they are. --notes lists
+    where the two differed."""
+    more = path.parent / "wide" / path.name
+    if not more.exists():
+        return set()
+    tr, apart, by_say, by_meaning = None, set(), {}, {}
+    settled: set[int] = set()  # (judged here once: the first level given stands)
+    for at, line in lines(more):
+        head = re.fullmatch(r"\[(\d)\]", line)
+        if head:
+            tr = turns[int(head[1]) - 1]
+            apart = {w for w in tr.get("apart", "").split(" ; ") if w}
+            by_say = {s: a for a in tr["answers"] for s in a["say"]}
+            by_meaning = {}
+            for s, a in by_say.items():
+                if s not in apart and meaning(s):
+                    by_meaning.setdefault(meaning(s), a)
+            continue
+        if line.startswith("apart: "):
+            apart |= set(line.removeprefix("apart: ").split(" ; "))
+            tr["apart"] = " ; ".join(sorted(apart))
+            continue
+        level, why, cells = line.split(" | ")
+        sentence(why, at)
+        for cell in cells.split(" ; "):
+            fresh: list[tuple[set, dict]] = []      # the answers this cell adds: ways that share a word are one answer
+            for s in dict.fromkeys(ways(cell)):
+                known = by_say.get(s) or (None if s in apart else by_meaning.get(meaning(s)))
+                words = set(meaning(s) or s.split())
+                if known and known["tier"] != LEVELS[level]:
+                    NOTES.append(f"{at} {s!r} is {level} here and {next(k for k, v in LEVELS.items() if v == known['tier'])} as {known['say'][0]!r}")
+                    if known["tier"] not in (0, MISTAKE) and level != "no" and id(known) not in settled:
+                        # Judged again by the question's own rule (the notes under [n]): the level changes, the reason stays.
+                        same = [x for x in known["say"] if x == s or s not in apart and x not in apart and meaning(x) == meaning(s)]
+                        if len(same) == len(known["say"]):
+                            known["tier"] = LEVELS[level]
+                        elif same:
+                            known["say"] = [x for x in known["say"] if x not in same]
+                            known = {"id": f"a{len(tr['answers']) + 1:03d}", "tier": LEVELS[level], "why": known["why"], "say": same}
+                            tr["answers"].append(known)
+                            by_say |= {x: known for x in same}
+                            by_meaning[meaning(s)] = known
+                        settled.add(id(known))
+                if not known:
+                    known = next((a for w, a in fresh if w & words), None)
+                if not known:
+                    known = {"id": f"a{len(tr['answers']) + 1:03d}", "tier": LEVELS[level], "why": why, "say": []}
+                    tr["answers"].append(known)
+                    fresh.append((words, known))
+                settled.add(id(known))
+                if s not in by_say:
+                    known["say"].append(s)
+                    by_say[s] = known
+                if meaning(s) and s not in apart:
+                    by_meaning.setdefault(meaning(s), known)
+    return settled
+
+
+def agree(tr: dict, settled: set[int]) -> None:
+    """Same meaning, same score: where two ways with one meaning ended on two levels, the one judged by the written rule stands,
+    or else the lower one, and the others move to an answer of their own with their reason kept."""
+    apart = {w for w in tr.get("apart", "").split(" ; ") if w}
+    groups: dict = {}
+    for a in tr["answers"]:
+        for s in a["say"]:
+            if s not in apart and meaning(s) and a["tier"] not in (0, MISTAKE):
+                groups.setdefault(meaning(s), []).append((s, a))
+    for held in groups.values():
+        tiers = {a["tier"] for _, a in held}
+        if len(tiers) < 2:
+            continue
+        aim = max({a["tier"] for _, a in held if id(a) in settled} or tiers)
+        home = next(a for _, a in held if a["tier"] == aim)
+        for s, a in held:
+            if a["tier"] == aim:
+                continue
+            a["say"].remove(s)
+            home["say"].append(s)
+    tr["answers"] = [a for a in tr["answers"] if a["say"]]
+
+
 def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
     turns, part, known = [], None, kinds()
     for at, line in lines(path):
@@ -122,6 +221,9 @@ def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
             assert key in ("question", "hint", "lack", "makes", "link", "kinds", "apart") and value and not BANNED.search(value), at
             tr[key] = value
     assert len(turns) == 5, path.name
+    settled = wide(path, turns)
+    for tr in turns:
+        agree(tr, settled)
     assert len({ideas[t["idea"]]["family"] for t in turns}) == 5, (path.name, "five different families")
     out = []
     for i, tr in enumerate(turns):
@@ -155,7 +257,7 @@ def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
                 more.append({"id": f"t{len(more) + 1:03d}", "tier": rule[1], "why": rule[2], "say": left})
         right = [a for a in tr["answers"] if a["tier"] < 9]
         must(len(right) >= LEAST, where, len(right), "right answers")
-        for level, (low, high) in MOST.items():
+        for level, (low, high) in most(len(right)).items():
             n = sum(a["tier"] == level for a in right)
             must(low <= n <= high, where, n, "answers at level", level, "it must be", low, "to", high)
         out.append({"kind": "typed", "idea": tr["idea"], "title": tr["title"], "stage": i, "question": tr["question"], "hint": tr["hint"],
@@ -174,6 +276,8 @@ def makes(line: str) -> dict:
 def main() -> None:
     ideas, real, book = subject(), examples(), things()
     days = [{"n": int(p.stem.removeprefix("day")), **read_day(p, ideas, real, book)} for p in sorted(HERE.glob("day*.txt"), key=lambda p: int(p.stem[3:]))]
+    if "--notes" in sys.argv:
+        print("\n".join(NOTES))
     if WRONG:
         sys.exit("\n".join(" ".join(map(str, w)) for w in WRONG))
     last: dict[str, int] = {}
@@ -183,7 +287,12 @@ def main() -> None:
             last[t["idea"]] = d["n"]
     for key, x in real.items():
         ideas[key] |= {"example": x["text"], "source": x["source"], "checked": x["checked"]}
-    OUT.write_text(json.dumps({"note": "Built by scripts/skyline_lessons_build.py from scripts/skyline_lessons/. DRAFT wording.", "ideas": ideas, "days": days},
+    # In how many questions each word turns up: a word that is everywhere says little about any one answer (services/skyline_near.py).
+    rare: Counter = Counter()
+    for d in days:
+        for t in d["turns"]:
+            rare.update({w for a in t["answers"] for s in a["say"] for w in near_words(s)})
+    OUT.write_text(json.dumps({"rare": dict(sorted(rare.items())), "note": "Built by scripts/skyline_lessons_build.py from scripts/skyline_lessons/. DRAFT wording.", "ideas": ideas, "days": days},
                               ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(len(ideas), "ideas in", len({i["family"] for i in ideas.values()}), "families")
     for d in days:

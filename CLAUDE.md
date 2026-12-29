@@ -191,6 +191,8 @@ Buildings follow "The building standard" and every horizon is a model from `mode
 An 85 is one unbroken turn (`flight.ts`): no hidden jump. When the town below changes with the building, a field of clouds gathers under the plane and parts again (`engine.gather85`). A 100 is as in phase 37.
 All twenty places are made; how, and the traps: docs/claude/design-system.md, "Twenty places". Free marking is checked against answers judged by hand first
 (`backend/tests/skyline_lessons/judged/`): to measure it again, write a new set before marking. The free look-up is on in previews only.
+**Phase 42 (better free marking; branch `skyline`, preview only):** each question has about 400 answers judged by hand (`backend/scripts/skyline_lessons/wide/`), and one on no list takes
+the level of the nearest whole meanings (`services/skyline_near.py`, no AI). How to judge, measure and add players' answers after launch: docs/claude/skyline-day-recipe.md.
 **Phase 43 (Home's sky, the building site, a town that grows in a wave; branch `skyline`, preview only):** details in docs/claude/design-system.md, "Phase 43".
 Home's small islands are `world/isles.ts` + `models/isles.py`; the loading screen is a toy building site (`components/skyline/site/`); a new building type changes the
 town outwards from yours (`world/wave.ts`). Every new question must pass the five-people test (`backend/scripts/skyline_people.py`). `#/days` has every place at a glance; `&city=1` opens a full city.

@@ -18,11 +18,11 @@ DATA = Path(__file__).resolve().parent.parent.parent / "data" / "skyline_forms.j
 # Words that change nothing: whose it is, one or some, and how a sentence is held together. "In", "out", "on", "from" and
 # "with" do change it ("money in the bank", "money from the bank"), so they stay.
 SMALL = frozenset("""a an the my our your his her its their some of for at to by and or i we you he she it is are be s they them us me if that so can could would will ll
-    then just really there who which when im id want wants let lets please am was were being been has have had having need needs must should gets do does did done very""".split())
+    then just really there who which when im id want wants let lets please am was were being been has have had having need needs must should do does did done very""".split())
 # "The person who ...", "the job of ...": neither changes what is done.
 LEAD = re.compile(r"^(?:(?:the|a|an|my|our|your|some) )?(?:(?:job|role|duty|task|work) (?:of|is|to|for|where you)|(?:person|people|someone|somebody|anyone|friend|man|woman|guy|girl|boy|lady|one|kid|helper) (?:who|that|to|for|whose job is|in charge of|responsible for)|whoever|in charge of|responsible for|to|being the|be the|being a|be a) ")
 # WordNet links these to a verb they have drifted away from.
-APART = frozenset("referee waiter server entrance recipient minister officer customer passenger container partner sticker poster counter letter burner drawer computer matter number".split())
+APART = frozenset("referee waiter server entrance recipient minister officer customer passenger container partner sticker poster counter letter burner drawer computer matter number outdoors outdoor creature".split())
 
 # Two everyday names for one thing, and (inside a longer answer only) two words for doing it. Kept short on purpose: a pair
 # belongs here only when nobody could mean something else by it.
@@ -35,10 +35,15 @@ photo photograph
 sofa couch settee
 car automobile
 film movie
-phone mobile smartphone""".split("\n") for b in line.split()[1:]}
+phone mobile smartphone
+friend mate pal buddy bestie chum
+grandma gran nan granny grandmother nani dadi
+grandpa grandad granddad grandfather
+lorry truck""".split("\n") for b in line.split()[1:]}
 DOINGS = {b: line.split()[0] for line in """make build create
 test taste try sample
 fix repair mend
+reduce lower lessen decrease
 rent hire
 bike cycle
 big large
@@ -127,11 +132,12 @@ def meaning(text: str, person: bool = False) -> frozenset[str]:
     when it is a thing of its own too ("dish washer")."""
     raw = letters(text)
     held = LEAD.sub("", " ".join(raw) + " ").split() or raw
+    told = len(held) < len(raw) and raw[0] not in ("the", "to", "being", "be") or "who" in raw[:3]  # "a person who hangs the banner"
     several = len([w for w in held if w not in SMALL]) > 1
     kept = [w for w in (w if w.endswith("ing") and several else skyline_match.SAME.get(w, w) for w in held) if w not in SMALL] or held[-1:]  # ("the can")
     who, act, known = forms()["who"], forms()["act"], skyline_things.book()["words"]
     # In "hanging the banner" what is done has been said, so a banner is not somebody who bans.
-    said_done = len(kept) > 1 and (kept[0] in forms()["verbs"] or bool(kept[0].endswith("ing") and verb_of(kept[0], ("ing",))))
+    said_done = len(kept) > 1 and (kept[0] in forms()["verbs"] or bool(kept[0].endswith("ing") and verb_of(kept[0], ("ing",))) or told and bool(verb_of(kept[0], ("es", "s"))))
     # Who does it comes last, or first in "taster of the cake".
     doer = max(0, len([w for w in held[:held.index("of")] if w not in SMALL]) - 1) if "of" in held else len(kept) - 1
     out = []
@@ -141,7 +147,7 @@ def meaning(text: str, person: bool = False) -> frozenset[str]:
         # A word alone stays itself: "trainers" are shoes too, and a "presenter" isn't a present.
         verb = None
         if len(kept) > 1:
-            verb = who.get(one) or act.get(one)
+            verb = act.get(one) if told and said_done and i == doer and one in known else who.get(one) or act.get(one)
             if not verb and i == doer and one not in APART and one.endswith(("er", "or")) and (person or not said_done and one not in known):
                 verb = verb_of(one, ("er", "or"))
         out.append(bare(verb or w))

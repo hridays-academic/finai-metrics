@@ -224,3 +224,29 @@ grandparent and someone whose English is their second language. Write three firs
 `backend/tests/skyline_lessons/people/`, then `backend/scripts/skyline_people.py after 5.5`. An answer that is honest and refused means
 the question is wrong, not the person. "Name something people queue for" failed because "queue" isn't known everywhere; "when they're
 saving money" failed because a child thinks of a piggy bank. The build lists every mistake at once.
+
+## The wide lists and the nearest meaning (phase 42)
+
+Every question also has about 400 answers judged by hand, in `backend/scripts/skyline_lessons/wide/day<n>.txt`: a note on what makes a 25, a 50
+and an 85 here, then rows of `level | Reason. | a = b ; c`, or `no | Reason. | ...`. The level judged there wins over the day file's, except that
+100s and mistakes stay as the day file has them. One reason is shared by a whole row, so keep rows about one kind of thing.
+
+- At most 5 answers at 100. At most one in ten of the right answers at 85, each hard to think of. A 25 is the usual score for a first thought.
+- `scripts/skyline_lessons_build.py --notes` prints every answer whose level the wide list changed.
+- An answer on no list gets the level of the listed answers whose whole meaning is nearest (`services/skyline_near.py`; at least two
+  words must be shared or mean the same). `scripts/skyline_near_build.py` makes its word table from WordNet. No AI and no internet.
+- To measure: write 200 new answers and judge them **before** any marking, in `backend/tests/skyline_lessons/judged/`, then
+  `scripts/skyline_measure.py <name>`. Only the first score counts. Give the score of the version that ships.
+
+First scores of new sets: 73% accepted or refused correctly and 41% on the same level (round 1), 90% and 72% (round 2), 96% and 80% (round 3).
+The marking before phase 42 scored 83% and 51% on round 3's set.
+
+## After launch: judging what players typed
+
+1. Signed in as the admin, open `/api/admin/skyline/review` and save the page as `review.json`. It has the question, the words and how often; never who.
+2. From `backend/`: `.venv/bin/python scripts/skyline_review.py review.json > judge.txt`. The most common come first.
+3. In a normal session, put 25, 50, 85 or no for each `?` and a short reason for `Why.`. Leave a row's `?` to skip it.
+4. `.venv/bin/python scripts/skyline_review.py --add judge.txt`, then `scripts/skyline_lessons_build.py`, then the Skyline tests.
+
+Unknown answers are kept on previews and test databases only (`skyline_misses`). On the live site only "Too low?" is kept until Hriday decides
+otherwise, because an unknown answer is free text a child typed.

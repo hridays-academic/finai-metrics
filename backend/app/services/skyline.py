@@ -56,7 +56,7 @@ import psycopg
 from pydantic import BaseModel, Field, computed_field
 
 from app.config import get_settings
-from app.services import audit, db as db_service, progress, skyline_lessons, skyline_lookup, skyline_match, skyline_places, skyline_rules, skyline_things
+from app.services import audit, db as db_service, progress, skyline_lessons, skyline_lookup, skyline_match, skyline_near, skyline_places, skyline_rules, skyline_things
 from app.services.daily_queue import Queue
 from app.services.league_service import LeagueError
 
@@ -426,6 +426,8 @@ def ready(conn: psycopg.Connection, n: int, t: int, clocked: bool) -> TurnReady:
         clock = secrets.token_urlsafe(12)
         conn.execute("INSERT INTO skyline_clocks (id, day_n, turn) VALUES (%s, %s, %s)", (clock, n, t))
     if tr["kind"] == "typed":
+        if "idea" in tr:
+            skyline_near.warm(n, t - 1)
         game = clock
         if game is None:
             _sweep(conn)

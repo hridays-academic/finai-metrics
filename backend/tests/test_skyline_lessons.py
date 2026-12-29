@@ -58,7 +58,8 @@ def test_a_question_is_short_with_60_right_answers_and_a_sourced_example(n, t, t
     assert tr["question"].startswith("Name ") and tr["question"].count(".") == 1  # one short sentence (phase 38)
     assert len(tr["question"].split()) <= 13 and len(good) >= 60 and {a["tier"] for a in good} == {0, 1, 2, 3}
     count = lambda tier: sum(a["tier"] == tier for a in good)
-    assert 2 <= count(0) <= 5 and 6 <= count(1) <= 10 and 15 <= count(2) <= 60, (count(0), count(1), count(2))  # phase 35
+    # Phase 42: 85s are one in ten of the right answers at most, now that the lists are far longer. 100s stay at 5.
+    assert 2 <= count(0) <= 5 and 6 <= count(1) <= max(10, len(good) // 10) and 15 <= count(2) <= max(60, len(good) * 4 // 5), (count(0), count(1), count(2))
     assert all(a["tier"] >= 2 for a in (*tr["more"], *([tr["makes"]] if "makes" in tr else [])))  # a rule gives 50 at most
     x = lessons.idea(tr["idea"])
     named = re.findall(r"\*(.+?)\*", tr["link"])
@@ -248,7 +249,7 @@ def _marked(q, text):
 
 @pytest.mark.parametrize("q,text,points", [
     ("5.1", "Ferrari LaFerrari", 85), ("5.1", "car", 25), ("5.1", "Ferrari", 25), ("3.1", "Kombucha", 50), ("3.4", "durian", 50),
-    ("4.1", "Moussaka", 50), ("6.1", "topaz", 50), ("9.2", "my school canteen", 50)])
+    ("4.1", "Moussaka", 50), ("6.1", "topaz", 50), ("9.2", "my school canteen", 25)])
 def test_an_answer_is_shown_as_it_was_typed(q, text, points):
     status, said, got, _ = _marked(q, text)
     assert status == "accepted" and said == text and got == points

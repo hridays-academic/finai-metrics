@@ -17,8 +17,9 @@ ARTICLES = ("the", "a", "an", "my", "our", "your", "some", "their")
 JOINS = frozenset("in on at of for from with to by near and or up out off away down over around after before into about that who as".split())
 
 # "Work faster", "play corner", "advertising space", "clean rivers", "be the dj": nothing is being done to the last word.
-NOT_DONE = frozenset("faster fast quick quickly nice polite good better sick ill there me space date station company corner machine machines leader leaders well early late line executive co type you us it".split())
-NO_DOER = frozenset("be do get have know keep say clean lead work executive line".split())
+NOT_DONE = frozenset("faster fast quick quickly nice polite good better sick ill there me space date station company corner machine machines leader leaders well early late line executive co type you us it large outside something pi".split())
+NOT_THINGS = frozenset("new good".split())  # "new trainers" are not trainers of the new
+NO_DOER = frozenset("screen be do get have know keep say clean lead work executive line".split())
 
 
 @lru_cache(maxsize=1)
@@ -31,7 +32,7 @@ def _person() -> dict[str, str]:
 
 
 def _many(noun: str) -> str:
-    if noun.endswith("s") or not noun.isalpha():
+    if noun.endswith("s") or not noun.isalpha() or noun == "origami":
         return noun
     if noun.endswith("y") and noun[-2:-1] not in "aeiou":
         return noun[:-1] + "ies"
@@ -39,7 +40,7 @@ def _many(noun: str) -> str:
 
 
 def _does(verb: str) -> str:
-    return {"do": "does", "be": "is", "have": "has"}.get(verb) or _many(verb)
+    return {"do": "does", "be": "is", "have": "has", "go": "goes"}.get(verb) or _many(verb)
 
 
 def _ing(verb: str) -> str:
@@ -61,7 +62,7 @@ def action(say: str, others: frozenset[str]) -> tuple[str, list[str]] | None:
         return None
     verbs = sm.forms()["verbs"]
     rest = [x for x in w[1:] if x not in ARTICLES]
-    if not rest or len(rest) > 2 or (JOINS | NOT_DONE) & set(rest) or not all(x.isalpha() for x in rest) or w[0] == "be" or w[0] in ("line", "executive", "co", "type") or rest[-1].endswith("ing"):
+    if not rest or len(rest) > 2 or (JOINS | NOT_DONE) & set(rest) or not all(x.isalpha() for x in rest) or w[0] == "be" or w[0] in ("line", "executive", "co", "type") or rest[-1].endswith("ing") or w[0] == "dying":
         return None
     if w[0].endswith("ing") and len(w[0]) > 4:
         verb = sm.verb_of(w[0], ("ing",))
@@ -70,7 +71,7 @@ def action(say: str, others: frozenset[str]) -> tuple[str, list[str]] | None:
     if w[0] in verbs and (w[1] in ARTICLES or sm.bare(w[0]) in others) and not skyline_things.meanings(" ".join(w)):
         return w[0], rest
     who = sm.single(w[-1])
-    if who in sm.forms()["who"] and len(w) == 2 and sm.bare(sm.forms()["who"][who]) in others and not skyline_things.meanings(" ".join(w)):
+    if who in sm.forms()["who"] and len(w) == 2 and w[0] not in NOT_THINGS and sm.bare(sm.forms()["who"][who]) in others and not skyline_things.meanings(" ".join(w)):
         return sm.forms()["who"][who], w[:1]
     return None
 
@@ -126,7 +127,8 @@ def every(tr: dict):
             apart = say in tr.get("apart", ())
             ways = [f"the {say}", f"my {say}"] if apart and say.split()[0] not in ARTICLES else [] if apart else forms(say, others)
             # (A form that is itself listed apart is another answer: "pizza cutter" of "cutting pizza".)
-            yield say, SCORE[a["tier"]], [(f, mark(tr, f)) for f in ways if sm.said(f) not in {sm.said(x) for x in tr.get("apart", ())} - ({sm.said(say)} if apart else set())]
+            # (A refused answer said ruder is still refused.)
+            yield say, SCORE[a["tier"]], [(f, 0 if a["tier"] == lessons.WRONG and got == "blocked" else got) for f in ways for got in [mark(tr, f)] if sm.said(f) not in {sm.said(x) for x in tr.get("apart", ())} - ({sm.said(say)} if apart else set())]
 
 
 def _one(q: str) -> list:
