@@ -1,0 +1,303 @@
+# Phase 43: what five people think each question asks, and the first three answers each gives, written before looking at the lists.
+# c = a 12-year-old, p = a parent, s = a shopkeeper, a = a student abroad, h = someone in a hurry.
+# "?" after the number: two of them understood it differently.
+1.1 | things that sell better when it's hot
+c | ice cream ; water guns ; swimming goggles
+p | sunscreen ; cold drinks ; an inflatable pool
+s | ice lollies ; bottled water ; coolers
+a | shorts ; fans ; watermelon
+h | ice cream ; sunglasses ; ac
+1.2? | a cost that doesn't stop (c, h: a closed bakery costs nothing)
+c | bread ; nothing ; rent
+p | rent ; electricity for the fridges ; insurance
+s | rent ; staff salary ; loan
+a | rent ; security ; taxes
+h | rent ; flour ; bills
+1.3 | things machines make in a big building
+c | toys ; chocolate ; phones
+p | cars ; clothes ; washing machines
+s | biscuits ; plastic bottles ; soap
+a | t-shirts ; tyres ; medicine
+h | cars ; shoes ; screws
+1.4 | what tax money is spent on
+c | schools ; police ; parks
+p | hospitals ; roads ; school lunches
+s | street lights ; rubbish collection ; the army
+a | scholarships ; public transport ; pensions
+h | roads ; army ; bridges
+1.5 | what a small shop does better
+c | nicer owner ; better sweets ; closer to my house
+p | friendly service ; knowing your name ; fresher vegetables
+s | credit to regulars ; home delivery ; open late
+a | special food from my country ; no queues ; local products
+h | cheaper ; friendly ; closer
+2.1 | things a cyclist needs
+c | helmet ; bell ; stickers for the wheels
+p | helmet ; lock ; child seat
+s | pump ; puncture repair kit ; lights
+a | lock ; basket ; rain cover
+h | helmet ; lock ; pump
+2.2 | how shops get you to spend
+c | putting sweets by the till ; free toys ; buy one get one free
+p | sales ; loyalty cards ; prices ending in 99
+s | discounts ; free samples ; festival offers
+a | student discount ; limited time offer ; nice music
+h | sale ; bogof ; ads
+2.3 | good things at work, not pay
+c | making friends ; free snacks ; a cool office
+p | flexible hours ; working from home ; being close to home
+s | being your own boss ; meeting people ; respect
+a | learning new things ; travel ; visa
+h | friends ; holidays ; free lunch
+2.4 | what a factory does to its neighbours
+c | bad smell ; loud noises ; ugly view
+p | smoke ; lorries all night ; dirty air
+s | dust on the shop ; traffic ; noise
+a | pollution ; bright lights at night ; dirty river
+h | noise ; smell ; smoke
+2.5 | expensive things belonging to a company
+c | gold ; a private jet ; a big building
+p | an office building ; vans ; a famous brand
+s | the shop itself ; stock ; machines
+a | patents ; data ; land
+h | buildings ; money ; computers
+3.1 | other drinks
+c | hot chocolate ; milk ; lemonade
+p | coffee ; green tea ; water
+s | coffee ; lassi ; cold drink
+a | coffee ; bubble tea ; juice
+h | coffee ; water ; juice
+3.2 | what runs out faster when it's busy
+c | cheese ; pizza boxes ; dough
+p | flour ; tomato sauce ; napkins
+s | gas ; staff ; toppings
+a | mozzarella ; delivery drivers ; cups
+h | cheese ; dough ; boxes
+3.3 | people who make films
+c | director ; actor ; stunt person
+p | makeup artist ; camera operator ; caterer
+s | driver ; light man ; producer
+a | sound engineer ; translator ; costume designer
+h | actor ; director ; cameraman
+3.4 | plants from hot places
+c | bananas ; coconuts ; cactus
+p | mangoes ; pineapples ; coffee
+s | rice ; sugar cane ; chillies
+a | papaya ; cocoa ; dates
+h | mango ; banana ; palm trees
+3.5 | what you must have before the first flight
+c | planes ; pilots ; an airport
+p | a licence ; lots of money ; insurance
+s | loan ; staff ; fuel
+a | permission from the government ; landing slots ; a website
+h | planes ; money ; pilots
+4.1 | food made in an oven
+c | cake ; cookies ; pizza
+p | lasagne ; roast chicken ; banana bread
+s | bread ; biscuits ; buns
+a | potatoes ; pie ; fish
+h | cake ; bread ; pizza
+4.2 | a better use of time
+c | playing football ; reading ; drawing
+p | going for a walk ; talking to your family ; cooking
+s | working ; sleeping ; praying
+a | learning a language ; exercise ; meeting friends
+h | sleep ; read ; sport
+4.3 | old things nobody uses now
+c | vhs tapes ; old phones ; typewriters
+p | cassette players ; phone boxes ; dial up internet
+s | cheques ; scales with weights ; telegrams
+a | floppy disks ; paper maps ; dvd
+h | cds ; pagers ; fax machines
+4.4 | things you can't do without
+c | my favourite chocolate ; games ; phone
+p | milk ; nappies ; medicine
+s | rice ; cooking oil ; salt
+a | coffee ; sim card ; bus pass
+h | bread ; petrol ; food
+4.5 | free places and things in town
+c | playground ; swings ; library
+p | park ; library ; public toilets
+s | roads ; benches ; street lights
+a | free wifi ; museum ; drinking fountain
+h | park ; library ; bench
+5.1 | dream shopping
+c | a mansion ; a swimming pool ; a lamborghini
+p | a bigger house ; a holiday ; a cleaner
+s | another shop ; gold ; land
+a | a sports car ; plane tickets home ; designer clothes
+h | house ; car ; yacht
+5.2 | what is printed on the box
+c | a cartoon tiger ; a puzzle ; a free toy
+p | ingredients ; calories ; sugar
+s | barcode ; price ; expiry date
+a | the brand name ; the weight ; recycling sign
+h | name ; barcode ; picture
+5.3 | who does what at a party
+c | dj ; blowing up balloons ; opening the door
+p | cutting the cake ; taking photos ; washing up
+s | buying drinks ; serving food ; cleaning up
+a | playing music ; cooking ; sending invitations
+h | music ; food ; photos
+5.4 | what a cafe needs before it opens
+c | cups ; chairs ; coffee machine
+p | tables ; oven ; coffee beans
+s | licence ; fridge ; cash register
+a | furniture ; wifi ; a sign
+h | coffee machine ; tables ; cups
+5.5? | something that lasts (h, a: anything at all, such as a joke or a road)
+c | my backpack ; a password ; lego
+p | shopping bags ; water bottle ; lunch box
+s | a bucket ; glass jars ; towels
+a | a pen ; bus card ; a road
+h | bottle ; bag ; phone
+6.1 | things that come from the earth, plants and animals
+c | wood ; honey ; water
+p | fruit ; vegetables ; cotton
+s | milk ; salt ; rice
+a | oil ; gold ; fish
+h | water ; wood ; air
+6.2 | cinema snacks and extras
+c | popcorn ; slushies ; nachos
+p | popcorn ; ice cream ; hot dogs
+s | cold drinks ; samosas ; adverts
+a | snacks ; 3d glasses ; posters
+h | popcorn ; coke ; sweets
+6.3 | silly money
+c | ice cream ; leaves ; my brother
+p | milk ; eggs ; elephants
+s | sand ; fish ; stones
+a | water ; bananas ; snow
+h | sand ; ice ; food
+6.4 | things that got dearer
+c | sweets ; cinema tickets ; crisps
+p | houses ; petrol ; eggs
+s | cooking oil ; gas cylinder ; rent
+a | university ; flights ; bread
+h | food ; petrol ; houses
+6.5 | what is on the stalls
+c | toys ; sweets ; phone cases
+p | vegetables ; second hand books ; flowers
+s | spices ; clothes ; fish
+a | street food ; souvenirs ; sunglasses
+h | fruit ; clothes ; bags
+7.1 | materials, tools and people for a house
+c | bricks ; hammer ; wood
+p | cement ; an architect ; planning permission
+s | sand ; steel ; workers
+a | concrete ; land ; money
+h | bricks ; cement ; wood
+7.2 | people whose feet need something different
+c | footballers ; ballerinas ; clowns
+p | babies ; nurses ; people with flat feet
+s | factory workers ; diabetics ; police
+a | climbers ; runners ; firefighters
+h | runners ; dancers ; athletes
+7.3 | what goes wrong with something you bought
+c | it's broken ; wrong size ; it didn't come
+p | it arrived late ; it was faulty ; my child is allergic to it
+s | expired food ; wrong item ; overcharged
+a | concert cancelled ; it was fake ; different from the picture
+h | broken ; wrong size ; late
+7.4 | a cafe's regular shopping
+c | milk ; cakes ; straws
+p | coffee beans ; milk ; bread
+s | sugar ; milk ; gas
+a | oat milk ; tea ; vegetables
+h | milk ; coffee ; cups
+7.5 | exports
+c | football shirts ; cars ; chocolate
+p | tea ; clothes ; medicines
+s | rice ; spices ; cotton
+a | electronics ; oil ; kpop
+h | cars ; oil ; food
+8.1 | good neighbours
+c | give out sweets ; put up lights ; play quietly
+p | plant flowers ; pick up litter ; paint the fence
+s | sweep the front ; fix the broken light ; keep an eye on houses
+a | plant trees ; say hello ; clear the snow
+h | plants ; clean ; flowers
+8.2 | what a beginner is taught
+c | throwing the dough ; using the oven ; making pizza
+p | washing hands ; food safety ; being polite
+s | using the till ; taking orders ; cutting toppings
+a | the menu ; the recipe ; the address system for deliveries
+h | make dough ; use oven ; serve
+8.3 | faults
+c | it doesn't work ; missing pieces ; the head falls off
+p | sharp edges ; choking hazard ; batteries not included
+s | broken in the box ; wrong colour ; damaged box
+a | toxic paint ; no instructions ; bad smell
+h | broken ; missing part ; no batteries
+8.4 | what loans are for
+c | a house ; a car ; a boat
+p | a house ; a new kitchen ; university
+s | a shop ; stock ; a tractor
+a | tuition ; a laptop ; a motorbike
+h | house ; car ; phone
+8.5 | an unusual hobby
+c | collecting toenails ; duck herding ; soap carving
+p | bird watching ; taxidermy ; trainspotting
+s | collecting old coins ; kite fighting ; talking to plants
+a | extreme ironing ; ghost hunting ; competitive eating
+h | knitting ; stamp collecting ; bug collecting
+9.1? | things people stand in line for (a: doesn't know the word "queue")
+c | roller coasters ; lunch ; new trainers
+p | toilets ; the checkout ; the doctor
+s | ration shop ; petrol ; bank
+a | visa ; concert tickets ; bus
+h | tickets ; food ; bus
+9.2 | who needs many eggs
+c | bakery ; mcdonalds ; supermarket
+p | hotel ; school kitchen ; cake shop
+s | wholesaler ; sweet shop ; restaurant
+a | noodle shop ; pancake house ; university canteen
+h | bakery ; supermarket ; hotel
+9.3 | places with dear snacks
+c | cinema ; theme park ; football stadium
+p | airport ; the zoo ; motorway services
+s | railway station ; cinema hall ; airport
+a | airport ; hotel minibar ; train
+h | cinema ; airport ; plane
+9.4? | help with bills (c: giving money to poor people; s: a loan)
+c | food ; money ; school
+p | childcare ; school meals ; heating
+s | gas cylinders ; fertiliser ; loans
+a | tuition fees ; health care ; train tickets
+h | houses ; school ; medicine
+9.5 | what holds you back
+c | leaving my friends ; new school ; scared
+p | my children's school ; family ; expensive houses
+s | my shop is here ; customers ; parents are old
+a | language ; no friends there ; visa
+h | family ; cost ; friends
+10.1 | speeding up homework
+c | copying my friend ; chatgpt ; calculator
+p | turning off the phone ; a quiet room ; a timetable
+s | help from my brother ; good light ; tea
+a | translator ; music ; study group
+h | internet ; calculator ; focus
+10.2? | cheap things (c: a piggy bank, for saving money; p: things that save money, such as LED bulbs)
+c | a piggy bank ; noodles ; nothing
+p | own brand food ; led bulbs ; second hand clothes
+s | loose rice ; small packets ; cheap soap
+a | instant noodles ; bus pass ; used books
+h | noodles ; rice ; second hand
+10.3? | anything that improves a shop (c: better stuff to sell; a: better how, for whom?)
+c | more toys ; free sweets ; a cat
+p | friendlier staff ; wider aisles ; lower prices
+s | ac ; new shelves ; more stock
+a | self checkout ; a website ; better opening hours
+h | cheaper ; bigger ; more staff
+10.4 | what a chain does differently abroad
+c | the spiciness ; the language ; the toys
+p | the menu ; prices ; opening hours
+s | no beef ; the name ; halal meat
+a | the sauces ; portion size ; vegetarian options
+h | menu ; language ; prices
+10.5 | big against small bakery
+c | a robot ; giant ovens ; a conveyor belt
+p | delivery lorries ; more staff ; a factory
+s | dough mixing machine ; godown ; bulk flour
+a | many branches ; packaging machine ; night shift
+h | big ovens ; more workers ; machines

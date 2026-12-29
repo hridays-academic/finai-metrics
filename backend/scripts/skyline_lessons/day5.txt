@@ -23,6 +23,7 @@ answers:
 25 | With more money, people swap the old one for a better one. | phone = new phone = iphone = iphones = latest iphone = smartphone ; laptop = computer = macbook = gaming pc = pc = ipad = tablet ; playstation = xbox = ps5 = nintendo switch = games console = playstation 5 = nintendo ; tv = big tv = huge tv = television = flat screen tv ; clothes = new clothes = designer clothes = nice clothes = designer clothing ; shoes = trainers = new trainers = nikes = nike shoes = jordans = sneakers = air jordans ; watch = watches = rolex = gold watch = expensive watch = rolexes ; jewellery = jewelry = gold = diamonds = diamond = necklace = ring = gold chain = diamond ring ; designer bag = designer bags = handbag = handbags = gucci bag = gucci = louis vuitton = prada = chanel
 25 | Time away costs a lot, so people do more of it once they can. | holiday = holidays = vacation = holidays abroad = a holiday = trip = trips = travelling = travel = go on holiday = trip around the world = world tour ; first class tickets = first class flights = first class = flights = plane tickets = business class ; disneyland trip = disneyland = disney world = trip to disneyland ; hotel = hotels = five star hotel = fancy hotel
 25 | It's a treat now, and it would be every week if you were rich. | restaurant meals = eating out = fancy food = expensive food = fancy restaurant = meals out = restaurant food = good food = better food ; food = lots of food ; sweets = chocolate = lots of sweets = ice cream = pizza = lots of chocolate = sweet shop ; toys = toy = lots of toys = lego = lego sets ; games = video games = games for my playstation = robux ; pet = pets = dog = puppy = cat = kitten ; tickets = concert tickets = football tickets = world cup tickets ; presents = gifts = presents for my family = a present for my mum
+50 | One shop can pay for the next. | another shop = a second shop = my own shop = a restaurant = my own restaurant = a cafe
 no | People buy that when money is short, and leave it behind when they're rich. | instant noodles = noodles = maggi = pot noodles ; second hand clothes = used clothes ; bus tickets = bus ticket ; cheap food
 no | Money can't buy that. What could you pay for in a shop? | love = happiness = friends = air = time = health = family ; the moon = the sun
 no | That's a bill, not something you'd choose. | taxes = tax = bills = rent
@@ -145,33 +146,37 @@ no | That's what the cafe earns later. What does it have to pay for first? | mon
 no | A small cafe would do fine without that. What does it need for the first cup? | swimming pool ; car = cars ; plane = helicopter ; robot = robots
 
 [5] sustainability | One more time
-question: Name something you can use again and again.
+question: Name something you use again and again instead of throwing away.
 hint: Type one thing
-link: If you keep using it, nothing new has to be made and nothing gets thrown away. Living in a way that can carry on like this is *sustainability*.
+link: Each time you use it again, nothing new has to be made and nothing goes in the bin. Living in a way that can carry on like this is *sustainability*.
 kinds: something that lasts for years can be used hundreds of times.
 fits 25: container clothing footwear tool kitchenware tableware furniture toy vehicle device appliance instrument book_thing bag sports_gear jewellery cookware stationery
 never: food_all fruit vegetable drink medicine fuel sweet meat packaging
 apart: paper tissue ; paper tissues
 answers:
 100 | Water, heat and even scraps can go round again. | water = rain water = rainwater = bath water = shower water = used water = grey water
-100 | It holds sand, soil or air as well the second time. | sandbags = sandbag = a sword = water balloons you can refill = reusable water balloons = balloons made of cloth = bean bags ; pallets = wooden pallets = bricks = wood = old wood
-100 | It goes back, gets cleaned and goes out to the next person. | hospital gowns = surgical tools = hospital scissors = shipping containers = beer barrels = gas cylinder = gas bottle = kegs = barrels = hired suits = wedding dress ; bus card = travel card = gift card = metro card = plastic ticket = lanyard = key card
-85 | Nobody can tell that it was wrapped round another present. | ribbons = gift wrap = tissue paper = bows = gift boxes ; bubble wrap = padded envelopes
+100 | Water balloons made of cloth or silicone fill up again. Rubber ones leave bits all over the grass. | reusable water balloons = water balloons you can refill = balloons made of cloth
+85 | Old ones become shelves, beds and garden walls. | pallets = wooden pallets = bricks = wood = old wood = old doors
+100 | It's boiled clean after one operation, and then it's ready for the next. | surgical tools = hospital scissors = hospital gowns = operating tools
+85 | It goes back empty and comes out full. | gas cylinder = gas bottle = beer barrels = kegs = barrels = lpg cylinder
+50 | One suit can go to fifty weddings. | hired suits = wedding dress = rented clothes = sari = my mother's sari = fancy clothes
+50 | You top it up. A paper ticket goes in the bin after one ride. | bus card = travel card = metro card = plastic ticket = lanyard = key card = gift card
+85 | Nobody can tell that it was wrapped round another present. | ribbons = gift wrap = tissue paper = bows = gift boxes
 85 | You replace the small part and keep the rest. | fountain pen ; lighter = lighter you can refill = soap dispenser = refill bottle = spray bottle = soap bottle = refillable soap bottle
-85 | It takes the place of cling film or foil in the kitchen. | beeswax wraps = beeswax wrap = wax wraps = baking mats = silicone lids = baking mat = silicone baking mat = silicone bags = lids ; nets for fruit = produce bags = net bags = vegetable bags = fruit net ; tea strainer = tea infuser = tea ball = water filter jug = water filter
+85 | It does the job of something thin that would go in the bin after one use. | beeswax wraps = beeswax wrap = wax wraps = baking mats = silicone lids = baking mat = silicone baking mat = silicone bags = lids ; nets for fruit = produce bags = net bags = vegetable bags = fruit net ; tea strainer = tea infuser = tea ball = water filter jug = water filter
 85 | It comes out every year and goes back in its box. | christmas decorations = decorations = fairy lights = diwali lights = artificial christmas tree = plastic christmas tree = lights = birthday banner = bunting = banner = party decorations
 85 | Water, heat and even scraps can go round again. | vegetable peel = food waste = compost = food scraps = kitchen waste
-85 | It holds sand, soil or air as well the second time. | crates = old tyres = tyres = tyre
+50 | An old tyre can be a swing, and a crate can be a shelf. | crates = old tyres = tyres = tyre = sandbags
 50 | A washed one works just as well as a new one. | chopsticks = metal chopsticks
 50 | Cloth can be washed. Paper goes in the bin. | cloth napkins = napkins = fabric napkins = cloth napkin = napkin ; handkerchief = hankie = handkerchiefs = handkercheif ; hanky ; dishcloth = cloth = cloth for cleaning instead of paper = cloth wipes = cleaning cloth = rags ; sponge = rags from old t shirts = mop = duster = microfibre cloth = scrubbing brush
 50 | An empty container is a full one waiting to happen. | tins = tin = tin cans = cans = biscuit tin = can = ice cream tub for paint = ice cream tub = yoghurt pots = plastic tub ; cardboard boxes = shoe boxes = cardboard box = shoe box = cardboard = egg boxes = egg box = egg cartons = parcels
 50 | It gets charged, not thrown away. | rechargeable batteries = batteries = battery = battery that you charge = rechargable batterys = rechargeable battery ; torch
 50 | Someone else can wear it when you've grown. | socks = underwear = gloves = hat = costume ; fancy dress costume
 50 | Paper has two sides, and a book has many readers. | paper = printed on both sides paper = both sides of paper = scrap paper = notebook = the back of paper ; books = book = library books = comics = textbooks = magazines ; toys
-50 | Nobody can tell that it was wrapped round another present. | gift bags = gift bag = wrapping paper = gift paper ; envelopes = envelope = big envelopes = folders = plastic folder = folder
+50 | Nobody can tell that it was used once already. | gift bags = gift bag = wrapping paper = gift paper ; envelopes = envelope = big envelopes = folders = plastic folder = folder
 50 | You replace the small part and keep the rest. | razor = razor with new blades = safety razor = metal razor = shaver = electric razor ; pen = refillable pen = pens = pencil = whiteboard marker = pen refills = printer cartridges you refill = ink cartridges = printer cartridges = printer cartridge
 50 | Families save a lot of rubbish with these. | cloth nappies = nappies = washable nappies = cloth diapers = reusable nappies = reusable diapers ; reusable pads ; menstrual cup = washable pads = period pants = cotton pads you can wash = cloth pads = moon cup = cotton pads = makeup pads = make up remover cloth ; washable masks = cloth mask = mask = masks = face mask = cloth masks
-50 | It comes out every year and goes back in its box. | umbrella = an umbrella = raincoat = picnic plates = cool bag
+50 | It gets wet, it dries, and it's ready again. | umbrella = an umbrella = raincoat = picnic plates = cool bag
 50 | It works for years before it needs replacing. | whiteboard = clipboard = pencil case = ruler
 50 | Its throwaway cousin is used once and gone. | charger ; reusable nappy ; library card ; refillable bottle ; tent = sleeping bag = rope ; needle = safety pin = pins = paper clip = paperclip = pegs ; musical instrument = guitar = piano ; baking tray = cake tin = cookie cutter = silicone moulds ; magnets = magnet = whistle = compass
 25 | One good bottle takes the place of hundreds of plastic ones. | water bottle = bottle = metal water bottle = bottles = bottel = steel bottle = reusable bottle = reusable water bottle = plastic bottle = metal bottle ; flask = thermos flask = thermos ; glass bottle = bottle of glass = milk bottles = glass bottles = soda bottles you return = milk bottle
@@ -182,10 +187,12 @@ answers:
 25 | An empty container is a full one waiting to happen. | jar = glass jars = jars = glass jar = jam jar ; box = plastic boxes = food containers = plastic containers = tupperware = containers = container = boxes = plastic box
 25 | It gets charged, not thrown away. | phone = laptop = kindle = e reader = headphones = tablet = calculator
 25 | Someone else can wear it when you've grown. | clothes = old clothes = clothing = shirt = t shirt = shoes = my brother's old jumper = jumper = jeans = jacket = coat = school uniform = second hand clothes
-25 | Paper has two sides, and a book has many readers. | lego = board games = dolls = football = ball = games = playing cards
-25 | It takes the place of cling film or foil in the kitchen. | ice cubes = metal ice cubes = coffee filter = reusable coffee filter = metal filter = coffee pods you refill
+25 | The same pieces make a new game every time. | lego = board games = dolls = football = ball = games = playing cards
+50 | It does the job of something thin that would go in the bin after one use. | ice cubes = metal ice cubes = coffee filter = reusable coffee filter = metal filter = coffee pods you refill
 25 | It works for years before it needs replacing. | led bulb = led bulbs = light bulb ; bucket = buckets ; hangers = coat hangers = clothes pegs ; plant pots = plant pot = flower pot = flower pots = matka = clay pot ; broom = brush = comb = hairbrush = toothbrush with changing heads ; scissors = rubber = eraser = slate = stapler = pencil sharpener ; sheets = bed sheets ; blanket = curtains = pillowcase = blankets = tablecloth = furniture ; chair = table
 25 | You use it, wash it or put it away, and it's ready for next time. | bike = bicycle = car = scooter = skateboard ; computer = tv = ipad ; pan = pots = saucepan = frying pan ; bat = racket = tennis racket ; toothbrush = hair tie ; bed = pillow = sofa ; hammer = screwdriver ; key = keys = lock ; watch = glasses = sunglasses ; ps5 = playstation = game controller
 25 | Its throwaway cousin is used once and gone. | keep cup ; food container ; board game = dice = chess set
 no | Once it's used, it's gone. What could take its place? | toilet paper = used tissue = tissue = tissues = match = matches = plaster = firewood = food = cigarette = wet wipes = chewing gum = candle = fireworks = medicine = sandwich = toothpaste = bread = popped balloon = coal = stamp = ice cream = movie ticket = egg = eggs = paper towel = cotton bud = gas = milk = petrol = cling film = shampoo = cake = bubbles = salt = sticker = glue = banana = soap = soap that is finished = a candle that burned = paper towels = cotton buds = balloon = plastic spoon = plastic straw = paper plate = paper plates = paper cup = plastic cup = disposable cup = tablet from the doctor = paper tissue = paper tissues = kitchen roll = bin bag = bin bags
 no | It's used up the first time. What lasts longer? | teabag = tea bag = teabags ; firework ; plasters ; apple = sweets ; ticket ; disposable nappy = wet wipe
+50 | The post gets there just as well in a used one. | bubble wrap = padded envelopes
+no | Nobody throws that away, so there is nothing to save. What would go in the bin if people didn't keep it? | password = a password = a road = road = joke = a joke = words = air = my brain = my hands = a song

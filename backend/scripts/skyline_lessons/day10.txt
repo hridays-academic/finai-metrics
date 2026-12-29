@@ -48,7 +48,7 @@ answers:
 no | That slows you down. What would speed you up? | tv on = playing games = my phone buzzing = noise = tiktok = being tired = loud party = fighting with my brother = broken pencil = chatting on whatsapp = watching youtube = instagram = power cut = netflix = being hungry = headache = distractions = video games = shouting = crying = being bored = forgetting my books = barking dog = scrolling = messy desk = sleeping during homework = noisy sister = phone = football outside
 
 [2] inferior-goods | When money is tight
-question: Name something people buy when they're saving money.
+question: Name something people buy when they don't have much money.
 hint: Type one thing
 link: People buy more of this when they have less to spend, and less of it when they have more. Things like that are *inferior goods*.
 kinds: filling food that costs little sells best when money is short.
@@ -63,7 +63,7 @@ answers:
 85 | Mending costs less than buying new. | thread for mending clothes = thread = needles = patches = socks with patches ; repair kits = tools for repairs = tools = tape ; glue to fix my toys = glue = superglue ; wool to knit = wool = fabric
 85 | A big pack costs more today and less each day. | sachets of shampoo = small packets = sachets = tiny packets
 85 | It looks like the famous one, and it costs a third as much. | fake brands = copies = cheap clothes = cheap clothing = fake shoes ; plastic toys = cheap toys = second hand toys = old toys = used toys
-85 | A blanket costs less than a month of heating. | firewood = light bulbs
+85 | A blanket costs less than a month of heating. | firewood 
 50 | It's cheap, and it makes a small meal bigger. | porridge oats = oats = porridge = cereal
 50 | It keeps for years, so nothing is thrown away. | sardines in tin = sardins = canned tuna = spam = tinned fish = tuna ; frozen vegetables = frozen food = frozen pizza = fish fingers = frozen peas = frozen veg = tinned vegetables ; powdered milk = long life milk = milk powder
 50 | It often comes from the same factory, without the famous name. | local brand biscuits = cheap biscuits = value biscuits ; home brand soap = value toilet paper = cheap soap = cheap shampoo = cheap toilet paper
@@ -75,7 +75,7 @@ answers:
 50 | Cooking at home costs less than eating out. | flour to bake at home = flour = atta = corn flour = yeast ; soup = stock cubes = tomato sauce = stew
 50 | It does the same job for less. | margarine = marjarine = cheap butter
 50 | A big pack costs more today and less each day. | big bags of food = multipacks = bulk food = big packs = family packs
-50 | It costs a little now and saves more later. | walking shoes = scooter ; voucher = loyalty card = gift cards ; bulk = big bags of rice = wholesale = rice in bulk ; led bulbs = energy saving bulbs = draught excluder = extra jumper = blanket instead of heating ; sewing kit = needle and thread ; piggy bank = money box = safe ; hot water bottle = thermal socks = jumper ; tomato plants ; lunch box = water bottle = reusable cup ; scissors for haircuts = box dye ; coffee at home = jar of coffee ; budget airline = hostel = camping = tent = caravan holiday = coach ticket ; pound shop things = pound shop = dollar store = aldi food = lidl food = poundland ; chicken thighs = corned beef ; library books = free apps = dvds from the charity shop ; bruised fruit = wonky vegetables = wonky veg = day old bread = stale bread
+50 | It costs a little now and saves more later. | walking shoes = scooter ; voucher = loyalty card = gift cards ; bulk = big bags of rice = wholesale = rice in bulk ; led bulbs = energy saving bulbs = draught excluder = extra jumper = blanket instead of heating ; sewing kit = needle and thread ; hot water bottle = thermal socks = jumper ; tomato plants ; lunch box = water bottle = reusable cup ; scissors for haircuts = box dye ; coffee at home = jar of coffee ; budget airline = hostel = camping = tent = caravan holiday = coach ticket ; pound shop things = pound shop = dollar store = aldi food = lidl food = poundland ; chicken thighs = corned beef ; library books = free apps = dvds from the charity shop ; bruised fruit = wonky vegetables = wonky veg = day old bread = stale bread
 25 | A big bag fills everyone up for very little. | rice = rice in big sacks = bag of rice ; pasta = spaghetti = macaroni ; potatoes = potatos = patatoes = potato
 25 | It's hot, it's filling and it costs almost nothing. | instant noodles = noodles = noodels = cup noodles = maggi = ramen = packet noodles
 25 | Shoppers trade down: the same kind of food at a lower price. | cheap food = cheep food = cheaper food = cheap stuff = the cheapest food = cheap things = food that is cheap = value food = budget food ; food = basic food = groceries = food for cook at home = home cooked food
@@ -98,37 +98,39 @@ answers:
 25 | It does the job for less, so more of it gets bought. | second hand = charity shop = primark = clothes from a charity shop = thrift shop clothes ; own brand = supermarket own brand = shop brand = value brand = tesco value = cheap brands = basics ; pot noodles = pot noodle = maggi noodles ; tinned beans = tin of beans = tinned soup = tinned tuna ; plain rice = dal rice = chapati ; chips = frozen chips = ready meals ; bus ticket = train instead of plane = cheap flights ; cheap vegetables = less meat ; tap water = water = squash instead of juice = water instead of juice ; discounts = discounted food = things in the sale = special offers = clearance ; cheaper things = cheap products ; homemade lunch = packed lunch = sandwiches = food to cook at home ; refurbished phone = cheap phone ; small car = cheap car ; second hand things = ebay things = vinted clothes = ebay = vinted
 25 | It costs a little now and saves more later. | cheap phone plan
 no | That's what people cut first. What cheaper thing would they buy in its place? | yacht = diamonds = designer bags = new car = holidays abroad = steak = lobster = private jet = restaurant meals = gold = bigger house = expensive shoes = caviar = swimming pool = luxury perfume = new iphone = champagne = concert tickets = first class flights = jewellery = sports car = helicopter = hotels = taxis = castle = designer clothes = silk sheets = horse = five star hotel = rolex = saffron = organic salmon = mansion = oysters = holidays = toys = sweets
+no | That keeps money safe, but someone who is short of money buys what they need first. What is it? | piggy bank = a piggy bank = savings box = safe = wallet = money box
 
 [3] retained-profit | Where the profit goes
-question: Name something that would make a shop better.
+question: Name something a shop could buy to get more customers.
 hint: Type one thing
-link: A shop can pay for this by keeping some of its profit instead of handing it all to the owners. That's *retained profit*.
+link: This costs money. A shop can pay for it by keeping some of its profit instead of handing it all to the owners. That's *retained profit*.
 kinds: a shop could buy that with the profit it keeps.
 fits 25: furniture appliance lamp_thing machine device
 never: weapon food_all watch jewellery pest_thing weather body_part
 answers:
 100 | Asking first is cheaper than guessing wrong. | testing new products = new ideas = inventing products = experiments = designers
-100 | Somebody has to run the bigger shop. | a phone line for help = customer service = help desk = complaints desk
+100 | A question answered on the phone can be a sale an hour later. | a phone line for help = customer service = help desk = complaints desk
 100 | People buy more clothes when they've tried them on. | changing rooms = mirrors = fitting rooms = mannequins
 85 | Nobody shops for long when they're too hot or too cold. | better heating = heating = heaters ; music system = music = speakers = tv screens
-85 | A thief takes the profit from ten good sales. | a security guard = security = guard = guards ; an alarm = alarm = locks = better locks
+85 | People come back to a shop where they feel safe. | a security guard = security = guard = guards ; an alarm = alarm = locks = better locks
 85 | Some customers can't get in without it. | a ramp for wheelchairs = ramp = wheelchair access ; automatic doors = new doors = a door ; a lift = lift = escalator = elevator
 85 | A lower price today can win customers for years. | loyalty cards = loyalty scheme = points cards = gift cards
-85 | It costs a lot now and cuts the bills for years. | solar panels = solar power = wind power ; generator = batteries = backup power = led lights
+85 | When the street goes dark, one shop is still open. | generator = batteries = backup power = inverter
+50 | Smaller bills leave room for lower prices. | solar panels = solar power = wind power = led lights
 50 | A bigger shop has room for more customers. | to buy the building = buy the shop = own building
 50 | It looks better, so people stay longer. | better lights = lights = lighting ; new floor = new flor = carpets = flooring ; a new sign = sign = shop sign ; a bigger window display = window display = change the windows = displays = windows
 50 | A good tool saves time on every single sale. | a credit card machine = upi machine = card machine ; computers = a new computer = computer = software ; fridges = fridge = freezer
 50 | The shop never closes when it's on a screen. | an app = app = a phone app
 50 | A happy worker is kinder to customers. | nicer uniforms = uniforms = uniform
-50 | Fixing a small leak now is cheaper than fixing a ceiling later. | repairs = a new roof = fixing things = repair = maintenance = fix the roof
+50 | Nobody likes a bucket in the middle of the floor. | repairs = a new roof = fixing things = repair = maintenance = fix the roof
 50 | It brings the shop to the customer's door. | a delivery van = a truck = electric vans = van = delivery trucks ; home delivery boy = home delivery = delivery = delivery bikes = delivery service
 50 | Nobody shops for long when they're too hot or too cold. | air conditioning = ac = fans = a fan = air con = aircon = a cooler
-50 | A thief takes the profit from ten good sales. | security cameras = cctv = camras = cameras
+50 | People come back to a shop where they feel safe. | security cameras = cctv = camras = cameras
 50 | People who can sit down don't hurry out. | a cafe inside = a machine for coffee = cafe = coffee machine = a coffee corner = coffee stand ; chairs for customers = tables = new furniture = sofas = seats ; toilets for customers = toilets = baby changing room ; a play area = toys to play with = kids corner = a slide between floors
 50 | Some customers can't get in without it. | parking spaces = parking = car park = bike racks
 50 | A lower price today can win customers for years. | cheaper prices = discount for customers = discounts = lower prices = sales
 50 | It's cheaper to carry a lot of shopping when the shop helps. | trolleys = trollys = baskets = shopping carts = trolley = small trolleys = kids trolleys ; better packaging = shopping bags with logo = gift wrapping = bags = paper bags = no plastic bags = less plastic = recycling bin
-50 | Goods need somewhere to wait. | a warehouse = bigger godown = godown = storage = store room = warehouse
+50 | With more in the back room, the shelf is never empty. | a warehouse = bigger godown = godown = storage = store room = warehouse
 50 | Asking first is cheaper than guessing wrong. | research into what people want = market research = surveys = asking customers
 50 | It's a small change, and customers feel it. | nice smell = smells nice = smelling nice = air freshener ; better signs = clear signs = labels = clear prices = price tags = map of the shop = easy to find things ; warm = cool air ; coffee shop = coffee ; play area for kids = creche ; pets allowed = dogs allowed = shop cat ; wifi = free wifi = phone charging = charging points ; reviews = suggestion box = listening to customers ; rewards ; robots to help = screens = touch screens = scanners = scan and go ; bigger windows = window displays = nicer displays = nice display ; better location = near my house = closer to my house = another branch ; a theme = games = prizes = events = live music ; wider aisles ; water dispenser = drinks machine = water fountain = vending machine ; advice = expert help = demonstrations ; safer
 25 | More on the shelves means more reasons to come in. | stock = more things to sell = more stok = more stock = more products = products = more variety = new products = more goods = new things to sell = more clothes = more food = more toys = more items ; better products = better quality = organic products = better quality products
@@ -139,15 +141,17 @@ answers:
 25 | A good tool saves time on every single sale. | equipment = equiptment = machines = better equipment = new machines ; a new till = self checkouts = new counter = tills = cash register ; new shelves = shelfs = shelves = racks
 25 | The shop never closes when it's on a screen. | a website = wesite = an online shop = website = online store
 25 | A happy worker is kinder to customers. | training for the staff = traning = training = staff training = courses = train the workers = train the staff = train staff ; higher wages = the salary of the workers = pay rise for staff = better pay = bonuses for staff
-25 | Fixing a small leak now is cheaper than fixing a ceiling later. | cleaning = a cleaner = cleaners = clean the shop
+25 | A clean shop makes people trust what it sells. | cleaning = a cleaner = cleaners = clean the shop
 25 | A lower price today can win customers for years. | free samples = free sweets = balloons for kids = free gifts = competitions
 25 | People remember it, and they tell their friends. | a mascot = mascot = cat = fish tank ; robots = robot = drones ; plants inside = plants = flowers = a garden on the roof = a mural
-25 | Somebody has to run the bigger shop. | a new manager = manager = accountant = lawyer = expert ; insurance = paying off loans = pay the debt = savings for bad days = saving it ; longer opening hours = opening on sundays = night opening
-25 | People buy more clothes when they've tried them on. | new kitchen = oven = bakery in the shop = juice bar
+25 | A good manager notices what customers ask for and can't find. | a new manager = manager = expert
+25 | People who work all day can only shop late. It costs extra wages, and it brings them in. | longer opening hours = opening on sundays = night opening = better opening hours
+25 | The smell of fresh bread reaches the street before any poster does. | new kitchen = oven = bakery in the shop = juice bar
 25 | It gives people a reason to come back. | more choice = bigger choice = variety = new things ; cheaper = offers = deals = cheap prices ; friendly staff = better staff = nicer staff = kind staff = good staff = helpful staff = happy staff ; bigger = bigger space ; cleaner = being clean = clean = clean floors = tidy shelves = tidy = tidier ; faster = shorter queues = no queues = more tills = self checkout = faster checkout = self service = quicker service ; good quality = fresh food = fresher food = good products ; open longer = opening longer = open 24 hours = open late = open on sunday ; nice music = good music = background music ; free samples to try = free food ; brighter = brighter lights ; sweets = more sweets = chocolate = ice cream = toys ; free parking = more parking ; online shop = online shopping ; better service = good service ; chairs = somewhere to sit = bench
 25 | It's a small change, and customers feel it. | nice decorations = colourful walls = redecorating
 50 | People with dogs can come in too. | place for dogs to wait = a place for dogs to wait = dog parking = somewhere to tie up the dog
-no | That's a treat for the owner. What would make the shop better? | yacht for the owner = holiday for the owner = private jet = lottery tickets = gambling = birthday cake for the boss = his own house = cigarettes = gold watch for the boss = fireworks at home = diamond ring = jewellery for his wife = car for his son = a yacht = holiday = a car
+no | Customers never see that, so it brings nobody new through the door. What would they notice? | accountant = lawyer = insurance = paying off loans = pay the debt = savings for bad days = saving it
+no | That's a treat for the owner. What would bring customers in? | yacht for the owner = holiday for the owner = private jet = lottery tickets = gambling = birthday cake for the boss = his own house = cigarettes = gold watch for the boss = fireworks at home = diamond ring = jewellery for his wife = car for his son = a yacht = holiday = a car
 no | That would make the shop worse. What would bring people in? | losing customers = higher prices = more rubbish = closing the shop = dirt = rats = broken shelves = a mess = spiders = robbers = graffiti = bad service = mould
 
 [4] multinational | Same name, new country

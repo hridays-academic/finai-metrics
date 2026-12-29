@@ -144,6 +144,7 @@ answers:
 25 | Many people read the news on a phone now. | newspapers = newspaper = magazines = magazine = printed newspapers
 25 | Something quicker or easier took its place. | old nokia ; polaroid camera = camcorder ; old computers = big computers = old laptops ; vine ; ds = old consoles = psp ; carts ; candlelight ; memory card = memory sticks = usb stick = pen drive
 25 | It worked well enough until the next idea came. | grandfather clock ; sword = catapult = shields = muskets ; stone axes = bronze tools = flint
+50 | Digital ones give the answer without any adding up. | scales with weights = weighing scales with weights = balance scales = old scales
 no | Lots of people still use that every day. What has nearly gone? | phone = smartphone = mobile phone = smartphones = shoes = water = food = internet = youtube = whatsapp = electricity = toothbrush = cars = car = instagram = bed = books = book = houses = tiktok = bread = soap = netflix = laptop = wifi = rice = clothes = google = socks = chairs = bags = tv = television = computer = pens = facebook = umbrella = tablets = pizza = school = milk = bicycle = watch = trains = airplane
 no | That's still new. What was popular and then faded? | ai = robots = electric cars = robot = chatgpt = drones = vr headset
 
@@ -164,7 +165,7 @@ answers:
 50 | Homes stop working without it. | heating = heating oil = firewood = coal = heat for the house = wood for the fire = central heating ; light bulbs = bulbs = bulb = light bulb = batteries = candles = matches = cheap things like matches ; rent = house rent = a place to live = somewhere to live = housing = home = house
 50 | Everyone washes, whatever it costs. | washing powder = detergent = washing up liquid = laundry powder = bleach = cleaning products ; razors = shaving foam = deodorant = razor blades
 50 | A baby can't wait for the price to come down. | nappies = diapers = nappy = baby nappies = baby wipes ; baby milk = baby food = baby formula = formula milk = milk powder
-50 | Work, school and family all run through it now. | phone data = mobile data = mobile recharge = data = phone recharge = phone bill = data pack = recharge ; phone charger = charger = charging cable = phone chargers
+50 | Work, school and family all run through it now. | phone data = mobile data = data = phone recharge = phone bill = data pack = recharge ; phone charger = charger = charging cable = phone chargers
 50 | Without it, someone could be in danger. | inhaler = asthma inhaler = inhalers = epipen = allergy medicine ; heart medicine = medicines for the heart = blood pressure tablets = heart pills = cancer treatment ; antibiotics = painkillers = paracetamol = pain killers = aspirin = ors = fever medicine ; plasters = first aid kit = bandages = band aids = bandage = thermometer ; vaccines = vaccine = blood test = oxygen
 50 | You can't put off your own body. | sanitary pads = pads = tampons = period pads = sanitary towels = periods products = period products ; glasses = contact lenses = spectacles = reading glasses = contact lens solution = eye glasses ; dentist = dentist visit = operation = surgery = doctor = hospital = doctor visit = an operation = tooth filling = hospital treatment
 50 | There's no other way to get to work or school. | bus tickets = bus ticket = train ticket to work = tickets of the train for go to work = bus tickets to work = train tickets = metro card = bus pass = bus fare = travel to work = train pass
@@ -184,7 +185,8 @@ answers:
 25 | Work, school and family all run through it now. | internet = wifi = broadband = internet connection
 25 | Without it, someone could be in danger. | insulin = insuline = diabetes medicine
 25 | People need this every day, so they pay more for it. | things you need every day = things what you need every day = needs = basic needs = necessities = things they need = essentials
-25 | You use it every day, so you'd find the money. | apples = bananas ; cheese = curd = yoghurt ; phone = my phone ; phone credit ; chocolate = my favourite chocolate = sweets = ice cream = crisps = cake = pizza = my favourite food ; coke = pepsi = fizzy drinks = juice
+25 | You use it every day, so you'd find the money. | apples = bananas ; cheese = curd = yoghurt ; phone = my phone ; chocolate = my favourite chocolate = sweets = ice cream = crisps = cake = pizza = my favourite food ; coke = pepsi = fizzy drinks = juice
+25 | Without it the phone can hardly do anything. | sim card = phone plan = phone credit
 no | It's lovely, but most people would stop or wait if it cost double. | sports car = yacht = holidays = holiday = toys = perfume = restaurant meals = jewellery = makeup = headphones = trainers = sunglasses = tv = theme park tickets = swimming pool = luxury clothes = designer bag = designer clothes = gold = a bigger tv = expensive shoes = stickers = balloons = burgers = cookies = lipstick
 no | People can wait for that, or keep the old one. | car = new car = new phone = second phone = laptop = sofa = furniture = bicycle = iphone = computer = watch = gold watch = diamond ring = private jet = painting = castle
 no | You can't buy that in a shop. | air = love = happiness = friends = time

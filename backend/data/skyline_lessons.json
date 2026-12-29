@@ -4169,587 +4169,1234 @@
     {
      "kind": "typed",
      "idea": "fixed-costs",
-     "title": "Before the first loaf",
+     "title": "The bill that never stops",
      "stage": 1,
-     "question": "Name something a bakery pays for even when it's closed.",
-     "hint": "Type one cost",
-     "link": "The bakery pays for this whether it sells a thousand loaves or none. Costs like that are *fixed costs*.",
+     "question": "Name something people pay for every month, even if they don't use it.",
+     "hint": "Type one thing",
+     "link": "This costs the same whether it's used or not, just as a shop pays the same rent in a quiet month. Costs like that are *fixed costs*.",
      "answers": [
       {
        "id": "a001",
        "tier": 0,
-       "why": "It's paid to use a famous name, every year.",
+       "why": "The second home stands empty, and its bills arrive all the same.",
        "say": [
-        "franchise fee",
-        "franchise",
-        "brand licence"
+        "a holiday home they never visit",
+        "holiday home",
+        "empty flat",
+        "empty house",
+        "second home",
+        "a flat nobody lives in",
+        "holiday cottage",
+        "holiday house"
        ]
       },
       {
        "id": "a002",
        "tier": 0,
-       "why": "It's paid to use a famous name, every year.",
+       "why": "The plan ends every month with data nobody used, and that part was paid for too.",
        "say": [
-        "music licence",
-        "music",
-        "music license",
-        "spotify",
-        "background music"
+        "unused data",
+        "leftover data",
+        "data they don't use",
+        "extra data",
+        "data they never finish",
+        "the data left at the end of the month"
        ]
       },
       {
        "id": "a003",
-       "tier": 1,
-       "why": "A yearly fee, whatever the sales.",
+       "tier": 0,
+       "why": "One forgotten tap on \"yes\" can cost money for years.",
        "say": [
-        "membership fee",
-        "trade association fee"
+        "a free trial they forgot to cancel",
+        "free trial",
+        "free trials",
+        "a trial they forgot about",
+        "forgotten free trial",
+        "trial they never cancelled",
+        "a subscription they forgot about",
+        "forgotten subscriptions",
+        "apps they forgot about"
        ]
       },
       {
        "id": "a004",
        "tier": 1,
-       "why": "A yearly fee, whatever the sales.",
+       "why": "The boat stays tied up all winter, and the harbour still charges for the space.",
        "say": [
-        "audit"
+        "boat mooring",
+        "mooring",
+        "a space for their boat",
+        "marina fees",
+        "harbour fees",
+        "parking for a boat",
+        "a boat they never sail"
        ]
       },
       {
        "id": "a005",
        "tier": 1,
-       "why": "The van costs money sitting still.",
+       "why": "The box in the bank may hold one old ring, and the rent on it is the same.",
        "say": [
-        "road tax",
-        "vehicle tax"
+        "bank locker",
+        "locker at the bank",
+        "safe deposit box",
+        "bank safe",
+        "jewellery locker",
+        "safety deposit box"
        ]
       },
       {
        "id": "a006",
        "tier": 1,
-       "why": "The law asks for it, open or empty.",
+       "why": "The horse eats and needs a stable, even in a month when nobody rides.",
        "say": [
-        "fire extinguisher",
-        "fire extinguishers",
-        "fire safety"
+        "a stable for a horse",
+        "stable",
+        "horse stable",
+        "keeping a horse",
+        "livery",
+        "a horse they never ride"
        ]
       },
       {
        "id": "a007",
        "tier": 1,
-       "why": "The law asks for it, open or empty.",
+       "why": "The desk is theirs all month, even on days they work in bed.",
        "say": [
-        "food safety inspection",
-        "inspection",
-        "health inspection"
+        "a desk in a shared office",
+        "coworking space",
+        "shared office",
+        "hot desk",
+        "co working space",
+        "office space they don't go to"
        ]
       },
       {
        "id": "a008",
        "tier": 1,
-       "why": "The law asks for it, open or empty.",
+       "why": "The lift costs the same each month for the people on the ground floor, who never need it.",
        "say": [
-        "smoke alarm",
-        "fire alarm"
+        "the lift in their building",
+        "lift",
+        "elevator",
+        "lift maintenance",
+        "lift charges"
        ]
       },
       {
        "id": "a009",
        "tier": 1,
-       "why": "The law asks for it, open or empty.",
+       "why": "The company watches for a burglar every night, and most nights nothing happens.",
        "say": [
-        "hygiene certificate",
-        "hygiene inspection"
+        "burglar alarm",
+        "house alarm",
+        "alarm monitoring",
+        "home security",
+        "alarm company",
+        "security system",
+        "ring doorbell subscription",
+        "cctv subscription"
        ]
       },
       {
        "id": "a010",
        "tier": 1,
-       "why": "Shoppers never see it, but the bill still comes.",
+       "why": "A spare number costs money every month, even in a drawer.",
        "say": [
-        "storage",
-        "storage unit",
-        "warehouse",
-        "storeroom",
-        "storage rent"
+        "a second sim card",
+        "old sim card",
+        "spare phone number",
+        "an old phone number",
+        "second phone",
+        "old phone plan"
        ]
       },
       {
        "id": "a011",
-       "tier": 1,
-       "why": "Shoppers never see it, but the bill still comes.",
+       "tier": 2,
+       "why": "Your things sit there in the dark, and the rent on the space goes on.",
        "say": [
-        "lawyer",
-        "legal fees",
-        "lawyers"
+        "storage unit",
+        "storage",
+        "self storage",
+        "storage locker",
+        "a storage room",
+        "garage they rent",
+        "garage",
+        "lock up",
+        "a lock up garage"
        ]
       },
       {
        "id": "a012",
-       "tier": 1,
-       "why": "Shoppers never see it, but the bill still comes.",
+       "tier": 3,
+       "why": "The space is paid for all month, car or no car.",
        "say": [
-        "bank charges",
-        "bank fees",
-        "bank account fee"
+        "parking space",
+        "parking permit",
+        "parking spot",
+        "car park space",
+        "monthly parking",
+        "car parking"
        ]
       },
       {
        "id": "a013",
        "tier": 2,
-       "why": "It costs the same whether it bakes one loaf or a thousand.",
+       "why": "Insurance is for the month when something goes wrong. Most months, nothing does.",
        "say": [
-        "furniture",
-        "tables",
-        "chairs",
-        "tables and chairs"
+        "pet insurance",
+        "dog insurance",
+        "vet insurance"
        ]
       },
       {
        "id": "a014",
        "tier": 2,
-       "why": "The bank wants its money back every month.",
+       "why": "Insurance is for the month when something goes wrong. Most months, nothing does.",
        "say": [
-        "interest",
-        "interest on a loan",
-        "bank interest"
+        "dental insurance",
+        "dental plan"
        ]
       },
       {
        "id": "a015",
        "tier": 2,
-       "why": "It's charged on the building, not on the bread.",
+       "why": "Insurance is for the month when something goes wrong. Most months, nothing does.",
        "say": [
-        "property tax",
-        "business rates",
-        "council tax",
-        "building tax",
-        "rates",
-        "land tax",
-        "municipal tax",
-        "house tax",
-        "tax on the building"
+        "bike insurance"
        ]
       },
       {
        "id": "a016",
        "tier": 2,
-       "why": "It has to be paid before the door even opens.",
+       "why": "Insurance is for the month when something goes wrong. Most months, nothing does.",
        "say": [
-        "food licence",
-        "fssai licence",
-        "food safety licence",
-        "permission papers",
-        "papers",
-        "government permission"
+        "boiler cover",
+        "boiler insurance",
+        "boiler plan"
        ]
       },
       {
        "id": "a017",
        "tier": 2,
-       "why": "The shop must be kept clean every day it opens.",
+       "why": "Insurance is for the month when something goes wrong. Most months, nothing does.",
        "say": [
-        "cleaner",
-        "cleaning",
-        "cleaners",
-        "cleaning staff",
-        "cleaner's wages",
-        "mopping",
-        "cleaning the shop",
-        "sweeping",
-        "dustbin"
+        "breakdown cover",
+        "roadside assistance",
+        "aa membership"
        ]
       },
       {
        "id": "a018",
-       "tier": 2,
-       "why": "Somebody watches the shop on quiet nights too.",
+       "tier": 3,
+       "why": "Insurance is for the month when something goes wrong. Most months, nothing does.",
        "say": [
-        "security",
-        "security guard",
-        "guard",
-        "watchman",
-        "chowkidar",
-        "watch man"
+        "car insurance",
+        "insurance for the car"
        ]
       },
       {
        "id": "a019",
-       "tier": 2,
-       "why": "Somebody watches the shop on quiet nights too.",
+       "tier": 3,
+       "why": "Insurance is for the month when something goes wrong. Most months, nothing does.",
        "say": [
-        "alarm",
-        "burglar alarm",
-        "alarm system",
-        "security alarm"
+        "health insurance",
+        "medical insurance",
+        "mediclaim",
+        "private health care",
+        "bupa"
        ]
       },
       {
        "id": "a020",
-       "tier": 2,
-       "why": "Somebody watches the shop on quiet nights too.",
+       "tier": 3,
+       "why": "Insurance is for the month when something goes wrong. Most months, nothing does.",
        "say": [
-        "cctv",
-        "cameras",
-        "security cameras",
-        "cctv camera"
+        "life insurance",
+        "lic",
+        "lic policy",
+        "life assurance",
+        "term insurance"
        ]
       },
       {
        "id": "a021",
-       "tier": 2,
-       "why": "Somebody watches the shop on quiet nights too.",
+       "tier": 3,
+       "why": "Insurance is for the month when something goes wrong. Most months, nothing does.",
        "say": [
-        "night watchman"
+        "phone insurance",
+        "mobile insurance",
+        "screen insurance",
+        "applecare"
        ]
       },
       {
        "id": "a022",
-       "tier": 2,
-       "why": "A yearly fee, whatever the sales.",
+       "tier": 3,
+       "why": "Insurance is for the month when something goes wrong. Most months, nothing does.",
        "say": [
-        "accountant",
-        "accountants",
-        "bookkeeper",
-        "accounting",
-        "accountant fees"
+        "home insurance",
+        "house insurance",
+        "contents insurance"
        ]
       },
       {
        "id": "a023",
-       "tier": 2,
-       "why": "A yearly fee, whatever the sales.",
+       "tier": 3,
+       "why": "Insurance is for the month when something goes wrong. Most months, nothing does.",
        "say": [
-        "website",
-        "web hosting",
-        "website hosting",
-        "domain name"
+        "travel insurance"
        ]
       },
       {
        "id": "a024",
-       "tier": 2,
-       "why": "A yearly fee, whatever the sales.",
+       "tier": 3,
+       "why": "The bank wants the same payment, whether the car moves or not.",
        "say": [
-        "software",
-        "billing software",
-        "till software",
-        "app subscription"
+        "car payments",
+        "car loan",
+        "car finance",
+        "car lease",
+        "a car",
+        "car emi",
+        "leasing a car",
+        "car they don't drive"
        ]
       },
       {
        "id": "a025",
-       "tier": 2,
-       "why": "It's paid once, however many loaves follow.",
+       "tier": 3,
+       "why": "The bank wants the same payment, whether the car moves or not.",
        "say": [
-        "shop sign",
-        "sign",
-        "sign board",
-        "signboard",
-        "name board",
-        "the board outside",
-        "name board outside"
+        "student loan",
+        "education loan",
+        "student loans"
        ]
       },
       {
        "id": "a026",
-       "tier": 2,
-       "why": "It's paid once, however many loaves follow.",
+       "tier": 3,
+       "why": "The bank wants the same payment, whether the car moves or not.",
        "say": [
-        "till",
-        "cash register"
+        "phone contract payments",
+        "phone emi",
+        "paying off a phone"
        ]
       },
       {
        "id": "a027",
-       "tier": 2,
-       "why": "It's paid once, however many loaves follow.",
+       "tier": 3,
+       "why": "You pay for the whole month, even if you stay at home.",
        "say": [
-        "uniforms",
-        "uniform"
+        "bus pass",
+        "bus card",
+        "monthly bus pass",
+        "travel pass",
+        "metro pass",
+        "train pass",
+        "season ticket",
+        "railcard",
+        "local train pass",
+        "monthly train ticket"
        ]
       },
       {
        "id": "a028",
-       "tier": 2,
-       "why": "It's paid once, however many loaves follow.",
+       "tier": 3,
+       "why": "You pay for the whole month, even if you stay at home.",
        "say": [
-        "card machine",
-        "card reader",
-        "billing machine"
+        "school bus",
+        "school van",
+        "school bus fees"
        ]
       },
       {
        "id": "a029",
        "tier": 2,
-       "why": "Machines need checking even when they stand idle.",
+       "why": "The class is paid by the month, so a missed lesson costs money too.",
        "say": [
-        "repairs",
-        "maintenance",
-        "repair",
-        "servicing",
-        "fixing machines",
-        "maintenance of machines",
-        "broken oven",
-        "fixing things",
-        "fixing the roof",
-        "repair man",
-        "fixing the oven",
-        "fixing the fridge"
+        "art classes"
        ]
       },
       {
        "id": "a030",
-       "tier": 2,
-       "why": "The van costs money sitting still.",
+       "tier": 3,
+       "why": "The class is paid by the month, so a missed lesson costs money too.",
        "say": [
-        "van",
-        "delivery van",
-        "car"
+        "tuition classes",
+        "tuition",
+        "tutor",
+        "coaching classes",
+        "extra classes",
+        "online tutor"
        ]
       },
       {
        "id": "a031",
-       "tier": 2,
-       "why": "The van costs money sitting still.",
+       "tier": 3,
+       "why": "The class is paid by the month, so a missed lesson costs money too.",
        "say": [
-        "van insurance",
-        "car insurance"
+        "dance classes",
+        "ballet lessons",
+        "dance lessons"
        ]
       },
       {
        "id": "a032",
-       "tier": 2,
-       "why": "The bin lorry's fee is usually the same every month.",
+       "tier": 3,
+       "why": "The class is paid by the month, so a missed lesson costs money too.",
        "say": [
-        "rubbish collection",
-        "bins",
-        "waste collection",
-        "garbage collection",
-        "bin collection",
-        "trash collection",
-        "waste removal"
+        "music lessons",
+        "piano lessons",
+        "guitar lessons",
+        "music classes"
        ]
       },
       {
        "id": "a033",
-       "tier": 2,
-       "why": "Mice and insects love a bakery, and the contract runs all year.",
+       "tier": 3,
+       "why": "The class is paid by the month, so a missed lesson costs money too.",
        "say": [
-        "pest control",
-        "rat control",
-        "rat traps",
-        "pest control contract",
-        "exterminator",
-        "rat catcher",
-        "mouse traps",
-        "mouse catcher",
-        "pest spray",
-        "insect killer",
-        "cockroach spray"
+        "swimming lessons",
+        "swimming classes",
+        "swimming pool membership"
        ]
       },
       {
        "id": "a034",
-       "tier": 2,
-       "why": "Machines lose value with age, even unused.",
+       "tier": 3,
+       "why": "The class is paid by the month, so a missed lesson costs money too.",
        "say": [
-        "depreciation",
-        "wear and tear",
-        "machines getting old"
+        "football club",
+        "football training",
+        "sports club",
+        "cricket club",
+        "cricket academy",
+        "football academy"
        ]
       },
       {
        "id": "a035",
-       "tier": 2,
-       "why": "Shoppers never see it, but the bill still comes.",
+       "tier": 3,
+       "why": "The class is paid by the month, so a missed lesson costs money too.",
        "say": [
-        "heating",
-        "heater"
+        "karate classes",
+        "martial arts",
+        "karate",
+        "judo club"
        ]
       },
       {
        "id": "a036",
-       "tier": 2,
-       "why": "The same payment comes every month, whatever the oven bakes.",
+       "tier": 3,
+       "why": "The class is paid by the month, so a missed lesson costs money too.",
        "say": [
-        "oven lease",
-        "lease on the oven",
-        "equipment lease",
-        "equipment hire",
-        "machine rental",
-        "renting an oven",
-        "equipment repayments",
-        "hiring machines"
+        "yoga classes",
+        "yoga",
+        "pilates",
+        "zumba"
        ]
       },
       {
        "id": "a037",
-       "tier": 2,
-       "why": "The office side of a bakery runs whether it sells or not.",
+       "tier": 3,
+       "why": "The class is paid by the month, so a missed lesson costs money too.",
        "say": [
-        "office staff",
-        "admin",
-        "office costs",
-        "receptionist",
-        "secretary"
+        "online courses",
+        "online course",
+        "skillshare",
+        "masterclass",
+        "coursera"
        ]
       },
       {
        "id": "a038",
-       "tier": 2,
-       "why": "Once it's signed, it has to be paid, busy or quiet.",
+       "tier": 3,
+       "why": "The class is paid by the month, so a missed lesson costs money too.",
        "say": [
-        "contracts",
-        "contract",
-        "leasing equipment",
-        "rented machines"
+        "language app",
+        "duolingo plus",
+        "duolingo",
+        "babbel"
        ]
       },
       {
        "id": "a039",
        "tier": 2,
-       "why": "Once it's signed, it has to be paid, busy or quiet.",
+       "why": "A child who is at home with a cold has still taken up a place.",
        "say": [
-        "pension"
+        "after school club",
+        "breakfast club"
        ]
       },
       {
        "id": "a040",
        "tier": 2,
-       "why": "Once it's signed, it has to be paid, busy or quiet.",
+       "why": "A child who is at home with a cold has still taken up a place.",
        "say": [
-        "holiday pay",
-        "sick pay"
+        "hostel fees",
+        "hostel",
+        "boarding school",
+        "student room"
        ]
       },
       {
        "id": "a041",
-       "tier": 2,
-       "why": "Once it's signed, it has to be paid, busy or quiet.",
+       "tier": 3,
+       "why": "A child who is at home with a cold has still taken up a place.",
        "say": [
-        "bookkeeping"
+        "nursery",
+        "nursery fees",
+        "childcare",
+        "daycare",
+        "day care",
+        "creche",
+        "kindergarten"
        ]
       },
       {
        "id": "a042",
-       "tier": 2,
-       "why": "It keeps the place safe or running while nobody's there.",
+       "tier": 3,
+       "why": "A child who is at home with a cold has still taken up a place.",
        "say": [
-        "alarm company",
-        "alarm contract"
+        "school fees",
+        "school",
+        "private school",
+        "school fee"
        ]
       },
       {
        "id": "a043",
-       "tier": 2,
-       "why": "It keeps the place safe or running while nobody's there.",
+       "tier": 3,
+       "why": "A child who is at home with a cold has still taken up a place.",
        "say": [
-        "lock",
-        "locks"
+        "school lunches",
+        "school dinners",
+        "mess fees",
+        "canteen plan",
+        "meal plan"
        ]
       },
       {
        "id": "a044",
-       "tier": 2,
-       "why": "It keeps the place safe or running while nobody's there.",
+       "tier": 3,
+       "why": "The files take the same space whether you look at them or not.",
        "say": [
-        "standing charge",
-        "standing charges"
+        "cloud storage",
+        "icloud",
+        "google drive",
+        "icloud storage",
+        "google one",
+        "dropbox",
+        "photo storage",
+        "onedrive",
+        "extra storage on my phone"
        ]
       },
       {
        "id": "a045",
        "tier": 2,
-       "why": "It keeps the place safe or running while nobody's there.",
+       "why": "The programs wait on the computer, and the monthly fee doesn't wait.",
        "say": [
-        "boiler",
-        "boiler cover",
-        "boiler service"
+        "photoshop",
+        "adobe",
+        "photo editing app"
        ]
       },
       {
        "id": "a046",
        "tier": 2,
-       "why": "Gas and pipes need checking whether or not anyone is buying.",
+       "why": "The programs wait on the computer, and the monthly fee doesn't wait.",
        "say": [
-        "gas check",
-        "gas safety check",
-        "checking the gas pipes",
-        "a man who checks the gas pipes",
-        "boiler check"
+        "vpn"
        ]
       },
       {
        "id": "a047",
-       "tier": 3,
-       "why": "The landlord wants the same rent, busy or not.",
+       "tier": 2,
+       "why": "The programs wait on the computer, and the monthly fee doesn't wait.",
        "say": [
-        "rent",
-        "the rent",
-        "rent for the shop",
-        "shop rent",
-        "building rent",
-        "lease",
-        "paying the landlord",
-        "landlord",
-        "rent of the shop",
-        "kiraya",
-        "dukan ka kiraya",
-        "the shop itself",
-        "shop",
-        "the building",
-        "building",
-        "the money for the house of the shop",
-        "cost of the shop",
-        "paying for the shop",
-        "shop payment",
-        "hiring the shop",
-        "monthly rent",
-        "landlord money",
-        "shop space",
-        "place"
+        "zoom",
+        "zoom account"
        ]
       },
       {
        "id": "a048",
-       "tier": 3,
-       "why": "Staff on a monthly salary are paid on quiet days too.",
+       "tier": 2,
+       "why": "The programs wait on the computer, and the monthly fee doesn't wait.",
        "say": [
-        "wages",
-        "salaries",
-        "salary",
-        "staff",
-        "staff wages",
-        "workers",
-        "paying workers",
-        "employees",
-        "staff salaries",
-        "worker salary",
-        "pay",
-        "the baker",
-        "bakers",
-        "pay the staff",
-        "labour",
-        "workers wages",
-        "staff pay",
-        "baker's salary",
-        "monthly salary",
-        "paying the staff",
-        "paying the baker",
-        "paying the workers",
-        "salaries of permanent staff",
-        "helpers",
-        "money for workers",
-        "money for the staff",
-        "people who work there",
-        "worker",
-        "helper"
+        "canva",
+        "canva pro"
        ]
       },
       {
        "id": "a049",
        "tier": 3,
-       "why": "Lights and fridges stay on with no customers. (The part for the ovens does rise with baking.)",
+       "why": "The programs wait on the computer, and the monthly fee doesn't wait.",
+       "say": [
+        "software",
+        "microsoft office",
+        "office 365",
+        "microsoft 365",
+        "word and excel"
+       ]
+      },
+      {
+       "id": "a050",
+       "tier": 3,
+       "why": "The programs wait on the computer, and the monthly fee doesn't wait.",
+       "say": [
+        "antivirus",
+        "virus protection",
+        "antivirus software"
+       ]
+      },
+      {
+       "id": "a051",
+       "tier": 3,
+       "why": "The programs wait on the computer, and the monthly fee doesn't wait.",
+       "say": [
+        "chatgpt plus",
+        "chatgpt",
+        "ai subscription"
+       ]
+      },
+      {
+       "id": "a052",
+       "tier": 3,
+       "why": "The programs wait on the computer, and the monthly fee doesn't wait.",
+       "say": [
+        "an app",
+        "apps",
+        "app subscription",
+        "app subscriptions",
+        "phone apps"
+       ]
+      },
+      {
+       "id": "a053",
+       "tier": 2,
+       "why": "You pay for the month, however few hours you play.",
+       "say": [
+        "nintendo switch online",
+        "nintendo online"
+       ]
+      },
+      {
+       "id": "a054",
+       "tier": 3,
+       "why": "You pay for the month, however few hours you play.",
+       "say": [
+        "xbox game pass",
+        "game pass",
+        "xbox live",
+        "xbox"
+       ]
+      },
+      {
+       "id": "a055",
+       "tier": 3,
+       "why": "You pay for the month, however few hours you play.",
+       "say": [
+        "playstation plus",
+        "ps plus",
+        "playstation",
+        "ps5 online"
+       ]
+      },
+      {
+       "id": "a056",
+       "tier": 3,
+       "why": "You pay for the month, however few hours you play.",
+       "say": [
+        "online games",
+        "game subscription",
+        "gaming subscription",
+        "video games",
+        "battle pass",
+        "world of warcraft",
+        "roblox premium",
+        "minecraft realms",
+        "fortnite crew"
+       ]
+      },
+      {
+       "id": "a057",
+       "tier": 2,
+       "why": "It comes through the door every month, read or not.",
+       "say": [
+        "comics subscription",
+        "comics"
+       ]
+      },
+      {
+       "id": "a058",
+       "tier": 2,
+       "why": "It comes through the door every month, read or not.",
+       "say": [
+        "book club",
+        "book subscription",
+        "audible",
+        "audiobooks",
+        "kindle unlimited",
+        "scribd"
+       ]
+      },
+      {
+       "id": "a059",
+       "tier": 3,
+       "why": "It comes through the door every month, read or not.",
+       "say": [
+        "magazine subscription",
+        "magazines",
+        "magazine"
+       ]
+      },
+      {
+       "id": "a060",
+       "tier": 3,
+       "why": "It comes through the door every month, read or not.",
+       "say": [
+        "newspaper",
+        "newspapers",
+        "newspaper subscription",
+        "the paper",
+        "news subscription",
+        "online newspaper"
+       ]
+      },
+      {
+       "id": "a061",
+       "tier": 2,
+       "why": "A new box arrives each month, whether the last one is finished or not.",
+       "say": [
+        "beauty box",
+        "makeup box",
+        "subscription box",
+        "mystery box",
+        "monthly box"
+       ]
+      },
+      {
+       "id": "a062",
+       "tier": 2,
+       "why": "A new box arrives each month, whether the last one is finished or not.",
+       "say": [
+        "snack box",
+        "coffee subscription"
+       ]
+      },
+      {
+       "id": "a063",
+       "tier": 2,
+       "why": "A new box arrives each month, whether the last one is finished or not.",
+       "say": [
+        "dog food subscription",
+        "barkbox"
+       ]
+      },
+      {
+       "id": "a064",
+       "tier": 2,
+       "why": "A new box arrives each month, whether the last one is finished or not.",
+       "say": [
+        "razor subscription",
+        "dollar shave club",
+        "contact lenses",
+        "contact lens plan"
+       ]
+      },
+      {
+       "id": "a065",
+       "tier": 2,
+       "why": "A new box arrives each month, whether the last one is finished or not.",
+       "say": [
+        "flower subscription"
+       ]
+      },
+      {
+       "id": "a066",
+       "tier": 2,
+       "why": "A new box arrives each month, whether the last one is finished or not.",
+       "say": [
+        "printer ink subscription",
+        "printer ink",
+        "ink plan",
+        "hp instant ink"
+       ]
+      },
+      {
+       "id": "a067",
+       "tier": 2,
+       "why": "A new box arrives each month, whether the last one is finished or not.",
+       "say": [
+        "vitamins subscription"
+       ]
+      },
+      {
+       "id": "a068",
+       "tier": 2,
+       "why": "A new box arrives each month, whether the last one is finished or not.",
+       "say": [
+        "toys subscription",
+        "toy box subscription"
+       ]
+      },
+      {
+       "id": "a069",
+       "tier": 3,
+       "why": "A new box arrives each month, whether the last one is finished or not.",
+       "say": [
+        "meal kits",
+        "meal kit",
+        "hello fresh",
+        "food box"
+       ]
+      },
+      {
+       "id": "a070",
+       "tier": 2,
+       "why": "The hall or lawn has to be looked after for all the members, not only for those who come.",
+       "say": [
+        "golf club",
+        "golf club membership",
+        "golf"
+       ]
+      },
+      {
+       "id": "a071",
+       "tier": 2,
+       "why": "The hall or lawn has to be looked after for all the members, not only for those who come.",
+       "say": [
+        "tennis club",
+        "tennis"
+       ]
+      },
+      {
+       "id": "a072",
+       "tier": 2,
+       "why": "The hall or lawn has to be looked after for all the members, not only for those who come.",
+       "say": [
+        "union fees",
+        "trade union",
+        "union membership"
+       ]
+      },
+      {
+       "id": "a073",
+       "tier": 2,
+       "why": "The hall or lawn has to be looked after for all the members, not only for those who come.",
+       "say": [
+        "spa membership",
+        "spa"
+       ]
+      },
+      {
+       "id": "a074",
+       "tier": 3,
+       "why": "The hall or lawn has to be looked after for all the members, not only for those who come.",
+       "say": [
+        "club membership",
+        "clubs",
+        "a club they never go to",
+        "country club",
+        "gymkhana",
+        "social club"
+       ]
+      },
+      {
+       "id": "a075",
+       "tier": 2,
+       "why": "The building has to be cleaned and guarded, whoever is at home.",
+       "say": [
+        "shared garden",
+        "gardener",
+        "garden"
+       ]
+      },
+      {
+       "id": "a076",
+       "tier": 3,
+       "why": "The building has to be cleaned and guarded, whoever is at home.",
+       "say": [
+        "society maintenance",
+        "maintenance",
+        "maintenance fee",
+        "apartment maintenance",
+        "building maintenance",
+        "service charge",
+        "hoa fees",
+        "condo fees",
+        "body corporate",
+        "flat maintenance",
+        "society charges"
+       ]
+      },
+      {
+       "id": "a077",
+       "tier": 3,
+       "why": "The building has to be cleaned and guarded, whoever is at home.",
+       "say": [
+        "security guard",
+        "watchman",
+        "building security"
+       ]
+      },
+      {
+       "id": "a078",
+       "tier": 2,
+       "why": "The bill is for the whole street, not for what you used.",
+       "say": [
+        "street lights"
+       ]
+      },
+      {
+       "id": "a079",
+       "tier": 3,
+       "why": "The bill is for the whole street, not for what you used.",
+       "say": [
+        "council tax",
+        "property tax",
+        "house tax",
+        "local tax",
+        "city tax"
+       ]
+      },
+      {
+       "id": "a080",
+       "tier": 3,
+       "why": "The bill is for the whole street, not for what you used.",
+       "say": [
+        "rubbish collection",
+        "bin collection",
+        "garbage collection",
+        "trash collection",
+        "waste collection"
+       ]
+      },
+      {
+       "id": "a081",
+       "tier": 3,
+       "why": "The bill is for the whole street, not for what you used.",
+       "say": [
+        "road tax",
+        "car tax"
+       ]
+      },
+      {
+       "id": "a082",
+       "tier": 3,
+       "why": "The phone on the wall hardly rings, but the line still costs money.",
+       "say": [
+        "landline",
+        "home phone",
+        "house phone",
+        "telephone line",
+        "landline phone",
+        "old telephone"
+       ]
+      },
+      {
+       "id": "a083",
+       "tier": 3,
+       "why": "You pay for two hundred channels and watch four.",
+       "say": [
+        "cable tv",
+        "cable",
+        "satellite tv",
+        "sky tv",
+        "tv channels",
+        "dish tv",
+        "tata sky",
+        "tv package",
+        "sky",
+        "dth"
+       ]
+      },
+      {
+       "id": "a084",
+       "tier": 3,
+       "why": "You pay for two hundred channels and watch four.",
+       "say": [
+        "sports channels",
+        "sky sports",
+        "sports package",
+        "espn",
+        "dazn",
+        "hotstar sports"
+       ]
+      },
+      {
+       "id": "a085",
+       "tier": 3,
+       "why": "You pay for two hundred channels and watch four.",
+       "say": [
+        "tv licence",
+        "tv license",
+        "bbc licence",
+        "television licence"
+       ]
+      },
+      {
+       "id": "a086",
+       "tier": 3,
+       "why": "Plenty of people join in January and stop going by March. The gym still takes the money.",
+       "say": [
+        "gym",
+        "gym membership",
+        "the gym",
+        "jim",
+        "gym fees",
+        "fitness club",
+        "health club",
+        "gim membership",
+        "gym card",
+        "gym pass",
+        "membership at the gym",
+        "fitness centre",
+        "gym subscription",
+        "a gym membership they never use",
+        "the gym they never go to"
+       ]
+      },
+      {
+       "id": "a087",
+       "tier": 3,
+       "why": "The rent is the same in a month when you're away.",
+       "say": [
+        "rent",
+        "house rent",
+        "the rent",
+        "room rent",
+        "flat rent",
+        "rent of the house",
+        "kiraya",
+        "apartment",
+        "flat",
+        "room",
+        "paying the landlord",
+        "landlord"
+       ]
+      },
+      {
+       "id": "a088",
+       "tier": 3,
+       "why": "The bank wants the same payment every month until the house is paid for.",
+       "say": [
+        "mortgage",
+        "home loan",
+        "house loan",
+        "house payment",
+        "morgage",
+        "housing loan",
+        "house",
+        "home"
+       ]
+      },
+      {
+       "id": "a089",
+       "tier": 3,
+       "why": "The bank wants the same payment every month until the house is paid for.",
+       "say": [
+        "loan",
+        "loans",
+        "emi",
+        "bank loan",
+        "loan payments",
+        "debt",
+        "paying back a loan",
+        "credit"
+       ]
+      },
+      {
+       "id": "a090",
+       "tier": 3,
+       "why": "Watch a hundred films or none, and the price is the same.",
+       "say": [
+        "netflix",
+        "netflicks",
+        "netflix subscription",
+        "netflix account"
+       ]
+      },
+      {
+       "id": "a091",
+       "tier": 3,
+       "why": "Watch a hundred films or none, and the price is the same.",
+       "say": [
+        "streaming services",
+        "streaming",
+        "streaming apps",
+        "tv streaming",
+        "tv subscriptions",
+        "ott",
+        "ott apps",
+        "movie app"
+       ]
+      },
+      {
+       "id": "a092",
+       "tier": 3,
+       "why": "Watch a hundred films or none, and the price is the same.",
+       "say": [
+        "disney plus",
+        "disney+",
+        "disney",
+        "hotstar",
+        "disney hotstar"
+       ]
+      },
+      {
+       "id": "a093",
+       "tier": 3,
+       "why": "Watch a hundred films or none, and the price is the same.",
+       "say": [
+        "amazon prime",
+        "prime",
+        "prime video",
+        "amazon"
+       ]
+      },
+      {
+       "id": "a094",
+       "tier": 3,
+       "why": "Watch a hundred films or none, and the price is the same.",
+       "say": [
+        "youtube premium",
+        "youtube"
+       ]
+      },
+      {
+       "id": "a095",
+       "tier": 3,
+       "why": "Watch a hundred films or none, and the price is the same.",
+       "say": [
+        "hbo",
+        "hulu",
+        "apple tv",
+        "max",
+        "paramount plus",
+        "now tv",
+        "jio cinema",
+        "sony liv",
+        "crunchyroll"
+       ]
+      },
+      {
+       "id": "a096",
+       "tier": 3,
+       "why": "A month without music costs as much as a month with it.",
+       "say": [
+        "spotify",
+        "spotify premium",
+        "music app",
+        "music subscription",
+        "music",
+        "music streaming"
+       ]
+      },
+      {
+       "id": "a097",
+       "tier": 3,
+       "why": "A month without music costs as much as a month with it.",
+       "say": [
+        "apple music",
+        "youtube music",
+        "amazon music",
+        "gaana",
+        "tidal"
+       ]
+      },
+      {
+       "id": "a098",
+       "tier": 3,
+       "why": "It costs the same if you listen, watch, read or forget all about it.",
+       "say": [
+        "subscriptions",
+        "subscription",
+        "monthly subscription",
+        "a subscription",
+        "subscribtion",
+        "subscriptions they forgot",
+        "monthly subscriptions",
+        "online subscriptions",
+        "memberships",
+        "membership",
+        "monthly membership",
+        "paid membership"
+       ]
+      },
+      {
+       "id": "a099",
+       "tier": 3,
+       "why": "You pay for the plan, not for the calls you make.",
+       "say": [
+        "phone plan",
+        "phone contract",
+        "phone bill",
+        "mobile plan",
+        "mobile bill",
+        "phone",
+        "mobile",
+        "sim card",
+        "mobile recharge",
+        "recharge",
+        "phone recharge",
+        "sim plan",
+        "mobile phone contract",
+        "cell phone plan",
+        "cell phone",
+        "mobile phone"
+       ]
+      },
+      {
+       "id": "a100",
+       "tier": 3,
+       "why": "You pay for the plan, not for the calls you make.",
+       "say": [
+        "data plan",
+        "mobile data",
+        "data pack",
+        "data",
+        "phone data"
+       ]
+      },
+      {
+       "id": "a101",
+       "tier": 3,
+       "why": "The internet company charges by the month, even if you're on holiday.",
+       "say": [
+        "internet",
+        "wifi",
+        "wi-fi",
+        "broadband",
+        "internet bill",
+        "wifi bill",
+        "the internet",
+        "net",
+        "home internet",
+        "internet plan",
+        "fibre"
+       ]
+      },
+      {
+       "id": "a102",
+       "tier": 3,
+       "why": "Insurance is for the month when something goes wrong. Most months, nothing does.",
+       "say": [
+        "insurance",
+        "insurance policy",
+        "insurence",
+        "insurance premium",
+        "insurances"
+       ]
+      },
+      {
+       "id": "a103",
+       "tier": 3,
+       "why": "Even with everything switched off, most homes pay a fixed charge to stay connected.",
        "say": [
         "electricity",
         "electricity bill",
@@ -4759,615 +5406,399 @@
         "bijli",
         "power bill",
         "energy bill",
-        "fridge electricity",
-        "electricity for the fridge",
-        "electricity for the lights",
-        "current bill"
-       ]
-      },
-      {
-       "id": "a050",
-       "tier": 3,
-       "why": "Lights and fridges stay on with no customers. (The part for the ovens does rise with baking.)",
-       "say": [
         "lights",
-        "lighting"
-       ]
-      },
-      {
-       "id": "a051",
-       "tier": 3,
-       "why": "Lights and fridges stay on with no customers. (The part for the ovens does rise with baking.)",
-       "say": [
-        "bills",
-        "utility bills",
-        "utilities"
-       ]
-      },
-      {
-       "id": "a052",
-       "tier": 3,
-       "why": "It costs the same whether it bakes one loaf or a thousand.",
-       "say": [
-        "oven",
-        "ovens",
-        "an oven",
-        "buying the oven",
-        "machines",
-        "equipment",
-        "machinery",
-        "baking equipment"
-       ]
-      },
-      {
-       "id": "a053",
-       "tier": 3,
-       "why": "It costs the same whether it bakes one loaf or a thousand.",
-       "say": [
-        "mixer",
-        "mixers",
-        "dough mixer",
-        "mixing machine"
-       ]
-      },
-      {
-       "id": "a054",
-       "tier": 3,
-       "why": "It costs the same whether it bakes one loaf or a thousand.",
-       "say": [
-        "fridge",
-        "fridges"
-       ]
-      },
-      {
-       "id": "a055",
-       "tier": 3,
-       "why": "It costs the same whether it bakes one loaf or a thousand.",
-       "say": [
-        "freezer",
-        "refrigerator"
-       ]
-      },
-      {
-       "id": "a056",
-       "tier": 3,
-       "why": "It costs the same whether it bakes one loaf or a thousand.",
-       "say": [
-        "counter",
-        "glass counter",
-        "display case",
-        "display shelves",
-        "shelves"
-       ]
-      },
-      {
-       "id": "a057",
-       "tier": 3,
-       "why": "The policy costs the same each year, sales or no sales.",
-       "say": [
-        "insurance",
-        "shop insurance",
-        "fire insurance",
-        "insurance for the shop",
-        "business insurance",
-        "insurance for the bakery",
-        "insurance bill"
-       ]
-      },
-      {
-       "id": "a058",
-       "tier": 3,
-       "why": "The bank wants its money back every month.",
-       "say": [
-        "loan",
-        "loans",
-        "bank loan",
-        "loan payments",
-        "loan repayments",
-        "emi",
-        "debt",
-        "paying back the bank",
-        "money back to the bank",
-        "money to the bank",
-        "payment of the credit",
-        "bank payments",
-        "credit payment",
-        "paying the bank",
-        "repaying the bank",
-        "money borrowed",
-        "borrowed money"
-       ]
-      },
-      {
-       "id": "a059",
-       "tier": 3,
-       "why": "The bank wants its money back every month.",
-       "say": [
-        "mortgage"
-       ]
-      },
-      {
-       "id": "a060",
-       "tier": 3,
-       "why": "The bill comes every month, even with an empty shop.",
-       "say": [
-        "internet",
-        "wifi",
-        "broadband",
-        "internet bill"
-       ]
-      },
-      {
-       "id": "a061",
-       "tier": 3,
-       "why": "The bill comes every month, even with an empty shop.",
-       "say": [
-        "phone bill",
-        "telephone",
-        "phone",
-        "telephone bill"
-       ]
-      },
-      {
-       "id": "a062",
-       "tier": 3,
-       "why": "The bill comes every month, even with an empty shop.",
-       "say": [
-        "water bill",
-        "water",
-        "water charges"
-       ]
-      },
-      {
-       "id": "a063",
-       "tier": 3,
-       "why": "It has to be paid before the door even opens.",
-       "say": [
-        "licence",
-        "license",
-        "trade licence",
-        "permit",
-        "permits",
-        "shop licence",
-        "registration",
-        "shop registration",
-        "government fee"
-       ]
-      },
-      {
-       "id": "a064",
-       "tier": 3,
-       "why": "The advert is paid for whether or not anyone comes.",
-       "say": [
-        "advertising",
-        "ads",
-        "adverts",
-        "marketing",
-        "advertisement"
-       ]
-      },
-      {
-       "id": "a065",
-       "tier": 3,
-       "why": "The advert is paid for whether or not anyone comes.",
-       "say": [
-        "posters",
-        "leaflets",
-        "flyers"
-       ]
-      },
-      {
-       "id": "a066",
-       "tier": 3,
-       "why": "The manager is paid the same in a slow month.",
-       "say": [
-        "manager",
-        "manager's salary",
-        "managers salary",
-        "managers pay",
-        "shop manager"
-       ]
-      },
-      {
-       "id": "a067",
-       "tier": 3,
-       "why": "It's paid once, however many loaves follow.",
-       "say": [
-        "paint",
-        "painting the shop"
-       ]
-      },
-      {
-       "id": "a068",
-       "tier": 3,
-       "why": "It's paid once, however many loaves follow.",
-       "say": [
-        "flooring",
-        "decoration",
-        "interior",
-        "shop design",
-        "decorating"
-       ]
-      },
-      {
-       "id": "a069",
-       "tier": 3,
-       "why": "It's paid once, however many loaves follow.",
-       "say": [
-        "aprons"
-       ]
-      },
-      {
-       "id": "a070",
-       "tier": 3,
-       "why": "Machines need checking even when they stand idle.",
-       "say": [
-        "oven service",
-        "servicing the oven"
-       ]
-      },
-      {
-       "id": "a071",
-       "tier": 3,
-       "why": "The van costs money sitting still.",
-       "say": [
-        "parking",
-        "parking space",
-        "parking permit",
-        "garage"
-       ]
-      },
-      {
-       "id": "a072",
-       "tier": 3,
-       "why": "The van costs money sitting still.",
-       "say": [
-        "van payments"
-       ]
-      },
-      {
-       "id": "a073",
-       "tier": 3,
-       "why": "The law asks for it, open or empty.",
-       "say": [
-        "first aid kit",
-        "first aid"
-       ]
-      },
-      {
-       "id": "a074",
-       "tier": 3,
-       "why": "Shoppers never see it, but the bill still comes.",
-       "say": [
-        "training",
-        "staff training"
-       ]
-      },
-      {
-       "id": "a075",
-       "tier": 3,
-       "why": "Shoppers never see it, but the bill still comes.",
-       "say": [
-        "service charge",
-        "building maintenance fee",
-        "society maintenance",
-        "maintenance fee"
-       ]
-      },
-      {
-       "id": "a076",
-       "tier": 3,
-       "why": "Shoppers never see it, but the bill still comes.",
-       "say": [
-        "courses",
-        "food safety training"
-       ]
-      },
-      {
-       "id": "a077",
-       "tier": 3,
-       "why": "Shoppers never see it, but the bill still comes.",
-       "say": [
-        "air conditioning",
-        "ac"
-       ]
-      },
-      {
-       "id": "a078",
-       "tier": 3,
-       "why": "The office side of a bakery runs whether it sells or not.",
-       "say": [
-        "stationery",
-        "office supplies"
-       ]
-      },
-      {
-       "id": "a079",
-       "tier": 3,
-       "why": "The office side of a bakery runs whether it sells or not.",
-       "say": [
-        "health insurance for staff",
-        "staff insurance",
-        "pension contributions",
-        "staff pensions"
-       ]
-      },
-      {
-       "id": "a080",
-       "tier": 3,
-       "why": "The bill comes every month, whether the door is open or not.",
-       "say": [
-        "the landlord"
-       ]
-      },
-      {
-       "id": "a081",
-       "tier": 3,
-       "why": "The bill comes every month, whether the door is open or not.",
-       "say": [
-        "the shop",
-        "the shop building"
-       ]
-      },
-      {
-       "id": "a082",
-       "tier": 3,
-       "why": "The bill comes every month, whether the door is open or not.",
-       "say": [
-        "paying back the loan"
-       ]
-      },
-      {
-       "id": "a083",
-       "tier": 3,
-       "why": "The bill comes every month, whether the door is open or not.",
-       "say": [
-        "subscriptions",
-        "subscription"
-       ]
-      },
-      {
-       "id": "a084",
-       "tier": 3,
-       "why": "Once it's signed, it has to be paid, busy or quiet.",
-       "say": [
-        "theft insurance",
-        "building insurance"
-       ]
-      },
-      {
-       "id": "a085",
-       "tier": 3,
-       "why": "It keeps the place safe or running while nobody's there.",
-       "say": [
-        "keeping the fridge on",
-        "keeping the freezer on"
-       ]
-      },
-      {
-       "id": "a086",
-       "tier": 9,
-       "why": "You only buy it when you bake, so it goes up and down with sales.",
-       "say": [
-        "flour",
-        "maida",
-        "atta"
-       ]
-      },
-      {
-       "id": "a087",
-       "tier": 9,
-       "why": "You only buy it when you bake, so it goes up and down with sales.",
-       "say": [
-        "sugar"
-       ]
-      },
-      {
-       "id": "a088",
-       "tier": 9,
-       "why": "You only buy it when you bake, so it goes up and down with sales.",
-       "say": [
-        "eggs",
-        "egg"
-       ]
-      },
-      {
-       "id": "a089",
-       "tier": 9,
-       "why": "You only buy it when you bake, so it goes up and down with sales.",
-       "say": [
-        "butter"
-       ]
-      },
-      {
-       "id": "a090",
-       "tier": 9,
-       "why": "You only buy it when you bake, so it goes up and down with sales.",
-       "say": [
-        "milk"
-       ]
-      },
-      {
-       "id": "a091",
-       "tier": 9,
-       "why": "You only buy it when you bake, so it goes up and down with sales.",
-       "say": [
-        "yeast"
-       ]
-      },
-      {
-       "id": "a092",
-       "tier": 9,
-       "why": "You only buy it when you bake, so it goes up and down with sales.",
-       "say": [
-        "ingredients",
-        "ingredient",
-        "raw materials",
-        "materials",
-        "baking ingredients",
-        "supplies"
-       ]
-      },
-      {
-       "id": "a093",
-       "tier": 9,
-       "why": "You only buy it when you bake, so it goes up and down with sales.",
-       "say": [
-        "salt",
-        "baking powder",
-        "oil"
-       ]
-      },
-      {
-       "id": "a094",
-       "tier": 9,
-       "why": "You only buy it when you bake, so it goes up and down with sales.",
-       "say": [
-        "chocolate",
-        "cream",
-        "icing",
-        "fruit",
-        "vanilla",
-        "cheese",
-        "nuts",
-        "jam"
-       ]
-      },
-      {
-       "id": "a095",
-       "tier": 9,
-       "why": "You only buy it when you bake, so it goes up and down with sales.",
-       "say": [
-        "dough",
-        "bread",
-        "cakes",
-        "cake",
-        "buns"
-       ]
-      },
-      {
-       "id": "a096",
-       "tier": 9,
-       "why": "You only buy it when you bake, so it goes up and down with sales.",
-       "say": [
-        "sprinkles",
-        "food colouring",
-        "candles"
-       ]
-      },
-      {
-       "id": "a097",
-       "tier": 9,
-       "why": "It's used up with each sale, so no sales means none is needed.",
-       "say": [
-        "packaging",
-        "bags",
-        "boxes",
-        "paper bags",
-        "cake boxes",
-        "plastic bags",
-        "wrapping",
-        "wrappers",
-        "carry bags"
-       ]
-      },
-      {
-       "id": "a098",
-       "tier": 9,
-       "why": "It's used up with each sale, so no sales means none is needed.",
-       "say": [
-        "napkins",
-        "straws",
-        "cups",
-        "paper cups",
-        "paper plates",
-        "receipt paper"
-       ]
-      },
-      {
-       "id": "a099",
-       "tier": 9,
-       "why": "It's used up with each sale, so no sales means none is needed.",
-       "say": [
-        "delivery",
-        "delivery costs",
-        "petrol",
-        "fuel",
-        "diesel",
-        "delivery fees"
-       ]
-      },
-      {
-       "id": "a100",
-       "tier": 9,
-       "why": "It's used up with each sale, so no sales means none is needed.",
-       "say": [
-        "card fees",
-        "delivery app fees",
-        "commission"
-       ]
-      },
-      {
-       "id": "a101",
-       "tier": 9,
-       "why": "The ovens burn it when they bake, so it rises and falls with the baking.",
-       "say": [
-        "gas",
-        "gas bill",
-        "cooking gas",
-        "gas cylinder",
-        "lpg",
-        "firewood",
-        "wood",
-        "coal"
-       ]
-      },
-      {
-       "id": "a102",
-       "tier": 9,
-       "why": "That tax comes from selling or from profit. No sales, no tax.",
-       "say": [
-        "gst",
-        "vat",
-        "sales tax",
-        "income tax",
-        "profit tax",
-        "corporation tax",
-        "gst on cakes",
-        "tax on sales"
-       ]
-      },
-      {
-       "id": "a103",
-       "tier": 9,
-       "why": "Some taxes only come when you sell. Which one stays the same?",
-       "say": [
-        "tax",
-        "taxes"
+        "standing charge",
+        "standing charges",
+        "meter charge"
        ]
       },
       {
        "id": "a104",
-       "tier": 9,
-       "why": "Extra pay comes with extra work, so it changes with sales.",
+       "tier": 3,
+       "why": "Even with everything switched off, most homes pay a fixed charge to stay connected.",
        "say": [
-        "overtime",
-        "overtime pay",
-        "bonus",
-        "bonuses",
-        "tips"
+        "gas",
+        "gas bill",
+        "gas connection",
+        "heating",
+        "heating bill"
        ]
       },
       {
        "id": "a105",
-       "tier": 9,
-       "why": "That's what the bakery earns, not what it pays.",
+       "tier": 3,
+       "why": "Even with everything switched off, most homes pay a fixed charge to stay connected.",
        "say": [
-        "profit",
+        "water",
+        "water bill",
+        "water charges",
+        "water supply"
+       ]
+      },
+      {
+       "id": "a106",
+       "tier": 3,
+       "why": "Even with everything switched off, most homes pay a fixed charge to stay connected.",
+       "say": [
+        "bills",
+        "utilities",
+        "utility bills",
+        "household bills"
+       ]
+      },
+      {
+       "id": "a107",
+       "tier": 3,
+       "why": "You pay for the channels, watched or not.",
+       "say": [
+        "tv",
+        "television",
+        "tv bill",
+        "tv subscription"
+       ]
+      },
+      {
+       "id": "a108",
+       "tier": 3,
+       "why": "The bank takes its fee even when the card stays in a drawer.",
+       "say": [
+        "bank account fee",
+        "bank fees",
+        "bank charges",
+        "bank account",
+        "account fees"
+       ]
+      },
+      {
+       "id": "a109",
+       "tier": 3,
+       "why": "The bank takes its fee even when the card stays in a drawer.",
+       "say": [
+        "credit card fee",
+        "credit card",
+        "credit card fees"
+       ]
+      },
+      {
+       "id": "a110",
+       "tier": 2,
+       "why": "It pays for repairs to something that may never break.",
+       "say": [
+        "warranty",
+        "extended warranty",
+        "guarantee plan"
+       ]
+      },
+      {
+       "id": "a111",
+       "tier": 2,
+       "why": "Nobody has to go on a date for the fee to go out.",
+       "say": [
+        "dating app",
+        "tinder",
+        "dating apps",
+        "dating site"
+       ]
+      },
+      {
+       "id": "a112",
+       "tier": 2,
+       "why": "The page stays online whether anyone reads it or not.",
+       "say": [
+        "website",
+        "web hosting",
+        "domain name",
+        "website hosting"
+       ]
+      },
+      {
+       "id": "a113",
+       "tier": 2,
+       "why": "The page stays online whether anyone reads it or not.",
+       "say": [
+        "linkedin premium",
+        "linkedin"
+       ]
+      },
+      {
+       "id": "a114",
+       "tier": 2,
+       "why": "A busy month can go by without one visit, and the pass costs the same.",
+       "say": [
+        "cinema pass",
+        "cinema membership",
+        "movie pass",
+        "unlimited cinema card"
+       ]
+      },
+      {
+       "id": "a115",
+       "tier": 2,
+       "why": "A busy month can go by without one visit, and the pass costs the same.",
+       "say": [
+        "zoo membership",
+        "museum membership",
+        "theme park pass",
+        "annual pass",
+        "national trust"
+       ]
+      },
+      {
+       "id": "a116",
+       "tier": 2,
+       "why": "A busy month can go by without one visit, and the pass costs the same.",
+       "say": [
+        "car wash membership",
+        "car wash"
+       ]
+      },
+      {
+       "id": "a117",
+       "tier": 2,
+       "why": "The violin costs the same to hire if it never leaves its case.",
+       "say": [
+        "piano rental",
+        "instrument rental",
+        "hiring a violin"
+       ]
+      },
+      {
+       "id": "a118",
+       "tier": 3,
+       "why": "The hire company charges for the month, not for how often you use it.",
+       "say": [
+        "tv rental",
+        "furniture rental",
+        "washing machine rental",
+        "water purifier rental",
+        "renting furniture"
+       ]
+      },
+      {
+       "id": "a119",
+       "tier": 2,
+       "why": "The box waits for letters, and the fee doesn't depend on how many come.",
+       "say": [
+        "post box",
+        "po box",
+        "mailbox"
+       ]
+      },
+      {
+       "id": "a120",
+       "tier": 2,
+       "why": "The caravan can stay locked all winter, but its place on the site isn't free.",
+       "say": [
+        "caravan",
+        "caravan site",
+        "caravan pitch"
+       ]
+      },
+      {
+       "id": "a121",
+       "tier": 3,
+       "why": "The app is happy to be paid for doing nothing.",
+       "say": [
+        "fitness app",
+        "calorie app",
+        "strava",
+        "peloton",
+        "headspace",
+        "meditation app",
+        "calm app"
+       ]
+      },
+      {
+       "id": "a122",
+       "tier": 2,
+       "why": "You pay for the month, not for the meetings you go to.",
+       "say": [
+        "weight loss club",
+        "slimming club",
+        "weight watchers"
+       ]
+      },
+      {
+       "id": "a123",
+       "tier": 3,
+       "why": "Someone paid by the month is paid when you're away too.",
+       "say": [
+        "maid",
+        "cleaner",
+        "house help",
+        "domestic help",
+        "driver",
+        "cook",
+        "nanny"
+       ]
+      },
+      {
+       "id": "a124",
+       "tier": 3,
+       "why": "Someone paid by the month is paid when you're away too.",
+       "say": [
+        "window cleaner",
+        "pool cleaner",
+        "swimming pool cleaning"
+       ]
+      },
+      {
+       "id": "a125",
+       "tier": 3,
+       "why": "The money goes out every month, and somebody else gets the good of it.",
+       "say": [
+        "donation",
+        "charity",
+        "charity donation",
+        "sponsoring a child"
+       ]
+      },
+      {
+       "id": "a126",
+       "tier": 3,
+       "why": "It goes out now, for a time that may be forty years away.",
+       "say": [
+        "pension",
+        "pension fund"
+       ]
+      },
+      {
+       "id": "a127",
+       "tier": 9,
+       "why": "You pay for this each time you buy some. If you don't want it, you don't pay.",
+       "say": [
+        "food",
+        "groceries",
+        "milk",
+        "bread",
+        "snacks",
+        "sweets",
+        "coffee",
+        "vegetables",
+        "water bottles",
+        "takeaway",
+        "pizza",
+        "fruit",
+        "rice",
+        "restaurant",
+        "eating out",
+        "lunch",
+        "ice cream",
+        "chocolate",
+        "dog food",
+        "drinks",
+        "cigarettes",
+        "alcohol"
+       ]
+      },
+      {
+       "id": "a128",
+       "tier": 9,
+       "why": "You only buy this when you need more. What costs the same if you never touch it?",
+       "say": [
+        "clothes",
+        "shoes",
+        "toys",
+        "books",
+        "shampoo",
+        "soap",
+        "toothpaste",
+        "toilet paper",
+        "makeup",
+        "medicine",
+        "nappies",
+        "pens",
+        "school books",
+        "gifts",
+        "presents",
+        "games",
+        "haircut",
+        "furniture",
+        "jewellery",
+        "batteries",
+        "light bulbs",
+        "a phone case",
+        "perfume"
+       ]
+      },
+      {
+       "id": "a129",
+       "tier": 9,
+       "why": "No journey, no cost. What do you pay for even if you stay at home?",
+       "say": [
+        "petrol",
+        "fuel",
+        "diesel",
+        "taxi",
+        "uber",
+        "bus ticket",
+        "train ticket",
+        "flights",
+        "plane tickets",
+        "holiday",
+        "hotel",
+        "bus fare",
+        "auto rickshaw",
+        "parking ticket",
+        "toll"
+       ]
+      },
+      {
+       "id": "a130",
+       "tier": 9,
+       "why": "You pay when you go. What takes your money when you don't?",
+       "say": [
+        "cinema tickets",
+        "cinema",
+        "concert tickets",
+        "concert",
+        "theme park",
+        "football tickets",
+        "museum",
+        "zoo",
+        "movie"
+       ]
+      },
+      {
+       "id": "a131",
+       "tier": 9,
+       "why": "Some taxes depend on what you earn or buy. Which bill stays the same?",
+       "say": [
+        "tax",
+        "taxes",
+        "income tax",
+        "gst",
+        "vat",
+        "sales tax"
+       ]
+      },
+      {
+       "id": "a132",
+       "tier": 9,
+       "why": "That's money coming in, or money you keep. What takes it away each month?",
+       "say": [
+        "salary",
         "money",
-        "sales",
-        "income",
-        "customers"
+        "savings",
+        "pocket money",
+        "wages",
+        "nothing",
+        "profit"
+       ]
+      },
+      {
+       "id": "a133",
+       "tier": 9,
+       "why": "These don't cost anything. What does, every month?",
+       "say": [
+        "air",
+        "friends",
+        "love",
+        "library card",
+        "library",
+        "sunlight",
+        "family",
+        "library book"
        ]
       }
      ],
@@ -9691,6 +10122,28 @@
         "cheaper on a few things",
         "cheaper on one or two things",
         "match their prices on milk and bread",
+        "cheaper",
+        "lower prices",
+        "low prices",
+        "cheaper prices",
+        "lower price",
+        "low price",
+        "cheap",
+        "be cheaper",
+        "sell cheaper",
+        "reduce prices",
+        "sell for less",
+        "less price",
+        "sell at lower price",
+        "better prices",
+        "price",
+        "cheap prices",
+        "price match",
+        "make it cheaper",
+        "cheap things",
+        "cut prices",
+        "undercut",
+        "affordable",
         "a few cheap things",
         "one cheap thing"
        ]
@@ -9836,37 +10289,30 @@
       },
       {
        "id": "a114",
-       "tier": 9,
-       "why": "A supermarket buys in huge amounts, so it can nearly always go lower on price. What can't it do?",
+       "tier": 2,
+       "why": "A big chain sells what most people want. A small shop can fill a shelf with what its own street wants.",
        "say": [
-        "cheaper",
-        "lower prices",
-        "low prices",
-        "cheaper prices",
-        "lower price",
-        "low price",
-        "cheap",
-        "be cheaper",
-        "sell cheaper",
-        "reduce prices",
-        "sell for less",
-        "less price",
-        "sell at lower price",
-        "better prices",
-        "price",
-        "cheap prices",
-        "price match",
-        "make it cheaper",
-        "cheap things",
-        "cut prices",
-        "undercut",
-        "affordable"
+        "food from another country",
+        "special food from my country",
+        "foods from home"
        ]
       },
       {
        "id": "a115",
+       "tier": 2,
+       "why": "A big chain sells what most people want. A small shop can fill a shelf with what its own street wants.",
+       "say": [
+        "better sweets",
+        "tastier sweets",
+        "better cakes",
+        "tastier food",
+        "homemade sweets"
+       ]
+      },
+      {
+       "id": "a116",
        "tier": 9,
-       "why": "A supermarket buys in huge amounts, so it can nearly always go lower on price. What can't it do?",
+       "why": "A supermarket can run the same offer tomorrow, and a bigger one. What can't it copy?",
        "say": [
         "discounts",
         "discount",
@@ -9878,14 +10324,14 @@
         "special offers",
         "coupons",
         "free gifts",
-        "promotions",
         "give discounts",
         "better deals",
+        "promotions",
         "bogo"
        ]
       },
       {
-       "id": "a116",
+       "id": "a117",
        "tier": 9,
        "why": "A supermarket can pay for far more adverts. What can't it do?",
        "say": [
@@ -9904,7 +10350,7 @@
        ]
       },
       {
-       "id": "a117",
+       "id": "a118",
        "tier": 9,
        "why": "A supermarket has far more room for that. What can a small shop do better?",
        "say": [
@@ -9929,7 +10375,7 @@
        ]
       },
       {
-       "id": "a118",
+       "id": "a119",
        "tier": 9,
        "why": "That would hurt people or break the rules. Win them fairly.",
        "say": [
@@ -9946,7 +10392,7 @@
        ]
       },
       {
-       "id": "a119",
+       "id": "a120",
        "tier": 9,
        "why": "A supermarket could do that too. What makes a small shop special?",
        "say": [
@@ -13474,6 +13920,16 @@
       },
       {
        "id": "a088",
+       "tier": 2,
+       "why": "For someone from abroad, permission to stay can matter more than the pay.",
+       "say": [
+        "visa",
+        "work visa",
+        "a visa"
+       ]
+      },
+      {
+       "id": "a089",
        "tier": 9,
        "why": "That's more money. What else keeps people?",
        "say": [
@@ -13507,7 +13963,7 @@
        ]
       },
       {
-       "id": "a089",
+       "id": "a090",
        "tier": 9,
        "why": "It's worth money, so it's usually counted as part of the pay.",
        "say": [
@@ -13525,7 +13981,7 @@
        ]
       },
       {
-       "id": "a090",
+       "id": "a091",
        "tier": 9,
        "why": "That makes people want to leave.",
        "say": [
@@ -13547,7 +14003,7 @@
        ]
       },
       {
-       "id": "a091",
+       "id": "a092",
        "tier": 9,
        "why": "That makes people want to leave.",
        "say": [
@@ -13562,7 +14018,7 @@
        ]
       },
       {
-       "id": "a092",
+       "id": "a093",
        "tier": 9,
        "why": "That makes people want to leave.",
        "say": [
@@ -13574,7 +14030,7 @@
        ]
       },
       {
-       "id": "a093",
+       "id": "a094",
        "tier": 9,
        "why": "That makes people want to leave.",
        "say": [
@@ -26124,6 +26580,17 @@
       },
       {
        "id": "a097",
+       "tier": 2,
+       "why": "Digital ones give the answer without any adding up.",
+       "say": [
+        "scales with weights",
+        "weighing scales with weights",
+        "balance scales",
+        "old scales"
+       ]
+      },
+      {
+       "id": "a098",
        "tier": 9,
        "why": "Lots of people still use that every day. What has nearly gone?",
        "say": [
@@ -26175,7 +26642,7 @@
        ]
       },
       {
-       "id": "a098",
+       "id": "a099",
        "tier": 9,
        "why": "That's still new. What was popular and then faded?",
        "say": [
@@ -26427,7 +26894,6 @@
        "say": [
         "phone data",
         "mobile data",
-        "mobile recharge",
         "data",
         "phone recharge",
         "phone bill",
@@ -27167,14 +27633,6 @@
        "tier": 3,
        "why": "You use it every day, so you'd find the money.",
        "say": [
-        "phone credit"
-       ]
-      },
-      {
-       "id": "a081",
-       "tier": 3,
-       "why": "You use it every day, so you'd find the money.",
-       "say": [
         "chocolate",
         "my favourite chocolate",
         "sweets",
@@ -27186,7 +27644,7 @@
        ]
       },
       {
-       "id": "a082",
+       "id": "a081",
        "tier": 3,
        "why": "You use it every day, so you'd find the money.",
        "say": [
@@ -27194,6 +27652,16 @@
         "pepsi",
         "fizzy drinks",
         "juice"
+       ]
+      },
+      {
+       "id": "a082",
+       "tier": 3,
+       "why": "Without it the phone can hardly do anything.",
+       "say": [
+        "sim card",
+        "phone plan",
+        "phone credit"
        ]
       },
       {
@@ -29530,6 +29998,19 @@
       },
       {
        "id": "a097",
+       "tier": 2,
+       "why": "One shop can pay for the next.",
+       "say": [
+        "another shop",
+        "a second shop",
+        "my own shop",
+        "a restaurant",
+        "my own restaurant",
+        "a cafe"
+       ]
+      },
+      {
+       "id": "a098",
        "tier": 9,
        "why": "People buy that when money is short, and leave it behind when they're rich.",
        "say": [
@@ -29540,7 +30021,7 @@
        ]
       },
       {
-       "id": "a098",
+       "id": "a099",
        "tier": 9,
        "why": "People buy that when money is short, and leave it behind when they're rich.",
        "say": [
@@ -29549,7 +30030,7 @@
        ]
       },
       {
-       "id": "a099",
+       "id": "a100",
        "tier": 9,
        "why": "People buy that when money is short, and leave it behind when they're rich.",
        "say": [
@@ -29558,7 +30039,7 @@
        ]
       },
       {
-       "id": "a100",
+       "id": "a101",
        "tier": 9,
        "why": "People buy that when money is short, and leave it behind when they're rich.",
        "say": [
@@ -29566,7 +30047,7 @@
        ]
       },
       {
-       "id": "a101",
+       "id": "a102",
        "tier": 9,
        "why": "Money can't buy that. What could you pay for in a shop?",
        "say": [
@@ -29580,7 +30061,7 @@
        ]
       },
       {
-       "id": "a102",
+       "id": "a103",
        "tier": 9,
        "why": "Money can't buy that. What could you pay for in a shop?",
        "say": [
@@ -29589,7 +30070,7 @@
        ]
       },
       {
-       "id": "a103",
+       "id": "a104",
        "tier": 9,
        "why": "That's a bill, not something you'd choose.",
        "say": [
@@ -29600,7 +30081,7 @@
        ]
       },
       {
-       "id": "a104",
+       "id": "a105",
        "tier": 9,
        "why": "You'd have that already. What would you spend it on?",
        "say": [
@@ -33131,9 +33612,9 @@
      "idea": "sustainability",
      "title": "One more time",
      "stage": 4,
-     "question": "Name something you can use again and again.",
+     "question": "Name something you use again and again instead of throwing away.",
      "hint": "Type one thing",
-     "link": "If you keep using it, nothing new has to be made and nothing gets thrown away. Living in a way that can carry on like this is *sustainability*.",
+     "link": "Each time you use it again, nothing new has to be made and nothing goes in the bin. Living in a way that can carry on like this is *sustainability*.",
      "answers": [
       {
        "id": "a001",
@@ -33152,63 +33633,79 @@
       {
        "id": "a002",
        "tier": 0,
-       "why": "It holds sand, soil or air as well the second time.",
+       "why": "Water balloons made of cloth or silicone fill up again. Rubber ones leave bits all over the grass.",
        "say": [
-        "sandbags",
-        "sandbag",
-        "a sword",
-        "water balloons you can refill",
         "reusable water balloons",
-        "balloons made of cloth",
-        "bean bags"
+        "water balloons you can refill",
+        "balloons made of cloth"
        ]
       },
       {
        "id": "a003",
-       "tier": 0,
-       "why": "It holds sand, soil or air as well the second time.",
+       "tier": 1,
+       "why": "Old ones become shelves, beds and garden walls.",
        "say": [
         "pallets",
         "wooden pallets",
         "bricks",
         "wood",
-        "old wood"
+        "old wood",
+        "old doors"
        ]
       },
       {
        "id": "a004",
        "tier": 0,
-       "why": "It goes back, gets cleaned and goes out to the next person.",
+       "why": "It's boiled clean after one operation, and then it's ready for the next.",
        "say": [
-        "hospital gowns",
         "surgical tools",
         "hospital scissors",
-        "shipping containers",
-        "beer barrels",
-        "gas cylinder",
-        "gas bottle",
-        "kegs",
-        "barrels",
-        "hired suits",
-        "wedding dress"
+        "hospital gowns",
+        "operating tools"
        ]
       },
       {
        "id": "a005",
-       "tier": 0,
-       "why": "It goes back, gets cleaned and goes out to the next person.",
+       "tier": 1,
+       "why": "It goes back empty and comes out full.",
        "say": [
-        "bus card",
-        "travel card",
-        "gift card",
-        "metro card",
-        "plastic ticket",
-        "lanyard",
-        "key card"
+        "gas cylinder",
+        "gas bottle",
+        "beer barrels",
+        "kegs",
+        "barrels",
+        "lpg cylinder"
        ]
       },
       {
        "id": "a006",
+       "tier": 2,
+       "why": "One suit can go to fifty weddings.",
+       "say": [
+        "hired suits",
+        "wedding dress",
+        "rented clothes",
+        "sari",
+        "my mother's sari",
+        "fancy clothes"
+       ]
+      },
+      {
+       "id": "a007",
+       "tier": 2,
+       "why": "You top it up. A paper ticket goes in the bin after one ride.",
+       "say": [
+        "bus card",
+        "travel card",
+        "metro card",
+        "plastic ticket",
+        "lanyard",
+        "key card",
+        "gift card"
+       ]
+      },
+      {
+       "id": "a008",
        "tier": 1,
        "why": "Nobody can tell that it was wrapped round another present.",
        "say": [
@@ -33220,16 +33717,7 @@
        ]
       },
       {
-       "id": "a007",
-       "tier": 1,
-       "why": "Nobody can tell that it was wrapped round another present.",
-       "say": [
-        "bubble wrap",
-        "padded envelopes"
-       ]
-      },
-      {
-       "id": "a008",
+       "id": "a009",
        "tier": 1,
        "why": "You replace the small part and keep the rest.",
        "say": [
@@ -33237,7 +33725,7 @@
        ]
       },
       {
-       "id": "a009",
+       "id": "a010",
        "tier": 1,
        "why": "You replace the small part and keep the rest.",
        "say": [
@@ -33251,9 +33739,9 @@
        ]
       },
       {
-       "id": "a010",
+       "id": "a011",
        "tier": 1,
-       "why": "It takes the place of cling film or foil in the kitchen.",
+       "why": "It does the job of something thin that would go in the bin after one use.",
        "say": [
         "beeswax wraps",
         "beeswax wrap",
@@ -33267,9 +33755,9 @@
        ]
       },
       {
-       "id": "a011",
+       "id": "a012",
        "tier": 1,
-       "why": "It takes the place of cling film or foil in the kitchen.",
+       "why": "It does the job of something thin that would go in the bin after one use.",
        "say": [
         "nets for fruit",
         "produce bags",
@@ -33279,9 +33767,9 @@
        ]
       },
       {
-       "id": "a012",
+       "id": "a013",
        "tier": 1,
-       "why": "It takes the place of cling film or foil in the kitchen.",
+       "why": "It does the job of something thin that would go in the bin after one use.",
        "say": [
         "tea strainer",
         "tea infuser",
@@ -33291,7 +33779,7 @@
        ]
       },
       {
-       "id": "a013",
+       "id": "a014",
        "tier": 1,
        "why": "It comes out every year and goes back in its box.",
        "say": [
@@ -33309,7 +33797,7 @@
        ]
       },
       {
-       "id": "a014",
+       "id": "a015",
        "tier": 1,
        "why": "Water, heat and even scraps can go round again.",
        "say": [
@@ -33321,18 +33809,19 @@
        ]
       },
       {
-       "id": "a015",
-       "tier": 1,
-       "why": "It holds sand, soil or air as well the second time.",
+       "id": "a016",
+       "tier": 2,
+       "why": "An old tyre can be a swing, and a crate can be a shelf.",
        "say": [
         "crates",
         "old tyres",
         "tyres",
-        "tyre"
+        "tyre",
+        "sandbags"
        ]
       },
       {
-       "id": "a016",
+       "id": "a017",
        "tier": 2,
        "why": "A washed one works just as well as a new one.",
        "say": [
@@ -33341,7 +33830,7 @@
        ]
       },
       {
-       "id": "a017",
+       "id": "a018",
        "tier": 2,
        "why": "Cloth can be washed. Paper goes in the bin.",
        "say": [
@@ -33353,7 +33842,7 @@
        ]
       },
       {
-       "id": "a018",
+       "id": "a019",
        "tier": 2,
        "why": "Cloth can be washed. Paper goes in the bin.",
        "say": [
@@ -33364,7 +33853,7 @@
        ]
       },
       {
-       "id": "a019",
+       "id": "a020",
        "tier": 2,
        "why": "Cloth can be washed. Paper goes in the bin.",
        "say": [
@@ -33372,7 +33861,7 @@
        ]
       },
       {
-       "id": "a020",
+       "id": "a021",
        "tier": 2,
        "why": "Cloth can be washed. Paper goes in the bin.",
        "say": [
@@ -33385,7 +33874,7 @@
        ]
       },
       {
-       "id": "a021",
+       "id": "a022",
        "tier": 2,
        "why": "Cloth can be washed. Paper goes in the bin.",
        "say": [
@@ -33398,7 +33887,7 @@
        ]
       },
       {
-       "id": "a022",
+       "id": "a023",
        "tier": 2,
        "why": "An empty container is a full one waiting to happen.",
        "say": [
@@ -33415,7 +33904,7 @@
        ]
       },
       {
-       "id": "a023",
+       "id": "a024",
        "tier": 2,
        "why": "An empty container is a full one waiting to happen.",
        "say": [
@@ -33431,7 +33920,7 @@
        ]
       },
       {
-       "id": "a024",
+       "id": "a025",
        "tier": 2,
        "why": "It gets charged, not thrown away.",
        "say": [
@@ -33444,7 +33933,7 @@
        ]
       },
       {
-       "id": "a025",
+       "id": "a026",
        "tier": 2,
        "why": "It gets charged, not thrown away.",
        "say": [
@@ -33452,7 +33941,7 @@
        ]
       },
       {
-       "id": "a026",
+       "id": "a027",
        "tier": 2,
        "why": "Someone else can wear it when you've grown.",
        "say": [
@@ -33464,7 +33953,7 @@
        ]
       },
       {
-       "id": "a027",
+       "id": "a028",
        "tier": 2,
        "why": "Someone else can wear it when you've grown.",
        "say": [
@@ -33472,7 +33961,7 @@
        ]
       },
       {
-       "id": "a028",
+       "id": "a029",
        "tier": 2,
        "why": "Paper has two sides, and a book has many readers.",
        "say": [
@@ -33485,7 +33974,7 @@
        ]
       },
       {
-       "id": "a029",
+       "id": "a030",
        "tier": 2,
        "why": "Paper has two sides, and a book has many readers.",
        "say": [
@@ -33498,7 +33987,7 @@
        ]
       },
       {
-       "id": "a030",
+       "id": "a031",
        "tier": 2,
        "why": "Paper has two sides, and a book has many readers.",
        "say": [
@@ -33506,9 +33995,9 @@
        ]
       },
       {
-       "id": "a031",
+       "id": "a032",
        "tier": 2,
-       "why": "Nobody can tell that it was wrapped round another present.",
+       "why": "Nobody can tell that it was used once already.",
        "say": [
         "gift bags",
         "gift bag",
@@ -33517,9 +34006,9 @@
        ]
       },
       {
-       "id": "a032",
+       "id": "a033",
        "tier": 2,
-       "why": "Nobody can tell that it was wrapped round another present.",
+       "why": "Nobody can tell that it was used once already.",
        "say": [
         "envelopes",
         "envelope",
@@ -33530,7 +34019,7 @@
        ]
       },
       {
-       "id": "a033",
+       "id": "a034",
        "tier": 2,
        "why": "You replace the small part and keep the rest.",
        "say": [
@@ -33543,7 +34032,7 @@
        ]
       },
       {
-       "id": "a034",
+       "id": "a035",
        "tier": 2,
        "why": "You replace the small part and keep the rest.",
        "say": [
@@ -33560,7 +34049,7 @@
        ]
       },
       {
-       "id": "a035",
+       "id": "a036",
        "tier": 2,
        "why": "Families save a lot of rubbish with these.",
        "say": [
@@ -33573,7 +34062,7 @@
        ]
       },
       {
-       "id": "a036",
+       "id": "a037",
        "tier": 2,
        "why": "Families save a lot of rubbish with these.",
        "say": [
@@ -33581,7 +34070,7 @@
        ]
       },
       {
-       "id": "a037",
+       "id": "a038",
        "tier": 2,
        "why": "Families save a lot of rubbish with these.",
        "say": [
@@ -33597,7 +34086,7 @@
        ]
       },
       {
-       "id": "a038",
+       "id": "a039",
        "tier": 2,
        "why": "Families save a lot of rubbish with these.",
        "say": [
@@ -33610,9 +34099,9 @@
        ]
       },
       {
-       "id": "a039",
+       "id": "a040",
        "tier": 2,
-       "why": "It comes out every year and goes back in its box.",
+       "why": "It gets wet, it dries, and it's ready again.",
        "say": [
         "umbrella",
         "an umbrella",
@@ -33622,7 +34111,7 @@
        ]
       },
       {
-       "id": "a040",
+       "id": "a041",
        "tier": 2,
        "why": "It works for years before it needs replacing.",
        "say": [
@@ -33633,7 +34122,7 @@
        ]
       },
       {
-       "id": "a041",
+       "id": "a042",
        "tier": 2,
        "why": "Its throwaway cousin is used once and gone.",
        "say": [
@@ -33641,7 +34130,7 @@
        ]
       },
       {
-       "id": "a042",
+       "id": "a043",
        "tier": 2,
        "why": "Its throwaway cousin is used once and gone.",
        "say": [
@@ -33649,7 +34138,7 @@
        ]
       },
       {
-       "id": "a043",
+       "id": "a044",
        "tier": 2,
        "why": "Its throwaway cousin is used once and gone.",
        "say": [
@@ -33657,7 +34146,7 @@
        ]
       },
       {
-       "id": "a044",
+       "id": "a045",
        "tier": 2,
        "why": "Its throwaway cousin is used once and gone.",
        "say": [
@@ -33665,7 +34154,7 @@
        ]
       },
       {
-       "id": "a045",
+       "id": "a046",
        "tier": 2,
        "why": "Its throwaway cousin is used once and gone.",
        "say": [
@@ -33675,7 +34164,7 @@
        ]
       },
       {
-       "id": "a046",
+       "id": "a047",
        "tier": 2,
        "why": "Its throwaway cousin is used once and gone.",
        "say": [
@@ -33688,7 +34177,7 @@
        ]
       },
       {
-       "id": "a047",
+       "id": "a048",
        "tier": 2,
        "why": "Its throwaway cousin is used once and gone.",
        "say": [
@@ -33698,7 +34187,7 @@
        ]
       },
       {
-       "id": "a048",
+       "id": "a049",
        "tier": 2,
        "why": "Its throwaway cousin is used once and gone.",
        "say": [
@@ -33709,7 +34198,7 @@
        ]
       },
       {
-       "id": "a049",
+       "id": "a050",
        "tier": 2,
        "why": "Its throwaway cousin is used once and gone.",
        "say": [
@@ -33720,7 +34209,7 @@
        ]
       },
       {
-       "id": "a050",
+       "id": "a051",
        "tier": 3,
        "why": "One good bottle takes the place of hundreds of plastic ones.",
        "say": [
@@ -33737,7 +34226,7 @@
        ]
       },
       {
-       "id": "a051",
+       "id": "a052",
        "tier": 3,
        "why": "One good bottle takes the place of hundreds of plastic ones.",
        "say": [
@@ -33747,7 +34236,7 @@
        ]
       },
       {
-       "id": "a052",
+       "id": "a053",
        "tier": 3,
        "why": "One good bottle takes the place of hundreds of plastic ones.",
        "say": [
@@ -33760,7 +34249,7 @@
        ]
       },
       {
-       "id": "a053",
+       "id": "a054",
        "tier": 3,
        "why": "It carries the shopping home for years.",
        "say": [
@@ -33788,7 +34277,7 @@
        ]
       },
       {
-       "id": "a054",
+       "id": "a055",
        "tier": 3,
        "why": "It carries the shopping home for years.",
        "say": [
@@ -33797,7 +34286,7 @@
        ]
       },
       {
-       "id": "a055",
+       "id": "a056",
        "tier": 3,
        "why": "It carries the shopping home for years.",
        "say": [
@@ -33805,7 +34294,7 @@
        ]
       },
       {
-       "id": "a056",
+       "id": "a057",
        "tier": 3,
        "why": "It does the same job every day, and then it only needs washing.",
        "say": [
@@ -33826,7 +34315,7 @@
        ]
       },
       {
-       "id": "a057",
+       "id": "a058",
        "tier": 3,
        "why": "It does the same job every day, and then it only needs washing.",
        "say": [
@@ -33848,7 +34337,7 @@
        ]
       },
       {
-       "id": "a058",
+       "id": "a059",
        "tier": 3,
        "why": "A washed one works just as well as a new one.",
        "say": [
@@ -33863,7 +34352,7 @@
        ]
       },
       {
-       "id": "a059",
+       "id": "a060",
        "tier": 3,
        "why": "A washed one works just as well as a new one.",
        "say": [
@@ -33881,7 +34370,7 @@
        ]
       },
       {
-       "id": "a060",
+       "id": "a061",
        "tier": 3,
        "why": "A washed one works just as well as a new one.",
        "say": [
@@ -33896,7 +34385,7 @@
        ]
       },
       {
-       "id": "a061",
+       "id": "a062",
        "tier": 3,
        "why": "Cloth can be washed. Paper goes in the bin.",
        "say": [
@@ -33910,7 +34399,7 @@
        ]
       },
       {
-       "id": "a062",
+       "id": "a063",
        "tier": 3,
        "why": "An empty container is a full one waiting to happen.",
        "say": [
@@ -33922,7 +34411,7 @@
        ]
       },
       {
-       "id": "a063",
+       "id": "a064",
        "tier": 3,
        "why": "An empty container is a full one waiting to happen.",
        "say": [
@@ -33938,7 +34427,7 @@
        ]
       },
       {
-       "id": "a064",
+       "id": "a065",
        "tier": 3,
        "why": "It gets charged, not thrown away.",
        "say": [
@@ -33952,7 +34441,7 @@
        ]
       },
       {
-       "id": "a065",
+       "id": "a066",
        "tier": 3,
        "why": "Someone else can wear it when you've grown.",
        "say": [
@@ -33972,9 +34461,9 @@
        ]
       },
       {
-       "id": "a066",
+       "id": "a067",
        "tier": 3,
-       "why": "Paper has two sides, and a book has many readers.",
+       "why": "The same pieces make a new game every time.",
        "say": [
         "lego",
         "board games",
@@ -33986,9 +34475,9 @@
        ]
       },
       {
-       "id": "a067",
-       "tier": 3,
-       "why": "It takes the place of cling film or foil in the kitchen.",
+       "id": "a068",
+       "tier": 2,
+       "why": "It does the job of something thin that would go in the bin after one use.",
        "say": [
         "ice cubes",
         "metal ice cubes",
@@ -33999,7 +34488,7 @@
        ]
       },
       {
-       "id": "a068",
+       "id": "a069",
        "tier": 3,
        "why": "It works for years before it needs replacing.",
        "say": [
@@ -34009,7 +34498,7 @@
        ]
       },
       {
-       "id": "a069",
+       "id": "a070",
        "tier": 3,
        "why": "It works for years before it needs replacing.",
        "say": [
@@ -34018,7 +34507,7 @@
        ]
       },
       {
-       "id": "a070",
+       "id": "a071",
        "tier": 3,
        "why": "It works for years before it needs replacing.",
        "say": [
@@ -34028,7 +34517,7 @@
        ]
       },
       {
-       "id": "a071",
+       "id": "a072",
        "tier": 3,
        "why": "It works for years before it needs replacing.",
        "say": [
@@ -34041,7 +34530,7 @@
        ]
       },
       {
-       "id": "a072",
+       "id": "a073",
        "tier": 3,
        "why": "It works for years before it needs replacing.",
        "say": [
@@ -34053,7 +34542,7 @@
        ]
       },
       {
-       "id": "a073",
+       "id": "a074",
        "tier": 3,
        "why": "It works for years before it needs replacing.",
        "say": [
@@ -34066,7 +34555,7 @@
        ]
       },
       {
-       "id": "a074",
+       "id": "a075",
        "tier": 3,
        "why": "It works for years before it needs replacing.",
        "say": [
@@ -34075,7 +34564,7 @@
        ]
       },
       {
-       "id": "a075",
+       "id": "a076",
        "tier": 3,
        "why": "It works for years before it needs replacing.",
        "say": [
@@ -34088,7 +34577,7 @@
        ]
       },
       {
-       "id": "a076",
+       "id": "a077",
        "tier": 3,
        "why": "It works for years before it needs replacing.",
        "say": [
@@ -34097,7 +34586,7 @@
        ]
       },
       {
-       "id": "a077",
+       "id": "a078",
        "tier": 3,
        "why": "You use it, wash it or put it away, and it's ready for next time.",
        "say": [
@@ -34109,7 +34598,7 @@
        ]
       },
       {
-       "id": "a078",
+       "id": "a079",
        "tier": 3,
        "why": "You use it, wash it or put it away, and it's ready for next time.",
        "say": [
@@ -34119,7 +34608,7 @@
        ]
       },
       {
-       "id": "a079",
+       "id": "a080",
        "tier": 3,
        "why": "You use it, wash it or put it away, and it's ready for next time.",
        "say": [
@@ -34130,7 +34619,7 @@
        ]
       },
       {
-       "id": "a080",
+       "id": "a081",
        "tier": 3,
        "why": "You use it, wash it or put it away, and it's ready for next time.",
        "say": [
@@ -34140,7 +34629,7 @@
        ]
       },
       {
-       "id": "a081",
+       "id": "a082",
        "tier": 3,
        "why": "You use it, wash it or put it away, and it's ready for next time.",
        "say": [
@@ -34149,7 +34638,7 @@
        ]
       },
       {
-       "id": "a082",
+       "id": "a083",
        "tier": 3,
        "why": "You use it, wash it or put it away, and it's ready for next time.",
        "say": [
@@ -34159,7 +34648,7 @@
        ]
       },
       {
-       "id": "a083",
+       "id": "a084",
        "tier": 3,
        "why": "You use it, wash it or put it away, and it's ready for next time.",
        "say": [
@@ -34168,7 +34657,7 @@
        ]
       },
       {
-       "id": "a084",
+       "id": "a085",
        "tier": 3,
        "why": "You use it, wash it or put it away, and it's ready for next time.",
        "say": [
@@ -34178,7 +34667,7 @@
        ]
       },
       {
-       "id": "a085",
+       "id": "a086",
        "tier": 3,
        "why": "You use it, wash it or put it away, and it's ready for next time.",
        "say": [
@@ -34188,7 +34677,7 @@
        ]
       },
       {
-       "id": "a086",
+       "id": "a087",
        "tier": 3,
        "why": "You use it, wash it or put it away, and it's ready for next time.",
        "say": [
@@ -34198,7 +34687,7 @@
        ]
       },
       {
-       "id": "a087",
+       "id": "a088",
        "tier": 3,
        "why": "Its throwaway cousin is used once and gone.",
        "say": [
@@ -34206,7 +34695,7 @@
        ]
       },
       {
-       "id": "a088",
+       "id": "a089",
        "tier": 3,
        "why": "Its throwaway cousin is used once and gone.",
        "say": [
@@ -34214,7 +34703,7 @@
        ]
       },
       {
-       "id": "a089",
+       "id": "a090",
        "tier": 3,
        "why": "Its throwaway cousin is used once and gone.",
        "say": [
@@ -34224,7 +34713,7 @@
        ]
       },
       {
-       "id": "a090",
+       "id": "a091",
        "tier": 9,
        "why": "Once it's used, it's gone. What could take its place?",
        "say": [
@@ -34288,7 +34777,7 @@
        ]
       },
       {
-       "id": "a091",
+       "id": "a092",
        "tier": 9,
        "why": "It's used up the first time. What lasts longer?",
        "say": [
@@ -34298,7 +34787,7 @@
        ]
       },
       {
-       "id": "a092",
+       "id": "a093",
        "tier": 9,
        "why": "It's used up the first time. What lasts longer?",
        "say": [
@@ -34306,7 +34795,7 @@
        ]
       },
       {
-       "id": "a093",
+       "id": "a094",
        "tier": 9,
        "why": "It's used up the first time. What lasts longer?",
        "say": [
@@ -34314,7 +34803,7 @@
        ]
       },
       {
-       "id": "a094",
+       "id": "a095",
        "tier": 9,
        "why": "It's used up the first time. What lasts longer?",
        "say": [
@@ -34323,7 +34812,7 @@
        ]
       },
       {
-       "id": "a095",
+       "id": "a096",
        "tier": 9,
        "why": "It's used up the first time. What lasts longer?",
        "say": [
@@ -34331,12 +34820,39 @@
        ]
       },
       {
-       "id": "a096",
+       "id": "a097",
        "tier": 9,
        "why": "It's used up the first time. What lasts longer?",
        "say": [
         "disposable nappy",
         "wet wipe"
+       ]
+      },
+      {
+       "id": "a098",
+       "tier": 2,
+       "why": "The post gets there just as well in a used one.",
+       "say": [
+        "bubble wrap",
+        "padded envelopes"
+       ]
+      },
+      {
+       "id": "a099",
+       "tier": 9,
+       "why": "Nobody throws that away, so there is nothing to save. What would go in the bin if people didn't keep it?",
+       "say": [
+        "password",
+        "a password",
+        "a road",
+        "road",
+        "joke",
+        "a joke",
+        "words",
+        "air",
+        "my brain",
+        "my hands",
+        "a song"
        ]
       }
      ],
@@ -43970,7 +44486,9 @@
         "made me sick",
         "i got sick",
         "allergic",
-        "allergic reaction"
+        "allergic reaction",
+        "my child is allergic to it",
+        "gave me an allergy"
        ]
       },
       {
@@ -43983,6 +44501,16 @@
       },
       {
        "id": "a106",
+       "tier": 2,
+       "why": "A picture is a promise about what comes in the box.",
+       "say": [
+        "different from the picture",
+        "looks different from the photo",
+        "not what was in the picture"
+       ]
+      },
+      {
+       "id": "a107",
        "tier": 9,
        "why": "Then keep it. What would make you take it back?",
        "say": [
@@ -46454,6 +46982,20 @@
       },
       {
        "id": "a120",
+       "tier": 2,
+       "why": "Fans everywhere pay for the songs, the concerts and the T-shirts.",
+       "say": [
+        "kpop",
+        "k-pop",
+        "k pop",
+        "bts",
+        "korean music",
+        "pop music",
+        "bollywood songs"
+       ]
+      },
+      {
+       "id": "a121",
        "tier": 9,
        "why": "People can't buy that, or wouldn't want to.",
        "say": [
@@ -47639,6 +48181,15 @@
       },
       {
        "id": "a094",
+       "tier": 2,
+       "why": "One working lamp makes the whole pavement safer.",
+       "say": [
+        "fix the broken light",
+        "put a light outside"
+       ]
+      },
+      {
+       "id": "a095",
        "tier": 9,
        "why": "That would make the street worse. What would make it nicer?",
        "say": [
@@ -47677,7 +48228,7 @@
        ]
       },
       {
-       "id": "a095",
+       "id": "a096",
        "tier": 9,
        "why": "That would make the street worse. What would make it nicer?",
        "say": [
@@ -47687,7 +48238,7 @@
        ]
       },
       {
-       "id": "a096",
+       "id": "a097",
        "tier": 9,
        "why": "That would make the street worse. What would make it nicer?",
        "say": [
@@ -47698,7 +48249,7 @@
        ]
       },
       {
-       "id": "a097",
+       "id": "a098",
        "tier": 9,
        "why": "That would make the street worse. What would make it nicer?",
        "say": [
@@ -47706,7 +48257,7 @@
        ]
       },
       {
-       "id": "a098",
+       "id": "a099",
        "tier": 9,
        "why": "That would make the street worse. What would make it nicer?",
        "say": [
@@ -47715,7 +48266,7 @@
        ]
       },
       {
-       "id": "a099",
+       "id": "a100",
        "tier": 9,
        "why": "That would make the street worse. What would make it nicer?",
        "say": [
@@ -47726,7 +48277,7 @@
        ]
       },
       {
-       "id": "a100",
+       "id": "a101",
        "tier": 9,
        "why": "You'd have to pay for that. What could they do for the whole street?",
        "say": [
@@ -52283,9 +52834,9 @@
      "idea": "scarcity",
      "title": "The end of the queue",
      "stage": 0,
-     "question": "Name something people queue for.",
+     "question": "Name something people wait in line for.",
      "hint": "Type one thing",
-     "link": "People queue when there isn't enough right now for everybody who wants it. That's *scarcity*.",
+     "link": "People wait in line when there isn't enough right now for everybody who wants it. That's *scarcity*.",
      "answers": [
       {
        "id": "a001",
@@ -55473,9 +56024,9 @@
      "idea": "subsidy",
      "title": "A bit cheaper for everyone",
      "stage": 3,
-     "question": "Name something governments help people pay for.",
+     "question": "Name something the government makes cheaper for people.",
      "hint": "Type one thing",
-     "link": "The government pays part of the price, so more people can have it. That help is called a *subsidy*.",
+     "link": "The government pays part of the price, so people pay less and more of them can have it. That help is called a *subsidy*.",
      "answers": [
       {
        "id": "a001",
@@ -55692,7 +56243,10 @@
         "university",
         "college",
         "degrees",
-        "student fees"
+        "student fees",
+        "tuition fees",
+        "tuition",
+        "college fees"
        ]
       },
       {
@@ -55700,11 +56254,23 @@
        "tier": 2,
        "why": "Children who can read and count help the whole country later.",
        "say": [
-        "training courses"
+        "student loans",
+        "cheap loans",
+        "loans",
+        "loans for farmers",
+        "education loan"
        ]
       },
       {
        "id": "a023",
+       "tier": 2,
+       "why": "Children who can read and count help the whole country later.",
+       "say": [
+        "training courses"
+       ]
+      },
+      {
+       "id": "a024",
        "tier": 2,
        "why": "Children who can read and count help the whole country later.",
        "say": [
@@ -55715,7 +56281,7 @@
        ]
       },
       {
-       "id": "a024",
+       "id": "a025",
        "tier": 2,
        "why": "A better harvest means more food for everybody.",
        "say": [
@@ -55726,7 +56292,7 @@
        ]
       },
       {
-       "id": "a025",
+       "id": "a026",
        "tier": 2,
        "why": "A better harvest means more food for everybody.",
        "say": [
@@ -55737,7 +56303,7 @@
        ]
       },
       {
-       "id": "a026",
+       "id": "a027",
        "tier": 2,
        "why": "A child who has eaten learns better.",
        "say": [
@@ -55749,7 +56315,7 @@
        ]
       },
       {
-       "id": "a027",
+       "id": "a028",
        "tier": 2,
        "why": "A child who has eaten learns better.",
        "say": [
@@ -55760,7 +56326,7 @@
        ]
       },
       {
-       "id": "a028",
+       "id": "a029",
        "tier": 2,
        "why": "Parents can go to work when somebody looks after the little ones.",
        "say": [
@@ -55772,7 +56338,7 @@
        ]
       },
       {
-       "id": "a029",
+       "id": "a030",
        "tier": 2,
        "why": "Parents can go to work when somebody looks after the little ones.",
        "say": [
@@ -55781,7 +56347,7 @@
        ]
       },
       {
-       "id": "a030",
+       "id": "a031",
        "tier": 2,
        "why": "Parents can go to work when somebody looks after the little ones.",
        "say": [
@@ -55790,7 +56356,7 @@
        ]
       },
       {
-       "id": "a031",
+       "id": "a032",
        "tier": 2,
        "why": "It keeps cars and bad air off the streets.",
        "say": [
@@ -55802,7 +56368,7 @@
        ]
       },
       {
-       "id": "a032",
+       "id": "a033",
        "tier": 2,
        "why": "It keeps cars and bad air off the streets.",
        "say": [
@@ -55814,7 +56380,7 @@
        ]
       },
       {
-       "id": "a033",
+       "id": "a034",
        "tier": 2,
        "why": "When most people have one, a disease finds it hard to spread.",
        "say": [
@@ -55826,7 +56392,7 @@
        ]
       },
       {
-       "id": "a034",
+       "id": "a035",
        "tier": 2,
        "why": "Without it, somebody can't work, see or go out.",
        "say": [
@@ -55836,7 +56402,7 @@
        ]
       },
       {
-       "id": "a035",
+       "id": "a036",
        "tier": 2,
        "why": "Without it, somebody can't work, see or go out.",
        "say": [
@@ -55848,7 +56414,7 @@
        ]
       },
       {
-       "id": "a036",
+       "id": "a037",
        "tier": 2,
        "why": "Without it, somebody can't work, see or go out.",
        "say": [
@@ -55858,7 +56424,7 @@
        ]
       },
       {
-       "id": "a037",
+       "id": "a038",
        "tier": 2,
        "why": "Nobody chooses to need it.",
        "say": [
@@ -55868,7 +56434,7 @@
        ]
       },
       {
-       "id": "a038",
+       "id": "a039",
        "tier": 2,
        "why": "Heat that stays in doesn't have to be paid for twice.",
        "say": [
@@ -55880,7 +56446,7 @@
        ]
       },
       {
-       "id": "a039",
+       "id": "a040",
        "tier": 2,
        "why": "Heat that stays in doesn't have to be paid for twice.",
        "say": [
@@ -55892,7 +56458,7 @@
        ]
       },
       {
-       "id": "a040",
+       "id": "a041",
        "tier": 2,
        "why": "A pupil without it can't do the same homework as the others.",
        "say": [
@@ -55902,7 +56468,7 @@
        ]
       },
       {
-       "id": "a041",
+       "id": "a042",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -55912,7 +56478,7 @@
        ]
       },
       {
-       "id": "a042",
+       "id": "a043",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -55920,7 +56486,7 @@
        ]
       },
       {
-       "id": "a043",
+       "id": "a044",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -55929,7 +56495,7 @@
        ]
       },
       {
-       "id": "a044",
+       "id": "a045",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -55939,7 +56505,7 @@
        ]
       },
       {
-       "id": "a045",
+       "id": "a046",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -55947,7 +56513,7 @@
        ]
       },
       {
-       "id": "a046",
+       "id": "a047",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -55956,7 +56522,7 @@
        ]
       },
       {
-       "id": "a047",
+       "id": "a048",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -55967,7 +56533,7 @@
        ]
       },
       {
-       "id": "a048",
+       "id": "a049",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -55975,7 +56541,7 @@
        ]
       },
       {
-       "id": "a049",
+       "id": "a050",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -55984,7 +56550,7 @@
        ]
       },
       {
-       "id": "a050",
+       "id": "a051",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -55993,7 +56559,7 @@
        ]
       },
       {
-       "id": "a051",
+       "id": "a052",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -56002,7 +56568,7 @@
        ]
       },
       {
-       "id": "a052",
+       "id": "a053",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -56011,7 +56577,7 @@
        ]
       },
       {
-       "id": "a053",
+       "id": "a054",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -56021,7 +56587,7 @@
        ]
       },
       {
-       "id": "a054",
+       "id": "a055",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -56031,7 +56597,7 @@
        ]
       },
       {
-       "id": "a055",
+       "id": "a056",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -56041,7 +56607,7 @@
        ]
       },
       {
-       "id": "a056",
+       "id": "a057",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -56049,7 +56615,7 @@
        ]
       },
       {
-       "id": "a057",
+       "id": "a058",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -56059,7 +56625,7 @@
        ]
       },
       {
-       "id": "a058",
+       "id": "a059",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -56067,7 +56633,7 @@
        ]
       },
       {
-       "id": "a059",
+       "id": "a060",
        "tier": 2,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -56076,7 +56642,7 @@
        ]
       },
       {
-       "id": "a060",
+       "id": "a061",
        "tier": 2,
        "why": "It helps older or disabled people live at home.",
        "say": [
@@ -56088,7 +56654,7 @@
        ]
       },
       {
-       "id": "a061",
+       "id": "a062",
        "tier": 3,
        "why": "More people switch when the price drops, and the air gets cleaner for everybody.",
        "say": [
@@ -56102,7 +56668,7 @@
        ]
       },
       {
-       "id": "a062",
+       "id": "a063",
        "tier": 3,
        "why": "People need it to stay well, whatever they earn.",
        "say": [
@@ -56116,7 +56682,7 @@
        ]
       },
       {
-       "id": "a063",
+       "id": "a064",
        "tier": 3,
        "why": "Everyone has to eat, so some governments keep basic food cheap.",
        "say": [
@@ -56127,7 +56693,7 @@
        ]
       },
       {
-       "id": "a064",
+       "id": "a065",
        "tier": 3,
        "why": "Everyone has to eat, so some governments keep basic food cheap.",
        "say": [
@@ -56137,7 +56703,7 @@
        ]
       },
       {
-       "id": "a065",
+       "id": "a066",
        "tier": 3,
        "why": "Everyone has to eat, so some governments keep basic food cheap.",
        "say": [
@@ -56147,7 +56713,7 @@
        ]
       },
       {
-       "id": "a066",
+       "id": "a067",
        "tier": 3,
        "why": "Everyone has to eat, so some governments keep basic food cheap.",
        "say": [
@@ -56158,7 +56724,7 @@
        ]
       },
       {
-       "id": "a067",
+       "id": "a068",
        "tier": 3,
        "why": "People need somewhere to live before they can do anything else.",
        "say": [
@@ -56173,7 +56739,7 @@
        ]
       },
       {
-       "id": "a068",
+       "id": "a069",
        "tier": 3,
        "why": "The sun is free. The panels aren't.",
        "say": [
@@ -56187,7 +56753,7 @@
        ]
       },
       {
-       "id": "a069",
+       "id": "a070",
        "tier": 3,
        "why": "A full bus takes forty cars off the road.",
        "say": [
@@ -56202,7 +56768,7 @@
        ]
       },
       {
-       "id": "a070",
+       "id": "a071",
        "tier": 3,
        "why": "Children who can read and count help the whole country later.",
        "say": [
@@ -56214,7 +56780,7 @@
        ]
       },
       {
-       "id": "a071",
+       "id": "a072",
        "tier": 3,
        "why": "Children who can read and count help the whole country later.",
        "say": [
@@ -56226,7 +56792,7 @@
        ]
       },
       {
-       "id": "a072",
+       "id": "a073",
        "tier": 3,
        "why": "A cold home makes people ill.",
        "say": [
@@ -56237,7 +56803,7 @@
        ]
       },
       {
-       "id": "a073",
+       "id": "a074",
        "tier": 3,
        "why": "A cold home makes people ill.",
        "say": [
@@ -56250,7 +56816,7 @@
        ]
       },
       {
-       "id": "a074",
+       "id": "a075",
        "tier": 3,
        "why": "A cold home makes people ill.",
        "say": [
@@ -56261,7 +56827,7 @@
        ]
       },
       {
-       "id": "a075",
+       "id": "a076",
        "tier": 3,
        "why": "A better harvest means more food for everybody.",
        "say": [
@@ -56273,7 +56839,7 @@
        ]
       },
       {
-       "id": "a076",
+       "id": "a077",
        "tier": 3,
        "why": "A child who has eaten learns better.",
        "say": [
@@ -56282,7 +56848,7 @@
        ]
       },
       {
-       "id": "a077",
+       "id": "a078",
        "tier": 3,
        "why": "A child who has eaten learns better.",
        "say": [
@@ -56291,7 +56857,7 @@
        ]
       },
       {
-       "id": "a078",
+       "id": "a079",
        "tier": 3,
        "why": "A child who has eaten learns better.",
        "say": [
@@ -56302,7 +56868,7 @@
        ]
       },
       {
-       "id": "a079",
+       "id": "a080",
        "tier": 3,
        "why": "Parents can go to work when somebody looks after the little ones.",
        "say": [
@@ -56312,7 +56878,7 @@
        ]
       },
       {
-       "id": "a080",
+       "id": "a081",
        "tier": 3,
        "why": "Everyone needs clean water, and pipes cost a lot.",
        "say": [
@@ -56325,7 +56891,7 @@
        ]
       },
       {
-       "id": "a081",
+       "id": "a082",
        "tier": 3,
        "why": "Nobody chooses to need it.",
        "say": [
@@ -56335,7 +56901,7 @@
        ]
       },
       {
-       "id": "a082",
+       "id": "a083",
        "tier": 3,
        "why": "Nobody chooses to need it.",
        "say": [
@@ -56343,7 +56909,7 @@
        ]
       },
       {
-       "id": "a083",
+       "id": "a084",
        "tier": 3,
        "why": "Nobody chooses to need it.",
        "say": [
@@ -56354,7 +56920,7 @@
        ]
       },
       {
-       "id": "a084",
+       "id": "a085",
        "tier": 3,
        "why": "A pupil without it can't do the same homework as the others.",
        "say": [
@@ -56362,7 +56928,7 @@
        ]
       },
       {
-       "id": "a085",
+       "id": "a086",
        "tier": 3,
        "why": "It costs less than treating sick people later.",
        "say": [
@@ -56375,7 +56941,7 @@
        ]
       },
       {
-       "id": "a086",
+       "id": "a087",
        "tier": 3,
        "why": "A country's stories cost money to tell.",
        "say": [
@@ -56383,7 +56949,7 @@
        ]
       },
       {
-       "id": "a087",
+       "id": "a088",
        "tier": 3,
        "why": "A country's stories cost money to tell.",
        "say": [
@@ -56394,7 +56960,7 @@
        ]
       },
       {
-       "id": "a088",
+       "id": "a089",
        "tier": 3,
        "why": "Not many people think of asking the government for this.",
        "say": [
@@ -56406,7 +56972,7 @@
        ]
       },
       {
-       "id": "a089",
+       "id": "a090",
        "tier": 3,
        "why": "Not many people think of asking the government for this.",
        "say": [
@@ -56417,7 +56983,7 @@
        ]
       },
       {
-       "id": "a090",
+       "id": "a091",
        "tier": 3,
        "why": "Some governments pay part of it, so that nobody goes without.",
        "say": [
@@ -56430,7 +56996,7 @@
        ]
       },
       {
-       "id": "a091",
+       "id": "a092",
        "tier": 3,
        "why": "Some governments pay part of it, so that nobody goes without.",
        "say": [
@@ -56439,7 +57005,7 @@
        ]
       },
       {
-       "id": "a092",
+       "id": "a093",
        "tier": 3,
        "why": "Some governments pay part of it, so that nobody goes without.",
        "say": [
@@ -56450,7 +57016,7 @@
        ]
       },
       {
-       "id": "a093",
+       "id": "a094",
        "tier": 3,
        "why": "Some governments pay part of it, so that nobody goes without.",
        "say": [
@@ -56459,7 +57025,7 @@
        ]
       },
       {
-       "id": "a094",
+       "id": "a095",
        "tier": 3,
        "why": "Some governments pay part of it, so that nobody goes without.",
        "say": [
@@ -56469,7 +57035,7 @@
        ]
       },
       {
-       "id": "a095",
+       "id": "a096",
        "tier": 3,
        "why": "Some governments pay part of it, so that nobody goes without.",
        "say": [
@@ -56478,7 +57044,7 @@
        ]
       },
       {
-       "id": "a096",
+       "id": "a097",
        "tier": 3,
        "why": "Some governments pay part of it, so that nobody goes without.",
        "say": [
@@ -56488,7 +57054,7 @@
        ]
       },
       {
-       "id": "a097",
+       "id": "a098",
        "tier": 3,
        "why": "Some governments pay part of it, so that nobody goes without.",
        "say": [
@@ -56499,7 +57065,7 @@
        ]
       },
       {
-       "id": "a098",
+       "id": "a099",
        "tier": 3,
        "why": "Some governments pay part of it, so that nobody goes without.",
        "say": [
@@ -56508,7 +57074,7 @@
        ]
       },
       {
-       "id": "a099",
+       "id": "a100",
        "tier": 3,
        "why": "Some governments pay part of it, so that nobody goes without.",
        "say": [
@@ -56519,16 +57085,15 @@
        ]
       },
       {
-       "id": "a100",
+       "id": "a101",
        "tier": 3,
        "why": "Some governments pay part of it, so that nobody goes without.",
        "say": [
-        "university fees",
-        "student loans"
+        "university fees"
        ]
       },
       {
-       "id": "a101",
+       "id": "a102",
        "tier": 3,
        "why": "Some governments pay part of it, so that nobody goes without.",
        "say": [
@@ -56538,7 +57103,7 @@
        ]
       },
       {
-       "id": "a102",
+       "id": "a103",
        "tier": 3,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -56547,7 +57112,7 @@
        ]
       },
       {
-       "id": "a103",
+       "id": "a104",
        "tier": 3,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -56557,7 +57122,7 @@
        ]
       },
       {
-       "id": "a104",
+       "id": "a105",
        "tier": 3,
        "why": "It's good for more people than the one who buys it.",
        "say": [
@@ -56566,7 +57131,7 @@
        ]
       },
       {
-       "id": "a105",
+       "id": "a106",
        "tier": 9,
        "why": "Governments often tax that, because it harms people.",
        "say": [
@@ -56585,7 +57150,7 @@
        ]
       },
       {
-       "id": "a106",
+       "id": "a107",
        "tier": 9,
        "why": "Only a few people want that, and they can pay for it. What does everyone need?",
        "say": [
@@ -56615,6 +57180,20 @@
         "fireworks",
         "sweets",
         "chewing gum"
+       ]
+      },
+      {
+       "id": "a108",
+       "tier": 9,
+       "why": "Lower taxes leave people with more money, but no single thing gets cheaper. What has a lower price because of the government?",
+       "say": [
+        "tax",
+        "taxes",
+        "money",
+        "tax cuts",
+        "income tax",
+        "salaries",
+        "wages"
        ]
       }
      ],
@@ -57592,6 +58171,8 @@
         "they have a business here",
         "business",
         "their shop",
+        "my shop is here",
+        "my business is here",
         "own company",
         "a job here already",
         "current job"
@@ -57823,6 +58404,16 @@
       },
       {
        "id": "a101",
+       "tier": 2,
+       "why": "Regular buyers took years to win, and they can't come with you.",
+       "say": [
+        "customers",
+        "my customers",
+        "regular customers"
+       ]
+      },
+      {
+       "id": "a102",
        "tier": 9,
        "why": "That's a reason to go. What might make them stay?",
        "say": [
@@ -57852,7 +58443,7 @@
        ]
       },
       {
-       "id": "a102",
+       "id": "a103",
        "tier": 9,
        "why": "That's a reason to go. What might make them stay?",
        "say": [
@@ -57863,7 +58454,7 @@
        ]
       },
       {
-       "id": "a103",
+       "id": "a104",
        "tier": 9,
        "why": "That's a reason to go. What might make them stay?",
        "say": [
@@ -57871,7 +58462,7 @@
        ]
       },
       {
-       "id": "a104",
+       "id": "a105",
        "tier": 9,
        "why": "That's a reason to go. What might make them stay?",
        "say": [
@@ -57879,7 +58470,7 @@
        ]
       },
       {
-       "id": "a105",
+       "id": "a106",
        "tier": 9,
        "why": "That's a reason to go. What might make them stay?",
        "say": [
@@ -59099,7 +59690,7 @@
      "idea": "inferior-goods",
      "title": "When money is tight",
      "stage": 1,
-     "question": "Name something people buy when they're saving money.",
+     "question": "Name something people buy when they don't have much money.",
      "hint": "Type one thing",
      "link": "People buy more of this when they have less to spend, and less of it when they have more. Things like that are *inferior goods*.",
      "answers": [
@@ -59258,8 +59849,7 @@
        "tier": 1,
        "why": "A blanket costs less than a month of heating.",
        "say": [
-        "firewood",
-        "light bulbs"
+        "firewood"
        ]
       },
       {
@@ -59590,9 +60180,9 @@
        "tier": 2,
        "why": "It costs a little now and saves more later.",
        "say": [
-        "piggy bank",
-        "money box",
-        "safe"
+        "hot water bottle",
+        "thermal socks",
+        "jumper"
        ]
       },
       {
@@ -59600,21 +60190,11 @@
        "tier": 2,
        "why": "It costs a little now and saves more later.",
        "say": [
-        "hot water bottle",
-        "thermal socks",
-        "jumper"
-       ]
-      },
-      {
-       "id": "a048",
-       "tier": 2,
-       "why": "It costs a little now and saves more later.",
-       "say": [
         "tomato plants"
        ]
       },
       {
-       "id": "a049",
+       "id": "a048",
        "tier": 2,
        "why": "It costs a little now and saves more later.",
        "say": [
@@ -59624,7 +60204,7 @@
        ]
       },
       {
-       "id": "a050",
+       "id": "a049",
        "tier": 2,
        "why": "It costs a little now and saves more later.",
        "say": [
@@ -59633,7 +60213,7 @@
        ]
       },
       {
-       "id": "a051",
+       "id": "a050",
        "tier": 2,
        "why": "It costs a little now and saves more later.",
        "say": [
@@ -59642,7 +60222,7 @@
        ]
       },
       {
-       "id": "a052",
+       "id": "a051",
        "tier": 2,
        "why": "It costs a little now and saves more later.",
        "say": [
@@ -59655,7 +60235,7 @@
        ]
       },
       {
-       "id": "a053",
+       "id": "a052",
        "tier": 2,
        "why": "It costs a little now and saves more later.",
        "say": [
@@ -59668,7 +60248,7 @@
        ]
       },
       {
-       "id": "a054",
+       "id": "a053",
        "tier": 2,
        "why": "It costs a little now and saves more later.",
        "say": [
@@ -59677,7 +60257,7 @@
        ]
       },
       {
-       "id": "a055",
+       "id": "a054",
        "tier": 2,
        "why": "It costs a little now and saves more later.",
        "say": [
@@ -59687,7 +60267,7 @@
        ]
       },
       {
-       "id": "a056",
+       "id": "a055",
        "tier": 2,
        "why": "It costs a little now and saves more later.",
        "say": [
@@ -59699,7 +60279,7 @@
        ]
       },
       {
-       "id": "a057",
+       "id": "a056",
        "tier": 3,
        "why": "A big bag fills everyone up for very little.",
        "say": [
@@ -59709,7 +60289,7 @@
        ]
       },
       {
-       "id": "a058",
+       "id": "a057",
        "tier": 3,
        "why": "A big bag fills everyone up for very little.",
        "say": [
@@ -59719,7 +60299,7 @@
        ]
       },
       {
-       "id": "a059",
+       "id": "a058",
        "tier": 3,
        "why": "A big bag fills everyone up for very little.",
        "say": [
@@ -59730,7 +60310,7 @@
        ]
       },
       {
-       "id": "a060",
+       "id": "a059",
        "tier": 3,
        "why": "It's hot, it's filling and it costs almost nothing.",
        "say": [
@@ -59744,7 +60324,7 @@
        ]
       },
       {
-       "id": "a061",
+       "id": "a060",
        "tier": 3,
        "why": "Shoppers trade down: the same kind of food at a lower price.",
        "say": [
@@ -59760,7 +60340,7 @@
        ]
       },
       {
-       "id": "a062",
+       "id": "a061",
        "tier": 3,
        "why": "Shoppers trade down: the same kind of food at a lower price.",
        "say": [
@@ -59772,7 +60352,7 @@
        ]
       },
       {
-       "id": "a063",
+       "id": "a062",
        "tier": 3,
        "why": "It's cheap, and it makes a small meal bigger.",
        "say": [
@@ -59784,7 +60364,7 @@
        ]
       },
       {
-       "id": "a064",
+       "id": "a063",
        "tier": 3,
        "why": "It's cheap, and it makes a small meal bigger.",
        "say": [
@@ -59795,7 +60375,7 @@
        ]
       },
       {
-       "id": "a065",
+       "id": "a064",
        "tier": 3,
        "why": "It's cheap, and it makes a small meal bigger.",
        "say": [
@@ -59807,7 +60387,7 @@
        ]
       },
       {
-       "id": "a066",
+       "id": "a065",
        "tier": 3,
        "why": "It's cheap, and it makes a small meal bigger.",
        "say": [
@@ -59816,7 +60396,7 @@
        ]
       },
       {
-       "id": "a067",
+       "id": "a066",
        "tier": 3,
        "why": "It keeps for years, so nothing is thrown away.",
        "say": [
@@ -59828,7 +60408,7 @@
        ]
       },
       {
-       "id": "a068",
+       "id": "a067",
        "tier": 3,
        "why": "It often comes from the same factory, without the famous name.",
        "say": [
@@ -59841,7 +60421,7 @@
        ]
       },
       {
-       "id": "a069",
+       "id": "a068",
        "tier": 3,
        "why": "Somebody else paid the full price already.",
        "say": [
@@ -59856,7 +60436,7 @@
        ]
       },
       {
-       "id": "a070",
+       "id": "a069",
        "tier": 3,
        "why": "It's cheaper than running a car.",
        "say": [
@@ -59868,7 +60448,7 @@
        ]
       },
       {
-       "id": "a071",
+       "id": "a070",
        "tier": 3,
        "why": "They're cheap when they're in season.",
        "say": [
@@ -59878,7 +60458,7 @@
        ]
       },
       {
-       "id": "a072",
+       "id": "a071",
        "tier": 3,
        "why": "Cooking at home costs less than eating out.",
        "say": [
@@ -59889,7 +60469,7 @@
        ]
       },
       {
-       "id": "a073",
+       "id": "a072",
        "tier": 3,
        "why": "Cooking at home costs less than eating out.",
        "say": [
@@ -59900,7 +60480,7 @@
        ]
       },
       {
-       "id": "a074",
+       "id": "a073",
        "tier": 3,
        "why": "It does the same job for less.",
        "say": [
@@ -59911,7 +60491,7 @@
        ]
       },
       {
-       "id": "a075",
+       "id": "a074",
        "tier": 3,
        "why": "Mending costs less than buying new.",
        "say": [
@@ -59920,7 +60500,7 @@
        ]
       },
       {
-       "id": "a076",
+       "id": "a075",
        "tier": 3,
        "why": "It looks like the famous one, and it costs a third as much.",
        "say": [
@@ -59931,7 +60511,7 @@
        ]
       },
       {
-       "id": "a077",
+       "id": "a076",
        "tier": 3,
        "why": "A blanket costs less than a month of heating.",
        "say": [
@@ -59942,7 +60522,7 @@
        ]
       },
       {
-       "id": "a078",
+       "id": "a077",
        "tier": 3,
        "why": "A blanket costs less than a month of heating.",
        "say": [
@@ -59951,7 +60531,7 @@
        ]
       },
       {
-       "id": "a079",
+       "id": "a078",
        "tier": 3,
        "why": "An evening at home can replace an evening out.",
        "say": [
@@ -59962,7 +60542,7 @@
        ]
       },
       {
-       "id": "a080",
+       "id": "a079",
        "tier": 3,
        "why": "People do at home what they used to pay for.",
        "say": [
@@ -59970,7 +60550,7 @@
        ]
       },
       {
-       "id": "a081",
+       "id": "a080",
        "tier": 3,
        "why": "People do at home what they used to pay for.",
        "say": [
@@ -59979,7 +60559,7 @@
        ]
       },
       {
-       "id": "a082",
+       "id": "a081",
        "tier": 3,
        "why": "It fills people up in many countries, and it grows in poor soil.",
        "say": [
@@ -59987,7 +60567,7 @@
        ]
       },
       {
-       "id": "a083",
+       "id": "a082",
        "tier": 3,
        "why": "It fills people up in many countries, and it grows in poor soil.",
        "say": [
@@ -59999,7 +60579,7 @@
        ]
       },
       {
-       "id": "a084",
+       "id": "a083",
        "tier": 3,
        "why": "It's odd but true: some people buy more when they feel poor.",
        "say": [
@@ -60009,7 +60589,7 @@
        ]
       },
       {
-       "id": "a085",
+       "id": "a084",
        "tier": 3,
        "why": "Paying as you go keeps the bill from growing.",
        "say": [
@@ -60021,7 +60601,7 @@
        ]
       },
       {
-       "id": "a086",
+       "id": "a085",
        "tier": 3,
        "why": "It does the job for less, so more of it gets bought.",
        "say": [
@@ -60033,7 +60613,7 @@
        ]
       },
       {
-       "id": "a087",
+       "id": "a086",
        "tier": 3,
        "why": "It does the job for less, so more of it gets bought.",
        "say": [
@@ -60047,7 +60627,7 @@
        ]
       },
       {
-       "id": "a088",
+       "id": "a087",
        "tier": 3,
        "why": "It does the job for less, so more of it gets bought.",
        "say": [
@@ -60057,7 +60637,7 @@
        ]
       },
       {
-       "id": "a089",
+       "id": "a088",
        "tier": 3,
        "why": "It does the job for less, so more of it gets bought.",
        "say": [
@@ -60068,7 +60648,7 @@
        ]
       },
       {
-       "id": "a090",
+       "id": "a089",
        "tier": 3,
        "why": "It does the job for less, so more of it gets bought.",
        "say": [
@@ -60078,7 +60658,7 @@
        ]
       },
       {
-       "id": "a091",
+       "id": "a090",
        "tier": 3,
        "why": "It does the job for less, so more of it gets bought.",
        "say": [
@@ -60088,7 +60668,7 @@
        ]
       },
       {
-       "id": "a092",
+       "id": "a091",
        "tier": 3,
        "why": "It does the job for less, so more of it gets bought.",
        "say": [
@@ -60098,7 +60678,7 @@
        ]
       },
       {
-       "id": "a093",
+       "id": "a092",
        "tier": 3,
        "why": "It does the job for less, so more of it gets bought.",
        "say": [
@@ -60107,7 +60687,7 @@
        ]
       },
       {
-       "id": "a094",
+       "id": "a093",
        "tier": 3,
        "why": "It does the job for less, so more of it gets bought.",
        "say": [
@@ -60118,7 +60698,7 @@
        ]
       },
       {
-       "id": "a095",
+       "id": "a094",
        "tier": 3,
        "why": "It does the job for less, so more of it gets bought.",
        "say": [
@@ -60130,7 +60710,7 @@
        ]
       },
       {
-       "id": "a096",
+       "id": "a095",
        "tier": 3,
        "why": "It does the job for less, so more of it gets bought.",
        "say": [
@@ -60139,7 +60719,7 @@
        ]
       },
       {
-       "id": "a097",
+       "id": "a096",
        "tier": 3,
        "why": "It does the job for less, so more of it gets bought.",
        "say": [
@@ -60150,7 +60730,7 @@
        ]
       },
       {
-       "id": "a098",
+       "id": "a097",
        "tier": 3,
        "why": "It does the job for less, so more of it gets bought.",
        "say": [
@@ -60159,7 +60739,7 @@
        ]
       },
       {
-       "id": "a099",
+       "id": "a098",
        "tier": 3,
        "why": "It does the job for less, so more of it gets bought.",
        "say": [
@@ -60168,7 +60748,7 @@
        ]
       },
       {
-       "id": "a100",
+       "id": "a099",
        "tier": 3,
        "why": "It does the job for less, so more of it gets bought.",
        "say": [
@@ -60180,7 +60760,7 @@
        ]
       },
       {
-       "id": "a101",
+       "id": "a100",
        "tier": 3,
        "why": "It costs a little now and saves more later.",
        "say": [
@@ -60188,7 +60768,7 @@
        ]
       },
       {
-       "id": "a102",
+       "id": "a101",
        "tier": 9,
        "why": "That's what people cut first. What cheaper thing would they buy in its place?",
        "say": [
@@ -60230,6 +60810,19 @@
         "toys",
         "sweets"
        ]
+      },
+      {
+       "id": "a102",
+       "tier": 9,
+       "why": "That keeps money safe, but someone who is short of money buys what they need first. What is it?",
+       "say": [
+        "piggy bank",
+        "a piggy bank",
+        "savings box",
+        "safe",
+        "wallet",
+        "money box"
+       ]
       }
      ],
      "more": [],
@@ -60261,9 +60854,9 @@
      "idea": "retained-profit",
      "title": "Where the profit goes",
      "stage": 2,
-     "question": "Name something that would make a shop better.",
+     "question": "Name something a shop could buy to get more customers.",
      "hint": "Type one thing",
-     "link": "A shop can pay for this by keeping some of its profit instead of handing it all to the owners. That's *retained profit*.",
+     "link": "This costs money. A shop can pay for it by keeping some of its profit instead of handing it all to the owners. That's *retained profit*.",
      "answers": [
       {
        "id": "a001",
@@ -60280,7 +60873,7 @@
       {
        "id": "a002",
        "tier": 0,
-       "why": "Somebody has to run the bigger shop.",
+       "why": "A question answered on the phone can be a sale an hour later.",
        "say": [
         "a phone line for help",
         "customer service",
@@ -60323,7 +60916,7 @@
       {
        "id": "a006",
        "tier": 1,
-       "why": "A thief takes the profit from ten good sales.",
+       "why": "People come back to a shop where they feel safe.",
        "say": [
         "a security guard",
         "security",
@@ -60334,7 +60927,7 @@
       {
        "id": "a007",
        "tier": 1,
-       "why": "A thief takes the profit from ten good sales.",
+       "why": "People come back to a shop where they feel safe.",
        "say": [
         "an alarm",
         "alarm",
@@ -60387,21 +60980,22 @@
       {
        "id": "a012",
        "tier": 1,
-       "why": "It costs a lot now and cuts the bills for years.",
-       "say": [
-        "solar panels",
-        "solar power",
-        "wind power"
-       ]
-      },
-      {
-       "id": "a013",
-       "tier": 1,
-       "why": "It costs a lot now and cuts the bills for years.",
+       "why": "When the street goes dark, one shop is still open.",
        "say": [
         "generator",
         "batteries",
         "backup power",
+        "inverter"
+       ]
+      },
+      {
+       "id": "a013",
+       "tier": 2,
+       "why": "Smaller bills leave room for lower prices.",
+       "say": [
+        "solar panels",
+        "solar power",
+        "wind power",
         "led lights"
        ]
       },
@@ -60512,7 +61106,7 @@
       {
        "id": "a024",
        "tier": 2,
-       "why": "Fixing a small leak now is cheaper than fixing a ceiling later.",
+       "why": "Nobody likes a bucket in the middle of the floor.",
        "say": [
         "repairs",
         "a new roof",
@@ -60563,7 +61157,7 @@
       {
        "id": "a028",
        "tier": 2,
-       "why": "A thief takes the profit from ten good sales.",
+       "why": "People come back to a shop where they feel safe.",
        "say": [
         "security cameras",
         "cctv",
@@ -60672,7 +61266,7 @@
       {
        "id": "a037",
        "tier": 2,
-       "why": "Goods need somewhere to wait.",
+       "why": "With more in the back room, the shelf is never empty.",
        "say": [
         "a warehouse",
         "bigger godown",
@@ -61092,7 +61686,7 @@
       {
        "id": "a072",
        "tier": 3,
-       "why": "Fixing a small leak now is cheaper than fixing a ceiling later.",
+       "why": "A clean shop makes people trust what it sells.",
        "say": [
         "cleaning",
         "a cleaner",
@@ -61148,41 +61742,28 @@
       {
        "id": "a077",
        "tier": 3,
-       "why": "Somebody has to run the bigger shop.",
+       "why": "A good manager notices what customers ask for and can't find.",
        "say": [
         "a new manager",
         "manager",
-        "accountant",
-        "lawyer",
         "expert"
        ]
       },
       {
        "id": "a078",
        "tier": 3,
-       "why": "Somebody has to run the bigger shop.",
+       "why": "People who work all day can only shop late. It costs extra wages, and it brings them in.",
        "say": [
-        "insurance",
-        "paying off loans",
-        "pay the debt",
-        "savings for bad days",
-        "saving it"
+        "longer opening hours",
+        "opening on sundays",
+        "night opening",
+        "better opening hours"
        ]
       },
       {
        "id": "a079",
        "tier": 3,
-       "why": "Somebody has to run the bigger shop.",
-       "say": [
-        "longer opening hours",
-        "opening on sundays",
-        "night opening"
-       ]
-      },
-      {
-       "id": "a080",
-       "tier": 3,
-       "why": "People buy more clothes when they've tried them on.",
+       "why": "The smell of fresh bread reaches the street before any poster does.",
        "say": [
         "new kitchen",
         "oven",
@@ -61191,7 +61772,7 @@
        ]
       },
       {
-       "id": "a081",
+       "id": "a080",
        "tier": 3,
        "why": "It gives people a reason to come back.",
        "say": [
@@ -61202,7 +61783,7 @@
        ]
       },
       {
-       "id": "a082",
+       "id": "a081",
        "tier": 3,
        "why": "It gives people a reason to come back.",
        "say": [
@@ -61213,7 +61794,7 @@
        ]
       },
       {
-       "id": "a083",
+       "id": "a082",
        "tier": 3,
        "why": "It gives people a reason to come back.",
        "say": [
@@ -61227,7 +61808,7 @@
        ]
       },
       {
-       "id": "a084",
+       "id": "a083",
        "tier": 3,
        "why": "It gives people a reason to come back.",
        "say": [
@@ -61236,7 +61817,7 @@
        ]
       },
       {
-       "id": "a085",
+       "id": "a084",
        "tier": 3,
        "why": "It gives people a reason to come back.",
        "say": [
@@ -61250,7 +61831,7 @@
        ]
       },
       {
-       "id": "a086",
+       "id": "a085",
        "tier": 3,
        "why": "It gives people a reason to come back.",
        "say": [
@@ -61265,7 +61846,7 @@
        ]
       },
       {
-       "id": "a087",
+       "id": "a086",
        "tier": 3,
        "why": "It gives people a reason to come back.",
        "say": [
@@ -61276,7 +61857,7 @@
        ]
       },
       {
-       "id": "a088",
+       "id": "a087",
        "tier": 3,
        "why": "It gives people a reason to come back.",
        "say": [
@@ -61288,7 +61869,7 @@
        ]
       },
       {
-       "id": "a089",
+       "id": "a088",
        "tier": 3,
        "why": "It gives people a reason to come back.",
        "say": [
@@ -61298,7 +61879,7 @@
        ]
       },
       {
-       "id": "a090",
+       "id": "a089",
        "tier": 3,
        "why": "It gives people a reason to come back.",
        "say": [
@@ -61307,7 +61888,7 @@
        ]
       },
       {
-       "id": "a091",
+       "id": "a090",
        "tier": 3,
        "why": "It gives people a reason to come back.",
        "say": [
@@ -61316,7 +61897,7 @@
        ]
       },
       {
-       "id": "a092",
+       "id": "a091",
        "tier": 3,
        "why": "It gives people a reason to come back.",
        "say": [
@@ -61328,7 +61909,7 @@
        ]
       },
       {
-       "id": "a093",
+       "id": "a092",
        "tier": 3,
        "why": "It gives people a reason to come back.",
        "say": [
@@ -61337,7 +61918,7 @@
        ]
       },
       {
-       "id": "a094",
+       "id": "a093",
        "tier": 3,
        "why": "It gives people a reason to come back.",
        "say": [
@@ -61346,7 +61927,7 @@
        ]
       },
       {
-       "id": "a095",
+       "id": "a094",
        "tier": 3,
        "why": "It gives people a reason to come back.",
        "say": [
@@ -61355,7 +61936,7 @@
        ]
       },
       {
-       "id": "a096",
+       "id": "a095",
        "tier": 3,
        "why": "It gives people a reason to come back.",
        "say": [
@@ -61365,7 +61946,7 @@
        ]
       },
       {
-       "id": "a097",
+       "id": "a096",
        "tier": 3,
        "why": "It's a small change, and customers feel it.",
        "say": [
@@ -61375,7 +61956,7 @@
        ]
       },
       {
-       "id": "a098",
+       "id": "a097",
        "tier": 2,
        "why": "People with dogs can come in too.",
        "say": [
@@ -61386,9 +61967,23 @@
        ]
       },
       {
+       "id": "a098",
+       "tier": 9,
+       "why": "Customers never see that, so it brings nobody new through the door. What would they notice?",
+       "say": [
+        "accountant",
+        "lawyer",
+        "insurance",
+        "paying off loans",
+        "pay the debt",
+        "savings for bad days",
+        "saving it"
+       ]
+      },
+      {
        "id": "a099",
        "tier": 9,
-       "why": "That's a treat for the owner. What would make the shop better?",
+       "why": "That's a treat for the owner. What would bring customers in?",
        "say": [
         "yacht for the owner",
         "holiday for the owner",

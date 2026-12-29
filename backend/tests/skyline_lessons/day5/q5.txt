@@ -4,7 +4,7 @@ a metal water bottle | cloth shopping bags | lunch box | rechargeable batteries 
 # right: lazy
 bottle | bag | cup | box | jar | plate | spoon | straw | towel | clothes | batteries | basket
 # right: young, funny
-my superhero lunchbox | socks | a sword | water balloons you can refill | a rubber | a book | toys | lego | my brother's old jumper | ice cream tub for paint
+my superhero lunchbox | socks | water balloons you can refill | a rubber | a book | toys | lego | my brother's old jumper | ice cream tub for paint
 # right: india
 tiffin box | steel tumbler | cloth bag | jute bag | steel bottle | matka | dabba | clay cup | steel lunch box
 # right: spelling

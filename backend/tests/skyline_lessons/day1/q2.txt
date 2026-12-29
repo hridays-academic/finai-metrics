@@ -1,23 +1,19 @@
-# Name a cost a bakery pays even if it sells nothing.
-# right: careful
-rent | insurance | the baker's salary | loan repayments | business rates | property tax | security alarm | internet bill | licence fee | the lease on the oven | manager's wages | cleaning contract | accountant's fees | equipment repayments | phone line | shop rent | interest on the bank loan | fire insurance | website hosting | burglar alarm contract | depreciation of the ovens | pest control contract | waste collection contract | salaries of permanent staff | rent for the building
-# right: lazy
-rent | wages | insurence | salary | loan | wifi | mortgage | lease | internet | security | licence | phone bill | interest | staff
-# right: young, funny
-the rent obviously | paying the landlord | the scary man who wants rent | paying workers who just stand there | wifi for the bored baker | netflix for the staff room no wait insurance | the shop itself | the building | the sign outside rent | cctv | the oven on hire | the guard at the door | money back to the bank | the alarm company | spotify for the shop music
-# right: india
-shop rent every month | fssai licence | watchman salary | emi on the oven | emi | kiraya | dukan ka kiraya | staff salary | municipal tax | bank emi | trade licence | society maintenance | chowkidar | loan ki emi
-# right: spelling
-insurance polisy | rennt | sallary | morgage | lisence | insurrance | intrest | sallaries | wagees | leese | secruity | acountant
-# right: non-native, long
-the money for the house of the shop | to pay the owner of the building each month | payment of the credit | pay for people who work there every month | the fee of the bank account | the subscription for the till software | card machine rental | fridge running all night | electricity for the lights and fridge | standing charge for electricity | the price for having telephone | the cost of the shop to stay open | parking space rent | van lease | uniform laundry contract | van insurance
+# Phase 43: the question changed, so these were written again from the question alone.
+# right
+gym | gym membership | my dad's gym he never goes to | the gym but nobody goes | netflix | netflix they don't watch | amazon prime | spotify | disney plus | youtube premium
+rent | rent for their house | the rent when they are on holiday | mortgage | house loan | car loan | loan from the bank | insurance | car insurance | health insurance
+life insurance | insurance for the phone | pet insurance | internet | wifi | wi fi bill | broadband | phone contract | phone bill | mobile phone plan
+sim card they don't use | data they don't finish | tv channels | cable tv | sky | tv licence | sports channels | landline phone | home phone nobody uses | magazine subscription
+newspaper | newspapers they don't read | subscriptions | subscription | app subscriptions | an app they forgot | a free trial they forgot to stop | cloud storage | icloud storage | google drive
+microsoft office | adobe photoshop | antivirus | xbox game pass | playstation plus | online games | storage unit | parking space | garage | locker in the bank
+swimming club | golf club | tennis club membership | dance class | music lessons | tuition | coaching classes | karate | online course | duolingo
+nursery | school fees | school bus | bus pass | train season ticket | metro pass | council tax | bin collection | road tax | building maintenance
+society maintenance | security guard | lift maintenance | burglar alarm | alarm system | credit card fee | bank fees | bank account | electricity standing charge | electricity bill
+gas bill | water bill | utility bills | subscribtion | netflicks | jim membership | gim | insurence | morgage | wifi bil
+memberships | club they never go to | holiday home | empty flat | boat parking | stable for a horse | cinema pass | zoo membership | dating apps | website hosting
+audiobooks | meal kit box | beauty box | coffee subscription | printer ink subscription | charity donation | pension | piano rental | po box | dental insurance
 # wrong
-flour | sugar | eggs | butter | paper bags | cake boxes | yeast | milk | chocolate chips | napkins | delivery per order | card fees on each sale | packaging | ingredients | the bread | cream | icing | fruit for the cakes | sales commission | salt | extra gas for more baking | overtime for busy days | carrier bags | sprinkles | maida | profit | customers
-# wrong: nonsense
-asdf | a unicorn | seven | happiness | football | sleeping | my homework | zzz | blue | the moon | jumping | cats | qwerty | nothing | yes
-# right: more
-rent of the shop | council tax | software subscription | monthly payment for the machine | wages of the baker | security guard
-# wrong: more
-cheese for the rolls | nuts | birthday candles | food colouring
-# arguable: moved here after the first run, because two teachers would argue about them
-# tax | gst registration fee
+food | milk | petrol | clothes | shoes | bus ticket | cinema tickets | a taxi | water bottle | toys
+sweets | coffee | flights | hotel | haircut | medicine | toilet paper | shampoo | furniture | books
+income tax | gst | tax | salary | money | savings | friends | air | library card | ice cream
+pizza | a dog | flowers | concert tickets | a phone case | batteries | birthday presents | sunlight | elephant | restaurant

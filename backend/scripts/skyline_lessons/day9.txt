@@ -2,9 +2,9 @@
 
 
 [1] scarcity | The end of the queue
-question: Name something people queue for.
+question: Name something people wait in line for.
 hint: Type one thing
-link: People queue when there isn't enough right now for everybody who wants it. That's *scarcity*.
+link: People wait in line when there isn't enough right now for everybody who wants it. That's *scarcity*.
 kinds: plenty of people want one, and they can't all be served at once.
 fits 25: theme_park_ride museum restaurant_place
 never: weather body_part landform
@@ -156,9 +156,9 @@ no | That's a snack. Where are you when there's only one shop? | crisps = chocol
 no | Lots of shops there want your money, so one can't charge too much. | supermarkets = tesco = aldi = lidl = corner shop = pound shop = shop = walmart = sweet shop
 
 [4] subsidy | A bit cheaper for everyone
-question: Name something governments help people pay for.
+question: Name something the government makes cheaper for people.
 hint: Type one thing
-link: The government pays part of the price, so more people can have it. That help is called a *subsidy*.
+link: The government pays part of the price, so people pay less and more of them can have it. That help is called a *subsidy*.
 kinds: some governments pay part of the price, so more people can have it.
 fits 25: medicine grain farm_machine school_place medical_device
 never: jewellery weapon tobacco_thing alcohol boat aircraft toy sweet
@@ -176,7 +176,7 @@ answers:
 50 | People need somewhere to live before they can do anything else. | toilets at home = toilets = bathrooms
 50 | The sun is free. The panels aren't. | heat pumps ; wind turbines = heat pump = clean energy
 50 | A full bus takes forty cars off the road. | train tickets = trains = metro tickets = train fares ; ferry tickets = flights to islands = ferries = boats to islands
-50 | Children who can read and count help the whole country later. | university = college = degrees = student fees ; training courses ; school uniform = uniforms = school bags = school shoes
+50 | Children who can read and count help the whole country later. | university = college = degrees = student fees = tuition fees = tuition = college fees ; student loans = cheap loans = loans = loans for farmers = education loan ; training courses ; school uniform = uniforms = school bags = school shoes
 50 | A better harvest means more food for everybody. | tractors = tractor = farm machines = water pumps ; farm insurance = insurance = crop insurance = health insurance
 50 | A child who has eaten learns better. | school meals = free lunch = mid day meal = school lunches = lunch ; fruit and vegetables = vegetables = fruit = healthy food
 50 | Parents can go to work when somebody looks after the little ones. | childcare = nursery = babysitting = kindergarten = day care ; baby milk = the food for the babies ; baby food = cots
@@ -205,10 +205,11 @@ answers:
 25 | It costs less than treating sick people later. | sports clubs = gym classes = gym = sports lessons = football boots for poor kids = sports equipment
 25 | A country's stories cost money to tell. | libraries ; newspapers = local news = magazines = local radio
 25 | Not many people think of asking the government for this. | trees = tree planting = bees = compost bins = water butts ; charging points = chargers for electric cars = charging stations = hydrogen cars
-25 | Some governments pay part of it, so that nobody goes without. | hospitals = hospital bills = doctors = doctor = medical care = nhs ; schooling = learning ; a home = council houses = cheap homes = first home ; meals = free school meals ; bills = energy bills = energy ; travel = bus pass ; prescriptions = free medicine = tablets for sick people ; farming = farmers = farms = crops ; babies = children ; old people = care = pensions = retirement ; university fees = student loans ; roads = parks = police
+25 | Some governments pay part of it, so that nobody goes without. | hospitals = hospital bills = doctors = doctor = medical care = nhs ; schooling = learning ; a home = council houses = cheap homes = first home ; meals = free school meals ; bills = energy bills = energy ; travel = bus pass ; prescriptions = free medicine = tablets for sick people ; farming = farmers = farms = crops ; babies = children ; old people = care = pensions = retirement ; university fees ; roads = parks = police
 25 | It's good for more people than the one who buys it. | solar water heater = wind power ; gas cylinders = stoves = cooking stove ; school bus = stationery
 no | Governments often tax that, because it harms people. | cigarettes = beer = whisky = lottery tickets = champagne = guns = drugs = gambling = vapes = alcohol = wine = tobacco
 no | Only a few people want that, and they can pay for it. What does everyone need? | yacht = diamonds = gold rings = private jet = sports car = designer bags = palace = perfume = mansion = swimming pool at home = helicopter = rolex = caviar = gold phone = throne = rocket = jewellery = luxury holidays = diamond necklace = ferrari = zoo of my own = gold = banana costume = fireworks = sweets = chewing gum
+no | Lower taxes leave people with more money, but no single thing gets cheaper. What has a lower price because of the government? | tax = taxes = money = tax cuts = income tax = salaries = wages
 
 [5] labour-mobility | A job far away
 question: Name a reason not to move to a new city.
@@ -253,10 +254,11 @@ answers:
 25 | A new start can feel scary, even when it's a good one. | anxiety ; age = too old = about to retire ; too lazy to pack = lazy = too lazy = packing = moving is hard work
 25 | The city itself can put people off. | pollution = noise = dirty air = bad air = noisy
 25 | Doctors who know you are hard to replace. | a disability = disability = wheelchair access = can't climb stairs
-25 | They've already got work that they can't put in a box. | they have a business here = business = their shop = own company = a job here already = current job ; they're studying = studies = college ; exams = night school
+25 | They've already got work that they can't put in a box. | they have a business here = business = their shop = my shop is here = my business is here = own company = a job here already = current job ; they're studying = studies = college ; exams = night school
 25 | Being treated unfairly keeps good people away. | discrimination = racism = people are unfriendly = being a woman = caste ; cultural differences ; culture
 25 | Snow for six months isn't for everyone. | the weather = weather = the climate is bad = climate = too cold = too hot = rain ; earthquakes
 25 | Small things can keep people in one place for years. | hobbies = sports team = choir ; the food = no good pizza there = different food = favourite restaurant ; they get lost easily = they're scared of pigeons
 25 | It keeps people where they are, even when the new place has work. | miss my friends = i'd miss my friends = losing friends = leaving your friends ; leaving family = miss my family = far from family = family lives here = my family is here = mum and dad ; its expensive = cost = costs = moving is expensive ; new school = changing school = changing schools = kids at school = children's school = starting a new school ; good job here = i like my job = already have a job = no jobs = no jobs there = can't find a job ; i like it here = i love my home = happy where i am = comfortable here = i like where i live = love my town ; too noisy = too loud = busy = too crowded = overcrowded ; don't speak the language ; you'll be lonely ; moving house is hard = too much effort = moving is stressful = stressful = stress
 50 | Everything you know by heart has to be learned again. | learn the bus routes again = i'd have to learn the bus routes again = learn new bus routes = new bus routes
+50 | Regular buyers took years to win, and they can't come with you. | customers = my customers = regular customers
 no | That's a reason to go. What might make them stay? | higher pay = great job = love the city = free house there = friends who live there = pay rise = more holidays = shorter journey = big office = company car = promotion = good schools there = cheap houses there = nice boss = better weather there = nice view = more money = better job = better schools there = better schools = better pay = higher salary = a better salary ; family lives there = friends there = more friends there = my friends live there ; great schools there ; better job there ; nice weather there

@@ -27,8 +27,17 @@ def lines(path: Path):
             yield f"{path.name}:{no}", line.strip()
 
 
+WRONG: list[tuple] = []
+
+
+def must(ok: object, *what: object) -> None:
+    """Every mistake in the lists is written down, and the build stops at the end with all of them."""
+    if not ok:
+        WRONG.append(what)
+
+
 def sentence(s: str, at: str, most: int = 32) -> str:
-    assert (s[0].isupper() or s.startswith("3M")) and s[-1] in ".?)" and len(s.split()) <= most and not BANNED.search(s), (at, s)
+    must((s[0].isupper() or s.startswith("3M")) and s[-1] in ".?)" and len(s.split()) <= most and not BANNED.search(s), at, "not a short, plain sentence", s)
     return s
 
 
@@ -125,7 +134,7 @@ def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
         seen: dict[str, str] = {}
         for a in tr["answers"]:
             for s in a["say"]:
-                assert seen.setdefault(s, a["id"]) == a["id"], (where, "twice", s)
+                must(seen.setdefault(s, a["id"]) == a["id"], where, "twice", s)
         # Said another way, an answer means the same and must score the same. "apart:" names the ways that only look the same
         # ("pizza cutter" is a tool, "cutting pizza" a job); they are matched just as they are said.
         apart = [w for w in tr.get("apart", "").split(" ; ") if w]
@@ -137,7 +146,7 @@ def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
                 m = meaning(s)
                 if m and s not in apart:
                     level, first = held.setdefault(m, (a["tier"], s))
-                    assert level == a["tier"], (where, f"the same meaning with two scores: {first!r} and {s!r}")
+                    must(level == a["tier"], where, f"the same meaning with two scores: {first!r} and {s!r}")
         more = []
         for says, facts in book:
             rule = next((r for r in tr["facts"] if r[0] in facts), None)
@@ -145,10 +154,10 @@ def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
             if rule and left:
                 more.append({"id": f"t{len(more) + 1:03d}", "tier": rule[1], "why": rule[2], "say": left})
         right = [a for a in tr["answers"] if a["tier"] < 9]
-        assert len(right) >= LEAST, (where, len(right), "right answers")
+        must(len(right) >= LEAST, where, len(right), "right answers")
         for level, (low, high) in MOST.items():
             n = sum(a["tier"] == level for a in right)
-            assert low <= n <= high, (where, n, "answers at level", level, "it must be", low, "to", high)
+            must(low <= n <= high, where, n, "answers at level", level, "it must be", low, "to", high)
         out.append({"kind": "typed", "idea": tr["idea"], "title": tr["title"], "stage": i, "question": tr["question"], "hint": tr["hint"],
                     "link": link(tr["link"], idea, where), "answers": tr["answers"], "more": more,
                     **({"kinds": {"why": tr["kinds"], "fits": tr["fits"], "never": tr["never"]}} if tr["fits"] else {}), **({"lack": True} if tr.get("lack") else {}), **({"apart": apart} if apart else {}), **({"makes": makes(tr["makes"])} if "makes" in tr else {}), "real": {k: real[tr["idea"]][k] for k in ("text", "source")}})
@@ -165,6 +174,8 @@ def makes(line: str) -> dict:
 def main() -> None:
     ideas, real, book = subject(), examples(), things()
     days = [{"n": int(p.stem.removeprefix("day")), **read_day(p, ideas, real, book)} for p in sorted(HERE.glob("day*.txt"), key=lambda p: int(p.stem[3:]))]
+    if WRONG:
+        sys.exit("\n".join(" ".join(map(str, w)) for w in WRONG))
     last: dict[str, int] = {}
     for d in days:
         for t in d["turns"]:

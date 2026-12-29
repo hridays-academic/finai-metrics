@@ -139,7 +139,8 @@ answers:
 25 | It's rare, but it has happened. | it bites = glitter everywhere = it's alive = haunted = a mouse in it = a snake in the box = a note inside
 25 | It wasn't what you paid for, so you can ask for the money back. | not working properly ; it broke after a day = broke straight away ; didn't fit ; out of date food ; wrong thing = they sent the wrong one = got the wrong thing ; scam = i got scammed = it was a scam = got tricked = they lied = lied to ; parts missing = pieces missing ; not good enough ; ripped clothes = split ; damaged in the post = came broken = it was broken when i got it
 25 | Many shops allow that for a few days, if it's unused. | changed my mind = i changed my mind = i don't want it = don't want it any more = i regret it ; i don't like it = didn't like it = i didn't like it = not happy with it ; i already have one = bought two by accident = i bought it by mistake = bought by accident = unwanted gift ; found it cheaper = its cheaper somewhere else = cheaper in another shop ; ordered too many = bought too many
-25 | A shop should never have sold it like that. | made me sick = i got sick = allergic = allergic reaction ; faded
+25 | A shop should never have sold it like that. | made me sick = i got sick = allergic = allergic reaction = my child is allergic to it = gave me an allergy ; faded
+50 | A picture is a promise about what comes in the box. | different from the picture = looks different from the photo = not what was in the picture
 no | Then keep it. What would make you take it back? | perfect = i love it = it works great = it's beautiful = good quality = it is new = it's cheap = it fits well = right size = it's clean = it is safe = good smell = happy = new = clean = works = beautiful = safe
 
 [4] working-capital | The cafe's shopping list
@@ -229,4 +230,5 @@ answers:
 25 | It's plain to us and rare to them. | salt = pink salt = sea salt ; flags = maps ; hammocks = tents = surfboards = canoes = sledges = skis
 25 | Buyers in other countries are happy to pay for it. | clothes and shoes = jeans = t shirts ; curry powder = cardamom = ginger ; gemstones ; petroleum = fuel ; iron ore ; aeroplanes = helicopters = rockets = weapons = arms ; bollywood = netflix shows = harry potter ; onions = vegetables ; cider ; croissants ; iphones = samsung = sony = nintendo ; football = cricket = premier league = players ; oil and gas = maize = palm oil
 25 | It's known all over the world for where it's from. | tourists = education = universities = students
+50 | Fans everywhere pay for the songs, the concerts and the T-shirts. | kpop = k-pop = k pop = bts = korean music = pop music = bollywood songs
 no | People can't buy that, or wouldn't want to. | air = sand in my shoes = weather = homework = rain = school = our school = my brother = roads = police = rubbish = mosquitoes = traffic = dust = sea = mud = volcano = noise = pollution = snow = president = river = mountains = our mountains = potholes = rats = power cuts = exams = taxes = flies = time = love = broken phones = dirty water = old bus stops

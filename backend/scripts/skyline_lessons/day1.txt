@@ -61,61 +61,80 @@ no | That sells best when it rains. | umbrella = umbrellas = raincoat = raincoat
 no | Schools often open again after the summer, so that sells at the start of the school year. | school bags = school bag = uniforms = pencils = notebooks = stationery
 no | That's the weather. Name something a shop sells because of it. | sun = heat = sunshine = hot weather
 
-[2] fixed-costs | Before the first loaf
-question: Name something a bakery pays for even when it's closed.
-hint: Type one cost
-link: The bakery pays for this whether it sells a thousand loaves or none. Costs like that are *fixed costs*.
+[2] fixed-costs | The bill that never stops
+question: Name something people pay for every month, even if they don't use it.
+hint: Type one thing
+link: This costs the same whether it's used or not, just as a shop pays the same rent in a quiet month. Costs like that are *fixed costs*.
 answers:
-100 | It's paid to use a famous name, every year. | franchise fee = franchise = brand licence ; music licence = music = music license = spotify = background music
-85 | A yearly fee, whatever the sales. | membership fee = trade association fee ; audit
-85 | The van costs money sitting still. | road tax = vehicle tax
-85 | The law asks for it, open or empty. | fire extinguisher = fire extinguishers = fire safety ; food safety inspection = inspection = health inspection ; smoke alarm = fire alarm ; hygiene certificate = hygiene inspection
-85 | Shoppers never see it, but the bill still comes. | storage = storage unit = warehouse = storeroom = storage rent ; lawyer = legal fees = lawyers ; bank charges = bank fees = bank account fee
-50 | It costs the same whether it bakes one loaf or a thousand. | furniture = tables = chairs = tables and chairs
-50 | The bank wants its money back every month. | interest = interest on a loan = bank interest
-50 | It's charged on the building, not on the bread. | property tax = business rates = council tax = building tax = rates = land tax = municipal tax = house tax = tax on the building
-50 | It has to be paid before the door even opens. | food licence = fssai licence = food safety licence = permission papers = papers = government permission
-50 | The shop must be kept clean every day it opens. | cleaner = cleaning = cleaners = cleaning staff = cleaner's wages = mopping = cleaning the shop = sweeping = dustbin
-50 | Somebody watches the shop on quiet nights too. | security = security guard = guard = watchman = chowkidar = watch man ; alarm = burglar alarm = alarm system = security alarm ; cctv = cameras = security cameras = cctv camera ; night watchman
-50 | A yearly fee, whatever the sales. | accountant = accountants = bookkeeper = accounting = accountant fees ; website = web hosting = website hosting = domain name ; software = billing software = till software = app subscription
-50 | It's paid once, however many loaves follow. | shop sign = sign = sign board = signboard = name board = the board outside = name board outside ; till = cash register ; uniforms = uniform ; card machine = card reader = billing machine
-50 | Machines need checking even when they stand idle. | repairs = maintenance = repair = servicing = fixing machines = maintenance of machines = broken oven = fixing things = fixing the roof = repair man = fixing the oven = fixing the fridge
-50 | The van costs money sitting still. | van = delivery van = car ; van insurance = car insurance
-50 | The bin lorry's fee is usually the same every month. | rubbish collection = bins = waste collection = garbage collection = bin collection = trash collection = waste removal
-50 | Mice and insects love a bakery, and the contract runs all year. | pest control = rat control = rat traps = pest control contract = exterminator = rat catcher = mouse traps = mouse catcher = pest spray = insect killer = cockroach spray
-50 | Machines lose value with age, even unused. | depreciation = wear and tear = machines getting old
-50 | Shoppers never see it, but the bill still comes. | heating = heater
-50 | The same payment comes every month, whatever the oven bakes. | oven lease = lease on the oven = equipment lease = equipment hire = machine rental = renting an oven = equipment repayments = hiring machines
-50 | The office side of a bakery runs whether it sells or not. | office staff = admin = office costs = receptionist = secretary
-50 | Once it's signed, it has to be paid, busy or quiet. | contracts = contract = leasing equipment = rented machines ; pension ; holiday pay = sick pay ; bookkeeping
-50 | It keeps the place safe or running while nobody's there. | alarm company = alarm contract ; lock = locks ; standing charge = standing charges ; boiler = boiler cover = boiler service
-50 | Gas and pipes need checking whether or not anyone is buying. | gas check = gas safety check = checking the gas pipes = a man who checks the gas pipes = boiler check
-25 | The landlord wants the same rent, busy or not. | rent = the rent = rent for the shop = shop rent = building rent = lease = paying the landlord = landlord = rent of the shop = kiraya = dukan ka kiraya = the shop itself = shop = the building = building = the money for the house of the shop = cost of the shop = paying for the shop = shop payment = hiring the shop = monthly rent = landlord money = shop space = place
-25 | Staff on a monthly salary are paid on quiet days too. | wages = salaries = salary = staff = staff wages = workers = paying workers = employees = staff salaries = worker salary = pay = the baker = bakers = pay the staff = labour = workers wages = staff pay = baker's salary = monthly salary = paying the staff = paying the baker = paying the workers = salaries of permanent staff = helpers = money for workers = money for the staff = people who work there = worker = helper
-25 | Lights and fridges stay on with no customers. (The part for the ovens does rise with baking.) | electricity = electricity bill = electric bill = power = light bill = bijli = power bill = energy bill = fridge electricity = electricity for the fridge = electricity for the lights = current bill ; lights = lighting ; bills = utility bills = utilities
-25 | It costs the same whether it bakes one loaf or a thousand. | oven = ovens = an oven = buying the oven = machines = equipment = machinery = baking equipment ; mixer = mixers = dough mixer = mixing machine ; fridge = fridges ; freezer = refrigerator ; counter = glass counter = display case = display shelves = shelves
-25 | The policy costs the same each year, sales or no sales. | insurance = shop insurance = fire insurance = insurance for the shop = business insurance = insurance for the bakery = insurance bill
-25 | The bank wants its money back every month. | loan = loans = bank loan = loan payments = loan repayments = emi = debt = paying back the bank = money back to the bank = money to the bank = payment of the credit = bank payments = credit payment = paying the bank = repaying the bank = money borrowed = borrowed money ; mortgage
-25 | The bill comes every month, even with an empty shop. | internet = wifi = broadband = internet bill ; phone bill = telephone = phone = telephone bill ; water bill = water = water charges
-25 | It has to be paid before the door even opens. | licence = license = trade licence = permit = permits = shop licence = registration = shop registration = government fee
-25 | The advert is paid for whether or not anyone comes. | advertising = ads = adverts = marketing = advertisement ; posters = leaflets = flyers
-25 | The manager is paid the same in a slow month. | manager = manager's salary = managers salary = managers pay = shop manager
-25 | It's paid once, however many loaves follow. | paint = painting the shop ; flooring = decoration = interior = shop design = decorating ; aprons
-25 | Machines need checking even when they stand idle. | oven service = servicing the oven
-25 | The van costs money sitting still. | parking = parking space = parking permit = garage ; van payments
-25 | The law asks for it, open or empty. | first aid kit = first aid
-25 | Shoppers never see it, but the bill still comes. | training = staff training ; service charge = building maintenance fee = society maintenance = maintenance fee ; courses = food safety training ; air conditioning = ac
-25 | The office side of a bakery runs whether it sells or not. | stationery = office supplies ; health insurance for staff = staff insurance = pension contributions = staff pensions
-25 | The bill comes every month, whether the door is open or not. | the landlord ; the shop = the shop building ; paying back the loan ; subscriptions = subscription
-25 | Once it's signed, it has to be paid, busy or quiet. | theft insurance = building insurance
-25 | It keeps the place safe or running while nobody's there. | keeping the fridge on = keeping the freezer on
-no | You only buy it when you bake, so it goes up and down with sales. | flour = maida = atta ; sugar ; eggs = egg ; butter ; milk ; yeast ; ingredients = ingredient = raw materials = materials = baking ingredients = supplies ; salt = baking powder = oil ; chocolate = cream = icing = fruit = vanilla = cheese = nuts = jam ; dough = bread = cakes = cake = buns ; sprinkles = food colouring = candles
-no | It's used up with each sale, so no sales means none is needed. | packaging = bags = boxes = paper bags = cake boxes = plastic bags = wrapping = wrappers = carry bags ; napkins = straws = cups = paper cups = paper plates = receipt paper ; delivery = delivery costs = petrol = fuel = diesel = delivery fees ; card fees = delivery app fees = commission
-no | The ovens burn it when they bake, so it rises and falls with the baking. | gas = gas bill = cooking gas = gas cylinder = lpg = firewood = wood = coal
-no | That tax comes from selling or from profit. No sales, no tax. | gst = vat = sales tax = income tax = profit tax = corporation tax = gst on cakes = tax on sales
-no | Some taxes only come when you sell. Which one stays the same? | tax = taxes
-no | Extra pay comes with extra work, so it changes with sales. | overtime = overtime pay = bonus = bonuses = tips
-no | That's what the bakery earns, not what it pays. | profit = money = sales = income = customers
+100 | The second home stands empty, and its bills arrive all the same. | a holiday home they never visit = holiday home = empty flat = empty house = second home = a flat nobody lives in = holiday cottage = holiday house
+100 | The plan ends every month with data nobody used, and that part was paid for too. | unused data = leftover data = data they don't use = extra data = data they never finish = the data left at the end of the month
+100 | One forgotten tap on "yes" can cost money for years. | a free trial they forgot to cancel = free trial = free trials = a trial they forgot about = forgotten free trial = trial they never cancelled = a subscription they forgot about = forgotten subscriptions = apps they forgot about
+85 | The boat stays tied up all winter, and the harbour still charges for the space. | boat mooring = mooring = a space for their boat = marina fees = harbour fees = parking for a boat = a boat they never sail
+85 | The box in the bank may hold one old ring, and the rent on it is the same. | bank locker = locker at the bank = safe deposit box = bank safe = jewellery locker = safety deposit box
+85 | The horse eats and needs a stable, even in a month when nobody rides. | a stable for a horse = stable = horse stable = keeping a horse = livery = a horse they never ride
+85 | The desk is theirs all month, even on days they work in bed. | a desk in a shared office = coworking space = shared office = hot desk = co working space = office space they don't go to
+85 | The lift costs the same each month for the people on the ground floor, who never need it. | the lift in their building = lift = elevator = lift maintenance = lift charges
+85 | The company watches for a burglar every night, and most nights nothing happens. | burglar alarm = house alarm = alarm monitoring = home security = alarm company = security system = ring doorbell subscription = cctv subscription
+85 | A spare number costs money every month, even in a drawer. | a second sim card = old sim card = spare phone number = an old phone number = second phone = old phone plan
+50 | Your things sit there in the dark, and the rent on the space goes on. | storage unit = storage = self storage = storage locker = a storage room = garage they rent = garage = lock up = a lock up garage
+25 | The space is paid for all month, car or no car. | parking space = parking permit = parking spot = car park space = monthly parking = car parking
+50 | Insurance is for the month when something goes wrong. Most months, nothing does. | pet insurance = dog insurance = vet insurance ; dental insurance = dental plan ; bike insurance ; boiler cover = boiler insurance = boiler plan ; breakdown cover = roadside assistance = aa membership
+25 | Insurance is for the month when something goes wrong. Most months, nothing does. | car insurance = insurance for the car ; health insurance = medical insurance = mediclaim = private health care = bupa ; life insurance = lic = lic policy = life assurance = term insurance ; phone insurance = mobile insurance = screen insurance = applecare ; home insurance = house insurance = contents insurance ; travel insurance
+25 | The bank wants the same payment, whether the car moves or not. | car payments = car loan = car finance = car lease = a car = car emi = leasing a car = car they don't drive ; student loan = education loan = student loans ; phone contract payments = phone emi = paying off a phone
+25 | You pay for the whole month, even if you stay at home. | bus pass = bus card = monthly bus pass = travel pass = metro pass = train pass = season ticket = railcard = local train pass = monthly train ticket ; school bus = school van = school bus fees
+50 | The class is paid by the month, so a missed lesson costs money too. | art classes
+25 | The class is paid by the month, so a missed lesson costs money too. | tuition classes = tuition = tutor = coaching classes = extra classes = online tutor ; dance classes = ballet lessons = dance lessons ; music lessons = piano lessons = guitar lessons = music classes ; swimming lessons = swimming classes = swimming pool membership ; football club = football training = sports club = cricket club = cricket academy = football academy ; karate classes = martial arts = karate = judo club ; yoga classes = yoga = pilates = zumba ; online courses = online course = skillshare = masterclass = coursera ; language app = duolingo plus = duolingo = babbel
+50 | A child who is at home with a cold has still taken up a place. | after school club = breakfast club ; hostel fees = hostel = boarding school = student room
+25 | A child who is at home with a cold has still taken up a place. | nursery = nursery fees = childcare = daycare = day care = creche = kindergarten ; school fees = school = private school = school fee ; school lunches = school dinners = mess fees = canteen plan = meal plan
+25 | The files take the same space whether you look at them or not. | cloud storage = icloud = google drive = icloud storage = google one = dropbox = photo storage = onedrive = extra storage on my phone
+50 | The programs wait on the computer, and the monthly fee doesn't wait. | photoshop = adobe = photo editing app ; vpn ; zoom = zoom account ; canva = canva pro
+25 | The programs wait on the computer, and the monthly fee doesn't wait. | software = microsoft office = office 365 = microsoft 365 = word and excel ; antivirus = virus protection = antivirus software ; chatgpt plus = chatgpt = ai subscription ; an app = apps = app subscription = app subscriptions = phone apps
+50 | You pay for the month, however few hours you play. | nintendo switch online = nintendo online
+25 | You pay for the month, however few hours you play. | xbox game pass = game pass = xbox live = xbox ; playstation plus = ps plus = playstation = ps5 online ; online games = game subscription = gaming subscription = video games = battle pass = world of warcraft = roblox premium = minecraft realms = fortnite crew
+50 | It comes through the door every month, read or not. | comics subscription = comics ; book club = book subscription = audible = audiobooks = kindle unlimited = scribd
+25 | It comes through the door every month, read or not. | magazine subscription = magazines = magazine ; newspaper = newspapers = newspaper subscription = the paper = news subscription = online newspaper
+50 | A new box arrives each month, whether the last one is finished or not. | beauty box = makeup box = subscription box = mystery box = monthly box ; snack box = coffee subscription ; dog food subscription = barkbox ; razor subscription = dollar shave club = contact lenses = contact lens plan ; flower subscription ; printer ink subscription = printer ink = ink plan = hp instant ink ; vitamins subscription ; toys subscription = toy box subscription
+25 | A new box arrives each month, whether the last one is finished or not. | meal kits = meal kit = hello fresh = food box
+50 | The hall or lawn has to be looked after for all the members, not only for those who come. | golf club = golf club membership = golf ; tennis club = tennis ; union fees = trade union = union membership ; spa membership = spa
+25 | The hall or lawn has to be looked after for all the members, not only for those who come. | club membership = clubs = a club they never go to = country club = gymkhana = social club
+50 | The building has to be cleaned and guarded, whoever is at home. | shared garden = gardener = garden
+25 | The building has to be cleaned and guarded, whoever is at home. | society maintenance = maintenance = maintenance fee = apartment maintenance = building maintenance = service charge = hoa fees = condo fees = body corporate = flat maintenance = society charges ; security guard = watchman = building security
+50 | The bill is for the whole street, not for what you used. | street lights
+25 | The bill is for the whole street, not for what you used. | council tax = property tax = house tax = local tax = city tax ; rubbish collection = bin collection = garbage collection = trash collection = waste collection ; road tax = car tax
+25 | The phone on the wall hardly rings, but the line still costs money. | landline = home phone = house phone = telephone line = landline phone = old telephone
+25 | You pay for two hundred channels and watch four. | cable tv = cable = satellite tv = sky tv = tv channels = dish tv = tata sky = tv package = sky = dth ; sports channels = sky sports = sports package = espn = dazn = hotstar sports ; tv licence = tv license = bbc licence = television licence
+25 | Plenty of people join in January and stop going by March. The gym still takes the money. | gym = gym membership = the gym = jim = gym fees = fitness club = health club = gim membership = gym card = gym pass = membership at the gym = fitness centre = gym subscription = a gym membership they never use = the gym they never go to
+25 | The rent is the same in a month when you're away. | rent = house rent = the rent = room rent = flat rent = rent of the house = kiraya = apartment = flat = room = paying the landlord = landlord
+25 | The bank wants the same payment every month until the house is paid for. | mortgage = home loan = house loan = house payment = morgage = housing loan = house = home ; loan = loans = emi = bank loan = loan payments = debt = paying back a loan = credit
+25 | Watch a hundred films or none, and the price is the same. | netflix = netflicks = netflix subscription = netflix account ; streaming services = streaming = streaming apps = tv streaming = tv subscriptions = ott = ott apps = movie app ; disney plus = disney+ = disney = hotstar = disney hotstar ; amazon prime = prime = prime video = amazon ; youtube premium = youtube ; hbo = hulu = apple tv = max = paramount plus = now tv = jio cinema = sony liv = crunchyroll
+25 | A month without music costs as much as a month with it. | spotify = spotify premium = music app = music subscription = music = music streaming ; apple music = youtube music = amazon music = gaana = tidal
+25 | It costs the same if you listen, watch, read or forget all about it. | subscriptions = subscription = monthly subscription = a subscription = subscribtion = subscriptions they forgot = monthly subscriptions = online subscriptions = memberships = membership = monthly membership = paid membership
+25 | You pay for the plan, not for the calls you make. | phone plan = phone contract = phone bill = mobile plan = mobile bill = phone = mobile = sim card = mobile recharge = recharge = phone recharge = sim plan = mobile phone contract = cell phone plan = cell phone = mobile phone ; data plan = mobile data = data pack = data = phone data
+25 | The internet company charges by the month, even if you're on holiday. | internet = wifi = wi-fi = broadband = internet bill = wifi bill = the internet = net = home internet = internet plan = fibre
+25 | Insurance is for the month when something goes wrong. Most months, nothing does. | insurance = insurance policy = insurence = insurance premium = insurances
+25 | Even with everything switched off, most homes pay a fixed charge to stay connected. | electricity = electricity bill = electric bill = power = light bill = bijli = power bill = energy bill = lights = standing charge = standing charges = meter charge ; gas = gas bill = gas connection = heating = heating bill ; water = water bill = water charges = water supply ; bills = utilities = utility bills = household bills
+25 | You pay for the channels, watched or not. | tv = television = tv bill = tv subscription
+25 | The bank takes its fee even when the card stays in a drawer. | bank account fee = bank fees = bank charges = bank account = account fees ; credit card fee = credit card = credit card fees
+50 | It pays for repairs to something that may never break. | warranty = extended warranty = guarantee plan
+50 | Nobody has to go on a date for the fee to go out. | dating app = tinder = dating apps = dating site
+50 | The page stays online whether anyone reads it or not. | website = web hosting = domain name = website hosting ; linkedin premium = linkedin
+50 | A busy month can go by without one visit, and the pass costs the same. | cinema pass = cinema membership = movie pass = unlimited cinema card ; zoo membership = museum membership = theme park pass = annual pass = national trust ; car wash membership = car wash
+50 | The violin costs the same to hire if it never leaves its case. | piano rental = instrument rental = hiring a violin
+25 | The hire company charges for the month, not for how often you use it. | tv rental = furniture rental = washing machine rental = water purifier rental = renting furniture
+50 | The box waits for letters, and the fee doesn't depend on how many come. | post box = po box = mailbox
+50 | The caravan can stay locked all winter, but its place on the site isn't free. | caravan = caravan site = caravan pitch
+25 | The app is happy to be paid for doing nothing. | fitness app = calorie app = strava = peloton = headspace = meditation app = calm app
+50 | You pay for the month, not for the meetings you go to. | weight loss club = slimming club = weight watchers
+25 | Someone paid by the month is paid when you're away too. | maid = cleaner = house help = domestic help = driver = cook = nanny ; window cleaner = pool cleaner = swimming pool cleaning
+25 | The money goes out every month, and somebody else gets the good of it. | donation = charity = charity donation = sponsoring a child
+25 | It goes out now, for a time that may be forty years away. | pension = pension fund
+no | You pay for this each time you buy some. If you don't want it, you don't pay. | food = groceries = milk = bread = snacks = sweets = coffee = vegetables = water bottles = takeaway = pizza = fruit = rice = restaurant = eating out = lunch = ice cream = chocolate = dog food = drinks = cigarettes = alcohol
+no | You only buy this when you need more. What costs the same if you never touch it? | clothes = shoes = toys = books = shampoo = soap = toothpaste = toilet paper = makeup = medicine = nappies = pens = school books = gifts = presents = games = haircut = furniture = jewellery = batteries = light bulbs = a phone case = perfume
+no | No journey, no cost. What do you pay for even if you stay at home? | petrol = fuel = diesel = taxi = uber = bus ticket = train ticket = flights = plane tickets = holiday = hotel = bus fare = auto rickshaw = parking ticket = toll
+no | You pay when you go. What takes your money when you don't? | cinema tickets = cinema = concert tickets = concert = theme park = football tickets = museum = zoo = movie
+no | Some taxes depend on what you earn or buy. Which bill stays the same? | tax = taxes = income tax = gst = vat = sales tax
+no | That's money coming in, or money you keep. What takes it away each month? | salary = money = savings = pocket money = wages = nothing = profit
+no | These don't cost anything. What does, every month? | air = friends = love = library card = library = sunlight = family = library book
 
 [3] secondary-sector | Made in a factory
 question: Name something made in a factory.
@@ -274,13 +293,14 @@ answers:
 25 | Something hot, made there and eaten there, is worth the stop. | hot food = sell hot food = sell hot food made there = hot snacks = fresh samosas = ready food = cooked food = fresh cooked food
 25 | It has a few things people love that chains don't bother with. | sell sweets from jars = sweets in jars = sweets from jars = old fashioned sweets
 25 | People relax when they can talk the way they talk at home. | speak the local language = speak their language = local language = talk in their language
-25 | It can't be cheaper on everything, but it can win on one or two things. | cheaper on a few things = cheaper on one or two things = match their prices on milk and bread = a few cheap things = one cheap thing
+25 | It can't be cheaper on everything, but it can win on one or two things. | cheaper on a few things = cheaper on one or two things = match their prices on milk and bread = cheaper = lower prices = low prices = cheaper prices = lower price = low price = cheap = be cheaper = sell cheaper = reduce prices = sell for less = less price = sell at lower price = better prices = price = cheap prices = price match = make it cheaper = cheap things = cut prices = undercut = affordable = a few cheap things = one cheap thing
 25 | A small extra, given with a smile, brings people back. | free coriander = give free dhaniya = free dhaniya = free curry leaves = something extra free = a little extra
 25 | People like being treated as a person, not as customer number 400. | being kind = smile at customers = smiling = politeness ; make people feel welcome ; help people find things = helping customers = more help
 25 | It's small, so it can sell what the big one doesn't bother with. | things you can't find anywhere else ; homemade things = craft products ; organic food = organic vegetables ; foreign food = international food ; vintage clothes = old things = antiques ; vegan food = gluten free food ; sell one thing really well = focus on one thing
 25 | Being small makes this easy, and being huge makes it hard. | open when the supermarket is shut ; quick shopping = quicker service ; people trust it
 25 | It gives people a reason to come in and stay a while. | a cafe inside = cafe corner
-no | A supermarket buys in huge amounts, so it can nearly always go lower on price. What can't it do? | cheaper = lower prices = low prices = cheaper prices = lower price = low price = cheap = be cheaper = sell cheaper = reduce prices = sell for less = less price = sell at lower price = better prices = price = cheap prices = price match = make it cheaper = cheap things = cut prices = undercut = affordable ; discounts = discount = offers = sale = sales = deals = buy one get one free = special offers = coupons = free gifts = promotions = give discounts = better deals = bogo
+50 | A big chain sells what most people want. A small shop can fill a shelf with what its own street wants. | food from another country = special food from my country = foods from home ; better sweets = tastier sweets = better cakes = tastier food = homemade sweets
+no | A supermarket can run the same offer tomorrow, and a bigger one. What can't it copy? | discounts = discount = offers = sale = sales = deals = buy one get one free = special offers = coupons = free gifts = give discounts = better deals = promotions = bogo
 no | A supermarket can pay for far more adverts. What can't it do? | advertising = ads = advertise = adverts = marketing = posters = leaflets = advertisement = tv ads = more ads = better marketing = put up posters
 no | A supermarket has far more room for that. What can a small shop do better? | more products = more choice = more variety = bigger shop = more things = sell more things = variety = be bigger = get bigger = more stock = more space = big parking = more items = sell everything = wide range = expand = open more shops = car park
 no | That would hurt people or break the rules. Win them fairly. | steal customers = burn the supermarket = steal = lie = cheat = fake reviews = spread rumours = close the supermarket = destroy the supermarket = sue them
