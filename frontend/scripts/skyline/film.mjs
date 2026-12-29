@@ -14,10 +14,13 @@ for (const job of jobs) {
   const ctx = await b.newContext({ viewport: { width, height }, deviceScaleFactor: 1, recordVideo: { dir: out, size: { width, height } } });
   const p = await ctx.newPage();
   const t0 = Date.now();
-  p.on("pageerror", (e) => console.log(name, "ERR", e.message));
+  p.on("pageerror", (e) => {
+    console.log(name, "ERR", e.message);
+    process.exit(1);
+  });
   p.on("console", (m) => ["error", "warning"].includes(m.type()) && !m.text().includes("404") && console.log(name, m.text().slice(0, 500)));
   await p.goto(`http://127.0.0.1:5173/scripts/skyline/lab.html?${query}`);
-  await p.waitForFunction(() => window.ready, null, { timeout: 60000 });
+  await p.waitForFunction(() => window.ready, null, { timeout: 25000 });
   await p.waitForTimeout(1500);
   const at = (Date.now() - t0) / 1000;
   const took = await p.evaluate(`(async()=>{const t=performance.now();const r=[];let l=t;let go=1;(function f(n){r.push(n-l);l=n;go&&requestAnimationFrame(f)})(t);await (${js});go=0;const s=r.slice(2).sort((a,b)=>a-b);return {ms:Math.round(performance.now()-t),fps:Math.round(1000/(s.reduce((a,b)=>a+b,0)/s.length)),worst:Math.round(s[Math.floor(s.length*.98)])}})()`);

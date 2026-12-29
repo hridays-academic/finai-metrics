@@ -37,7 +37,8 @@ export class Watch {
     const walk = (o: Object3D, shown: boolean) => {
       const on = shown && o.visible;
       const m = o as Mesh;
-      if (m.geometry && o.layers.mask & 1) {
+      // (The sky is behind everything and goes along with the camera: left out, black would show at every edge against it.)
+      if (m.geometry && o.layers.mask & 1 && !o.userData.behind) {
         let s = this.seen.get(o);
         if (!s) this.seen.set(o, (s = { m: new Matrix4(), sum: -1, still: REST, shown: false }));
         if (on || s.shown) {

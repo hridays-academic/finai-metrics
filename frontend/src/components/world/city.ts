@@ -6,7 +6,7 @@
 import { BufferAttribute, DynamicDrawUsage, FrontSide, Frustum, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Sphere, Vector3, type BufferGeometry, type Camera, type Object3D } from "three";
 import type { Lux, Skin } from "./lux";
 import type { Model } from "./real";
-import { apart, comes, goes, smooth, span, type Rect } from "./wave";
+import { apart, comes, goes, smooth, span, when, type Rect } from "./wave";
 
 export interface Piece {
   kind: string;
@@ -123,11 +123,55 @@ interface One {
   /** While the town grows (wave.ts): when it folds away, or when it comes up. */
   off?: [number, number];
   on?: [number, number];
+  /** Or it stands in both towns, a little aside: it glides over as the wave goes by. */
+  glide?: { from: Piece; to: Piece; at: [number, number] };
   /** How much of it stands just now. */
   up: number;
 }
 /** The same thing in the same place in both towns: it stays as it is. */
 const mark = (p: Piece) => `${p.kind} ${Math.round(p.x * 20)} ${Math.round((p.y ?? 0) * 20)} ${Math.round(p.z * 20)} ${Math.round((p.ry ?? 0) * 50)} ${Math.round((p.s ?? 1) * 50)} ${p.tint ?? 0}`;
+
+/**
+ * What stands in both towns but not quite in the same place: which of the old ones each new one is. A landmark, the
+ * only one of its kind, may be a good way off; a house or a tree is another one if it is more than a few steps away.
+ */
+export function pairs(old: Piece[], next: Piece[]): Map<Piece, Piece> {
+  const by = (l: Piece[]) => {
+    const m = new Map<string, Piece[]>();
+    for (const p of l) m.get(p.kind)?.push(p) ?? m.set(p.kind, [p]);
+    return m;
+  };
+  const had = by(old);
+  const out = new Map<Piece, Piece>();
+  for (const [kind, list] of by(next)) {
+    const from = had.get(kind) ?? [];
+    if (list.length === 1 && from.length === 1) {
+      if (Math.hypot(list[0].x - from[0].x, list[0].z - from[0].z) < 70) out.set(list[0], from[0]);
+      continue;
+    }
+    const C = STEP;
+    const cells = new Map<string, Piece[]>();
+    for (const p of from) {
+      const k = `${Math.round(p.x / C)} ${Math.round(p.z / C)}`;
+      cells.get(k)?.push(p) ?? cells.set(k, [p]);
+    }
+    const used = new Set<Piece>();
+    for (const p of list) {
+      let best: Piece | null = null;
+      let d = STEP;
+      const [i, j] = [Math.round(p.x / C), Math.round(p.z / C)];
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const q of cells.get(`${i + a} ${j + b}`) ?? []) {
+        const e = Math.hypot(p.x - q.x, p.z - q.z, ((p.y ?? 0) - (q.y ?? 0)) * 2);
+        if (e < d && !used.has(q) && (p.tint ?? 0) === (q.tint ?? 0) && Math.abs(Math.sin(((p.ry ?? 0) - (q.ry ?? 0)) / 2)) < 0.3) [best, d] = [q, e];
+      }
+      if (!best) continue;
+      used.add(best);
+      out.set(p, best);
+    }
+  }
+  return out;
+}
+const STEP = 7;
 
 /** Far off and as large as hills: the shadow picture is too coarse for what these would throw over the town. */
 const AFAR = ["stoneArch"];
@@ -251,8 +295,25 @@ export class Crowd {
   wave(t: number) {
     if (!this.before) return;
     this.at = t;
-    for (const o of this.list) o.up = this.stands(o);
+    for (const o of this.list) {
+      if (o.glide) this.slide(o);
+      else o.up = this.stands(o);
+    }
     this.old = true;
+  }
+  private q = new Quaternion();
+  private s = new Vector3();
+  private slide(o: One) {
+    const { from, to, at } = o.glide!;
+    const k = smooth(span(this.at, ...at));
+    const mix = (a: number, b: number) => a + (b - a) * k;
+    const turn = (to.ry ?? 0) - (from.ry ?? 0);
+    const s = mix(from.s ?? 1, to.s ?? 1);
+    o.c.set(mix(from.x, to.x), mix(from.y ?? 0, to.y ?? 0), mix(from.z, to.z));
+    o.m.compose(o.c, this.q.setFromAxisAngle(UP, (from.ry ?? 0) + (turn - Math.round(turn / (Math.PI * 2)) * Math.PI * 2) * k), this.s.setScalar(s));
+    o.c.y += o.k.mid * s;
+    o.tall = s;
+    o.r = o.k.r * s;
   }
   private stands(o: One) {
     if (o.off) return 1 - smooth(span(this.at, ...o.off));
@@ -264,7 +325,11 @@ export class Crowd {
     this.before = null;
     this.list = this.list.filter((o) => !o.off);
     for (const o of this.list) {
-      o.on = undefined;
+      if (o.glide) {
+        this.at = 1e3;
+        this.slide(o);
+      }
+      o.on = o.glide = undefined;
       o.up = 1;
     }
     this.old = true;
@@ -281,12 +346,17 @@ export class Crowd {
     const { before } = this;
     const had = new Set(before?.pieces.map(mark));
     const has = new Set(before ? pieces.map(mark) : []);
-    for (const p of pieces) this.stand(p, before && !had.has(mark(p)) ? "on" : null);
-    if (before) for (const p of before.pieces) if (!has.has(mark(p))) this.stand(p, "off");
+    const news = before ? pieces.filter((p) => !had.has(mark(p))) : [];
+    const gone = before ? before.pieces.filter((p) => !has.has(mark(p))) : [];
+    const both = pairs(gone, news);
+    const isNew = new Set(news);
+    for (const p of pieces) this.stand(p, isNew.has(p) ? "on" : null, both.get(p));
+    const moved = new Set(both.values());
+    for (const p of gone) if (!moved.has(p)) this.stand(p, "off");
     this.old = true;
     if (this.casts === "still") this.cast();
   }
-  private stand(p: Piece, how: "on" | "off" | null) {
+  private stand(p: Piece, how: "on" | "off" | null, from?: Piece) {
       const q = new Quaternion();
       const i = this.list.length;
       const k = this.kinds.get(p.kind);
@@ -299,9 +369,15 @@ export class Crowd {
       const o: One = { k, m, c: new Vector3(p.x, (p.y ?? 0) + k.mid * s, p.z), r: k.r * s, size: 1, tint: [lin(((t >> 16) & 255) / 255), lin(((t >> 8) & 255) / 255), lin((t & 255) / 255), Math.min(0.998, seed)], tall: s, from: -1, part: 1, seen: -1, up: 1 };
       if (how) {
         const d = apart(this.before!.plot, p.x, p.z);
-        if (how === "off") o.off = goes(d, k.half * s, seed);
+        if (from) {
+          const at = Math.max(0, when(Math.max(0, Math.min(d, apart(this.before!.plot, from.x, from.z)))) - 0.12);
+          // (What stands on your plot has to make room for the building: at once.)
+          const now = apart(this.before!.plot, from.x, from.z) - k.half * s < 0;
+          o.glide = { from, to: p, at: now ? [-1, -0.4] : [at, at + 0.5] };
+          this.slide(o);
+        } else if (how === "off") o.off = goes(d, k.half * s, seed);
         else o.on = comes(d, k.mid * 2 * s, seed);
-        o.up = this.stands(o);
+        if (!from) o.up = this.stands(o);
       }
       this.list.push(o);
   }
@@ -440,7 +516,7 @@ export class Crowd {
     for (const mesh of this.shade.children as InstancedMesh[]) {
       let any = false;
       (mesh.userData.of as One[]).forEach((o, i) => {
-        if (!o.on && !o.off) return;
+        if (!o.on && !o.off && !o.glide) return;
         any = true;
         mesh.setMatrixAt(i, this.short(o));
       });

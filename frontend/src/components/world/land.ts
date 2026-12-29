@@ -5,11 +5,11 @@
 // The usual and far sizes come first (a town can stand after about 3 MB); the
 // close ones follow quietly while you think.
 import { skyLoad } from "../../lib/skyLoad";
-import { Color, CustomBlending, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, type Material, PlaneGeometry, ShaderMaterial, SrcColorFactor, Vector3, Vector4, ZeroFactor, type BufferGeometry, type Camera, type DataTexture, type Object3D, type PerspectiveCamera, type IUniform, type Scene, type WebGLRenderer } from "three";
+import { Color, CustomBlending, DoubleSide, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, type Material, PlaneGeometry, ShaderMaterial, SrcColorFactor, Vector3, Vector4, ZeroFactor, type BufferGeometry, type Camera, type DataTexture, type Object3D, type PerspectiveCamera, type IUniform, type Scene, type WebGLRenderer } from "three";
 import { Crowd, type Piece } from "./city";
 import { Folk, type FolkInfo, type Goer } from "./folk";
 import { Smoke } from "./air";
-import { layGround, layHill, layRiver, shadeOf, useShade, wearGround } from "./ground";
+import { layGround, layHill, layLand, layRiver, shadeOf, useShade, wearGround } from "./ground";
 import { Kit, scrap } from "./kit";
 import { LUX, type Lux } from "./lux";
 import { LIGHT } from "./materials";
@@ -20,7 +20,7 @@ import { loadModel, loadSheet, type Model } from "./real";
 import type { Place } from "./places/place";
 import { farLand, Glows } from "./sky";
 import { Hulls, Shore, Water, type Wet } from "./water";
-import { about, apart, BACK, comes, goes, GROWN, reach } from "./wave";
+import { about, apart, BACK, comes, goes, GROWN, reach, smooth, span } from "./wave";
 
 type Trio = [Model | null, Model, Model];
 type Size = [number, number, number];
@@ -209,8 +209,11 @@ export class Land {
       return m;
     };
     const landWas = gone(lux.material("solid", null, { ground: true }));
+    landWas.side = DoubleSide; // (a dune higher than the new ground is cut open: its underside, not the sky)
     this.old = { floor: new Mesh(none, landWas), banks: new Mesh(none, gone(lux.material("solid", null, { ground: true, pool: true }))), hill: new Mesh(none, landWas), water: new Water(none, 0).beside(this.water) };
     this.old.water.uniforms.uSide.value = -1;
+    this.under = new Mesh(none, lux.material("solid", null, { ground: true }));
+    this.under.visible = this.under.frustumCulled = false;
     for (const m of this.pastOnes) {
       m.frustumCulled = false;
       m.visible = false;
@@ -236,7 +239,7 @@ export class Land {
     this.hulls = new Hulls(120, this.water.uniforms.uMap);
     this.hulls.foam.value = this.place?.wet ? Math.min(1, 0.2 + (this.place.wet.foam ?? 0)) : 0.6;
     this.gleam.points.visible = false;
-    this.root.add(this.smoke.points, this.gleam.points, this.water.mesh, ...this.pastOnes, this.hulls.mesh, this.floor, this.banks, this.hill, this.hills, this.pads.mesh, this.folk.root, ...Object.values(this.crowds).map((c) => c.root));
+    this.root.add(this.smoke.points, this.gleam.points, this.water.mesh, ...this.pastOnes, this.under, this.hulls.mesh, this.floor, this.banks, this.hill, this.hills, this.pads.mesh, this.folk.root, ...Object.values(this.crowds).map((c) => c.root));
     this.shade.add(...(["town", "green", "things", "stirs"] as const).map((n) => this.crowds[n].shade));
   }
 
@@ -341,6 +344,12 @@ export class Land {
     old.water.over(this.shore.was, 0, -60, Shore.WIDE);
     for (const s of this.sides) s.value = 1;
     LUX.uWaveAt.value.set(...r.plan.plot);
+    // Where one town's land is lower than the other's beside it, there is earth under the step, not sky.
+    if (!this.place?.hangs) {
+      const [a, b] = [was.plan.water, r.plan.water];
+      this.under.geometry = layLand(Math.min(a.a, b.a, -720), -760, Math.max(a.b, b.b, 720), Math.max(a.z + a.w, b.z + b.w) + 40, 40, () => -5.2, () => ["grass"]);
+      this.under.visible = true;
+    }
     for (const n of STILL) this.crowds[n].grow(r.plan.plot);
     this.now = r;
     this.stand(r);
@@ -351,12 +360,15 @@ export class Land {
     this.wave(-1);
   }
   private stayNext: boolean[] = [];
+  private under: Mesh;
   /** The clock of wave.ts. True once, when the new town's own cars, lamps and people may come. */
   wave(t: number): boolean {
     if (!this.past || !this.now) return false;
     const came = this.at_ < BACK && t >= BACK;
     this.at_ = t;
     LUX.uWave.value = reach(t, this.now.plan.plot);
+    const tall = this.place?.tall ?? 0;
+    if (tall) LUX.uTall.value.set(tall, tall + 220 * smooth(span(t, 0.75, GROWN - 0.1)), tall + 220 * (1 - smooth(span(t, 0, 0.85))));
     for (const n of STILL) this.crowds[n].wave(t);
     if (came) {
       this.crowds.own.stay = this.stayNext;
@@ -387,6 +399,9 @@ export class Land {
     this.smoke.here = this.folk.big = 1;
     for (const s of this.sides) s.value = 0;
     LUX.uWave.value = -1e4;
+    LUX.uTall.value.set(0, 0, 0);
+    this.under.visible = false;
+    this.under.geometry.dispose();
     for (const m of this.pastOnes) {
       m.visible = false;
       m.geometry = this.none;
@@ -614,6 +629,9 @@ export class Land {
     p.movers.forEach((q, i) => {
       q.at(t, this.m.identity());
       if (this.ride[i] >= 0) this.float(this.m, this.ride[i], t, this.crowds.own.big < 0.5 && !this.crowds.own.stay[i]);
+      // (With reduced motion a gull would hang in front of your building for good.)
+      const [x, y, z] = this.m.elements.slice(12, 15);
+      if (this.frozen && y > 3 && z > 4 && z < 80 && Math.abs(x) < 40) this.m.scale(NIL);
       const l = lit.find((c) => c.from === i);
       if (l) this.gleam.move(l.i, V.copy(l.at).applyMatrix4(this.m));
       this.crowds.own.put(i, this.m);
@@ -642,6 +660,7 @@ export class Land {
   }
 
   // What stands far off keeps some of its own colour, and the air in front of it is bluer than the sky right behind it.
+  frozen = false; // reduced motion: nothing goes anywhere
   private farHaze = new Color();
   private farAt = new Vector4();
   /** Before each picture: which copies are in sight, and how large they look. px: pixels for one unit, one unit away. */
@@ -699,6 +718,7 @@ const CANAL: Wet = { body: [0.04, 0.24, 0.32], shore: [0.14, 0.44, 0.44], calm: 
 /** What stands still, and so comes up or folds away. */
 const STILL = ["town", "green", "things", "stirs"] as const;
 /** Where something goes, in two moments: enough to tell that two of them do the same. */
+const NIL = new Vector3();
 const way = (m: TownPlan["movers"][number]) => [3, 17].map((t) => (m.at(t, W.identity()), W.elements.map((v) => Math.round(v * 5)).join(" "))).join("|");
 const W = new Matrix4();
 const V = new Vector3();

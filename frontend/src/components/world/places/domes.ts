@@ -243,6 +243,7 @@ export const place: Place = {
   },
   far() {},
   farHaze: 0.9,
+  tall: 14,
   sky: { day: [0x86e4f2, 0x3cb4e0, 0x2c9ccc], dusk: [0x2a5a9e, 0x3a4a9a, 0x5a4aa0], dawn: [0x7fd8e8, 0x3aa0c8, 0x3a88b4], night: [0x04203e, 0x062a4e, 0x0a3a64], ground: 0x8fc4c0, clouds: 0, haze: 2.6, under: true },
   air: { kind: "dust", many: 220, colour: 0xe0fbff },
   glows: ["pearlamp", "rail", "shellbridge", "anemone"],

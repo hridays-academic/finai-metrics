@@ -383,6 +383,7 @@ export class WorldEngine {
     if (this.disposed) return;
     if (!this.tiny || place !== this.where) this.wearPlace(place);
     this.land = new Land(this.lux, parcels, { people: 190, place });
+    this.land.frozen = this.reduced;
     this.land.plain = this.bare;
     this.scene.add(this.land.root, this.land.shade);
     if (this.tiny) this.land.root.visible = this.land.shade.visible = false;
@@ -653,7 +654,7 @@ export class WorldEngine {
   /** A quiet picture, for work that would be felt in a busy one. */
   private calm = async (): Promise<boolean> => {
     do await new Promise((r) => window.setTimeout(r, 60));
-    while (!this.disposed && (this.inEffect > 0 || this.anims.length > 0 || document.hidden));
+    while (!this.disposed && (this.inEffect > 0 || this.anims.length > 0 || !!this.town || document.hidden));
     return !this.disposed;
   };
 

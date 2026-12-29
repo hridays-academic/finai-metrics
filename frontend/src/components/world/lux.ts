@@ -80,6 +80,7 @@ export const LUX = {
   uBand: { value: new Vector3(0, 0, 0) },
   uKeen: { value: 0 }, // how much more the panes catch of it: nothing in a rebuild
   uWaveAt: { value: new Vector4(0, 0, 0, 0) },
+  uTall: { value: new Vector3(0, 0, 0) }, // from this height it goes by how high: the new one's height now, the old one's
   uLampOn: REAL.uLampOn,
   uBounce: REAL.uBounce,
   uLampPos: REAL.uLampPos,
@@ -140,9 +141,11 @@ vec4 grown(vec4 w) {
   return w; }`;
 
 /** Two towns at once, one inside the wave and one outside it, stone by stone (wave.ts): uSide 1 is the new one, -1 the old, 0 neither (always there). */
-export const WAVE_GLSL = /* glsl */ `uniform float uWave; uniform vec4 uWaveAt; uniform float uSide;
-bool elsewhere(vec2 p) {
-  if (uSide == 0.0) return false;
+export const WAVE_GLSL = /* glsl */ `uniform float uWave; uniform vec4 uWaveAt; uniform float uSide; uniform vec3 uTall;
+bool elsewhere(vec3 at) {
+  if (uSide == 0.0) return false; vec2 p = at.xz;
+  // (Ground as tall as a house, such as a dome's ribs, isn't cut open from the side: the old comes down, the new goes up.)
+  if (uTall.x > 0.0 && at.y > uTall.x) return at.y + 3.0 * fract(sin(dot(floor(at / 1.3), vec3(12.9898, 78.233, 37.719))) * 43758.5453) > (uSide > 0.0 ? uTall.y : uTall.z);
   const float s = 1.1; vec2 c = floor(p / s); vec2 q = (c + 0.5) * s; vec2 e = max(uWaveAt.xy - q, q - uWaveAt.zw); float d = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0);
   bool here = d + (1.0 + 0.1 * abs(d)) * fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453) * step(-0.5, d + 0.5) < uWave;
   return uSide > 0.0 ? !here : here; }`;
@@ -446,13 +449,16 @@ void softly(float kind, inout vec3 col, inout float rough, inout vec3 N, float a
 #endif
 
 void main() {
-  vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;
+  vec3 N = normalize(vN);
+  #ifndef GROUND
+  if (!gl_FrontFacing) N = -N;
+  #endif
   #ifdef LEAFY
   N = normalize(vN); // both sides of a leaf are lit as the crown is
   #endif
   vec3 V = normalize(cameraPosition - vAt); float away = length(cameraPosition - vAt);
   #ifdef GROUND
-  if (elsewhere(vAt.xz)) discard;
+  if (elsewhere(vAt)) discard;
   #endif
   #ifdef TINTED
   // A near and a plainer version change places by a short dissolve (city.ts): the dots one of them leaves out, the other draws.

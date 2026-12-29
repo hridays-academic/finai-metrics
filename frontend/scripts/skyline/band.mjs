@@ -9,7 +9,7 @@ const files = [];
 for (const job of jobs) {
   const [q, tier, ks] = job.split("|");
   await p.goto(`http://127.0.0.1:5173/scripts/skyline/lab.html?named&${q}`);
-  await p.waitForFunction(() => window.ready, null, { timeout: 60000 });
+  await p.waitForFunction(() => window.ready, null, { timeout: 25000 });
   await p.waitForTimeout(700);
   for (const k of ks.split(",")) {
     await p.evaluate(([t, k]) => { const w = window.world; const C = [0xffd23f, 0xb79bff, 0x6fc3ff, 0xff8f7a]; if (!w.lit2) { w.lit2 = 1; w.inEffect++; w.rebuild.light(w.built, C[t], t); } w.rebuild.rise(k); }, [Number(tier), Number(k)]);

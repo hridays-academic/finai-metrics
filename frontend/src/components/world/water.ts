@@ -107,7 +107,7 @@ vec3 skyAt(float y) { float h = clamp(y, 0.0, 1.0); return mix(mix(uHor, uMid, s
 /* How deep, and how far from the nearest thing that stands in it. */
 vec2 bed(vec2 p) { vec2 g = (p - uMapAt.xy) * uMapAt.z; vec2 e = abs(g - 0.5) * 2.0; if (uMapAt.w < 0.5 || max(e.x, e.y) > 0.995) return vec2(uKind.z, 9.0); return mix(texture2D(uMap, g).rg, vec2(uKind.z, 9.0), smoothstep(0.93, 0.995, max(e.x, e.y))); }
 void main() {
-  if (elsewhere(vAt.xz)) discard;
+  if (elsewhere(vAt)) discard;
   vec3 V = cameraPosition - vAt; float away = length(V); V /= away; vec2 p = vAt.xz; vec2 dx = dFdx(p), dy = dFdy(p); float wide = max(length(dx), length(dy)), thin = max(min(length(dx), length(dy)), 1e-4);
   float sea = openK(p.y); vec2 b = bed(p); float deep = b.x, off = b.y;
   // Wind: large soft patches where it is rougher or smoother, lighter or darker.

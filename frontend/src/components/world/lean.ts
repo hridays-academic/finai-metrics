@@ -130,7 +130,7 @@ const vec4 STYLES[4] = vec4[4](vec4(0.27, 0.22, 0.82, 0.0), vec4(0.16, 0.26, 0.8
 #endif
 void main() {
   #ifdef GROUND
-  if (elsewhere(vAt.xz)) discard;
+  if (elsewhere(vAt)) discard;
   #endif
   #ifdef CUT
   #ifdef ONE_SIDE

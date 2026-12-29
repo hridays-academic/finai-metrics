@@ -55,6 +55,10 @@ export interface Place {
   rock?: Crags;
   /** Far off: built once. */
   far: (k: Kit) => void;
+  /** Its land holds something as tall as a house, from this height on (a dome over the town): when the town grows, that comes down and goes up again instead of being cut open. */
+  tall?: number;
+  /** It hangs in the air: nothing is under its ground. */
+  hangs?: boolean;
   /** How much of the haze it gets, 0 to 1: it then keeps some of its own colour, in bluer air. Nothing said: all of it. */
   farHaze?: number;
   /** The sky's three colours (overhead, middle, horizon) by day, and at sunset and sunrise where they differ. */

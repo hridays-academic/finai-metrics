@@ -248,6 +248,7 @@ function fall(s: Sheet, x: number, y: number, z: number, w: number, dx: number, 
 
 export const place: Place = {
   id: "skies",
+  hangs: true,
   base: "/models/places/skies",
   folk: { own: ["airpilot", "kitemaker", "windkeeper"], town: ["tee", "saree", "denim"] },
   movers: ["airship", "vanering", "skybirds"],

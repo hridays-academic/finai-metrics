@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { pairs } from "./city";
 import { GROWN, about, apart, comes, goes, reach, when, type Rect } from "./wave";
 
 const PLOT: Rect = [-20, -14, 20, 18];
@@ -32,5 +33,18 @@ describe("the town grows", () => {
     expect(about(-1)).toBe(1);
     expect(about(0)).toBe(0);
     expect(about(GROWN)).toBe(1);
+  });
+});
+
+describe("what stands in both towns", () => {
+  it("a landmark glides, however far; a house only if it is the same one a few steps aside", () => {
+    const at = (kind: string, x: number, z: number, tint = 0) => ({ kind, x, z, tint });
+    const old = [at("light", 0, -90), at("house", 10, 10), at("house", 60, 10), at("house", 90, 0, 5)];
+    const next = [at("light", 12, -110), at("house", 13, 12), at("house", 74, 10), at("house", 91, 0, 6)];
+    const both = pairs(old, next);
+    expect(both.get(next[0])).toBe(old[0]);
+    expect(both.get(next[1])).toBe(old[1]);
+    expect(both.get(next[2])).toBeUndefined();
+    expect(both.get(next[3])).toBeUndefined(); // (another colour is another house)
   });
 });

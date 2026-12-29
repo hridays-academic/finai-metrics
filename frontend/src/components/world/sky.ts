@@ -248,6 +248,7 @@ export class Sky {
     this.dome = new Mesh(new SphereGeometry(1, 32, 20), this.domeMat);
     this.dome.frustumCulled = false;
     this.dome.renderOrder = -10;
+    this.dome.userData.behind = true; // (keep.ts)
     this.root.add(this.dome);
 
     // Stars, each with its own size and its own slow twinkle.
