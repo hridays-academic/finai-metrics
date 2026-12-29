@@ -6,6 +6,7 @@
 import { BufferAttribute, DynamicDrawUsage, FrontSide, Frustum, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Sphere, Vector3, type BufferGeometry, type Camera, type Object3D } from "three";
 import type { Lux, Skin } from "./lux";
 import type { Model } from "./real";
+import { apart, comes, goes, smooth, span, type Rect } from "./wave";
 
 export interface Piece {
   kind: string;
@@ -48,6 +49,8 @@ export interface Parcel {
 
 const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const UP = new Vector3(0, 1, 0);
+/** From nothing to full size, a touch over just before the end. */
+const swell = (k: number) => (k >= 1 ? 1 : k * (1 + 0.35 * Math.sin(k * Math.PI) * k));
 const SWAP = 0.4; // seconds
 
 /** The meshes called `name` in a model, in real sizes and back in the middle (they are baked standing in a row). */
@@ -106,6 +109,26 @@ export function write(a: InstancedBufferAttribute, at: number, size: number, v: 
   a.needsUpdate = true;
 }
 
+interface One {
+  k: Kind;
+  m: Matrix4;
+  c: Vector3;
+  r: number;
+  size: number;
+  tint: [number, number, number, number];
+  tall: number;
+  from: number;
+  part: number;
+  seen: number;
+  /** While the town grows (wave.ts): when it folds away, or when it comes up. */
+  off?: [number, number];
+  on?: [number, number];
+  /** How much of it stands just now. */
+  up: number;
+}
+/** The same thing in the same place in both towns: it stays as it is. */
+const mark = (p: Piece) => `${p.kind} ${Math.round(p.x * 20)} ${Math.round((p.y ?? 0) * 20)} ${Math.round(p.z * 20)} ${Math.round((p.ry ?? 0) * 50)} ${Math.round((p.s ?? 1) * 50)} ${p.tint ?? 0}`;
+
 /** Far off and as large as hills: the shadow picture is too coarse for what these would throw over the town. */
 const AFAR = ["stoneArch"];
 
@@ -114,7 +137,7 @@ export class Crowd {
   /** The same things, plainer, seen only by the sun and the moon. */
   readonly shade = new Group();
   private kinds = new Map<string, Kind>();
-  private list: { k: Kind; m: Matrix4; c: Vector3; r: number; size: number; tint: [number, number, number, number]; tall: number; from: number; part: number; seen: number }[] = [];
+  private list: One[] = [];
   private frustum = new Frustum();
   private m4 = new Matrix4();
   private ball = new Sphere();
@@ -125,6 +148,8 @@ export class Crowd {
   hurry = 1;
   /** Your plot and across the street (x0, z0, x1, z1): the close version from much further off. */
   home = [0, 0, 0, 0];
+  /** Its walls come up brick by brick; everything else grows. */
+  bricks = false;
   /** Slow machines: never the close ones. */
   plain = false;
   drawn = [0, 0, 0];
@@ -213,19 +238,72 @@ export class Crowd {
     }
   }
 
+  private pieces: Piece[] = [];
+  private before: { pieces: Piece[]; plot: Rect } | null = null;
+  /** The clock of wave.ts while the town grows. */
+  private at = 0;
+  /** From now on two towns stand here: what there was, and what `set` gives next. */
+  grow(plot: Rect) {
+    this.before = { pieces: this.pieces, plot };
+    this.at = -1;
+  }
+  /** How far it has come. */
+  wave(t: number) {
+    if (!this.before) return;
+    this.at = t;
+    for (const o of this.list) o.up = this.stands(o);
+    this.old = true;
+  }
+  private stands(o: One) {
+    if (o.off) return 1 - smooth(span(this.at, ...o.off));
+    return o.on ? smooth(span(this.at, ...o.on)) : 1;
+  }
+  /** The new town stands alone. */
+  grown() {
+    if (!this.before) return;
+    this.before = null;
+    this.list = this.list.filter((o) => !o.off);
+    for (const o of this.list) {
+      o.on = undefined;
+      o.up = 1;
+    }
+    this.old = true;
+    if (this.casts === "still") this.cast();
+  }
+
+  /** Cars, wheels, boats: all of them smaller and gone, or back (0 to 1); those marked to stay don't change. */
+  big = 1;
+  stay: boolean[] = [];
+
   set(pieces: Piece[]) {
     this.list = [];
-    const q = new Quaternion();
-    pieces.forEach((p, i) => {
+    this.pieces = pieces;
+    const { before } = this;
+    const had = new Set(before?.pieces.map(mark));
+    const has = new Set(before ? pieces.map(mark) : []);
+    for (const p of pieces) this.stand(p, before && !had.has(mark(p)) ? "on" : null);
+    if (before) for (const p of before.pieces) if (!has.has(mark(p))) this.stand(p, "off");
+    this.old = true;
+    if (this.casts === "still") this.cast();
+  }
+  private stand(p: Piece, how: "on" | "off" | null) {
+      const q = new Quaternion();
+      const i = this.list.length;
       const k = this.kinds.get(p.kind);
       if (!k) return;
       const s = p.s ?? 1;
       const m = new Matrix4().compose(new Vector3(p.x, p.y ?? 0, p.z), q.setFromAxisAngle(UP, p.ry ?? 0), new Vector3(s, s, s));
       const t = p.tint ?? 0xffffff;
-      this.list.push({ k, m, c: new Vector3(p.x, (p.y ?? 0) + k.mid * s, p.z), r: k.r * s, size: 1, tint: [lin(((t >> 16) & 255) / 255), lin(((t >> 8) & 255) / 255), lin((t & 255) / 255), (i * 0.618034 + 0.31) % 1], tall: s, from: -1, part: 1, seen: -1 });
-    });
-    this.old = true;
-    if (this.casts === "still") this.cast();
+      // (By where it stands, so its lit windows are the same ones whatever stands beside it. What moves is told apart by its number.)
+      const seed = this.casts === "still" ? Math.abs(Math.sin(p.x * 12.9898 + p.z * 78.233) * 43758.5453) % 1 : (i * 0.618034 + 0.31) % 1;
+      const o: One = { k, m, c: new Vector3(p.x, (p.y ?? 0) + k.mid * s, p.z), r: k.r * s, size: 1, tint: [lin(((t >> 16) & 255) / 255), lin(((t >> 8) & 255) / 255), lin((t & 255) / 255), Math.min(0.998, seed)], tall: s, from: -1, part: 1, seen: -1, up: 1 };
+      if (how) {
+        const d = apart(this.before!.plot, p.x, p.z);
+        if (how === "off") o.off = goes(d, k.half * s, seed);
+        else o.on = comes(d, k.mid * 2 * s, seed);
+        o.up = this.stands(o);
+      }
+      this.list.push(o);
   }
   has(kind: string) {
     return this.kinds.has(kind);
@@ -273,6 +351,7 @@ export class Crowd {
     let busy = false;
     const eye = camera.position;
     this.list.forEach((o, i) => {
+      if (o.up <= 0 || (this.big <= 0 && !this.stay[i])) return;
       this.ball.set(o.c, o.r);
       if (!this.frustum.intersectsSphere(this.ball)) return;
       // (From the nearest part of it: the foot of a tower may be close while its middle is far.)
@@ -290,7 +369,7 @@ export class Crowd {
         o.from = o.size;
         o.size = size;
       }
-      if (o.seen !== look - 1 || !dt || this.plain) o.part = 1;
+      if (o.seen !== look - 1 || !dt || this.plain || o.up < 1) o.part = 1;
       else if (o.part < 1) o.part += dt / SWAP;
       o.seen = look;
       this.drawn[o.size]++;
@@ -312,7 +391,12 @@ export class Crowd {
     if (x.n >= this.max) return;
     x.ids[x.n] = i;
     const e = o.m.elements;
-    write(x.mesh.instanceMatrix, x.n, 16, (j) => e[j]);
+    // Coming up or folding away: walls brick by brick (lux.ts reads how high), everything small by growing.
+    const big = this.stay[i] ? 1 : this.big;
+    const wall = o.up < 1 && this.bricks && !this.plain;
+    const s = wall ? 1 : swell(o.up) * swell(big);
+    if (wall) part = 64 + Math.round(o.up * (o.k.mid * 2 * o.tall + 1.7) * 10);
+    write(x.mesh.instanceMatrix, x.n, 16, (j) => (j < 12 ? e[j] * s : e[j]));
     write(x.tint, x.n, 4, (j) => o.tint[j] + (j === 3 ? part * 2 : 0)); // (lux.ts reads it back)
     x.n++;
   }
@@ -327,18 +411,41 @@ export class Crowd {
       o.removeFromParent();
       o.dispose();
     }
-    const by = new Map<Kind, Matrix4[]>();
+    const by = new Map<Kind, One[]>();
     const none = AFAR.map((n) => this.kinds.get(n));
-    for (const o of this.list) if (!none.includes(o.k)) by.set(o.k, [...(by.get(o.k) ?? []), o.m]);
-    for (const [k, ms] of by)
+    for (const o of this.list) if (!none.includes(o.k)) by.get(o.k)?.push(o) ?? by.set(o.k, [o]);
+    for (const [k, os] of by)
       for (const p of k.parts[1]) {
-        const mesh = new InstancedMesh(p.geo, this.nothing, ms.length);
-        ms.forEach((m, i) => mesh.setMatrixAt(i, m));
+        const mesh = new InstancedMesh(p.geo, this.nothing, os.length);
+        os.forEach((o, i) => mesh.setMatrixAt(i, o.up < 1 ? this.short(o) : o.m));
+        mesh.userData.of = os;
         mesh.frustumCulled = false;
         mesh.castShadow = p.skin !== "glass";
         mesh.layers.set(1);
         this.shade.add(mesh);
       }
+  }
+
+  private low = new Matrix4();
+  /** As much of it as stands, for its shadow: walls that high, or all of it that small. */
+  private short(o: One) {
+    const up = Math.max(1e-4, o.up);
+    const [a, b] = this.bricks ? [1, up] : [up, up];
+    return this.low.copy(o.m).scale(this.by.set(o.up > 0 ? a : 1e-4, b, o.up > 0 ? a : 1e-4));
+  }
+  private by = new Vector3();
+  /** The shadows of what is coming up or folding away. */
+  recast() {
+    if (!this.before) return;
+    for (const mesh of this.shade.children as InstancedMesh[]) {
+      let any = false;
+      (mesh.userData.of as One[]).forEach((o, i) => {
+        if (!o.on && !o.off) return;
+        any = true;
+        mesh.setMatrixAt(i, this.short(o));
+      });
+      if (any) mesh.instanceMatrix.needsUpdate = true;
+    }
   }
 
   dispose() {

@@ -5,7 +5,7 @@
 // The usual and far sizes come first (a town can stand after about 3 MB); the
 // close ones follow quietly while you think.
 import { skyLoad } from "../../lib/skyLoad";
-import { Color, CustomBlending, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, type Material, PlaneGeometry, ShaderMaterial, SrcColorFactor, Vector3, Vector4, ZeroFactor, type BufferGeometry, type Camera, type DataTexture, type Object3D, type PerspectiveCamera, type Scene, type WebGLRenderer } from "three";
+import { Color, CustomBlending, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, type Material, PlaneGeometry, ShaderMaterial, SrcColorFactor, Vector3, Vector4, ZeroFactor, type BufferGeometry, type Camera, type DataTexture, type Object3D, type PerspectiveCamera, type IUniform, type Scene, type WebGLRenderer } from "three";
 import { Crowd, type Piece } from "./city";
 import { Folk, type FolkInfo, type Goer } from "./folk";
 import { Smoke } from "./air";
@@ -20,6 +20,7 @@ import { loadModel, loadSheet, type Model } from "./real";
 import type { Place } from "./places/place";
 import { farLand, Glows } from "./sky";
 import { Hulls, Shore, Water, type Wet } from "./water";
+import { about, apart, BACK, comes, goes, GROWN, reach } from "./wave";
 
 type Trio = [Model | null, Model, Model];
 type Size = [number, number, number];
@@ -128,6 +129,12 @@ export class Land {
   readonly folk: Folk;
   readonly crowds: Record<"town" | "green" | "things" | "cars" | "wheels" | "moving" | "own" | "stirs", Crowd>;
   now: Ready | null = null;
+  /** The town whose cars, boats, lamps and people are about: a growing town's old ones, until they have stepped aside. */
+  private runs: Ready | null = null;
+  /** The town a bigger one is taking the place of (wave.ts), and the clock. */
+  private past: Ready | null = null;
+  private at_ = 0;
+  private old: { floor: Mesh; banks: Mesh; hill: Mesh; water: Water };
   lamps: Vector3[] = [];
   readonly water = new Water(new PlaneGeometry(0.001, 0.001), 0);
   /** The tables on your plot: gone once an upgrade stands there. */
@@ -170,6 +177,7 @@ export class Land {
       own: new Crowd({ sizes: p.town, moves: true, rooms: true, rust: !!this.place?.floats }, roams, lux, 96, "live"),
       stirs: new Crowd({ sizes: p.town, rooms: true, cloth: true }, stirs, lux, 900),
     };
+    this.crowds.town.bricks = true;
     this.crowds.green.px = [46, 14];
     this.crowds.things.px = [36, 11];
     this.crowds.cars.px = [34, 8];
@@ -193,6 +201,20 @@ export class Land {
     this.banks = new Mesh(none, wet);
     this.hill = new Mesh(none, land);
     for (const m of [this.floor, this.banks, this.hill]) m.frustumCulled = false;
+    // The same again for a town that is leaving: its ground, its water.
+    const gone = (m: ShaderMaterial) => {
+      m.uniforms.uSide = { value: -1 };
+      m.uniforms.uBase = { value: null };
+      m.uniforms.uBaseAt = { value: new Vector4() };
+      return m;
+    };
+    const landWas = gone(lux.material("solid", null, { ground: true }));
+    this.old = { floor: new Mesh(none, landWas), banks: new Mesh(none, gone(lux.material("solid", null, { ground: true, pool: true }))), hill: new Mesh(none, landWas), water: new Water(none, 0).beside(this.water) };
+    this.old.water.uniforms.uSide.value = -1;
+    for (const m of this.pastOnes) {
+      m.frustumCulled = false;
+      m.visible = false;
+    }
     this.hills = loose(() => {
       const k = new Kit(5);
       (this.place?.far ?? farLand)(k);
@@ -214,7 +236,7 @@ export class Land {
     this.hulls = new Hulls(120, this.water.uniforms.uMap);
     this.hulls.foam.value = this.place?.wet ? Math.min(1, 0.2 + (this.place.wet.foam ?? 0)) : 0.6;
     this.gleam.points.visible = false;
-    this.root.add(this.smoke.points, this.gleam.points, this.water.mesh, this.hulls.mesh, this.floor, this.banks, this.hill, this.hills, this.pads.mesh, this.folk.root, ...Object.values(this.crowds).map((c) => c.root));
+    this.root.add(this.smoke.points, this.gleam.points, this.water.mesh, ...this.pastOnes, this.hulls.mesh, this.floor, this.banks, this.hill, this.hills, this.pads.mesh, this.folk.root, ...Object.values(this.crowds).map((c) => c.root));
     this.shade.add(...(["town", "green", "things", "stirs"] as const).map((n) => this.crowds[n].shade));
   }
 
@@ -286,11 +308,124 @@ export class Land {
     r.shade.dispose();
   }
 
+  private get pastOnes(): Mesh[] {
+    return [this.old.floor, this.old.banks, this.old.hill, this.old.water.mesh];
+  }
+  private get sides(): IUniform[] {
+    return [(this.floor.material as ShaderMaterial).uniforms.uSide, (this.banks.material as ShaderMaterial).uniforms.uSide, this.water.uniforms.uSide];
+  }
+  /** A new town is on its way, and its cars and people haven't come yet. */
+  get ahead() {
+    return this.runs !== this.now;
+  }
+  /** This town will take the other's place: both are here now, and `wave` says how far it has come. */
+  grow(r: Ready) {
+    this.grown();
+    const was = this.now;
+    if (!was) return this.use(r);
+    const { old } = this;
+    this.past = was;
+    old.floor.geometry = was.ground;
+    old.banks.geometry = was.banks;
+    if (was.hill) old.hill.geometry = was.hill;
+    old.floor.visible = old.banks.visible = old.water.mesh.visible = true;
+    old.hill.visible = !!was.hill;
+    for (const m of [old.floor, old.banks]) {
+      const u = (m.material as ShaderMaterial).uniforms;
+      u.uBase.value = was.shade;
+      (u.uBaseAt.value as Vector4).copy(LUX.uBaseAt.value);
+    }
+    this.shore.turn();
+    old.water.show(was.water, was.level, this.wetOf(was));
+    old.water.mesh.position.y = was.level;
+    old.water.over(this.shore.was, 0, -60, Shore.WIDE);
+    for (const s of this.sides) s.value = 1;
+    LUX.uWaveAt.value.set(...r.plan.plot);
+    for (const n of STILL) this.crowds[n].grow(r.plan.plot);
+    this.now = r;
+    this.stand(r);
+    // Boats and birds that do the same in both towns simply go on.
+    const same = (a: Ready, b: Ready) => a.plan.movers.map((m) => b.plan.movers.some((q) => q.kind === m.kind && way(q) === way(m)));
+    this.crowds.own.stay = same(was, r);
+    this.stayNext = same(r, was);
+    this.wave(-1);
+  }
+  private stayNext: boolean[] = [];
+  /** The clock of wave.ts. True once, when the new town's own cars, lamps and people may come. */
+  wave(t: number): boolean {
+    if (!this.past || !this.now) return false;
+    const came = this.at_ < BACK && t >= BACK;
+    this.at_ = t;
+    LUX.uWave.value = reach(t, this.now.plan.plot);
+    for (const n of STILL) this.crowds[n].wave(t);
+    if (came) {
+      this.crowds.own.stay = this.stayNext;
+      this.stir(this.now);
+    }
+    const k = about(t);
+    for (const n of ["cars", "wheels", "moving", "own"] as const) this.crowds[n].big = k;
+    this.pads.mesh.visible = k > 0.5;
+    this.smoke.here = k;
+    this.folk.big = k;
+    if (t >= GROWN) this.grown();
+    return came;
+  }
+  /** The new town stands alone. */
+  grown() {
+    const was = this.past;
+    if (!was) return;
+    if (this.at_ < BACK) {
+      this.crowds.own.stay = this.stayNext;
+      this.stir(this.now!);
+    }
+    this.past = null;
+    this.at_ = 0;
+    for (const n of STILL) this.crowds[n].grown();
+    for (const n of ["cars", "wheels", "moving", "own"] as const) this.crowds[n].big = 1;
+    this.crowds.own.stay = [];
+    this.pads.mesh.visible = true;
+    this.smoke.here = this.folk.big = 1;
+    for (const s of this.sides) s.value = 0;
+    LUX.uWave.value = -1e4;
+    for (const m of this.pastOnes) {
+      m.visible = false;
+      m.geometry = this.none;
+    }
+    Land.drop(was);
+  }
+  private none = new PlaneGeometry(0.001, 0.001);
+  /** The street lamps that stand at this moment: each lights as it comes up. */
+  lit(): Vector3[] {
+    if (!this.past || !this.now) return this.lamps;
+    const plot = this.now.plan.plot;
+    const at = (l: { x: number; y: number; z: number }) => new Vector3(l.x, l.y, l.z);
+    const key = (l: { x: number; y: number; z: number }) => `${l.x.toFixed(1)} ${l.z.toFixed(1)}`;
+    const both = new Set(this.past.plan.lamps.map(key));
+    const next = new Set(this.now.plan.lamps.map(key));
+    return [
+      ...this.past.plan.lamps.filter((l) => next.has(key(l)) || this.at_ < goes(apart(plot, l.x, l.z), 0.5, 0)[0]),
+      ...this.now.plan.lamps.filter((l) => !both.has(key(l)) && this.at_ > comes(apart(plot, l.x, l.z), 5, 1)[1]),
+    ].map(at);
+  }
+  /** Shadows of a town that is changing. */
+  recast() {
+    for (const n of STILL) this.crowds[n].recast();
+  }
+  private wetOf(r: Ready): Wet {
+    const wet: Wet = this.place?.wet ?? (r.type >= 5 ? CANAL : STREAM);
+    return r.shelter ? { ...wet, shelter: r.shelter } : wet;
+  }
+
   /** This town stands from now on. */
   use(r: Ready) {
-    const size = (b: Piece): Size => this.info.town[b.kind] ?? this.info.things[b.kind] ?? [2, 2, 2];
+    this.grown();
     if (this.now && this.now !== r) Land.drop(this.now);
     this.now = r;
+    this.stand(r);
+    this.stir(r);
+  }
+  private stand(r: Ready) {
+    const size = (b: Piece): Size => this.info.town[b.kind] ?? this.info.things[b.kind] ?? [2, 2, 2];
     for (const c of Object.values(this.crowds)) c.home = r.home;
     this.folk.home = r.home;
     const { plan } = r;
@@ -299,9 +434,8 @@ export class Land {
     this.hill.visible = !!r.hill;
     if (r.hill) this.hill.geometry = r.hill;
     useShade(r.shade, 0, -60, WIDE);
-    const city = r.type >= 5;
-    const wet: Wet = this.place?.wet ?? (city ? CANAL : STREAM);
-    this.water.show(r.water, r.level, r.shelter ? { ...wet, shelter: r.shelter } : wet);
+    const wet = this.wetOf(r);
+    this.water.show(r.water, r.level, wet);
     this.water.mesh.position.y = r.level;
     // Where the water ends, seen from above; with whatever this place stands in it.
     const stand = this.place?.stands ?? [];
@@ -312,6 +446,11 @@ export class Land {
     LUX.uPool.value[1].set(0, w.z + w.w / 2, w.b, w.w / 2 + w.bend + 1);
     LUX.uPoolY.value.y = wet.ice ? -99 : r.level; // (no light dances under ice)
     this.dress();
+  }
+  /** What moves, what shines and what smokes. */
+  private stir(r: Ready) {
+    this.runs = r;
+    const { plan } = r;
     // Cars: parked, then driving, each with its own four wheels.
     const drive = plan.drive.map((d) => ({ kind: d.kind, x: 0, z: 0, tint: d.tint }));
     const parked = plan.parked.slice(0, 60 - drive.length);
@@ -384,11 +523,11 @@ export class Land {
   }
   private rock = new Matrix4();
   /** What floats goes up and down, and leans, with the swell that is under it. */
-  private float(m: Matrix4, mark: number, t: number) {
+  private float(m: Matrix4, mark: number, t: number, gone = false) {
     const e = m.elements;
     const [x, z] = [e[12], e[14]];
     const [h, sx, sz] = this.water.swellAt(x, z, t);
-    this.hulls.put(mark, m, this.now!.level + h + 0.02);
+    this.hulls.put(mark, m, gone ? -60 : this.runs!.level + h + 0.02);
     if (!h && !sx) return;
     // (A long hull lies over the short waves: it leans less than the water does.)
     this.rock.set(1, sx * 0.55, 0, 0, -sx * 0.55, 1, -sz * 0.55, 0, 0, sz * 0.55, 1, 0, 0, 0, 0, 1);
@@ -455,7 +594,7 @@ export class Land {
   private t = 0;
   tick(t: number) {
     this.t = t;
-    const p = this.now?.plan;
+    const p = this.runs?.plan;
     if (!p) return;
     this.go.forEach((g, i) => {
       const L = p.lanes[g.lane];
@@ -474,7 +613,7 @@ export class Land {
     const lit = this.dark ? this.carried : [];
     p.movers.forEach((q, i) => {
       q.at(t, this.m.identity());
-      if (this.ride[i] >= 0) this.float(this.m, this.ride[i], t);
+      if (this.ride[i] >= 0) this.float(this.m, this.ride[i], t, this.crowds.own.big < 0.5 && !this.crowds.own.stay[i]);
       const l = lit.find((c) => c.from === i);
       if (l) this.gleam.move(l.i, V.copy(l.at).applyMatrix4(this.m));
       this.crowds.own.put(i, this.m);
@@ -490,8 +629,8 @@ export class Land {
       const b = p.boats[i];
       const x = b.x + Math.sin(t * 0.05 + i * 2) * 9;
       this.m.makeRotationAxis(UP, b.ry + Math.sin(t * 0.21 + i) * 0.05).multiply(this.r.makeRotationX(Math.sin(t * 0.9 + i * 1.7) * 0.03));
-      this.m.setPosition(x, this.now!.level + 0.06 * Math.sin(t * 1.1 + i), b.z);
-      this.float(this.m, p.movers.filter((_, k) => this.ride[k] >= 0).length + i, t);
+      this.m.setPosition(x, this.runs!.level + 0.06 * Math.sin(t * 1.1 + i), b.z);
+      this.float(this.m, p.movers.filter((_, k) => this.ride[k] >= 0).length + i, t, this.crowds.moving.big < 0.5);
       mv.put(q, this.m);
     });
     if (p.rails) {
@@ -533,15 +672,17 @@ export class Land {
   mirror(r: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, w: number, h: number, scale: number, hide: Object3D[], k = 1) {
     this.gleam.points.visible = this.dark && this.gleams.length > 0;
     this.gleam.fit(h * scale, camera.fov, 2.6);
-    this.water.reflect(r, scene, camera, w, h, scale, [...hide, this.hills, this.hulls.mesh], k);
+    this.water.reflect(r, scene, camera, w, h, scale, [...hide, this.hills, this.hulls.mesh, this.old.water.mesh], k);
     this.gleam.points.visible = false;
   }
 
   dispose() {
     for (const c of Object.values(this.crowds)) c.dispose();
     this.folk.dispose();
+    this.grown();
     if (this.now) Land.drop(this.now);
     this.water.dispose();
+    this.old.water.dispose();
     this.shore.dispose();
     this.hulls.dispose();
     this.gleam.dispose();
@@ -555,6 +696,11 @@ export class Land {
 /** The village's stream, and the same water between stone walls once the town is a city. */
 const STREAM: Wet = { body: [0.05, 0.3, 0.33], shore: [0.2, 0.52, 0.46], calm: 0.05, foam: 0.35, murk: 1.5 };
 const CANAL: Wet = { body: [0.04, 0.24, 0.32], shore: [0.14, 0.44, 0.44], calm: 0.07, foam: 0.4, murk: 1.0 };
+/** What stands still, and so comes up or folds away. */
+const STILL = ["town", "green", "things", "stirs"] as const;
+/** Where something goes, in two moments: enough to tell that two of them do the same. */
+const way = (m: TownPlan["movers"][number]) => [3, 17].map((t) => (m.at(t, W.identity()), W.elements.map((v) => Math.round(v * 5)).join(" "))).join("|");
+const W = new Matrix4();
 const V = new Vector3();
 const MOVE = ["sails", "boat", "engine", "coach"];
 const LONG: Record<string, number> = { hatch: 6, saloon: 7, jeep: 6.2, van: 7, lorry: 7.8, bus: 11.4, auto: 3.2, tram: 18 };

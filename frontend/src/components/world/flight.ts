@@ -202,7 +202,10 @@ export class Flight {
       }
       this.table[i] = s;
     }
+    this.half = this.gone(mid);
   }
+  /** How far the clock says it is where the way out meets the way home: exactly there, or the plane would twitch. */
+  private half = 0;
   /** Units a flight's length: out and back (for the tests). */
   speeds: [number, number] = [0, 0];
 
@@ -271,7 +274,7 @@ export class Flight {
     const one = this.out === this.back;
     const L = one ? this.long : curve.long;
     // (A new building may have made the way home a little longer or shorter.)
-    const u = Math.min(L, Math.max(0, one || away ? s : ((s - this.L1) / this.L2) * L));
+    const u = Math.min(L, Math.max(0, one ? s : away ? (s / this.half) * L : ((s - this.half) / (this.table[STEPS] - this.half)) * L));
     curve.at(u, at);
     if (this.tier >= 2 && !away) at.addScaledVector(this.shift, smooth(span(t, this.swapAt, 1)));
     // Its nose follows the path, looked at over a few units so nothing twitches; its wings tilt with the bend.

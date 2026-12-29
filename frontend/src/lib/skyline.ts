@@ -37,6 +37,14 @@ export function buildingFor(level: number): number {
   return b;
 }
 
+/** How far the next building is, when an answer left yours as it was: "2 steps to the Factory". Nothing once you have the last one. DRAFT. */
+export function stepsTo(before: number, after: number): string | null {
+  const b = buildingFor(after);
+  if (buildingFor(before) !== b || b === BUILDING_NAMES.length - 1) return null;
+  const n = BUILDING_LOW[b + 1] - after;
+  return `${n} ${n === 1 ? "step" : "steps"} to the ${BUILDING_NAMES[b + 1].replace("The skyline", "Skyline")}`;
+}
+
 /** A place's name on its own: "the fishing harbour" becomes "Fishing harbour". */
 export const placeTitle = (name: string) => {
   const s = name.replace(/^the /, "");

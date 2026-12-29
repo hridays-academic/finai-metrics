@@ -40,7 +40,8 @@ import { FRONT, NEAR_SIDE, groundAt, stroll } from "./plan";
 import { HAZE, wearHour, worldHour } from "./light";
 import { LAMPS, LUX, Lux, type Skin } from "./lux";
 import { Cones } from "./mist";
-import { flightTimes, getSeat } from "../../lib/rise";
+import { flightTimes, getSeat, LIGHT_UP } from "../../lib/rise";
+import { BACK, GROWN } from "./wave";
 import { Birds } from "./birds";
 import { Air } from "./air";
 import { Circuit, MIDDLE, Tiny, TINY } from "./tiny";
@@ -141,15 +142,6 @@ const WIDE_CLOUDS: [number, number, number, number][] = [
   [-104, 52, -250, 1.1], [168, 34, -260, 1.3], [-190, 38, -280, 1.4], [30, 66, -320, 1.2], [-60, 78, -360, 1.4], [120, 80, -390, 1.5],
   [-112, -10, 60, 0.6], [118, -14, 74, 0.6], [6, -26, 96, 0.6], [-14, -34, 150, 0.55],
 ];
-/** And the field of them below it: near ones small, far ones large, no gaps. They gather when it is above them and part again before it comes down. */
-const FIELD: [number, number, number, number][] = [];
-const FIELD_DOWN = 12; // (its highest tops, below the plane)
-for (let d = 30, j = 0; d < 560; j++) {
-  const k = 0.72 + d / 190;
-  const wide = 33 * k;
-  for (let x = -(d + 70) + (j % 2) * wide * 0.5; x < d + 50; x += wide) FIELD.push([x + 5 * Math.sin(j * 4.1 + x), -20.4 * k - 4.5 * (1 + Math.sin(x * 0.7 + j * 2.1)), 12 - d, k]);
-  d += 10.5 * k;
-}
 const cloudsOver = (height: number) => Math.max(74, height * 0.9 + 48);
 /** The Earth's size, as seen from above the clouds. */
 const GLOBE = 2200;
@@ -172,6 +164,15 @@ function rubberBall() {
   return g;
 }
 
+/** One of the day's upgrades, moving to its place beside a new building. */
+interface Moved {
+  q: number;
+  g: Object3D;
+  at: Vector3;
+  s: number;
+  to: Vector3;
+  s2: number;
+}
 /** What is above zero of a number, with a round corner this wide instead of a sharp one. */
 const soft = (d: number, w: number) => (d <= -w ? 0 : d >= w ? d : (d + w) ** 2 / (4 * w));
 /** Up softly, held, and down again: from 0 at the start to 0 at `long`. */
@@ -217,7 +218,6 @@ export class WorldEngine {
   private deck = new Group(); // the clouds an 85 and a 100 fly through
   private high = new Group(); // a 100's
   private wide = new Group(); // an 85's
-  private field = new Group(); // the clouds below an 85 at its furthest point
   private veil: HTMLDivElement; // a 100: white for a moment, going through the clouds
   private starRow = new Group();
   private stars = 0;
@@ -303,13 +303,7 @@ export class WorldEngine {
     // An 85's: some it passes on the way, and at its furthest point a field of them below, close together as far as you see.
     const wild = (i: number) => [0.1, -0.5, 0.7, 3.0, -0.2, 2.5, 0.4][i % 7] + i * 0.05;
     stand(this.wide, WIDE_CLOUDS, (i) => i * 4 + 1, wild);
-    for (const [i, n] of [1, 5, 0].entries()) {
-      const o = kinds[n].getObjectByProperty("isMesh", true) as Mesh;
-      const m = new InstancedMesh(o.geometry, o.material, Math.ceil((FIELD.length - i) / 3)); // (no more than there are: a spare one would stand at full size where the plane turns)
-      m.frustumCulled = false;
-      this.field.add(m);
-    }
-    this.deck.add(this.high, this.wide, this.field);
+    this.deck.add(this.high, this.wide);
     this.deck.visible = false;
     WEAR.lux = true;
     this.lux = new Lux(this.renderer, this.sky.key, this.shadowPx(), this.quality);
@@ -920,13 +914,15 @@ export class WorldEngine {
     const portrait = h > w;
     const b = this.built;
     const v = this.view;
+    // While the town grows it stands back a little, and comes in again as the wave runs out.
+    const g = this.town ? smooth(span(this.town.t, 0, 1)) * (1 - smooth(span(this.town.t, 1.5, GROWN))) : 0;
     const F = this.framedWas;
     const k = this.framed;
-    const beta = ((F ? F.pitch + ((b?.pitch ?? 8) - F.pitch) * k : b?.pitch ?? 8) + (portrait ? 1.5 + 7 * this.over : 0)) * DEG + this.tilt.y + v.rise;
+    const beta = ((F ? F.pitch + ((b?.pitch ?? 8) - F.pitch) * k : b?.pitch ?? 8) + (portrait ? 1.5 + 7 * this.over : 0)) * DEG + this.tilt.y + v.rise + 0.045 * g;
     const az = this.baseAz() + this.yaw + this.tilt.x + v.turn;
     const A = this.aside;
     const now = this.dist * A.far;
-    const d = (F ? F.dist + (now - F.dist) * k : now) * v.pull * (1 - 0.17 * v.heap);
+    const d = (F ? F.dist + (now - F.dist) * k : now) * v.pull * (1 + 0.22 * g) * (1 - 0.17 * v.heap);
     let [ax, ay] = F ? [F.x + (A.x - F.x) * k, F.y + (A.y - F.y) * k] : [A.x, A.y];
     // While the coins pour it leans towards the pile.
     ax += (this.heapAt.x - ax) * 0.4 * v.heap;
@@ -1077,7 +1073,7 @@ export class WorldEngine {
     if (!b) return;
     const own = b.lamps.map((l) => l.clone().applyMatrix4(b.group.matrixWorld));
     for (const { f } of this.made) for (const l of f.lamps ?? []) own.push(l.clone().applyMatrix4(f.group.matrixWorld));
-    const street = (this.tiny && !this.entering ? [] : this.land.lamps.slice()).sort((p, q) => p.distanceTo(b.door) - q.distanceTo(b.door));
+    const street = (this.tiny && !this.entering ? [] : this.land.lit().slice()).sort((p, q) => p.distanceTo(b.door) - q.distanceTo(b.door));
     const size = b.radius > 24 ? 4 : 3.2;
     this.glows.set([...own, ...street].map((p) => ({ p, size })));
     const near = own.slice().sort((p, q) => p.distanceTo(b.door) - q.distanceTo(b.door));
@@ -1112,6 +1108,7 @@ export class WorldEngine {
   /** The building for a level, with its cloth or name, and small extras for each level within a type. */
   private place(level: number) {
     const type = buildingFor(level);
+    if (type !== this.builtType || !this.keep) this.townStands();
     const old = this.built;
     this.aimLow(type);
     // The same building again only needs its trimmings; a new one was usually made ready beforehand.
@@ -1247,13 +1244,65 @@ export class WorldEngine {
   private setTown(type: number) {
     if (this.townType === type || !this.built) return;
     this.townType = type;
-    this.land.use(this.stock.get(type)?.town ?? this.land.build(this.townSize(type, this.built)));
+    const next = this.stock.get(type)?.town ?? this.land.build(this.townSize(type, this.built));
+    if (this.keep && this.land.now) {
+      // The old town stands until your building is finished; then the new one grows out from it.
+      this.land.grow(next);
+      this.town = { t: -1, clear: false, go: false, n: 0 };
+      return;
+    }
+    this.land.use(next);
     this.land.root.visible = true;
     this.lux.stillOld = this.farOld = true;
     this.stale = 2;
-    const f = this.built.foot;
-    this.ball.position.set(Math.max(f[0], -20) + 1.5, 0.62, f[3] + 1.6);
+    this.dropBall();
+  }
+  private dropBall() {
+    const f = this.built!.foot;
+    if (this.features[4] == null) this.ball.position.set(Math.max(f[0], -20) + 1.5, 0.62, f[3] + 1.6);
     this.ballV.set(0, 0);
+  }
+
+  // ---------- The town grows (phase 43, wave.ts) ----------
+
+  /** The wave's clock, whether your plot may be cleared, and whether the wave may roll. It keeps its own time: pressing Next doesn't stop it. */
+  private town: { t: number; clear: boolean; go: boolean; n: number } | null = null;
+  private growTown(dt: number) {
+    const g = this.town;
+    if (!g?.clear || (!g.go && g.t >= 0)) return;
+    const t = g.t < 0 ? Math.min(0, g.t + dt / 0.7) : g.t + dt;
+    g.t = t;
+    const came = this.land.wave(t);
+    if (came) {
+      this.gather();
+      this.dropBall();
+    }
+    this.ball.scale.setScalar(Math.max(0.001, t < BACK ? 1 - clamp01((t + 1) / 0.4) : ease(clamp01((t - BACK) / (GROWN - BACK)))));
+    g.n++;
+    if (g.n % 5 === 0) this.lights();
+    // The still shadows follow a few times a second; between two of them nobody sees the steps.
+    if (g.n % 4 === 0) {
+      this.land.recast();
+      this.lux.stillOld = true;
+      if (g.n % 12 === 0) this.farOld = true;
+    }
+    if (t >= GROWN) this.townStands();
+  }
+  /** At once, if it must (another scene, or a next result that is faster than the wave). */
+  private townStands() {
+    if (!this.town) return;
+    const late = this.land.ahead;
+    this.town = null;
+    this.land.grown();
+    if (late) {
+      this.gather();
+      this.dropBall();
+    }
+    this.ball.scale.setScalar(1);
+    this.lux.stillOld = this.farOld = true;
+    this.stale = 2;
+    this.lights();
+    this.kick();
   }
 
   /** Within one type, more levels show more: flags, then bunting, then flower tubs by the door. */
@@ -1320,8 +1369,9 @@ export class WorldEngine {
     if (!this.built) return;
     const { x, z, walk } = this.pileSpot(this.pileAt);
     this.coins.root.position.set(x, 0, z);
+    if (this.heapFrom) this.coins.root.position.lerp(this.heapFrom.at, 1 - this.heapFrom.k);
     this.coins.room = walk - z;
-    this.starRow.position.set(x, this.coins.height + 2.4, z);
+    this.starRow.position.copy(this.coins.root.position).setY(this.coins.height + 2.4);
   }
 
   private placeFeatures() {
@@ -1404,7 +1454,7 @@ export class WorldEngine {
   /** Everyone: the crowd (it grows with the building), the upgrades' own people and the town's. */
   private gather() {
     const b = this.built;
-    if (!b) return;
+    if (!b || this.land.ahead) return; // (nobody new before the streets are there)
     const list: Goer[] = [];
     const n = Math.min(26, 1 + this.level);
     // They keep to the pavement by the road, off the flower beds and the coins (plan.ts sets where it runs).
@@ -1445,6 +1495,7 @@ export class WorldEngine {
   }
   private stand(state: WorldState) {
     this.stop();
+    this.townStands();
     this.level = Math.max(0, Math.min(LEVEL_MAX, state.level));
     this.fresh = true; // repairs, cloth and sign start again
     for (const { f } of this.made) scrap(f.group);
@@ -1504,6 +1555,7 @@ export class WorldEngine {
     try {
       if (tier >= 4) return await this.nothing();
       if (this.reduced) {
+        this.melt();
         this.swap(q, tier, to);
         this.setCoinsBy(tier);
         this.drawStars();
@@ -1516,12 +1568,27 @@ export class WorldEngine {
     }
   }
 
+  /** Less motion: the picture there was fades softly into the new one. */
+  private melt() {
+    this.draw();
+    const was = document.createElement("canvas");
+    was.width = this.canvas.width;
+    was.height = this.canvas.height;
+    was.getContext("2d")?.drawImage(this.canvas, 0, 0);
+    was.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+    this.canvas.after(was);
+    const gone = was.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 800, easing: "ease-in-out", fill: "forwards" });
+    if (gone) gone.onfinish = () => was.remove();
+    else was.remove();
+  }
+
   private settle() {
     this.hurry = false;
     this.view = { pull: 1, rise: 0, turn: 0, pan: 0, lift: 0, heap: 0 };
     this.framedWas = null;
     this.framed = 1;
     this.rebuild.end();
+    this.heapFrom = null;
     if (this.leaving) {
       this.stage.remove(this.leaving.group);
       scrap(this.leaving.group);
@@ -1650,20 +1717,6 @@ export class WorldEngine {
    * the plane and at home, are mixed by how much it has joined, so it is a
    * single move from start to end.
    */
-  /** How far an 85's field of clouds has gathered: 0 none, 1 all, the far ones first. */
-  private gather85(k: number) {
-    if (k === this.gathered) return;
-    this.gathered = k;
-    this.field.visible = k > 0;
-    const [m, at, turn, size] = [new Matrix4(), new Vector3(), new Quaternion(), new Vector3()];
-    FIELD.forEach(([x, y, z, s], i) => {
-      const own = smooth(span(k, 0.4 * Math.max(0, 1 + z / 400), 0.6 + 0.4 * Math.max(0, 1 + z / 400)));
-      turn.setFromAxisAngle(UP, 0.22 * Math.sin(i * 2.7) + (i % 2) * Math.PI);
-      (this.field.children[i % 3] as InstancedMesh).setMatrixAt(Math.floor(i / 3), m.compose(at.set(x, y - 14 * (1 - own), z), turn, size.setScalar(Math.max(0.001, s * own))));
-    });
-    for (const c of this.field.children as InstancedMesh[]) c.instanceMatrix.needsUpdate = true;
-  }
-  private gathered = -1;
   private async fly(q: number, tier: number, to: number, onQuiet?: () => void) {
     if (this.circuit) {
       this.circuit = null;
@@ -1688,19 +1741,17 @@ export class WorldEngine {
     let parked: Quaternion | null = null;
     let C = start.clouds;
     const above = tier <= 1;
-    const all = F.away + F.home + F.pour;
+    // When it keeps its shape nothing is built: a band of light runs up it once.
+    const calm = above ? 0.45 : 0.1; // (the light waits until the camera has come to rest)
+    const still = changed ? F.home : calm + LIGHT_UP;
+    const wave = changed ? GROWN - 0.15 : 0;
+    const all = F.away + still + wave + F.pour;
     const swapAt = flight.swapAt;
     flight.clouds(false, C, this.deck.position);
     this.deck.rotation.y = start.az;
     this.deck.visible = above;
     this.high.visible = tier === 0;
     this.wide.visible = tier === 1;
-    this.gather85(0);
-    // The field of clouds is there only when the town below changes with the building: it gathers over a second and parts over another.
-    if (tier === 1) {
-      flight.furthest(at);
-      this.field.position.set(0, at.y - FIELD_DOWN - C, 0);
-    }
     if (this.globe) {
       this.globe.visible = false;
     }
@@ -1712,6 +1763,8 @@ export class WorldEngine {
     let poured = false;
     let bricks = 0;
     let was = 0;
+    let moved: Moved[] = [];
+    let trimmed = false;
     if (this.plane) {
       this.plane.root.visible = true;
       this.plane.throttle = 1;
@@ -1730,8 +1783,17 @@ export class WorldEngine {
         this.pileAim = this.coins.count + TIER_POINTS[tier];
         if (above) this.pileAt = this.pileAim; // (nobody sees it from up there)
         this.framed = above ? 1 : 0;
+        const stood = this.made.map(({ q, f }) => ({ q, g: f.group, at: f.group.position.clone(), s: f.group.scale.x }));
+        const heap = this.coins.root.position.clone();
+        const sub = this.level - BUILDING_LOW[this.builtType];
         feature = this.swap(q, tier, to);
+        trimmed = changed || Math.min(3, sub) === Math.min(3, to - BUILDING_LOW[this.builtType]);
         this.keep = false;
+        // What you earned before moves to the new building's own places: folded away, and out again there.
+        if (changed) {
+          moved = stood.filter((m) => m.g.position.distanceTo(m.at) > 0.3).map((m) => ({ ...m, to: m.g.position.clone(), s2: m.g.scale.x }));
+          this.heapFrom = { at: heap, k: 0 };
+        }
         if (feature) feature.group.userData.full = feature.group.scale.x;
         this.popIn(feature?.group, 0);
         const site = this.site();
@@ -1743,7 +1805,9 @@ export class WorldEngine {
           C = site.clouds;
           flight.clouds(true, C, this.deck.position);
         }
-        this.rebuild.begin(this.leaving, this.built!, this.builtType, new Color(TIER_COLOURS[tier]).getHex(), tier);
+        const colour = new Color(TIER_COLOURS[tier]).getHex();
+        if (changed) this.rebuild.begin(this.leaving, this.built!, this.builtType, colour);
+        else this.rebuild.light(this.built!, colour, tier);
         this.placePile();
       }
       if (!quiet && s >= F.word) {
@@ -1817,7 +1881,6 @@ export class WorldEngine {
         cam.quaternion.setFromRotationMatrix(chase);
         cam.updateMatrixWorld();
       }
-      if (tier === 1) this.gather85(changed ? Math.min(span(t, swapAt - 0.19, swapAt - 0.015), 1 - span(t, swapAt + 0.015, swapAt + 0.2)) : 0);
       if (tier === 1) this.wide.position.y = 52 * (1 - smooth(span(t, 0.02, 0.3))); // (They come down into the picture on the way up.)
       this.steered = true;
 
@@ -1849,12 +1912,22 @@ export class WorldEngine {
 
       // Home: apart, together, coins, and last of all the question's upgrade.
       if (swapped && s > F.away - 0.1) {
-        const h = span(s, F.away - 0.1, F.away + F.home);
-        const up = this.rebuild.at(h);
-        const n = Math.floor(up * (this.rebuild.floors + 3));
-        if (n > bricks && h > 0.27) {
-          bricks = n;
-          if (!this.hurry) SKY_SOUND.brick();
+        const h = span(s, F.away - 0.1, F.away + still);
+        if (changed) {
+          const up = this.rebuild.at(h);
+          const n = Math.floor(up * (this.rebuild.floors + 3));
+          if (n > bricks && h > 0.27) {
+            bricks = n;
+            if (!this.hurry) SKY_SOUND.brick();
+          }
+          if (this.town) {
+            this.town.clear = true;
+            if (h >= 1) this.town.go = true;
+          }
+        } else {
+          const k = span(s, F.away + calm, F.away + still);
+          this.rebuild.rise(k);
+          this.popIn(this.trim, trimmed ? 1 : span(k, 0.1, 0.5));
         }
         building = true;
         if (!above && this.pileAt !== this.pileAim) {
@@ -1863,7 +1936,7 @@ export class WorldEngine {
           this.placePile();
         }
         // The coins come when the building stands, and the view leans towards them.
-        const p = s - F.away - F.home;
+        const p = s - F.away - still - wave;
         if (p >= 0 && !poured) {
           poured = true;
           void this.pourCoins(tier);
@@ -1875,11 +1948,32 @@ export class WorldEngine {
           this.plane.root.visible = k < 1;
         }
         this.popIn(feature?.group, span(h, 0.8, 1));
-        this.roofReady(h > 0.74);
-      } else if (swapped && !building) this.rebuild.at(0);
+        this.roofReady(!changed || h > 0.74);
+        if (changed) {
+          this.heapFrom = h < 0.6 ? { at: this.heapFrom!.at, k: smooth(span(h, 0, 0.6)) } : null;
+          this.placePile();
+          for (const m of moved) this.shift(m, h);
+        }
+      } else if (swapped && !building) {
+        if (changed) {
+          this.rebuild.at(0);
+          for (const m of moved) this.shift(m, 0);
+        }
+      }
       this.shadowDirty = true;
     });
   }
+  /** Something you earned earlier, from the old building's side to the new one's. */
+  private shift(m: Moved, h: number) {
+    const gone = h < 0.5;
+    m.g.position.copy(gone ? m.at : m.to);
+    const k = gone ? 1 - smooth(span(h, 0, 0.2)) : smooth(span(h, 0.74, 0.96));
+    m.g.scale.setScalar(Math.max(0.001, k * (gone ? m.s : m.s2)));
+    m.g.visible = k > 0.001;
+    m.g.updateMatrixWorld(true);
+  }
+  /** Where the pile stood before the building changed: it slides over from there. */
+  private heapFrom: { at: Vector3; k: number } | null = null;
   /** The pour. It goes on by itself after the last of the stream, while you read on: the last coins are still settling. */
   private async pourCoins(tier: number) {
     const { long, step } = this.coins.pour(TIER_POINTS[tier], tier);
@@ -2467,7 +2561,8 @@ export class WorldEngine {
   private frame = (now: number) => {
     if (this.disposed || this.asleep) return;
     this.raf = requestAnimationFrame(this.frame);
-    const busy = this.anims.length > 0 || !!this.drag || this.ballV.lengthSq() > 0.01 || getDaylight().moving || this.boxMoving || this.coins.active || (!this.reduced && !this.tilt.equals(this.tiltTo));
+    if (this.town) this.growTown(Math.min(0.1, this.lastTick ? (now - this.lastTick) / 1000 : 0));
+    const busy = !!this.town?.clear || this.anims.length > 0 || !!this.drag || this.ballV.lengthSq() > 0.01 || getDaylight().moving || this.boxMoving || this.coins.active || (!this.reduced && !this.tilt.equals(this.tiltTo));
     this.quiet = !busy && !this.inEffect;
     // Reduced motion: a picture now and then is enough, once the still one is finished (or a change would fade in for seconds).
     if (this.reduced && !busy && this.lastDraw && now - this.lastDraw < 250 && (this.quality !== "high" || this.resting.settled)) return;

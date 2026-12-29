@@ -103,7 +103,7 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 
-export const LEAN_FRAG = /* glsl */ `
+export const leanFrag = (wave: string) => /* glsl */ `
 precision highp float; precision mediump sampler2DArray;
 ${SCREEN_GLSL}
 uniform float uPost; uniform float uExp; uniform float uFade; uniform float uLampOn; uniform float uLitAll;
@@ -116,10 +116,11 @@ varying vec2 vLight; varying vec3 vAmb; uniform sampler2D uDay; uniform sampler2
 varying vec3 vAt;
 #endif
 #ifdef GROUND
-uniform sampler2D uBase; uniform vec4 uBaseAt; uniform vec4 uHazeAt; uniform vec4 uMist;
+uniform sampler2D uBase; uniform vec4 uBaseAt; uniform vec4 uBandAt; uniform vec3 uBand; uniform vec4 uHazeAt; uniform vec4 uMist;
+${wave}
 #endif
 #ifdef CUT
-uniform vec4 uCut; uniform vec4 uWash;
+uniform vec4 uCut; uniform vec4 uWash; uniform float uKeen;
 #endif
 #ifdef ROOMS
 varying vec4 vPane; varying vec3 vWay;
@@ -128,6 +129,9 @@ float within(vec2 f, vec2 a, vec2 b, vec2 w) { vec2 k = clamp((f - a) / w + 0.5,
 const vec4 STYLES[4] = vec4[4](vec4(0.27, 0.22, 0.82, 0.0), vec4(0.16, 0.26, 0.84, 1.0), vec4(0.24, 0.03, 0.80, 0.0), vec4(0.03, 0.32, 0.86, 1.0));
 #endif
 void main() {
+  #ifdef GROUND
+  if (elsewhere(vAt.xz)) discard;
+  #endif
   #ifdef CUT
   #ifdef ONE_SIDE
   if (!gl_FrontFacing && vAt.y < uCut.x - 4.0) discard;
@@ -167,9 +171,10 @@ void main() {
   #endif
   o = mix(o, glass, glassK);
   #ifdef CUT
-  o += uWash.rgb * exp(-pow((vAt.y - uWash.w) / (uCut.w * 0.11 + 0.8), 2.0)) * 0.3;
+  { float k = exp(-pow((vAt.y - uWash.w) / (uCut.w * 0.11 + 0.8), 2.0)); o = mix(o, uWash.rgb, min(0.7, k * uKeen * 0.42)) + uWash.rgb * k * 0.3; }
   #endif
   #ifdef GROUND
+  if (uBand.x + uBand.y + uBand.z > 0.0) { vec2 e = max(uBandAt.xy - vAt.xz, vAt.xz - uBandAt.zw); float d = length(max(e, 0.0)); o += uBand * col * exp(-d * d / 60.0); }
   // (The ground is few and wide triangles: its haze is worked out here.)
   { float away = length(vAt - cameraPosition); o = mix(o, vFog.rgb, clamp(smoothstep(uHazeAt.x, uHazeAt.y, away) * uHazeAt.z + (uHazeAt.w > 0.001 ? exp(-max(vAt.y, 0.0) * uMist.z) * uHazeAt.w * (1.0 - exp(-away * uMist.w)) : 0.0), 0.0, 0.97)); }
   #else

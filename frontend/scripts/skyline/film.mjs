@@ -1,11 +1,12 @@
 // Phase 27: film one result in the lab page and cut it into a strip of stills.
-//   node scripts/skyline/film.mjs <out> "<name>|<query>|<js>|<seconds>|<WxH>" ...   (EVERY=0.4 seconds between stills)
+//   node scripts/skyline/film.mjs <out> "<name>|<query>|<js>|<seconds>|<WxH>" ...   (EVERY=0.4 seconds between stills, FROM=5 seconds left out at the start)
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, rmSync } from "node:fs";
 const [out, ...jobs] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const every = Number(process.env.EVERY ?? 0.4);
+const from = Number(process.env.FROM ?? 0);
 const b = await chromium.launch({ executablePath: process.env.PW_CHROMIUM, args: ["--use-gl=angle", "--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"] });
 for (const job of jobs) {
   const [name, query, js, secs = "6", size = "1440x900"] = job.split("|");
@@ -28,7 +29,7 @@ for (const job of jobs) {
   const dir = `${out}/${name}-frames`;
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir);
-  execFileSync("ffmpeg", ["-loglevel", "error", "-ss", String(at), "-t", secs, "-i", file, "-vf", `fps=${1 / every}`, `${dir}/%02d.png`]);
+  execFileSync("ffmpeg", ["-loglevel", "error", "-ss", String(at + from), "-t", secs, "-i", file, "-vf", `fps=${1 / every}`, `${dir}/%02d.png`]);
   rmSync(file);
   const f = readdirSync(dir).sort().map((x) => `${dir}/${x}`);
   execFileSync("node", ["scripts/skyline/tile.mjs", `${out}/${name}.png`, width > height ? "4" : "8", width > height ? "640" : "260", ...f], { stdio: "inherit" });

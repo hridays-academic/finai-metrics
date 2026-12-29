@@ -19,6 +19,8 @@ interface Props {
   /** Sends the answer to be looked at again (phase 41). Not given when there is nothing to ask about. */
   onLow?: () => Promise<void>;
   busy?: boolean;
+  /** How far the next building is, when this answer left yours as it was (phase 43). */
+  steps?: string | null;
 }
 
 /** One line from the question to its idea (phase 38): the idea's name, between stars, in bold. */
@@ -26,7 +28,7 @@ function Link({ text }: { text: string }) {
   return <>{text.split("*").map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</>;
 }
 
-export default function ResultBar({ result: r, answer, continueLabel, onContinue, onLow, busy = false }: Props) {
+export default function ResultBar({ result: r, answer, continueLabel, onContinue, onLow, busy = false, steps }: Props) {
   const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     btn.current?.focus({ preventScroll: true });
@@ -83,6 +85,7 @@ export default function ResultBar({ result: r, answer, continueLabel, onContinue
           ))}
         </div>
       )}
+      {steps && <p className="sky-steps">{steps}</p>}
       <p className="sky-low" role="status">
         {low === "sent" ? "Sent. We will look at this score again. Today's score stays the same." : low === "failed" ? "That didn't send. Try again." : ""}
       </p>

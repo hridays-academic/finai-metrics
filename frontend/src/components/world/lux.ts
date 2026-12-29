@@ -41,7 +41,7 @@ import {
   type Object3D,
   type WebGLRenderer,
 } from "three";
-import { LEAN_FRAG, leanVert } from "./lean";
+import { leanFrag, leanVert } from "./lean";
 import { LIGHT, SCREEN_GLSL } from "./materials";
 import { REAL, type Baked } from "./real";
 import { noiseSquare, paintDetail, thru } from "./surface";
@@ -73,6 +73,13 @@ export const LUX = {
   /** How far the town has rolled out from your building (Home, engine.enter): all of it, except for a second after Play. */
   uGrow: { value: 1e6 },
   uFarAt: { value: new Vector4(400, 400, 2048, 0) }, // w: 1 when there is one
+  /** A bigger town takes a smaller one's place (grow.ts): how far from your building it has come, and that building's ground (x0, z0, x1, z1). */
+  uWave: { value: -1e4 },
+  /** The light that runs up your building when it keeps its shape (rebuild.ts), as it lies on the ground: whose ground, and its colour. */
+  uBandAt: { value: new Vector4(0, 0, 0, 0) },
+  uBand: { value: new Vector3(0, 0, 0) },
+  uKeen: { value: 0 }, // how much more the panes catch of it: nothing in a rebuild
+  uWaveAt: { value: new Vector4(0, 0, 0, 0) },
   uLampOn: REAL.uLampOn,
   uBounce: REAL.uBounce,
   uLampPos: REAL.uLampPos,
@@ -132,6 +139,14 @@ vec4 grown(vec4 w) {
   if (d > uGrow) w.xz *= uGrow / d;
   return w; }`;
 
+/** Two towns at once, one inside the wave and one outside it, stone by stone (wave.ts): uSide 1 is the new one, -1 the old, 0 neither (always there). */
+export const WAVE_GLSL = /* glsl */ `uniform float uWave; uniform vec4 uWaveAt; uniform float uSide;
+bool elsewhere(vec2 p) {
+  if (uSide == 0.0) return false;
+  const float s = 1.1; vec2 c = floor(p / s); vec2 q = (c + 0.5) * s; vec2 e = max(uWaveAt.xy - q, q - uWaveAt.zw); float d = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0);
+  bool here = d + (1.0 + 0.1 * abs(d)) * fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453) * step(-0.5, d + 0.5) < uWave;
+  return uSide > 0.0 ? !here : here; }`;
+
 const VERT = /* glsl */ `
 attribute vec4 _mat; attribute vec4 color;
 varying vec3 vAt; varying vec3 vN; varying vec4 vCol; varying vec4 vSkin; varying vec2 vTile; varying float vSeed;
@@ -190,6 +205,7 @@ void main() {
   #ifdef TINTED
   // Painted parts (models/kit.py marks them) take this one's own colour.
   vCol.rgb = _mat.y > 0.9995 ? iTint.rgb * vCol.rgb : vCol.rgb; vPart = floor(iTint.a * 0.5); vSeed = iTint.a - vPart * 2.0;
+  if (vPart > 63.5) vPart = 1000.0 + m[3].y + (vPart - 64.0) * 0.1; // (going up or coming down: how high its walls stand now)
   #endif
   #ifdef BAKED
   vLight = uv1;
@@ -201,6 +217,9 @@ const FRAG = /* glsl */ `
 precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow;
 ${SCREEN_GLSL}
 uniform float uPost; uniform float uExp; uniform vec4 uMist; uniform vec2 uStir;
+#ifdef GROUND
+${WAVE_GLSL}
+#endif
 varying vec3 vAt; varying vec3 vN; varying vec4 vCol; varying vec4 vSkin; varying vec2 vTile; varying float vSeed;
 #ifdef TINTED
 varying float vPart;
@@ -219,12 +238,12 @@ float dance(vec2 p) { vec2 a = textureLod(uNoise, p * 0.11 + uTime * 0.012, 1.0)
 #ifdef BAKED
 varying vec2 vLight; uniform sampler2D uDay; uniform sampler2D uDark; uniform float uDarkMax;
 #endif
-uniform sampler2D uBase; uniform vec4 uBaseAt;
+uniform sampler2D uBase; uniform vec4 uBaseAt; uniform vec4 uBandAt; uniform vec3 uBand;
 #if defined(RUST) || defined(AGED)
 varying vec3 vSelf;
 #endif
 #ifdef CUT
-uniform vec4 uCut; uniform vec4 uWash;
+uniform vec4 uCut; uniform vec4 uWash; uniform float uKeen;
 #endif
 
 // One pixel picture. Each pixel keeps a hard edge exactly one screen pixel soft: nothing swims, nothing blurs.
@@ -432,9 +451,13 @@ void main() {
   N = normalize(vN); // both sides of a leaf are lit as the crown is
   #endif
   vec3 V = normalize(cameraPosition - vAt); float away = length(cameraPosition - vAt);
+  #ifdef GROUND
+  if (elsewhere(vAt.xz)) discard;
+  #endif
   #ifdef TINTED
   // A near and a plainer version change places by a short dissolve (city.ts): the dots one of them leaves out, the other draws.
-  if (vPart > 0.5) { float g = grain(floor(gl_FragCoord.xy)); if (vPart < 32.5 ? g > vPart / 32.0 : g <= (vPart - 32.0) / 32.0) discard; }
+  if (vPart > 500.0) { vec3 b = vec3(1.1, 0.62, 1.1); float row = floor(vAt.y / b.y); vec2 c = floor((vAt.xz + mod(row, 2.0) * b.xz * 0.5) / b.xz); if ((row + fract(sin(dot(vec3(c, row), vec3(12.9898, 78.233, 37.719))) * 43758.5453) * 2.6) * b.y > vPart - 1000.0) discard; }
+  else if (vPart > 0.5) { float g = grain(floor(gl_FragCoord.xy)); if (vPart < 32.5 ? g > vPart / 32.0 : g <= (vPart - 32.0) / 32.0) discard; }
   #endif
   #ifdef CUT
   // The rebuild (rebuild.ts): brick by brick, this far up and no further.
@@ -456,7 +479,10 @@ void main() {
   vec2 tx = vTile * 64.0; vec2 dx = dFdx(tx), dy = dFdy(tx);
   #ifdef ROOMS
   vec2 vTile_ = vTile; float layer_ = layer;
-  vec4 pane = vec4(0.0); float paneK = 0.0;
+  vec4 pane = vec4(0.0); float paneK = 0.0; float band_ = 0.0;
+  #ifdef CUT
+  band_ = exp(-pow((vAt.y - uWash.w) / (uCut.w * 0.11 + 0.8), 2.0));
+  #endif
   if (layer > 59.5) {
     vec2 f = fract(vTile); vec2 w = max(fwidth(vTile), vec2(1e-3)); float glassK = 1.0; vec2 at = vTile; vec3 bar = vec3(0.8); float barK = 0.0; float hid = 1.0; vec3 clear_ = vec3(1.0);
     if (layer > 62.5) {
@@ -484,6 +510,9 @@ void main() {
       if (sl > 0.0) o += uSunCol * ggx(clamp(dot(N, normalize(uSunDir + V)), 0.0, 1.0), sl, nv, 0.12) * sl * 0.04 * shade(N, 1.0, away);
       if (barK > 0.0) o = mix(o, bar * (skyLight(N) * uSkyK * ao + uSunCol * 0.31831 * sl * (sl > 0.0 ? shade(N, sl, away) : 0.0)), barK);
       pane = vec4(o * hid, 1.0 + uLampOn * lit * 0.35 * (1.0 - barK)); paneK = glassK;
+      #ifdef CUT
+      pane += vec4(uWash.rgb * 0.7, 0.3) * band_ * uKeen;
+      #endif
       if (paneK > 0.999) {
         #ifdef USE_FOG
         pane.rgb = haze(pane.rgb, -V, away);
@@ -705,7 +734,16 @@ void main() {
   #endif
   #ifdef CUT
   // The result's colour runs once up the new walls.
-  o += uWash.rgb * exp(-pow((vAt.y - uWash.w) / (uCut.w * 0.11 + 0.8), 2.0)) * (0.16 + smoothstep(0.03, 0.3, length(fwidth(vN))) * 1.5);
+  #ifndef ROOMS
+  float band_ = exp(-pow((vAt.y - uWash.w) / (uCut.w * 0.11 + 0.8), 2.0));
+  #endif
+  o = mix(o, uWash.rgb * 1.1, min(0.8, band_ * uKeen * 0.42)); o += uWash.rgb * band_ * (0.16 + smoothstep(0.03, 0.3, length(fwidth(vN))) * 1.5);
+  #ifdef GLASSY
+  alpha = max(alpha, min(0.75, band_ * uKeen * 0.5));
+  #endif
+  #endif
+  #ifdef GROUND
+  if (uBand.x + uBand.y + uBand.z > 0.0) { vec2 e = max(uBandAt.xy - vAt.xz, vAt.xz - uBandAt.zw); float d = length(max(e, 0.0)); o += uBand * base * exp(-d * d / 60.0); }
   #endif
   float ask = glow * uLampOn;
   #ifdef ROOMS
@@ -720,6 +758,7 @@ void main() {
 
 const LEAN_DEFINES = new Set(["BAKED", "BONES", "TINTED", "ROOMS", "GROUND", "COAT", "GLASSY", "LEAFY", "STAYS"]);
 const LEAN_VERT = leanVert(BONES_GLSL, LAMPS, GROW_GLSL);
+const LEAN_FRAG = leanFrag(WAVE_GLSL);
 
 export type Skin = "solid" | "coat" | "glass" | "leaf";
 export interface Wear {
@@ -1159,6 +1198,7 @@ export class Lux {
 
   material(skin: Skin, baked: Baked | null = null, w: Wear = {}): ShaderMaterial {
     const uniforms: Record<string, IUniform> = { ...LUX, uFade: { value: 1 }, uLitAll: this.litAll };
+    if (w.ground) uniforms.uSide = { value: 0 };
     if (w.bones) uniforms.uBones = w.bones;
     if (baked) Object.assign(uniforms, { uDay: { value: baked.day }, uDark: { value: baked.dark }, uDarkMax: { value: baked.darkMax } });
     const m = new ShaderMaterial({ defines: this.defines(skin, !!baked, w), uniforms, ...this.program(), side: skin === "leaf" || w.both ? DoubleSide : FrontSide, transparent: skin === "glass", depthWrite: skin !== "glass" });

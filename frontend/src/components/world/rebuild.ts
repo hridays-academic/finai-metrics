@@ -4,7 +4,8 @@
 // see fly are the ones that land.
 import { Box3, Color, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, Object3D, Quaternion, ShaderMaterial, Vector3, Vector4 } from "three";
 import type { Built } from "./buildings";
-import type { Materials } from "./materials";
+import { LUX } from "./lux";
+import { LIGHT, type Materials } from "./materials";
 import { FIT, Mesher, PAT } from "./mesher";
 
 const span = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
@@ -224,8 +225,29 @@ export class Rebuild {
     });
   }
 
+  /** Nothing is built: a band of light in the result's colour runs up the walls once. `rise` with 0 to 1; `end` when done. */
+  light(b: Built, colour: number, tier: number) {
+    this.end();
+    this.news = this.part(b.group, b.height, this.wash);
+    this.news.cut.value.x = 1e5;
+    this.lamp.set(colour).multiplyScalar(([1.7, 1.5, 1.25, 0.95][tier] ?? 1) * (1 - 0.42 * LIGHT.uNight.value));
+    this.wash.value.set(0, 0, 0, -999);
+    LUX.uBandAt.value.set(...b.foot);
+    LUX.uKeen.value = [1.6, 1.35, 1.15, 0.85][tier] ?? 1;
+  }
+  private lamp = new Color();
+  rise(t: number) {
+    if (!this.news) return;
+    const h = this.news.height;
+    // It comes in at the foot, runs up evenly, and is gone past the top.
+    const k = smooth(span(t, 0, 0.14)) * (1 - smooth(span(t, 0.78, 1)));
+    this.wash.value.set(this.lamp.r * k, this.lamp.g * k, this.lamp.b * k, -h * 0.06 + h * 1.16 * (0.6 * t + 0.4 * smooth(t)));
+    const low = smooth(span(t, 0, 0.18)) * (1 - smooth(span(t, 0.3, 1))) * 0.5;
+    LUX.uBand.value.set(this.lamp.r * low, this.lamp.g * low, this.lamp.b * low);
+  }
+
   /** Ready to start: the old building stands, the new one is there but unseen. */
-  begin(old: Built | null, now: Built, type: number, colour: number, tier: number) {
+  begin(old: Built | null, now: Built, type: number, colour: number) {
     this.end();
     const f = now.foot;
     const h = now.height;
@@ -237,7 +259,7 @@ export class Rebuild {
     if (old && old !== now) {
       this.olds = this.part(old.group, old.height, this.none);
       this.low = -2;
-    } else this.low = h * (tier === 3 ? 0.72 : tier === 2 ? 0.55 : 0.3);
+    } else this.low = h * 0.3;
     this.news = this.part(now.group, h, this.wash);
     this.news.cut.value.x = this.olds ? -9 : h + 4 + this.edge;
 
@@ -412,6 +434,8 @@ const yOut = this.olds ? tall * (1 - hash(i + 40)) : this.low + (h - this.low) *
   }
 
   end() {
+    LUX.uBand.value.set(0, 0, 0);
+    LUX.uKeen.value = 0;
     this.restore(this.olds);
     this.restore(this.news);
     this.olds = this.news = null;

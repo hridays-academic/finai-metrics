@@ -27,7 +27,7 @@ import {
 import { useGlide } from "../../hooks/useGlide";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import { ON_PREVIEW_HOST } from "../../lib/features";
-import { BUILDING_NAMES, buildingFor, clockLeft, forcedStills, forgetRun, LEVEL_MAX, markPlayedHere, MAX_DAY, runKey, shareText, stillUrl, useNoClock, TIER_POINTS } from "../../lib/skyline";
+import { BUILDING_NAMES, buildingFor, clockLeft, forcedStills, forgetRun, LEVEL_MAX, markPlayedHere, MAX_DAY, runKey, shareText, stillUrl, useNoClock, TIER_POINTS, stepsTo } from "../../lib/skyline";
 import { formatDay } from "../../lib/leagueFormat";
 import { getSound, setSound } from "../../lib/prefs";
 import { skyLoad } from "../../lib/skyLoad";
@@ -801,6 +801,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
 
         {step === "result" && result && (
           <ResultBar result={result} answer={result.tier < 4 ? result.plan ?? answers.current.find((a) => a.t === t)?.text : null} continueLabel={t < turns ? (typed ? "Next" : "Grow the business") : typed ? "Finish" : "See who it was"} onContinue={next} busy={busy}
+            steps={typed ? stepsTo(levelAfter(results.filter((r) => r.t < t)), levelAfter(results.filter((r) => r.t <= t))) : null}
             onLow={ideas && result.tier > 0 && result.tier < 4 ? () => skylineTooLow(day.n, t, answers.current.find((a) => a.t === t)?.text ?? result.plan ?? "") : undefined} />
         )}
         {step === "finishing" && <div className="sky-turn-skeleton" aria-busy="true" aria-label="Saving your day" />}

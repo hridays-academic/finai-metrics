@@ -17,11 +17,14 @@ export interface FlightTimes {
 }
 export const FLIGHT: FlightTimes[] = [
   { out: 3.8, top: 2, back: 2, home: 2.4, pour: 4.2, word: 3.7, stay: 1.7, fill: 0.7 },
-  { out: 2.8, top: 1.2, back: 1.6, home: 2, pour: 3.3, word: 2.6, stay: 1.8, fill: 0 },
+  { out: 3.6, top: 1.6, back: 2.5, home: 2.2, pour: 3.3, word: 3.3, stay: 1.9, fill: 0 }, // (phase 43: calmer, and still shorter than a 100)
   { out: 2, top: 0.6, back: 1.2, home: 1.7, pour: 2.4, word: 1.7, stay: 1.6, fill: 0 },
   { out: 1.2, top: 0.5, back: 0.8, home: 1.3, pour: 1.6, word: 0.9, stay: 1.4, fill: 0 },
   { out: 1.4, top: 0, back: 0.6, home: 0, pour: 0, word: 0.45, stay: 1.35, fill: 0 },
 ];
+
+/** Phase 43: when your building keeps its shape, a band of light runs up it once instead of it being built again (seconds). */
+export const LIGHT_UP = 1.3;
 
 /** Test tools only: 0.75, 1 or 1.25 times the speed, for this visit. */
 let pace = 1;

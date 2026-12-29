@@ -11,9 +11,9 @@ afterEach(() => setFlightSpeed(1));
 
 describe("the flight", () => {
   it("takes the time each result should (phase 32; the coins come after the building since phase 35)", () => {
-    expect([0, 1, 2, 3, 4].map((t) => Math.round(flightLength(t) * 10) / 10)).toEqual([14.4, 10.9, 7.9, 5.4, 2]);
+    expect([0, 1, 2, 3, 4].map((t) => Math.round(flightLength(t) * 10) / 10)).toEqual([14.4, 13.2, 7.9, 5.4, 2]);
     setFlightSpeed(1.25);
-    expect(flightLength(1)).toBeCloseTo(8.72);
+    expect(flightLength(1)).toBeCloseTo(10.56);
   });
 
   for (const site of SITES)
@@ -52,6 +52,11 @@ describe("the flight", () => {
         expect(most).toBeLessThan(site.height > 50 ? 330 : 190);
       });
 
+  it("an 85 is calm, and still shorter than a 100 (phase 43)", () => {
+    const time = (t: number) => FLIGHT[t].out + FLIGHT[t].top + FLIGHT[t].back + FLIGHT[t].home;
+    expect(time(1)).toBeGreaterThan(9.5);
+    expect(time(1)).toBeLessThan(time(0));
+  });
   it("goes further for a better answer", () => {
     const long = [0, 1, 2, 3].map((t) => new Flight(t, 1, SITES[0]).long);
     expect([...long].sort((a, b) => b - a)).toEqual(long);

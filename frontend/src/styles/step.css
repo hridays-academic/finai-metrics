@@ -1811,6 +1811,13 @@
   color: var(--text);
 }
 /* What became of "Too low?": nothing, and no room, until it is tapped. */
+/* How far the next building is, when this one stayed as it was. */
+.sky-steps {
+  margin: 10px 0 0;
+  font-size: var(--text-sm, 14px);
+  font-weight: 600;
+  color: var(--ink-2, inherit);
+}
 .sky-low {
   margin: 10px 0 0;
 }

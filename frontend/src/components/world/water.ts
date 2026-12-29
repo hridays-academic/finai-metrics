@@ -44,7 +44,7 @@ import {
   type Object3D,
   type WebGLRenderer,
 } from "three";
-import { GROW_GLSL, LUX } from "./lux";
+import { GROW_GLSL, LUX, WAVE_GLSL } from "./lux";
 import { LIGHT } from "./materials";
 
 export type RGB = [number, number, number];
@@ -101,11 +101,13 @@ uniform sampler2D uMap; uniform vec4 uMapAt; uniform vec3 uShore; uniform vec4 u
 uniform vec3 uHor; uniform vec3 uMid; uniform vec3 uTop_; uniform vec3 uGlow; uniform vec3 uBodyDir; uniform float uNight; uniform float uPlain;
 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSkyK; uniform samplerCube uSky; uniform vec3 uHaze; uniform vec4 uHazeAt; uniform vec3 uBody; uniform vec4 uDrop; uniform float uLampOn; uniform vec4 uLampPos[6]; uniform vec3 uLampCol[6];
 ${SWELL}
+${WAVE_GLSL}
 float rnd(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 vec3 skyAt(float y) { float h = clamp(y, 0.0, 1.0); return mix(mix(uHor, uMid, smoothstep(0.0, 0.26, h)), uTop_, smoothstep(0.16, 0.8, h)); }
 /* How deep, and how far from the nearest thing that stands in it. */
 vec2 bed(vec2 p) { vec2 g = (p - uMapAt.xy) * uMapAt.z; vec2 e = abs(g - 0.5) * 2.0; if (uMapAt.w < 0.5 || max(e.x, e.y) > 0.995) return vec2(uKind.z, 9.0); return mix(texture2D(uMap, g).rg, vec2(uKind.z, 9.0), smoothstep(0.93, 0.995, max(e.x, e.y))); }
 void main() {
+  if (elsewhere(vAt.xz)) discard;
   vec3 V = cameraPosition - vAt; float away = length(V); V /= away; vec2 p = vAt.xz; vec2 dx = dFdx(p), dy = dFdy(p); float wide = max(length(dx), length(dy)), thin = max(min(length(dx), length(dy)), 1e-4);
   float sea = openK(p.y); vec2 b = bed(p); float deep = b.x, off = b.y;
   // Wind: large soft patches where it is rougher or smoother, lighter or darker.
@@ -284,6 +286,7 @@ export class Water {
       uTop_: LIGHT.uTop,
       uGlow: LIGHT.uSunGlow,
       uBodyDir: LIGHT.uSunDir,
+      uSide: { value: 0 },
       uNight: LIGHT.uNight,
     };
     const m = new ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor });
@@ -303,6 +306,11 @@ export class Water {
     u.uOpen.value = w.open ? 1 : 0;
   }
 
+  /** The town that is leaving: its water, seen in the same mirror (land.ts). */
+  beside(w: Water) {
+    for (const k of ["uMirror", "uMirrorOn", "uTexM"]) this.uniforms[k] = (this.mesh.material as ShaderMaterial).uniforms[k] = w.uniforms[k];
+    return this;
+  }
   /** Another town's river: the same water in a new bed, so nothing has to be made ready again. */
   show(g: BufferGeometry, level: number, w: Wet) {
     this.mesh.geometry = g;
@@ -407,7 +415,7 @@ export class Shore {
   private static readonly N = 1280;
   private deep: WebGLRenderTarget;
   private way: WebGLRenderTarget;
-  readonly map: WebGLRenderTarget;
+  map: WebGLRenderTarget;
   private cam = new OrthographicCamera();
   private scene = new Scene();
   private eye = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -415,6 +423,14 @@ export class Shore {
   private quad = new Mesh(new PlaneGeometry(2, 2));
   private high: ShaderMaterial;
   private near: ShaderMaterial;
+  /** The map before this one: the water of the town that is leaving still reads it. */
+  was: WebGLRenderTarget | null = null;
+  /** The next one is drawn on a paper of its own. */
+  turn() {
+    const old = this.map;
+    this.map = this.was ?? new WebGLRenderTarget(Shore.N, Shore.N, { type: HalfFloatType, format: RGBAFormat, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false });
+    this.was = old;
+  }
   constructor() {
     const paper = (depthBuffer: boolean) => new WebGLRenderTarget(Shore.N, Shore.N, { type: HalfFloatType, format: RGBAFormat, minFilter: depthBuffer ? NearestFilter : LinearFilter, magFilter: depthBuffer ? NearestFilter : LinearFilter, depthBuffer });
     this.deep = paper(true);
@@ -477,7 +493,7 @@ export class Shore {
     this.scene.clear();
   }
   dispose() {
-    for (const t of [this.deep, this.way, this.map]) t.dispose();
+    for (const t of [this.deep, this.way, this.map, this.was]) t?.dispose();
     this.high.dispose();
     this.near.dispose();
     this.quad.geometry.dispose();

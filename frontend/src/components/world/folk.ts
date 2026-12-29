@@ -342,6 +342,8 @@ export class Folk {
 
   /** Your plot and across the street (x0, z0, x1, z1). */
   home = [0, 0, 0, 0];
+  /** They step aside while the town grows: 0 nobody, 1 all of them. */
+  big = 1;
   /** px: how many pixels tall something one unit high is, one unit away. */
   tick(t: number, dt: number, camera: Camera | null, all = false, px = 1600) {
     this.turnNo++;
@@ -377,6 +379,7 @@ export class Folk {
         const d = wrap((this.heed > 0.5 ? Math.atan2(this.seen.x - o.x, this.seen.z - o.z) : (o.go.face ?? 0)) - o.dir);
         o.dir = Math.abs(d) < 0.01 && this.heed === 0 ? (o.go.face ?? 0) : o.dir + d * (1 - Math.exp(-dt * 3));
       }
+      if (this.big <= 0) return;
       const away = cam ? Math.hypot(cam.x - o.x, cam.y - o.y - 1.5, cam.z - o.z) : 40;
       const tall = (3 * o.h * px) / Math.max(away, 0.5);
       // Tiny figures are worked out every second picture; nobody can tell.
@@ -391,7 +394,7 @@ export class Folk {
         const u = this.under[o.look];
         if (u) write(u.who, u.n++, 4, (j) => (j === 0 ? i : j === 1 ? o.seed : 0));
       }
-      this.shadeAt.setXYZW(sn++, o.x, o.h, o.z, o.y < 0.6 ? 1 : 0);
+      this.shadeAt.setXYZW(sn++, o.x, o.h, o.z, o.y < 0.6 ? this.big : 0);
     });
     for (const x of every) {
       x.geo.instanceCount = x.n;
@@ -602,6 +605,7 @@ export class Folk {
 
     // ---- Into the picture the graphics card reads.
     const d = this.data;
+    const { big } = this;
     let at = row * WIDE * 4;
     for (const bi of this.order) {
       const b = B[bi];
@@ -610,10 +614,11 @@ export class Folk {
       const r = rest[b];
       for (let j = 0; j < 3; j++) {
         const a = m[j * 3] * h, c = m[j * 3 + 1] * h, e2 = m[j * 3 + 2] * h;
-        d[at++] = a;
-        d[at++] = c;
-        d[at++] = e2;
-        d[at++] = p[j] - (a * r.x + c * r.y + e2 * r.z);
+        const foot = j === 0 ? o.x : j === 1 ? o.y : o.z;
+        d[at++] = a * big;
+        d[at++] = c * big;
+        d[at++] = e2 * big;
+        d[at++] = foot + (p[j] - (a * r.x + c * r.y + e2 * r.z) - foot) * big;
       }
     }
     o.fresh = false;
