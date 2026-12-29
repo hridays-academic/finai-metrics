@@ -1,214 +1,191 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import { BUSINESS_FACTS } from "../../lib/businessFacts";
 import { useNight } from "../../lib/daylight";
 import { skyLoad } from "../../lib/skyLoad";
 import { tabBuilding, tabOwn } from "../../lib/tabIcon";
+import type { Look, Site } from "./site/site";
+import type { Answer, Say } from "./site/worker";
 
-// What you see while the 3D world comes (phase 41): a flat pixel scene drawn
-// by code, so it is there at once and sharp at any size. A little plane
-// crosses a clear sky and a building stacks up floor by floor; its height is
-// the real progress (lib/skyLoad.ts). The world then fades in over it.
-//
-// Everything that moves is a transform, so it keeps moving while the page is
-// busy making the world.
+// What you see while the 3D world comes (phase 43): a toy building site with
+// builders, a crane, a cat and a plane, and under it which place is being
+// built, how far it has come and a business fact. The site has light 3D code
+// of its own (site/), drawn in a worker, so it is there at once and never
+// stands still while the page is busy. Every line is DRAFT.
 
-export const FLOORS = 12;
-const FLOOR = 8; // a floor's height, in grid squares
-const SHED = 11;
-const TALL = SHED + FLOORS * FLOOR + 14; // with the spire
+const BRICKS = 20;
 
-type Rect = [x: number, y: number, w: number, h: number, fill: string];
-const Art = ({ rects }: { rects: Rect[] }) => (
-  <>
-    {rects.map(([x, y, w, h, fill], i) => (
-      <rect key={i} x={x} y={y} width={w} height={h} style={{ fill: `var(--${fill})` }} />
-    ))}
-  </>
-);
-
-/** One floor, its middle at 0 and its foot at 0: brick, then stone, then glass, narrower each time. */
-export function floorArt(i: number): Rect[] {
-  const band = Math.floor(i / 4);
-  const half = [17, 14, 11][band];
-  const wall = ["brick", "stone", "glass"][band];
-  const out: Rect[] = [
-    [-half, -FLOOR, half * 2, FLOOR, wall],
-    [half - 4, -FLOOR, 4, FLOOR, `${wall}-side`],
-    [-half, -FLOOR, half * 2, 1, `${wall}-line`],
-  ];
-  const n = [5, 4, 3][band];
-  const step = (half * 2 - 4) / n;
-  for (let w = 0; w < n; w++) out.push([Math.round(-half + 2 + w * step), -FLOOR + 3, 3, 4, (i * 7 + w * 5) % 6 === 0 ? "pane-off" : "pane"]);
-  return out;
-}
-
-/** What stands on top: the shed's roof, a flat one with a water tank, then a spire. */
-function roofArt(n: number): Rect[] {
-  if (n === 0) return [[-19, -2, 38, 2, "roof-dark"], [-16, -4, 32, 2, "roof"], [-12, -6, 24, 2, "roof"], [-8, -8, 16, 2, "roof"], [9, -10, 3, 5, "roof-dark"]];
-  if (n <= 4) return [[-18, -2, 36, 2, "brick-line"], [6, -4, 1, 2, "ink"], [11, -4, 1, 2, "ink"], [5, -9, 8, 5, "roof"], [5, -9, 8, 1, "roof-dark"]];
-  if (n <= 8) return [[-15, -2, 30, 2, "stone-line"], [-10, -5, 8, 3, "stone-side"], [4, -8, 1, 6, "ink"], [5, -8, 4, 3, "sun"]];
-  if (n < FLOORS) return [[-12, -2, 24, 2, "glass-line"], [-6, -5, 12, 3, "glass-side"]];
-  return [[-12, -2, 24, 2, "glass-line"], [-7, -5, 14, 3, "sun"], [-4, -8, 8, 3, "sun"], [-1, -14, 2, 6, "sun"]];
-}
-
-const SHED_ART: Rect[] = [
-  [-17, -SHED, 34, SHED, "wood"],
-  [13, -SHED, 4, SHED, "wood-side"],
-  [-17, -8, 34, 1, "wood-side"],
-  [-17, -4, 34, 1, "wood-side"],
-  [-4, -8, 8, 8, "ink"],
-  [-13, -8, 6, 4, "pane"],
-  [6, -8, 5, 4, "pane"],
-];
-const TREE: Rect[] = [[-1, -6, 2, 6, "wood-side"], [-5, -12, 10, 6, "leaf"], [-3, -15, 6, 3, "leaf"], [1, -12, 4, 6, "leaf-dark"]];
-/** Seen from the side, flying right. */
-const PLANE: Rect[] = [
-  [0, 0, 2, 5, "sun-deep"], [1, 2, 4, 3, "sun-deep"],
-  [2, 4, 18, 4, "sun"], [5, 8, 13, 1, "sun-deep"],
-  [11, 2, 5, 2, "pane"],
-  [8, 6, 8, 2, "white"], [9, 8, 7, 1, "white-side"],
-  [20, 5, 1, 2, "ink"],
-  [14, 9, 1, 1, "ink"], [13, 10, 3, 2, "ink"],
-];
-const STARS = [[6, 9], [17, 24], [29, 7], [41, 17], [58, 6], [66, 27], [77, 13], [88, 30], [94, 8], [12, 40], [50, 33], [82, 45]];
-
-/** How tall the building stands now: a floor at a time, so each is seen going up. */
-function useFloors(k: number, still: boolean): number {
-  const want = Math.min(FLOORS, Math.floor(k * FLOORS + 0.02));
-  const [n, setN] = useState(want);
-  useEffect(() => {
-    if (n >= want) return void (n > want && setN(want));
-    const id = window.setTimeout(() => setN(n + 1), 110);
-    return () => window.clearTimeout(id);
-  }, [n, want]);
-  return still ? FLOORS : n;
-}
-
-/** The size of a grid square, in whole pixels, and where the ground is. */
-function measure() {
+/** Where the site stands: above the words, in the middle. */
+function measure(night: boolean, still: boolean): Look {
   const [W, H] = [window.innerWidth, window.innerHeight];
-  const desk = W >= 1024;
-  const card = document.querySelector<HTMLElement>(".sky-game .sky-panel");
-  // On a phone the card stands at the bottom: the ground and its line stay above it.
-  const top = !desk && card?.offsetHeight ? card.getBoundingClientRect().top : H * 0.543; // (where the day's card will be)
-  const ground = desk ? Math.round(H * 0.8) : Math.round(Math.max(H * 0.3, Math.min(top - 84, H * 0.56)));
-  const u = Math.max(2, Math.min(7, Math.floor((ground - 84) / TALL)));
-  return { u, ground, desk };
+  const bar = document.querySelector(".app-header")?.getBoundingClientRect().bottom ?? 64;
+  const foot = Math.min(236, H * 0.31); // the words
+  const w = Math.min(W - 24, 900);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / (W * H)));
+  return { W, H, rect: [(W - w) / 2, bar + 10, w, Math.max(120, H - bar - foot - 14)], dpr, night, still };
+}
+
+/** Starts the site on this canvas, in a worker if the browser can. */
+function build(canvas: HTMLCanvasElement, look: Look, k: number, hear: (a: Answer) => void) {
+  let worker: Worker | null = null;
+  let site: Site | null = null;
+  let raf = 0;
+  let off = false;
+  if (typeof Worker === "function" && "transferControlToOffscreen" in canvas) {
+    worker = new Worker(new URL("./site/worker.ts", import.meta.url), { type: "module" });
+    worker.onmessage = (e: MessageEvent<Answer>) => hear(e.data);
+    worker.onerror = () => hear("failed");
+    const own = canvas.transferControlToOffscreen();
+    worker.postMessage({ is: "begin", canvas: own, look, k } satisfies Say, [own]);
+  } else {
+    void import("./site/site")
+      .then(({ Site: Made }) => {
+        if (off) return;
+        site = new Made(canvas, look);
+        site.come(at.k, at.done);
+        site.onOpen = () => hear("open");
+        site.onGone = () => hear("gone");
+        let last = 0;
+        const draw = () => {
+          const t = performance.now();
+          site!.frame(last ? Math.min(0.05, (t - last) / 1000) : 0);
+          if (!last) hear("drawn");
+          last = t;
+          if (!look.still && !off) raf = requestAnimationFrame(draw);
+        };
+        draw();
+      })
+      .catch(() => hear("failed"));
+  }
+  const at = { k, done: false };
+  return {
+    look(l: Look) {
+      worker?.postMessage({ is: "look", look: l } satisfies Say);
+      site?.size(l);
+      if (l.still) site?.frame(0);
+    },
+    come(now: number, done: boolean) {
+      Object.assign(at, { k: now, done });
+      worker?.postMessage({ is: "come", k: now, done } satisfies Say);
+      site?.come(now, done);
+    },
+    stop() {
+      off = true;
+      cancelAnimationFrame(raf);
+      worker?.terminate();
+      site?.dispose();
+    },
+  };
 }
 
 export default function LoadingScene() {
-  const { k, done } = useSyncExternalStore(skyLoad.subscribe, skyLoad.get, skyLoad.get);
+  const { k, done, show, place, open } = useSyncExternalStore(skyLoad.subscribe, skyLoad.get, skyLoad.get);
   const [gone, setGone] = useState(done);
-  const [at, setAt] = useState(measure);
+  const [drawn, setDrawn] = useState(false);
   const night = useNight();
   const still = prefersReducedMotion();
-  const floors = useFloors(k, still);
-  const box = useRef<HTMLDivElement>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const site = useRef<ReturnType<typeof build> | null>(null);
+  const began = useRef(0);
 
-  // The world fades in over it; then it goes.
+  // A new world: the site begins again.
   useEffect(() => {
-    if (!done) return setGone(false);
-    const id = window.setTimeout(() => setGone(true), 700);
-    return () => window.clearTimeout(id);
+    if (!done) setGone(false);
   }, [done]);
 
   useEffect(() => {
-    if (gone) return;
-    const on = () => setAt((old) => {
-      const now = measure();
-      return now.u === old.u && now.ground === old.ground && now.desk === old.desk ? old : now;
+    if (gone || !host.current) return;
+    began.current = performance.now();
+    setDrawn(false);
+    let last = measure(night, still);
+    // (A canvas can be given to a worker once, so each site has its own.)
+    const canvas = document.createElement("canvas");
+    host.current.replaceChildren(canvas);
+    const s = build(canvas, last, skyLoad.get().k, (a) => {
+      if (a === "drawn") setDrawn(true);
+      else if (a === "open") skyLoad.open();
+      else if (a === "gone") setGone(true);
+      else site.current = null; // (no 3D here: the words and the bar are enough)
     });
-    on();
+    site.current = s;
+    const now = skyLoad.get();
+    if (now.done) s.come(1, true);
+    const on = () => {
+      const l = measure(document.documentElement.dataset.mode === "dark", still);
+      if (JSON.stringify(l) !== JSON.stringify(last)) s.look((last = l));
+    };
     window.addEventListener("resize", on);
-    // (The card's words come a moment later, and make it taller.)
-    const id = window.setInterval(on, 400);
     return () => {
       window.removeEventListener("resize", on);
-      window.clearInterval(id);
+      site.current = null;
+      s.stop();
     };
-  }, [gone]);
+  }, [gone]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => site.current?.look(measure(night, still)), [night, still]);
+
+  // The last floor, a cheer, and it opens. A world that was here at once, or that didn't come, has no show: it fades.
+  const quick = done && (!show || still || !drawn || performance.now() - began.current < 900);
+  useEffect(() => {
+    if (!done) return site.current?.come(k, false);
+    if (!quick) site.current?.come(1, true);
+    else skyLoad.open();
+    const id = window.setTimeout(() => {
+      skyLoad.open();
+      setGone(true);
+    }, quick ? 450 : 4500); // (and if the show never ends, the world is there all the same)
+    return () => window.clearTimeout(id);
+  }, [k, done]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => tabBuilding(done ? 5 : Math.min(4, Math.floor(k * 5))), [k, done]);
   useEffect(() => tabOwn, []);
 
   if (gone) return null;
+  const share = Math.round(k * 100);
   return (
-    <div
-      ref={box}
-      className={`sky-load ${night ? "is-night" : ""} ${still ? "is-still" : ""} ${at.desk ? "is-wide" : ""}`}
-      style={{ "--u": `${at.u}px`, "--ground": `${at.ground}px` } as CSSProperties}
-      role="progressbar"
-      aria-label="Building your skyline"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Math.round(k * 100)}
-    >
+    <div className={`sky-load ${night ? "is-night" : ""} ${still ? "is-still" : ""} ${drawn ? "is-drawn" : ""} ${open ? "is-open" : ""} ${quick ? "" : "is-show"}`}>
       <Sky />
-      <div className="sky-load-land" />
-      <div className="sky-load-plane">
-        <svg viewBox="0 0 22 12" shapeRendering="crispEdges" aria-hidden="true">
-          <Art rects={PLANE} />
-          <rect className="sky-load-prop" x="21" y="2" width="1" height="8" />
-        </svg>
-      </div>
-      <Tower n={floors} />
+      <div ref={host} className="sky-load-site" aria-hidden="true" />
       <div className="sky-load-words">
-        {still && (
-          <div className="sky-load-bar" aria-hidden="true">
-            <span style={{ transform: `scaleX(${k})` }} />
+        <p className="sky-load-what" role="status">
+          Building today's place{place ? <span>: {place}</span> : null}
+        </p>
+        <div className="sky-load-far">
+          <div className="sky-load-bar" role="progressbar" aria-label="Building today's place" aria-valuemin={0} aria-valuemax={100} aria-valuenow={share}>
+            {Array.from({ length: BRICKS }, (_, i) => (
+              <i key={i} className={k * BRICKS >= i + 0.5 ? "is-in" : ""} />
+            ))}
           </div>
-        )}
-        <Facts />
+          <b aria-hidden="true">{share}%</b>
+        </div>
+        <Facts stay={done} />
       </div>
     </div>
   );
 }
 
+const STARS = [[6, 9], [17, 24], [29, 7], [41, 17], [58, 6], [66, 27], [77, 13], [88, 30], [94, 8], [12, 40], [82, 45]];
 function Sky() {
   return (
     <div className="sky-load-sky" aria-hidden="true">
       {STARS.map(([x, y]) => (
-        <i key={`${x}${y}`} style={{ left: `${x}%`, top: `${y}%` }} />
+        <i key={`${x}${y}`} style={{ left: `${x}%`, top: `${y}%` } as CSSProperties} />
       ))}
       <b />
     </div>
   );
 }
 
-function Tower({ n }: { n: number }) {
-  const roof = useMemo(() => roofArt(n), [n]);
-  return (
-    <svg className="sky-load-tower" viewBox={`-40 ${-TALL} 80 ${TALL}`} shapeRendering="crispEdges" aria-hidden="true">
-      {/* The next floor waits behind the one below it and rises into its place, with the roof on top. */}
-      {Array.from({ length: FLOORS }, (_, i) => FLOORS - 1 - i).map((i) => (
-        <g key={i} className="sky-load-floor" style={{ transform: `translateY(${-(SHED + Math.min(i, Math.max(n - 1, 0)) * FLOOR) + (n > i ? 0 : FLOOR)}px)`, visibility: i <= n ? "visible" : "hidden" }}>
-          <Art rects={floorArt(i)} />
-        </g>
-      ))}
-      <g className="sky-load-floor" style={{ transform: `translateY(${-(SHED + n * FLOOR)}px)` }}>
-        <Art rects={roof} />
-      </g>
-      <Art rects={SHED_ART} />
-      <g transform="translate(29 0)">
-        <Art rects={TREE} />
-      </g>
-      <g transform="translate(-30 0)">
-        <Art rects={TREE} />
-      </g>
-    </svg>
-  );
-}
-
-function Facts() {
+function Facts({ stay }: { stay: boolean }) {
   const [i, setI] = useState(() => Math.floor(Math.random() * BUSINESS_FACTS.length));
   useEffect(() => {
-    const id = window.setInterval(() => setI((x) => (x + 7) % BUSINESS_FACTS.length), 4500);
+    if (stay) return;
+    const id = window.setInterval(() => setI((x) => (x + 7) % BUSINESS_FACTS.length), 5500);
     return () => window.clearInterval(id);
-  }, []);
+  }, [stay]);
   return (
     <p className="sky-load-fact" key={i}>
-      {BUSINESS_FACTS[i]}
+      <b>Did you know?</b> {BUSINESS_FACTS[i]}
     </p>
   );
 }

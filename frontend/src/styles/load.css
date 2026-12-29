@@ -1,35 +1,51 @@
-/* Phase 41: the loading scene (components/skyline/LoadingScene.tsx). One grid
-   square is --u whole pixels, so every edge is sharp. Only transforms and
-   opacity move. */
+/* Phase 43: the loading screen (components/skyline/LoadingScene.tsx): a toy
+   building site with 3D code of its own, and under it what is being built,
+   how far it has come, and a business fact. */
 .sky-load {
-  --brick: #e2694f; --brick-side: #c24f3b; --brick-line: #f4efe2;
-  --stone: #f1dcae; --stone-side: #d9bd84; --stone-line: #fff6dc;
-  --glass: #37a7c4; --glass-side: #24829f; --glass-line: #d6f3fa;
-  --wood: #c98645; --wood-side: #a5682f;
-  --roof: #d24a37; --roof-dark: #a83426;
-  --pane: #dff4ff; --pane-off: #a9d3ea;
-  --leaf: #4fb35a; --leaf-dark: #37914a;
-  --sun: #ffd23f; --sun-deep: #eda91f; --white: #ffffff; --white-side: #d5deeb; --ink: #1b2748;
   --load-sky: linear-gradient(#2f86e0, #6db4ee 62%, #a6d6f5);
-  --grass: #57b85b; --earth: #226b3a;
+  --u: 4px;
   position: fixed;
   inset: 0;
-  z-index: 0;
+  /* over the world, which comes up behind it, and under the page (later on the same layer) */
+  z-index: 1;
   overflow: hidden;
   pointer-events: none;
   background: var(--load-sky);
 }
 .sky-load.is-night {
-  --brick: #a5484a; --brick-side: #7f3440; --brick-line: #d9c9b8;
-  --stone: #a9977f; --stone-side: #857462; --stone-line: #d8cbb0;
-  --glass: #2b6d96; --glass-side: #1d5075; --glass-line: #8fc4dc;
-  --wood: #8a5b38; --wood-side: #6a4428;
-  --roof: #96383a; --roof-dark: #722a30;
-  --pane: #ffd76a; --pane-off: #35507e;
-  --leaf: #2c7a55; --leaf-dark: #205f47;
-  --white: #d5dcf2; --white-side: #a3aed2; --ink: #0b1230;
   --load-sky: linear-gradient(#0a1450, #15298c 62%, #2443ae);
-  --grass: #2d7d58; --earth: #123a3a;
+}
+.sky-load-site {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.sky-load-site canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sky-load.is-drawn .sky-load-site {
+  opacity: 1;
+  transition: opacity 160ms linear;
+}
+/* It opens: the camera flies into the site while the real place comes up behind it. */
+.sky-load.is-open {
+  opacity: 0;
+  transition: opacity 620ms cubic-bezier(0.5, 0, 0.4, 1) 80ms;
+}
+.sky-load.is-open .sky-load-words {
+  opacity: 0;
+  transition: opacity 160ms linear;
+}
+.sky-load.is-still.is-open {
+  transition: opacity 300ms linear;
+}
+body:has(.sky-load.is-show.is-open) .world-host {
+  animation: sky-load-in 780ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes sky-load-in {
+  from { transform: scale(1.07); }
 }
 .sky-load-sky i,
 .sky-load-sky b {
@@ -46,113 +62,116 @@
 }
 /* The sun, or the moon: a round of squares. */
 .sky-load-sky b {
-  --s: calc(var(--u) * 3);
-  right: 12%;
-  top: 15%;
-  width: calc(var(--s) * 3);
-  height: calc(var(--s) * 3);
+  right: 9%;
+  top: 14%;
+  width: 45px;
+  height: 45px;
   background: #fff2b8;
-  box-shadow: 0 0 0 0 transparent;
   clip-path: polygon(16.6% 0, 83.4% 0, 83.4% 16.6%, 100% 16.6%, 100% 83.4%, 83.4% 83.4%, 83.4% 100%, 16.6% 100%, 16.6% 83.4%, 0 83.4%, 0 16.6%, 16.6% 16.6%);
 }
 .is-night .sky-load-sky b {
   background: #f1f4ff;
 }
-.sky-load.is-wide .sky-load-sky b {
-  right: auto;
-  left: 8%;
-}
-.sky-load-land {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: var(--ground);
-  bottom: 0;
-  background: linear-gradient(var(--grass) 0 0) 0 0 / 100% calc(var(--u) * 3) no-repeat, var(--earth);
-}
-.sky-load-tower {
-  position: absolute;
-  left: calc(50% - var(--u) * 40);
-  bottom: calc(100% - var(--ground));
-  width: calc(var(--u) * 80);
-  overflow: visible;
-}
-.sky-load.is-wide .sky-load-tower {
-  left: calc(round(down, 34vw, 1px) - var(--u) * 40);
-}
-.sky-load-floor {
-  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.3, 1);
-}
-.sky-load-plane {
-  position: absolute;
-  left: 0;
-  top: 17%;
-  width: calc(var(--u) * 22);
-  animation: sky-load-fly 11s linear infinite;
-}
-.sky-load-plane svg {
-  display: block;
-  width: 100%;
-}
-.sky-load-prop {
-  fill: var(--white-side);
-  transform-origin: 21.5px 6px;
-  animation: sky-load-spin 160ms steps(2) infinite;
-}
-@keyframes sky-load-fly {
-  from { transform: translate3d(-24vw, 0, 0); }
-  to { transform: translate3d(106vw, 0, 0); }
-}
-@keyframes sky-load-spin {
-  to { transform: scaleY(0.2); }
+@media (min-width: 1024px) {
+  .sky-load-sky b {
+    width: 72px;
+    height: 72px;
+  }
 }
 .sky-load-words {
   position: absolute;
-  top: calc(var(--ground) + var(--u) * 3 + 12px);
-  left: 20px;
-  right: 20px;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: min(236px, 31vh);
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 12px;
   text-align: center;
+  color: #ffffff;
+  font-family: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
 }
-.sky-load.is-wide .sky-load-words {
-  left: 4vw;
-  right: auto;
-  width: 60vw;
+.sky-load-what {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.sky-load-far {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(440px, 100%);
+}
+.sky-load-far b {
+  min-width: 4ch;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+/* A row of bricks, one for every 5%. */
+.sky-load-bar {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 2px;
+  padding: 7px 3px 3px;
+  background: #12204a;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+.sky-load-bar i {
+  position: relative;
+  height: 15px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.sky-load-bar i.is-in {
+  background: linear-gradient(#f58a6f 0 3px, #e2694f 3px 11px, #b94a35 11px);
+}
+.sky-load-bar i.is-in::before {
+  content: "";
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  top: -3px;
+  height: 3px;
+  background: #f79c84;
 }
 .sky-load-fact {
-  max-width: 44ch;
-  margin: 0 auto;
-  font: 600 16px/1.35 "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
-  color: #ffffff;
+  max-width: 46ch;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
   text-wrap: balance;
   animation: sky-load-word 400ms ease both;
 }
-.sky-load.is-wide .sky-load-fact {
-  font-size: 19px;
+.sky-load-fact b {
+  font-weight: 700;
 }
 @keyframes sky-load-word {
   from { opacity: 0; }
 }
-.sky-load-bar {
-  width: min(280px, 70%);
-  height: 12px;
-  margin: 0 auto 12px;
-  border: 2px solid #ffffff;
-  background: var(--ink);
-}
-.sky-load-bar span {
-  display: block;
-  height: 100%;
-  background: var(--sun);
-  transform-origin: 0 50%;
-}
-.sky-load.is-still :is(.sky-load-plane, .sky-load-prop, .sky-load-fact) {
+.sky-load.is-still .sky-load-fact {
   animation: none;
 }
-.sky-load.is-still .sky-load-plane {
-  transform: translate3d(12vw, 0, 0);
+@media (min-width: 1024px) {
+  .sky-load-what {
+    max-width: none;
+    font-size: 26px;
+  }
+  .sky-load-fact {
+    font-size: 17px;
+  }
 }
-.sky-load.is-still .sky-load-floor {
-  transition: none;
+/* A low window: the fact makes way for the building. */
+@media (max-height: 520px) {
+  .sky-load-fact {
+    display: none;
+  }
 }
 /* Before the page's code is here: only the sky. */
 html[data-first="sky"] body:has(#root:empty) {
@@ -162,7 +181,22 @@ html[data-first="sky"] body:has(#root:empty) {
 html[data-first="sky"][data-mode="dark"] body:has(#root:empty) {
   background: linear-gradient(#0a1450, #15298c 62%, #2443ae);
 }
-/* What the building is called, and the clock, come with the world. */
-.sky-stage.is-world.is-loading .sky-hud {
-  opacity: 0;
+/* While it loads there is nothing to press that can't work yet: the card, and what the building is called, come with the world. */
+.sky-game.is-coming :is(.sky-panel, .sky-hud) {
+  visibility: hidden;
+}
+.sky-game.has-come.step-intro .sky-panel {
+  animation: sky-come 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 420ms both; /* once the camera is nearly in */
+}
+@keyframes sky-come {
+  from { opacity: 0; transform: translateY(24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-game.has-come.step-intro .sky-panel {
+    animation: none;
+  }
+}
+/* A question whose clock is running stays, even after a refresh: then the words make way for it. */
+body:has(.sky-game.step-play) .sky-load-words {
+  display: none;
 }

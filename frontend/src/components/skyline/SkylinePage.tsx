@@ -160,6 +160,8 @@ export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | n
   // Previews: any day in any place (#/skyline?day=6&place=snow).
   const at = tools ? placeParam() : null;
   const placed = day && at ? { ...day, place: { id: at, name: today?.places?.find((p) => p.id === at)?.name ?? at } } : day;
+  const where = placed?.place?.name ?? null;
+  useEffect(() => skyLoad.where(where), [where]);
   const goTo = (id: string | null) => {
     if (!day) return;
     forgetRun(day.n);
@@ -176,7 +178,7 @@ export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | n
         </section>
       )}
       {!day && !none && !error && (
-        <div className="sky-game" aria-busy="true" aria-label="Loading today's Skyline">
+        <div className="sky-game is-coming" aria-busy="true" aria-label="Loading today's Skyline">
           <div className="sky-stage sky-loading-stage" />
           <div className="sky-panel g-panel">
             <div className="sky-loading" />
@@ -232,6 +234,11 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
   const tiers = results.map((r) => r.tier);
   const year = brief?.year ?? day.start_year;
   const last = typed ? turns - 1 : 5;
+  // While the place is being built there is no card, except for a question whose clock is running (phase 43).
+  const load = useSyncExternalStore(skyLoad.subscribe, skyLoad.get, skyLoad.get);
+  const coming = typed && !load.open && step !== "play";
+  const waited = useRef(false);
+  if (coming) waited.current = true;
   const built = step === "end" ? last : step === "moving" ? t : t - 1;
   const initial = useMemo<BuildOpts>(
     () => (day.played ? stageAfter(day.trade, day.played.tiers, last, 2020) : stageAfter(day.trade, [], 0, day.start_year)),
@@ -654,7 +661,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
 
   return (
     <div
-      className={`sky-game step-${step} ${step === "result" ? "has-answer-bar" : ""} ${typed ? "is-typed" : ""} ${effect && typed ? "is-aside" : ""} ${step === "end" ? `end-${ending}` : ""}`}
+      className={`sky-game step-${step} ${coming ? "is-coming" : waited.current ? "has-come" : ""} ${step === "result" ? "has-answer-bar" : ""} ${typed ? "is-typed" : ""} ${effect && typed ? "is-aside" : ""} ${step === "end" ? `end-${ending}` : ""}`}
       onClick={step === "moving" || effect ? skipEffects : undefined}
     >
       <Stage ref={stage} initial={initial} label={sceneLabel} onMode={setMode} world={typed} named={ideas} place={day.place?.id}>

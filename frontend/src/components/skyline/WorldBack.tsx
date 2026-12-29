@@ -87,11 +87,11 @@ const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state,
       const own = host.current!;
       theirs.adopt({ frame: () => box.current(), onSlow: () => slowed.current(), tiny: false });
       if (ON_PREVIEW_HOST) (window as { sky?: WorldEngine }).sky = theirs;
-      const here = () => {
+      const here = (show = false) => {
         if (cancelled) return;
         engine.current = theirs;
         setMode("3d");
-        skyLoad.done();
+        skyLoad.done(show);
         onMode?.("3d");
       };
       const still = prefersReducedMotion();
@@ -102,7 +102,7 @@ const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state,
       } else {
         // Not all here yet: the block fades into the loading scene, inside the same movement.
         own.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: still ? 200 : 700, easing: "ease-in", fill: "none" });
-        theirs.enter(true).then(here, () => !cancelled && setMode("stills"));
+        theirs.enter(true).then(() => here(true), () => !cancelled && setMode("stills"));
       }
       return () => {
         cancelled = true;
@@ -136,7 +136,7 @@ const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state,
         made.world(latest.current);
         engine.current = made;
         setMode("3d");
-        if (!tiny) skyLoad.done();
+        if (!tiny) skyLoad.done(true);
         else {
           // The town comes while the block turns, unless the line is slow: then only once Play is pressed.
           const line = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
