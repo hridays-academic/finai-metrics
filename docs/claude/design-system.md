@@ -540,3 +540,21 @@ The sun, moon and stars are drawn behind everything solid (`sky.ts`), however fa
 - Only the snowy town has mountains behind it. Hills that carry something (train line, terraces, slopes of the bay) are low and planted all over.
 - Changed: blossom, canals, autumn, jungle, rice, cliffs, bay, island. The other twelve were looked at and left.
 - The largest town (`type >= 7`) has fewer far trees: `ranks.test.ts` holds the number of pieces.
+
+## Phase 44, part B: Blossom town's own buildings (branch `skyline`, preview only)
+
+In Blossom town your nine buildings are built the town's way: dark timber, paper windows, swept tiled roofs with deep eaves, lanterns, a split curtain
+in the company's blue, a stone foot. A tea hut at first, at last a tower with an eave on every tier. Every other place keeps the usual nine.
+
+- **What is the same:** the plan, the door, the sign's place and size, the goods, the upgrades, the coin pile, the flights and every rule. A local
+  building only changes how it looks, so nothing else needs to know. What differs in numbers (where the roof upgrade stands) is `LOCAL` in `world/heroes.ts`.
+- **Where:** `models/heroes_blossom.py` (eight functions; the ninth building is the last two together). Files go to `public/models/blossom/`, and only that town
+  fetches them, in place of the usual ones. `models/make.sh hero <name> style=blossom`, then `lean`, then `models/make.sh windows style=blossom`.
+- **Another place:** a `heroes_<place>.py` with the same eight names, a line in `STYLES` (`models/heroes.py`), a line in `LOCAL`, then its still pictures
+  (`scripts/skyline/world-stills.mjs`) and the faults with `PLACE=<id>`.
+- **Traps:** a roof has to have boards where the roof upgrade stands (`deck_up`), or a billboard floats over the slope. Nothing may hang where the
+  sign's cloth or the window taps go. No temple, shrine or real building is copied.
+- **Looks checked:** a wall goes up to the underside of its roof (`wroof` closes the slit). On the towers half the bays are paper, a quarter plaster, a
+  quarter glass: all glass reads as dark panels by day. Plaster and paper stand 0.1 off the glass, or they flicker from far away.
+- **Smoky paper:** a local building is baked with `sharp=True` (`kit.light_map`). Without it a square box's joined corners share one direction and a big pale
+  panel goes dark towards two of them. Its day picture is saved at 78, not 88: no difference to see, and a third smaller.

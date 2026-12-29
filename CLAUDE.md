@@ -199,6 +199,9 @@ Home's small islands are `world/isles.ts` + `models/isles.py`; the loading scree
 town outwards from yours (`world/wave.ts`). Every new question must pass the five-people test (`backend/scripts/skyline_people.py`). `#/days` has every place at a glance; `&city=1` opens a full city.
 **Phase 44, part A (backgrounds; branch `skyline`, preview only):** no smooth green hills and no flat cut-outs behind a town: woods that thin out, or a real far shore
 (docs/claude/design-system.md, "Phase 44"). Eight places changed: blossom, canals, autumn, jungle, rice, cliffs, bay, island.
+**Phase 44, part B (local buildings; branch `skyline`, preview only):** in Blossom town your nine buildings are built the town's way (`models/heroes_blossom.py`,
+`models/make.sh hero <name> style=blossom`, `LOCAL` in `world/heroes.ts`). Same rules, places and sizes; only that town fetches them. The moon base and the
+underwater city wait for Hriday's yes; every other place keeps the usual nine.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

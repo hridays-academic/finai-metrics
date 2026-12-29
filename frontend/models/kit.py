@@ -1221,15 +1221,19 @@ def shade_corners(obs, samples=96, cast=None):
 from clean import clean  # noqa: E402
 
 
-def light_map(ob, path, size=2048, samples=256, night=None, angle=66):
-    """Two baked pictures for a thing that never moves: sky light with bounces, and lamp and room light at night."""
+def light_map(ob, path, size=2048, samples=256, night=None, angle=66, sharp=False):
+    """
+    Two baked pictures for a thing that never moves: sky light with bounces, and lamp and room light at night.
+    `sharp` keeps the edges of square boxes square: without it their joined corners share one direction, and a big pale
+    panel (a paper window) goes smoky towards them.
+    """
     me = ob.data
     uv = me.uv_layers.new(name="Light")
     me.uv_layers.active = uv
     pick([ob])
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.mesh.remove_doubles(threshold=0.00002, use_sharp_edge_from_normals=False)
+    bpy.ops.mesh.remove_doubles(threshold=0.00002, use_sharp_edge_from_normals=sharp)
     bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=3.0 / size, margin_method="FRACTION", area_weight=0.2, rotate_method="AXIS_ALIGNED")
     bpy.ops.object.mode_set(mode="OBJECT")
     sc = bpy.context.scene

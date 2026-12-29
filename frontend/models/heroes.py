@@ -384,8 +384,8 @@ def export(out, name, draft=False, lean=False, style=""):
         for o in goods:
             o.hide_render = True
         size = 1024 if draft else SIZE.get(name, 2048)
-        kit.light_map(made["body"], f"{out}/{name}", size, 20 if draft else 96, night=3)
-        kit.webp(f"{out}/{name}-day.npy", f"{out}/{name}-day.webp", 88)
+        kit.light_map(made["body"], f"{out}/{name}", size, 20 if draft else 96, night=3, sharp=bool(style))
+        kit.webp(f"{out}/{name}-day.npy", f"{out}/{name}-day.webp", 78 if style else 88)
         top = kit.webp(f"{out}/{name}-night.npy", f"{out}/{name}-night.webp", 88)
         json.dump({"max": top}, open(f"{out}/{name}.json", "w"))
         say("light")
