@@ -6,6 +6,7 @@
 #   models/make.sh place <harbour|snow|...> [draft] [only=a,b]            (a day's place, phase 36: models/<name>.py)
 #   models/make.sh placefolk <harbour|snow|...> [draft]                   (three people of that place's own)
 #   models/make.sh far <snow>                                      (what stands on its horizon: models/peaks.py)
+#   models/make.sh isles [draft]                                   (the small islands behind Home's block)
 #   models/make.sh windows                                                (after changing a hero's windows)
 # After any of these, run the two fault checks (npm run faults, with the dev server up): see docs/claude/design-system.md, "Phase 34".
 # A full hero bakes its light by day and by night (5 to 25 minutes); draft skips that. One at a time on a small machine.
@@ -28,6 +29,7 @@ case $kind in
     [ $T/$f.json -nt $T/started ] || { echo "Blender didn't finish: nothing was packed."; exit 1; }
     node models/pack.mjs $T public/models/places ${f}0 ${f}1 ${f}2 | grep triangles; cp $T/$f.json public/models/places/ ;;
   far) n=$1; run models/peaks.py -- $T $n; node models/pack.mjs $T public/models/places ${n}-far1 ${n}-far2 | grep triangles; cp $T/$n-far.json public/models/places/ ;;
+  isles) run models/isles.py -- $T "$@"; node models/pack.mjs $T public/models isles | grep triangles ;;
   windows) run models/windows.py -- public/models/windows.json ;;
 esac
 [[ " $* " == *" draft "* ]] || echo "Now look for faults: npm run faults (needs npx vite on 5173)"

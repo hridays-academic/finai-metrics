@@ -124,16 +124,23 @@ export class Tiny {
 }
 
 /** The plane's round trip: along the front, up, once round the block, and down where it began. */
-const WAY = new CatmullRomCurve3(
-  ([[-12, 0.02, 5.8], [-8, 0.02, 5.8], [-3, 0.35, 5.8], [4, 2.6, 6], [12, 5.6, 4.6], [17, 7.8, -2], [13.5, 9.2, -10.5], [2, 10, -14.5], [-11, 9.4, -13], [-20.5, 7.4, -6.5], [-24, 4.6, 0.6], [-21.8, 2.4, 5.2], [-17, 0.5, 5.85], [-14.2, 0.02, 5.8], [-12, 0.02, 5.8]] as [number, number, number][]).map((p) => new Vector3(...p)),
-  false,
-  "centripetal"
-);
+const P3 = (list: [number, number, number][]) => list.map((p) => new Vector3(...p));
+const UP = P3([[-12, 0.02, 5.8], [-8, 0.02, 5.8], [-3, 0.35, 5.8], [4, 2.6, 6], [12, 5.6, 4.6]]);
+const DOWN = P3([[-20.5, 7.4, -6.5], [-24, 4.6, 0.6], [-21.8, 2.4, 5.2], [-17, 0.5, 5.85], [-14.2, 0.02, 5.8], [-12, 0.02, 5.8]]);
+const ROUND = P3([[17, 7.8, -2], [13.5, 9.2, -10.5], [2, 10, -14.5], [-11, 9.4, -13]]);
+/** Clear of the block before it turns away. */
+const OUT = new Vector3(20, 9.6, 3.4);
+const line = (p: Vector3[]) => new CatmullRomCurve3(p, false, "centripetal");
+const WAY = line([...UP, ...ROUND, ...DOWN]);
 const LONG = 11.5; // seconds
 const REST = 13;
 const FIRST = 3.5;
+const step = (a: number, b: number, v: number) => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
 
-/** Now and then the plane takes off, goes round once and lands again. */
+/** Now and then the plane takes off, goes round once and lands again. When the block faces you it goes the long way, out between the islands (phase 43). */
 export class Circuit {
   private t = REST - FIRST;
   private a = new Vector3();
@@ -148,28 +155,55 @@ export class Circuit {
   readonly home = WAY.points[0].clone();
   /** Home is left: it lands if it is in the air, and doesn't go again. */
   last = false;
+  /** The way between the islands, as you see it now, and how far the block is turned from you. */
+  lanes: (() => { at: Vector3[]; turned: number } | null) | null = null;
+  private way = WAY;
+  private far: Vector3[] | null = null;
+  private long = LONG;
   get flying() {
     return this.t > REST;
+  }
+  /** It is on the long way. */
+  get out() {
+    return this.flying && !!this.far;
+  }
+
+  private begin() {
+    const l = this.lanes?.();
+    this.far = l && Math.abs(Math.atan2(Math.sin(l.turned), Math.cos(l.turned))) < 0.6 ? l.at.map((p) => p.clone()) : null;
+    this.way = this.far ? line([...UP, OUT, ...this.far, ...DOWN]) : WAY;
+    this.long = this.far ? Math.min(25, Math.max(16, this.way.getLength() / 14)) : LONG;
   }
 
   /** dt in seconds. True while it moves. */
   tick(plane: Plane, dt: number): boolean {
     if (this.last && this.t <= REST) return false;
+    const still = this.t <= REST;
     this.t += dt;
     const s = this.t - REST;
-    plane.throttle = s > -1.6 && s < LONG - 0.8 ? 1 : 0;
+    if (still && s > 0) this.begin();
+    plane.throttle = s > -1.6 && s < (s > 0 ? this.long : LONG) - 0.8 ? 1 : 0;
     if (s <= 0) return false;
+    if (this.far && !this.last) {
+      // The islands keep their place on the page while the block turns: the way to them bends along, without a jerk.
+      const l = this.lanes?.();
+      if (l) this.far.forEach((p, i) => p.lerp(l.at[i], 1 - Math.exp(-dt * 2)));
+      this.way.updateArcLengths();
+    }
     // Gently away and gently to a stop.
-    const u = Math.min(1, s / LONG);
-    const e = 0.16;
+    const u = Math.min(1, s / this.long);
+    const e = this.far ? 0.1 : 0.16;
     const k = u < e ? (u * u) / (2 * e * (1 - e)) : u > 1 - e ? 1 - (1 - u) ** 2 / (2 * e * (1 - e)) : (u - e / 2) / (1 - e);
-    const at = WAY.getPointAt(Math.min(1, k), plane.root.position);
+    const at = this.way.getPointAt(Math.min(1, k), plane.root.position);
     const near = Math.min(1, Math.min(k, 1 - k) / 0.22);
     at.addScaledVector(this.b.copy(this.home).sub(WAY.points[0]), 1 - near * near * (3 - 2 * near));
+    // (If you turn the block meanwhile, the way back may lead over it: then it stays above the roof and the tree.)
+    if (this.far) at.y += Math.max(0, 12 - at.y) * (1 - step(19, 30, Math.hypot(at.x - MIDDLE.x, at.z - MIDDLE.z))) * step(0.09, 0.15, k) * (1 - step(0.74, 0.84, k));
     at.y = Math.max(0.02, at.y); // (its wheels are never in the ground)
-    const f = WAY.getTangentAt(Math.min(0.9999, k), this.a);
-    const before = WAY.getTangentAt(Math.max(0, k - 0.03), this.b);
-    const after = WAY.getTangentAt(Math.min(1, k + 0.03), this.c);
+    const f = this.way.getTangentAt(Math.min(0.9999, k), this.a);
+    const by = this.far ? 0.018 : 0.03;
+    const before = this.way.getTangentAt(Math.max(0, k - by), this.b);
+    const after = this.way.getTangentAt(Math.min(1, k + by), this.c);
     const air = Math.min(1, Math.max(0, (at.y - 0.3) / 2.5));
     const want = Math.max(-0.6, Math.min(0.6, (before.x * after.z - before.z * after.x) * 1.25)) * air;
     this.lean += (want - this.lean) * (1 - Math.exp(-dt * 5));

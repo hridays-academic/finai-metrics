@@ -44,6 +44,7 @@ import { flightTimes, getSeat, LIGHT_UP } from "../../lib/rise";
 import { BACK, GROWN } from "./wave";
 import { Birds } from "./birds";
 import { Air } from "./air";
+import { Isles, LANES, spotAt, type View } from "./isles";
 import { Circuit, MIDDLE, Tiny, TINY } from "./tiny";
 import { loadPlace, type Place } from "./places/place";
 import { wearGround } from "./ground";
@@ -198,6 +199,7 @@ export class WorldEngine {
   isWhole = false;
   private tiny: Tiny | null = null;
   private circuit: Circuit | null = null;
+  private isles: Isles | null = null;
   private entering = false;
   private shown: () => void = () => undefined;
   private wanted: () => void = () => undefined;
@@ -427,15 +429,45 @@ export class WorldEngine {
     this.mend();
     this.openSky(0);
     this.circuit = new Circuit();
+    this.circuit.lanes = () => {
+      if (!this.isles?.here || !this.tiny || this.entering) return null;
+      const view = this.page();
+      return { at: (view.h > view.w ? LANES.tall : LANES.wide).map((l) => spotAt(l, view, new Vector3())), turned: this.yaw };
+    };
     if (this.plane) this.scene.add(this.plane.root);
     this.parkPlane();
     this.resize();
     this.lights();
     this.lux.stillOld = true;
     this.stale = 2;
+    this.isles = new Isles(this.sky, this.mats, place);
+    this.scene.add(this.isles.root);
     await this.prime();
     if (this.disposed) return;
     this.begin();
+    void this.fillSky(place).catch(() => undefined);
+  }
+  /** The small islands behind the block: nobody waits for them, and on a line that saves data they stay away. */
+  private async fillSky(place: Place | null) {
+    const isles = this.isles;
+    if (!isles || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const all = await isles.load(this.lux, place);
+    if (this.disposed || this.isles !== isles) return scrap(all);
+    for (const o of all.children) o.visible = true;
+    await this.program(all);
+    if (this.disposed || this.isles !== isles) return scrap(all);
+    // (Drawn one at a time first, so the block never stops turning.)
+    for (const o of all.children) {
+      this.once(o);
+      await this.drawn();
+      if (this.disposed || this.isles !== isles) return;
+    }
+    isles.come(all, this.reduced);
+    this.kick();
+  }
+  private page(): View {
+    const box = this.opts.frame() ?? new DOMRect(0, 0, this.vw, this.vh);
+    return { camera: this.camera, box, w: this.vw, h: this.vh, dist: this.framedWas?.dist ?? this.dist, az: this.baseAz() };
   }
   /** How much of the usual sky there is: around the block it is clear, and blue below as well. */
   private openSky(k: number) {
@@ -502,12 +534,15 @@ export class WorldEngine {
       this.dressing(t > 0.55);
       this.ball.scale.setScalar(Math.max(0.001, full * smooth(span(t, 0.3, 0.7))));
       tiny.leave(smooth(span(t, 0.05, 0.4)));
+      this.isles?.leave(smooth(span(t, 0, 0.5)));
     });
     this.framedWas = null;
     this.framed = 1;
     this.yaw = 0;
     this.tiny = null;
     tiny.dispose();
+    this.isles?.dispose();
+    this.isles = null;
     this.entering = false;
     this.inEffect--;
     this.builtAt = performance.now();
@@ -2620,6 +2655,7 @@ export class WorldEngine {
     if (this.steered) this.steered = false;
     else this.placeCamera();
     const home = !!this.tiny;
+    if (this.isles) this.isles.tick(this.clock, this.reduced ? 0 : dt * this.timeScale, this.page());
     if (!home && !this.settled && !this.reduced && !this.opts.quiet) {
       if (!busy && !this.inEffect && now - this.builtAt > 900) this.warm();
       else if (now - this.builtAt > 250) this.ask(1);
@@ -2918,6 +2954,7 @@ export class WorldEngine {
     this.rebuild.dispose();
     this.land?.dispose();
     this.tiny?.dispose();
+    this.isles?.dispose();
     LUX.uGrow.value = 1e6;
     this.air?.dispose();
     this.heroes.dispose();

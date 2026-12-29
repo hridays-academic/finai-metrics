@@ -781,6 +781,7 @@ export interface Wear {
   stays?: boolean; // ground that is there before the town rolls out (Home's block)
   pool?: boolean; // something that may lie under water
   both?: boolean; // seen from either side
+  apart?: boolean; // too far from everything for any shadow picture to reach it (Home's small islands)
 }
 export type Level = "high" | "medium" | "low";
 
@@ -1192,7 +1193,7 @@ export class Lux {
     if (TECH.normal && this.level !== "low" && skin !== "glass" && skin !== "coat") d.USE_NORMAL = "";
     if (TECH.rough && this.level !== "low" && skin !== "glass" && skin !== "coat") d.USE_ROUGH = "";
     if (TECH.ao) d.USE_AO = "";
-    if (TECH.shadow && this.shadowSize) d.USE_SHADOW = "";
+    if (TECH.shadow && this.shadowSize && !w.apart) d.USE_SHADOW = "";
     if (TECH.sss && high) d.USE_SSS = "";
     if (TECH.rim && this.level !== "low" && skin !== "glass") d.USE_RIM = "";
     if (TECH.fog) d.USE_FOG = "";
