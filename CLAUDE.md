@@ -194,6 +194,8 @@ All twenty places are made; how, and the traps: docs/claude/design-system.md, "T
 **Phase 43 (Home's sky, the building site, a town that grows in a wave; branch `skyline`, preview only):** details in docs/claude/design-system.md, "Phase 43".
 Home's small islands are `world/isles.ts` + `models/isles.py`; the loading screen is a toy building site (`components/skyline/site/`); a new building type changes the
 town outwards from yours (`world/wave.ts`). Every new question must pass the five-people test (`backend/scripts/skyline_people.py`). `#/days` has every place at a glance; `&city=1` opens a full city.
+**Phase 44, part A (backgrounds; branch `skyline`, preview only):** no smooth green hills and no flat cut-outs behind a town: woods that thin out, or a real far shore
+(docs/claude/design-system.md, "Phase 44"). Eight places changed: blossom, canals, autumn, jungle, rice, cliffs, bay, island.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

@@ -51,8 +51,7 @@ function high(o: TownSize, x: number, z: number) {
   const k = smooth(12, 130, away);
   // The valley the viaduct crosses, open to the town; round hills beyond it and to both sides.
   const open = smooth(10, 70, r.z - z) + smooth(r.half * 0.75, r.half + 30, Math.abs(x));
-  let h = k * (12 + 34 * (wild(x / 96, z / 96, 4) + 0.36)) * Math.min(1, 0.12 + open);
-  h += smooth(150, 300, away) * 26 * (wild(x / 130, z / 130, 2) + 0.55);
+  let h = k * (8 + 20 * (wild(x / 96, z / 96, 4) + 0.36)) * Math.min(1, 0.12 + open);
   // The two hills it goes into.
   const e = (Math.abs(x) - r.half - 26 * r.s) / (44 * r.s + 6);
   const f = (z - r.z) / (40 * r.s + 6);
@@ -122,14 +121,23 @@ class Autumn extends Quarter {
     // The woods: thick on the hills, a tree here and there in the valley.
     const under = (x: number, z: number, m: number) => Math.abs(z - r.z) < 4 * r.s + m && Math.abs(x) < r.half + 14 * r.s;
     const near = (x: number, z: number) => under(x, z, 3.4) || B.some((b) => b.kind !== "viaduct" && b.kind !== "tunnel" && Math.hypot(b.x - x, b.z - z) < 8.4) || G.some((g) => Math.hypot(g.x - x, g.z - z) < 4.3);
-    for (let i = 0; i < (lean ? 110 : 420); i++) {
+    for (let i = 0; i < (lean ? 130 : o.type >= 7 ? 560 : 640); i++) {
       const beside = i % 3 === 0;
-      const x = beside ? (i % 2 ? -1 : 1) * (side + 7 + chance(i, 41) * 70) : (chance(i, 42) - 0.5) * 2 * (side + 70);
-      const z = beside ? back + chance(i, 43) * (this.out.road[0] - back - 14) : back - 6 - chance(i, 44) ** 1.1 * 130;
+      const x = beside ? (i % 2 ? -1 : 1) * (side + 7 + chance(i, 41) * 70) : (chance(i, 42) - 0.5) * 2 * (side + 130);
+      const z = beside ? back + chance(i, 43) * (this.out.road[0] - back - 14) : back - 6 - chance(i, 44) ** 1.1 * 215;
       if (z > this.out.road[0] - 10 || near(x, z)) continue;
       const valley = z > r.z && Math.abs(x) < r.half * 0.8;
       if (valley && i % 4) continue;
       this.put(G, ["maplered", "mapleamber", "maplegold", "darkpine", "mapleamber", "birchgold", "maplered"][i % 7], x, z, { y: high(o, x, z) - 0.2, ry: i, s: 1 + chance(i, 45) * 0.7 });
+    }
+    // The two hills the train goes into are wooded all over, thickest on the side you see.
+    for (const q of [-1, 1]) for (let i = 0; i < (lean ? 40 : 190); i++) {
+      const [a, d] = [chance(i, 46, q) * 6.283, Math.sqrt(chance(i, 47, q))];
+      const x = q * (r.half + 26 * r.s) + Math.cos(a) * d * 62 * r.s;
+      const z = r.z + Math.sin(a) * d * 64 * r.s;
+      const line = Math.abs(z - r.z) < 4 * r.s && q * x < r.half + 12 * r.s;
+      if (line || outside(o, x, z) < 9 || B.some((b) => b.kind !== "viaduct" && Math.hypot(b.x - x, b.z - z) < 7) || G.some((g) => Math.hypot(g.x - x, g.z - z) < 3.6)) continue;
+      this.put(G, ["maplered", "mapleamber", "maplegold", "mapleamber", "darkpine"][i % 5], x, z, { y: high(o, x, z) - 0.2, ry: i, s: 0.95 + chance(i, 48) * 0.6 });
     }
   }
   /** The green: a great maple over a ring of benches, pumpkins for sale, heaps of leaves. */

@@ -71,7 +71,7 @@ function high(o: TownSize, x: number, z: number) {
   // (Far out to both sides the steps run out into one plain slope.)
   const plain = smooth(sideOf(o) + 26, sideOf(o) + 66, Math.abs(x));
   y += (Math.min(41, Math.max(0, (q - 6) * 0.5)) - y) * plain;
-  return y + 22 * smooth(104, 190, q) * (0.6 + wild(x / 90, z / 90, 5));
+  return y + 3 * smooth(104, 160, q) * wild(x / 60, z / 60, 5);
 }
 
 class Cliffs extends Quarter {
@@ -155,14 +155,14 @@ class Cliffs extends Quarter {
       this.put(B, "sailMill", x, z, { y, s: 1.35, tint: 0xffffff });
       this.mill(x, y, z, 0, 1.35, i + 40);
     }
-    for (let i = 0; i < (lean ? 30 : 120); i++) {
+    for (let i = 0; i < (lean ? 50 : 380); i++) {
       const x = (chance(i, 31) - 0.5) * 2 * (side + 90);
       const z = back - 6 - chance(i, 32) * 130;
       const q = past(o, x, z);
       const y = high(o, x, z);
       const steep = Math.hypot(high(o, x + 1.5, z) - y, high(o, x, z + 1.5) - y);
-      if (q < 9 || steep > 0.5 || B.some((b) => Math.hypot(b.x - x, b.z - z) < 7.6 * (b.s ?? 1)) || G.some((g) => Math.abs(g.x - x) < 2.6 && Math.abs(g.z - z) < 2.6)) continue;
-      this.put(G, ["olive", "cypressd", "umbrellapine", "cypressd", "olive"][i % 5], x, z, { y: y - 0.1, ry: i, s: 0.9 + chance(i, 33) * 0.4 });
+      if (q < 9 || steep > 0.85 || B.some((b) => Math.hypot(b.x - x, b.z - z) < 7.6 * (b.s ?? 1)) || G.some((g) => Math.abs(g.x - x) < 2.6 && Math.abs(g.z - z) < 2.6)) continue;
+      this.put(G, ["olive", "cypressd", "umbrellapine", "bougbush", "olive", "lavender", "olive"][i % 7], x, z, { y: y - 0.1, ry: i, s: 0.9 + chance(i, 33) * 0.4 });
     }
     // On the sea: boats with one bright sail going along the coast, some at rest, and dolphins.
     const e = edgeOf(o);

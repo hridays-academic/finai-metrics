@@ -46,7 +46,7 @@ function high(o: TownSize, x: number, z: number) {
   const k = smooth(16, 120, out);
   const mark = markOf(o, [44, 74]);
   const clear = smooth(26, 58, Math.hypot(x - mark.x, z - mark.z));
-  return (k * (16 + 30 * (wild(x / 120, z / 120, 4) + 0.3)) + smooth(24, 60, out) * crowns(x, z) * 5.5) * clear;
+  return (k * (5 + 9 * (wild(x / 120, z / 120, 4) + 0.3)) + smooth(24, 60, out) * crowns(x, z) * 5.5) * clear;
 }
 /** Crowns side by side, 0 to 1: round heads of different sizes, dark between them. */
 function crowns(x: number, z: number) {
@@ -137,11 +137,11 @@ class Jungle extends Quarter {
     }
     // The forest begins where the houses end: tall trees, then ferns under them, then the hills.
     const near = (x: number, z: number) => Math.hypot(x - mark.x, z - mark.z) < 24 * big || B.some((b) => Math.hypot(b.x - x, b.z - z) < 8.5) || G.some((g) => Math.hypot(g.x - x, g.z - z) < 4.2);
-    const n = lean ? 46 : 170;
+    const n = lean ? 60 : 300;
     for (let i = 0; i < n; i++) {
       const beside = i % 3 === 0;
-      const x = beside ? (i % 2 ? -1 : 1) * (side + 6 + chance(i, 41) * 60) : (chance(i, 42) - 0.5) * 2 * (side + 50);
-      const z = beside ? back + chance(i, 43) * (this.out.road[0] - back - 14) : back - 5 - chance(i, 44) ** 1.3 * 58;
+      const x = beside ? (i % 2 ? -1 : 1) * (side + 6 + chance(i, 41) * 60) : (chance(i, 42) - 0.5) * 2 * (side + 110);
+      const z = beside ? back + chance(i, 43) * (this.out.road[0] - back - 14) : back - 5 - chance(i, 44) ** 1.3 * 190;
       if (near(x, z) || z > this.out.road[0] - 9) continue;
       this.put(G, ["kapok", "kapok", "figtree", "treefern", "kapok"][i % 5], x, z, { y: high(o, x, z) - 0.2, ry: i, s: 1.15 + chance(i, 45) * 0.75 });
     }
@@ -197,14 +197,14 @@ export const place: Place = {
   plot: { earth: [0x6a4a34, 0x5c5a48], path: "gravel" },
   globe: { land: 0x3f9a44 },
 };
-/** Further off still: one long low hill of crowns all along the back, coarser. */
+/** Further off still: one long low line of crowns all along the back, coarser. */
 function forest(o: TownSize) {
   const step = o.lean ? 26 : 15;
   const n = Math.ceil(1440 / step);
   const back = backOf(o) - 330;
   return layLand((-n * step) / 2, back - step * 9, (n * step) / 2, back + step * 3, step, (x, z) => {
     const u = (back + step * 3 - z) / (step * 12);
-    return Math.sin(Math.min(1, u * 1.15) * Math.PI) * (52 + 26 * wild(x / 170, 9)) + wild(x / 31, z / 31, 3) * 9 * Math.min(1, u * 5) - 1;
+    return Math.sin(Math.min(1, u * 1.15) * Math.PI) * (13 + 9 * wild(x / 170, 9)) + wild(x / 31, z / 31, 3) * 9 * Math.min(1, u * 5) - 1;
   }, () => ["field"], leaves);
 }
 

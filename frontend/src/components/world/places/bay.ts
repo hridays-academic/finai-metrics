@@ -206,7 +206,7 @@ class Bay extends Quarter {
         });
       }
       // Trees on its shoulders and its top.
-      for (let i = 0; i < (lean ? 34 : 130); i++) {
+      for (let i = 0; i < (lean ? 60 : type >= 7 ? 120 : type >= 5 ? 240 : 460); i++) {
         const u = h.shore + chance(i, 31, h.side) ** 0.8 * (h.first - h.shore + h.ways * WAY + 50);
         const q = h.from - 4 + chance(i, 32, h.side) * 220;
         const [x, z] = [u * h.side, back - q];
@@ -214,8 +214,8 @@ class Bay extends Quarter {
         const steep = Math.hypot(high(o, x + 2, z) - y, high(o, x, z + 2) - y) / 2;
         const near = Math.max(0, Math.round((u - h.first) / WAY));
         const street = near < h.ways && Math.abs(u - h.first - near * WAY) < 7.4 && q < h.from + long + 8;
-        if (y < 0.6 || steep > 0.62 || street || Math.abs(z - br.z) < 13 || B.some((b) => b.kind !== "harpBridge" && Math.hypot(b.x - x, b.z - z) < (b.kind.endsWith("Flats") ? 13 : 9.4)) || G.some((g) => Math.abs(g.x - x) < 3 && Math.abs(g.z - z) < 3) || T.some((g) => Math.abs(g.x - x) < 2.4 && Math.abs(g.z - z) < 2.4)) continue;
-        this.put(G, i % 3 === 0 ? "planetree" : i % 7 === 1 ? "magnolia" : "windcypress", x, z, { y: y - 0.12, ry: 0.4 * chance(i, 5), s: 0.95 + chance(i, 33) * 0.5 });
+        if (y < 0.6 || steep > 0.8 || street || Math.abs(z - br.z) < 13 || B.some((b) => b.kind !== "harpBridge" && Math.hypot(b.x - x, b.z - z) < (b.kind.endsWith("Flats") ? 13 : 9.4)) || G.some((g) => Math.abs(g.x - x) < 3 && Math.abs(g.z - z) < 3) || T.some((g) => Math.abs(g.x - x) < 2.4 && Math.abs(g.z - z) < 2.4)) continue;
+        this.put(G, i % 9 === 4 ? "windcypress" : i % 5 === 1 ? "magnolia" : "planetree", x, z, { y: y - 0.12, ry: 0.4 * chance(i, 5), s: 0.95 + chance(i, 33) * 0.5 });
       }
     }
     // White sails: round and round on the bay behind, to and fro in front; gulls over the quay.

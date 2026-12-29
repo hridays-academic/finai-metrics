@@ -3,12 +3,9 @@
 // Canals run where other towns have back streets, with small stepped bridges
 // over them; no cars, only boats. Tall narrow houses in rose and apricot, their
 // arched windows in white stone. Behind, across an open reach, a bridge that is
-// itself a street of shops joins two islands; past them more of the city, low
-// and pale on the water.
+// itself a street of shops joins two islands; past them, over more open water,
+// the far shore: the same city further away, house by house (phase 44).
 import type { BufferGeometry } from "three";
-import type { Kit } from "../kit";
-import { S } from "../kit";
-import { PAT } from "../mesher";
 import { Sheet, SOFT } from "../ground";
 import { BLOCK_D, BLOCK_W, chance, LANE, ROAD, stroll, type Gear, type Homes, type TownPlan, type TownSize } from "../plan";
 import { seaSheet } from "../water";
@@ -55,6 +52,20 @@ function isles(o: TownSize) {
   const half = 17;
   const far = Math.min(wideOf(o) + 60, 360);
   return { x, mid, left: { x0: -far - 20, x1: x - half, z0: z1 - deep, z1 }, right: { x0: x + half, x1: far, z0: z1 - deep, z1 } };
+}
+
+/** The far shore: islands side by side with canals running in between, each with its own front line. */
+function shores(o: TownSize) {
+  const z = isles(o).left.z0 - (o.type >= 5 ? 96 : 62);
+  const end = Math.min(wideOf(o) + 150, 430);
+  const out: Cut[] = [];
+  for (let x = -end, i = 0; x < end - 20; i++) {
+    const w = 46 + chance(i, 21) * 44;
+    const z1 = z + (chance(i, 22) - 0.5) * 22;
+    out.push({ x0: x, x1: Math.min(end, x + w), z0: z1 - 52, z1 });
+    x += w + 9 + chance(i, 23) * 9;
+  }
+  return out;
 }
 
 class Canals extends Upland {
@@ -230,7 +241,7 @@ class Canals extends Upland {
       const out = q === I.left ? -1 : 1;
       let x = (out < 0 ? q.x1 : q.x0) + out * 14;
       const order = ["palace", "clockHouse", "tallHouse", "deckHouse", "hoistHouse", "tallHouse", "glassShop", "palace", "deckHouse"];
-      for (let i = 0; Math.abs(x) < Math.max(Math.abs(q.x0), Math.abs(q.x1)) - 8 && i < (o.lean ? 9 : o.type >= 7 ? 9 : 22); i++) {
+      for (let i = 0; Math.abs(x) < Math.max(Math.abs(q.x0), Math.abs(q.x1)) - 8 && i < (o.lean ? 9 : o.type >= 7 ? 34 : 44); i++) {
         const kind = order[(i * 2 + (out > 0 ? 3 : 0)) % 9];
         const w = TOWN.size[kind][0];
         x += out * (w / 2);
@@ -248,6 +259,7 @@ class Canals extends Upland {
       for (let i = 0; i < 4; i++) this.put(T, i % 2 ? "orange" : "pinklamp", (out < 0 ? q.x1 : q.x0) + out * (6.4 + i * 2.6), q.z1 - 1.6);
     }
     this.put(B, "shopBridge", I.x, I.mid, { y: 0.02 });
+    this.farShore();
     // Slim boats crossing the open water behind the town.
     for (let i = 0; i < (o.lean ? 1 : 3); i++) {
       const s = Math.min(side - 20, 120);
@@ -255,6 +267,49 @@ class Canals extends Upland {
       this.out.movers.push({ kind: i % 2 ? "cargoboat" : "slimboat", tint: CLOTH[i + 2], at: (t, m) => lap(m, t * 1.2 + i * 1.3 * s, s, za, zb, t * 0.4 + i, 0.5, WET - 0.01) });
     }
     void stroll;
+  }
+  /** Houses of every kind close along the water, uneven, taller ones and a dome or a tower behind; stairs, poles and boats before them. */
+  private farShore() {
+    const o = this.o;
+    const [B, T, G] = [this.out.build, this.out.things, this.out.green];
+    const all = shores(o);
+    (this.out as Cutted).isles!.push(...all);
+    const front = ["palace", "tallHouse", "clockHouse", "deckHouse", "cafeHouse", "tallHouse", "hoistHouse", "gardenHouse", "glassShop", "palace", "boatShed"];
+    const boats = o.lean ? 3 : 9;
+    all.forEach((q, i) => {
+      this.patch(q.x0, q.z0, q.x1, q.z1, 0, "square");
+      this.patch(q.x0, q.z1 - 0.5, q.x1, q.z1, 0.02, "stone", COPE, 0.1);
+      const mid = Math.abs(q.x0 + q.x1) / 2;
+      let n = i * 3;
+      for (let x = q.x0 + 1.5; ; n++) {
+        const kind = front[n % front.length];
+        const s = 1 + chance(n, 24) * 0.34;
+        const w = TOWN.size[kind][0] * s;
+        if (x + w > q.x1 - 1) break;
+        const deep = 6.4 * s + chance(n, 25) * 4;
+        if (chance(n, 26) < 0.1) this.put(G, "cypress", x + 2, q.z1 - deep, { ry: n, s: 1.3 });
+        else this.put(B, kind, x + w / 2, q.z1 - deep, { s, tint: TOWN.walls[kind][n % TOWN.walls[kind].length] });
+        x += (chance(n, 26) < 0.1 ? 4 : w) + (chance(n, 27) < 0.2 ? 2.4 : 0.3);
+      }
+      // Behind them, higher: long houses, and on some islands a dome or a bell tower.
+      if (o.lean) return;
+      const row = q.z1 - 26;
+      if (i % 4 === 1 && q.x1 - q.x0 > 44) this.put(B, "operaHall", (q.x0 + q.x1) / 2, row - 6, { s: 1.15, tint: 0xf6dcae });
+      else for (let x = q.x0 + 9; x < q.x1 - 8; x += 17 + chance(x, i) * 9) {
+        const k = Math.floor(chance(x, i, 28) * 5);
+        const kind = ["clockHouse", "arcadeFlats", "palace", "tallHouse", "arcadeFlats"][k];
+        this.put(B, kind, x, row - chance(x, i, 29) * 5, { s: [1.75, 1.05, 1.5, 1.8, 1.2][k], tint: WALLS[Math.floor(chance(x, i, 30) * 7)] });
+      }
+      if (mid < 240) for (let k = 0; k < 2; k++) {
+        const x = q.x0 + 8 + chance(i, k, 31) * (q.x1 - q.x0 - 16);
+        for (const d of [-2.4, 0, 2.4]) this.put(T, "stripepole", x + d, q.z1 + 1, { y: WET, tint: CLOTH[(i + k) % 2 ? 4 : 0] });
+        if (i * 2 + k < boats + 4) this.moor(k ? "cargoboat" : "slimboat", x + 0.8, q.z1 + 2.3, 0.02, i + k);
+      }
+    });
+    // Two or three boats out on the reach between.
+    const z = all[0].z1 + 30;
+    const s = Math.min(wideOf(o), 150);
+    for (let i = 0; i < (o.lean ? 1 : 3); i++) this.out.movers.push({ kind: i === 1 ? "waterbus" : "cargoboat", tint: CLOTH[(i * 2 + 1) % 6], at: (t, m) => lap(m, t * 1.6 + i * 1.4 * s, s, z - 12, z + 8, t * 0.4 + i, 0.5, WET - 0.01) });
   }
 
   // ---------- Blocks ----------
@@ -434,24 +489,7 @@ export const place: Place = {
     return { banks: s.build() as BufferGeometry, water: seaSheet(-1150, 1150, -1500, Math.ceil(z + w + 1)), level: WET, shelter: [back - 200, back - 80] };
   },
   farHaze: 0.75,
-  far(k: Kit) {
-    // More of the city across the lagoon: one low pale line of houses, a few towers, two islands of cypress.
-    const roofs = [0xc9714a, 0xb8644a, 0xd08860];
-    for (const [x0, x1, z] of [[-620, -170, -560], [-60, 260, -640], [360, 760, -590]]) {
-      k.box(x0 - 4, -1, z - 16, x1 - x0 + 8, 1.6, 34, S.white, { bev: 0 });
-      for (let x = x0, i = 0; x < x1; i++) {
-        const w = 12 + chance(i, x0) * 14;
-        const h = 13 + chance(i, x0, 2) * 14;
-        k.m.use({ c: WALLS[(i * 3 + 2) % 7], r: 0.9, p: PAT.none }).box(x, 0, z - 6, w - 0.6, h, 14, 0);
-        k.m.use({ c: roofs[i % 3], r: 0.9, p: PAT.none }).box(x - 0.5, h, z - 6.5, w + 0.4, 1.8, 15, 0);
-        if (i % 7 === 3) {
-          k.m.use({ c: 0xd9947a, r: 0.9, p: PAT.none }).box(x + 2, 0, z + 2, 6.4, h + 26, 6.4, 0);
-          k.m.use({ c: 0x6fae9a, r: 0.7, p: PAT.none }).cyl(x + 5.2, h + 26, z + 5.2, 3.6, 9, 8, 0.05);
-        }
-        x += w;
-      }
-    }
-  },
+  far() {},
   sky: { day: [0x2a8ae4, 0x78c6f2, 0xd8eef2], dusk: [0x43388c, 0xf07a7a, 0xffc07a], ground: 0xc8d4c0, clouds: 6 },
   plot: { earth: [0xdac6ac, 0xc9b498], path: "paving", sea: true },
   globe: { land: 0xf0b48c, sea: true },

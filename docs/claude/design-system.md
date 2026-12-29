@@ -530,3 +530,13 @@ The sun, moon and stars are drawn behind everything solid (`sky.ts`), however fa
 - Rule 12 (speed and size) is in the log of 25 Dec 2026, because it belongs to one computer on one day.
 - Low, looked at for the first time in this phase, had lost the harbour's islands and the desert's mesas: a copy of a material was switched to another material's program.
   A copy of a `lux.ts` material must come from `lux.ts` (`cutting`, `inAir`), or it won't follow the quality.
+
+## Phase 44, part A: the backgrounds (branch `skyline`, preview only)
+
+- **No smooth green humps and no flat cut-outs behind a town.** What closes a view is the place itself going on: more trees, thinning out
+  (`blossom.ts` woods to 340 back, `autumn.ts`, `jungle.ts`, `cliffs.ts`), or a real shore made of the same houses as the near one
+  (`canals.ts` `farShore()`: every house type, 1 to 1.34 times the size, a back row of towers and domes, gaps with canals, moored boats and
+  three boats out on the water). A far shore stays lower and quieter than the player's building.
+- Only the snowy town has mountains behind it. Hills that carry something (train line, terraces, slopes of the bay) are low and planted all over.
+- Changed: blossom, canals, autumn, jungle, rice, cliffs, bay, island. The other twelve were looked at and left.
+- The largest town (`type >= 7`) has fewer far trees: `ranks.test.ts` holds the number of pieces.

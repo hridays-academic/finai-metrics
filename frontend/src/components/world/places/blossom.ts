@@ -1,9 +1,10 @@
 // Phase 41, group A: the blossom town. Cherry trees in full flower along a
 // stream with an arched red bridge, dark roofs that turn up at the corners,
-// paper windows, cloth fish in the wind. Behind it round hills combed with rows
-// of tea, and on a mound of its own one enormous old tree with a tea platform
-// built round its trunk. Petals drift through the air.
-import { layRange, wild } from "../ground";
+// paper windows, cloth fish in the wind. Behind it one enormous old tree with a
+// tea platform built round its trunk, then low soft ground where cherry woods
+// thin out into the distance under an open sky (phase 44: no hills). Petals drift through the air.
+import { Color } from "three";
+import { wild } from "../ground";
 import { chance, type Gear, type Homes } from "../plan";
 import { lap, pose } from "./moves";
 import type { Place } from "./place";
@@ -23,20 +24,24 @@ const TOWERS: Record<string, string> = { "-3,2": "petalTower", "4,2": "terraceTo
 const BOATS = [0xfaf0dc, 0xf7a8c2, 0xf6e2a8, 0xbfe0d8];
 const KOI = [0xf0602c, 0xffffff, 0xf4a02c, 0xe8482c, 0xfff0e0];
 
-/** Tea hills: x from the middle, z from the town's back, how wide, how high. */
-const HILLS: [number, number, number, number][] = [[64, -74, 62, 17], [-168, -96, 84, 24], [168, -112, 96, 27], [16, -170, 92, 26], [-60, -210, 88, 30], [270, -80, 80, 20], [-290, -130, 90, 26], [110, -236, 110, 34], [-190, -250, 110, 36], [320, -220, 120, 34], [-380, -230, 110, 30]];
+/** Where the cherry woods stand thick, 0 to 1: groves with open meadow between, fewer and fewer the further you look. */
+const grove = (o: TownSize, x: number, z: number) => smooth(0.02, 0.2, wild(x / 58, z / 58, 11) + 0.12 - outside(o, x, z) / 1500);
+/** Low, soft ground: it only breathes, and never rises into a hill (phase 44). */
 function high(o: TownSize, x: number, z: number) {
   const away = outside(o, x, z);
   if (away <= 0) return 0;
-  const k = smooth(4, 60, away);
-  let h = 0;
-  for (const [hx, hz, r, t] of HILLS) {
-    const q = Math.hypot((x - hx) / r, (z - backOf(o) - hz) / (r * 0.72));
-    if (q < 1) h = Math.max(h, 0) + t * (0.5 + 0.5 * Math.cos(Math.PI * q)) * (h > 0 ? 0.6 : 1);
-  }
   const m = markOf(o);
   const clear = smooth(20, 44, Math.hypot(x - m.x, z - m.z) / (o.type < 5 ? 1 : 1.5));
-  return (h + (wild(x / 60, z / 60, 5) + 0.3) * 2.2) * k * clear;
+  return smooth(4, 80, away) * clear * (0.4 + 2.6 * (wild(x / 74, z / 74, 5) + 0.5) + 2 * (wild(x / 190, z / 190, 6) + 0.5));
+}
+/** Fresh green, lighter on the open meadow, pink where the petals lie under the trees. */
+const GROUND = [0x9cc86a, 0xa9cf74, 0xb6d584].map((c) => new Color(c));
+const PETALS = new Color(0xffa2c4);
+const mix = new Color();
+function meadow(o: TownSize, x: number, z: number) {
+  const k = Math.min(1.99, Math.max(0, (wild(x / 64, z / 64, 8) + 0.5) * 2));
+  mix.copy(GROUND[Math.floor(k)]).lerp(GROUND[Math.floor(k) + 1], k % 1);
+  return mix.lerp(PETALS, 0.36 * grove(o, x, z) * smooth(6, 30, outside(o, x, z)) * (0.55 + 0.45 * chance(x, z))).getHex();
 }
 
 class Blossom extends Upland {
@@ -128,35 +133,20 @@ class Blossom extends Upland {
     const G = this.out.green;
     const m = markOf(o);
     this.put(this.out.build, "greatTree", m.x, m.z, { y: o.type < 5 ? 0 : 3, ry: 0.5, s: o.type < 5 ? 1 : 1.6 });
-    // Rows of tea round each hill, one above the other, on the side you see.
+    // Cherry woods on low ground: thick behind the houses, thinning into the distance until only a tree here and there is left.
     const back = backOf(o);
-    const far = o.lean ? 2 : o.type >= 7 ? 5 : 7;
     const taken = (x: number, z: number) => Math.hypot(x - m.x, z - m.z) < (o.type < 5 ? 24 : 38) || outside(o, x, z) < 6;
-    HILLS.slice(0, far).forEach(([hx, hz, r], h) => {
-      const big = hz < -140 ? 2.1 : 1.05; // (far off, fewer and larger: small ones aren't drawn out there)
-      for (let ring = 0; ring < 6; ring++) {
-        const q = 0.3 + ring * 0.105;
-        const R = r * q;
-        const n = Math.floor((Math.PI * 1.15 * R) / (8.6 * big));
-        for (let i = 0; i < n; i++) {
-          const a = -Math.PI * 0.075 + ((i + 0.5) / n) * Math.PI * 1.15;
-          const [x, z] = [hx + Math.cos(a) * R, back + hz + Math.sin(a) * R * 0.72];
-          if (taken(x, z)) continue;
-          const tan = Math.atan2(-Math.cos(a) * 0.72, -Math.sin(a));
-          this.put(G, "tearow", x, z, { y: high(o, x, z) - 0.12, ry: tan, s: big });
-        }
-      }
-      for (let i = 0; i < 4; i++) {
-        const [x, z] = [hx + (i - 1.5) * 7, back + hz + Math.cos(i * 2) * 5];
-        if (!taken(x, z)) this.put(G, i % 3 === h % 3 ? "blossomtall" : "blossom", x, z, { y: high(o, x, z) - 0.1, ry: i, s: 1.2 });
-      }
-    });
-    // Cherry woods where the hills begin.
-    for (let i = 0; i < (o.lean ? 26 : 90); i++) {
-      const x = (chance(i, 31) - 0.5) * 2 * Math.min(sideOf(o) + 120, 330);
-      const z = back - 10 - chance(i, 32) ** 1.4 * 150;
-      if (taken(x, z) || HILLS.slice(0, far).some(([hx, hz, r]) => { const q = Math.hypot((x - hx) / r, (z - back - hz) / (r * 0.72)); return q > 0.2 && q < 0.88; })) continue;
-      this.put(G, i % 6 === 5 ? "bamboo" : i % 3 ? "blossom" : "blossomtall", x, z, { y: high(o, x, z) - 0.1, ry: i, s: 1.1 + chance(i, 33) * 0.5 });
+    const wide = Math.min(sideOf(o) + 190, 470);
+    const n = o.lean ? 80 : o.type >= 7 ? 260 : 340;
+    for (let i = 0, k = 0; i < n * 5 && k < n; i++) {
+      const x = (chance(i, 31) - 0.5) * 2 * wide;
+      const z = back - 9 - chance(i, 32) ** 1.5 * 340;
+      const away = outside(o, x, z);
+      if (taken(x, z) || chance(i, 34) > (0.06 + 0.94 * grove(o, x, z)) * (1 - 0.72 * smooth(20, 330, away))) continue;
+      const near = G.some((g) => Math.abs(g.x - x) < 5 && Math.hypot(g.x - x, g.z - z) < 5);
+      if (near) continue;
+      k++;
+      this.put(G, away < 70 && i % 9 === 5 ? "bamboo" : away < 90 && i % 13 === 7 ? "gardenpine" : i % 3 ? "blossom" : "blossomtall", x, z, { y: high(o, x, z) - 0.1, ry: i, s: 1.05 + chance(i, 33) * 0.55 });
     }
   }
 
@@ -206,7 +196,7 @@ class Blossom extends Upland {
     if (this.far > reach + (r - 0.5) * 0.7) {
       // An orchard, or tea.
       if (v % 2) for (let q = 0; q < 9; q++) this.tree(4 + (q % 3) * ((w - 8) / 2), -4 - Math.floor(q / 3) * ((d - 8) / 2), 0.95, v % 3 ? 0 : 2);
-      else for (let a = 0; a < Math.floor((d - 4) / 3.6); a++) for (let b = 0; b < Math.floor((w - 2) / 9); b++) this.put(this.out.green, "tearow", 5.6 + b * 9, -3 - a * 3.6, { ry: (a + b) % 2 ? 0 : Math.PI });
+      else for (let a = 0; a < Math.floor((d - 4) / 3.6); a++) for (let b = 0; b < Math.floor((w - 2) / 9); b++) this.put(this.out.green, "tearow", 5.6 + b * 9, -3 - a * 3.6, { ry: (a + b) % 2 ? 0 : Math.PI, s: 0.84 });
       return true;
     }
     if ((type >= 5 && this.far > 1.5 && r < 0.72) || (type >= 3 && this.far > 1.2 && r > 0.6)) {
@@ -289,12 +279,11 @@ export const place: Place = {
   glows: ["lampost", "lampstone", "lanternline", "greatTree", "teaHouse", "lanternShop"],
   smoke: { bathHouse: [[3.3, 10.7, -2.2, 1.1]] },
   land(_p, o) {
-    const range = layRange(-720, 190, (x) => 44 + 40 * (wild(x / 190, 3) + 0.5), o.lean ? 26 : 17, 0.12, "grass", 0, (steep, y) => (steep > 0.12 ? 0x7fae78 : y > 40 ? 0xb4cc9a : 0x9cc48a));
-    return layUpland(o, (x, z) => high(o, x, z), () => ["grass"], undefined, [range]);
+    return layUpland(o, (x, z) => high(o, x, z), () => ["grass"], (x, z) => meadow(o, x, z), [], 330, ["grass", 0xa9cf74]);
   },
   far() {},
   farHaze: 0.7,
-  sky: { day: [0x2f8fe8, 0x7cc8f6, 0xe6f0f8], dusk: [0x4a3a92, 0xf27a9c, 0xffc09a], ground: 0xcfd8b0, clouds: 6 },
+  sky: { day: [0x2a8cea, 0x6cc2f8, 0xcfe8f8], dusk: [0x4a3a92, 0xf27a9c, 0xffc09a], ground: 0xcfd8b0, clouds: 6 },
   air: { kind: "petal", many: 340, colour: 0xffb4cc },
   plot: { earth: [0x8a6a4e, 0x6f6a62], path: "gravel" },
   globe: { land: 0xe8a0b8 },

@@ -101,7 +101,7 @@ function lie(o: TownSize, x: number, z: number): [number, number] {
   return [top(o, x, z, d - edge(o, COUNT, u)) * low(o, u), COUNT];
 }
 function top(_o: TownSize, x: number, z: number, past: number) {
-  return up(COUNT - 1) + smooth(0, 130, past) * (20 + 26 * (wild(x / 130, z / 130, 6) + 0.2)) + smooth(6, 40, past) * wild(x / 34, z / 34, 2) * 4;
+  return up(COUNT - 1) + smooth(0, 130, past) * (2 + 6 * (wild(x / 130, z / 130, 6) + 0.2)) + smooth(6, 40, past) * wild(x / 34, z / 34, 2) * 4;
 }
 const SKYISH = [0x8fbfe0, 0x9ccae6, 0x84b8da];
 const YOUNG = [0x86c244, 0x9cd04c, 0x74b23c, 0xb0d85a];
@@ -211,9 +211,9 @@ class Rice extends Quarter {
       }
     }
     // The wooded top.
-    for (let i = 0; i < (lean ? 30 : 150); i++) {
+    for (let i = 0; i < (lean ? 40 : type >= 7 ? 130 : 230); i++) {
       const u = chance(i, 31) * long;
-      const [x, z] = spot(o, u, edge(o, COUNT, u) + 4 + chance(i, 32) * 46);
+      const [x, z] = spot(o, u, edge(o, COUNT, u) + 4 + chance(i, 32) ** 1.3 * 130);
       if (z > this.out.road[0] - 10 || G.slice(-150).some((g) => Math.hypot(g.x - x, g.z - z) < 4)) continue;
       this.put(G, ["canes", "betel", "canes", "flametree", "canes"][i % 5], x, z, { y: lie(o, x, z)[0] - 0.3, ry: i, s: 1.1 + chance(i, 33) * 0.6 });
     }

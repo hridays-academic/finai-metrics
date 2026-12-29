@@ -340,17 +340,7 @@ export const place: Place = {
   },
   farHaze: 0.72,
   far(k: Kit) {
-    // Two low green islands and a few sails: the rest is sea and sky.
-    for (const [x, z, r, h, seed] of [[-380, -820, 120, 20, 1], [430, -900, 160, 26, 4]]) {
-      const n = 36;
-      const R = [1.0, 0.92, 0.72, 0.4, 0.08];
-      const at = (q: number, i: number): [number, number, number] => {
-        const a = ((i % n) / n) * Math.PI * 2;
-        const out = 1 + 0.15 * Math.sin(a * 2 + seed) + 0.08 * Math.sin(a * 5 + seed);
-        return [x + Math.cos(a) * r * R[q] * out, [-1.4, 1, h * 0.5, h * 0.85, h][q] * (q === 2 ? 0.85 + 0.2 * Math.sin(a * 2 + seed) : 1), z + Math.sin(a) * r * 0.4 * R[q] * out];
-      };
-      for (let q = 1; q < R.length; q++) for (let i = 0; i < n; i++) k.m.use({ c: q === 1 ? 0xf0e2ba : [0x5fa060, 0x6cae66, 0x559458][(i * 7 + q) % 3], r: 0.95, p: PAT.none }).quad(at(q - 1, i + 1), at(q - 1, i), at(q, i), at(q, i + 1));
-    }
+    // A few sails: the rest is sea and sky.
     for (const [x, z] of [[-90, -470], [70, -560], [230, -430]]) {
       k.box(x - 4, -1, z, 8, 1.2, 2.4, S.white, { bev: 0 });
       k.m.use({ c: 0xfaf6ea, r: 0.9, p: PAT.none }).cyl(x, 0.6, z + 1, 2.6, 9, 4, 0.05);
