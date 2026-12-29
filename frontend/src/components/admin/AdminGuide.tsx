@@ -1,3 +1,4 @@
+import Segmented from "../Segmented";
 import { useEffect, useState } from "react";
 import { type AdminGuide as AdminGuideState, ApiError, fetchAdminGuide, type GuideMode, setAdminGuideMode } from "../../lib/api";
 
@@ -29,7 +30,7 @@ export default function AdminGuide() {
       {error && <div className="form-error">{error}</div>}
       {state && (
         <>
-          <div className="segmented" role="radiogroup" aria-label="Who can use the guide">
+          <Segmented role="radiogroup" aria-label="Who can use the guide">
             {MODES.map((m) => (
               <button
                 key={m.key}
@@ -42,7 +43,7 @@ export default function AdminGuide() {
                 {m.label}
               </button>
             ))}
-          </div>
+          </Segmented>
           <p className="section-text">
             {state.env_enabled ? "Switched on for this deployment (ENABLE_GUIDE)." : "Off for this deployment: ENABLE_GUIDE isn't set, so this switch has no effect."}{" "}
             {state.engine === "answers"

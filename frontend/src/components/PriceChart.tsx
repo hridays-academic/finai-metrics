@@ -1,3 +1,4 @@
+import Segmented from "./Segmented";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useOnceVisible } from "../hooks/useOnceVisible";
 import {
@@ -271,7 +272,7 @@ export default function PriceChart({ symbol, currency, theme }: PriceChartProps)
 
       {!loading && !error && (
         <div className="price-chart-footer">
-        <div className="segmented price-chart-period-row" role="group" aria-label="Period">
+        <Segmented className="price-chart-period-row" role="group" aria-label="Period">
           {PERIODS.map((p) => (
             <button
               key={p.key}
@@ -283,7 +284,7 @@ export default function PriceChart({ symbol, currency, theme }: PriceChartProps)
               {p.label}
             </button>
           ))}
-        </div>
+        </Segmented>
           <button
             type="button"
             className="btn btn-tertiary price-chart-reset"

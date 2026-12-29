@@ -543,12 +543,12 @@ a:not([class]):active {
 }
 html.chrome-compact .app-header::before,
 html.chrome-compact .app-header > * {
-  transform: translateY(calc(var(--topbar-height) * -0.28));
+  transform: translateY(-17px); /* (whole pixels: the line under the bar stays sharp) */
 }
 @media (max-width: 640px) {
   html.chrome-compact .app-header::before,
   html.chrome-compact .app-header > :not(.primary-nav) {
-    transform: translateY(calc(var(--topbar-height) * -0.3));
+    transform: translateY(-17px);
   }
   html.chrome-compact .app-header > .primary-nav {
     /* Labels tuck under the screen edge; the icons stay. */

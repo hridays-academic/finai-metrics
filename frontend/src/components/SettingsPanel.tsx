@@ -1,3 +1,4 @@
+import Segmented from "./Segmented";
 import { getGraphics, setGraphics } from "../lib/graphics";
 import { toast } from "../lib/toast";
 import { FormEvent, useEffect, useRef, useState } from "react";
@@ -44,7 +45,7 @@ function Choice<T extends string>({ label, value, options, onPick, announce = fa
   return (
     <div className="settings-choice">
       <span className="field-label">{label}</span>
-      <div className="segmented" role="group" aria-label={label}>
+      <Segmented role="group" aria-label={label}>
         {options.map((opt) => (
           <button key={opt.value} type="button" className={value === opt.value ? "active" : ""} aria-pressed={value === opt.value} onClick={() => {
               if (opt.value === value) return;
@@ -54,7 +55,7 @@ function Choice<T extends string>({ label, value, options, onPick, announce = fa
             {opt.label}
           </button>
         ))}
-      </div>
+      </Segmented>
     </div>
   );
 }

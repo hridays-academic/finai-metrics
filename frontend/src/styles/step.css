@@ -348,30 +348,77 @@
     border: 0;
     border-radius: 0;
   }
-  /* A chosen tab, chip or segment: solid, with the same corner. */
-  & :is(.chip, .segmented) {
+  & .chip {
     border: 0;
     background: none;
     border-image: var(--st-chip) 14 fill / 10px / 0 !important;
   }
+  /* The one switch (components/Segmented.tsx, phase 43): a frame of 2 px lines, equal shares, and the chosen one filled
+     edge to edge in the main button's yellow. Frame and first share are cut with the same small steps, so the line
+     between them is 2 px all the way round the corner. */
   & .segmented {
-    display: inline-flex;
-    flex-wrap: wrap;
+    --cut: 0 8px, 4px 8px, 4px 4px, 9px 4px, 9px 0;
+    display: inline-grid;
+    grid-auto-rows: 1fr;
+    flex-wrap: nowrap;
+    width: fit-content;
     max-width: 100%;
-    padding: 4px;
+    padding: 2px;
     gap: 2px;
     overflow: visible;
+    border: 0;
+    border-radius: 0;
+    border-image: none;
+    background: var(--line);
+    box-shadow: none;
+    clip-path: polygon(var(--cut), calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  }
+  & .settings-choice {
+    align-self: stretch;
+  }
+  & .segmented.segmented-full {
+    display: grid;
+    width: 100%;
   }
   & .segmented > button {
+    min-width: 0;
+    min-height: 34px;
+    padding: 4px 16px;
     border: 0;
-    border-radius: 2px;
+    border-radius: 0;
+    background: var(--panel);
     box-shadow: none;
-    flex: 1 0 auto;
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    transform: none;
+  }
+  & .segmented > button::before,
+  & .segmented > button::after {
+    content: none;
+  }
+  & .segmented > button:first-child {
+    clip-path: polygon(var(--cut), 100% 0, 100% 100%, 0 100%);
   }
   & .segmented > button:is(.active, [aria-selected="true"], [aria-pressed="true"], [aria-checked="true"]) {
-    background: var(--text) !important;
-    color: var(--page) !important;
+    background: var(--sun) !important;
+    color: var(--sun-ink) !important;
     box-shadow: none !important;
+  }
+  & .segmented > button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -5px;
+  }
+  @media (hover: hover) {
+    & .segmented > button:hover {
+      background: var(--raised);
+    }
+  }
+  @media (pointer: coarse) {
+    & .segmented > button {
+      min-height: 44px;
+    }
   }
   /* The page you're on: a bar under its name. */
   & .app-header .nav-tab {
@@ -1102,38 +1149,21 @@
 }
 
 /* ---------- The top bar: one line, stepping down under the logo ---------- */
+/* The bar and its stepped corner are one piece (phase 43): the bar steps up when you scroll (glass.css, chrome-compact),
+   and a corner drawn on its own stayed behind. */
 :root[data-style="step"][data-look="black"] .app-header::before {
-  background: var(--panel) !important;
+  inset: 0 0 -12px;
+  background: var(--st-tab) 0 100% / 214px 14px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 calc(100% - 12px) / 100% 2px no-repeat,
+    linear-gradient(var(--panel), var(--panel)) 0 0 / 100% calc(100% - 13px) no-repeat !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   border: 0 !important;
-  border-bottom: 2px solid var(--line) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+  pointer-events: none;
 }
 :root[data-style="step"][data-look="black"] {
-  & .app-header::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: calc(100% - 2px);
-    width: 214px;
-    height: 14px;
-    background: var(--st-tab) 0 0 / 214px 14px no-repeat;
-    pointer-events: none;
-  }
-  & .page-scrollbar {
-    width: 12px;
-    right: 4px;
-    background: transparent;
-    box-shadow: none;
-  }
-  & .page-scrollbar-thumb {
-    left: 2px;
-    width: 8px;
-    background: color-mix(in srgb, var(--text) 38%, transparent);
-    box-shadow: none;
-  }
   /* The preview's own tools stay out of the way of the panel. */
   & .sky-tools-toggle {
     min-height: 36px;
@@ -1955,28 +1985,26 @@
   }
 }
 
-/* Phase 41: one scroll bar everywhere. Thin and square, a dark track, a yellow handle whose two ends step in like the
-   bricks. It is there only when there is more to see, and its space is kept, so no text moves when it comes. */
+/* One scroll bar everywhere (phases 41 and 43): only a handle, no track and no box round it. Square, one pixel step at
+   each corner, in the colour of the theme's own lines, a little in from the edge. Its space is kept, so no text moves. */
 :root[data-style="step"] {
-  --bar-hand: #ffd23f;
-  --bar-track: #15172a;
-  --bar-steps: linear-gradient(var(--bar-hand), var(--bar-hand)) 50% 50% / 100% calc(100% - 12px) no-repeat,
-    linear-gradient(var(--bar-hand), var(--bar-hand)) 50% 50% / calc(100% - 4px) calc(100% - 6px) no-repeat,
-    linear-gradient(var(--bar-hand), var(--bar-hand)) 50% 50% / 2px 100% no-repeat;
+  --bar-hand: linear-gradient(var(--line), var(--line)) 4px 50% / 8px calc(100% - 4px) no-repeat,
+    linear-gradient(var(--line), var(--line)) 6px 50% / 4px 100% no-repeat;
 }
 @supports selector(::-webkit-scrollbar) {
   :root[data-style="step"] :is(.sky-end-middle, .sky-tools-scroll, .sounds-panel, .modal-card, .settings-panel, .table-wrap, [class*="-list"], [class*="-panel"], [class*="-body"], [class*="-scroll"], textarea, pre) {
     scrollbar-width: auto;
     scrollbar-color: auto;
     &::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+      width: 16px;
+      height: 16px;
       background: transparent;
     }
     &::-webkit-scrollbar-track {
+      margin: 4px;
       border: 0;
       border-radius: 0;
-      background: var(--bar-track);
+      background: transparent;
       box-shadow: none;
     }
     &::-webkit-scrollbar-thumb {
@@ -1984,42 +2012,42 @@
       min-height: 40px;
       border: 0;
       border-radius: 0;
-      background: var(--bar-steps);
+      background: var(--bar-hand);
       box-shadow: none;
+      &:horizontal {
+        background: linear-gradient(var(--line), var(--line)) 50% 4px / calc(100% - 4px) 8px no-repeat,
+          linear-gradient(var(--line), var(--line)) 50% 6px / 100% 4px no-repeat;
+      }
     }
     &::-webkit-scrollbar-corner {
-      background: var(--bar-track);
+      background: transparent;
     }
   }
 }
 @supports not selector(::-webkit-scrollbar) {
   :root[data-style="step"] * {
-    scrollbar-color: var(--bar-hand) var(--bar-track);
+    scrollbar-color: var(--line) transparent;
   }
 }
 :root[data-style="step"][data-look] {
   & .page-scrollbar {
-    width: 8px;
-    right: 4px;
+    width: 16px;
+    right: 2px;
     border: 0;
-    border-radius: 0;
-    background: var(--bar-track) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     box-shadow: none;
   }
   & .page-scrollbar-thumb {
     left: 0;
-    width: 8px;
+    width: 16px;
     border: 0;
-    border-radius: 0;
-    background: var(--bar-steps);
+    border-radius: 0 !important;
+    background: var(--bar-hand);
     box-shadow: none;
   }
-}
-/* Over the moving picture the page's own bar is violet, so it is never taken for the panel's. */
-:root[data-style="step"]:has(.sky-stage) .page-scrollbar-thumb {
-  background: linear-gradient(#b9a7ff, #b9a7ff) 50% 50% / 100% calc(100% - 12px) no-repeat,
-    linear-gradient(#b9a7ff, #b9a7ff) 50% 50% / calc(100% - 4px) calc(100% - 6px) no-repeat,
-    linear-gradient(#b9a7ff, #b9a7ff) 50% 50% / 2px 100% no-repeat;
 }
 /* The whole day in one look, where the screen is tall enough. */
 .end-open .sky-end-middle {

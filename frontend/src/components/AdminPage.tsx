@@ -1,3 +1,4 @@
+import Segmented from "./Segmented";
 import { useState } from "react";
 import type { UserPublic } from "../lib/types";
 import AdminCompanies from "./admin/AdminCompanies";
@@ -56,7 +57,7 @@ export default function AdminPage({ user, onOpenAuth }: AdminPageProps) {
       {user && !user.is_admin && <p className="section-text">This page is for administrators only.</p>}
       {user?.is_admin && (
         <section className="glass panel admin-panel-wrap">
-          <div className="segmented admin-tabs" role="tablist">
+          <Segmented className="admin-tabs" role="tablist">
             {TABS.map((t) => (
               <button
                 type="button"
@@ -69,7 +70,7 @@ export default function AdminPage({ user, onOpenAuth }: AdminPageProps) {
                 {t.label}
               </button>
             ))}
-          </div>
+          </Segmented>
           <Active />
         </section>
       )}

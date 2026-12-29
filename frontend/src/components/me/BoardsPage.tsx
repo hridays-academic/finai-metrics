@@ -1,3 +1,4 @@
+import Segmented from "../Segmented";
 import { copy } from "../../lib/copy";
 import { useEffect, useState } from "react";
 import { ApiError, type Board, type BoardKind, fetchBoard } from "../../lib/api";
@@ -74,13 +75,13 @@ export default function BoardsPage({ user }: { user: UserPublic | null }) {
         <h2 className="section-title">{TABS[0].label}</h2>
       ) : (
       <>
-      <div className="segmented board-tabs" role="tablist" aria-label="Leaderboards">
+      <Segmented className="board-tabs" role="tablist" aria-label="Leaderboards">
         {TABS.map((t) => (
           <button key={t.key} type="button" role="tab" aria-selected={kind === t.key} className={kind === t.key ? "active" : ""} onClick={() => setKind(t.key)}>
             {t.label}
           </button>
         ))}
-      </div>
+      </Segmented>
       <label className="filter-select board-select">
         <span>Leaderboard:</span>
         <select value={kind} onChange={(e) => setKind(e.target.value as BoardKind)}>

@@ -1,3 +1,4 @@
+import Segmented from "./Segmented";
 import { copy } from "../lib/copy";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { toast } from "../lib/toast";
@@ -189,7 +190,7 @@ export default function AuthPanel({ user, onAuthChange, onClose }: AuthPanelProp
           <ForgotPasswordForm initialEmail={email} onBack={() => setMode("signin")} />
         ) : (
           <form className="auth-form" onSubmit={handleSubmit}>
-            <div className="segmented segmented-full" role="group" aria-label="Sign in or create an account">
+            <Segmented full role="group" aria-label="Sign in or create an account">
               <button
                 type="button"
                 className={mode === "signin" ? "active" : ""}
@@ -206,7 +207,7 @@ export default function AuthPanel({ user, onAuthChange, onClose }: AuthPanelProp
               >
                 Sign up
               </button>
-            </div>
+            </Segmented>
 
             {/* K2/K3 (master plan): Google first and full width (reset emails
                 don't send yet, so it's the safest way in), then email below.

@@ -1,3 +1,4 @@
+import Segmented from "../Segmented";
 import { useEffect, useState } from "react";
 import ErrorState from "../ErrorState";
 import { ApiError, fetchMacro, fetchNews, fetchResearchCompanies, fetchWorldEvents, type ResearchCompany } from "../../lib/api";
@@ -145,7 +146,7 @@ export default function ResearchLanding({ onPick }: { onPick?: (symbol: string) 
         <h2 className="panel-title" id="news-title">
           News
         </h2>
-        <div className="segmented news-views" role="tablist" aria-label="Show news for">
+        <Segmented className="news-views" role="tablist" aria-label="Show news for">
           {VIEWS.map((v) => (
             <button
               key={v.key}
@@ -158,7 +159,7 @@ export default function ResearchLanding({ onPick }: { onPick?: (symbol: string) 
               {v.label}
             </button>
           ))}
-        </div>
+        </Segmented>
         {error && <ErrorState message={error} />}
         {/* News-shaped placeholders holding about a screen's height, so the
             notes under the panel never start on screen and jump away (CLS 0). */}
