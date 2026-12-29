@@ -382,6 +382,28 @@ Village, harbour, snow, desert, island, moon, blossom, canals, domes, canyon, fj
 - **Limits** (`places.test.ts`): 96 moving things, 2,000 of its own that stand still, 900 that stir, 700 shared, 1,700 shared green. The model file stays near 3 MB.
 - **Never bake two at once** on this Mac, and never while the fault checks run.
 
+## Phase 43: Home's sky, the building site, a town that grows in a wave (29 Dec 2026)
+
+**Home's sky.** `world/isles.ts`: brick clouds at three depths and six small islands (`models/isles.py`, `models/make.sh isles [draft]`, one file, 405 KB), each a piece of
+another place and left out on that place's own day. They keep their place on the page while the block turns (`spotAt`: across, down, how far), so nothing is ever behind the
+words, and are lit from the same side all the way round (their own sun, turned with the camera). They load after the block shows, never on a line that saves data, and leave
+when Play is pressed. The plane's long trip (`LANES`, `Circuit` in `tiny.ts`) starts only when the block faces you; `tiny.test.ts` flies it clear of the shed, the tree and
+the islands. Pictures: `scripts/skyline/home.mjs` (`FLY=1`, `PLAY=1`, `STILL=1`), `isles.mjs` (each island close up).
+
+**The loading screen** (`components/skyline/site/`, `LoadingScene.tsx`, `lib/skyLoad.ts`) is a toy building site drawn in a worker: a floor goes up for each real part that
+arrives. `.sky-load` is above `.world-back`, or its ending can't be seen. Films: `scripts/skyline/loading.mjs`, `site.mjs`, `ways-in.mjs`.
+
+**A new building type changes the town in a wave** from yours outwards (`world/wave.ts`): the ground, water, houses, cars and people each take the new town as it reaches them.
+A place that grows by height, not distance, says so in its file (`tall`, the dome), and one whose land has nothing under it says `hangs` (the sky islands). Stop it at a moment with
+`scripts/skyline/wave.mjs`. When an answer leaves the building as it was, a band of light goes up it (`band.mjs`) and the result bar says how many steps the next one is.
+
+**Traps.** `new Vector4()` is (0, 0, 0, 1): give `uTop` and `uFoot` `(0, 0, 0, 0)` or every top turns to snow. A material made while the world is lit differently keeps that light:
+clone the sky's own clouds. `Wear.apart` is for things too far off to have the town's shadows.
+
+**One switch** (`components/Segmented.tsx`): every option has the same width and the chosen one fills its share. Never a hand-made one. **Scroll bars** have no track.
+
+**Every place at a glance**: "Places" on `#/days` (previews). `&city=1` in the address opens the full city. `scripts/skyline/places.mjs <base> <out> [city]` opens every link in a fresh browser.
+
 ## The place standard (Phase 37, 25 Dec 2026)
 
 Every place, now and later, is checked against this before it is shown to Hriday: by looking at its pictures, not by assuming.

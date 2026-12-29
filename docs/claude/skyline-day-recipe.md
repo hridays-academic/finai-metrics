@@ -216,3 +216,11 @@ plurals and word order don't matter; a few plain twins such as repair and mend d
 - An answer three or more of the test answers lead to can't be worth 85 or 100 (`test_the_hard_levels_are_hard_to_get`).
 - After changing a list: `.venv/bin/python scripts/skyline_lessons_build.py`, then `scripts/skyline_forms_check.py` (every answer as an action, a person and a phrase, about 25 seconds),
   then `scripts/test_local.sh -q tests/test_skyline_lessons.py tests/test_skyline_meaning.py`.
+
+## The five-people test (phase 43)
+
+A question is clear only if five very different people read it the same way: a ten-year-old, a student in India, a shopkeeper, a
+grandparent and someone whose English is their second language. Write three first answers for each, from the question alone, in
+`backend/tests/skyline_lessons/people/`, then `backend/scripts/skyline_people.py after 5.5`. An answer that is honest and refused means
+the question is wrong, not the person. "Name something people queue for" failed because "queue" isn't known everywhere; "when they're
+saving money" failed because a child thinks of a piggy bank. The build lists every mistake at once.

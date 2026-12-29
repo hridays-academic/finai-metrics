@@ -37,6 +37,8 @@ export type Route =
 
 /** Previews: the place asked for in the address (#/skyline?day=6&place=snow). */
 export const placeParam = (): string | null => /[?&]place=([a-z]+)/.exec(window.location.hash)?.[1] ?? null;
+/** Previews: open on the full city (#/skyline?day=1&place=snow&city=1). */
+export const cityParam = (): boolean => /[?&]city=1/.test(window.location.hash);
 
 export function parseHash(hash: string): Route {
   // A query after the route (#/practice?surprise=1) is the page's own business.

@@ -55,7 +55,7 @@ import TypedAnswer from "./TypedAnswer";
 import TierMark from "./TierMark";
 import YearRoll from "./YearRoll";
 import { shareSkyline } from "./shareSkyline";
-import { placeParam } from "../../lib/router";
+import { cityParam, placeParam } from "../../lib/router";
 import { STAGE_NAMES, stageAfter, type BuildOpts } from "./voxels";
 
 // #/skyline (phase 22; vault: Areas/Phase 22 prompt). Live the real life of a
@@ -278,7 +278,9 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
     }
     const back = saved?.live ?? null;
     if (!saved || (!saved.results?.length && !back)) {
-      stage.current?.world?.({ level: 0, features: [null, null, null, null, null], tiers: [] });
+      const city = tools && cityParam();
+      if (city) setGrown(LEVEL_MAX);
+      stage.current?.world?.(city ? { level: LEVEL_MAX, features: [1, 0, 1, 1, 2], tiers: [1, 0, 1, 1, 2] } : { level: 0, features: [null, null, null, null, null], tiers: [] });
       return;
     }
     const rs = saved.results ?? [];

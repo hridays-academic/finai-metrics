@@ -708,7 +708,44 @@
   font-size: 13px;
 }
 .sky-days {
-  max-width: 720px;
+  max-width: 1040px;
+}
+.sky-places {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-4) var(--space-3);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+.sky-places li {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: start;
+  gap: 6px;
+}
+.sky-places li > a:first-child {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  color: inherit;
+  font-size: 15px;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.sky-places li > a:first-child:hover b {
+  text-decoration: underline;
+}
+.sky-places img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+}
+.sky-places .chip {
+  color: inherit;
+  text-decoration: none;
 }
 .sky-tools-part {
   border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
