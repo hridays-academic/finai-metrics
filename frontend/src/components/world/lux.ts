@@ -257,6 +257,8 @@ vec4 pixelAt(vec2 at, float layer, vec2 dx, vec2 dy) {
 }
 float grain(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+// A flake of snow that turns its face to you.
+float flake(vec2 p, float pix) { if (pix > 0.03) return 0.0; vec2 c = p * 17.0; vec2 i = floor(c); float h = hash(i); if (h < 0.955) return 0.0; vec2 d = fract(c) - 0.5 - (vec2(hash(i + 5.0), hash(i + 9.0)) - 0.5) * 0.6; float t = fract(h * 311.0 + dot(normalize(cameraPosition - vAt).xz, vec2(3.1, 4.7))); return smoothstep(0.82, 1.0, t) * (1.0 - smoothstep(0.06, 0.06 + pix * 17.0, length(d))) * (1.0 - smoothstep(0.018, 0.03, pix)); }
 
 float shade(vec3 n, float nl, float away) {
   #ifdef USE_SHADOW
@@ -379,7 +381,7 @@ void softly(float kind, inout vec3 col, inout float rough, inout vec3 N, float a
       float lies = smoothstep(0.42, 0.7, n1.b * 0.6 + n2.r * 0.35 + 0.18 - rut * 0.34); snow = lies * 0.9; col = mix(col * 0.82, vec3(0.6, 0.655, 0.74), lies * 0.86); g *= lies; rough = mix(0.42 + 0.4 * n2.b, 0.85, lies); }
     else { float lowly = smoothstep(0.95, 0.5, swell(p)); col *= 0.74 * mix(vec3(1.0), vec3(0.7, 0.83, 1.0), max(lowly * (0.55 + 0.45 * smoothstep(0.01, 0.06, steep)), smoothstep(0.03, 0.2, steep) * 0.6)) * mix(vec3(0.83, 0.9, 1.0), vec3(1.05, 1.03, 1.0), high) * (1.0 - 0.16 * deep * mid_) * mix(1.0, 0.93 + 0.14 * l.a, walked); rough = 0.8; }
     // Here and there a flake turns its face to you.
-    if (pix < 0.03 && snow > 0.4) { vec2 c = p * 17.0; vec2 i = floor(c); float h = hash(i); if (h > 0.955) { vec2 d = fract(c) - 0.5 - (vec2(hash(i + 5.0), hash(i + 9.0)) - 0.5) * 0.6; float t = fract(h * 311.0 + dot(normalize(cameraPosition - vAt).xz, vec2(3.1, 4.7))); glint = smoothstep(0.82, 1.0, t) * (1.0 - smoothstep(0.06, 0.06 + pix * 17.0, length(d))) * (1.0 - smoothstep(0.018, 0.03, pix)); } }
+    if (snow > 0.4) glint = flake(p, pix);
   } else if (kind < 7.5) {
     float walked = step(5.5, kind);
     g += swellBy(p, 0.75) * 0.34 * (1.0 - walked * 0.6); float still_ = smoothstep(0.22, 0.6, n1.g + 0.12) * (1.0 - walked * 0.9);
@@ -616,6 +618,7 @@ void main() {
     float n = texture2D(uNoise, vAt.xz * 0.11 + vAt.y * 0.07).g + texture2D(uNoise, vAt.xz * 0.37).r - 1.0;
     float up = normalize(vN).y; float k = smoothstep(0.42, 0.62, up + n * 0.35) * uTop.w * smoothstep(0.02, 0.1, ao) * (1.0 - glow);
     col = mix(col, uTop.rgb, k); rough = mix(rough, 0.7, k); metal *= 1.0 - k; snow = k;
+    if (k > 0.6) glint = flake(vAt.xz + vAt.y * 0.37, length(fwidth(vAt)) * 0.7);
   }
   if (uFoot.w > 0.0 && vAt.y < uFoot.w * 2.0) {
     float n = texture2D(uNoise, vec2(vAt.x + vAt.z, vAt.x - vAt.z) * 0.06).r; float k = 1.0 - smoothstep(uFoot.w * (n - 0.15), uFoot.w * (n + 0.35), max(vAt.y, 0.0));

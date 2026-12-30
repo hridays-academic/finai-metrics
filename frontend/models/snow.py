@@ -8,6 +8,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kit  # noqa: E402
 from places import *  # noqa: E402,F403
 from places import export_place  # noqa: E402
 
@@ -222,64 +223,186 @@ def skirun(s):
 
 # ---------- Trees and small things ----------
 
-def _fir(s, H, R, tiers, x=0.0, z=0.0, turn=0.0, q=None, fine=True):
-    """Skirts of needles, each with a cushion of snow on it."""
+NEEDLE, UNDERN = Tone(0x2a5e42, "pine", 0.75), 0x14352a
+PACKED = Tone(0xe6effc, "clean", 0.8)
+ICE = Tone(0xcfe4f6, "clean", 0.12)
+_lin = lambda c: np.array(kit.lin(c))
+
+
+def _wave(a, seed, n=4):
+    """A smooth, uneven line round a circle, about -1 to 1."""
+    g = np.random.default_rng(seed)
+    return sum(np.sin(a * k + g.uniform(0, TAU)) * g.uniform(0.5, 1) / k ** 0.6 for k in range(1, n + 1)) / 1.7
+
+
+# How a cushion of snow is cut through: how far out, how high in it. It is fat, and its edge rolls over and in under itself.
+CUSHION = {0: [(0.1, 0.8), (0.4, 1.1), (0.68, 1.2), (0.88, 1.02), (1.0, 0.6), (1.02, 0.14), (0.93, -0.16), (0.74, -0.2)],
+           1: [(0.12, 1.0), (0.66, 1.1), (1.0, 0.5), (0.9, -0.16)], 2: [(0.12, 1.0), (0.84, 0.95), (0.98, -0.12)]}
+
+
+def _layer(s, q, x, z, y, r, rise_, sag, lobes, load, seed, turn, ice=False):
+    """One ring of boughs and the snow that lies on it: thick, uneven, hanging over the tips, with gaps where the green shows."""
+    fine = (5, 2, 1)[q]
+    m = lobes * fine if q < 2 else max(6, lobes)
+    a = np.linspace(0, TAU, m + 1) + turn
+    bough = np.abs(np.cos((a - turn) * lobes / 2)) ** (0.8 if q == 0 else 1.0) if q < 2 else np.ones(m + 1) * 0.72
+    g = _wave(a, seed)
+    reach = r * (0.74 + 0.27 * bough + 0.07 * g)
+    drop = sag * r * (0.25 + 0.75 * bough) * (1 + 0.3 * _wave(a, seed + 7))
+    # Height of the boughs at `k` of the way out: down from the trunk, and bending further towards the tips.
+    lie = lambda k: y + rise_ * (1 - k) - drop * np.clip(k, 0, 1.1) ** 2.2
+    ring = lambda k, up=0.0: np.stack([x + np.cos(a) * reach * k, lie(k) + up, z + np.sin(a) * reach * k], 1)
+    tooth = np.where(np.arange(m + 1) % 2, 0.93, 1.05) if q == 0 else np.ones(m + 1)
+    edge = np.stack([x + np.cos(a) * reach * tooth, lie(np.ones(m + 1)) - 0.05 * r * (tooth > 1), z + np.sin(a) * reach * tooth], 1)
+    rows = [edge, ring(0.6), ring(0.12)] if q < 2 else [edge, ring(0.12)]
+    k = m + 1
+    P_ = np.concatenate(rows)
+    out = np.stack([np.cos(a), np.full(k, 0.3), np.sin(a)], 1)
+    F = [f for i in range(len(rows) - 1) for j in range(m) for f in ([i * k + j, (i + 1) * k + j, (i + 1) * k + j + 1], [i * k + j, (i + 1) * k + j + 1, i * k + j + 1])]
+    s.add(P_, np.tile(out, (len(rows), 1)), P_[:, [0, 1]] * 0.5, np.array(F), NEEDLE)
+    c = np.array([[x, y + 0.1 * rise_, z]])
+    low = np.concatenate([edge, c])
+    if q < 2:
+        s.add(low, np.tile([0, -1.0, 0], (k + 1, 1)), low[:, [0, 2]] * 0.5, np.array([[j, j + 1, k] for j in range(m)]), NEEDLE.but(c=UNDERN))
+    # The snow. Where `much` is small it has slid off, right back to the trunk's side of the bough.
+    much = np.clip(0.62 + 0.75 * _wave(a, seed + 3, 5) + 0.25 * bough + (load - 1) * 0.9, 0.0, 1.25)
+    much[-1] = much[0]
+    far_ = 0.36 + 0.68 * np.clip(much, 0, 1) ** 0.7
+    # (Snow is rounder than the bough it lies on: soft fingers, fat in the middle.)
+    lob = 0.5 + 0.5 * np.cos((a - turn) * lobes) if q < 2 else np.full(m + 1, 0.6)
+    soft = r * (0.8 + 0.19 * lob + 0.08 * g)
+    thick = r * 0.215 * load ** 0.7 * (0.3 + 0.7 * much) * (0.55 + 0.65 * lob)
+    cut = CUSHION[q]
+
+    def top(u, v):
+        i = np.round(u[:, 0] * m).astype(int)
+        j = np.round(v[0] * (len(cut) - 1)).astype(int)
+        out_ = np.stack([np.stack([x + np.cos(a) * soft * far_ * cut[n][0], lie(far_ * cut[n][0]) + thick * cut[n][1] + 0.03 * r, z + np.sin(a) * soft * far_ * cut[n][0]], 1) for n in range(len(cut))], 1)
+        return out_[i][:, j]
+
+    # Blue in the shade under its edge.
+    white, blue = _lin(0xe9f1fd), _lin(0x8fa9d8)
+    shade = np.array([np.clip((0.75 - h) / 0.95, 0, 1) for _, h in cut])
+    s.sheet(lambda u, v: top(u, v), m, len(cut) - 1, PACKED, C=lambda u, v: np.tile((white * (1 - shade[:, None]) + blue * shade[:, None])[None], (m + 1, 1, 1)))
+    if ice and q == 0:
+        for j in range(fine, m, fine):  # icicles under the tips that hold snow
+            if much[j] > 0.55 and (j // fine + seed) % 3:
+                p = [x + math.cos(a[j]) * reach[j] * far_[j] * 0.93, lie(far_ * 0.93)[j] - 0.02, z + math.sin(a[j]) * reach[j] * far_[j] * 0.93]
+                L = 0.24 + 0.3 * ((j * 7 + seed) % 5) / 5
+                s.rod([tuple(p), (p[0], p[1] - L * 0.5, p[2]), (p[0], p[1] - L, p[2])], 0.055, ICE, seg=4, scale=[1, 0.62, 0.05])
+
+
+def _heap(s, x, z, r, h, seed=1, q=0):
+    """Snow heaped round the foot of a tree, higher on one side."""
+    m, cut = (18, 9)[q], [(0.16, 0.86), (0.4, 1.0), (0.7, 0.66), (0.9, 0.22), (1.06, -0.12)]
+    a = np.linspace(0, TAU, m + 1)
+    w = 1 + 0.22 * _wave(a, seed)
+    hh = h * (1 + 0.4 * np.sin(a + seed))
+    grid = np.stack([np.stack([x + np.cos(a) * r * w * k, hh * y, z + np.sin(a) * r * w * k], 1) for k, y in cut], 1)
+    s.sheet(lambda u, v: grid, m, len(cut) - 1, PACKED)
+
+
+def _fir(s, H, R, tiers, x=0.0, z=0.0, turn=0.0, q=None, lobes=8, load=1.0, sag=0.3, slim=0.9, bend=0.0, seed=1, ice=True, mound=True):
+    """A fir under snow: rings of drooping boughs, each with its own thick, uneven cushion."""
     q = s.q if q is None else q
-    tone = Tone(0x24553c, "pine", 0.75)
-    pale = Tone(0xf4f8fc, "concrete", 0.85)
-    seg = (16, 8, 5)[q]
-    s.cyl(x, -0.6, z, 0.3 * H / 8, 0.6 + H * 0.2, P.PBARK, seg=(10, 6, 4)[q], n=1)
-    base = H * 0.13
-    step = (H - base) / tiers
+    H, base = H, H * 0.12
+    s.cyl(x, -0.6, z, 0.28 * H / 8, 0.6 + H * 0.24, P.PBARK, seg=(9, 5, 4)[q], n=1)
+    step = (H * 0.93 - base) / tiers
     for i in range(tiers):
         k = i / tiers
-        y, r, h = base + i * step, R * (1 - k) ** 0.85 + 0.12 * R, step * 1.75 if i < tiers - 1 else step
-        a = np.linspace(0, TAU, seg * 2 + 1) + i * 0.9 + turn
-        jag = np.where(np.arange(seg * 2 + 1) % 2, 0.8, 1.08)
-        out = np.stack([x + np.cos(a) * r * jag, y - 0.1 * r * (jag > 1), z + np.sin(a) * r * jag], 1)
-        up = np.stack([np.cos(a), np.full(len(a), 0.3), np.sin(a)], 1)  # (Flat enough that the shader's snow stays off the needles.)
-        tip = np.array([x, y + h, z])
-        m = seg * 2
-        rows = [(1.0, 0.0), (0.3, 0.62)] if q < (2 if fine else 1) else [(1.0, 0.0)]
-        ring = [np.array([tip * f + o * (1 - f) if f else o for o in out]) for _, f in rows]
-        PP, NN = np.concatenate([*ring, [tip]]), np.concatenate([up] * len(ring) + [[[0, 1.0, 0]]])
-        F = []
-        for j in range(m):
-            if len(ring) == 2:
-                F += [[j, m + 1 + j, m + 2 + j], [j, m + 2 + j, j + 1]]
-            b = (len(ring) - 1) * (m + 1)
-            F.append([b + j, len(PP) - 1, b + j + 1])
-        s.add(PP, NN, PP[:, [0, 1]] * 0.5, np.array(F), tone)
-        # underneath, dark
-        c = np.array([[x, y + 0.12 * h, z]])
-        if q == 0 or i == 0:
-          s.add(np.concatenate([out, c]), np.tile([0, -1.0, 0], (m + 2, 1)), np.concatenate([out, c])[:, [0, 2]] * 0.5, np.array([[j, j + 1, m + 1] for j in range(m)]), tone.but(c=0x16382a))
-        # its snow: lies on the upper part, a little proud of the needles, with an edge that dips on every branch
-        f = 0.36 + 0.1 * (i % 2)
-        lie = np.where(np.arange(m + 1) % 2, f + 0.2, f - 0.02)
-        lift = 0.07 * R
-        e = out * (1 - lie[:, None]) + tip * lie[:, None] + np.stack([np.cos(a), np.ones(len(a)), np.sin(a)], 1) * lift * 0.6
-        top_ = np.array([[x, y + h + lift * 0.6, z]])
-        SP = np.concatenate([e, top_])
-        s.add(SP, np.concatenate([up * (0.6, 2.8, 0.6), [[0, 1.0, 0]]]), SP[:, [0, 2]] * 0.5, np.array([[j, m + 1, j + 1] for j in range(m)]), pale)
+        r = R * ((1 - k) ** slim * 0.93 + 0.13)
+        dx = bend * k ** 2.4 * H
+        _layer(s, q, x + dx, z, base + i * step + 0.12 * r, r, step * 1.35 + 0.12 * r, sag * (1 - 0.35 * k), max(5, lobes - int(k * 3)), load, seed * 31 + i, turn + i * 0.9, ice=ice and i < 2)
+    # The tip, with a pointed cap.
+    tx, ty = x + bend * H, base + tiers * step
+    n = (9, 6, 4)[q]
+    if q < 2:
+        with s.at(tx, ty, z):
+            s.lathe([(R * 0.2, -0.1 * step), (R * 0.21, 0.12 * step), (R * 0.13, 0.5 * step), (R * 0.05, 0.95 * step), (0, 1.05 * step)], PACKED, r=0.01, n=1, seg=n)
+    else:
+        s.cyl(tx, ty - 0.1 * step, z, R * 0.2, step, PACKED, top=0.02, seg=4, n=1)
+    if mound and q < 2:
+        _heap(s, x, z, 0.5 + R * 0.34, 0.24 + 0.05 * H * 0.4, seed, q)
 
 
+# Five kinds, so no wood is one tree copied.
 def fir(s):
-    """A fir under snow."""
-    _fir(s, 9.0, 2.35, (8, 5, 3)[s.q])
-    s.lay(4.2, 4.2, 9)
+    """A broad old fir."""
+    _fir(s, 9.0, 2.5, (6, 5, 3)[s.q], lobes=9, load=0.78, seed=1)
+    s.lay(4.6, 4.6, 9)
+
+
+def firslim(s):
+    """A tall thin one: short boughs that hang."""
+    _fir(s, 10.6, 1.65, (8, 6, 4)[s.q], lobes=7, load=0.92, sag=0.5, slim=0.7, seed=2)
+    s.lay(3.2, 3.2, 10.6)
+
+
+def firheavy(s):
+    """One that can hardly be seen for snow, its top bent over."""
+    _fir(s, 7.6, 2.35, (5, 4, 3)[s.q], lobes=7, load=1.5, sag=0.52, slim=0.72, bend=0.075, seed=3)
+    s.lay(4.6, 4.6, 7.8)
+
+
+def firyoung(s):
+    """A young one under a cap too big for it."""
+    _fir(s, 3.9, 1.5, (3, 3, 2)[s.q], lobes=7, load=1.2, sag=0.34, slim=0.8, seed=4, ice=False)
+    s.lay(2.8, 2.8, 4)
+
+
+def firopen(s):
+    """An open pine: a red trunk that leans, and boughs in clouds with a loaf of snow on each."""
+    H = 9.6
+    lean = lambda y: (0.09 * y + 0.35 * math.sin(y * 0.45), 0.06 * y)
+    ys = np.linspace(-0.6, H * 0.86, (8, 5, 3)[s.q])
+    bark = Tone(0x8a5236, "bark", 0.9)
+    s.rod([(lean(y)[0], y, lean(y)[1]) for y in ys], 0.32, bark, seg=(9, 5, 4)[s.q], scale=list(np.linspace(1.15, 0.45, len(ys))))
+    for i, (y, a, d, r) in enumerate(((3.9, 0.4, 1.5, 1.15), (4.9, 2.7, 1.7, 1.3), (5.9, 4.9, 1.5, 1.35), (6.9, 1.6, 1.2, 1.3), (7.7, 3.6, 0.95, 1.25), (8.6, 0.2, 0.1, 1.45))):
+        if s.q == 2 and i % 2 == 0:
+            continue
+        cx, cz = lean(y)[0] + math.cos(a) * d, lean(y)[1] + math.sin(a) * d
+        if s.q < 2:
+            s.rod([(lean(y - 0.7)[0], y - 0.7, lean(y - 0.7)[1]), (cx, y - 0.1, cz)], 0.11, bark, seg=4)
+        _layer(s, s.q, cx, cz, y, r, 0.45 * r, 0.12, 6, 1.35, 90 + i, i * 1.3, ice=i < 2)
+    if s.q < 2:
+        _heap(s, 0, 0, 1.15, 0.4, 5, s.q)
+    s.lay(5, 5, 9.6)
+
+
+KINDS_ = dict(broad=dict(H=9.6, R=2.6, lobes=8, load=0.85, seed=1), slim=dict(H=11.0, R=1.75, lobes=6, load=0.95, sag=0.5, slim=0.7, seed=2),
+              heavy=dict(H=8.0, R=2.4, lobes=7, load=1.5, sag=0.5, slim=0.72, bend=0.07, seed=3), young=dict(H=4.4, R=1.6, lobes=6, load=1.2, slim=0.8, seed=4))
+TIERS_ = dict(broad=(5, 4, 3), slim=(6, 5, 3), heavy=(5, 4, 2), young=(3, 3, 2))
+
+
+def _clump(s, who):
+    for i, (kind, x, z, k) in enumerate(who):
+        o = dict(KINDS_[kind])
+        _fir(s, o.pop("H") * k, o.pop("R") * k, TIERS_[kind][s.q], x, z, i * 0.7, q=max(1, s.q), ice=False, mound=s.q == 0, **{**o, "seed": o["seed"] + i * 5})
+    s.lay(10, 9, 10)
 
 
 def firs(s):
-    """A clump of firs for the slopes."""
-    for i, (x, z, k) in enumerate(((0, 0, 1.0), (3.6, 1.6, 0.76), (-3.2, 2.0, 0.84), (1.6, -3.4, 0.9), (-2.6, -2.9, 0.68))):
-        _fir(s, 10.0 * k, 2.5 * k, (6, 4, 2)[s.q], x, z, i * 0.7, q=max(1, s.q), fine=s.q == 0)
-    s.lay(10, 9, 10)
+    """A clump of them for the slopes."""
+    _clump(s, (("broad", 0, 0, 1.0), ("slim", 3.5, 1.5, 0.8), ("heavy", -3.3, 1.9, 0.94), ("broad", 1.7, -3.5, 0.84), ("young", -2.5, -2.9, 1.1)))
+
+
+def firsb(s):
+    """Another clump: thinner, taller, with young ones in front."""
+    _clump(s, (("slim", 0.3, -0.6, 1.0), ("heavy", 3.3, 0.4, 0.86), ("young", -2.2, 2.7, 1.15), ("slim", -3.1, -1.7, 0.82), ("broad", 0.6, 3.6, 0.62)))
+
+
+def slump(s):
+    """What slides off a bough: a few lumps of snow and their dust (world/places/snow.ts lets it fall)."""
+    g = np.random.default_rng(5)
+    for i in range((9, 5, 3)[s.q]):
+        x, y, z = g.uniform(-0.42, 0.42), g.uniform(-0.5, 0.75), g.uniform(-0.3, 0.3)
+        s.ball(x, y, z, g.uniform(0.07, 0.24), PACKED, seg=(7, 5, 4)[s.q], rings=(5, 4, 3)[s.q], sy=1.2)
+    s.lay(1, 1, 1)
 
 
 def lightfir(s):
     """The tall fir on the square, hung with lamps."""
-    _fir(s, 15.0, 4.0, (10, 7, 5)[s.q])
+    _fir(s, 15.0, 4.0, (9, 7, 4)[s.q], lobes=11, load=0.8, seed=6)
     if s.q < 2:
         n = 84 if s.q == 0 else 34
         for i in range(n):
@@ -501,7 +624,7 @@ import snow_town as town  # noqa: E402
 
 THINGS = {f.__name__: (f, True) for f in (
     *town.NEAR, clocktower, station, pylon, cabin, span, skirun,
-    fir, firs, lightfir, drift, railfence, snowman, woodpile, skirack, sleigh, hut, garland)}
+    fir, firslim, firheavy, firyoung, firopen, firs, firsb, slump, lightfir, drift, railfence, snowman, woodpile, skirack, sleigh, hut, garland)}
 for f in (*town.BLOCKS, clocktower, towerPeak, towerLarch):
     THINGS[f.__name__] = (f, False)
 

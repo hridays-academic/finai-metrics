@@ -3,6 +3,7 @@
 // firs, with a run for skiers and a cable car up it, and jagged peaks behind.
 // The stream in front is frozen. Grown, it is an alpine city: grand hotels
 // under copper roofs, larch towers, towers like peaks of ice.
+import { Vector3 } from "three";
 import { layLand, layRiver, SOFT, wild, type Bank } from "../ground";
 import { BLOCK_D, chance, LANE, Plan, riverMid, stroll, type Gear, type Homes, type TownSize } from "../plan";
 import { pose, reach, track } from "./moves";
@@ -13,6 +14,12 @@ const TIMBER = [0xb98352, 0xa06a3e, 0xc79a68, 0x8a5a38, 0xb0774a];
 const WALLS = [0xf6efe0, 0xf0c98e, 0xe9a98a, 0xa9c8c4, 0xf3e0b0, 0xc3cfe4, 0xe6b8a8];
 const GLASS = [0xa9d0e4, 0xb8dce4, 0x9cc4e0, 0xc4dcec];
 const COATS = [0xd0402e, 0x2f7fd0, 0xf0a52e, 0x2f9a78, 0x7b4fb8];
+
+/** Five kinds of tree, so no wood is one of them copied; and two clumps for the slopes. */
+const fir = (k: number) => (k < 0.28 ? "fir" : k < 0.5 ? "firslim" : k < 0.7 ? "firheavy" : k < 0.84 ? "firopen" : "firyoung");
+const firs = (k: number) => (k < 0.5 ? "firs" : "firsb");
+/** How far up each kind its snow slides from. */
+const SLIDES: Record<string, number> = { fir: 5.4, firslim: 7, firheavy: 5, firopen: 6.6 };
 
 const TOWN: Homes = {
   size: { greatChalet: [13.4, 12.4], logHut: [10.6, 10.4], hayStore: [9.8, 9.8], paintedHouse: [9.0, 11.2], frozenMill: [11.6, 9.8], sledgeWorks: [11.2, 11], turretHouse: [11, 11.6], guestHouse: [12.2, 13] },
@@ -27,6 +34,7 @@ const TOWN: Homes = {
 const TOWERS: Record<string, string> = { "-3,2": "towerLarch", "4,2": "towerPeak", "-5,3": "towerPeak", "5,4": "towerLarch", "-7,3": "towerLarch", "3,6": "towerPeak", "8,2": "towerLarch", "7,5": "towerPeak", "-4,6": "towerPeak" };
 /** Which row of blocks is the last before the slope, for each building. */
 const ROWS = [2, 2, 2, 3, 3, 4, 5, 6, 7];
+const S = new Vector3();
 const smooth = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -141,7 +149,7 @@ class Snow extends Plan {
         if (dd < 5 || chance(i, j, 13) < thin || (!this.inView(px, pz, az, o.dist) && (o.type < 4 || o.lean))) continue;
         if (Math.abs(px - runX(c, dd) + 1) < RUN + 6.5 || besideCable(c, px, pz) < 9 || Math.hypot(px - c.a.x, pz - c.a.z) < 17 || Math.hypot(px - c.b.x, pz - c.b.z) < 16) continue;
         const clump = chance(j, i, 14) > 0.42;
-        this.put(this.out.green, clump ? "firs" : "fir", px, pz, { y: rise(o, px, pz + (clump ? 3 : 0.5)) - 0.35, s: 0.8 + chance(i, j, 15) * 0.5, ry: chance(i, j, 16) * 6.28 });
+        this.put(this.out.green, clump ? firs(chance(i, j, 17)) : fir(chance(i, j, 17)), px, pz, { y: rise(o, px, pz + (clump ? 3 : 0.5)) - 0.35, s: 0.8 + chance(i, j, 15) * 0.5, ry: chance(i, j, 16) * 6.28 });
       }
     // Huts with a light in the window, high up.
     for (const [k, d] of [[-70, 62], [24, 84], [96, 48], [-128, 44]]) {
@@ -218,7 +226,7 @@ class Snow extends Plan {
     const own = this.at[0] === 0 && this.at[1] === 0 && z < this.out.plot[3] + 2; // (your own plot, not the bank)
     const k = s * (own ? 0.5 : 0.85) * (0.8 + 0.4 * chance(x, z));
     if (own) x = Math.max(this.out.plot[0] + 2.2 + 2.6 * k, Math.min(this.out.plot[2] - 2.2 - 2.6 * k, x)); // (clear of the hedge)
-    if (this.clear(x, z)) this.put(this.out.green, "fir", x, z, { s: k, ry: i + chance(z, x) });
+    if (this.clear(x, z)) this.put(this.out.green, fir(chance(i, Math.round(x), 18)), x, z, { s: k, ry: i + chance(z, x) });
   }
   protected gear() {
     return {
@@ -300,8 +308,8 @@ class Snow extends Plan {
       const z = -5 - chance(q, v, 3) * (d - 10);
       if (!this.clear(x, z) || stood.some(([a, b]) => Math.hypot(a - x, b - z) < 8.5)) continue;
       stood.push([x, z]);
-      if (q % 3) this.put(this.out.green, "fir", x, z, { s: 0.7 + chance(q, v, 6) * 0.5, ry: q });
-      else this.put(this.out.green, "firs", x, z, { s: 0.7 + chance(q, v, 6) * 0.35, ry: q });
+      if (q % 3) this.put(this.out.green, fir(chance(q, v, 19)), x, z, { s: 0.7 + chance(q, v, 6) * 0.5, ry: q });
+      else this.put(this.out.green, firs(chance(q, v, 19)), x, z, { s: 0.7 + chance(q, v, 6) * 0.35, ry: q });
     }
     if (v % 4 === 0 && this.clear(w * 0.5, -14)) {
       const [x, z] = [this.at[0] + w * 0.5, this.at[1] - 14];
@@ -318,8 +326,31 @@ class Snow extends Plan {
     else if (n < 0.78) this.put(this.out.things, "drift", x, z, { ry: n * 9 });
     else if (n < 0.83) this.put(this.out.things, "snowman", x, z, { ry: n * 9 });
   }
+  /** Now and then a little snow slides off a bough of a tree near you, and is gone when it lands. */
+  private slides() {
+    const { out, o } = this;
+    if (o.lean) return;
+    const near = out.green.filter((g) => SLIDES[g.kind] && g.z > o.foot[1] - 40).sort((a, b) => Math.hypot(a.x, a.z - 12) - Math.hypot(b.x, b.z - 12));
+    for (const [i, g] of near.slice(0, 7).entries()) {
+      const top = (g.y ?? 0) + SLIDES[g.kind] * (g.s ?? 1);
+      const a = chance(i, 3, 21) * 1.6 + 0.8; // (a side that can be seen)
+      const [dx, dz] = [Math.cos(a), Math.sin(a)];
+      const every = 11 + chance(i, 5, 22) * 13;
+      out.movers.push({ kind: "slump", at: (t, m) => {
+        const u = (t + i * 5.3) % every;
+        const k = u / 1.25;
+        if (k > 1) return m.makeScale(0, 0, 0).setPosition(g.x, -5, g.z);
+        const drop = k < 0.25 ? k * 0.5 : 0.125 + ((k - 0.25) / 0.75) ** 1.7 * 0.875;
+        const y = top + (0.3 - top) * drop;
+        const r = 1.2 + 0.5 * Math.min(1, k * 3);
+        const big = Math.min(1, k * 7) * (k > 0.85 ? (1 - k) / 0.15 : 1);
+        return m.makeRotationY(i + k).scale(S.set(big * (1 + k * 0.5), big * (1.3 - k * 0.6), big * (1 + k * 0.5))).setPosition(g.x + dx * r, y, g.z + dz * r);
+      } });
+    }
+  }
   protected traffic() {
     super.traffic();
+    this.slides();
     for (const d of this.out.drive) if (d.kind === "auto") d.kind = "jeep";
   }
 }
@@ -331,7 +362,7 @@ export const place: Place = {
   id: "snow",
   base: "/models/places/snow",
   folk: { own: ["parka", "skier", "woolcoat"], town: ["hoodie", "denim", "plaid"] },
-  movers: ["cabin", "span", "skirun"],
+  movers: ["cabin", "span", "skirun", "slump"],
   ground: {
     grass: [33, 0xd8e4f4, 0.85, SOFT.snow],
     lawn: [33, 0xdbe6f5, 0.85, SOFT.snow],
