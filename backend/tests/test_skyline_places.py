@@ -22,10 +22,8 @@ def test_no_place_comes_back_within_twenty_days_and_no_two_alike_follow():
     assert run[19] == "moon"  # the last day of each round
 
 
-def test_the_first_four_places_have_a_day_that_suits_them():
+def test_the_first_places_come_on_their_days():
     assert [places.planned(n) for n in (1, 6, 9)] == ["snow", "harbour", "desert"]
-    ideas = {d["n"]: [t["idea"] for t in d["turns"]] for d in lessons.days()}
-    assert any("season" in i for i in ideas[1]) and any("primary" in i for i in ideas[6]) and any("scarc" in i for i in ideas[9])
 
 
 def test_one_of_the_first_four_stands_in_for_a_place_not_made_yet_under_its_own_name():
@@ -36,24 +34,24 @@ def test_one_of_the_first_four_stands_in_for_a_place_not_made_yet_under_its_own_
 
 
 def test_a_day_says_its_place_and_an_admin_can_change_it(client, on, conn, admin_env):  # noqa: F811
-    assert client.get("/api/skyline/days/6").json()["place"] == {"id": "harbour", "name": "the fishing harbour"}
+    assert client.get("/api/skyline/days/1").json()["place"] == {"id": "snow", "name": "the snowy mountain town"}
     admin = _signup(client, ADMIN)
     change = lambda n, place, who=admin: client.put(f"/api/admin/skyline/{n}/place", json={"place": place}, headers=who).status_code
-    assert change(6, "desert") == 204
-    assert client.get("/api/skyline/days/6").json()["place"]["id"] == "desert"
-    row = next(d for d in client.get("/api/admin/skyline", headers=admin).json()["days"] if d["n"] == 6)
+    assert change(1, "desert") == 204
+    assert client.get("/api/skyline/days/1").json()["place"]["id"] == "desert"
+    row = next(d for d in client.get("/api/admin/skyline", headers=admin).json()["days"] if d["n"] == 1)
     assert row["place"] == "desert" and row["place_changed"]
-    assert change(6, "moon") == 422 and change(6, "nowhere") == 422 and change(999, "desert") == 404
-    assert change(6, None) == 204
-    assert client.get("/api/skyline/days/6").json()["place"]["id"] == "harbour"
+    assert change(1, "moon") == 422 and change(1, "nowhere") == 422 and change(999, "desert") == 404
+    assert change(1, None) == 204
+    assert client.get("/api/skyline/days/1").json()["place"]["id"] == "snow"
     student = _signup(client, "notadmin@example.com")
-    assert change(6, "desert", student) == 403 and change(6, "desert", {}) == 401
+    assert change(1, "desert", student) == 403 and change(1, "desert", {}) == 401
 
 
 def test_the_place_never_changes_a_question_or_a_score(client, on, conn, admin_env):  # noqa: F811
-    was = client.get("/api/skyline/days/6").json()
-    client.put("/api/admin/skyline/6/place", json={"place": "snow"}, headers=_signup(client, ADMIN))
-    now = client.get("/api/skyline/days/6").json()
+    was = client.get("/api/skyline/days/1").json()
+    client.put("/api/admin/skyline/1/place", json={"place": "desert"}, headers=_signup(client, ADMIN))
+    now = client.get("/api/skyline/days/1").json()
     assert was.pop("place") != now.pop("place") and was == now
 
 

@@ -14,7 +14,7 @@ set -euo pipefail
 PG=/opt/homebrew/opt/postgresql@17/bin
 DATA=/opt/homebrew/var/postgresql@17
 PORT=54329
-DB=stackly_test
+DB=${STACKLY_TEST_DB:-stackly_test}
 HOST=127.0.0.1
 
 if [ ! -x "$PG/pg_ctl" ]; then

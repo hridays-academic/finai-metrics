@@ -68,7 +68,7 @@ before changing code there:
 
 ## Commands
 
-- Backend tests (local Postgres, ~35 s): `cd backend && scripts/test_local.sh -q`
+- Backend tests: `cd backend && scripts/test_parts.sh` (all of them, in six parts at once, 2 to 3 minutes); one file: `scripts/test_local.sh -q tests/<file>`
 - End-to-end core loop (before every deploy):
   `E2E=1 scripts/test_local.sh tests/test_e2e_core_loop.py`
 - Frontend: `cd frontend && npm test` (Vitest) and `npm run build` (strict tsc + vite)
@@ -206,6 +206,9 @@ underwater city wait for Hriday's yes; every other place keeps the usual nine.
 unchanged. `scripts/skyline/phone.mjs` plays a day on phone stand-ins; details in docs/claude/design-system.md, "Pilot readiness". `skyline_leak.py` counts real replies only and fails on
 refusals or dropped lines. An answer on no list is never worth 85 for being a rare word: its level comes from this question's own judged answers of the same kind (`_kind_level`).
 What is ready, what is stored and how to deploy and undo it: vault, `Areas/Pilot checklist`.
+**Phase 45 (questions people want to answer; branch `skyline`, preview only):** new days only: 3 to 9 words, a kind of thing, a fact anybody can check (the rule: docs/claude/skyline-day-recipe.md).
+The old twenty days are on file, never played (`skyline_lessons/old/`, `scripts/skyline_old.py`); their judged answers still guard the marking. Every 100 and 85 has a page behind its reason
+(`scripts/skyline_facts.py` checks them). The look-up is off, on previews too, for the pilot.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

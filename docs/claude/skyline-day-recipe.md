@@ -6,13 +6,35 @@ phase 36 (`SKYLINE_COMPANY_DAYS`); the second half is theirs. The days of ideas 
 
 # A day of ideas
 
-One text file, no code, no AI, no paid tools. Days 1 to 10 (`backend/scripts/skyline_lessons/day1.txt` to `day10.txt`) are the
-examples to copy; days 4 to 10 are one whole week, with every family of ideas in it. (They were days 4 to 13 before phase 36.)
+One text file, no code, no AI, no paid tools. The day files in `backend/scripts/skyline_lessons/` are the
+examples to copy. Parts below that speak of days 1 to 20 mean the old ones.
 Each day also has a **place**, chosen to suit its ideas: `PLAN` in `backend/app/services/skyline_places.py`.
 
 **How long it takes.** Days 1 to 3 took Claude about 50 minutes on 24 Dec 2026 (00:05 to 00:54), and that includes the subject
 map, the new marking and four rounds of test answers. The next days need only the steps below: expect about 15 minutes a day
 for Claude. Hriday's reading time isn't measured yet: a day has about 350 answers, so note it down the first time.
+
+## The rule for a question (phase 45, 30 Dec 2026)
+
+Hriday played the old twenty days and said the questions felt like a worksheet. They are kept on file (`backend/scripts/skyline_lessons/old/`,
+their judged answers in `backend/tests/skyline_lessons/old/`) and played by nobody; as days 101 to 120 they still guard the marking
+(`scripts/skyline_old.py`). **Every new question must pass all of these:**
+
+- "Name" and a kind of thing, 3 to 9 words, one clause. Never "even if", "besides", "that would", "might", "a reason", "a way to", "a trick",
+  "a problem", "nicer", "better" or "too much" (the build and a test stop on them).
+- The answer is a thing, a person, a place, a food, a brand or a job, in 1 to 3 words, and whether it fits is a fact anybody can check.
+- At least 100 right answers. A day mixes something you can touch, a food, a brand, a job or place, and an odd one; at most two brand questions.
+- Never another game's prompt (Krillion, Farflung).
+- The card's line speaks about what was typed and is true of every right answer.
+
+**A new day is one file**, `backend/scripts/skyline_lessons/day<n>.txt`; there is no wide list any more. Below 85, ` = ` between two ways means only "the
+same level and the same reason". At 100 and 85 it means "the same answer", and each of those rows ends with the page that shows its reason:
+`100 | Reason. | goats = a herd of goats | Conservation grazing ~ goats ; hire`. `scripts/skyline_facts.py` opens every page and stops when the words
+aren't on it; `scripts/skyline_facts.py "Page" "word"` prints the sentences around a word. Write the reason from the page, never from memory.
+
+First scores: 100 new answers for days 1 to 5, judged first and marked once: 90% accepted or refused correctly, 67% on the same level, 89% within one. Of the
+25 at another level, 16 were ones judged 50 that the list calls 25: the list is the stricter of the two. After mending two
+rules (a colour or a size before an answer changes nothing; "a washing machine" is no slip for "a karaoke machine"): 94%, 72% and 95%, no longer unseen.
 
 ## The steps
 

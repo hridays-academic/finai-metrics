@@ -10,11 +10,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 import skyline_forms_check as check  # noqa: E402
+import skyline_old  # noqa: E402
 
 
 def main(name: str, quiet: bool = False) -> None:
-    turns = dict(check.turns())
     path = Path(name) if "/" in name else HERE.parent / "tests" / "skyline_lessons" / "judged" / f"{name}.txt"
+    if not path.exists():  # a set from before phase 45, on the questions kept on file
+        path = path.parent.parent / "old" / "judged" / path.name
+    turns = skyline_old.turns() if "old" in path.parts else dict(check.turns())
     n = fit = same = right = near = 0
     slowest = 0.0
     for line in path.read_text(encoding="utf-8").splitlines():

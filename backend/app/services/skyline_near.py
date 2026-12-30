@@ -171,7 +171,7 @@ class Book:
 def shelf(day_n: int, stage: int) -> Book:
     from app.services import skyline_lessons
     held = skyline_lessons.book()
-    return Book(skyline_lessons.days_by_n()[day_n]["turns"][stage], Counter(held["rare"]), 5 * len(held["days"]))
+    return Book(skyline_lessons.days_by_n()[day_n]["turns"][stage], Counter(held["rare"]), held["rare_of"])
 
 
 def warm(day_n: int, stage: int) -> None:

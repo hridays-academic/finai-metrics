@@ -180,6 +180,18 @@ def _tells(day_n: int, t: int) -> dict[str, str]:
     return {r: next(iter(a)) for r, a in at.items() if len(a) == 1 and "" not in a and len(r) > 2}
 
 
+def _dressed(tr: dict, text: str) -> Optional[str]:
+    """"A red ferrari", "a ripe mango": a listed right answer with nothing before it but a colour, a size or the like."""
+    raw = [w for w in _letters(text) if w not in skyline_match.FILLER]
+    for n in range(len(raw) - 1, 0, -1):
+        if not {_root(w) for w in raw[:-n]} <= DULL | SLIGHT:
+            break
+        found = _by_length(tr["day"], tr["stage"]).get((_roots(" ".join(raw[-n:])), n))
+        if found and found[1] != WRONG and not _roots(found[2]) <= SLIGHT:
+            return found[0]
+    return None
+
+
 def _maybe(tr: dict, text: str) -> Optional[str]:
     """"Look after our cat" when the list says "feed our cat": the one answer its words point to, to ask about."""
     if (NOT | {"nothing"}) & set(_letters(text)):
@@ -289,7 +301,7 @@ def by_kind(tr: dict, text: str, m: skyline_match.Match, by_id: dict[str, dict])
 DULL = frozenset(_root(w) for w in """red blue green yellow black white pink purple orange brown grey gray huge tiny giant long short tall wide round square soft hard heavy
     normal usual basic simple regular random several few beautiful pretty lovely ugly cute amazing awesome cool perfect important useful boring modern old-fashioned main whole full empty
     fake broken dirty bad worst lazy silly stupid weird funny crazy really super mega ultra public common popular massive enormous mini bright mum mums dad dads bunch pair piece bit loads tons most many plenty other others another same any every each
-    here there where when now always sometimes maybe also only even still again more less their everybody everyone young new""".split())
+    here there where when now always sometimes maybe also only even still again more less their everybody everyone young new ripe shiny""".split())
 # What a word may be and still have nothing to do with the thing it stands before ("banana roads").
 CLASH = frozenset("fruit vegetable root_vegetable legume nut sweet dessert snack foodstuff food_all dish cheese meat drink soft_drink animal pet livestock pest_thing toy cosmetic toiletry".split())
 
@@ -362,8 +374,10 @@ def _nearest(tr: dict, text: str, m: skyline_match.Match, by_id: dict[str, dict]
     if m.answer and _whole(tr, text) == m.answer:
         return None
     near = skyline_near.closest(tr, text)
-    if near is None and m.status == "unsure":
-        near = _said_first(tr, text)
+    if m.status == "unsure" and (near is None or near.pieces and near.fits):
+        # ("A flat in town" is a flat: a word further on never makes it worth more.)
+        first = _said_first(tr, text)
+        near = first if near is None or first and first.tier > near.tier else near
     if near is None or near.pieces and m.status not in ("unsure", "accepted"):
         return None
     if near.pieces:
@@ -456,12 +470,19 @@ def _read(tr: dict, text: str) -> tuple[skyline_match.Match, dict[str, dict]]:
         thing = made and (made[1] or made[2])
         if thing and thing not in tr["makes"]["but"] and thing not in PLAIN and skyline_match.is_real(thing, common, rest):
             return Match("accepted", answer=tr["makes"]["id"], said=text.strip().lower()), by_id
+    dressed = _dressed(tr, text) if m.status in ("real", "unknown", "unsure") or m.status == "accepted" and _loose(tr, text, m) else None
+    if dressed:
+        return Match("accepted", answer=dressed, said=" ".join(text.split())), by_id
+    # "A washing machine" is a thing of its own, not a slip for "a karaoke machine".
+    own_thing = len(_roots(text)) > 1 and bool(skyline_things.meanings(" ".join(_letters(text))))
+    if m.status == "unsure" and own_thing and not any(_roots(s) and _roots(s) < _roots(text) for c in m.choices for s in by_id[c]["say"]):
+        return Match("real"), by_id
     if m.status == "unsure" and all(by_id[c]["tier"] == WRONG for c in m.choices):
         return Match("real"), by_id
     if m.status == "unsure":
         return Match("unsure", choices=[c for c in m.choices if by_id[c]["tier"] != WRONG]), by_id
     if m.status in ("real", "unknown"):
-        may = _maybe(tr, text)
+        may = None if own_thing else _maybe(tr, text)
         return (Match("unsure", choices=[may]) if may else m), by_id
     if m.status != "accepted":
         return m, by_id

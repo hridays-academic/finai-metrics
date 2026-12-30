@@ -1,0 +1,47 @@
+# What a person should check before these days go live (phases 33 and 34). day.question | what is unsure
+map | The syllabus marks come from what each course is known to cover, not from reading each syllabus. A teacher should check them.
+1.2 | Tax: a yearly business tax is a fixed cost, but a tax on sales isn't. We accept "tax" and turn down "tax on sales".
+1.2 | Wages and electricity: we count the part that is paid even on a day with no sales. Some of each changes with how much is baked.
+2.2 | Hoover's flights: sources disagree on what they cost. We say "about £50 million".
+2.3 | Free food, a company car and health insurance: worth money, but not paid as money. Some books list them as fringe benefits, which are financial. We accept them.
+2.5 | British Airways' painting: "nearly 2.5 million dollars" is from one news report.
+3.2 | Pizza staff wages: we turn down "the chef", because a shop hires the same people on a quiet day. Paying by the hour would make it variable.
+3.3 | Ford: sources give slightly different times. We use the ones on History.com (12 hours, then about an hour and a half).
+3.4 | Cadbury: it has bought cocoa from Ghana for more than a century, but today it buys from other countries too.
+3.5 | Oman Air's 75 million dollars was reported by newspapers. The airline didn't confirm the price.
+sources | For days 4 to 10 every fact was read on a page that opened. 21 of the 35 are Wikipedia pages, which anybody can edit.
+1.2 | Netflix now uses Stranger Things 4: "about 30 million dollars an episode" is a newspaper's estimate, quoted by Wikipedia.
+2.1 | Michelin: Wikipedia says the guide was made to sell cars, and so tyres. Whether it did isn't shown.
+2.4 | London's charge replaces Heathrow's: the airport's own page didn't open. Nobody in it is named or blamed.
+4.1 | KitKat: the page says "limited-edition seasonal" flavours. That the factory makes one kind and then changes is our reading of it.
+4.2 | Bill Gates: Harvard later gave him an honorary degree. We only say that he left before finishing his own.
+4.4 | Petrol: a study of America, 2001 to 2006. People do cut back more when a price stays high for years.
+4.5 | Libraries, parks and roads can fill up or charge, so some books call them nearly public goods. We accept them.
+5.1 | Bread and rice: people buy more of the better kinds with more money, but less of the cheapest ones.
+6.2 | Snacks: 20% of the money and 40% of the profit is from Stanford in 2009. The share is probably different now.
+6.3 | Yap's stones: some economists call them money, others call them gifts of great value.
+6.4 | Phones, computers, fridges and flights are cheaper than they were, once prices in general are counted. Fridges and flights are accepted, because their price tag is higher.
+6.5 | The stalls at a market sell nearly the same thing, but no real market is perfectly competitive.
+7.2 | Diabetes and other health needs: a real group for shoes, worded with care. Please read those lines.
+7.4 | Electricity and rent: a bill paid from working capital, but not a thing on the shelf. We accept electricity.
+7.5 | An answer depends on the player's country. We accept anything that some country is known to sell abroad.
+8.1 | A kindness between neighbours isn't always an externality in the strict sense: that needs a buyer and a seller. The question is wider than the textbook's idea.
+8.4 | We say nothing about whether borrowing is wise. A teacher may want a line about that.
+9.3 | One shop on a plane or in a cinema is a small monopoly. A textbook would mean a whole market.
+9.4 | Governments differ. An answer counts when some government has paid part of the price.
+9.5 | The Emirates: 89% are citizens of other countries, but some of them were born there.
+10.1 | Homework done in an hour stands in for goods made in an hour.
+10.2 | Whether a thing is bought more when money is tight differs between families. Nothing in the reasons calls anybody poor.
+10.5 | Penguin: the order for 63,000 books paid for the project. Low price and big order came together.
+11.3, 13.1, 14.5 | Real brand names (sweets, snacks, streaming) are accepted as answers. None is praised or run down in a reason.
+12.2 | "A job that pays really well" stands in for direct tax: people who earn more pay more. Which jobs pay well differs by country.
+13.5 | A growing town stands in for a growing economy. The card says so.
+14.4 | What workers ask the boss for stands in for what a trade union asks for together.
+15.3 | "Should pay more" is an opinion. Any job most people would name fits; no reason says that a job is worth little.
+16.3 | Cigarettes, alcohol and vapes are right answers, because those are what governments tax. A 12-year-old will type them. Tell Claude if you'd rather ask something else.
+17.4 | Trying something because it's nearly free stands in for a low price at the start (penetration pricing).
+18.4 | A job a robot could do stands in for one cause of unemployment. The reasons don't say anybody will lose their job.
+20.3 | Bills stand in for liabilities. A bill that is owed is one; a bill paid on the spot is not, strictly.
+20.5 | People spending too much stands in for a government's deficit. A person isn't a government, and the card says "can do it as well".
+repeats | 14 ideas come back at least 10 days later with a new question, because fewer than 50 good simple new ones were left. Each keeps the same real example as the first time.
+levels | Every level (100, 85, 50 or 25) is our estimate of how many people would think of the answer. No players have been counted.

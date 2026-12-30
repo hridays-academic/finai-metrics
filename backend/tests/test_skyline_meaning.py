@@ -8,15 +8,37 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import skyline_forms_check as check  # noqa: E402
+import skyline_old  # noqa: E402
 from app.services import skyline_lessons as lessons, skyline_meaning as sm  # noqa: E402
 
-TURNS = dict(check.turns())
+NEW = dict(check.turns())
+TURNS = skyline_old.turns()  # the questions from before phase 45: their judged answers still guard the marking
 
 
-@pytest.mark.parametrize("q", TURNS)
-def test_every_form_of_an_answer_scores_the_same(q):
-    bad = [f"{say} ({score}) but {form} ({got})" for say, score, forms in check.every(TURNS[q]) for form, got in forms if got != score]
+def _forms_agree(tr):
+    bad = [f"{say} ({score}) but {form} ({got})" for say, score, forms in check.every(tr) for form, got in forms if got != score]
     assert not bad, bad[:20]
+
+
+@pytest.mark.parametrize("q", NEW)
+def test_every_form_of_an_answer_scores_the_same(q):
+    _forms_agree(NEW[q])
+
+
+# (Several tests and not one, so that scripts/test_parts.sh can run them side by side.)
+@pytest.mark.parametrize("q", [q for q in TURNS if int(q.split(".")[0]) <= 5])
+def test_every_form_of_an_old_answer_scores_the_same_first_five(q):
+    _forms_agree(TURNS[q])
+
+
+@pytest.mark.parametrize("q", [q for q in TURNS if 5 < int(q.split(".")[0]) <= 10])
+def test_every_form_of_an_old_answer_scores_the_same_next_five(q):
+    _forms_agree(TURNS[q])
+
+
+@pytest.mark.parametrize("q", [q for q in TURNS if int(q.split(".")[0]) > 10])
+def test_every_form_of_an_old_answer_scores_the_same_last_ten(q):
+    _forms_agree(TURNS[q])
 
 
 @pytest.mark.parametrize("text", [
@@ -83,12 +105,14 @@ def test_answers_judged_by_hand():
     """Phase 41: 500 answers with the verdict and level written down before any marking (0: doesn't fit). On its first, unseen run the second
     set had 82% accepted or refused correctly and 57% on the same level, and the third (100) had 87% and 59%; missed ones were then added to the lists, so this only guards against
     getting worse. Phase 42's three (200 each, scored once unseen) had 73% and 41%, 90% and 72%, and 96% and 80%. Days 11 to 20's (200) had 90% and 74%.
+    Phase 45's new questions, days 1 to 5 (100): 90% and 67% unseen.
     To measure free marking again, write a new set: scripts/skyline_measure.py."""
     from pathlib import Path
-    turns = dict(check.turns())
-    for name, floor in (("first", 188), ("second", 178), ("third", 97), ("fourth", 170), ("fifth", 180), ("sixth", 188), ("seventh", 188)):
+    here = Path(__file__).parent / "skyline_lessons"
+    for name, floor in (("first", 188), ("second", 178), ("third", 97), ("fourth", 170), ("fifth", 180), ("sixth", 188), ("seventh", 188), ("ninth", 92)):
+        turns = NEW if (here / "judged" / f"{name}.txt").exists() else TURNS
         right = let_in = 0
-        for line in (Path(__file__).parent / "skyline_lessons" / "judged" / f"{name}.txt").read_text(encoding="utf-8").splitlines():
+        for line in (here / ("" if turns is NEW else "old") / "judged" / f"{name}.txt").read_text(encoding="utf-8").splitlines():
             if line.startswith("#") or not line.strip():
                 continue
             at, *said = [x.strip() for x in line.split("|")]

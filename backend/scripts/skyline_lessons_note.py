@@ -33,20 +33,13 @@ def top(n: int, t: int, tr: dict) -> list[str]:
 
 def main() -> None:
     pages = {r[0]: r[2].split("||")[1].split() for r in rows("examples.txt")}
-    first: dict[str, int] = {}
-    table = []
-    for d in L.days():
-        for t, tr in enumerate(d["turns"], 1):
-            back = f"day {first[tr['idea']]}" if tr["idea"] in first else ""
-            first.setdefault(tr["idea"], d["n"])
-            table.append((d["n"], f"| {d['n']}.{t} | {places.out(places.planned(d['n']), d['n']).name} | {tr['question']} | {L.idea(tr['idea']).name} | {back} |"))
-    head = ["", "| | Place | Question | Idea | Comes back from |", "|---|---|---|---|---|"]
-    out = ["# Skyline questions (for approval)", "", "## New: days 11 to 20", *head, *(r for n, r in table if n > 10), "",
-           "## Days 1 to 10", *head, *(r for n, r in table if n <= 10), "",
+    table = [f"| {d['n']}.{t} | {places.out(places.planned(d['n']), d['n']).name} | {tr['question']} | {L.idea(tr['idea']).name} | {tr['link'].replace('*', '**')} |"
+             for d in L.days() for t, tr in enumerate(d["turns"], 1)]
+    later = (HERE / "later.txt").read_text(encoding="utf-8").splitlines() if (HERE / "later.txt").exists() else []
+    out = ["# Skyline questions (for approval)", "", f"## The {len(table)} questions", "", "| | Place | Question | Idea | The line on the result card |", "|---|---|---|---|---|", *table, "",
+           *(["## Ideas for later days (nothing is built)", "", "| | Question | Idea |", "|---|---|---|", *(f"| {i} | {x.split(' | ')[0]} | {x.split(' | ')[1]} |" for i, x in enumerate((r for r in later if r and not r.startswith("#")), 1)), ""] if later else []),
            "Everything here is DRAFT until Hriday approves it. It is written by `backend/scripts/skyline_lessons_note.py` from the same file the game uses, so what you read is what players get.", "",
            *(f"- [ ] Day {d['n']} approved" for d in L.days()), "",
-           "## The line on the result card", "", "One line takes the player from the question to the idea, with the idea in bold.", "",
-           *(f"- {d['n']}.{t} {tr['link'].replace('*', '**')}" for d in L.days() for t, tr in enumerate(d["turns"], 1)), "",
            "## Every Skyline (100) and Soaring (85) answer", "", "These are the hard ones to get. At most 5 Skylines for each question, and about one answer in ten is a Soaring. Tell Claude about any that would come to mind quickly.", "",
            *(line for d in L.days() for t, tr in enumerate(d["turns"], 1) for line in top(d["n"], t, tr)),
            "## Please check these first", "", "Things that are arguable, or that we couldn't read on the page itself.", "",
@@ -83,7 +76,7 @@ def main() -> None:
             family = x["family"]
             out += ["", f"### {family}", ""]
         name = f"**{x['name']}**" if k in used else x["name"]
-        out.append(f"- {name}: {x['meaning']} ({', '.join(course(m) for m in x['taught'])})")
+        out.append(f"- {name}: {x['meaning']} ({', '.join(course(m) for m in x['taught']) or 'NOT in the school subjects we list: please check'})")
     Path(sys.argv[1]).write_text("\n".join(out) + "\n", encoding="utf-8")
     print(len(out), "lines written")
 

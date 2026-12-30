@@ -56,6 +56,9 @@ def add(judged: Path) -> None:
             level, why, said = [x.strip() for x in line.split(" | ")]
             assert at and level in ("25", "50", "85", "no") and why != "Why." and said, line
             p = WIDE / f"day{at[0]}.txt"
+            if not p.exists():  # the first answers from players for this day
+                p.parent.mkdir(exist_ok=True)
+                p.write_text("".join(f"[{t}]\n\n" for t in range(1, 6)), encoding="utf-8")
             s = "\n" + p.read_text(encoding="utf-8")
             i = s.index(f"\n[{at[1]}]")
             j = s.find("\n[", i + 2)

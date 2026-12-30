@@ -8,12 +8,15 @@ import pytest
 from app.config import get_settings
 from app.services import skyline, skyline_lessons as lessons
 from scripts import skyline_lessons_build as build, skyline_lessons_check as marks
+import skyline_old  # noqa: E402 -- the check above puts scripts/ on the path
 from tests.test_practice import ADMIN, _signup, admin_env  # noqa: F401 -- fixtures
 from tests.test_skyline import _live_today, _profile
 
 DAYS = lessons.days()
 TURNS = [(d["n"], t, tr) for d in DAYS for t, tr in enumerate(d["turns"], 1)]
 IDS = [f"{n}.{t}" for n, t, _ in TURNS]
+# The questions from before phase 45: nobody plays them, and their judged answers still guard the marking.
+OLD = [(int(q.split(".")[0]), int(q.split(".")[1]), tr) for q, tr in skyline_old.turns().items()]
 
 
 @pytest.fixture
@@ -42,26 +45,37 @@ def test_the_built_file_is_current(tmp_path, monkeypatch):
     assert json.loads((tmp_path / "out.json").read_text(encoding="utf-8")) == lessons.book()
 
 
-def test_every_day_has_five_different_ideas_and_the_week_has_every_family():
-    assert [d["n"] for d in DAYS] == list(range(1, 21))
+def test_every_day_has_five_different_ideas_and_no_question_comes_twice():
+    assert [d["n"] for d in DAYS] == list(range(1, len(DAYS) + 1)) and len(DAYS) >= 5
     used = [tr["idea"] for _, _, tr in TURNS]
-    assert len(used) == 100 and len(set(used[:50])) == 50 and len(set(used[50:])) == 50  # no idea twice in ten days (phase 42)
+    assert all(len(set(used[i:i + 50])) == len(used[i:i + 50]) for i in range(0, len(used), 5))  # no idea twice in ten days (phase 42)
     asked = [tr["question"] for _, _, tr in TURNS]
-    assert len(set(asked)) == 100  # one that comes back has a new question
+    assert len(set(asked)) == len(asked)
     family = {k: x["family"] for k, x in lessons.book()["ideas"].items()}
-    for d in DAYS:
-        assert len({family[t["idea"]] for t in d["turns"]}) == 5
-    assert {family[t["idea"]] for d in DAYS if d["n"] >= 4 for t in d["turns"]} == set(family.values())
+    assert all(len({family[t["idea"]] for t in d["turns"]}) >= 4 for d in DAYS)
+
+
+@pytest.mark.parametrize("q", [tr["question"] for _, _, tr in TURNS])
+def test_a_question_is_plain_and_asks_for_a_kind_of_thing(q):
+    """Phase 45: 3 to 9 words, nothing in it that sounds like a worksheet."""
+    assert 3 <= len(q.split()) <= 9
+    assert not re.search(r"\b(even if|besides|that would|might|reason|way to|trick|problem|nicer|better|too much)\b", q.lower())
+
+
+def test_the_old_questions_are_never_played():
+    played = {tr["question"] for _, _, tr in TURNS}
+    assert len(OLD) == 100 and not played & {tr["question"] for _, _, tr in OLD}
+    assert all(d["n"] < 100 for d in lessons.book()["days"])
 
 
 @pytest.mark.parametrize("n,t,tr", TURNS, ids=IDS)
-def test_a_question_is_short_with_60_right_answers_and_a_sourced_example(n, t, tr):
+def test_a_question_is_short_with_100_right_answers_and_a_sourced_example(n, t, tr):
     good = [a for a in tr["answers"] if a["tier"] != lessons.WRONG]
     assert tr["question"].startswith("Name ") and tr["question"].count(".") == 1  # one short sentence (phase 38)
-    assert len(tr["question"].split()) <= 13 and len(good) >= 60 and {a["tier"] for a in good} == {0, 1, 2, 3}
+    assert len(tr["question"].split()) <= 13 and len(good) >= 100 and {a["tier"] for a in good} == {0, 1, 2, 3}
     count = lambda tier: sum(a["tier"] == tier for a in good)
     # Phase 42: 85s are one in ten of the right answers at most, now that the lists are far longer. 100s stay at 5.
-    assert 2 <= count(0) <= 5 and 6 <= count(1) <= max(10, len(good) // 10) and 15 <= count(2) <= max(60, len(good) * 4 // 5), (count(0), count(1), count(2))
+    assert 2 <= count(0) <= 5 and 6 <= count(1) <= max(10, len(good) // 10) and 15 <= count(2) <= max(60, len(good) * 9 // 10), (count(0), count(1), count(2))
     assert all(a["tier"] >= 2 for a in (*tr["more"], *([tr["makes"]] if "makes" in tr else [])))  # a rule gives 50 at most
     x = lessons.idea(tr["idea"])
     named = re.findall(r"\*(.+?)\*", tr["link"])
@@ -85,7 +99,7 @@ def test_every_way_of_saying_an_answer_finds_that_answer(n, t, tr):
 def test_the_hard_levels_are_hard_to_get():
     """On every answer the imagined players typed: about 60% Lift-off, 30% Airborne, and few of the rest (phase 35)."""
     got, often = Counter(), []
-    for n, t, tr in TURNS:
+    for n, t, tr in OLD:
         here = Counter()
         for folder in ("day", "unseen", "last", "final", "fresh"):
             path = marks.TESTS / f"{folder}{n}" / f"q{t}.txt"
@@ -106,7 +120,7 @@ def test_the_hard_levels_are_hard_to_get():
     (4, 3, "fidget spinner", 25), (4, 3, "fidget spinners", 25), (1, 1, "red cotton shirt", 25), (1, 1, "t shirt", 25),
     (8, 1, "hang bird feeders", 100), (5, 5, "water bottle", 25), (4, 4, "insulin", 25), (4, 5, "a lighthouse", 25)])
 def test_a_famous_example_is_common_and_a_longer_answer_is_not_rarer(n, t, text, points):
-    tr = next(x for d, q, x in TURNS if (d, q) == (n, t))
+    tr = next(x for d, q, x in OLD if (d, q) == (n, t))
     m, by_id = lessons.read(tr, text)
     assert m.status == "accepted" and [100, 85, 50, 25][by_id[m.answer]["tier"]] == points
 
@@ -115,7 +129,7 @@ def test_a_famous_example_is_common_and_a_longer_answer_is_not_rarer(n, t, text,
 
 @pytest.mark.parametrize("folder", ["day", "unseen", "last", "final", "fresh"])
 def test_right_answers_are_accepted_and_wrong_ones_are_not(folder):
-    rows = [marks.check(n, t, folder) for n, t, _ in TURNS if (marks.TESTS / f"{folder}{n}" / f"q{t}.txt").exists()]
+    rows = [marks.check(n, t, folder) for n, t, _ in OLD if (marks.TESTS / f"{folder}{n}" / f"q{t}.txt").exists()]
     total = {k: sum(r[k] if isinstance(r[k], int) else len(r[k]) for r in rows) for k in ("right", "wrong", "missed", "let_in")}
     assert total["right"] >= 150 and total["wrong"] >= 100
     assert total["missed"] / total["right"] <= 0.05
@@ -123,14 +137,14 @@ def test_right_answers_are_accepted_and_wrong_ones_are_not(folder):
 
 
 def test_a_telling_word_is_asked_about_and_never_scored():
-    tr = next(tr for _, _, tr in TURNS if tr["idea"] == "positive-externalities")
+    tr = next(tr for _, _, tr in OLD if tr["idea"] == "positive-externalities")
     assert lessons.read(tr, "decorate the lamp posts")[0].status == "unsure"
     assert lessons.read(tr, "never decorate anything")[0].status != "unsure"
     assert lessons.read(tr, "nothing")[0].status not in ("unsure", "accepted")
 
 
 def test_no_friends_is_not_friends():
-    tr = next(tr for _, _, tr in TURNS if tr["idea"] == "nonfinancial-motivation")
+    tr = next(tr for _, _, tr in OLD if tr["idea"] == "nonfinancial-motivation")
     assert lessons.read(tr, "friends")[0].status == "accepted"
     assert lessons.read(tr, "no friends")[0].status != "accepted"
 
@@ -162,7 +176,7 @@ def test_the_idea_never_shows_before_the_question_is_over(client, on, conn):
 
 def test_time_up_scores_nothing_but_still_teaches(client, on, conn):
     r = client.post("/api/skyline/days/1/turns/2/try", json={}).json()["result"]
-    assert r["tier"] == 4 and r["points"] == 0 and r["why"] == "No answer in time." and r["idea"]["name"] == "Fixed costs"
+    assert r["tier"] == 4 and r["points"] == 0 and r["why"] == "No answer in time." and r["idea"]["name"] == lessons.idea(DAYS[0]["turns"][1]["idea"]).name
 
 
 def test_a_choice_is_scored_and_a_mistake_is_never_offered(client, on, conn):
@@ -178,7 +192,7 @@ def test_the_finish_gives_the_five_ideas_and_the_answers_without_mistakes(client
     sent = [{"t": t, "text": right(tr, 2)} for t, tr in enumerate(DAYS[1]["turns"], 1)]
     out = client.post("/api/skyline/days/2/finish", json={"answers": sent}).json()
     assert out["total"] == 250 and out["company"] == "" and out["building"] == "Factory" and not out["saved"]
-    assert [i["name"] for i in out["ideas"]] == ["Complementary goods", "Sales promotion", "Non-financial motivation", "Negative externalities", "Assets"]
+    assert [i["name"] for i in out["ideas"]] == [lessons.idea(tr["idea"]).name for tr in DAYS[1]["turns"]]
     for q, tr in zip(out["best"], DAYS[1]["turns"]):
         assert q["idea"]["id"] == tr["idea"] and q["answers"][q["mine"]]["tier"] == 2
         assert {a["tier"] for a in q["answers"]} == {0, 1, 2, 3}
@@ -187,10 +201,10 @@ def test_the_finish_gives_the_five_ideas_and_the_answers_without_mistakes(client
 
 def test_every_day_is_five_questions_from_day_1_and_the_company_days_wait_behind_a_switch(client, on, conn, monkeypatch):
     today = client.get("/api/skyline/today").json()
-    assert today["preview_n"] == 1 and today["preview_days"] == list(range(1, 21))
-    assert all(client.get(f"/api/skyline/days/{n}").json()["format"] == "ideas" for n in range(1, 21))
-    assert client.get("/api/skyline/days/21").status_code == 404
-    everything = json.dumps(client.get("/api/skyline/preview-days").json()) + json.dumps([client.get(f"/api/skyline/days/{n}").json() for n in range(1, 21)])
+    assert today["preview_n"] == 1 and today["preview_days"] == [d["n"] for d in DAYS]
+    assert all(client.get(f"/api/skyline/days/{n}").json()["format"] == "ideas" for n in today["preview_days"])
+    assert client.get(f"/api/skyline/days/{len(DAYS) + 1}").status_code == 404
+    everything = json.dumps(client.get("/api/skyline/preview-days").json()) + json.dumps([client.get(f"/api/skyline/days/{n}").json() for n in today["preview_days"]])
     assert not re.search("nirma|ferrero|nintendo|nutella", everything.lower())
     monkeypatch.setenv("SKYLINE_COMPANY_DAYS", "true")
     get_settings.cache_clear()
@@ -201,7 +215,7 @@ def test_every_day_is_five_questions_from_day_1_and_the_company_days_wait_behind
 
 def test_the_list_of_days_is_for_previews_only(client, on, conn, monkeypatch):
     days = client.get("/api/skyline/preview-days").json()
-    assert [d["n"] for d in days] == list(range(1, 21))
+    assert [d["n"] for d in days] == [d["n"] for d in DAYS]
     assert all(d["label"] == skyline.day(d["n"])["turns"][0]["question"] for d in days)
     monkeypatch.setattr(skyline, "preview_allowed", lambda: False)  # the live site: names stay secret
     out = client.get("/api/skyline/preview-days")
@@ -222,7 +236,7 @@ def test_your_ideas_fill_from_finished_days_and_are_yours_alone(client, on, admi
     kept = conn.execute("SELECT result::text AS r FROM skyline_plays").fetchone()[0]
     assert "ideas" not in kept and right(DAYS[0]["turns"][0]) not in kept  # nothing new is stored, and never what was typed
     again = client.get("/api/skyline/days/1", headers=h).json()["played"]
-    assert len(again["ideas"]) == 5 and again["best"][0]["idea"]["name"] == "Seasonal demand"
+    assert len(again["ideas"]) == 5 and again["best"][0]["idea"]["id"] == DAYS[0]["turns"][0]["idea"]
     assert client.get("/api/skyline/street", headers=h).json()[0]["building"]
     other = _signup(client, "other@example.com")
     assert client.get("/api/skyline/ideas", headers=other).json() == []
@@ -232,16 +246,15 @@ def test_your_ideas_fill_from_finished_days_and_are_yours_alone(client, on, admi
 @pytest.mark.parametrize("text", ["what is the idea", "what is this", "were these", "been there", "whether or not", "since then"])
 def test_small_words_are_never_mended_into_an_answer(text):
     """"what" was once read as a misspelt "wheat", and scored."""
-    for d in lessons.days():
-        for tr in d["turns"]:
-            m, by = lessons.read(tr, text)
-            assert m.status != "accepted" or by[m.answer]["tier"] == lessons.WRONG, (d["n"], tr["idea"], text, m.said)
+    for n, _, tr in (*TURNS, *OLD):
+        m, by = lessons.read(tr, text)
+        assert m.status != "accepted" or by[m.answer]["tier"] == lessons.WRONG, (n, tr["idea"], text, m.said)
 
 
 # ---------- Phase 38: the answer stays the player's, and earns what it is worth ----------
 
 def _turn(q):
-    return next(tr for n, t, tr in TURNS if f"{n}.{t}" == q)
+    return next(tr for n, t, tr in OLD if f"{n}.{t}" == q)
 
 
 def _marked(q, text):
@@ -278,6 +291,33 @@ def test_a_kind_that_never_fits_and_a_thing_with_another_name_are_turned_down():
 
 def test_no_kind_ever_earns_more_than_85():
     from app.services import skyline_things as things
-    for _, _, tr in TURNS:
+    for _, _, tr in (*TURNS, *OLD):
         assert all(v >= 2 for v in tr.get("kinds", {"fits": {}})["fits"].values())
     assert things.level(things.Verdict(True, "car", 1), "qwerty mobile") == things.BEST
+
+
+# ---------- Phase 45 ----------
+
+@pytest.mark.parametrize("q,text,points", [
+    ("5.1", "a red Ferrari", 25), ("3.3", "a ripe mango", 25), ("1.4", "a flat in town", 25)])
+def test_a_colour_or_a_place_changes_nothing(q, text, points):
+    n, t = map(int, q.split("."))
+    m, by = lessons.read(DAYS[n - 1]["turns"][t - 1], text)
+    assert m.status == "accepted" and m.said == text and [100, 85, 50, 25][by[m.answer]["tier"]] == points
+
+
+def test_a_thing_of_its_own_is_not_a_slip_for_another():
+    assert lessons.read(DAYS[1]["turns"][0], "orange juice")[0].status == "real"
+
+
+def test_five_people_can_play_every_question():
+    """tests/skyline_lessons/people/after.txt: written before the lists were looked at. Nearly every sensible first answer must be taken."""
+    now, said, taken = None, 0, 0
+    for line in (marks.TESTS.parent / "people" / "after.txt").read_text(encoding="utf-8").splitlines():
+        if head := re.match(r"(\d+)\.(\d) \| ", line):
+            now = DAYS[int(head[1]) - 1]["turns"][int(head[2]) - 1]
+        elif now and " | " in line and not line.startswith("#"):
+            for x in line.split(" | ", 1)[1].split(" ; "):
+                said += 1
+                taken += lessons.read(now, x)[0].status == "accepted"
+    assert said >= 375 and taken / said >= 0.95

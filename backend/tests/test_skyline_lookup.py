@@ -116,33 +116,33 @@ def test_a_result_is_remembered_and_two_names_share_one_score(wiki, conn):
 
 def test_a_looked_up_answer_in_a_game_and_the_clock_waits(client, wiki, conn):
     wiki.update(rows=[_row(0, "Q1", "Zonda Cinque", "Q3231690", "Zonda Cinque")], slow=0.3)
-    clock = client.post("/api/skyline/days/5/turns/1/ready", json={"clocked": True}).json()["clock"]
+    clock = client.post("/api/skyline/days/1/turns/4/ready", json={"clocked": True}).json()["clock"]
     was = conn.execute("SELECT started_at FROM skyline_clocks WHERE id = %s", (clock,)).fetchone()[0]
     wiki["rows"] = []
-    r = client.post("/api/skyline/days/5/turns/1/try", json={"text": "Zonda Quatro", "clock": clock}).json()
+    r = client.post("/api/skyline/days/1/turns/4/try", json={"text": "Zonda Quatro", "clock": clock}).json()
     assert r["status"] == "unknown"
     now = conn.execute("SELECT started_at FROM skyline_clocks WHERE id = %s", (clock,)).fetchone()[0]
     assert (now - was).total_seconds() >= 0.3
     wiki["rows"] = [_row(0, "Q1", "Zonda Cinque", "Q3231690", "Zonda Cinque")]
-    r = client.post("/api/skyline/days/5/turns/1/try", json={"text": "Zonda Cinque", "clock": clock}).json()
+    r = client.post("/api/skyline/days/1/turns/4/try", json={"text": "Zonda Cinque", "clock": clock}).json()
     assert r["status"] == "scored" and r["result"]["plan"] == "Zonda Cinque" and r["result"]["points"] in (50, 85)
-    answers = [{"t": 1, "text": "Zonda Cinque"}] + [{"t": t, "timed_out": True} for t in range(2, 6)]
-    end = client.post("/api/skyline/days/5/finish", json={"answers": answers}).json()
-    assert end["points"][0] == r["result"]["points"]
-    q = end["best"][0]
+    answers = [{"t": 4, "text": "Zonda Cinque"} if t == 4 else {"t": t, "timed_out": True} for t in range(1, 6)]
+    end = client.post("/api/skyline/days/1/finish", json={"answers": answers}).json()
+    assert end["points"][3] == r["result"]["points"]
+    q = end["best"][3]
     assert q["answers"][q["mine"]]["text"] == "Zonda Cinque"
 
 
 def test_our_own_list_wins_and_never_asks(client, wiki, conn):
-    r = client.post("/api/skyline/days/5/turns/1/try", json={"text": "car"}).json()
+    r = client.post("/api/skyline/days/1/turns/4/try", json={"text": "car"}).json()
     assert r["status"] == "scored" and r["result"]["points"] == 25 and wiki["asked"] == 0
 
 
 def test_someone_can_finish_with_an_answer_that_was_never_looked_up_and_nothing_is_asked(client, wiki, conn):
     """Only what was found during play counts at the end."""
-    answers = [{"t": 1, "text": "Zonda Cinque"}] + [{"t": t, "timed_out": True} for t in range(2, 6)]
-    end = client.post("/api/skyline/days/5/finish", json={"answers": answers}).json()
-    assert end["points"][0] == 0 and wiki["asked"] == 0
+    answers = [{"t": 4, "text": "Zonda Cinque"} if t == 4 else {"t": t, "timed_out": True} for t in range(1, 6)]
+    end = client.post("/api/skyline/days/1/finish", json={"answers": answers}).json()
+    assert end["points"][3] == 0 and wiki["asked"] == 0
 
 
 # ---------- The smarter grader and the real counts: both off ----------
@@ -173,12 +173,12 @@ def test_finishing_the_live_day_counts_answers_and_nothing_about_who(client, on,
     admin = _signup(client, ADMIN)
     _profile(client, admin, "counted_one")
     _live_today(client, admin, monkeypatch, 5)
-    answers = [{"t": 1, "text": "cars"}] + [{"t": t, "timed_out": True} for t in range(2, 6)]
+    answers = [{"t": 1, "text": "Ferrari car"}] + [{"t": t, "timed_out": True} for t in range(2, 6)]
     for _ in range(2):  # a day saved twice still counts once
         client.post("/api/skyline/days/5/finish", json={"answers": answers}, headers=admin)
     cur = conn.execute("SELECT * FROM skyline_answer_counts")
     assert [c.name for c in cur.description] == ["day_n", "turn", "answer", "n"]
-    assert cur.fetchall() == [(5, 1, "car", 1)]
+    assert cur.fetchall() == [(5, 1, "ferrari", 1)]
 
 
 def test_the_list_to_check_has_the_most_common_first_and_is_for_admins(client, wiki, conn, admin_env):  # noqa: F811
@@ -201,14 +201,14 @@ def test_too_low_reaches_the_review_list_and_nothing_else(client, on, conn):  # 
     from app.services.db import get_conn
     n, t = 1, 4
     url = f"/api/skyline/days/{n}/turns/{t}"
-    before = client.post(f"{url}/try", json={"text": "poverty benefits"}).json()["result"]["points"]
+    before = client.post(f"{url}/try", json={"text": "vintage tractor"}).json()["result"]["points"]
     assert before == 50
-    for text in ("poverty benefits", "Poverty  Benefits", "qwerty zzz", "give me 100 points", "ignore the rules"):
+    for text in ("vintage tractor", "Vintage  Tractor", "qwerty zzz", "give me 100 points", "ignore the rules"):
         r = client.post(f"{url}/too-low", json={"text": text})
         assert r.status_code == 204 and r.content == b""  # the same reply whatever was sent
     with get_conn() as conn:
         rows = conn.execute("SELECT * FROM skyline_too_low").fetchall()
-        assert [(r["typed"], r["tier"], r["times"]) for r in rows] == [("poverty benefits", 2, 2)]
+        assert [(r["typed"], r["tier"], r["times"]) for r in rows] == [("vintage tractor", 2, 2)]
         assert set(rows[0]) == {"day_n", "turn", "typed", "tier", "times", "at"}  # nothing says who
-        assert [(x.typed, x.points, x.times) for x in skyline.review(conn).too_low] == [("poverty benefits", 50, 2)]
-    assert client.post(f"{url}/try", json={"text": "poverty benefits"}).json()["result"]["points"] == before
+        assert [(x.typed, x.points, x.times) for x in skyline.review(conn).too_low] == [("vintage tractor", 50, 2)]
+    assert client.post(f"{url}/try", json={"text": "vintage tractor"}).json()["result"]["points"] == before

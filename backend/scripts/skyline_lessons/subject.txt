@@ -1,6 +1,7 @@
 # The subject map (phase 33): ideas from school economics and business, in our own words. DRAFT wording.
 # id | name | what it means, in one sentence | where it is taught
 # Syllabuses: IGCSE-E, IGCSE-B (Cambridge IGCSE Economics 0455, Business 0450), A-E, A-B (Cambridge A level 9708, 9609), IB-E, IB-B, CBSE-E, CBSE-B.
+# "none" (phase 45): a real business idea that isn't in the courses we list.
 # The marks come from what each course is known to cover. A teacher should check them before schools are told.
 
 [Demand and supply]
@@ -14,6 +15,7 @@ inelastic-demand | Price inelastic demand | When the price goes up and people st
 elastic-demand | Price elastic demand | When a small rise in price makes many people stop buying. | IGCSE-E A-E A-B IB-E CBSE-E
 inferior-goods | Inferior goods | Things people buy more of when they have less money. | A-E IB-E CBSE-E
 normal-goods | Normal goods | Things people buy more of when they have more money. | A-E IB-E CBSE-E
+luxury-goods | Luxury goods | Things people buy a lot more of once they have more money. | A-E IB-E
 derived-demand | Derived demand | Wanting something only because it helps to make something else. | IGCSE-E A-E IB-E CBSE-E
 
 [Costs and revenue]
@@ -36,12 +38,17 @@ oligopoly | Oligopoly | When a few big sellers share most of a market. | A-E IB-
 niche-market | Niche market | A small group of buyers who want something special. | IGCSE-B A-B IB-B
 market-share | Market share | How much of all the sales in a market belong to one business. | IGCSE-B A-B IB-B CBSE-B
 merger | Merger | Two businesses join to become one. | IGCSE-E IGCSE-B A-E A-B IB-B
+franchise | Franchise | A local owner pays to run a shop under a bigger company's name. | IGCSE-B A-B IB-B
 
 [Marketing]
 sales-promotion | Sales promotion | A short-term reason to buy now, such as a gift or a lower price. | IGCSE-B A-B IB-B CBSE-B
+stock-clearance | Stock clearance | Selling what is left at a low price to make room for something new. | none
 branding | Branding | A name, look and feeling that make people recognise a product. | IGCSE-B A-B IB-B CBSE-B
+trademark | Trademark | A name, sign or picture that the law keeps for one business only. | CBSE-B
 market-research | Market research | Finding out what buyers want before you spend money. | IGCSE-B A-B IB-B CBSE-B
 market-segment | Market segment | A group of buyers who are alike in some way. | IGCSE-B A-B IB-B CBSE-B
+target-market | Target market | The group of people a product is made and sold for. | IGCSE-B A-B IB-B
+product-differentiation | Product differentiation | Making a product different from its rivals, so that people choose it. | A-B A-E IB-E
 packaging | Packaging | The box or wrapper that protects a product and helps to sell it. | IGCSE-B A-B IB-B CBSE-B
 channel-of-distribution | Channel of distribution | The path a product takes from its maker to its buyer. | IGCSE-B A-B IB-B CBSE-B
 penetration-pricing | Penetration pricing | Starting with a low price to win buyers fast. | IGCSE-B A-B IB-B CBSE-B
@@ -67,6 +74,7 @@ share-capital | Share capital | Money raised by selling small parts of the busin
 trade-credit | Trade credit | Taking goods now and paying the supplier later. | IGCSE-B A-B IB-B CBSE-B
 interest | Interest | The price of borrowing money. | IGCSE-E IGCSE-B A-E A-B IB-E IB-B CBSE-E
 functions-of-money | Functions of money | Money lets us buy, save, compare prices and pay later. | IGCSE-E A-E CBSE-E
+barter | Barter | Swapping goods for other goods, without using money. | CBSE-E
 retained-profit | Retained profit | Profit kept in the business and not paid out. | IGCSE-B A-B IB-B CBSE-B
 
 [Production]
