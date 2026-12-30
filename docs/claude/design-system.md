@@ -558,3 +558,19 @@ in the company's blue, a stone foot. A tea hut at first, at last a tower with an
   quarter glass: all glass reads as dark panels by day. Plaster and paper stand 0.1 off the glass, or they flicker from far away.
 - **Smoky paper:** a local building is baked with `sharp=True` (`kit.light_map`). Without it a square box's joined corners share one direction and a big pale
   panel goes dark towards two of them. Its day picture is saved at 78, not 88: no difference to see, and a third smaller.
+
+## Pilot readiness (30 Dec 2026; branch `skyline`, preview only)
+
+- **The lighter mode is for weak phones only** (`isWeak` in `world/pace.ts`): a small touch screen that isn't Apple's, and data saving on, 4 GB of memory
+  or less, or a cheap graphics chip. It loads the far-away models first (Play after 1.2 MB instead of 3.7), starts at Medium, skips the crane show
+  and fetches finer models later. "High" in Settings turns it off. A computer is never weak, and an iPhone doesn't say which one it is, so neither changes.
+- **A phone test:** `node scripts/skyline/phone.mjs <base> <out dir> <android|iphone> <day> "<answer|wrong>right|...>" [light|dark]` (`CPU`, `NET`, `MEM`, `LOAD` in
+  its first lines). It plays, times and photographs a day on stand-ins. It is not a phone: heat, a real keyboard and a real chip are never tested.
+- **A mark in the picture needs somebody to read it.** Moving coins write -1 as their see-through number for `steady.ts` (High). Without it (Medium, Low)
+  that number reached the page, and the pile went white for a second after each flight. `coins.marks` follows `post.gathers`.
+- **Slow lines:** Skyline's requests give up after 12 seconds (`SKY_WAIT` in `lib/api.ts`) and say so; questions are asked for once more by themselves. The
+  server gives a typed answer 60 seconds beyond the 30 (`TYPED_ALLOWANCE`), because the page stops its clock while it waits and the server can't know that.
+- **Messages go to the top of a phone while a question is open** (`Toaster.tsx`): the card and the keyboard have the bottom.
+- **No answer in time:** the card gives the idea's own meaning, never the line about "this", which has nothing to point at.
+- `playwright install webkit` hangs while unpacking under Node 26: unpack its zip by hand into `~/Library/Caches/ms-playwright/webkit-<n>` and add an empty
+  `INSTALLATION_COMPLETE`.

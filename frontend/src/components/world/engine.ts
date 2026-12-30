@@ -26,7 +26,7 @@ import { Post } from "./post";
 import { Rest } from "./rest";
 import type { Rider } from "./steady";
 import { Keep } from "./keep";
-import { Pace, steps } from "./pace";
+import { Pace, isWeak, steps } from "./pace";
 import { Glows, Pools, Sky } from "./sky";
 import { CoinPile, pileSize, POUR } from "./coins";
 import { BUILDING_LOW, buildingFor, makeBuilding, type Built } from "./buildings";
@@ -105,14 +105,17 @@ export function webglAvailable(): boolean {
 }
 
 function softwareGl(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
+  return /swiftshader|llvmpipe|software|basic render/i.test(chipOf(gl));
+}
+function chipOf(gl: WebGLRenderingContext | WebGL2RenderingContext): string {
   try {
     const ext = gl.getExtension("WEBGL_debug_renderer_info");
-    const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "";
-    return /swiftshader|llvmpipe|software|basic render/i.test(name);
+    return ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "";
   } catch {
-    return false;
+    return "";
   }
 }
+const smallScreen = () => Math.min(window.innerWidth, window.innerHeight) < 600;
 
 /** A device that should always look its best: an Apple chip, a real desktop card, a recent phone. */
 function isStrong(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
@@ -258,6 +261,8 @@ export class WorldEngine {
   private drag: { x: number; y: number; yaw: number; moved: boolean; coins: boolean } | null = null;
   /** No graphics card at all: thinner models and the kept picture (keep.ts). Never on an ordinary computer. */
   private bare = false;
+  /** A weak phone (pace.ts), or no graphics card: the lighter models, and the town first in its smallest size. */
+  private light = false;
   private pace!: Pace;
   private newStep = false; // the pace changed: applied at the next quiet moment
   private inEffect = 0;
@@ -277,6 +282,8 @@ export class WorldEngine {
     const gl = this.renderer.getContext();
     const pref = getGraphics();
     this.bare = softwareGl(gl);
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    this.light = this.bare || (pref !== "high" && isWeak({ small: smallScreen(), touch: nav.maxTouchPoints > 0, memory: nav.deviceMemory, chip: chipOf(gl), saves: nav.connection?.saveData }));
     this.choose(pref);
     this.quality = this.pace.step.quality;
     const low = this.quality === "low";
@@ -312,9 +319,9 @@ export class WorldEngine {
     this.resting = new Rest(this.lux);
     this.mats.wear(this.lux);
     this.heroes = new Heroes(this.lux);
-    this.heroes.lean = this.bare;
+    this.heroes.lean = this.light;
     this.upgrades = new Upgrades(this.lux);
-    this.upgrades.lean = this.bare;
+    this.upgrades.lean = this.light;
 
     this.aimLow(0);
     {
@@ -382,12 +389,12 @@ export class WorldEngine {
       await wanted;
       if (this.disposed) return;
     }
-    const [parcels] = await Promise.all([fetchLand(this.lux, place, this.bare).catch(() => ((place = null), fetchLand(this.lux))), skyLoad.wait("models", this.heroes.load(buildingFor(this.opts.level ?? 0)))]);
+    const [parcels] = await Promise.all([fetchLand(this.lux, place, this.light, this.light && !this.bare).catch(() => ((place = null), fetchLand(this.lux))), skyLoad.wait("models", this.heroes.load(buildingFor(this.opts.level ?? 0)))]);
     if (this.disposed) return;
     if (!this.tiny || place !== this.where) this.wearPlace(place);
     this.land = new Land(this.lux, parcels, { people: 190, place });
     this.land.frozen = this.reduced;
-    this.land.plain = this.bare;
+    this.land.plain = this.light;
     this.scene.add(this.land.root, this.land.shade);
     if (this.tiny) this.land.root.visible = this.land.shade.visible = false;
     if (this.tiny) await this.layTown();
@@ -400,7 +407,7 @@ export class WorldEngine {
     if (!this.tiny) this.begin();
     if (!this.opts.quiet && !this.plane) void this.board().catch(() => undefined); // (no plane: the camera still flies)
     if (!this.opts.quiet) void this.upgrades.load().then(() => this.shelve(), () => undefined);
-    if (!this.bare) window.setTimeout(() => void this.land.closer(this.calm, () => (this.cold = [...(this.cold ?? this.effects()), ...this.land.samples()])), 300);
+    if (!this.bare) window.setTimeout(() => void this.land.closer(this.calm, () => (this.cold = [...(this.cold ?? this.effects()), ...this.land.samples()]), this.light ? 1 : 0), this.light ? 0 : 300);
   }
   private begin() {
     this.lastTick = 0;
@@ -700,12 +707,16 @@ export class WorldEngine {
     return this.quality === "high" ? "fine" : this.quality === "medium" ? "plain" : "low";
   }
 
+  /** A weak phone: it waited long enough, so the loading scene opens at once, without its show. */
+  get isLight(): boolean {
+    return this.light;
+  }
   get qualityNow(): Quality {
     return this.quality;
   }
 
   private device() {
-    return { small: Math.min(window.innerWidth, window.innerHeight) < 600, dpr: window.devicePixelRatio || 1, strong: isStrong(this.renderer.getContext()), bare: this.bare };
+    return { light: this.light, small: smallScreen(), dpr: window.devicePixelRatio || 1, strong: isStrong(this.renderer.getContext()), bare: this.bare };
   }
   /** Which steps this device may use: all of them (Auto), or only High's or Low's (Settings). */
   private choose(pref: GraphicsPref) {
@@ -794,7 +805,7 @@ export class WorldEngine {
     const dpr = window.devicePixelRatio || 1;
     const sizes = this.land ? this.land.drawn() : [0, 0, 0];
     const hz = Math.round(1000 / this.pace.last);
-    return `${this.bare ? "No graphics card, " : ""}${this.quality} ${this.pace.at + 1} of ${this.pace.list.length} · drawn ${c.width}x${c.height}, moving ${Math.round(this.vw * this.fine)}x${Math.round(this.vh * this.fine)}, screen ${Math.round(window.innerWidth * dpr)}x${Math.round(window.innerHeight * dpr)} · near ${sizes[0]}, middle ${sizes[1]}, far ${sizes[2]} · light picture ${this.heroes.lightSize(this.builtType)}, shadows ${this.shadowPx()} · ${hz} a second · change: ${this.pace.why}`;
+    return `${this.bare ? "No graphics card, " : this.light ? "Light, " : ""}${this.quality} ${this.pace.at + 1} of ${this.pace.list.length} · drawn ${c.width}x${c.height}, moving ${Math.round(this.vw * this.fine)}x${Math.round(this.vh * this.fine)}, screen ${Math.round(window.innerWidth * dpr)}x${Math.round(window.innerHeight * dpr)} · near ${sizes[0]}, middle ${sizes[1]}, far ${sizes[2]} · light picture ${this.heroes.lightSize(this.builtType)}, shadows ${this.shadowPx()} · ${hz} a second · change: ${this.pace.why}`;
   }
 
   // ---------- Size and framing ----------
@@ -1697,7 +1708,7 @@ export class WorldEngine {
 
   private async board(first = false) {
     const paint = { material: (skin: Skin, baked: Baked | null) => this.lux.material(skin, baked, { moves: true }) };
-    const low = this.bare;
+    const low = this.light;
     const m = await loadModel(low ? "/models/plane-far.glb" : "/models/plane.glb", paint);
     const far = await loadModel(low ? "/models/plane-lean.glb" : "/models/plane-far.glb", paint).catch(() => null);
     if (this.disposed) return;
@@ -2652,6 +2663,7 @@ export class WorldEngine {
       this.sky.tick(this.camera, this.quality === "low" ? 0 : dt * this.timeScale, false); // (on Low the clouds stay put, so the kept picture stays right)
     } else this.sky.tick(this.camera, 0, true);
     this.moveBall(dt);
+    this.coins.marks = !!this.post?.gathers;
     this.coins.tick(this.reduced ? 0 : dt * this.timeScale);
     if (this.steered) this.steered = false;
     else this.placeCamera();

@@ -22,7 +22,7 @@ import { farLand, Glows } from "./sky";
 import { Hulls, Shore, Water, type Wet } from "./water";
 import { about, apart, BACK, comes, goes, GROWN, reach, smooth, span } from "./wave";
 
-type Trio = [Model | null, Model, Model];
+type Trio = [Model | null, Model | null, Model];
 type Size = [number, number, number];
 interface Info {
   town: Record<string, Size>;
@@ -48,20 +48,20 @@ const FILES = ["town", "green", "things", "traffic", "folk"] as const;
 /** Where each parcel lies: a place's own things come instead of the village's buildings, never on top of them. */
 const fileOf = (n: string, place: Place | null) => (n === "town" && place ? place.base : `/models/${n}`);
 
-/** What a town needs to stand at all: the usual and the far sizes. */
-export async function fetchLand(lux: Lux, place: Place | null = null, lean = false): Promise<Parcels> {
+/** What a town needs to stand at all: the usual and the far sizes. `first`: only the far ones, the usual ones come after (Land.closer). */
+export async function fetchLand(lux: Lux, place: Place | null = null, lean = false, first = false): Promise<Parcels> {
   const far = fetchRange(lux, place?.base ?? "", lean, place?.range ?? null);
   const base = "/models/";
   const json = (n: string) => skyLoad.wait("models", fetch(`${fileOf(n, place)}.json`).then((r) => r.json()));
-  const pair = (n: string) => Promise.all([1, 2].map((q) => skyLoad.wait("models", loadModel(`${fileOf(n, place)}${q}.glb`, lux))));
+  const pair = (n: string) => Promise.all([1, 2].map((q) => (first && q === 1 ? null : skyLoad.wait("models", loadModel(`${fileOf(n, place)}${q}.glb`, lux)))));
   const [, ...rest] = await Promise.all([loadSheet(`${base}sheet.png`), ...FILES.map(pair), json("town"), json("things"), json("traffic"), json("folk")]);
   const own = place?.folk ? `${place.base}-folk` : null;
   // (Without them the town's own people do.)
-  const come = own ? await Promise.all([fetch(`${own}.json`).then((r) => r.json()), loadModel(`${own}1.glb`, lux), loadModel(`${own}2.glb`, lux)]).catch(() => null) : null;
+  const come = own ? await Promise.all([fetch(`${own}.json`).then((r) => r.json()), first ? null : loadModel(`${own}1.glb`, lux), loadModel(`${own}2.glb`, lux)]).catch(() => null) : null;
   lux.detail();
-  const sets = rest.slice(0, 5) as Model[][];
+  const sets = rest.slice(0, 5) as (Model | null)[][];
   const [town, things, traffic, folk] = rest.slice(5) as [Info["town"], Info["things"], Info["traffic"], FolkInfo];
-  const guests: Trio | undefined = come ? [null, come[1] as Model, come[2] as Model] : undefined;
+  const guests: Trio | undefined = come ? [null, come[1] as Model | null, come[2] as Model] : undefined;
   if (come) folk.looks = [...folk.looks, ...(come[0] as FolkInfo).looks];
   return { ...(Object.fromEntries(FILES.map((n, i) => [n, [null, sets[i][0], sets[i][1]]])) as unknown as Record<(typeof FILES)[number], Trio>), guests, range: await far, info: { town, things, traffic, folk } };
 }
@@ -243,18 +243,18 @@ export class Land {
     this.shade.add(...(["town", "green", "things", "stirs"] as const).map((n) => this.crowds[n].shade));
   }
 
-  /** The close sizes, one parcel at a time, nearest things first. `calm` waits for a quiet moment, and says no once the world is gone. */
-  async closer(calm: () => Promise<boolean>, came: () => void) {
+  /** The close sizes (or, on a weak phone, the usual ones: `q` 1), one parcel at a time, nearest things first. `calm` waits for a quiet moment, and says no once the world is gone. */
+  async closer(calm: () => Promise<boolean>, came: () => void, q = 0) {
     const order = [["green", ["green"]], ["things", ["things", "moving"]], ["town", ["town", "own", "stirs"]], ["traffic", ["cars", "wheels"]], ["folk", []]] as const;
     for (const [n, to] of order) {
-      const m = await loadModel(`${fileOf(n, this.place)}0.glb`, this.lux).catch(() => null);
+      const m = await loadModel(`${fileOf(n, this.place)}${q}.glb`, this.lux).catch(() => null);
       if (!m || !(await calm())) return;
       if (n === "folk") {
-        this.folk.give(0, m);
-        const own = this.guests ? await loadModel(`${this.place!.base}-folk0.glb`, this.lux).catch(() => null) : null;
-        if (own) this.folk.give(0, own);
+        this.folk.give(q, m);
+        const own = this.guests ? await loadModel(`${this.place!.base}-folk${q}.glb`, this.lux).catch(() => null) : null;
+        if (own) this.folk.give(q, own);
       }
-      for (const c of to) for (const _ of this.crowds[c].give(0, m)) if (!(await calm())) return;
+      for (const c of to) for (const _ of this.crowds[c].give(q, m)) if (!(await calm())) return;
       came();
     }
   }

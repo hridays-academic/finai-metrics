@@ -74,6 +74,10 @@ REAL_SHARES_FROM = 30
 STATS_MIN_PLAYERS = 30
 CLOCK_SECONDS = 30
 CLOCK_ALLOWANCE = 5
+# Typed turns (pilot check, 30 Dec): the page stops its clock while an answer is on its way, and this one can't see that. On a
+# slow phone a few tries cost more than five seconds, so a player was given 0 with time still on the screen. The page keeps the
+# 30 seconds; this only ends a turn left open. (Playing without the clock earns the same, so there is nothing to gain by it.)
+TYPED_ALLOWANCE = 60
 STAGES = ("Stall", "Shop", "Chain", "Factory", "Enterprise", "Dynasty")
 LEVEL_MOVE = (5, 3, 2, 1, 0)  # by tier: 100, 85, 50, 25 (one small step), 0 (phase 35: 50 and 25 were 1 and 0)
 LEVEL_MAX = 25
@@ -681,7 +685,7 @@ def _still_in_time(conn: psycopg.Connection, clock: Optional[str], n: int, t: in
                        (clock, n, t)).fetchone()
     if row is None:
         return True
-    return datetime.now(timezone.utc) - row["started_at"] <= timedelta(seconds=CLOCK_SECONDS + CLOCK_ALLOWANCE)
+    return datetime.now(timezone.utc) - row["started_at"] <= timedelta(seconds=CLOCK_SECONDS + TYPED_ALLOWANCE)
 
 
 def _covered(r: TurnResult) -> TurnResult:

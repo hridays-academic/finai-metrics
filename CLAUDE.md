@@ -202,6 +202,10 @@ town outwards from yours (`world/wave.ts`). Every new question must pass the fiv
 **Phase 44, part B (local buildings; branch `skyline`, preview only):** in Blossom town your nine buildings are built the town's way (`models/heroes_blossom.py`,
 `models/make.sh hero <name> style=blossom`, `LOCAL` in `world/heroes.ts`). Same rules, places and sizes; only that town fetches them. The moon base and the
 underwater city wait for Hriday's yes; every other place keeps the usual nine.
+**Pilot readiness (30 Dec 2026; branch `skyline`, preview only):** no new features. Weak Android phones get a lighter start (`isWeak`, `world/pace.ts`); computers and iPhones are
+unchanged. `scripts/skyline/phone.mjs` plays a day on phone stand-ins; details in docs/claude/design-system.md, "Pilot readiness". `skyline_leak.py` counts real replies only and fails on
+refusals or dropped lines. An answer on no list is never worth 85 for being a rare word: its level comes from this question's own judged answers of the same kind (`_kind_level`).
+What is ready, what is stored and how to deploy and undo it: vault, `Areas/Pilot checklist`.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

@@ -41,7 +41,8 @@ export default function Toaster() {
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.bottom > zoneTop && r.top < tabbar;
     });
-    setTop(clash);
+    // (While a Skyline question is open its card and the keyboard have the bottom of a phone.)
+    setTop(clash || document.documentElement.dataset.turn === "live");
   }, [shown]);
 
   // Auto-dismiss, paused while hovered or focused.

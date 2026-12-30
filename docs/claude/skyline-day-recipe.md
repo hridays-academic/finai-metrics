@@ -241,6 +241,14 @@ and an 85 here, then rows of `level | Reason. | a = b ; c`, or `no | Reason. | .
 First scores of new sets: 73% accepted or refused correctly and 41% on the same level (round 1), 90% and 72% (round 2), 96% and 80% (round 3).
 The marking before phase 42 scored 83% and 51% on round 3's set.
 
+**30 Dec 2026, days 11 to 20.** To find general causes, hide a tenth of the judged answers at a time and mark them (20,388 answers). The main cause, mended: a rare *word*
+was taken for a rare *idea* ("cupcakes", "scissors" got 85). An answer on no list now takes the level of this question's own judged answers of the same kind, and an added word never
+makes an 85. Of the accepted ones, 69% were on the same level before and 75% after. Tried and dropped: taking "passenger planes" straight away instead of asking "Did you mean planes?".
+It let "traffic jams" in for jam and "football boots" for boots (2.9% of wrong answers; the limit is 2%), so the question stays. On 100 new answers judged first
+(`judged/eighth.txt`): 97% accepted or refused correctly, 66% on the same level, 92% within one. The marking before scored the same three numbers on that set: 70 of its 93
+right answers are on the lists already, so most misses are two judgements by hand that differ, not the marking. The 100s were never judged again in phase 42;
+all four answers marked 100 there were judged 50 this time.
+
 ## After launch: judging what players typed
 
 1. Signed in as the admin, open Admin, Skyline, "Answers to check" and press "Save as a file". `review.json` has the question, the words and how often; never who.

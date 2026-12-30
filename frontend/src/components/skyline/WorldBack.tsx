@@ -102,7 +102,7 @@ const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state,
       } else {
         // Not all here yet: the block fades into the loading scene, inside the same movement.
         own.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: still ? 200 : 700, easing: "ease-in", fill: "none" });
-        theirs.enter(true).then(() => here(true), () => !cancelled && setMode("stills"));
+        theirs.enter(true).then(() => here(!theirs.isLight), () => !cancelled && setMode("stills"));
       }
       return () => {
         cancelled = true;
@@ -136,7 +136,7 @@ const WorldBack = forwardRef<WorldBackHandle, Props>(function WorldBack({ state,
         made.world(latest.current);
         engine.current = made;
         setMode("3d");
-        if (!tiny) skyLoad.done(true);
+        if (!tiny) skyLoad.done(!made.isLight);
         else {
           // The town comes while the block turns, unless the line is slow: then only once Play is pressed.
           const line = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;

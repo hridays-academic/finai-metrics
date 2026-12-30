@@ -263,6 +263,8 @@ export class CoinPile {
   private fade: IUniform;
   /** Slow machines get fewer, simpler coins (the speed rule: cut coins first). */
   thin = false;
+  /** Moving pictures build on each other (High): what moves by itself has to say so. */
+  marks = false;
   /** How far in front of the pile's middle people walk. */
   room = 30;
 
@@ -366,7 +368,8 @@ export class CoinPile {
   tick(dt: number): boolean {
     this.now += dt;
     // (Marks what moves for steady.ts: post.ts reads it from the picture's last number.)
-    this.fade.value = this.active ? -1 : 1;
+    // (Only there: with no steady.ts the mark would reach the page itself, which then shows white through the coins.)
+    this.fade.value = this.active && this.marks ? -1 : 1;
     if (!this.stirred) return false;
     this.dug = this.dug.filter((d) => this.now - d.t < FILL);
     this.hops = this.hops.filter((h) => this.now - h.t < HOP);

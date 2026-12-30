@@ -1825,6 +1825,7 @@
   margin: 0;
 }
 .sky-more {
+  white-space: nowrap;
   justify-self: start;
   align-self: flex-start;
   min-width: 44px;

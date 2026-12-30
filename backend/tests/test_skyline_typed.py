@@ -140,11 +140,26 @@ def test_a_typed_turn_from_miss_to_score(client, typed, conn):
 
 def test_late_or_empty_scores_zero_and_bad_choices_are_refused(client, typed, conn):
     ready = client.post("/api/skyline/days/1/turns/2/ready", json={"clocked": True}).json()
-    conn.execute("UPDATE skyline_clocks SET started_at = now() - interval '40 seconds' WHERE id = %s", (ready["clock"],))
+    conn.execute("UPDATE skyline_clocks SET started_at = now() - interval '2 minutes' WHERE id = %s", (ready["clock"],))
     late = client.post("/api/skyline/days/1/turns/2/try", json={"clock": ready["clock"], "text": "jingle"}).json()
     assert late["status"] == "scored" and late["result"]["points"] == 0
     assert client.post("/api/skyline/days/1/turns/2/try", json={}).json()["result"]["points"] == 0
     assert client.post("/api/skyline/days/1/turns/2/try", json={"pick": "zzzzzzzz"}).status_code == 422
+
+
+def test_time_an_answer_spends_on_a_slow_line_is_not_the_players(client, typed, conn):
+    """The page's clock waits while an answer is checked; the server only sees the seconds pass (pilot check, 30 Dec)."""
+    ready = client.post("/api/skyline/days/1/turns/2/ready", json={"clocked": True}).json()
+    conn.execute("UPDATE skyline_clocks SET started_at = now() - interval '50 seconds' WHERE id = %s", (ready["clock"],))
+    r = client.post("/api/skyline/days/1/turns/2/try", json={"clock": ready["clock"], "text": "jingle"}).json()
+    assert r["status"] == "scored" and r["result"]["points"] > 0
+
+
+def test_an_answer_sent_again_after_a_lost_reply_scores_the_same(client, typed):
+    ready = client.post("/api/skyline/days/1/turns/2/ready", json={"clocked": True}).json()
+    body = {"clock": ready["clock"], "game": ready["game"], "text": "jingle"}
+    first, again = (client.post("/api/skyline/days/1/turns/2/try", json=body).json() for _ in range(2))
+    assert first["result"]["points"] == again["result"]["points"] > 0
 
 
 def test_finish_a_typed_day_out_of_500(client, typed):

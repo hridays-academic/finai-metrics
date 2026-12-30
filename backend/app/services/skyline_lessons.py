@@ -232,6 +232,39 @@ def _made(tr: dict, tier: int, why: str, shown: str) -> dict:
     return {"id": "k001", "tier": tier, "why": why, "say": [shown]}
 
 
+@lru_cache(maxsize=128)
+def _kind_levels(day_n: int, t: int) -> dict[str, Counter]:
+    """How this question's own right answers were judged, by what kind of thing each is and whether it is an everyday word."""
+    tr = days_by_n()[day_n]["turns"][t]
+    out: dict[str, Counter] = {}
+    for a in tr["answers"]:
+        for s in a["say"] if a["tier"] != WRONG else ():
+            v = skyline_things.judge(tr["kinds"], s)
+            if v and v.fits:
+                out.setdefault(v.kind, Counter())[max(skyline_things.BEST, a["tier"]), skyline_things.everyday(s)] += 1
+    return out
+
+
+def _kind_level(tr: dict, v: skyline_things.Verdict, text: str) -> int:
+    """The level most answers of the same kind were judged at by hand; a tie goes to the lower one. A rare word is not a rare
+    idea ("cupcakes", "scissors"), so nothing is worth 85 only because of how it is spelled."""
+    plain, votes = skyline_things.everyday(text), Counter()
+    for (tier, same), n in _kind_levels(tr["day"], tr["stage"]).get(v.kind, {}).items():
+        votes[tier] += n * (KIND_SAME if same == plain else 1)
+    if sum(votes.values()) < KIND_LEAST:
+        return max(2, v.tier)
+    return max(votes, key=lambda k: (votes[k], k))
+
+
+KIND_SAME, KIND_LEAST = 3, 6
+
+
+def _one_up(tier: int) -> int:
+    """A word that narrows a listed answer makes a first thought a certain one (25 to 50). It never makes an 85: a longer answer
+    isn't a cleverer one, and when unsure the lower level is given."""
+    return max(skyline_things.BEST, min(tier, 2))
+
+
 def by_kind(tr: dict, text: str, m: skyline_match.Match, by_id: dict[str, dict]) -> Optional[dict]:
     """The answer judged by what kind of thing it is, for one the list doesn't hold, or holds only part of ("vanilla ice
     cream" when the list says "ice cream"). None when the kinds have nothing to add."""
@@ -244,11 +277,11 @@ def by_kind(tr: dict, text: str, m: skyline_match.Match, by_id: dict[str, dict])
     shown = " ".join(text.split())
     why = skyline_things.reason(rule, v.kind, shown)
     if m.status != "accepted":
-        return _made(tr, skyline_things.level(v, text), why, shown)
+        return _made(tr, _kind_level(tr, v, text), why, shown)
     # The list knows the category; the whole phrase is a thing of its own, so it earns one level more.
     listed = by_id[m.answer]
     if v.whole and only_part(m, text) and listed["tier"] > skyline_things.BEST:
-        return _made(tr, listed["tier"] - 1, why, shown)
+        return _made(tr, _one_up(listed["tier"]), why, shown)
     return None
 
 
@@ -297,7 +330,7 @@ def lifted(tr: dict, found: dict, text: Optional[str]) -> dict:
     near = _narrowed(tr, text) if text and found["tier"] != WRONG else None
     if not near or near[0] != found["id"] or not near[2] or found["tier"] <= skyline_things.BEST:
         return found
-    return _made(tr, found["tier"] - 1, found["why"], picked_words(text, found["say"][0]))
+    return _made(tr, _one_up(found["tier"]), found["why"], picked_words(text, found["say"][0]))
 
 
 @lru_cache(maxsize=128)
@@ -370,8 +403,8 @@ def read(tr: dict, text: str) -> tuple[skyline_match.Match, dict[str, dict]]:
     if (m.status == "accepted" or made) and not m.corrected and not (m.answer and _whole(tr, text) == m.answer) and _letters(m.said or "") != _letters(text):
         near = _narrowed(tr, text)
         if near and near[2]:
-            tier = max(skyline_things.BEST, by_id[near[0]]["tier"] - 1)
-            if not made or made["tier"] > tier:
+            tier = _one_up(by_id[near[0]]["tier"])
+            if not made or made["tier"] >= tier:  # (as good a level, and a truer reason)
                 made = _made(tr, tier, by_id[near[0]]["why"], " ".join(text.split()))
         elif near:
             return skyline_match.Match("unsure", choices=[near[0]]), by_id

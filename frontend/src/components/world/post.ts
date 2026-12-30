@@ -164,6 +164,11 @@ export class Post {
     this.size(w, h);
   }
 
+  /** Moving pictures build on the last ones now (High). */
+  get gathers() {
+    return !!this.steady;
+  }
+
   /** w, h: the picture. page: its size on the page, when moving pictures build on each other. k: how fine it is (pixels for each one of the page's): shade and glow always spread as they do at 1.5. */
   size(w: number, h: number, k = 1.5, page: { w: number; h: number } | null = null) {
     const n = page ? 0 : this.samples;

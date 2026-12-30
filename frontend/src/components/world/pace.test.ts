@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Pace, steps } from "./pace";
+import { isWeak, Pace, steps } from "./pace";
 
 const mac = { small: false, dpr: 2, strong: true, bare: false };
 const run = (p: Pace, ms: (s: Pace) => number, looks: number) => { for (let i = 0; i < looks; i++) p.look(ms(p)); };
@@ -60,5 +60,19 @@ describe("how finely the world is drawn", () => {
     const go = (p: Pace) => { let t = 0; for (let i = 0; i < 600; i++) p.rested((t += 40)); return p.step.quality; };
     expect(go(new Pace(steps({ ...mac, strong: false })))).toBe("medium");
     expect(go(new Pace(steps(mac)))).toBe("high");
+  });
+
+  it("gives only weak phones the lighter world: never a computer, an iPhone or a strong phone", () => {
+    const phone = { small: true, touch: true, memory: 8, chip: "ANGLE (Qualcomm, Adreno (TM) 740, OpenGL ES 3.2)" };
+    expect(isWeak(phone)).toBe(false);
+    expect(isWeak({ ...phone, chip: "ANGLE (Qualcomm, Adreno (TM) 610, OpenGL ES 3.2)" })).toBe(true);
+    expect(isWeak({ ...phone, chip: "ANGLE (ARM, Mali-G52 MC2, OpenGL ES 3.2)" })).toBe(true);
+    expect(isWeak({ ...phone, chip: "ANGLE (ARM, Mali-G715, OpenGL ES 3.2)" })).toBe(false);
+    expect(isWeak({ ...phone, memory: 4 })).toBe(true);
+    expect(isWeak({ ...phone, saves: true })).toBe(true);
+    expect(isWeak({ small: true, touch: true, chip: "Apple GPU" })).toBe(false);
+    expect(isWeak({ small: false, touch: false, memory: 2, chip: "Intel HD Graphics 520" })).toBe(false);
+    expect(isWeak({ small: true, touch: false, memory: 4, chip: "Intel UHD 620" })).toBe(false);
+    expect(steps({ small: true, dpr: 2.6, strong: false, bare: false, light: true })[0]).toEqual({ quality: "medium", density: 1.5 });
   });
 });

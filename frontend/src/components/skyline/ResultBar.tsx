@@ -64,10 +64,11 @@ export default function ResultBar({ result: r, answer, continueLabel, onContinue
         </p>
       )}
       <p className="answer-bar-why">{r.why}</p>
+      {/* (The line is about "this", the player's answer. With no answer in time, the idea's own meaning is given instead.) */}
       {r.idea && (
         <div className="sky-real sky-idea">
           <p className="sky-result-label">The idea</p>
-          <p className="sky-idea-text">{r.link ? <Link text={r.link} /> : <><b>{r.idea.name}.</b> {r.idea.meaning}</>}</p>
+          <p className="sky-idea-text">{r.link && !(typed && !answer) ? <Link text={r.link} /> : <><b>{r.idea.name}.</b> {r.idea.meaning}</>}</p>
         </div>
       )}
       <div className="sky-real">

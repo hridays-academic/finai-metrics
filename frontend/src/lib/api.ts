@@ -383,7 +383,7 @@ export function warmGet(path: string): void {
   warm.set(key, { at: Date.now(), p });
 }
 
-async function leagueRequest<T>(method: string, path: string, body?: unknown, skipWarm = false): Promise<T> {
+async function leagueRequest<T>(method: string, path: string, body?: unknown, skipWarm = false, signal?: AbortSignal): Promise<T> {
   if (method !== "GET") warm.clear();
   else if (!skipWarm) {
     const key = `${getAuthToken() ? "a" : "-"}${path}`;
@@ -397,6 +397,7 @@ async function leagueRequest<T>(method: string, path: string, body?: unknown, sk
     method,
     headers: { ...(body !== undefined ? { "Content-Type": "application/json" } : {}), ...authHeaders() },
     body: body !== undefined ? JSON.stringify(body) : undefined,
+    signal,
   });
   if (!res.ok) {
     const { message, code } = await parseErrorDetail(res);
@@ -962,19 +963,35 @@ export interface SkylinePreviewDay { n: number; label: string; place?: SkylinePl
 export const fetchSkylinePreviewDays = () => leagueRequest<SkylinePreviewDay[]>("GET", "/skyline/preview-days");
 /** Every place that is made. Previews only. */
 export const fetchSkylinePreviewPlaces = () => leagueRequest<SkylinePlace[]>("GET", "/skyline/preview-places");
-export const fetchSkylineDay = (n: number) => leagueRequest<SkylineDay>("GET", `/skyline/days/${n}`);
-export const fetchSkylineTurn = (n: number, t: number) => leagueRequest<SkylineBrief>("GET", `/skyline/days/${n}/turns/${t}`);
+/** A phone's line can hang without ever failing, and the page would say "Checking" for ever: after this long the request is given
+ *  up, so the player sees "Try again" (pilot check, 30 Dec). A question or the day is asked for once more by itself first. */
+export const SKY_WAIT = 12_000;
+async function skyRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
+  for (let go = 0; ; go++) {
+    const stop = new AbortController();
+    const id = setTimeout(() => stop.abort(), SKY_WAIT);
+    try {
+      return await leagueRequest<T>(method, path, body, false, stop.signal);
+    } catch (e) {
+      if (method !== "GET" || go > 0 || e instanceof ApiError) throw e;
+    } finally {
+      clearTimeout(id);
+    }
+  }
+}
+export const fetchSkylineDay = (n: number) => skyRequest<SkylineDay>("GET", `/skyline/days/${n}`);
+export const fetchSkylineTurn = (n: number, t: number) => skyRequest<SkylineBrief>("GET", `/skyline/days/${n}/turns/${t}`);
 export const skylineReady = (n: number, t: number, clocked: boolean) =>
-  leagueRequest<SkylineReady>("POST", `/skyline/days/${n}/turns/${t}/ready`, { clocked });
+  skyRequest<SkylineReady>("POST", `/skyline/days/${n}/turns/${t}/ready`, { clocked });
 export const skylineAnswer = (n: number, t: number, body: SkylineAnswerIn) =>
-  leagueRequest<SkylineResult>("POST", `/skyline/days/${n}/turns/${t}/answer`, body);
+  skyRequest<SkylineResult>("POST", `/skyline/days/${n}/turns/${t}/answer`, body);
 // Phase 25: one typed try. "scored" ends the turn; "unsure" offers up to two choices; "unknown" means try again.
 export interface SkylineTry { status: "scored" | "unsure" | "unknown" | "real" | "blocked"; reason?: "rude" | "people" | null; corrected: string | null; why?: string | null; choices: { id: string; text: string }[]; result: SkylineResult | null }
 export const skylineTry = (n: number, t: number, body: SkylineAnswerIn) =>
-  leagueRequest<SkylineTry>("POST", `/skyline/days/${n}/turns/${t}/try`, body);
+  skyRequest<SkylineTry>("POST", `/skyline/days/${n}/turns/${t}/try`, body);
 /** "Too low?": asks for a second look at an answer's score. Says nothing about who asked; today's score stays. */
 export const skylineTooLow = (n: number, t: number, text: string) => leagueRequest<void>("POST", `/skyline/days/${n}/turns/${t}/too-low`, { text });
-export const skylineFinish = (n: number, body: SkylineFinishIn) => leagueRequest<SkylinePlay>("POST", `/skyline/days/${n}/finish`, body);
+export const skylineFinish = (n: number, body: SkylineFinishIn) => skyRequest<SkylinePlay>("POST", `/skyline/days/${n}/finish`, body);
 export const fetchSkylineStats = (n: number) => leagueRequest<{ players: number; average: number } | null>("GET", `/skyline/days/${n}/stats`);
 export const fetchSkylineStreet = () => leagueRequest<SkylineHouse[]>("GET", "/skyline/street");
 export const fetchMyIdeas = (sample = false) => leagueRequest<(SkylineIdea & { date: string })[]>("GET", `/skyline/ideas${sample ? "?sample=true" : ""}`);

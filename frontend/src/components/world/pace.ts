@@ -20,17 +20,31 @@ export interface Device {
   dpr: number;
   strong: boolean; // never leaves High
   bare: boolean; // no graphics card at all
+  light?: boolean; // a weak phone (isWeak): starts on Medium, with lighter models
 }
 
 /** Finest first. A strong device's list ends while it is still High. */
 export function steps(d: Device): Step[] {
   if (d.bare) return [0.5, 0.42, 0.36].map((k) => ({ quality: "low" as const, density: d.small ? k * 1.6 : k }));
+  if (d.light && !d.strong) {
+    const m = Math.min(d.dpr, 1.5);
+    return [{ quality: "medium", density: m }, { quality: "medium", density: m * 0.85 }, { quality: "low", density: m }, { quality: "low", density: m * 0.8 }];
+  }
   const top = Math.min(d.dpr, d.small ? 2 : 1.5);
   const high = (d.small ? [top, 1.75, 1.5] : [top, 1.35, 1.2, 1]).filter((k, i) => i === 0 || k < top - 0.05);
   const out: Step[] = high.map((density) => ({ quality: "high" as const, density }));
   if (d.strong) return out;
   const m = Math.min(top, d.small ? 1.5 : 1);
   return [...out, { quality: "medium", density: m }, { quality: "medium", density: m * 0.85 }, { quality: "low", density: m }, { quality: "low", density: m * 0.8 }];
+}
+
+/**
+ * A phone that should get the lighter world (pilot check, 30 Dec): little memory, or a graphics chip of the cheaper kinds.
+ * Only ever a phone: a computer keeps everything it had. An iPhone doesn't say which it is, so it is never one of these.
+ */
+export function isWeak(d: { small: boolean; touch: boolean; memory?: number; chip: string; saves?: boolean }): boolean {
+  if (!d.small || !d.touch || /apple/i.test(d.chip)) return false;
+  return !!d.saves || (!!d.memory && d.memory <= 4) || /adreno \(tm\) ([2-5]\d\d|6[01]\d)|mali-(t|g3|g5)\d|powervr|videocore/i.test(d.chip);
 }
 
 const LOOK = 24; // pictures in one look
