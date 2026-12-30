@@ -13,23 +13,24 @@ def four_made(monkeypatch):
     monkeypatch.setattr(places, "MADE", ("village", "harbour", "snow", "desert"))
 
 
-def test_no_place_comes_back_within_twenty_days_and_no_two_alike_follow():
+def test_no_place_comes_back_within_fifteen_days_and_no_two_alike_follow():
     run = [places.planned(n) for n in range(1, 61)]
-    assert Counter(places.PLAN) == Counter(places.PLACES.keys()) and len(places.PLAN) == 20
-    assert all(len(set(run[i:i + 20])) == 20 for i in range(40))
+    assert Counter(places.PLAN) == Counter(places.PLACES.keys()) and len(places.PLAN) == 15
+    assert all(len(set(run[i:i + 15])) == 15 for i in range(45))
     kin = [places.PLACES[p][1] for p in run]
     assert not [i for i in range(59) if kin[i] == kin[i + 1]]
-    assert run[19] == "moon"  # the last day of each round
+    assert run[14] == "moon"  # the last day of each round
 
 
 def test_the_first_places_come_on_their_days():
-    assert [places.planned(n) for n in (1, 6, 9)] == ["snow", "harbour", "desert"]
+    assert [places.planned(n) for n in range(1, 7)] == ["snow", "canals", "jungle", "blossom", "skies", "harbour"]
+    assert places.planned(16) == "snow"  # and it starts again
 
 
 def test_one_of_the_first_four_stands_in_for_a_place_not_made_yet_under_its_own_name():
     assert places.out("moon").model_dump() == {"id": "village", "name": "the green village"}
-    shown = [places.out(places.planned(n), n).id for n in range(1, 21)]
-    assert not [i for i in range(19) if shown[i] == shown[i + 1]]
+    shown = [places.out(places.planned(n), n).id for n in range(1, 16)]
+    assert not [i for i in range(14) if shown[i] == shown[i + 1]]
     assert places.out("harbour").id == "harbour"
 
 
@@ -57,7 +58,7 @@ def test_the_place_never_changes_a_question_or_a_score(client, on, conn, admin_e
 
 def test_places_played_in_only_grow_and_need_an_account(client, on, conn):  # noqa: F811
     assert client.get("/api/skyline/places").status_code == 401
-    got = places.visited(conn, [(6, "2026-12-01"), (1, "2026-12-02"), (26, "2026-12-21"), (8, "2026-12-22")])
+    got = places.visited(conn, [(6, "2026-12-01"), (1, "2026-12-02"), (21, "2026-12-21"), (8, "2026-12-22")])
     assert [(p.id, p.date) for p in got] == [("harbour", "2026-12-01"), ("snow", "2026-12-02"), ("village", "2026-12-22")]
     me = _signup(client, "places@example.com")
     assert client.get("/api/skyline/places", headers=me).json() == []

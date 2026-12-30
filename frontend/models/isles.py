@@ -1,7 +1,7 @@
 """
 Phase 43: the small islands far behind Home's block. Each is a tiny piece of another place, and some have
 somebody on them: one fishes off the edge, one sits with their legs over it, one waves, and a cat sleeps.
-blender -b -P models/isles.py -- <raw out> [draft] [only=light,palm]   (models/make.sh isles)
+blender -b -P models/isles.py -- <raw out> [draft] [only=light,cherry]   (models/make.sh isles)
 
 One size only: they are never seen close. What moves (an arm, a line, legs, the cat) is a node of its own,
 turned by world/isles.ts. The people are the game's own (folk.py, place_folk.py), posed here once and for all.
@@ -15,8 +15,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 
+import autumn  # noqa: E402
+import blossom  # noqa: E402
 import canyon  # noqa: E402
-import crystal  # noqa: E402
 import flora  # noqa: E402
 import folk  # noqa: E402
 import harbour  # noqa: E402
@@ -142,24 +143,21 @@ def light(s):
         s.cyl(0, 0, 0, 0.34, 0.6, Tone(0x3f7fc0, "clean", 0.5), top=0.42, seg=10, n=1)
 
 
-def palm(s):
-    """A palm, a beach hut and somebody with their legs over the edge."""
-    isle(s, 5.0, 0xf0dcab, 0xe0c48c, 0xb09a78, seed=9, layer="gravel")
-    with s.at(-2.3, 0, 0.2, ry=2.6, k=0.95):
-        flora.coco(s, 7.4, 1.7, 3.2, 12)
-    with s.at(1.3, 0, -1.1, ry=-0.25):
-        w, d, h = 3.0, 2.6, 2.5
-        s.box(-w / 2 - 0.15, 0, -d / 2 - 0.15, w + 0.3, 0.3, d + 0.9, DECK, b=0.04)
-        n = 8
-        for i in range(n):  # boards, blue and white in turn
-            s.box(-w / 2 + i * w / n, 0.3, -d / 2, w / n, h, d, Tone(0x2f93c8 if i % 2 else 0xfaf6ea, "wood", 0.6), n=0, skip="xXyY" if 0 < i < n - 1 else "yY")
-        s.gable(w, d, 0.3 + h, 1.15, Tone(0xf2b53a, "planks", 0.6), wall=Tone(0xfaf6ea, "wood", 0.6), ridge="z", over=0.35, t=0.18)
-        s.box(-0.5, 0.3, d / 2, 1.0, 1.9, 0.1, RED, b=0.03)
-        s.ball(0.32, 1.2, d / 2 + 0.14, 0.07, BRASS, seg=6, rings=4)
-    with s.at(3.3, 0, 0.9, rz=-0.14, ry=0.5):  # a board stood in the sand
-        s.ball(0, 1.5, 0, 0.5, Tone(0xf0643c, "clean", 0.35), sy=3.2, sz=0.22, seg=12, rings=10)
+def cherry(s):
+    """A tree in blossom, a stone lantern, and somebody with their legs over the edge."""
+    isle(s, 5.0, 0x8fbf5a, 0x7a5a42, 0x8b8c92, seed=9)
+    with s.at(-1.7, 0, -0.9, k=1.05):
+        blossom.blossomtall(s)
+    with s.at(2.9, 0, -1.6, k=0.8):
+        blossom.blossom(s)
+    with s.at(1.5, 0, 1.0, k=1.15):
+        blossom.lampstone(s)
+    with s.at(-3.4, 0, 1.7, k=0.8):
+        blossom.azalea(s)
+    with s.at(3.3, 0, 1.2, k=0.7):
+        blossom.mossrock(s)
     pose = SIT | {"spine": (-0.1, 0, 0), "head": (-0.12, 0.35, 0), "arm_r": (0.5, 0, -0.25), "arm_l": (0.5, 0, 0.25)}
-    person(s, pf.beachshirt, (-0.6, -1.18, 3.05, -0.1), pose, parts=[("legl", ("leg_l", "knee_l", "shin_l", "foot_l"), "knee_l"), ("legr", ("leg_r", "knee_r", "shin_r", "foot_r"), "knee_r")])
+    person(s, pf.shopcoat, (-0.6, -1.18, 3.05, -0.1), pose, parts=[("legl", ("leg_l", "knee_l", "shin_l", "foot_l"), "knee_l"), ("legr", ("leg_r", "knee_r", "shin_r", "foot_r"), "knee_r")])
 
 
 def fir(s):
@@ -215,17 +213,17 @@ def dune(s):
             s.rod(np.stack([-0.2 + 0.95 * np.sin(t) * 0.92, np.full(9, 0.14), 0.02 + 0.66 * np.cos(t)], -1), 0.13, fur.but(c=0xb8622a), seg=6)
 
 
-def glow(s):
-    """Crystals that shine, and a small bent tree of them."""
-    isle(s, 4.6, 0x5a4e86, 0x4a4274, 0x3c3866, seed=23, layer="concrete", deep=1.2)
-    with s.at(0.5, 0, -0.6, k=0.62):
-        crystal.bigshardb(s)
-    with s.at(-2.4, 0, 1.1, k=0.55):
-        crystal.gemtree(s)
-    with s.at(2.7, 0, 1.6, k=0.9):
-        crystal.gemsa(s)
-    with s.at(-1.0, 0, 2.8, k=0.6):
-        crystal.gemsc(s)
+def maple(s):
+    """Two trees in their autumn colours, a bench of logs and a heap of pumpkins."""
+    isle(s, 4.7, 0xb3a04a, 0x7c573c, 0x86807c, seed=23, deep=1.1)
+    with s.at(-1.4, 0, -0.9, k=0.95):
+        autumn.maplered(s)
+    with s.at(2.3, 0, -1.3, k=0.72):
+        autumn.maplegold(s)
+    with s.at(1.6, 0, 1.7, k=1.0):
+        autumn.pumpkins(s)
+    with s.at(-1.2, 0, 2.3, k=0.95):
+        autumn.logbench(s)
 
 
 def moonrock(s):
@@ -244,7 +242,7 @@ def moonrock(s):
     person(s, pf.spacewhite, (0.2, 0, 1.6, 0.1), pose, parts=[("arm", ("arm_r", "elb_r", "fore_r", "hand_r"), "arm_r")])
 
 
-ISLES = [light, palm, fir, dune, glow, moonrock]
+ISLES = [light, cherry, fir, dune, maple, moonrock]
 
 
 def export_isles(out, draft=False, only=None):

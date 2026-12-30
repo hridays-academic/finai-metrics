@@ -1,10 +1,10 @@
 """
-Where each Skyline day happens (phase 36). A day of ideas is played in one of twenty invented places; only the scenery
+Where each Skyline day happens (phase 36). A day of ideas is played in one of fifteen invented places; only the scenery
 changes, never a rule, a question or a score, and everybody gets the same one.
 
-PLAN is the order: a place whose life suits the day's questions, none twice within twenty days, and never two alike in a
-row (KIN; tests/test_skyline_places.py). All twenty are made (phase 41); one left out of MADE is stood in for by one of the first
-four, under that one's own name. An admin may give a day another place: kept in site_switches, one row for each changed day,
+PLAN is the order: none twice within fifteen days, and never two alike in a row (KIN; tests/test_skyline_places.py). Phase 46 took
+five out (the hill city by the bay, the crystal cave, the fjord, the dome city, the island: git branch places-removed). One left
+out of MADE is stood in for by one of the first four, under that one's own name. An admin may give a day another place: kept in site_switches, one row for each changed day,
 so nothing new is needed in the database.
 """
 from typing import Optional
@@ -21,32 +21,26 @@ PLACES: dict[str, tuple[str, str]] = {
     "harbour": ("the fishing harbour", "sea"),
     "snow": ("the snowy mountain town", "mountain"),
     "desert": ("the desert market town", "dry"),
-    "island": ("the tropical island", "sea"),
     "moon": ("the moon base", "moon"),
     "blossom": ("the blossom town", "blossom"),
     "canals": ("the canal city", "town"),
-    "domes": ("the underwater dome city", "under"),
     "canyon": ("the red canyon", "dry"),
-    "fjord": ("the northern fjord", "mountain"),
     "skies": ("the sky islands", "sky"),
     "jungle": ("the jungle treehouse town", "jungle"),
     "cliffs": ("the white cliff town", "sea"),
     "rice": ("the monsoon rice valley", "green"),
-    "crystal": ("the crystal cave town", "cave"),
     "savannah": ("the savannah town", "dry"),
     "autumn": ("the autumn hills", "hills"),
-    "bay": ("the hill city by the bay", "hills"),
     "backwaters": ("the backwaters", "green"),
 }
-MADE = ("village", "harbour", "snow", "desert", "island", "moon", "blossom", "canals", "domes", "canyon", "fjord", "skies",
-        "jungle", "cliffs", "rice", "crystal", "savannah", "autumn", "bay", "backwaters")
+MADE = ("village", "harbour", "snow", "desert", "moon", "blossom", "canals", "canyon", "skies", "jungle", "cliffs", "rice",
+        "savannah", "autumn", "backwaters")
 HOME = "village"
 # If a place is taken out again (not in MADE), these stand in for it by turns (so no two days in a row look alike).
 STAND_IN = ("village", "desert", "harbour", "snow")
-# Day by day, a place that suits the questions: 2 asks what goes with a bike, 3 what grows in hot countries, 4 what is free in a town, 6 about jobs that take
-# from nature, 7 what a house is built of, 8 what makes a street nicer, 9 about having too little.
-PLAN = ("snow", "canals", "island", "blossom", "skies", "harbour", "canyon", "village", "desert", "fjord",
-        "rice", "bay", "jungle", "cliffs", "autumn", "domes", "savannah", "crystal", "backwaters", "moon")
+# Day by day (phase 46, Hriday's order), then it starts again.
+PLAN = ("snow", "canals", "jungle", "blossom", "skies", "harbour", "canyon", "village", "desert", "autumn",
+        "rice", "savannah", "cliffs", "backwaters", "moon")
 KEY = "skyline_place_"
 
 

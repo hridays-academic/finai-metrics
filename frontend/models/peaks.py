@@ -263,7 +263,6 @@ def fjord_end():
 PLACES = {
     "snow": dict(ranges=[("near-peaks", alps, 34000, 9000), ("faint-peaks", faint, 5000, 2200), ("near-woods", woods, 7000, 2600)], woods=("near-woods", 9000, 0.36, 6, 130, 1.0)),
     "canyon": dict(ranges=[("near-walls", canyon_walls, 30000, 9000), ("faint-tables", canyon_tables, 5000, 2200)], woods=None),
-    "fjord": dict(ranges=[("near-walls", fjord_walls, 38000, 11000), ("faint-end", fjord_end, 5000, 2200)], woods=("near-walls", 15000, 0.5, 2, 150, 0.8)),
 }
 
 

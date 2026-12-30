@@ -29,10 +29,10 @@ export interface View {
 export const ISLES: { name: string; of: string; wide: Spot; tall: Spot; turn: number; size: number }[] = [
   { name: "light", of: "harbour", wide: [0.17, 0.3, 1.55], tall: [0.13, 0.27, 1.75], turn: 0.35, size: 1 },
   { name: "fir", of: "snow", wide: [0.9, 0.27, 1.75], tall: [0.88, 0.24, 2], turn: -0.2, size: 1 },
-  { name: "palm", of: "island", wide: [0.93, 0.83, 1.6], tall: [0.87, 0.88, 2], turn: -0.35, size: 1 },
+  { name: "cherry", of: "blossom", wide: [0.93, 0.83, 1.6], tall: [0.87, 0.88, 2], turn: -0.35, size: 1 },
   { name: "dune", of: "canyon", wide: [0.13, 0.87, 1.7], tall: [0.13, 0.9, 2], turn: 0.3, size: 1 },
   { name: "moonrock", of: "moon", wide: [0.37, 0.13, 2.3], tall: [0.42, 0.1, 2.7], turn: 0.25, size: 1 },
-  { name: "glow", of: "crystal", wide: [0.66, 0.1, 2.9], tall: [0.66, 0.05, 3.4], turn: 0, size: 1.05 },
+  { name: "maple", of: "autumn", wide: [0.66, 0.1, 2.9], tall: [0.66, 0.05, 3.4], turn: 0, size: 1.05 },
 ];
 /** The plane's way between them, there and back. */
 export const LANES: { wide: Spot[]; tall: Spot[] } = {
