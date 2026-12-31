@@ -583,6 +583,9 @@ Every place passes rule 15 of "The place standard". What each view is made of, s
 - **Only the snowy town has mountains.** The village's stepped blue ones are gone (`farLand` is only the studio's now).
 - **Trap:** `models/make.sh place <id> only=...` writes a file with only those models in it. For a place, always build the whole file.
 - **Trap:** strips of colour chosen for every small piece of a coarse ground show as squares. Far ground takes its colour from slow noise, or from fields with straight edges.
+- **Speed.** A place's `land` may be a generator (`*land`): the next town is prepared in small steps while you play, so use `layLandSlowly`, `terraces` and `dryWalls` with `yield*`. Test tools jump
+  to a town that isn't prepared, so one longer stop there is normal. Pieces of a wood cast their plainest shape as shadow (`WOODS` in `city.ts`; add a new kind of wood to it): with the usual
+  shape the jungle drew 26 million triangles for one shadow picture and fell to 13 a second. Test each place with a real 100 (`DAY="3&place=<id>" node scripts/skyline/flights-fps.mjs <build>`).
 - **Trap:** a wall in several close shades looks like dashes from far away. One colour, a darker face, a lighter top.
 
 ## Pilot readiness (30 Dec 2026; branch `skyline`, preview only)
