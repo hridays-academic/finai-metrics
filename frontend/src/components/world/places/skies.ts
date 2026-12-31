@@ -1,249 +1,345 @@
-// Phase 41, group B: the sky islands. The town stands on a piece of land that
-// floats over a sea of cloud, with a rail along its edge, streams that fall off
-// it, and a bridge of ropes over the gap to where you stand. Other islands hang
-// round it at every height; on the largest one great tree grows inside a ring
-// of gold whose sails turn slowly round it. Airships go from one to the next.
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+// Phase 46, day 5: the sky islands. Your plot is its own island, with its edge
+// and the drop beyond it in sight from the first picture. Bridges go to the
+// others, at every height, packed with stone and timber houses; streams run off
+// them and fall into cloud. Below is more sky, with banks of brick cloud in it.
+// Nobody drives up here: people walk, and airships do the rest.
 import type { BufferGeometry } from "three";
-import { layLand, Sheet, SOFT, wild } from "../ground";
-import { chance } from "../plan";
+import { fallsOf, type Fall } from "../falls";
+import { Sheet } from "../ground";
+import { chance, FRONT, stroll } from "../plan";
 import type { TownPlan, TownSize } from "../plan";
+import { crag, isleOf, ropeBridge, stoneBridge, through, type Isle } from "./crag";
 import { noWater } from "./dry";
 import { pose, track } from "./moves";
 import type { Place } from "./place";
 import { Quarter, type Spec } from "./quarter";
-import { cutOff, insideOf, layIsle, squarish, type Ring } from "./shore";
-import { backOf, sideOf } from "./upland";
+import { cutOff, squarish } from "./shore";
 
-const SHIPS = [0xf0735a, 0x3f86c8, 0xf4b83f, 0xf6efe2, 0x5fb8a0];
-/** How far below the town the clouds lie. */
-const DEEP = -30;
+const TAU = Math.PI * 2;
+const STONE = [0xb8b2ba, 0xc9beb2, 0xa7a3b0, 0xd2c8bc, 0xb4a89e];
+const SHIPS = [0xf3ead6, 0xdfe9f2, 0xf0e2c4, 0xc9dcea];
+const SIZE: Record<string, [number, number]> = { stoneHouse: [10.1, 10.1], cliffHouse: [8.3, 9.4], turretHome: [10, 9.6], airDock: [12.4, 10.2], bellHouse: [9.2, 9.6], longHouse: [13, 8.8], shopHouse: [10.1, 10] };
 const SPEC: Spec = {
   town: {
-    size: { coneTower: [10.4, 10], vaneHouse: [9.6, 10.2], airDock: [12, 9.8], gliderBarn: [15.8, 10.4], netCatch: [14.6, 9.6], twinDrum: [14.2, 8.4], starGlobe: [9.8, 10.6], sailShop: [14.4, 9], perchHouse: [8.6, 8.8] },
-    order: ["coneTower", "sailShop", "vaneHouse", "twinDrum", "starGlobe", "perchHouse", "airDock", "gliderBarn", "netCatch"],
-    walls: { coneTower: [0xffffff, 0xfff0e0], vaneHouse: [0xffffff, 0xfde6d6], airDock: [0xffffff], gliderBarn: [0xffffff], netCatch: [0xffffff], twinDrum: [0xffffff, 0xf0f4f8], starGlobe: [0xffffff], sailShop: [0xffffff, 0xfff0e0], perchHouse: [0xffffff] },
-    aside: { gliderBarn: 0.6 },
+    size: SIZE,
+    order: ["stoneHouse", "longHouse", "cliffHouse", "shopHouse", "turretHome", "stoneHouse", "airDock", "cliffHouse", "bellHouse"],
+    walls: Object.fromEntries(Object.keys(SIZE).map((k) => [k, STONE])),
   },
-  towers: ["spindleTower", "bloomTower", "coilTower"],
-  glass: [0xbfe4f8, 0xffe0d0, 0xd4ecf4],
-  flats: ["drumFlats", "archFlats"],
-  walls: [0xffffff, 0xfff0e0, 0xeef4fa],
-  hall: ["windHall", 0xffffff],
-  trees: ["pufftree", "puffpink", "pufftree", "puffgold", "puffpink"],
+  towers: ["keepTower", "stepTower", "mastTower"],
+  glass: [0xc4e0f0, 0xe6dccc, 0xb8d4ea],
+  flats: ["slateFlats", "terraceFlats"],
+  walls: STONE,
+  hall: ["guildHall", 0xc4bcc0],
+  trees: ["skytree", "skypine", "skytree", "skyblossom", "skypine"],
   hedge: ["cloudbush", 1.9, 0.8, "green"],
-  small: ["baskets", "windwheel", "windwheel"],
-  behind: ["baskets", "kitepole", "swing"],
-  yard: [["swing", undefined, 0.2], ["baskets", undefined, 0.1], ["skylamp"], ["windwheel", undefined, 0.3]],
-  green: [["swing", undefined, 0.15], ["skylamp"]],
+  small: ["baskets", "skylamp", "skyrock"],
+  behind: ["baskets", "skybench", "skyrock"],
+  yard: [["skybench", undefined, 0.2], ["baskets", undefined, 0.1], ["skylamp"], ["skyrock", undefined, 0.3]],
+  green: [["skybench", undefined, 0.15], ["skylamp"]],
   side: [["skylamp"], ["baskets", undefined, 1.4]],
-  round: { pufftree: 1.7, puffpink: 1.7, puffgold: 1.7, cloudbush: 1, skygrass: 0.9, windwheel: 1, skylamp: 0.6, swing: 1.6, kitepole: 1.2, baskets: 1.5 },
-  swap: { bed: "cloudbush", topiary: "puffpink", bush: "cloudbush", lamp: "skylamp", roadlight: "skylamp", pole: "skylamp", bench: "swing", table: "swing", pump: "baskets", fence: "whiterail", veg: "skygrass", bridgeS: "ropespan", bridgeM: "ropespan" },
+  round: { skytree: 1.6, skypine: 1.5, skyblossom: 1.1, cloudbush: 1, skygrass: 0.8, skylamp: 0.6, skybench: 1.3, baskets: 1.5, skyrock: 1.3 },
+  swap: { bed: "cloudbush", topiary: "skyblossom", bush: "cloudbush", lamp: "skylamp", roadlight: "skylamp", pole: "skylamp", bench: "skybench", table: "skybench", pump: "baskets", fence: "whiterail", veg: "skygrass", bridgeS: null, bridgeM: null, arch: null, station: null },
   floor: "square",
   path: "gravel",
-  cars: 5,
-  carsAs: { tram: "bus" },
+  cars: 9,
 };
 
-/** The town's island: its middle, and how far its edge is each way. */
-export function isle(o: TownSize) {
-  const front = Math.max(o.foot[3], o.door.z) + 15 + 7 + 12;
-  const back = backOf(o) - 4;
-  const [cx, cz] = [o.door.x * 0.3, (front + back) / 2];
-  const half = sideOf(o) - 10;
-  const base = squarish(half, (front - back) / 2, 4.5);
-  const rim = (a: number) => {
-    const away = 1 - Math.exp(-((Math.abs(((a + Math.PI) % (2 * Math.PI)) - Math.PI) / 0.35) ** 2));
-    return base(a) + (Math.sin(a * 3 + 2.1) * 6 + Math.sin(a * 7 + 0.4) * 3 + Math.sin(a * 13 + 1) * 1.6) * (0.1 + 0.9 * away) + Math.sin(a * 37) * 0.5 + Math.sin(a * 61 + 1) * 0.35;
+/** One of the others: its direction from yours (degrees, 180 straight behind), how high, how large, how far off, how you get there, whether a stream falls from it. */
+type Other = { a: number; y: number; k: number; gap: number; from?: number; falls?: number; hall?: boolean; way?: "rope" | "stone" };
+const OTHERS: Other[] = [
+  { a: 250, y: 1.6, k: 1, gap: 10, from: -1, falls: 40, way: "stone" },
+  { a: 203, y: 6.5, k: 1.12, gap: 15, from: 0, falls: 14, hall: true },
+  { a: 150, y: -3.5, k: 0.96, gap: 11, from: -1, falls: -30 },
+  { a: 227, y: 13, k: 0.86, gap: 40, from: 1 },
+  { a: 176, y: 15, k: 1.1, gap: 46, from: 2, falls: 24 },
+  { a: 268, y: -7, k: 1.05, gap: 52, from: 0, falls: 30 },
+  { a: 120, y: 3, k: 0.8, gap: 38, from: 2 },
+  { a: 214, y: 24, k: 1.2, gap: 96, falls: 8 },
+  { a: 190, y: 5, k: 1.3, gap: 120, from: 4 },
+  { a: 240, y: 9, k: 1.25, gap: 116, falls: 26 },
+  { a: 158, y: 26, k: 1.2, gap: 118, falls: -10 },
+  { a: 226, y: 33, k: 1.0, gap: 185 },
+];
+const MANY = [6, 6, 7, 8, 9, 10, 11, 12, 12];
+const HALF = [19, 20, 21, 24, 27, 33, 38, 44, 52];
+
+interface World { home: Isle; isles: (Isle & { of: Other; hw: number; hd: number })[]; ways: { a: [number, number, number]; b: [number, number, number]; stone: boolean }[]; falls: Fall[] }
+let last: [string, World] | null = null;
+/** Where everything floats: worked out once for each size of building. */
+export function world(o: TownSize): World {
+  const id = `${o.type} ${o.foot} ${o.lean}`;
+  if (last?.[0] === id) return last[1];
+  const [x0, z0, x1] = o.foot;
+  const F = Math.max(o.foot[3], o.door.z);
+  const [px0, px1] = [Math.min(x0 - 16, o.door.x - 27.5), x1 + ([16, 16, 16, 16, 20, 25, 16, 26, 16][o.type] ?? 16)];
+  const pz0 = z0 - 9.5;
+  const small = o.type < 4;
+  const f = F + (small ? 13 : FRONT + 3);
+  const [cx, cz] = [(px0 + px1) / 2, (pz0 + f) / 2];
+  const d = o.door.x;
+  const edge: [number, number][] = small
+    ? [[d - 9, f + 0.9], ...((o.type ? [[d + 2, f - 0.4], [x1 + 1.6, F + 8.6], [x1 + 6.6, F + 5.6], [x1 + 10.4, F + 2.4], [px1 - 2.2, F - 3.4], [px1 + 1, z0 + 0.5]] : [[d - 1.4, F + 9.5], [d + 3.4, F + 5.1], [d + 7.9, F + 2.5], [d + 10.4, F - 0.9], [d + 12.4, F - 5], [d + 14.4, F - 10.5]]) as [number, number][]), [o.type ? px1 + 0.4 : d + 13.4, pz0 - 2.6], [(px1 + x0) / 2, pz0 - 4.6], [px0 + 5, pz0 - 3.6], [px0 - 2.6, pz0 + 2], [px0 - 4, F + 2], [px0 - 2.4, F + 10.4]]
+    : [[d - 12, f + 1.2], [d + 14, f], [px1 - 6, f + 0.8], [px1 + 3.4, f - 5], [px1 + 4.4, (pz0 + f) / 2], [px1 + 3.4, pz0 - 1], [px1 - 8, pz0 - 5], [cx, pz0 - 6.4], [px0 + 8, pz0 - 5], [px0 - 4, pz0], [px0 - 5, (pz0 + f) / 2], [px0 - 3.6, f - 4], [px0 + 7, f + 0.6]];
+  const home = isleOf(cx, cz, 0, through(cx, cz, edge), 1, small ? 1.35 : 1.15);
+  const isles: World["isles"] = [];
+  const high = [1, 1, 1, 1.1, 1.3, 1.6, 1.8, 2.1, 2.3][o.type];
+  const far = [1, 1, 1.05, 1.15, 1.3, 1.5, 1.7, 2, 2.2][o.type];
+  OTHERS.slice(0, o.lean ? Math.min(7, MANY[o.type]) : MANY[o.type]).forEach((of, i) => {
+    const [hw, hd] = [HALF[o.type] * of.k, HALF[o.type] * of.k * (0.7 + 0.1 * chance(i, 2))];
+    const base = squarish(hw, hd, 2.7);
+    const rim = (a: number) => base(a) * (1 + 0.05 * Math.sin(a * 3 + i * 1.7) + 0.035 * Math.sin(a * 5 + i)) + 0.3 * Math.sin(a * 19 + i) + 0.2 * Math.sin(a * 31 + i);
+    const t = (of.a * Math.PI) / 180;
+    let r = 0;
+    const clear = (x: number, z: number) => [home, ...isles].every((q, n) => {
+      // (A bridge up to it needs length: nobody climbs a ladder of planks.)
+      const need = n ? Math.max(11, of.from === n - 1 ? Math.abs(of.y * high - q.y) * 2.8 : 0) : Math.max(of.gap * far, of.from === -1 ? Math.abs(of.y * high) * 2.2 : 0);
+      for (let k = 0; k < 28; k++) {
+        const a = (k / 28) * TAU;
+        if (-q.inside(x + Math.sin(a) * rim(a), z + Math.cos(a) * rim(a)) < need) return false;
+      }
+      return q.inside(x, z) < 0;
+    });
+    while (!clear(home.cx + Math.sin(t) * r, home.cz + Math.cos(t) * r) && r < 900) r += 2;
+    isles.push({ ...isleOf(home.cx + Math.sin(t) * r, home.cz + Math.cos(t) * r, of.y * high, rim, i + 2, 1.5), of, hw, hd });
+  });
+  // The ways between them: from edge to edge, a step in from each.
+  const ways: World["ways"] = [];
+  const foot = (I: Isle, x: number, z: number): [number, number, number] => {
+    const a = Math.atan2(x - I.cx, z - I.cz);
+    const q = I.rim(a) - 0.7;
+    return [I.cx + Math.sin(a) * q, I.y, I.cz + Math.cos(a) * q];
   };
-  return { cx, cz, front, back, half, rim, inside: insideOf(cx, cz, rim) };
+  isles.forEach((I) => {
+    const { from, way } = I.of;
+    if (from === undefined) return;
+    if (from >= 0) {
+      const J = isles[from];
+      ways.push({ a: foot(J, I.cx, I.cz), b: foot(I, J.cx, J.cz), stone: false });
+      return;
+    }
+    // (From your own island a way leaves by the walk along its front, or by the back on the right.)
+    const a: [number, number, number] = I.cx < home.cx ? foot(home, px0 - 30, F + (small ? 9.4 : 12.6)) : foot(home, px1 + 14, z0 - (o.type ? 2 : 9));
+    ways.push({ a, b: foot(I, a[0], a[2]), stone: way === "stone" && o.type >= 3 });
+  });
+  // Each stream falls on the side you see.
+  const az = (o.radius > 30 ? 17 : 28) * (Math.PI / 180);
+  const eye = [Math.sin(az) * o.dist, Math.cos(az) * o.dist];
+  const falls: Fall[] = isles.filter((I) => I.of.falls !== undefined).map((I) => {
+    const a = Math.atan2(eye[0] - I.cx, eye[1] - I.cz) + (I.of.falls! * Math.PI) / 180;
+    const [q, w] = [I.rim(a) - 0.4, Math.min(5.4, I.size * 0.13)];
+    return { x: I.cx + Math.sin(a) * q, y: I.y, z: I.cz + Math.cos(a) * q, dx: Math.sin(a), dz: Math.cos(a), w, h: I.deep * 1.5 + 14, from: [I.cx + Math.sin(a) * (q - I.size * 0.42), I.cz + Math.cos(a) * (q - I.size * 0.42)] as [number, number] };
+  });
+  last = [id, { home, isles, ways, falls }];
+  return last[1];
 }
-/** Your side of the gap: a smaller piece, low meadow only. */
-const near = (o: TownSize) => {
-  const z0 = isle(o).front + 21;
-  const [w, d] = [o.type >= 5 ? 74 : 44, 26];
-  const base = squarish(w, d, 2.6);
-  return { cx: o.door.x, cz: z0 + d, w, d, rim: (a: number) => base(a) + Math.sin(a * 5 + 1) * 1.2 * (1 - Math.exp(-(((Math.abs(a - Math.PI) % 6.283) / 0.3) ** 2))) + Math.sin(a * 31) * 0.4 };
-};
-/** The other islands: x, z from the town's back edge, how high, how large, which. */
-const ISLES: [number, number, number, number, "isleS" | "isleM"][] = [[92, -52, 4, 1, "isleM"], [-148, -70, -6, 1.2, "isleM"], [44, -110, 20, 1, "isleS"], [172, -120, 14, 1.5, "isleM"], [-60, -190, 30, 1.5, "isleM"], [240, -40, -8, 1.3, "isleS"], [-230, -20, 8, 1.3, "isleS"], [110, -230, 34, 1.8, "isleM"], [-260, -170, 22, 1.7, "isleM"], [20, -260, 6, 2, "isleM"], [300, -200, 30, 1.8, "isleM"], [-130, -300, 44, 1.6, "isleS"]];
-/** Where the streams go over the front edge. */
-const springs = ({ door, type }: TownSize) => (type < 5 ? [door.x - 24, door.x + 29] : [door.x - 52, door.x + 46, door.x + 90]);
-/** The great tree's island in its ring. */
-function ringAt(o: TownSize) {
-  const k = o.type < 5 ? [0.62, 0.64, 0.7, 0.78, 0.86][o.type] : 1.35;
-  const z = isle(o).back - 48 * k - 8;
-  return { x: z * Math.tan((o.radius > 30 ? 17 : 28) * (Math.PI / 180) + 0.26), z, y: o.type < 5 ? 15 + o.type * 2 : 34, k };
-}
+
+/** Banks of cloud: the same ones whatever your building is, so they only drift. */
+const BANKS = Array.from({ length: 150 }, (_, i) => {
+  const a = i * 2.39996;
+  const r = 46 + 950 * Math.sqrt((i + 0.5) / 150) ** 1.2;
+  return { x: Math.sin(a) * r, z: Math.cos(a) * r - 120, y: -30 - 34 * chance(i, 5) - r * 0.02, kind: ["banka", "bankb", "bankc"][i % 3], s: 0.9 + chance(i, 8) * 0.7 + r / 900, ry: (chance(i, 9) - 0.5) * 0.7 };
+});
 
 class Skies extends Quarter {
   protected get spec() {
     return SPEC;
   }
   protected side() {
-    return isle(this.o).half + 4;
+    return 60;
   }
-  protected river(wide: number, _m1: number): TownPlan["water"] {
-    return { a: -wide, b: wide, z: isle(this.o).front, w: 21, bend: 0, path: this.o.door.x };
+  protected river(wide: number): TownPlan["water"] {
+    return { a: -wide, b: wide, z: 3000, w: 4, bend: 0, path: this.o.door.x };
   }
   protected base() {}
-  protected dry(x0: number, z0: number, x1: number, z1: number) {
-    const { inside } = isle(this.o);
-    return Math.min(inside(x0, z0), inside(x1, z0), inside(x0, z1), inside(x1, z1)) > -6 && inside((x0 + x1) / 2, (z0 + z1) / 2) > 12;
+  /** No blocks and no roads: each island has its own street. */
+  protected dry() {
+    return false;
   }
-  protected mainRoad(a: number, b: number, z0: number, z1: number, px0: number, px1: number) {
-    if (this.o.type >= 5) return super.mainRoad(a, b, z0, z1, px0, px1);
-    // A broad walk of pale stone, lamps along it: nobody drives up here.
-    this.patch(a, z0 + 0.5, b, z1 - 0.5, 0.035, "square");
-    for (const [from, to, step] of [[px1 + 5, 100, 14], [px0 - 5, -100, -14]]) for (let x = from; step > 0 ? x < to : x > to; x += step) this.lamp(x, z0 - 0.62, Math.abs(x) < 80);
-  }
-  protected bank() {
-    const { door } = this.o;
-    const e = isle(this.o).front;
-    const falls = springs(this.o);
-    this.along(-120, 120, 6.6, (x, i) => {
-      const q = e - 5.4 + chance(i, 5) * 0.8;
-      if (falls.some((f) => Math.abs(f - x) < 5)) return;
-      const k = i % 6;
-      if (k === 0) this.put(this.out.things, "swing", x, q, { ry: Math.PI });
-      else if (k === 2 && Math.abs(x - door.x) > 18) this.put(this.out.things, "kitepole", x, q);
-      else if (k === 3) this.put(this.out.things, "skylamp", x, q + 0.6);
-      else if (k === 5 && Math.abs(x - door.x) > 24) this.tree(x, q - 0.6, 0.9, i);
-      else this.put(this.out.green, i % 2 ? "cloudbush" : "skygrass", x, q, { ry: i, s: 1.1 });
-    }, 5);
-  }
+  protected commons() {}
+  protected backStreet() {}
+  protected crossStreets() {}
   protected bridges() {}
-  /** Nobody walks past the rail: where the edge comes in, people turn round sooner. */
-  protected passersBy(px0: number, px1: number, z0: number) {
-    super.passersBy(px0, px1, z0);
-    const { inside } = isle(this.o);
-    const safe = (x: number, z: number) => [-2, 0, 2].every((d) => inside(x + d, z) > 2.8); // (the rail stands 1.9 in)
-    this.out.walks = this.out.walks.filter((w) => {
-      const zs = w.path.map((q) => q[2]);
-      const xs = w.path.map((q) => q[0]);
-      const [z, a, b] = [Math.max(...zs), Math.min(...xs), Math.max(...xs)];
-      const right = a > this.o.door.x;
-      let end = right ? a : b;
-      while (right ? end < b && safe(end + 1, z) : end > a && safe(end - 1, z)) end += right ? 1 : -1;
-      w.path = w.path.map(([x, y, q]) => [right ? Math.min(x, end) : Math.max(x, end), y, q]);
-      return Math.abs(end - (right ? a : b)) > 7;
+  protected nearBank() {}
+  protected mainRoad(_a: number, _b: number, z0: number, _z1: number, px0: number, px1: number) {
+    // The walk along your island's front.
+    const F = z0 - FRONT;
+    const { type, door, foot } = this.o;
+    const small = type < 4;
+    if (!type) this.patch(px0 - 3, F + 6.5, door.x + 1.4, F + 8.5, 0.06, "gravel");
+    else if (small) this.patch(px0 - 3, F + 8.3, door.x + 5, F + 10.5, 0.06, "gravel");
+    else this.patch(px0 - 5, F + 10.9, px1 + 5, F + 14.9, 0.06, "square");
+    this.out.front = !type ? [Math.max(px0 + 2, foot[0] - 12), door.x - 2.4, F + 7.1, F + 7.9] : small ? [Math.max(px0 + 2, foot[0] - 12), door.x + 3.6, F + 8.9, F + 9.8] : [Math.max(px0 + 2, foot[0] - 12), Math.min(px1 - 2, foot[2] + 13), F + 12.6, F + 13.5];
+  }
+  protected bank() {}
+  /** No stepping stones and no crates where your island ends. */
+  protected plot(px0: number, px1: number, pz0: number, front: number) {
+    super.plot(px0, px1, pz0, front);
+    const [, , x1, z1] = this.o.foot;
+    if (this.o.type < 4) this.out.ground = this.out.ground.filter((g) => !(g.tone === "stone" && g.x0 > x1 + 2 && g.z0 > z1 + 1) && !(g.tone === "soil" && !this.o.type));
+    if (!this.o.type) this.out.things = this.out.things.filter((g) => g.kind !== "skygrass");
+  }
+  /** Whoever lives on the other islands, up and down their street; and a few on the bridges. */
+  protected passersBy() {
+    const { isles, ways } = world(this.o);
+    const { lean } = this.o;
+    isles.slice(0, lean ? 3 : 7).forEach((I, i) => {
+      const z = this.streets[i];
+      if (z === undefined) return;
+      const half = this.reach(I, z, 3.4);
+      const n = lean ? 2 : 3 + (i % 2);
+      for (let q = 0; q < n; q++) {
+        const w = stroll(I.cx - half[0], I.cx + half[1], z - 0.6, z + 0.6, q, n, 1.1 + i * 0.05);
+        this.out.walks.push({ ...w, path: w.path.map(([x, , zz]) => [x, I.y + 0.07, zz]) });
+      }
+    });
+    ways.slice(0, lean ? 1 : 3).forEach(({ a, b, stone }, i) => {
+      const over = (stone ? stoneBridge : ropeBridge)(new Sheet(), a, b, stone ? 5 : 2.2);
+      const L = Math.hypot(b[0] - a[0], b[2] - a[2]);
+      const [nx, nz] = [((b[2] - a[2]) / L) * 0.45, (-(b[0] - a[0]) / L) * 0.45];
+      const path = [...over.map(([x, y, z]) => [x + nx, y, z + nz]), ...over.reverse().map(([x, y, z]) => [x - nx, y, z - nz])] as [number, number, number][];
+      for (let q = 0; q < 2; q++) this.out.walks.push({ path, speed: 1, start: q / 2 + i * 0.13 });
     });
   }
-  protected nearBank() {
-    const { door, type, lean } = this.o;
-    const { z, w, path } = this.out.water;
-    this.out.boats = [];
-    this.put(this.out.things, "ropespan", path, z + w / 2, { y: 0.05 });
-    if (type >= 5) this.patch(path - 1.6, z - 12, path + 1.6, z - 0.5, 0.045, "gravel");
-    this.patch(path - 1.5, z + w + 1, path + 1.5, z + w + 44, 0.045, "gravel");
-    const n = near(this.o);
-    const on = insideOf(n.cx, n.cz, n.rim);
-    for (let i = 0; i < (lean ? 14 : 34); i++) {
-      const x = door.x + (chance(i, 2) - 0.5) * n.w * 1.9;
-      const q = z + w + 2.6 + chance(i, 4) * 18;
-      if (Math.abs(x - path) < 3 || on(x, q) < 2 || Math.hypot(x - this.cam[0], q - this.cam[1]) < 11) continue;
-      this.put(this.out.green, i % 3 ? "skygrass" : "cloudbush", x, q, { ry: i, s: 0.8 + chance(i, 7) * 0.4 });
-    }
+  /** How far a street may run each way along z before the edge is `keep` away. */
+  private reach(I: Isle, z: number, keep: number): [number, number] {
+    const end = (s: 1 | -1) => {
+      let x = 0;
+      while (x < 120 && I.inside(I.cx + s * (x + 1), z - 1.6) > keep && I.inside(I.cx + s * (x + 1), z + 1.6) > keep) x++;
+      return x;
+    };
+    return [end(-1), end(1)];
+  }
+  private get streets(): number[] {
+    return world(this.o).isles.map((I) => I.cz + I.hd * 0.93 - 14.6);
   }
   protected behind() {
     const o = this.o;
     const { type, lean } = o;
-    const L = isle(o);
-    cutOff(this.out, L.inside, 4.5, 9);
+    const { home, isles, ways, falls } = world(o);
+    cutOff(this.out, home.inside, 1.1, 6);
+    this.out.road = [3000, 3007]; // (there is none)
     const [G, T, B, M] = [this.out.green, this.out.things, this.out.build, this.out.movers];
-    if (type >= 5) {
-      // The road goes on through the air, on a deck of white stone.
-      const [r0, r1] = this.out.road;
-      for (const [a, b] of [[-this.out.wide, L.cx - L.half + 10], [L.cx + L.half - 10, this.out.wide]]) if (b > a) {
-        this.patch(a, r0 - 1.6, b, r1 + 1.6, -1.6, "stone", 0xf4f1ea, 1.62);
-        this.patch(a, r0, b, r1, 0.04, "asphalt");
-        for (const z of [r0 - 1.6, r1 + 1.1]) this.patch(a, z, b, z + 0.5, 0.02, "stone", 0xffffff, 0.8);
+    const wayFrom = (x: number, z: number, r: number) => ways.some(({ a, b }) => [a, b].some((p) => Math.hypot(p[0] - x, p[2] - z) < r));
+    const wet = (x: number, z: number, r: number) => falls.some((f) => {
+      const [dx, dz] = [f.x - f.from![0], f.z - f.from![1]];
+      const t = Math.min(1, Math.max(0, ((x - f.from![0]) * dx + (z - f.from![1]) * dz) / (dx * dx + dz * dz)));
+      return Math.hypot(x - f.from![0] - dx * t, z - f.from![1] - dz * t) < r + f.w * 0.5;
+    });
+    // A rail along your edge, except where a bridge leaves.
+    const rail = (I: Isle, on: (a: number, x: number, z: number) => boolean) => {
+      for (let a = 0; a < TAU; ) {
+        const p = (b: number) => [I.cx + Math.sin(b) * (I.rim(b) - 1.05), I.cz + Math.cos(b) * (I.rim(b) - 1.05)];
+        const [x, z] = p(a);
+        let b = a;
+        while (Math.hypot(p(b)[0] - x, p(b)[1] - z) < 4) b += 0.004;
+        const [x2, z2] = p(b);
+        const m = [(x + x2) / 2, (z + z2) / 2];
+        if (b <= TAU + 0.02 && on((a + b) / 2, m[0], m[1])) this.put(T, "whiterail", m[0], m[1], { ry: Math.atan2(-(z2 - z), x2 - x), y: I.y });
+        a = b;
       }
+    };
+    // (None at the corner nearest you: there you look straight down.)
+    rail(home, (_a, x, z) => !wayFrom(x, z, 4.2) && z > o.foot[1] - 6 && !(type < 4 && x > o.door.x + (type ? 4 : -4) && z > (type ? 0 : -7)));
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * TAU + 0.1;
+      const q = home.rim(a) - 1.2 - chance(i, 3) * 0.7;
+      const [x, z] = [home.cx + Math.sin(a) * q, home.cz + Math.cos(a) * q];
+      if (wayFrom(x, z, 4)) continue;
+      if (z < o.foot[1] - 4) this.put(G, i % 3 ? "skypine" : "cloudbush", x, z, { ry: i, s: 0.6 + chance(i, 6) * 0.35 });
     }
-    // A rail along the edge, bushes and trees inside it.
-    const falls = springs(this.o);
-    let at = 0;
-    for (let a = 0; a < Math.PI * 2; at++) {
-      const r = L.rim(a) - 1.9;
-      const [x, z] = [L.cx + Math.sin(a) * r, L.cz + Math.cos(a) * r];
-      const b = a + (4.02 / r);
-      const r2 = L.rim(b) - 1.9;
-      const [x2, z2] = [L.cx + Math.sin(b) * r2, L.cz + Math.cos(b) * r2];
-      a = b;
-      const [mx, mz] = [(x + x2) / 2, (z + z2) / 2];
-      if (Math.cos(a) > 0 && (falls.some((f) => Math.abs(f - mx) < 4.6) || Math.abs(mx - o.door.x) < 4)) continue;
-      if (mz > this.out.road[0] - (type >= 5 ? 4 : 1) && mz < this.out.road[1] + (type >= 5 ? 4 : 1)) continue;
-      this.put(T, "whiterail", mx, mz, { ry: Math.atan2(-(z2 - z), x2 - x), y: -0.02 });
-      if (at % 3 === 0 && !(Math.cos(a) > 0.1)) {
-        const q = L.rim(a) - 5.4 - chance(at, 8) * 3;
-        const [tx, tz] = [L.cx + Math.sin(a) * q, L.cz + Math.cos(a) * q];
-        if (!B.some((c) => Math.hypot(c.x - tx, c.z - tz) < 8.4)) this.put(G, ["pufftree", "puffpink", "cloudbush", "puffgold"][(at / 3) % 4], tx, tz, { ry: at, s: 0.9 + chance(at, 6) * 0.3 });
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU + 0.3 + chance(i, 71) * 0.3;
+      const q = home.rim(a) - 0.3;
+      const [x, z] = [home.cx + Math.sin(a) * q, home.cz + Math.cos(a) * q];
+      if (!wayFrom(x, z, 3)) this.put(T, "skyroots", x, z, { y: -0.5, ry: a, s: 0.8 + 0.7 * chance(i, 72) });
+    }
+    // The other islands: rows of houses with a street between, trees where there is room, a lamp here and there.
+    isles.forEach((I, n) => {
+      const { cx, cz, y, hd } = I;
+      const free = (x: number, z: number, w: number, d: number, keep: number) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].every(([i, j]) => I.inside(x + (i * w) / 2, z + (j * d) / 2) > keep) && !wet(x, z, Math.hypot(w, d) * 0.36) && !wayFrom(x, z, Math.hypot(w, d) / 2 + 0.6);
+      const street = this.streets[n];
+      const rows: number[] = [street + 7.6, street - 7.8];
+      for (let z = street - 7.8 - 14.6; z > cz - hd; z -= 14.6) rows.push(z);
+      const lanes = [street, ...rows.slice(2).map((z) => z + 7.4)];
+      for (const z of lanes) {
+        const [l, r] = this.reach(I, z, 1.7);
+        if (l + r < 9) continue;
+        this.patch(cx - l, z - 1.9, cx + r, z + 1.9, y + 0.035, type >= 3 ? "square" : "gravel");
+        for (let x = -l + 3, i = 0; x < r - 2; x += 11, i++) {
+          const q = [cx + x, z + (i % 2 ? 2.4 : -2.4)] as const;
+          if (!wet(q[0], q[1], 1)) this.put(T, "skylamp", q[0], q[1], { y, ry: i * 1.3 });
+        }
       }
-    }
-    // The other islands, and the one with the ring.
-    const far = 1 + Math.max(0, L.half - 90) / 190;
-    ISLES.slice(0, lean ? 8 : 12).forEach(([x, z, y, k, kind], i) => this.put(B, kind, L.cx + x * far, L.back + z * (0.8 + 0.2 * far), { y, s: k * (type < 5 ? 1 : 1.25), ry: i * 1.7 }));
-    const R = ringAt(o);
-    this.put(B, "ringIsle", R.x, R.z, { y: R.y, s: R.k, ry: 0.3 });
-    // (Its ring is sixteen times the same: a sixteenth of a turn, again and again, looks like one that never ends.)
-    M.push({ kind: "vanering", at: (t, m) => pose(m, R.x, R.y, R.z, t * 0.05) });
-    // Airships between the islands, birds in lines.
-    const up = o.radius > 30 ? 46 : 17;
-    for (let i = 0; i < (lean ? 2 : 4); i++) {
-      const [cx, cz, rx, rz, y] = [[36, -84, 90, 26, 0], [-60, -140, 110, 34, 16], [140, -170, 90, 40, 26], [-10, -230, 150, 40, 36]][i];
-      const way = track(Array.from({ length: 24 }, (_, q) => {
-        const a = ((i % 2 ? -1 : 1) * q * Math.PI * 2) / 24;
-        return [L.cx + cx + Math.cos(a) * rx * far, up + y, L.back + cz + Math.sin(a) * rz] as [number, number, number];
-      }));
-      M.push({
-        kind: "airship", tint: SHIPS[i % 5],
-        at: (t, m) => {
-          const u = t * (1.9 + i * 0.2) + (i * way.long) / 3.1;
-          const [x, yy, z] = way.at(u);
-          const [x2, , z2] = way.at(u + 14);
-          pose(m, x, yy + Math.sin(t * 0.2 + i) * 1.2, z, Math.atan2(-(z2 - z), x2 - x), 0, Math.sin(t * 0.17 + i) * 0.02);
-        },
+      let k = n * 4 + 1;
+      rows.forEach((z, j) => {
+        let x = -I.hw;
+        while (x < I.hw) {
+          const grown = type >= 5 && j > 0 && chance(k, n, 61) < 0.2 + type * 0.045;
+          const tall = grown && chance(k, n, 62) < (type - 4) * 0.085;
+          const hall = I.of.hall && type >= 3 && j === 1 && x < 3 && !B.some((b) => b.kind === "guildHall");
+          const kind = hall ? "guildHall" : tall ? SPEC.towers[k % 3] : grown ? SPEC.flats[k % 2] : SPEC.town.order[k % 9];
+          const [w, d] = hall ? [27, 15.5] : tall ? [14, 13.4] : grown ? [15.6, 11] : SIZE[kind];
+          const s = tall ? (0.42 + type * 0.045) * (0.66 + 0.5 * chance(k, n, 69)) : hall ? 0.86 : 1;
+          const at = [cx + x + (w * s) / 2, z - (hall || tall ? 1 : 0)] as const;
+          if (!free(at[0], at[1], w * s, d * s, j ? 1.2 : 0.7)) {
+            x += 1;
+            if (chance(k, Math.round(x), 63) > 0.8) k++;
+            continue;
+          }
+          this.put(B, kind, at[0], at[1], { y, s, tint: tall ? SPEC.glass[k % 3] : STONE[(k * 3 + n) % 5], ry: hall || tall || grown ? 0 : (chance(k, n, 64) - 0.5) * 0.1 });
+          x += w * s + 0.5 + chance(k, n, 65) * 2.4;
+          k++;
+        }
       });
+      // Trees and bushes near the edge and behind the houses.
+      const want = Math.round(I.size * (lean ? 0.7 : 1.7));
+      for (let i = 0; i < want; i++) {
+        const a = i * 2.4 + n;
+        const q = I.rim(a) * (0.5 + 0.44 * chance(i, n, 66) ** 0.6);
+        const [x, z] = [cx + Math.sin(a) * q, cz + Math.cos(a) * q];
+        if (lanes.some((l) => Math.abs(z - l) < 3.4) || wet(x, z, 1.6) || wayFrom(x, z, 3.4) || I.inside(x, z) < 1) continue;
+        this.put(G, ["skypine", "skytree", "cloudbush", "skypine", "skyblossom"][(i + n) % 5], x, z, { y, ry: i, s: 0.8 + chance(i, n, 67) * 0.45 });
+      }
+      for (let i = 0; i < (lean ? 3 : 9); i++) {
+        const a = i * 2.4 + n * 1.3;
+        const q = I.rim(a);
+        const [x, z] = [cx + Math.sin(a) * q, cz + Math.cos(a) * q];
+        if (wayFrom(x, z, 3) || wet(x, z, 2)) continue;
+        this.put(T, "skyroots", x - Math.sin(a) * 0.3, z - Math.cos(a) * 0.3, { y: y - 0.5, ry: a, s: 0.8 + 0.6 * chance(i, n, 68) });
+      }
+      if (n < 7 && n % 2) for (let i = 0; i < 3; i++) this.put(T, "skycrystal", cx + Math.sin(i * 2.1 + n) * I.size * 0.4, cz + Math.cos(i * 2.1 + n) * I.size * 0.4, { y: y - I.deep * 0.66, s: 0.6 + I.size / 40, ry: i });
+      if (n < 5) rail(I, (_a, x, z) => z > cz - hd * 0.3 && !wayFrom(x, z, 3.6) && !wet(x, z, 2.4));
+    });
+    // Cloud below, all the way out; some of it drifts.
+    BANKS.slice(0, lean ? 60 : 150).forEach((b, i) => {
+      if (i % 9 === 4 && !lean) M.push({ kind: "drift", at: (t, m) => pose(m, b.x + 34 * Math.sin(t * 0.012 + i), b.y + 6, b.z, b.ry, 0, 0) });
+      else this.put(B, b.kind, b.x, b.z, { y: b.y, s: b.s, ry: b.ry });
+    });
+    // Airships from one to the next, and birds that circle underneath.
+    const big = home.size;
+    for (let i = 0; i < (lean ? 2 : 4); i++) {
+      const [ax, az, rx, rz, up] = [[-0.6, -2.4, 2.6, 0.9, 20], [-1.6, -4, 3.2, 1.2, 34], [1.6, -5, 3, 1.4, 44], [-0.4, -7.4, 5, 1.6, 58]][i].map((v, q) => (q < 4 ? v * big : v + big * 0.35));
+      const way = track(Array.from({ length: 24 }, (_, q) => {
+        const a = ((i % 2 ? -1 : 1) * q * TAU) / 24;
+        return [home.cx + ax + Math.cos(a) * rx, up, home.cz + az + Math.sin(a) * rz] as [number, number, number];
+      }));
+      M.push({ kind: "airship", tint: SHIPS[i], at: (t, m) => {
+        const u = t * (1.9 + i * 0.2) + (i * way.long) / 3.1;
+        const [x, yy, z] = way.at(u);
+        const [x2, , z2] = way.at(u + 14);
+        pose(m, x, yy + Math.sin(t * 0.2 + i) * 1.2, z, Math.atan2(-(z2 - z), x2 - x), 0, Math.sin(t * 0.17 + i) * 0.02);
+      } });
     }
     for (let i = 0; i < (lean ? 1 : 3); i++) {
-      const [cx, cz, rx, rz, y] = [[10, -40, 70, 20, 8], [-50, -100, 90, 30, 22], [90, -150, 80, 30, 34]][i];
-      const v = (i % 2 ? -1 : 1) * 0.045;
+      const [ax, az, r, up] = [[0.7, 1.1, 0.8, -13], [-2, -0.6, 1.2, -18], [-1, -3.4, 1.6, 26]][i];
+      const v = (i % 2 ? -1 : 1) * 0.06;
       M.push({ kind: "skybirds", at: (t, m) => {
         const a = t * v + i * 2;
-        pose(m, L.cx + cx + Math.cos(a) * rx * far, up + y + Math.sin(t * 0.3 + i) * 1.4, L.back + cz + Math.sin(a) * rz, Math.atan2(-Math.cos(a) * rz * v, -Math.sin(a) * rx * far * v), 0.12 * Math.sign(v));
+        const [rx, rz] = [r * big, r * big * 0.6];
+        pose(m, home.cx + ax * big + Math.cos(a) * rx, up + Math.sin(t * 0.3 + i) * 1.4, home.cz + az * big + Math.sin(a) * rz, Math.atan2(-Math.cos(a) * rz * v, -Math.sin(a) * rx * v), 0.12 * Math.sign(v));
       } });
     }
   }
-  /** The kite green: poles of kites, swings, a ring of trees in three colours. */
-  protected commons(w: number, d: number) {
-    const [X, Z] = this.at;
-    this.patch(1, -d + 1, w - 1, -1, 0.035, "lawn");
-    const [cx, cz] = [w * 0.5, -d * 0.5];
-    for (let q = 0; q < 8; q++) {
-      const a = (q / 8) * Math.PI * 2 + 0.2;
-      this.tree(cx + Math.cos(a) * w * 0.4, cz + Math.sin(a) * d * 0.36, 1, q);
-    }
-    this.put(this.out.things, "kitepole", cx - 5, cz);
-    this.put(this.out.things, "kitepole", cx + 5, cz - 2);
-    for (let q = 0; q < 3; q++) this.put(this.out.things, "swing", w * (0.26 + q * 0.24), -5, { ry: 0 });
-    for (const x of [0.12, 0.88]) this.put(this.out.things, "skylamp", w * x, -4.4);
-    for (let q = 0; q < 3; q++) this.out.still.push({ at: [X + cx + (q - 1) * 3.2, 0, Z + cz + 3 - (q % 2)], face: Math.PI + (q - 1) * -0.5, wave: q === 1 });
-  }
-}
-
-/** The land from its meadow to its underside: turf that hangs over, beds of rock, points below. */
-const EDGE = (k: number): Ring[] => [[-46, -0.02, "grass"], [-6, -0.02, "grass"], [-1.4, -0.03, "grass"], [-0.3, -0.12, "grass", 0x7ab852], [0.15, -0.7, "grass", 0x5f9a40], [-0.7, -1.3, "field"], [-0.2, -3.6 * k, "field"], [-1.4, -4.2 * k, "field"], [-1.7, -7.6 * k, "field"], [-4.4, -8.6 * k, "field"], [-6, -13 * k, "field"], [-13, -15 * k, "field"], [-18, -22 * k, "field"], [-34, -34 * k, "field"], [-60, -44 * k, "field"]];
-
-/** Water going over an edge: from (x, y, z), `w` wide, out towards (dx, dz), down to y1. */
-function fall(s: Sheet, x: number, y: number, z: number, w: number, dx: number, dz: number, y1: number) {
-  const n = 9;
-  const at = (i: number, q: number) => {
-    const t = i / n;
-    const out = 1.7 * Math.sqrt(Math.min(1, t * 6)) + t * 1.5;
-    const half = (w / 2) * (1 + t * 0.5) * q;
-    return [x + dx * out - dz * half, y + (y1 - y) * t ** 1.5, z + dz * out + dx * half];
-  };
-  for (let i = 0; i < n; i++) for (let k = -1; k < 1; k++) s.quad(at(i + 1, -k), at(i + 1, -k - 1), at(i, -k - 1), at(i, -k), "field", 0xffffff, true, undefined, SOFT.falls);
 }
 
 export const place: Place = {
@@ -251,72 +347,36 @@ export const place: Place = {
   hangs: true,
   base: "/models/places/skies",
   folk: { own: ["airpilot", "kitemaker", "windkeeper"], town: ["tee", "saree", "denim"] },
-  movers: ["airship", "vanering", "skybirds"],
-  stirs: ["skygrass", "pufftree", "puffpink"],
+  movers: ["airship", "skybirds", "drift"],
+  stirs: ["skygrass", "skytree", "skyblossom"],
   ground: {
-    grass: [9, 0x8fcf6a, 0.95],
-    lawn: [9, 0x84c85c, 0.95],
-    meadow: [9, 0x9ad474, 0.95],
-    gravel: [23, 0xf2ead8, 0.95],
-    soil: [23, 0x94785c, 0.95],
-    square: [21, 0xf4efe4, 0.85],
-    paving: [7, 0xf2eee6, 0.8],
-    asphalt: [6, 0x8a90a0, 0.9],
-    stone: [2, 0xf4f1ea, 0.8],
-    kerb: [29, 0xf4efe4, 0.75],
-    field: [33, 0xffbc00, 0.9, SOFT.alp], // (rock: range.ts)
+    grass: [9, 0x8cc65c, 0.95],
+    lawn: [9, 0x8cc65c, 0.95],
+    meadow: [9, 0x96cc62, 0.95],
+    gravel: [23, 0xdccdb0, 0.95],
+    soil: [23, 0x8a6a4c, 0.95],
+    square: [21, 0xd6cfc8, 0.85],
+    paving: [7, 0xdcd5ca, 0.8],
+    track: [3, 0xb08a5e, 0.85], // (planks: the bridges)
+    stone: [2, 0xb8b2ba, 0.85],
+    kerb: [29, 0xe4dccf, 0.75],
+    field: [33, 0x8d8496, 0.95], // (the rock the islands are made of: crag.ts)
   },
   plan: Skies,
-  rock: { rock: [0x8f7a72, 0xd8c4ae], cover: [0x86bc5c, 0x9ccc6c], holds: -0.12, beds: 0.8 },
   water(_p, o) {
     const s = new Sheet();
-    const L = isle(o);
-    layIsle(s, L.cx, L.cz, L.rim, EDGE(1), o.lean ? 120 : 260);
-    const N = near(o);
-    layIsle(s, N.cx, N.cz, N.rim, EDGE(0.7).map(([a, ...b], i) => [i ? Math.max(a, -N.d + 2) : -20, ...b] as Ring), o.lean ? 60 : 130);
-    // The springs by the front edge: a pool, a few steps of stream, and over.
-    for (const x of springs(o)) {
-      const z = L.front - 4.6;
-      const n = 18;
-      const put = (r: number, y: number) => Array.from({ length: n + 1 }, (_, i) => [x + Math.sin((i / n) * 6.2832) * r * 1.25, y, z + Math.cos((i / n) * 6.2832) * r]);
-      const [rim, pool] = [put(1.9, 0.06), put(1.55, 0.05)];
-      for (let i = 0; i < n; i++) {
-        s.quad(rim[i], rim[i + 1], pool[i + 1], pool[i], "stone", 0xe6e0d2);
-        s.quad(pool[i], pool[i + 1], [x, 0.05, z], [x, 0.05, z], "field", 0xffffff, true, [[0, 1, 0], [0, 1, 0], [0, 1, 0], [0, 1, 0]], SOFT.falls);
-      }
-      const e = L.cz + Math.cos(Math.atan2(x - L.cx, L.front - L.cz)) * L.rim(Math.atan2(x - L.cx, L.front - L.cz));
-      for (const [w, y, c] of [[1.3, 0.03, 0xe6e0d2], [1.0, 0.045, 0xffffff]] as const) s.quad([x - w, y, e], [x + w, y, e], [x + w, y, z + 1.2], [x - w, y, z + 1.2], c === 0xffffff ? "field" : "stone", c, true, undefined, c === 0xffffff ? SOFT.falls : undefined);
-      fall(s, x, 0.05, e - 0.05, 2.1, 0, 1, DEEP - 4);
-    }
-    // Falls from the islands behind.
-    const far = 1 + Math.max(0, L.half - 90) / 190;
-    ISLES.slice(0, o.lean ? 8 : 12).forEach(([x, z, y, k, kind], i) => {
-      if (kind !== "isleM") return;
-      const r = 11.4 * k * (o.type < 5 ? 1 : 1.25);
-      const a = 0.35 + (i % 3) * 0.3;
-      fall(s, L.cx + x * far + Math.sin(a) * r, y + 0.1, L.back + z * (0.8 + 0.2 * far) + Math.cos(a) * r, 2.2 * k, Math.sin(a), Math.cos(a), DEEP - 2);
-    });
-    return { banks: s.build() as BufferGeometry, water: noWater(), level: -80 };
+    const { home, isles, ways } = world(o);
+    crag(s, home, o.lean ? 0.7 : 1);
+    isles.forEach((I, i) => crag(s, I, o.lean || i > 6 ? 0.55 : 0.8));
+    for (const { a, b, stone } of ways) (stone ? stoneBridge : ropeBridge)(s, a, b, stone ? 5 : 2.2);
+    return { banks: s.build() as BufferGeometry, water: noWater(), level: -900 };
   },
-  land(_p, o) {
-    // The sea of cloud: round heaps with folds between them, large ones first.
-    const high = (x: number, z: number) => {
-      const h = Math.abs(wild(x / 92 + wild(x / 60, z / 60, 3), z / 92, 11)) * 40 + Math.abs(wild(x / 37, z / 37 + wild(x / 40, z / 40, 4), 12)) * 17 + Math.abs(wild(x / 16, z / 16, 13)) * 6;
-      return DEEP - 14 + h;
-    };
-    const L = isle(o);
-    const R = Math.ceil((L.half + 200) / 48) * 48;
-    const z0 = Math.floor((L.back - 260) / 48) * 48;
-    const fine = o.lean ? 16 : 9.6;
-    const inner = layLand(-R, z0, R, z0 + Math.ceil((L.front + 150 - z0) / 48) * 48, fine, high, () => ["cloud"]);
-    const z1 = z0 + Math.ceil((L.front + 150 - z0) / 48) * 48;
-    const outer = layLand(-1152, -1392, 1152, 576, 48, (x, z) => high(x, z) - 1.5, (x, z) => (Math.abs(x) < R && z > z0 && z < z1 ? null : ["cloud"]));
-    return mergeGeometries([inner, outer]);
-  },
+  falls: (_p, o) => fallsOf(world(o).falls),
+  land: () => null,
   far() {},
-  farHaze: 0.7,
-  sky: { day: [0x1668dc, 0x54aef6, 0xc4e4fa], dusk: [0x3f3a9c, 0xf0809a, 0xffc88a], dawn: [0x7a9ae8, 0xf8b8c8, 0xffe6b8], ground: 0xdfe8f4, clouds: 4, lift: 0.3, haze: 0.7 },
-  glows: ["skylamp", "ringIsle", "perchHouse"],
-  plot: { earth: [0x94785c, 0xb8a48c], path: "gravel" },
+  farHaze: 0.5,
+  sky: { day: [0x1668dc, 0x4aa6f4, 0xb4defa], dusk: [0x3f3a9c, 0xf0809a, 0xffc88a], dawn: [0x7a9ae8, 0xf8b8c8, 0xffe6b8], ground: 0xa8c4dc, clouds: 4, lift: 0.3, haze: 0.6, below: true },
+  glows: ["skylamp"],
+  plot: { earth: [0x7a5439, 0x958b9c], path: "gravel" },
   globe: { land: 0x9ccc80 },
 };

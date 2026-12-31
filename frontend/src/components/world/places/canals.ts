@@ -310,6 +310,13 @@ class Canals extends Upland {
     const z = all[0].z1 + 30;
     const s = Math.min(wideOf(o), 150);
     for (let i = 0; i < (o.lean ? 1 : 3); i++) this.out.movers.push({ kind: i === 1 ? "waterbus" : "cargoboat", tint: CLOTH[(i * 2 + 1) % 6], at: (t, m) => lap(m, t * 1.6 + i * 1.4 * s, s, z - 12, z + 8, t * 0.4 + i, 0.5, WET - 0.01) });
+    // Once you stand high enough to see over it all: boats on their way across the lagoon beyond, each drawing its line on the water.
+    if (o.type < 5 || o.lean) return;
+    const out = all[0].z0 - 26;
+    for (let i = 0; i < 6; i++) {
+      const [r, near] = [110 + (i % 3) * 46, out - i * 27];
+      this.out.movers.push({ kind: i % 3 === 1 ? "waterbus" : "cargoboat", tint: CLOTH[(i * 2) % 6], at: (t, m) => lap(m, t * (2.2 + (i % 2)) + i * 1.7 * r, r, near - 22, near, t * 0.35 + i, 0.5, WET - 0.01, (i % 2 ? 70 : -70)) });
+    }
   }
 
   // ---------- Blocks ----------
@@ -430,7 +437,7 @@ export const place: Place = {
     sand: [23, 0x8a9070, 0.95],
   },
   plan: Canals,
-  wet: { open: true, body: [0.012, 0.2, 0.17], shore: [0.06, 0.42, 0.34], calm: 0.035, swell: [0.05, 0.02], foam: 0.12, murk: 1.2, deep: 2 },
+  wet: { open: true, body: [0.01, 0.25, 0.2], shore: [0.08, 0.54, 0.4], calm: 0.035, swell: [0.05, 0.02], foam: 0.12, murk: 1.2, deep: 2, banks: 0.9 },
   stands: ["stripepole", "shopBridge"],
   floats: { slimboat: [7.4, 1.4, 0.35], cargoboat: [6.4, 1.9, 0.3], waterbus: [12.6, 3, 0.6] },
   lights: { shopBridge: [0, 5, 6.6, 8] },
@@ -488,7 +495,7 @@ export const place: Place = {
     for (let x = -1200; x < 1200; x += 200) for (let q = -1500; q < 400; q += 190) s.quad([x, BED, q + 190], [x + 200, BED, q + 190], [x + 200, BED, q], [x, BED, q], "sand", 0x4f7060);
     return { banks: s.build() as BufferGeometry, water: seaSheet(-1150, 1150, -1500, Math.ceil(z + w + 1)), level: WET, shelter: [back - 200, back - 80] };
   },
-  farHaze: 0.75,
+  farHaze: 0.6,
   far() {},
   sky: { day: [0x2a8ae4, 0x78c6f2, 0xd8eef2], dusk: [0x43388c, 0xf07a7a, 0xffc07a], ground: 0xc8d4c0, clouds: 6 },
   plot: { earth: [0xdac6ac, 0xc9b498], path: "paving", sea: true },

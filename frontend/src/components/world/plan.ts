@@ -67,6 +67,8 @@ export interface TownPlan {
   drive: { kind: string; lane: number; at: number; tint: number }[];
   /** Water beside the river, as squares (x0, z0, x1, z1): close to one, it mirrors the scene. */
   pools: [number, number, number, number][];
+  /** Where whoever comes to see you walks, when not along the road's pavement: from x to x, and their two lines (z). */
+  front?: [number, number, number, number];
   /** A place's own moving things (places/): where each one is at a moment. */
   movers: Mover[];
   /** People who stay where they are: on benches, at stalls. */

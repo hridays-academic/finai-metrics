@@ -41,8 +41,8 @@ describe.each(PLACES)("%s", (id) => {
       const p = townPlan(size(t), place.plan);
       const [x0, z0, x1, z1] = p.plot;
       expect(p.build.filter((b) => b.x > x0 && b.x < x1 && b.z > z0 && b.z < z1).map((b) => b.kind), `size ${t}`).toEqual([]);
-      // (A string of lamps hangs over the road, from a post on each side.)
-      expect([...p.build, ...p.green, ...p.things].filter((g) => g.kind !== "garland" && g.z > p.road[0] && g.z < p.road[0] + ROAD).map((g) => g.kind), `size ${t}`).toEqual([]);
+      // (A string of lamps hangs over the road, from a post on each side. Past where the road ends, woods may stand.)
+      expect([...p.build, ...p.green, ...p.things].filter((g) => g.kind !== "garland" && Math.abs(g.x) < p.wide && g.z > p.road[0] && g.z < p.road[0] + ROAD).map((g) => g.kind), `size ${t}`).toEqual([]);
     }
   });
 
@@ -77,18 +77,33 @@ describe.each(PLACES)("%s", (id) => {
         for (let s = 0; s < 240; s += 7.3) {
           q.at(s, m.identity());
           a.setFromMatrixPosition(m);
+          const there = m.determinant() !== 0; // (sliding snow waits out of sight, at no size)
           q.at(s + 1 / 60, m.identity());
+          if (!there || m.determinant() === 0) continue;
           expect(a.distanceTo(b.setFromMatrixPosition(m)), `${q.kind} at ${s}`).toBeLessThan(0.7);
         }
   });
 });
 
-it("nobody in the sky town walks past the edge of the island", async () => {
-  const { isle } = await import("./skies");
+it("nobody in the sky town walks past the edge of an island, and every bridge ends on one", async () => {
+  const { world } = await import("./skies");
   const place = (await loadPlace("skies"))!;
   for (let t = 0; t < 9; t++) {
-    const p = townPlan(size(t), place.plan);
+    const o = size(t);
+    const p = townPlan(o, place.plan);
+    const { home, isles, ways } = world(o);
+    const all = [home, ...isles];
+    const deck = (x: number, z: number) => ways.some(({ a, b }) => {
+      const [dx, dz] = [b[0] - a[0], b[2] - a[2]];
+      const k = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[2]) * dz) / (dx * dx + dz * dz)));
+      return Math.hypot(x - a[0] - dx * k, z - a[2] - dz * k) < 1.05;
+    });
     expect(p.walks.length, `size ${t}`).toBeGreaterThan(1);
-    for (const w of p.walks) for (const [x, , z] of w.path) expect(isle(size(t)).inside(x, z), `size ${t}: ${x.toFixed(0)}, ${z.toFixed(0)}`).toBeGreaterThan(2.4);
+    for (const w of p.walks) for (const [x, y, z] of w.path) expect(all.some((I) => I.inside(x, z) > 1 && Math.abs(y - I.y) < 0.2) || deck(x, z), `size ${t}: ${x.toFixed(0)}, ${z.toFixed(0)}`).toBe(true);
+    const [x0, x1, z0, z1] = p.front!;
+    for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) expect(home.inside(x, z), `size ${t}, the walk in front`).toBeGreaterThan(1.4);
+    for (const { a, b } of ways) for (const q of [a, b]) expect(all.some((I) => Math.abs(I.inside(q[0], q[2]) - 0.7) < 0.4 && I.y === q[1]), `size ${t}: a bridge`).toBe(true);
+    // Nobody's island is in another's.
+    isles.forEach((I, i) => isles.slice(i + 1).forEach((J) => expect(Math.hypot(I.cx - J.cx, I.cz - J.cz)).toBeGreaterThan(20)));
   }
 });

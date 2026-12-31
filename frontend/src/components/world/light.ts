@@ -23,9 +23,10 @@ export function wearHour(h: HourLight, sky: Sky, post: Post | null, reach: [numb
   LUX.uSunCol.value.copy(h.colour);
   LUX.uSkyK.value = h.sky;
   REAL.uLampOn.value = h.lamps;
-  REAL.uHaze.value.copy(LIGHT.uHor.value).lerp(LIGHT.uMid.value, 0.12);
+  REAL.uHaze.value.copy(LIGHT.uHor.value).lerp(LIGHT.uMid.value, 0.12 + 0.4 * (1 - night)).multiplyScalar(1 - 0.12 * (1 - night));
   LUX.uHazeSun.value.copy(REAL.uHaze.value).lerp(h.colour, 0.22);
-  LUX.uHazeAt.value.set(reach[0], reach[1], 0.74 - 0.2 * night, h.mist);
+  // (Phase 46: far things are a little cooler and lighter, never pale: their edges stay clear against the sky.)
+  LUX.uHazeAt.value.set(reach[0], reach[1], 0.46 - 0.04 * night, h.mist);
   LUX.uRim.value.copy(LIGHT.uMid.value).lerp(WHITE, 0.25).multiplyScalar(0.42 - 0.2 * night);
   REAL.uShadeTint.value.setRGB(1.14, 1.0, 0.86).lerp(WHITE, night);
   REAL.uBounce.value.copy(h.bounce);

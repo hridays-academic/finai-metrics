@@ -6,7 +6,7 @@
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { BufferGeometry } from "three";
 import { layLand, Sheet } from "../ground";
-import { BLOCK_D, LANE, Plan, ROAD, type Tone, type TownPlan, type TownSize } from "../plan";
+import { BLOCK_D, chance, LANE, Plan, ROAD, type Tone, type TownPlan, type TownSize } from "../plan";
 import type { Piece } from "../city";
 
 export const ROWS = [2, 2, 2, 3, 3, 4, 5, 6, 7];
@@ -83,7 +83,7 @@ export class Upland extends Plan {
  * The land behind and beside the town: `high` says how high it lies (0 near the town), `tone` its colour where the quad's
  * own should differ. Beyond it, level ground to the horizon.
  */
-export function layUpland(o: TownSize, high: (x: number, z: number) => number, tone: (x: number, z: number, y: number, steep: number) => [Tone, number?], corner?: (x: number, z: number) => number, more: BufferGeometry[] = [], reach = 330, flat: [Tone, number?] = ["grass"], fine = 7): BufferGeometry {
+export function layUpland(o: TownSize, high: (x: number, z: number) => number, tone: (x: number, z: number, y: number, steep: number) => [Tone, number?] | null, corner?: (x: number, z: number) => number, more: BufferGeometry[] = [], reach = 330, flat: [Tone, number?, ((x: number, z: number) => number)?] = ["grass"], fine = 7): BufferGeometry {
   const step = o.lean ? 11 : fine;
   const s = sideOf(o);
   const back = backOf(o);
@@ -97,6 +97,23 @@ export function layUpland(o: TownSize, high: (x: number, z: number) => number, t
   const inside = (x: number, z: number) => z > back + step && Math.abs(x) < s - step;
   const land = layLand(-wide, z0, wide, Math.min(front, streamOf(o).z - 7), step, h, (x, z, y, steep) => (inside(x, z) || (y < 0 && Math.abs(x) > s && z > back) ? null : tone(x, z, y, steep)), corner);
   const m = new Sheet();
-  for (const [a, b, c, d] of [[-1100, -1000, 1100, z0], [-1100, z0, -wide, back], [wide, z0, 1100, back]]) m.quad([a, -0.05, d], [c, -0.05, d], [c, -0.05, b], [a, -0.05, b], flat[0], flat[1]);
+  for (const [a, b, c, d] of [[-1100, -1000, 1100, z0], [-1100, z0, -wide, back], [wide, z0, 1100, back]]) {
+    const own = flat[2];
+    if (!own) {
+      m.quad([a, -0.05, d], [c, -0.05, d], [c, -0.05, b], [a, -0.05, b], flat[0], flat[1]);
+      continue;
+    }
+    // Fields to the horizon, each its own colour, row by row, no two rows in step.
+    const rows = Math.max(1, Math.round((d - b) / 64));
+    for (let j = 0; j < rows; j++) {
+      const [q0, q1] = [b + ((d - b) * j) / rows, b + ((d - b) * (j + 1)) / rows];
+      for (let x = a, i = 0; x < c - 0.01; i++) {
+        const e = Math.min(c, x + 46 + chance(i, j, a) * 74);
+        const to = c - e < 40 ? c : e;
+        m.quad([x, -0.05, q1], [to, -0.05, q1], [to, -0.05, q0], [x, -0.05, q0], flat[0], own((x + to) / 2, (q0 + q1) / 2));
+        x = to;
+      }
+    }
+  }
   return mergeGeometries([land, m.build(), ...more]);
 }

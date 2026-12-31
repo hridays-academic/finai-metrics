@@ -163,3 +163,31 @@ def cloudtree(s, hue, H=5.0, R=2.6, bark=Tone(0x5a4034, "bark", 0.95), size=0.3,
             P.branches(s.m, top - np.array([0, 0.3 * (1 - u), 0]), p - np.array([0, 0.15, 0]), r * 0.5, r * 0.14, bark, 0.3, 6 if s.q == 0 else 3, 6 if s.q == 0 else 3)
     crown(s.m, s.q, ends, hue, size, dense, flat)
     s.lay(2 * R + 1, 2 * R + 1, H * 1.05)
+
+
+def copse(s, hues, L=28.0, D=9.0, H=8.0, k=9, bark=Tone(0x5a4034, "bark", 0.95), flat=0.8, seed=0):
+    """A piece of a wood, long along x, for standing in rows far off (phase 46): crowns that overlap, tall and low, each with a lit top
+    and a dark foot, on short trunks, with low bushes at its edge. Three colours at least, so no two crowns beside each other are one."""
+    rnd = np.random.default_rng(seed + 11).random((k * 2, 6))
+    for i in range(k):
+        a = rnd[i]
+        x = (i - (k - 1) / 2) * L / k + (a[0] - 0.5) * 1.6
+        z = (a[1] - 0.5) * D * (1 if i % 2 else 0.6)
+        h = H * (0.7 + 0.3 * a[2])
+        r = 0.34 * H * (0.8 + 0.4 * a[3])
+        hue = hues[int(a[4] * 97) % len(hues)]
+        s.rod([(x, -0.3, z), (x + 0.2, h - r * 0.9, z)], (0.24, 0.24, 0.34)[s.q], bark, seg=(7, 4, 3)[s.q], caps=False)
+        ends = [(np.array([x, h - r * flat, z]), r)]
+        if s.q < 2:
+            for j in range(3):
+                b = a[5] * 6 + j * 2.1
+                ends.append((np.array([x + math.cos(b) * r * 0.75, h - r * (1.15 + 0.2 * (j % 2)), z + math.sin(b) * r * 0.75]), r * 0.62))
+            crown(s.m, s.q, ends, hue, 0.55, 0.26, flat)
+        else:
+            lump(s.m, *ends[0], hue, flat, 6, 4)
+            lump(s.m, (x + r * 0.75 * (1 if i % 2 else -1), h - r * 1.45, z + r * (0.5 if i % 3 else -0.5)), r * 0.72, hue, flat, 5, 3)
+    for i in range((k, k, k // 2)[s.q]):  # what grows at its foot
+        a = rnd[k + i]
+        x, z = (i + 0.5 - (k, k, k // 2)[s.q] / 2) * L / (k, k, k // 2)[s.q], (1 if i % 2 else -1) * D * (0.3 + 0.2 * a[0])
+        lump(s.m, (x, 0.35, z), 1.3 + a[1] * 0.9, (0x3f6f2e, 0x6ea33e, 0xa4cc62), 0.8, *((8, 5), (6, 4), (5, 3))[s.q])
+    s.lay(L + 2, D + 4, H * 0.8)

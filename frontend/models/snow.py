@@ -237,7 +237,7 @@ def _wave(a, seed, n=4):
 
 # How a cushion of snow is cut through: how far out, how high in it. It is fat, and its edge rolls over and in under itself.
 CUSHION = {0: [(0.1, 0.8), (0.4, 1.1), (0.68, 1.2), (0.88, 1.02), (1.0, 0.6), (1.02, 0.14), (0.93, -0.16), (0.74, -0.2)],
-           1: [(0.12, 1.0), (0.66, 1.1), (1.0, 0.5), (0.9, -0.16)], 2: [(0.12, 1.0), (0.84, 0.95), (0.98, -0.12)]}
+           1: [(0.12, 1.0), (0.66, 1.1), (1.0, 0.5), (0.9, -0.16)], 2: [(0.12, 1.0), (0.8, 0.95), (1.0, 0.0)]}
 
 
 def _layer(s, q, x, z, y, r, rise_, sag, lobes, load, seed, turn, ice=False):
@@ -254,7 +254,12 @@ def _layer(s, q, x, z, y, r, rise_, sag, lobes, load, seed, turn, ice=False):
     ring = lambda k, up=0.0: np.stack([x + np.cos(a) * reach * k, lie(k) + up, z + np.sin(a) * reach * k], 1)
     tooth = np.where(np.arange(m + 1) % 2, 0.93, 1.05) if q == 0 else np.ones(m + 1)
     edge = np.stack([x + np.cos(a) * reach * tooth, lie(np.ones(m + 1)) - 0.05 * r * (tooth > 1), z + np.sin(a) * reach * tooth], 1)
-    rows = [edge, ring(0.6), ring(0.12)] if q < 2 else [edge, ring(0.12)]
+    # The snow. Where `much` is small it has slid off, right back to the trunk's side of the bough.
+    much = np.clip(0.62 + 0.75 * _wave(a, seed + 3, 5) + 0.25 * bough + (load - 1) * 0.9, 0.0, 1.25)
+    much[-1] = much[0]
+    far_ = 0.36 + 0.68 * np.clip(much, 0, 1) ** 0.7
+    # (Far off the green stops exactly where the snow begins: one lying close over the other would shimmer.)
+    rows = [edge, ring(0.6), ring(0.12)] if q < 2 else [edge, ring(far_)]
     k = m + 1
     P_ = np.concatenate(rows)
     out = np.stack([np.cos(a), np.full(k, 0.3), np.sin(a)], 1)
@@ -264,20 +269,20 @@ def _layer(s, q, x, z, y, r, rise_, sag, lobes, load, seed, turn, ice=False):
     low = np.concatenate([edge, c])
     if q < 2:
         s.add(low, np.tile([0, -1.0, 0], (k + 1, 1)), low[:, [0, 2]] * 0.5, np.array([[j, j + 1, k] for j in range(m)]), NEEDLE.but(c=UNDERN))
-    # The snow. Where `much` is small it has slid off, right back to the trunk's side of the bough.
-    much = np.clip(0.62 + 0.75 * _wave(a, seed + 3, 5) + 0.25 * bough + (load - 1) * 0.9, 0.0, 1.25)
-    much[-1] = much[0]
-    far_ = 0.36 + 0.68 * np.clip(much, 0, 1) ** 0.7
     # (Snow is rounder than the bough it lies on: soft fingers, fat in the middle.)
     lob = 0.5 + 0.5 * np.cos((a - turn) * lobes) if q < 2 else np.full(m + 1, 0.6)
     soft = r * (0.8 + 0.19 * lob + 0.08 * g)
-    thick = r * 0.215 * load ** 0.7 * (0.3 + 0.7 * much) * (0.55 + 0.65 * lob)
+    thick = r * 0.215 * load ** 0.7 * (0.3 + 0.7 * much) * (0.55 + 0.65 * lob) * (1.7 if q == 2 else 1)
     cut = CUSHION[q]
+    if q == 2:
+        soft, lay = reach, 0.0
+    else:
+        lay = 0.03 * r
 
     def top(u, v):
         i = np.round(u[:, 0] * m).astype(int)
         j = np.round(v[0] * (len(cut) - 1)).astype(int)
-        out_ = np.stack([np.stack([x + np.cos(a) * soft * far_ * cut[n][0], lie(far_ * cut[n][0]) + thick * cut[n][1] + 0.03 * r, z + np.sin(a) * soft * far_ * cut[n][0]], 1) for n in range(len(cut))], 1)
+        out_ = np.stack([np.stack([x + np.cos(a) * soft * far_ * cut[n][0], lie(far_ * cut[n][0]) + thick * cut[n][1] + lay, z + np.sin(a) * soft * far_ * cut[n][0]], 1) for n in range(len(cut))], 1)
         return out_[i][:, j]
 
     # Blue in the shade under its edge.

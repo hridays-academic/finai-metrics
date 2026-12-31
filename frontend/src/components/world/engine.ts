@@ -1509,7 +1509,9 @@ export class WorldEngine {
     const z = Math.max(b.door.z, b.foot[3]) + FRONT;
     const w = Math.max(9, Math.min(26, b.radius * 0.95)) * 1.4;
     const [x0, x1] = [Math.max(-w, b.foot[0] - 12), Math.min(w, b.foot[2] + 13)];
-    for (let i = 0; i < n; i++) list.push(stroll(x0, x1, z + NEAR_SIDE[0], z + NEAR_SIDE[1], i, n, 1.5));
+    const own = this.land.now?.plan.front;
+    if (own) for (let i = 0; i < n; i++) list.push(stroll(own[0], own[1], own[2], own[3], i, n, 1.3));
+    else for (let i = 0; i < n; i++) list.push(stroll(x0, x1, z + NEAR_SIDE[0], z + NEAR_SIDE[1], i, n, 1.5));
     const v = new Vector3();
     for (const { f } of this.made) {
       const m = f.group.matrix.compose(f.group.position, f.group.quaternion, new Vector3(1, 1, 1));
@@ -1523,7 +1525,7 @@ export class WorldEngine {
     // Nobody's shoes are in the paving.
     const plan = this.land.now?.plan;
     if (plan) {
-      const up = (p: P3): P3 => (p[1] < 0.05 ? [p[0], groundAt(plan.ground, p[0], p[2]), p[2]] : p);
+      const up = (p: P3): P3 => (Math.abs(p[1]) < 0.05 ? [p[0], groundAt(plan.ground, p[0], p[2]), p[2]] : p);
       for (const g of list) {
         if (g.at) g.at = up(g.at);
         if (g.path) g.path = g.path.map(up);
@@ -2769,7 +2771,7 @@ export class WorldEngine {
   private loose(): Object3D[] {
     const { land, sky } = this;
     const c = land.crowds;
-    const out: Object3D[] = [...sky.loose, land.folk.root, c.cars.root, c.wheels.root, c.moving.root, c.own.root, c.green.root, c.stirs.root, land.pads.mesh, land.water.mesh, land.hulls.mesh, land.smoke.points, this.ball, this.glows.points, this.pools.mesh, this.cones.mesh, this.coins.sparks];
+    const out: Object3D[] = [...sky.loose, land.folk.root, c.cars.root, c.wheels.root, c.moving.root, c.own.root, c.green.root, c.stirs.root, land.pads.mesh, land.water.mesh, land.falls.mesh, land.hulls.mesh, land.smoke.points, this.ball, this.glows.points, this.pools.mesh, this.cones.mesh, this.coins.sparks];
     if (this.near) out.push(land.banks);
     if (this.air) out.push(this.air.points);
     if (this.plane) out.push(this.plane.root);

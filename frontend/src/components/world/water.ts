@@ -68,6 +68,8 @@ export interface Wet {
   ice?: boolean;
   /** It runs to the horizon and mirrors the sky alone. */
   open?: boolean;
+  /** Pale banks under the open water, 0 to 1: how much of the bottom comes near the surface. */
+  banks?: number;
 }
 
 // The swell: three long waves that never fall into step. The boats ride the same ones (swellAt).
@@ -96,7 +98,7 @@ void main() { vec4 w = modelMatrix * vec4(position, 1.0); vRise = vec3(0.0);
 
 const FRAG = /* glsl */ `
 precision highp float;
-varying vec3 vAt; varying vec4 vM; varying vec3 vRise; uniform sampler2D uMirror; uniform float uMirrorOn; uniform float uOpen; uniform float uIce; uniform sampler2D uNoise; uniform sampler2D uRipple; uniform samplerCube uEnv; uniform float uCalm;
+varying vec3 vAt; varying vec4 vM; varying vec3 vRise; uniform sampler2D uMirror; uniform float uMirrorOn; uniform float uOpen; uniform float uBanks; uniform float uIce; uniform sampler2D uNoise; uniform sampler2D uRipple; uniform samplerCube uEnv; uniform float uCalm;
 uniform sampler2D uMap; uniform vec4 uMapAt; uniform vec3 uShore; uniform vec4 uKind; // how much foam, how murky, how deep where the map says nothing
 uniform vec3 uHor; uniform vec3 uMid; uniform vec3 uTop_; uniform vec3 uGlow; uniform vec3 uBodyDir; uniform float uNight; uniform float uPlain;
 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSkyK; uniform samplerCube uSky; uniform vec3 uHaze; uniform vec4 uHazeAt; uniform vec3 uBody; uniform vec4 uDrop; uniform float uLampOn; uniform vec4 uLampPos[6]; uniform vec3 uLampCol[6];
@@ -117,6 +119,23 @@ void main() {
   vec2 c = texture2D(uRipple, mat2(0.78, 0.626, -0.626, 0.78) * p * 0.113 - vec2(uTime * 0.016, -uTime * 0.009)).rg - 0.5; c = vec2(0.78 * c.x + 0.626 * c.y, -0.626 * c.x + 0.78 * c.y);
   vec2 l = texture2D(uRipple, mat2(-0.36, 0.933, -0.933, -0.36) * p * 0.037 + vec2(uTime * 0.007, uTime * 0.011)).rg - 0.5; l = vec2(-0.36 * l.x + 0.933 * l.y, -0.933 * l.x - 0.36 * l.y);
   float tilt = uCalm * mix(1.0, 0.45 + 1.1 * wind, step(0.001, uSwell.x)) * mix(1.0, 1.9, sea); vec2 s = (a * 1.1 + c * 1.5 + l * 1.2) * 2.4 * tilt;
+  // From high up the small ripples run together, so broader ones take over: swells, lanes where the wind has laid them smooth, banks, the shade of clouds.
+  float high = uOpen * smoothstep(0.05, 0.3, thin), swellH = 0.5, lane = 0.0, shade_ = 0.0;
+  if (high > 0.0) {
+    // (Bent and gusty, each to its own beat, so that no square of it ever looks like the next.)
+    vec2 warp = (texture2D(uNoise, p * 0.0037).rg - 0.5) * 46.0 + (texture2D(uNoise, p.yx * 0.0131).ba - 0.5) * 13.0;
+    vec3 gust = smoothstep(0.32, 0.68, vec3(texture2D(uNoise, p * 0.0071 + uTime * 0.0008).r, texture2D(uNoise, p.yx * 0.0053).g, texture2D(uNoise, p * 0.0113 - uTime * 0.001).b));
+    vec2 pw = p + warp; vec2 q1 = mat2(0.91, 0.415, -0.415, 0.91) * pw, q2 = mat2(0.67, -0.742, 0.742, 0.67) * (p - warp * 0.8), q3 = mat2(0.34, 0.94, -0.94, 0.34) * (p + warp.yx * 0.6);
+    float near3 = 1.0 - smoothstep(0.25, 1.1, thin), near1 = 1.0 - 0.75 * smoothstep(0.7, 2.6, thin);
+    vec3 b1 = texture2D(uRipple, q1 * 0.0215 + uTime * vec2(0.0031, 0.0046)).rgb - 0.5, b2 = texture2D(uRipple, q2 * 0.0083 - uTime * vec2(0.0012, 0.0017)).rgb - 0.5, b3 = texture2D(uRipple, q3 * 0.049 + uTime * vec2(-0.006, 0.009)).rgb - 0.5;
+    b1 *= near1 * (0.25 + 1.1 * gust.x); b2 *= 0.4 + 0.9 * gust.y; b3 *= near3 * (0.15 + 1.15 * gust.z);
+    b1.xy = vec2(0.91 * b1.x - 0.415 * b1.y, 0.415 * b1.x + 0.91 * b1.y); b2.xy = vec2(0.67 * b2.x + 0.742 * b2.y, -0.742 * b2.x + 0.67 * b2.y); b3.xy = vec2(0.34 * b3.x - 0.94 * b3.y, 0.94 * b3.x + 0.34 * b3.y);
+    s += (b1.xy * 1.2 + b2.xy * 0.8 + b3.xy * 1.1) * 0.34 * high; swellH = 0.5 + (b1.z * 0.42 + b2.z * 0.3 + b3.z * 0.4) * high;
+    vec2 r1 = mat2(0.94, 0.342, -0.342, 0.94) * p; float bend = texture2D(uNoise, p * 0.0031).b * 9.0;
+    float n1 = texture2D(uNoise, vec2(r1.x * 0.0026 + uTime * 0.0006, (r1.y + bend) * 0.021)).r * 0.62 + texture2D(uNoise, vec2(r1.x * 0.008, (r1.y + bend) * 0.075 - uTime * 0.0012)).g * 0.38;
+    lane = smoothstep(0.56, 0.6 + 0.02 * wide, n1) * high;
+    shade_ = smoothstep(0.55, 0.61, texture2D(uNoise, p * 0.0026 + uTime * vec2(0.0009, 0.0003)).r * 0.8 + texture2D(uNoise, p * 0.011 + uTime * vec2(0.0012, 0.0003)).g * 0.2) * high;
+  }
   // Rings from where a fountain falls.
   float d = length(p - uDrop.xy); if (d < uDrop.w) s += (p - uDrop.xy) / max(d, 0.01) * sin(d * 9.0 - uTime * 7.0) * uDrop.z * exp(-d * 0.55);
   // What is too small to see from here still makes it rough.
@@ -131,7 +150,7 @@ void main() {
     // Smeared up and down, as water does: near by it breaks into pieces, far off it is a soft streak.
     vec2 at = vM.xy / vM.w + s * vec2(0.09, 0.3); float long_ = 0.012 + 0.16 * sig; vec4 m = texture2D(uMirror, at) * 0.34 + texture2D(uMirror, at + vec2(0.002, long_)) * 0.24 + texture2D(uMirror, at - vec2(0.002, long_)) * 0.24 + texture2D(uMirror, at + vec2(-0.001, long_ * 2.3)) * 0.09 + texture2D(uMirror, at - vec2(-0.001, long_ * 2.3)) * 0.09;
     m.rgb *= 1.0 + 2.2 * uNight * smoothstep(0.35, 1.6, max(m.r, max(m.g, m.b)));
-    back = mix(sky, m.rgb + sky * (1.0 - clamp(m.a, 0.0, 1.0)), uMirrorOn * (uOpen > 0.5 ? 1.0 - smoothstep(130.0, 300.0, away) : 1.0));
+    back = mix(sky, m.rgb + sky * (1.0 - clamp(m.a, 0.0, 1.0)), uMirrorOn * (uOpen > 0.5 ? 1.0 - smoothstep(260.0, 460.0, away) : 1.0));
   }
   vec3 light = textureLod(uSky, vec3(0.0, 1.0, 0.0), 0.0).rgb * uSkyK + uSunCol * max(uSunDir.y, 0.0) * 0.2;
   // A path of glints towards the sun or moon: only those ripples shine that lean just so.
@@ -141,11 +160,14 @@ void main() {
     float on = step(1.0 - P * 0.3, fract(h * 17.3) * 0.72 + tw * 0.28); float flat_ = smoothstep(0.7, 2.6, wide / size); spark = mix(on, P * 0.12, flat_); shine = P; }
   vec3 bright = (uSunCol * mix(0.55, 0.8, uNight) + uGlow * 0.5);
   // Its own colour: pale where it is shallow, then teal, then deep blue.
-  float down = 1.0 - exp(-deep * uKind.y); vec3 own = mix(uShore, uBody, smoothstep(0.12, 0.92, down)) * mix(1.0, 0.74 + 0.52 * wind, step(0.001, uSwell.x));
+  if (uBanks > 0.0) deep *= 1.0 - 0.78 * uBanks * smoothstep(0.53, 0.66, texture2D(uNoise, p * 0.0048 + 0.37).b * 0.72 + texture2D(uNoise, p * 0.019).r * 0.28) * smoothstep(1.0, 6.0, off);
+  float down = 1.0 - exp(-deep * uKind.y); vec3 own = mix(uShore, uBody, smoothstep(0.12, 0.92, down)) * mix(1.0, 0.74 + 0.52 * wind, step(0.001, uSwell.x)) * mix(1.0, 0.5 + swellH, high);
   float see = 1.0 - exp(-deep * uKind.y * 1.25 / max(0.35, nv)); vec3 o = own * light * 0.4 * see * (1.0 - F); float alpha = 1.0 - (1.0 - see) * (1.0 - F);
   // Shade against walls, piers and hulls.
-  float shut = uMapAt.w > 0.5 ? 1.0 - 0.5 * exp(-off * 1.1) : 1.0; o *= shut; back *= mix(1.0, shut, 0.6);
-  o += back * F * 1.12 + bright * (spark * mix(1.6, 1.1, uNight) + shine * 0.05) * (0.12 + F) * shut;
+  float shut = uMapAt.w > 0.5 ? 1.0 - mix(0.5, 0.62, high) * exp(-off * mix(1.1, 0.42, high)) : 1.0; shut *= 1.0 - 0.3 * shade_; o *= shut; back *= mix(1.0, shut, 0.6);
+  // (Seen from above, what stands by the water still lies in it: water in a picture book always holds its town.)
+  F = max(F, 0.17 * high * (0.6 + 0.8 * swellH)); o += back * lane * 0.13 +
+    back * F * 1.12 + bright * (spark * mix(1.6, 1.1, uNight) + shine * 0.05) * (0.12 + F) * shut;
   for (int i = 0; i < 6; i++) { vec3 to = uLampPos[i].xyz - vAt; float d2 = dot(to, to); float r = uLampPos[i].w * 1.8; if (d2 > r * r || uLampOn < 0.01) continue; vec3 H = normalize(normalize(to) + V); vec2 want = -H.xz / max(H.y, 0.05) - s; float f = 1.0 - d2 / (r * r); o += uLampCol[i] * uLampOn * f * exp(-dot(want, want) / 0.006) * 0.012 * F; }
   // Foam, in blocks: a ragged line that breathes against whatever stands in the water, a second one on its way in, and white horses far out.
   if (uKind.x > 0.0 && uPlain < 0.5) {
@@ -164,8 +186,8 @@ void main() {
     vec3 k = mix(uBody * (0.86 + 0.24 * texture2D(uNoise, p * 0.13).b) + 0.12 * clamp(cut + crack, 0.0, 1.0), vec3(0.8, 0.86, 0.94), snow) * light;
     o = mix(k, back, (0.16 + 0.72 * F) * (1.0 - 0.85 * snow)) + bright * spark * F * (1.0 - snow); alpha = 1.0;
   }
-  // The sea keeps more of its colour in the haze than the land does: it stays darker than the sky above it, and meets it softly.
-  float mist = smoothstep(uHazeAt.x, uHazeAt.y, away) * uHazeAt.z * (uOpen > 0.5 ? 0.5 : 1.0); if (uOpen > 0.5) mist = max(mist, 0.8 * smoothstep(0.02, 0.0, V.y) * smoothstep(300.0, 900.0, away));
+  // The sea keeps more of its colour in the haze than the land does, right out to its edge: a clean line, darker than the sky above it.
+  float mist = smoothstep(uHazeAt.x, uHazeAt.y, away) * uHazeAt.z * (uOpen > 0.5 ? 0.3 : 1.0);
   gl_FragColor = vec4(mix(o, uHaze * alpha, mist), alpha);
 }`;
 
@@ -279,6 +301,7 @@ export class Water {
       uMapAt: { value: new Vector4(0, 0, 0, 0) },
       uRipple: { value: rippleSquare() },
       uOpen: { value: 0 },
+      uBanks: { value: 0 },
       uIce: { value: 0 },
       uDrop: { value: new Vector4(0, 0, 0, 0) },
       uHor: LIGHT.uHor,
@@ -304,6 +327,7 @@ export class Water {
     (u.uSwell.value as Vector4).set(...this.swell);
     u.uIce.value = w.ice ? 1 : 0;
     u.uOpen.value = w.open ? 1 : 0;
+    u.uBanks.value = w.banks ?? 0;
   }
 
   /** The town that is leaving: its water, seen in the same mirror (land.ts). */

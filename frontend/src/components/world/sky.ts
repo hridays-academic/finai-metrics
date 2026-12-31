@@ -201,6 +201,7 @@ export class Sky {
   wear(own: Place["sky"] = {}) {
     for (const k of ["day", "night", "dusk", "dawn"] as const) if (own[k]) this.tones[k] = own[k].map(C);
     if (own.ground) this.meadow = own.ground;
+    if (own.below) this.domeMat.defines = { ...this.domeMat.defines, BELOW: "" };
     this.clouds.forEach((c, i) => (c.visible = i < (own.clouds ?? 9)));
     this.few = own.clouds ?? 9;
     this.lift = own.lift ?? 0;

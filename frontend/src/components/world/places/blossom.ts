@@ -1,13 +1,18 @@
 // Phase 41, group A: the blossom town. Cherry trees in full flower along a
 // stream with an arched red bridge, dark roofs that turn up at the corners,
 // paper windows, cloth fish in the wind. Behind it one enormous old tree with a
-// tea platform built round its trunk, then low soft ground where cherry woods
-// thin out into the distance under an open sky (phase 44: no hills). Petals drift through the air.
+// tea platform built round its trunk. Then the country, in three layers (phase
+// 46): flooded fields, farmhouses and a stream with a lantern path over it;
+// woods of pink, white and fresh green, one behind another; and a closed line of
+// trees against the sky. No hills. Petals drift through the air.
 import { Color } from "three";
-import { wild } from "../ground";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { layRiver, wild } from "../ground";
 import { chance, type Gear, type Homes } from "../plan";
+import { brook, lane, woods, type Ring } from "./country";
 import { lap, pose } from "./moves";
 import type { Place } from "./place";
+import { joined } from "../water";
 import { backOf, layUpland, markOf, outside, sideOf, smooth, streamOf, Upland } from "./upland";
 import type { TownSize } from "../plan";
 
@@ -26,16 +31,27 @@ const KOI = [0xf0602c, 0xffffff, 0xf4a02c, 0xe8482c, 0xfff0e0];
 
 /** Where the cherry woods stand thick, 0 to 1: groves with open meadow between, fewer and fewer the further you look. */
 const grove = (o: TownSize, x: number, z: number) => smooth(0.02, 0.2, wild(x / 58, z / 58, 11) + 0.12 - outside(o, x, z) / 1500);
-/** Low, soft ground: it only breathes, and never rises into a hill (phase 44). */
+/** The stream behind the town, and the path that leaves by the back lane and crosses it. */
+const BROOK = 4.2;
+const course = (o: TownSize) => {
+  const z = backOf(o) - (o.type < 5 ? 66 : 84);
+  return (x: number) => z + 13 * Math.sin(x / 46 + 1) + 7 * Math.sin(x / 21);
+};
+const lanternWay = (o: TownSize) => {
+  const x = o.door.x + (o.type < 3 ? 34 : o.type < 5 ? 44 : 62);
+  const from = backOf(o);
+  return (z: number) => x + 12 * Math.sin((from - z) / 38) * smooth(0, 40, from - z);
+};
+/** Low, soft ground: it only breathes, and lies level where there are fields. */
 function high(o: TownSize, x: number, z: number) {
   const away = outside(o, x, z);
   if (away <= 0) return 0;
-  const m = markOf(o);
-  const clear = smooth(20, 44, Math.hypot(x - m.x, z - m.z) / (o.type < 5 ? 1 : 1.5));
-  return smooth(4, 80, away) * clear * (0.4 + 2.6 * (wild(x / 74, z / 74, 5) + 0.5) + 2 * (wild(x / 190, z / 190, 6) + 0.5));
+  return smooth(150, 240, away) * 1.6 * (wild(x / 74, z / 74, 5) + 0.5);
 }
 /** Fresh green, lighter on the open meadow, pink where the petals lie under the trees. */
 const GROUND = [0x9cc86a, 0xa9cf74, 0xb6d584].map((c) => new Color(c));
+/** The fields far off. */
+const FAR = [0xa9cf74, 0x9cc868, 0xb8d884, 0x92bf60, 0xc6dc8c, 0xa4cc70, 0xd4dc94];
 const PETALS = new Color(0xffa2c4);
 const mix = new Color();
 function meadow(o: TownSize, x: number, z: number) {
@@ -43,6 +59,15 @@ function meadow(o: TownSize, x: number, z: number) {
   mix.copy(GROUND[Math.floor(k)]).lerp(GROUND[Math.floor(k) + 1], k % 1);
   return mix.lerp(PETALS, 0.36 * grove(o, x, z) * smooth(6, 30, outside(o, x, z)) * (0.55 + 0.45 * chance(x, z))).getHex();
 }
+
+const WOODS: Ring[] = [
+  { away: 62, kinds: ["woodpink", "woodgreen", "woodwhite", "woodpink"], open: 0.56, s: 0.85 },
+  { away: 128, kinds: ["woodpink", "woodwhite", "woodgreen", "woodpink"], open: 0.42, s: 1 },
+  { away: 215, kinds: ["woodgreen", "woodpink", "woodwhite"], open: 0.4, s: 1.2 },
+  { away: 330, kinds: ["woodpink", "woodgreen", "woodwhite", "woodgreen"], open: 0.4, s: 1.45, step: 30 },
+  { away: 500, kinds: ["woodgreen", "woodpink", "woodgreen", "woodwhite"], open: 0.3, s: 1.8, step: 32 },
+  { away: "rim", kinds: ["woodgreen", "woodpink", "woodgreen"], open: 0.03, s: 2.3 },
+];
 
 class Blossom extends Upland {
   protected get swap() {
@@ -133,20 +158,58 @@ class Blossom extends Upland {
     const G = this.out.green;
     const m = markOf(o);
     this.put(this.out.build, "greatTree", m.x, m.z, { y: o.type < 5 ? 0 : 3, ry: 0.5, s: o.type < 5 ? 1 : 1.6 });
-    // Cherry woods on low ground: thick behind the houses, thinning into the distance until only a tree here and there is left.
     const back = backOf(o);
-    const taken = (x: number, z: number) => Math.hypot(x - m.x, z - m.z) < (o.type < 5 ? 24 : 38) || outside(o, x, z) < 6;
-    const wide = Math.min(sideOf(o) + 190, 470);
-    const n = o.lean ? 80 : o.type >= 7 ? 260 : 340;
-    for (let i = 0, k = 0; i < n * 5 && k < n; i++) {
-      const x = (chance(i, 31) - 0.5) * 2 * wide;
-      const z = back - 9 - chance(i, 32) ** 1.5 * 340;
-      const away = outside(o, x, z);
-      if (taken(x, z) || chance(i, 34) > (0.06 + 0.94 * grove(o, x, z)) * (1 - 0.72 * smooth(20, 330, away))) continue;
-      const near = G.some((g) => Math.abs(g.x - x) < 5 && Math.hypot(g.x - x, g.z - z) < 5);
-      if (near) continue;
+    const side = sideOf(o);
+    const T = this.out.things;
+    const brookAt = course(o);
+    const way = lanternWay(o);
+    const mark = (x: number, z: number, r: number) => Math.hypot(x - m.x, z - m.z) < (o.type < 5 ? 17 : 27) + r;
+    const dry = (x: number, z: number, r: number) => outside(o, x, z) > r + 3 && !mark(x, z, r) && Math.abs(z - brookAt(x)) > BROOK + r + 3 && (z > back + 4 || Math.abs(x - way(z)) > r + 3);
+
+    // Fields: flooded ones hold the sky, a few already stand green.
+    const taken: [number, number, number][] = [];
+    const free = (x: number, z: number, r: number) => taken.every(([a, b, c]) => Math.hypot(a - x, b - z) > r + c);
+    const wide = Math.min(side + 60, o.lean ? 150 : 330);
+    const rows = o.lean ? 5 : 8;
+    for (let j = 0; j < rows; j++)
+      for (let i = Math.ceil(-wide / 25); i <= wide / 25; i++) {
+        const x = i * 25 + (j % 2) * 7;
+        const z = back - 15 - j * 17;
+        const n = wild(x / 70, z / 60, 61) + 0.5;
+        if (n < 0.36 + j * 0.035 || ![-11, 0, 11].every((d) => dry(x + d, z, 8))) continue;
+        taken.push([x, z, 11]);
+        this.put(T, wild(x / 44, z / 44, 62) > 0.06 ? "paddygreen" : "paddy", x, z, { y: high(o, x, z), ry: chance(i, j, 63) < 0.5 ? 0 : Math.PI });
+      }
+    // Farmhouses among them, each with its own trees.
+    for (let i = 0, k = 0; i < 90 && k < (o.lean ? 4 : 11); i++) {
+      const x = way(back) + (chance(i, 71) - 0.5) * 2 * (i < 30 ? 90 : wide);
+      const z = back - 16 - chance(i, 72) * (rows * 17);
+      if (!dry(x, z, 8) || !free(x, z, 7)) continue;
       k++;
-      this.put(G, away < 70 && i % 9 === 5 ? "bamboo" : away < 90 && i % 13 === 7 ? "gardenpine" : i % 3 ? "blossom" : "blossomtall", x, z, { y: high(o, x, z) - 0.1, ry: i, s: 1.05 + chance(i, 33) * 0.55 });
+      taken.push([x, z, 9]);
+      this.put(T, "farmcot", x, z, { y: high(o, x, z), ry: (chance(i, 73) - 0.5) * 0.7 });
+      for (const d of [-1, 1]) if (dry(x + d * 9.5, z - 3, 3) && free(x + d * 9.5, z - 3, -4)) this.put(G, d < 0 ? "blossomtall" : "blossom", x + d * 9.5, z - 3, { ry: i + d, s: 1.1 });
+    }
+    // Lanterns along the path, a red bridge where it meets the stream.
+    let cross = back - 60;
+    for (let z = back; z > back - 160; z -= 0.5) if (z < brookAt(way(z))) { cross = z; break; }
+    this.put(T, "mooncurve", way(cross), cross, { ry: 0, s: 1 });
+    for (let z = back - 6, i = 0; z > back - 200; z -= 11, i++) if (Math.abs(z - cross) > 7) this.put(T, "lampstone", way(z) + (i % 2 ? 2.5 : -2.5), z, { y: high(o, way(z), z), s: 1.25 });
+    // Single trees between the fields.
+    const n = o.lean ? 40 : 130;
+    for (let i = 0, k = 0; i < n * 5 && k < n; i++) {
+      const x = (chance(i, 31) - 0.5) * 2 * (side + 120);
+      const z = back - 9 - chance(i, 32) * 190;
+      if (!dry(x, z, 3) || !free(x, z, 3.5) || chance(i, 34) > 0.2 + 0.8 * grove(o, x, z) || G.some((g) => Math.abs(g.x - x) < 5 && Math.hypot(g.x - x, g.z - z) < 5)) continue;
+      k++;
+      this.put(G, i % 11 === 5 ? "bamboo" : i % 13 === 7 ? "gardenpine" : i % 3 ? "blossom" : "blossomtall", x, z, { y: high(o, x, z) - 0.1, ry: i, s: 1.05 + chance(i, 33) * 0.5 });
+    }
+    // The woods.
+    for (const w of woods(o, o.lean ? WOODS.filter((_, i) => i % 2) : WOODS, this.cam)) {
+      if (w.away < 200 && (![-11, 0, 11].every((d) => dry(w.x + d * Math.cos(w.ry), w.z - d * Math.sin(w.ry), 5)) || !free(w.x, w.z, 9))) continue;
+      const [r0, r1] = this.out.road;
+      if (w.z > r0 - 12 && w.z < r1 + 12 && Math.abs(w.x) < this.out.wide + 14) continue; // (the road goes on through)
+      this.put(G, w.kind, w.x, w.z, { y: high(o, w.x, w.z) - 0.15, ry: w.ry, s: w.s });
     }
   }
 
@@ -278,8 +341,18 @@ export const place: Place = {
   lights: { greatTree: [0, 8, 0, 9] },
   glows: ["lampost", "lampstone", "lanternline", "greatTree", "teaHouse", "lanternShop"],
   smoke: { bathHouse: [[3.3, 10.7, -2.2, 1.1]] },
+  water(p, o) {
+    const r = layRiver(p.water, o.type >= 5);
+    const w = Math.min(sideOf(o) + 210, 620);
+    const b = brook(course(o), -w, w, BROOK, r.level, { bank: ["grass"], edge: ["stone", 0xb8b2a4], bed: ["sand", 0x8c8468] });
+    return { banks: mergeGeometries([r.banks, b.banks]), water: joined([r.water, b.water]), level: r.level };
+  },
   land(_p, o) {
-    return layUpland(o, (x, z) => high(o, x, z), () => ["grass"], (x, z) => meadow(o, x, z), [], 330, ["grass", 0xa9cf74]);
+    const at = course(o);
+    const way = lanternWay(o);
+    const back = backOf(o);
+    const path = lane(way, back + 6, back - 205, 1.3, 0.04, "gravel", undefined, (z) => Math.abs(z - at(way(z))) < BROOK + 1.6);
+    return layUpland(o, (x, z) => high(o, x, z), (x, z) => (Math.abs(z - at(x)) < BROOK + 3.4 ? null : ["grass"]), (x, z) => meadow(o, x, z), [path], 330, ["grass", 0xa9cf74, (x, z) => FAR[Math.floor(chance(x, z, 91) * FAR.length)]]);
   },
   far() {},
   farHaze: 0.7,

@@ -630,6 +630,10 @@ export function skyMaterial(): ShaderMaterial {
     fragmentShader: `${SKY_GLSL}
       #define SPACE_DIP ${SPACE_DIP}
       varying vec3 vD; uniform float uSpace; uniform float uAir; uniform float uLift; void main(){ vec3 d = normalize(vD); vec3 c = skyCol(max(d.y + uLift, 0.0));
+        #ifdef BELOW
+        // Sky below as well: pale at the horizon, bluer the deeper you look, never as dark as overhead.
+        if (d.y < 0.0) c = mix(uHor, uMid, smoothstep(0.02, 0.62, -d.y) * 0.86);
+        #endif
         if (uSpace > 0.0) {
           // Beyond the air: black, and a thin bright line where the Earth ends.
           float e = max(d.y + SPACE_DIP, 0.0); float day = 1.0 - uNight;

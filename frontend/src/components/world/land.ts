@@ -10,6 +10,7 @@ import { Crowd, type Piece } from "./city";
 import { Folk, type FolkInfo, type Goer } from "./folk";
 import { Smoke } from "./air";
 import { layGround, layHill, layLand, layRiver, shadeOf, useShade, wearGround } from "./ground";
+import { Falls } from "./falls";
 import { Kit, scrap } from "./kit";
 import { LUX, type Lux } from "./lux";
 import { LIGHT } from "./materials";
@@ -112,6 +113,7 @@ export interface Ready {
   plan: TownPlan;
   ground: BufferGeometry;
   banks: BufferGeometry;
+  falls?: BufferGeometry;
   water: BufferGeometry;
   level: number;
   shelter?: [number, number];
@@ -142,6 +144,7 @@ export class Land {
   readonly pads = new Pads(40);
   private floor: Mesh;
   readonly banks: Mesh;
+  readonly falls = new Falls();
   private hill: Mesh;
   private hills: Group;
   private range: Range | null;
@@ -239,7 +242,7 @@ export class Land {
     this.hulls = new Hulls(120, this.water.uniforms.uMap);
     this.hulls.foam.value = this.place?.wet ? Math.min(1, 0.2 + (this.place.wet.foam ?? 0)) : 0.6;
     this.gleam.points.visible = false;
-    this.root.add(this.smoke.points, this.gleam.points, this.water.mesh, ...this.pastOnes, this.under, this.hulls.mesh, this.floor, this.banks, this.hill, this.hills, this.pads.mesh, this.folk.root, ...Object.values(this.crowds).map((c) => c.root));
+    this.root.add(this.smoke.points, this.gleam.points, this.falls.mesh, this.water.mesh, ...this.pastOnes, this.under, this.hulls.mesh, this.floor, this.banks, this.hill, this.hills, this.pads.mesh, this.folk.root, ...Object.values(this.crowds).map((c) => c.root));
     this.shade.add(...(["town", "green", "things", "stirs"] as const).map((n) => this.crowds[n].shade));
   }
 
@@ -278,13 +281,14 @@ export class Land {
     yield;
     const hill = this.place?.land ? this.place.land(plan, o) : plan.mill ? layHill(plan.mill.x, plan.mill.z) : null;
     yield;
+    const falls = this.place?.falls?.(plan, o);
     const size = (b: Piece): Size => this.info.town[b.kind] ?? this.info.things[b.kind] ?? [2, 2, 2];
     const [x0, z0, x1, z1] = o.foot;
     const glows = this.place?.glows ?? [];
     const own: Piece = { kind: "", x: (x0 + x1) / 2, z: (z0 + z1) / 2 };
     const shade = yield* shadeOf(
       [
-        ...plan.build.map((b) => ({ p: b, w: size(b)[0] * (b.s ?? 1), d: size(b)[1] * (b.s ?? 1), k: 1, lit: b.y ? 0 : 1 })),
+        ...plan.build.filter((b) => (b.y ?? 0) > -20).map((b) => ({ p: b, w: size(b)[0] * (b.s ?? 1), d: size(b)[1] * (b.s ?? 1), k: 1, lit: b.y ? 0 : 1 })),
         ...plan.green.map((b) => (b.kind === "hedge" ? { p: b, w: 4 * (b.s ?? 1), d: 0.9, k: 0.9 } : { p: b, w: 2.2, d: 2.2, k: 0.45 })),
         ...plan.parked.map((b) => ({ p: b, w: 5.6, d: 2.3, k: 0.95 })),
         ...plan.things.filter((b) => !/fence|pole|net|arch|roadlight|bridgeL/.test(b.kind)).map((b) => ({ p: b, w: size(b)[0] * 0.8, d: size(b)[1] * 0.8, k: 0.6, lit: glows.includes(b.kind) ? 0.9 : 0 })),
@@ -296,7 +300,7 @@ export class Land {
     );
     yield;
     const home = [x0 - 26, z0 - 12, x1 + 16, z1 + 38];
-    return { type: o.type, home, plan, ground, banks, water, level, shelter, hill, shade };
+    return { type: o.type, home, plan, ground, falls, banks, water, level, shelter, hill, shade };
   }
   /** All at once: the first town, or one nobody saw coming. */
   build(o: TownSize): Ready {
@@ -307,7 +311,7 @@ export class Land {
     }
   }
   static drop(r: Ready) {
-    for (const g of [r.ground, r.banks, r.water, r.hill]) g?.dispose();
+    for (const g of [r.ground, r.banks, r.water, r.hill, r.falls]) g?.dispose();
     r.shade.dispose();
   }
 
@@ -375,6 +379,7 @@ export class Land {
       this.stir(this.now);
     }
     const k = about(t);
+    this.falls.show(this.now.falls, came || this.at_ >= BACK ? k : 0);
     for (const n of ["cars", "wheels", "moving", "own"] as const) this.crowds[n].big = k;
     this.pads.mesh.visible = k > 0.5;
     this.smoke.here = k;
@@ -392,6 +397,7 @@ export class Land {
     }
     this.past = null;
     this.at_ = 0;
+    this.falls.show(this.now?.falls);
     for (const n of STILL) this.crowds[n].grown();
     for (const n of ["cars", "wheels", "moving", "own"] as const) this.crowds[n].big = 1;
     this.crowds.own.stay = [];
@@ -452,6 +458,7 @@ export class Land {
     const wet = this.wetOf(r);
     this.water.show(r.water, r.level, wet);
     this.water.mesh.position.y = r.level;
+    this.falls.show(r.falls, this.past ? 0 : 1);
     // Where the water ends, seen from above; with whatever this place stands in it.
     const stand = this.place?.stands ?? [];
     this.shore.draw(this.lux.renderer, [r.ground, r.banks, r.hill], plan.things.filter((p) => stand.includes(p.kind)).map((p) => [p.x, p.z, size(p)[0] * 0.92, size(p)[1]]), r.level, 0, -60);

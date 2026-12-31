@@ -83,7 +83,7 @@ class Site:
             m.add(P, np.tile([0, 0, 1.0], (len(P), 1)), UV, np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]), tone)
 
         if not skip:
-            return patch(0, 0, bays, floors, t, 1 if s.q == 2 else 5)
+            return patch(0, 0, bays, floors, t, getattr(s, "cut", 1) if s.q == 2 else 5)  # (`cut`: where piers stand over its corners, or their shade spreads over all of it)
         plain = {j for _, j in skip}
         for j in range(floors):
             if j not in plain:
@@ -229,12 +229,12 @@ class Site:
             for k in range(3 if s.q == 0 else 1):
                 m.ball(x + (k - 1) * 0.45 if s.q == 0 else x, y + 0.75, d * 0.36, 0.42 if s.q == 0 else 0.7, LEAFY, seg=8, rings=6, sy=0.8)
 
-    def gable(s, w, d, y, h, tone=TILE, over=0.4, wall=None, ridge="x", t=0.16):
+    def gable(s, w, d, y, h, tone=TILE, over=0.4, wall=None, ridge="x", t=0.16, rim=WHITE):
         """A pitched roof with thickness; its ends are walls."""
         m = s.m
         if ridge == "z":
             with m.at(ry=math.pi / 2):
-                return s.gable(d, w, y, h, tone, over, wall, "x", t)
+                return s.gable(d, w, y, h, tone, over, wall, "x", t, rim)
         if s.q == 2:
             t = 0.0  # (no edges far off: the roof lies on its wall, or a slit shows between them)
         L, D = w / 2 + over, d / 2 + over
@@ -248,10 +248,10 @@ class Site:
             pts = [a, b, c, e] if z > 0 else [b, a, e, c]
             m.quad(*[p + up for p in pts], tone, cut=4 if s.q == 0 else 1)
             if s.q < 2:
-                m.quad(*[p for p in pts[::-1]], WHITE)
-                m.quad(pts[0], pts[1], pts[1] + up, pts[0] + up, WHITE)
+                m.quad(*[p for p in pts[::-1]], rim)
+                m.quad(pts[0], pts[1], pts[1] + up, pts[0] + up, rim)
                 for (p, q_) in ((pts[1], pts[2]), (pts[3], pts[0])):
-                    m.quad(p, q_, q_ + up, p + up, WHITE)
+                    m.quad(p, q_, q_ + up, p + up, rim)
         if s.q < 2:
             if t > 0.18:  # (a thick roof leaves a wider gap along its top)
                 m.rod([(-L - 0.01, y + h + t * 0.62, 0), (L + 0.01, y + h + t * 0.62, 0)], t * 0.74, tone, seg=8 if s.q == 0 else 6)

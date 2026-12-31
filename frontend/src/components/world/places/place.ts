@@ -62,7 +62,7 @@ export interface Place {
   /** How much of the haze it gets, 0 to 1: it then keeps some of its own colour, in bluer air. Nothing said: all of it. */
   farHaze?: number;
   /** The sky's three colours (overhead, middle, horizon) by day, and at sunset and sunrise where they differ. */
-  sky?: { day?: number[]; dusk?: number[]; dawn?: number[]; night?: number[]; clouds?: number; /** Clouds this much higher (0 to 0.5), where something tall stands on the horizon. */ lift?: number; /** Clouds this many times further off and larger: behind whatever stands on the horizon. */ past?: number; /** The light the ground throws up. */ ground?: number; /** No air: stars by day as well, and the Earth where the moon would be. */ airless?: boolean; /** Under the sea: no moon or stars, light in shafts. */ under?: boolean; /** In a cave: glow-worms for stars at any hour, no moon, light through a hole far up. */ cave?: boolean; /** Northern lights at night. */ aurora?: boolean; /** How much nearer (above 1) or further the haze begins. */ haze?: number; };
+  sky?: { day?: number[]; dusk?: number[]; dawn?: number[]; night?: number[]; clouds?: number; /** Clouds this much higher (0 to 0.5), where something tall stands on the horizon. */ lift?: number; /** Clouds this many times further off and larger: behind whatever stands on the horizon. */ past?: number; /** The light the ground throws up. */ ground?: number; /** No air: stars by day as well, and the Earth where the moon would be. */ airless?: boolean; /** Under the sea: no moon or stars, light in shafts. */ under?: boolean; /** In a cave: glow-worms for stars at any hour, no moon, light through a hole far up. */ cave?: boolean; /** Northern lights at night. */ aurora?: boolean; /** How much nearer (above 1) or further the haze begins. */ haze?: number; /** Sky below as well as above: you look down into the blue. */ below?: boolean; };
   /** What lies on whatever faces up (snow), and what gathers at the foot of walls (sand). */
   top?: { colour: number; much: number };
   /** Old walls: what shows where the plaster has gone (as light, 0 to 1), and how much of it stays (0.6 a good deal gone, 0.75 hardly any). */
@@ -70,6 +70,8 @@ export interface Place {
   foot?: { colour: number; much: number; high: number };
   /** What falls or drifts through the air. */
   air?: { kind: "snow" | "dust" | "petal"; many: number; colour: number };
+  /** Water that falls off its edges (falls.ts). */
+  falls?: (p: TownPlan, o: TownSize) => BufferGeometry;
   /** Which of its own models move by themselves (plan.ts, Mover). */
   movers?: string[];
   /** Which of its own things stir in the wind: cloth, palms. */

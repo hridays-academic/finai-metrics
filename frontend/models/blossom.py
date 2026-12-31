@@ -9,8 +9,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from places import *  # noqa: E402,F403
 from places import export_place  # noqa: E402
 from blossom_town import *  # noqa: E402,F401,F403
-from blossom_town import BLOCKS, NEAR, FOOTS, PALEW, PINK_, POST, RED, glow  # noqa: E402
-from flora import cloudtree, rush  # noqa: E402
+from blossom_town import BLOCKS, CHALK, NEAR, FOOTS, PALEW, PINK_, POST, PWALL, RED, framed, glow, paper  # noqa: E402
+from flora import cloudtree, copse, rush  # noqa: E402
 from arch import LEAFY  # noqa: E402
 
 BARKB = Tone(0x5c4338, "bark", 0.95)
@@ -246,7 +246,85 @@ def iris(s):
     s.lay(1.4, 1.4, 1.2)
 
 
-THINGS = {f.__name__: (f, True) for f in (*NEAR, blossom, blossomtall, gardenpine, bamboo, azalea, tearow, lampstone, lampost, lanternline, fishflag, mooncurve, parasol, punt, koi, millwheel, tubstack, mossrock, iris)}
+# ---------- The country behind the town (phase 46) ----------
+
+GREENW = [(0x3f7a30, 0x6fae44, 0xa8d668), (0x4b8636, 0x86bf50, 0xc0e07c), (0x376f38, 0x5f9f4a, 0x96c868)]
+PINKW = [(0xd9688e, 0xf49cb8, 0xffd0de), (0xe07c9e, 0xf9b2c8, 0xffe2ea), (0xcf5c84, 0xee8cac, 0xffc2d4)]
+WHITEW = [(0xd8b4c0, 0xf8e4ea, 0xffffff), (0xe2bcc8, 0xfdeef2, 0xffffff), (0xd2b8b4, 0xf6e8e0, 0xffffff)]
+
+
+def woodpink(s):
+    """Cherry trees in a row, in full flower."""
+    copse(s, PINKW + PINKW[:1], bark=BARKB, flat=0.72, seed=3)
+
+
+def woodwhite(s):
+    """Pear and plum, white."""
+    copse(s, WHITEW + PINKW[1:2], H=7.4, bark=BARKB, flat=0.72, seed=8)
+
+
+def woodgreen(s):
+    """Fresh spring green, a little taller."""
+    copse(s, GREENW, H=9.4, bark=BARKB, flat=0.92, seed=5)
+
+
+def _field(s, water, rows, tall):
+    """A field in its own low bank, 22 by 14: grassy rim, a gap where the water runs in."""
+    w, d = 22.0, 14.0
+    rim = Tone(0x86b552, "turf", 0.95)
+    for z in (-1, 1):
+        s.box(-w / 2, -0.8, z * (d / 2 - 0.45) - 0.45, w, 1.12, 0.9, rim, b=0.12, n=(2, 1, 0)[s.q], skip="y")
+    for x in (-1, 1):
+        s.box(x * (w / 2 - 0.45) - 0.45, -0.8, -d / 2 + 0.9, 0.9, 1.12, d - 1.8, rim, b=0.12, n=(2, 1, 0)[s.q], skip="y")
+    s.quad((-w / 2 + 0.8, 0.12, d / 2 - 0.8), (w / 2 - 0.8, 0.12, d / 2 - 0.8), (w / 2 - 0.8, 0.12, -d / 2 + 0.8), (-w / 2 + 0.8, 0.12, -d / 2 + 0.8), water)
+    n = (rows, rows, rows // 2)[s.q]
+    for i in range(n):
+        z = -d / 2 + 1.6 + i * (d - 3.2) / (n - 1)
+        k = (26, 9, 1)[s.q]
+        for j in range(k):
+            x = -w / 2 + 1.5 + (j + 0.5) * (w - 3) / k
+            c = Tone([0x5fa038, 0x78b848, 0x8cc656][(i * 3 + j * 5) % 3], "turf", 0.95)
+            ww = (w - 3) / k * (0.5 if s.q == 0 else 0.86)
+            s.box(x - ww / 2, 0.1, z - 0.16 * tall, ww, tall * (0.8 + 0.3 * ((i * 7 + j * 11) % 5) / 5), 0.32 * tall, c, n=0, skip="y")
+    s.lay(w, d, 0.5)
+
+
+def paddy(s):
+    """A flooded field with young rice in lines: it holds the sky."""
+    _field(s, Tone(0x8fc4da, "clean", 0.06), 8, 0.45)
+
+
+def paddygreen(s):
+    """The same a month later: green all over."""
+    _field(s, Tone(0x4f8a34, "turf", 0.95), 12, 0.85)
+
+
+THATCH = Tone(0x8d7550, "bark", 0.95)
+
+
+def farmcot(s):
+    """A small farmhouse: white walls in dark posts, a deep roof of straw with a ridge of turf, firewood by the wall."""
+    w, d = 10.0, 6.6
+    framed(s, w, d, 0.3, 3.1, 4, 3)
+    at, _ = s.face("f", w, d)
+    with at:
+        paper(s, -2.7, 1.0, 2.0, 1.4, 0.05)
+        paper(s, 2.7, 1.0, 2.0, 1.4, 0.05)
+        s.box(-0.7, 0.3, 0, 1.4, 2.2, 0.1, POST, n=0, skip="z")
+    s.gable(w, d, 3.0, 4.2, THATCH, 1.1, CHALK, "x", 0.5)
+    if s.q < 2:  # (a second coat of straw over the top half: it was laid last autumn)
+        s.gable(w * 1.02, d * 0.52, 5.35, 2.05, Tone(0xa48a5e, "bark", 0.95), 1.0, None, "x", 0.42)
+    s.box(-w / 2 - 1.0, 7.25, -0.45, w + 2.0, 0.55, 0.9, Tone(0x6f8f3c, "turf", 0.95), b=0.12, n=(2, 1, 0)[s.q])
+    if s.q < 2:
+        for i in range(5):
+            s.box(-w / 2 + 0.6 + i * 2.2, 7.5, -0.75, 0.22, 0.5, 1.5, POST, b=0.03, n=n_(s))
+        for i in range(9):
+            with s.at(w / 2 + 0.55, 0.3 + (i // 3) * 0.42, -1.4 + (i % 3) * 0.44):
+                s.rod([(-0.4, 0, 0), (0.4, 0, 0)], 0.2, PALEW, seg=(8, 5)[s.q])
+    s.lay(w + 2.6, d + 2.4, 7)
+
+
+THINGS = {f.__name__: (f, True) for f in (*NEAR, blossom, blossomtall, gardenpine, bamboo, azalea, tearow, lampstone, lampost, lanternline, fishflag, mooncurve, parasol, punt, koi, millwheel, tubstack, mossrock, iris, woodpink, woodwhite, woodgreen, paddy, paddygreen, farmcot)}
 for f in BLOCKS:
     THINGS[f.__name__] = (f, False)
 
