@@ -74,11 +74,11 @@ export function world(o: TownSize): World {
   const [px0, px1] = [Math.min(x0 - 16, o.door.x - 27.5), x1 + ([16, 16, 16, 16, 20, 25, 16, 26, 16][o.type] ?? 16)];
   const pz0 = z0 - 9.5;
   const small = o.type < 4;
-  const f = F + (!o.type ? 13 : small ? FRONT + 1.2 : FRONT + 3); // (question 5's garden reaches nearly to the walk)
+  const f = F + (!o.type ? 13 : small ? FRONT + 2.9 : FRONT + 3.6); // (question 5's garden reaches nearly to the walk)
   const [cx, cz] = [(px0 + px1) / 2, (pz0 + f) / 2];
   const d = o.door.x;
   const edge: [number, number][] = small
-    ? [[d - 9, f + 0.9], ...((o.type ? [[d + 3.4, f + 0.4], [Math.max(d + 9, x1 + 1), F + 10.2], [x1 + 6.6, F + 5.6], [x1 + 10.4, F + 2.4], [px1 - 2.2, F - 3.4], [px1 + 1, z0 + 0.5]] : [[d - 1.4, F + 9.5], [d + 3.4, F + 5.1], [d + 7.9, F + 2.5], [d + 10.4, F - 0.9], [d + 12.4, F - 5], [d + 14.4, F - 10.5]]) as [number, number][]), [o.type ? px1 + 0.4 : d + 13.4, pz0 - 2.6], [(px1 + x0) / 2, pz0 - 4.6], [px0 + 5, pz0 - 3.6], [px0 - 2.6, pz0 + 2], [px0 - 4, F + 2], ...((o.type ? [[px0 - 3.4, F + 10.6], [px0 + 3, f + 0.2]] : [[px0 - 2.4, F + 10.4]]) as [number, number][])]
+    ? [[d - 9, f + 0.9], ...((o.type ? [[d + 3.4, f + 0.6], [Math.max(d + 9, x1 + 6), f - 0.2], [x1 + 11.5, F + 10.5], [px1 - 1.4, F + 3.4], [px1 + 1, z0 + 0.5]] : [[d - 1.4, F + 9.5], [d + 3.4, F + 5.1], [d + 7.9, F + 2.5], [d + 10.4, F - 0.9], [d + 12.4, F - 5], [d + 14.4, F - 10.5]]) as [number, number][]), [o.type ? px1 + 0.4 : d + 13.4, pz0 - 2.6], [(px1 + x0) / 2, pz0 - 4.6], [px0 + 5, pz0 - 3.6], [px0 - 2.6, pz0 + 2], [px0 - 4, F + 2], ...((o.type ? [[px0 - 3.4, F + 10.6], [px0 + 3, f + 0.2]] : [[px0 - 2.4, F + 10.4]]) as [number, number][])]
     : [[d - 12, f + 1.2], [d + 14, f], [px1 - 6, f + 0.8], [px1 + 3.4, f - 5], [px1 + 4.4, (pz0 + f) / 2], [px1 + 3.4, pz0 - 1], [px1 - 8, pz0 - 5], [cx, pz0 - 6.4], [px0 + 8, pz0 - 5], [px0 - 4, pz0], [px0 - 5, (pz0 + f) / 2], [px0 - 3.6, f - 4], [px0 + 7, f + 0.6]];
   const home = isleOf(cx, cz, 0, through(cx, cz, edge), 1, small ? 1.35 : 1.15);
   const isles: World["isles"] = [];

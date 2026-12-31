@@ -188,13 +188,13 @@ export function ropeBridge(s: Sheet, a: P, b: P, wide = 2.2): P[] {
     const c = wood[Math.floor(chance(i, 7) * 4)];
     const h = wide / 2 + chance(i, 3) * 0.12;
     const [A, B, C, D] = [at(t0, h, 0.06), at(t0, -h, 0.06), at(t1, -h, 0.06), at(t1, h, 0.06)];
-    s.quad(A, D, C, B, "track", c, true);
+    s.quad(A, B, C, D, "track", c, true);
     const low = (p: P): P => [p[0], p[1] - 0.14, p[2]];
-    s.quad(low(A), low(D), D, A, "track", tone(c, 0.8), false);
-    s.quad(low(C), low(B), B, C, "track", tone(c, 0.8), false);
-    s.quad(low(B), low(A), A, B, "track", tone(c, 0.7), false);
-    s.quad(low(D), low(C), C, D, "track", tone(c, 0.7), false);
-    s.quad(low(A), low(B), low(C), low(D), "track", tone(c, 0.5), true);
+    s.quad(low(D), low(A), A, D, "track", tone(c, 0.8), false);
+    s.quad(low(B), low(C), C, B, "track", tone(c, 0.8), false);
+    s.quad(low(A), low(B), B, A, "track", tone(c, 0.7), false);
+    s.quad(low(C), low(D), D, C, "track", tone(c, 0.7), false);
+    s.quad(low(A), low(D), low(C), low(B), "track", tone(c, 0.5), true);
   }
   const rod = (p: P, q: P, r: number, c: number, what: "track" | "stone" = "track") => {
     const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
@@ -258,6 +258,11 @@ export function stoneBridge(s: Sheet, a: P, b: P, wide = 6): P[] {
       f(at(t1, g, 0.93), at(t0, g, 0.93), at(t0, g, 1.12), at(t1, g, 1.12), 0xd8d0c4);
     }
     s.quad(at(t0, h, low(t0)), at(t1, h, low(t1)), at(t1, -h, low(t1)), at(t0, -h, low(t0)), "stone", 0x6d6676, true);
+  }
+  // (The two walls are closed at their ends.)
+  for (const [t, turn] of [[0, 1], [1, -1]]) for (const q of [1, -1]) {
+    const [g, e] = [q * (h - wall - 0.1), q * (h + 0.1)].sort((m, k) => (k - m) * turn);
+    s.quad(at(t, g, -0.6), at(t, e, -0.6), at(t, e, 1.12), at(t, g, 1.12), "stone", 0xc9c0c6, false);
   }
   return Array.from({ length: 9 }, (_, i) => at(i / 8, 0, 0.05));
 }

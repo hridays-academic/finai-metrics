@@ -168,7 +168,7 @@ def airship_(s, L, R, tone, stripe):
         with s.at(-L * 0.42, 0, 0, rx=a):
             for q in (1, -1):
                 p = [(1.5, 0.3, 0.05 * q), (-0.9, 0.2, 0.05 * q), (-1.5, R * 0.92, 0.05 * q), (0.0, R * 0.92, 0.05 * q)]
-                s.quad(*(p if q > 0 else p[::-1]), stripe)
+                s.quad(*(p if q < 0 else p[::-1]), stripe)
 
 
 def gondola(s, y, k=1.0):
