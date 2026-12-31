@@ -408,17 +408,17 @@ export const place: Place = {
       // The steep side under a crest is darker; the ripples run across the rest.
       const k = smooth(0.1, 2.6, rise(o, x, z - 2) - rise(o, x, z + 2));
       const mix = (a: number, b: number) => Math.round(a + (b - a) * k);
-      return (mix(0xe6, 0xb8) << 16) | (mix(0xb6, 0x78) << 8) | mix(0x74, 0x44);
+      return (mix(0xe2, 0xbc) << 16) | (mix(0xb7, 0x8a) << 8) | mix(0x7c, 0x58);
     });
-    // Great dunes to the horizon.
-    const range = (z: number, h: number, deep: number, n: number, near: number) =>
-      layRange(z, deep, (x) => h * (0.42 + 0.9 * (wild(x / 170, n) + 0.5) ** 1.5), o.lean ? 26 : 15, 0.16, "meadow", 0, (steep) => (steep > 0.05 ? 0xc98d58 : near));
-    return mergeGeometries([dunes, range(-880, 74, 170, 3, 0xe8b47c), range(-700, 52, 150, 7, 0xe4a866), range(-560, 36, 120, 11, 0xe2a660)]);
+    // Great dunes to the horizon: the same sand, a little cooler the further off it lies (phase 46).
+    const range = (z: number, h: number, deep: number, n: number, near: number, dark: number) =>
+      layRange(z, deep, (x) => h * (0.42 + 0.9 * (wild(x / 170, n) + 0.5) ** 1.5), o.lean ? 26 : 15, 0.16, "meadow", SOFT.sand, (steep) => (steep > 0.05 ? dark : near));
+    return mergeGeometries([dunes, range(-880, 74, 170, 3, 0xe6bd86, 0xc69a6c), range(-700, 52, 150, 7, 0xe4ba80, 0xc09464), range(-560, 36, 120, 11, 0xe2b87c, 0xbc8e5c)]);
   },
   far() {},
   sky: { day: [0x1f74d4, 0x62b0ec, 0xb8ddf2], dusk: [0x3a2f80, 0xd2587c, 0xffa23c], ground: 0xcfa36c, clouds: 3, lift: 0.5, haze: 0.8 },
   glows: ["tent", "camelrest"],
-  farHaze: 0.88,
+  farHaze: 0.12,
   foot: { colour: 0xd8ae72, much: 1, high: 0.45 },
   air: { kind: "dust", many: 260, colour: 0xf0d4a0 },
   plot: { earth: [0xc98f52, 0xb06f44], path: "track" },

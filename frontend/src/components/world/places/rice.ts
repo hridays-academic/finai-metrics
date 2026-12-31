@@ -1,7 +1,7 @@
 // Phase 41, group C: the monsoon rice valley. The town lies on the valley's flat
-// floor; round it, on three sides, the land goes up in broad curved steps, each
-// one a field full of still water with young rice standing in it, so the sky lies
-// at your feet as well. Long houses under great dark roofs that sweep to the
+// floor among wide level fields full of still water, so the sky lies at your feet
+// as well. Round it stand hills cut into steps for rice, each step bending as its
+// hill does (phase 46, terraces.ts). Long houses under great dark roofs that sweep to the
 // ground. Three giant water wheels of bamboo lift the water up the hill, one after
 // the other: they are what turns.
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -9,9 +9,11 @@ import { Matrix4, Vector3 } from "three";
 import { layLand, Sheet, wild } from "../ground";
 import { chance } from "../plan";
 import type { Tone, TownSize } from "../plan";
+import { mix } from "./mesa";
 import { pose } from "./moves";
 import type { Place } from "./place";
 import { Quarter, type Spec } from "./quarter";
+import { hillAt, spotOn, stairs, stepsOf, terraces, type Fields, type Hill } from "./terraces";
 import { backOf, markOf, sideOf, smooth, streamOf } from "./upland";
 
 const MATS = [0xf2d8a4, 0xe8b87c, 0xf6e4bc, 0xe0a468, 0xf2d8a4];
@@ -44,8 +46,8 @@ const SPEC: Spec = {
 
 /** The steps: how far out each begins, and how much higher each lies. */
 const FIRST = 9;
-const COUNT = 14;
-/** (The first ones are nearly level and wide, so that you see the water in them; then the hill begins.) */
+const COUNT = 4;
+/** (Nearly level and wide, so that you see the water in them; the hills stand beyond.) */
 const RISE = Array.from({ length: COUNT }, (_, k) => [0.35, 0.8, 1.35, 2.1][k] ?? 2.1 + 2.5 * (k - 3) + 0.06 * (k - 3) ** 2);
 const up = (k: number) => (k < 0 ? 0 : RISE[k]);
 const wideOf = (o: TownSize, k: number) => (k === 1 ? (o.type >= 5 ? 30 : 23) : k < 4 ? 17 : 10.5 + 3 * chance(k, 3) + k * 0.35);
@@ -91,18 +93,48 @@ function edge(o: TownSize, k: number, u: number) {
 }
 /** Towards the river the steps get lower and lower, till they are level with the bank. */
 const low = (o: TownSize, u: number) => { const { side, long } = legs(o); const w = Math.min(90, side * 0.95); return smooth(0, w, u - 6) * smooth(0, w, long - 6 - u); };
-/** How high the land is at a point, and which step it is (-1: the valley floor; COUNT: the wooded top). */
-function lie(o: TownSize, x: number, z: number): [number, number] {
-  const [u, d] = back2(o, x, z);
-  if (d < edge(o, 0, u)) return [0, -1];
-  let k = 0;
-  while (k < COUNT && d >= edge(o, k + 1, u)) k++;
-  if (k < COUNT) return [up(k) * low(o, u), k];
-  return [top(o, x, z, d - edge(o, COUNT, u)) * low(o, u), COUNT];
+/** Beyond the last field: level, till the hills hide where it goes down. */
+function top(_o: TownSize, _x: number, _z: number, past: number) {
+  return up(COUNT - 1) * (1 - smooth(150, 300, past));
 }
-function top(_o: TownSize, x: number, z: number, past: number) {
-  return up(COUNT - 1) + smooth(0, 130, past) * (2 + 6 * (wild(x / 130, z / 130, 6) + 0.2)) + smooth(6, 40, past) * wild(x / 34, z / 34, 2) * 4;
+
+/** The hills: a near row with its feet by the last level field, a higher one behind the gaps, and a last one far off. */
+interface Rows { near: Hill[]; mid: Hill[]; far: Hill[]; over: Hill[] }
+const kept = new Map<string, Rows>();
+function hillsOf(o: TownSize): Rows {
+  const [s, b] = [sideOf(o), backOf(o)];
+  const key = `${o.type},${s},${b}`;
+  const had = kept.get(key);
+  if (had) return had;
+  const out: Rows = { near: [], mid: [], far: [], over: [] };
+  const small = o.type < 5 ? 0.82 : 1;
+  const foot = 78;
+  const wide = 2 * s + 330;
+  const n = Math.round(wide / 190);
+  for (let i = 0; i < n; i++) {
+    const r = (126 + chance(i, 3, 91) * 48) * small;
+    out.near.push({ x: -wide / 2 + ((i + 0.5) * wide) / n + (chance(i, 92) - 0.5) * 46, z: b - foot - r * 1.12 - chance(i, 93) * 26, r, h: (17 + chance(i, 94) * 15) * small, base: up(COUNT - 1), step: 1.35, seed: i + 2 });
+  }
+  for (const q of [-1, 1]) for (let i = 0; i < 2; i++) {
+    const r = 96 + chance(i, q, 95) * 26;
+    const z = b - 20 + i * 170;
+    if (z + r * 1.3 > streamOf(o).z - 14) continue;
+    out.near.push({ x: q * (s + foot + 10 + r * 1.15), z, r, h: 15 + chance(i, q, 96) * 12, base: up(COUNT - 1), step: 1.35, seed: i + 20 + q });
+  }
+  const m = Math.round((wide + 420) / 230);
+  for (let i = 0; i < m; i++) out.mid.push({ x: -(wide + 420) / 2 + ((i + 0.5) * (wide + 420)) / m + (chance(i, 97) - 0.5) * 60, z: b - 330 - chance(i, 98) * 50, r: 180 + chance(i, 99) * 60, h: 36 + chance(i, 90) * 24, base: 0, step: 2.4, seed: i + 31 });
+  for (let i = 0; i < 9; i++) out.far.push({ x: -1000 + i * 250 + (chance(i, 81) - 0.5) * 90, z: Math.max(-880, b - 640) - chance(i, 82) * 60, r: 230 + chance(i, 83) * 70, h: 52 + chance(i, 84) * 38, base: 0, step: 4.6, seed: i + 51 });
+  for (const q of [-1, 1]) for (let i = 0; i < 4; i++) out.far.push({ x: q * Math.max(s + 470, 840), z: -560 + i * 260, r: 220, h: 42 + chance(i, q, 85) * 26, base: 0, step: 4.6, seed: i + 71 + q });
+  const { z: bank, w } = streamOf(o);
+  for (const q of [-1, 1]) for (let i = 0; i < 2; i++) out.over.push({ x: q * (930 - i * 330), z: Math.max(bank + w + 330, 430) + i * 170, r: 215, h: 44 + chance(i, q, 86) * 26, base: 0, step: 4.6, seed: i + 81 + q });
+  out.over.push({ x: 40, z: 640, r: 230, h: 62, base: 0, step: 4.6, seed: 88 });
+  // (Nothing is cut off at the river: a hill that would reach it isn't there.)
+  for (const k of ["near", "mid", "far"] as const) out[k] = out[k].filter((h) => h.z + h.r * 1.32 < bank - 12);
+  kept.set(key, out);
+  return out;
 }
+const TOWARDS = 0.4; // (hills are seen from the front: what stands on them stands on that side)
+
 const SKYISH = [0x8fbfe0, 0x9ccae6, 0x84b8da];
 const YOUNG = [0x86c244, 0x9cd04c, 0x74b23c, 0xb0d85a];
 /** What grows in a field, by its step and how far along: 0 only water, 1 young rice standing in it, 2 green all over, 3 ripe. */
@@ -112,6 +144,9 @@ function crop(k: number, f: number) {
 }
 const HILL = [0x4f8f3c, 0x5c9c42, 0x68a648, 0x78b050];
 const FIELD = 30;
+
+/** The side its stairs go up, turned a little towards the town. */
+const wayUp = (h: Hill) => (chance(h.seed, 111) - 0.5) * 0.9;
 
 const SPIN = new Matrix4();
 const V = new Vector3();
@@ -210,13 +245,37 @@ class Rice extends Quarter {
         }
       }
     }
-    // The wooded top.
-    for (let i = 0; i < (lean ? 40 : type >= 7 ? 130 : 230); i++) {
-      const u = chance(i, 31) * long;
-      const [x, z] = spot(o, u, edge(o, COUNT, u) + 4 + chance(i, 32) ** 1.3 * 130);
-      if (z > this.out.road[0] - 10 || G.slice(-150).some((g) => Math.hypot(g.x - x, g.z - z) < 4)) continue;
-      this.put(G, ["canes", "betel", "canes", "flametree", "canes"][i % 5], x, z, { y: lie(o, x, z)[0] - 0.3, ry: i, s: 1.1 + chance(i, 33) * 0.6 });
+    // On the hills: barns and long houses, betel palms on the lips, people at work in the fields, a wood on every top.
+    const { near, mid } = hillsOf(o);
+    const road = this.out.road[0] - 12;
+    const ways = near.map((h) => wayUp(h));
+    for (const [i, h] of near.entries()) {
+      const steps = stepsOf(h);
+      const free = (x: number, z: number, r: number) => z < road && !(Math.abs(x - mark.x) < 38 * big + r && Math.abs(z - mz) < 9 * big + r) && !B.some((p) => Math.hypot(p.x - x, p.z - z) < r + 5);
+      const place = (k: number, a: number, deep: number): [number, number, number] | null => {
+        const [x, z] = spotOn(h, a, (k + deep) * h.step);
+        return hillAt(near, x, z)[0] === i ? [x, h.base + (k + 1) * h.step, z] : null;
+      };
+      for (let q = 0; q < (lean ? 3 : 6); q++) {
+        const [k, a] = [1 + Math.floor(chance(i, q, 101) * (steps - 1)), (chance(i, q, 102) - 0.5) * Math.PI * (1 + TOWARDS)];
+        const at = place(k, a, 0.55);
+        if (!at || !free(at[0], at[2], 7) || Math.abs(a - ways[i]) * h.r < 18) continue;
+        this.put(B, q % 3 === 1 ? "longHouse" : "stiltBarn", at[0], at[2], { y: at[1] - 0.15, ry: a, s: q % 3 === 1 ? 0.66 : 0.72, tint: MATS[(i + q) % 5] });
+        this.put(G, "betel", at[0] + 5.6 * Math.cos(a), at[2] - 5.6 * Math.sin(a), { y: at[1] - 0.6, ry: q, s: 0.8 });
+      }
+      for (let q = 0; q < (lean ? 8 : type >= 7 ? 14 : 24); q++) {
+        const [k, a] = [Math.floor(chance(i, q, 103) * steps), (chance(i, q, 104) - 0.5) * Math.PI * (1 + TOWARDS)];
+        const at = place(k, a, 0.07);
+        if (at && free(at[0], at[2], 3) && Math.abs(a - ways[i]) * h.r > 8) this.put(G, q % 5 === 4 ? "flametree" : "betel", at[0], at[2], { y: at[1] + 0.05, ry: q, s: 0.7 + chance(i, q, 105) * 0.4 });
+      }
+      for (let q = 0; q < (lean ? 0 : 3); q++) {
+        const [k, a] = [Math.floor(chance(i, q, 106) * 3), (chance(i, q, 107) - 0.5) * 1.9];
+        const at = place(k, a, 0.6);
+        if (at && free(at[0], at[2], 3) && at[2] > back - 170) this.out.still.push({ at: [at[0], at[1] - 0.1, at[2]], face: a + 0.7 });
+      }
+      this.wood(h, lean ? 6 : 15, 1.05);
     }
+    for (const h of mid) this.wood(h, lean ? 4 : 9, 1.7);
     // Buffaloes that walk slowly up and down a field; herons that cross the valley; some standing in the water.
     let cows = 0;
     for (let f = 0; f < long / FIELD && cows < (lean ? 2 : 5); f++) {
@@ -237,6 +296,14 @@ class Rice extends Quarter {
       M.push({ kind: "heron", at: (t, m) => { const a = t * (3.6 / r) * (g % 2 ? -1 : 1) + g * 2.2 - (i % 3) * (4.5 / r) * (g % 2 ? -1 : 1); pose(m, Math.sin(a) * r, 19 + g * 5 + Math.sin(t * 0.5 + i) * 0.8, back + 6 + Math.cos(a) * r * 0.55, a + (g % 2 ? Math.PI : 0), Math.sin(t * 3.6 + i * 2) * 0.13); } });
     }
   }
+  /** The trees on a hill's top. */
+  private wood(h: Hill, n: number, s: number) {
+    const lo = (stepsOf(h) + 0.4) * h.step;
+    for (let q = 0; q < n; q++) {
+      const [x, z] = spotOn(h, (q / n) * Math.PI * 2 + chance(q, h.seed, 108), lo + (h.h - lo) * chance(q, h.seed, 109) ** 1.6);
+      if (z < this.out.road[0] - 12) this.put(this.out.green, ["canes", "flametree", "betel", "canes"][q % 4], x, z, { y: h.base + (stepsOf(h) + 1) * h.step - 0.2, ry: q, s: s * (0.85 + chance(q, h.seed, 110) * 0.4) });
+    }
+  }
   /** The green: a round lotus pond, umbrellas, a flame tree. */
   protected commons(w: number, d: number) {
     const [X, Z] = this.at;
@@ -251,6 +318,13 @@ class Rice extends Quarter {
     for (let q = 0; q < 3; q++) this.out.still.push({ at: [X + w * (0.32 + q * 0.12), 0, Z - 9.4 - (q % 2)], face: Math.PI + (q - 1) * 0.6, wave: q === 1 });
   }
 }
+
+const FIELDS: Fields = { water: [0x9ccbe6, 0x8fc2e2, 0xacd6ea], young: [0xa8d860, 0x98d04e, 0xb6de6c], green: [0x5fae3c, 0x6cb844, 0x54a238], ripe: [0xe8c850, 0xdcb840, 0xf0d468], lip: 0xc4e67c, wall: [0x5f9440, 0x558a3a, 0x6a9e46], crown: 0x5c9c42, wet: "court", dry: "cloud" };
+/** The same fields further off: a little of the sky's blue in them. */
+const cooler = (k: number): Fields => {
+  const to = (c: number) => mix(c, 0x7fa8b4, k);
+  return { ...FIELDS, water: FIELDS.water, young: FIELDS.young.map(to), green: FIELDS.green.map(to), ripe: FIELDS.ripe.map(to), lip: to(FIELDS.lip), wall: FIELDS.wall.map(to), crown: to(FIELDS.crown) };
+};
 
 /** The steps, each with its wall, its rim and its fields; laid along the U, so every edge is one smooth line. */
 function paddies(o: TownSize) {
@@ -307,6 +381,7 @@ export const place: Place = {
     kerb: [29, 0xc4b89c, 0.75],
     field: [9, 0x9cd04c, 1],
     court: [33, 0x8fbfe0, 0.06],
+    cloud: [33, 0x9cd04c, 1], // (the hills' steps: plain, their colours are their own)
   },
   plan: Rice,
   wet: { body: [0.05, 0.2, 0.2], shore: [0.26, 0.44, 0.34], calm: 0.03 },
@@ -333,11 +408,19 @@ export const place: Place = {
     const [f, z0] = [streamOf(o).z - 7, b - reach];
     m.quad([-1100, -0.05, z0], [1100, -0.05, z0], [1100, -0.05, -1000], [-1100, -0.05, -1000], "grass");
     for (const q of [-1, 1]) m.quad([q < 0 ? -1100 : wide - step, -0.05, f], [q < 0 ? step - wide : 1100, -0.05, f], [q < 0 ? step - wide : 1100, -0.05, z0], [q < 0 ? -1100 : wide - step, -0.05, z0], "grass");
-    return mergeGeometries([paddies(o), hill, m.build()]);
+    const { near, mid, far, over } = hillsOf(o);
+    const front = streamOf(o).z - 12;
+    const t = new Sheet();
+    terraces(t, near, o.lean ? 9 : 4.6, FIELDS, front);
+    for (const h of near) stairs(t, h, wayUp(h), 1.1, 0, 0xd8c39a, "gravel");
+    terraces(t, mid, o.lean ? 15 : 8, cooler(0.16), front);
+    terraces(t, far, o.lean ? 26 : 15, cooler(0.38), front);
+    terraces(t, over, o.lean ? 26 : 15, cooler(0.38));
+    return mergeGeometries([paddies(o), hill, m.build(), t.build()]);
   },
   far() {},
-  farHaze: 0.75,
-  sky: { day: [0x2e8ad8, 0x86c8ee, 0xe6f2ec], dusk: [0x3a3f8a, 0xf08a72, 0xffd49a], night: [0x07142e, 0x122e54, 0x27506a], ground: 0x9ab87a, clouds: 6 },
+  farHaze: 0.3,
+  sky: { day: [0x2e8ad8, 0x86c8ee, 0xe6f2ec], dusk: [0x3a3f8a, 0xf08a72, 0xffd49a], night: [0x07142e, 0x122e54, 0x27506a], ground: 0x9ab87a, clouds: 6, lift: 0.4, past: 2.4 },
   plot: { earth: [0x8a6040, 0x7a6048], path: "gravel" },
   globe: { land: 0x9cd04c },
 };

@@ -1,10 +1,12 @@
 // Phase 41, group B: the red canyon. The town stands on the canyon's floor beside
 // a turquoise river deep in a gorge of its own, crossed by a rope bridge. Homes
 // are let into boulders and ledges. Behind it one long arch of rock crosses the
-// sky with a small village hung under it, and past that the canyon's own walls
-// go up in steps, red over cream over red. Balloons drift by.
-import { layRiver, SOFT, wild, type Bank } from "../ground";
+// sky with a small village hung under it, and past that stand low tables of rock,
+// banded red, cream and orange, with open sky between them (phase 46). Balloons drift by.
+import { layRiver, Sheet, SOFT, wild, type Bank } from "../ground";
 import { chance } from "../plan";
+import { lane, type Course } from "./country";
+import { mesa, nearTo, topOf, type Mesa, type Strata } from "./mesa";
 import type { TownPlan, TownSize } from "../plan";
 import { pose } from "./moves";
 import type { Place } from "./place";
@@ -43,30 +45,50 @@ const SPEC: Spec = {
 const GORGE: Bank = [[-99, 0, "grass"], [-1.5, 0.02, "gravel"], [-0.5, -0.05, "soil", 0xc8613a], [0.1, -1.5, "soil", 0xa9472a], [0.8, -1.7, "soil", 0xe0a878], [1.0, -3.1, "soil", 0x9c3f28], [2.2, -3.7, "sand", 0xd89a6a], [3.4, -5.4, "sand", 0x4f9a8c]];
 const LOW = -3.9;
 
-/** Tables of rock: x from the middle, z from the town's back, half as wide, half as deep, how high. */
-const TABLES: [number, number, number, number, number][] = [[104, -92, 26, 20, 40], [-206, -134, 58, 40, 46], [226, -150, 64, 44, 52], [-104, -214, 34, 30, 60], [30, -226, 30, 26, 56], [-330, -60, 60, 70, 44], [344, -44, 60, 74, 48], [140, -270, 70, 34, 64], [-20, -300, 60, 26, 58], [-300, -250, 70, 44, 62]];
-const spread = (o: TownSize, x: number) => x * (0.74 + 0.5 * Math.min(1, sideOf(o) / 210)) + Math.sign(x) * Math.max(0, sideOf(o) - 210);
-/** Behind and beside the town: level, a low step, level; and the tables, each with fallen stone round its foot. [how high, how much of it is rock] */
-function rocks(o: TownSize, x: number, z: number): [number, number] {
-  const away = outside(o, x, z);
-  if (away <= 0) return [0, 0];
-  const m = markOf(o, [44, 64]);
-  const clear = smooth(34, 66, Math.hypot((x - m.x) * 0.62, z - m.z));
-  const t = Math.min(away, 90) * clear + wild(x / 40, z / 40, 6) * 26 * smooth(4, 24, away);
-  const step = smooth(30, 40, t);
-  let h = 7 * step + (wild(x / 18, z / 18, 2) + 0.3) * 0.7 * smooth(4, 20, away);
-  let rock = 0;
-  for (const [tx, tz, rx, rz, high] of TABLES) {
-    const q = Math.hypot((x - spread(o, tx)) / rx, (z - backOf(o) - tz) / rz) + wild(x / 21, z / 21, 4) * 0.2 + wild(x / 9, z / 9, 5) * 0.07;
-    if (q > 2.1) continue;
-    const k = smooth(8, 34, away) * clear;
-    const own = (0.2 * smooth(1.7, 1.06, q) + 0.5 * smooth(1.06, 0.9, q) + 0.3 * smooth(0.74, 0.6, q)) * high * k;
-    h = Math.max(h, own + h * 0.4);
-    rock = Math.max(rock, smooth(1.6, 1.2, q) * k);
-  }
-  return [h, rock];
+/** The rock, from the ground up: five warm colours in the same order everywhere. */
+const ROCK: Strata = {
+  full: 62,
+  bands: [[0.2, 0, 0], [0.42, 0xb04f38, 0], [0.49, 0xf2d3a8, 2.2], [0.7, 0xd4794c, 1.6], [0.8, 0x9c4438, 1.4], [1, 0xe8b07c, 2.4]],
+  rubble: [0xc46c4a, 0xcf8058, 0xb86044],
+  top: 0xe2ac80,
+  air: 0xb98fa0,
+  what: "field",
+};
+/** Tables near the town: x from the middle, z from its back, half as wide, half as deep, how high, turned. */
+const TABLES: [number, number, number, number, number, number][] = [
+  [-196, -150, 40, 26, 44, 0.2], [34, -190, 30, 22, 52, -0.3], [156, -128, 44, 28, 44, -0.15], [-78, -286, 48, 28, 62, 0.1], [-330, -86, 40, 54, 52, 0.1], [300, -50, 40, 52, 44, -0.1],
+  [-292, -350, 58, 34, 52, -0.1], [96, -372, 56, 32, 62, 0.15], [-452, -250, 52, 48, 62, 0.4], [262, -300, 62, 38, 52, -0.2], [430, -190, 50, 60, 62, 0.2], [-10, -470, 44, 30, 52, 0],
+];
+/** Out along the edge of the land: long low tables one behind another, so the land ends in rock and not in a pale line. */
+function rim(): Mesa[] {
+  const all: Mesa[] = [];
+  const add = (x: number, z: number, i: number, along: boolean) => {
+    const long = 96 + chance(i, 61) * 70;
+    const deep = 40 + chance(i, 62) * 20;
+    all.push({ x, z, rx: along ? long : deep, rz: along ? deep : long, high: [31, 44, 31, 52, 31][i % 5], turn: 0, seed: i + 60, coarse: 3.2, air: 0.42 });
+  };
+  for (let i = 0; i < 11; i++) add(-1050 + i * 210, -935 - chance(i, 63) * 30, i, true);
+  for (let i = 0; i < 6; i++) for (const q of [-1, 1]) add(q * (1040 + chance(i, q, 64) * 20), -760 + i * 215, i + 20 + q * 7, false);
+  for (let i = 0; i < 9; i++) add(-1000 + i * 250, 600 + chance(i, 68) * 20, i + 40, true);
+  for (const [i, [x, z]] of [[-560, -640], [-240, -700], [130, -660], [470, -600], [760, -420], [-790, -380], [-780, 40], [790, 60]].entries()) all.push({ x, z, rx: 58 + chance(i, 65) * 34, rz: 40 + chance(i, 66) * 16, high: [62, 52, 62, 52][i % 4], turn: chance(i, 67) - 0.5, seed: i + 90, coarse: 2.2, air: 0.26 });
+  return all;
 }
-const high = (o: TownSize, x: number, z: number) => rocks(o, x, z)[0];
+const spread = (o: TownSize, x: number) => x * (0.74 + 0.5 * Math.min(1, sideOf(o) / 210)) + Math.sign(x) * Math.max(0, sideOf(o) - 210);
+const tables = (o: TownSize): Mesa[] => TABLES.map(([x, z, rx, rz, high, turn], i) => ({ x: spread(o, x) * (o.type < 3 ? 1.25 : 1), z: backOf(o) + z - (o.type < 3 ? 90 : o.type < 5 ? 40 : 0), rx, rz, high: o.type < 3 && z > -200 ? 31 : high, turn, seed: i + 3, coarse: (o.lean ? 2 : 1) * (z < -260 ? 1.4 : 1), air: Math.min(0.2, -z / 2600) }));
+/** The way out between the tables. */
+const wayOut = (o: TownSize): Course => (z) => {
+  const t = Math.max(0, backOf(o) - z);
+  return spread(o, -178) * (o.type < 3 ? 1.25 : 1) * smooth(0, o.type < 3 ? 380 : 310, t) + Math.sin(t / 46) * 7 - 8;
+};
+/** Behind and beside the town: nearly level, with one low step in it, and flat where a table or the track lies. */
+function high(o: TownSize, x: number, z: number): number {
+  const away = outside(o, x, z);
+  if (away <= 0) return 0;
+  const m = markOf(o, [44, 64]);
+  const clear = smooth(34, 66, Math.hypot((x - m.x) * 0.62, z - m.z)) * smooth(7, 30, Math.abs(x - wayOut(o)(z)));
+  const t = Math.min(away, 90) + wild(x / 40, z / 40, 6) * 30;
+  return (3.4 * smooth(34, 42, t) + (wild(x / 18, z / 18, 2) + 0.3) * 0.5 * smooth(4, 20, away)) * clear;
+}
 
 class Canyon extends Quarter {
   protected get spec() {
@@ -139,14 +161,21 @@ class Canyon extends Quarter {
       const v = 0.5 + 0.2 * chance(Math.round(b.x), 3);
       this.out.movers.push({ kind: "windrose", at: (t, q) => pose(q, x, 11.65 * k, z, b.ry ?? 0, 0, t * v) });
     }
+    const [rocks, way] = [tables(o), wayOut(o)];
     const free = (x: number, z: number, r: number) => Math.hypot((x - m.x) * 0.7, z - m.z) > r;
     for (let i = 0; i < (lean ? 50 : 170); i++) {
       const x = (chance(i, 31) - 0.5) * 2 * Math.min(s + 110, 340);
       const z = back - 8 - chance(i, 32) ** 1.3 * 130;
-      if (!free(x, z, 40 * big) || rocks(o, x, z)[1] > 0.12) continue;
+      if (!free(x, z, 40 * big) || Math.abs(x - way(z)) < 7 || rocks.some((t) => Math.hypot(x - t.x, z - t.z) * (1 - 1 / nearTo(t, x, z)) < 27)) continue;
       const k = i % 7;
       const thing = k === 1 || k === 5;
       this.put(thing ? T : G, ["juniper", "redrock", "sage", "cactus", "aspen", "redrock", "juniper"][k], x, z, { y: high(o, x, z) - 0.15, ry: i, s: (thing ? 1.2 : 1.1) + chance(i, 33) * 0.7 });
+    }
+    // Low bushes on the flat tops.
+    for (const [i, t] of rocks.entries()) for (let q = 0; q < (lean ? 2 : 7); q++) {
+      const a = chance(i, q, 71) * Math.PI * 2;
+      const d = 0.68 * Math.sqrt(chance(i, q, 72));
+      this.put(G, q % 3 ? "sage" : "juniper", t.x + Math.sin(a + t.turn) * t.rx * d, t.z + Math.cos(a + t.turn) * t.rz * d, { y: topOf(t, ROCK) - 0.2, ry: q, s: 1.3 + chance(i, q, 73) * 0.7 });
     }
     // Balloons over the canyon, slowly up and down, each on its own wide round.
     const up = o.radius > 30 ? 58 : 26;
@@ -187,7 +216,7 @@ export const place: Place = {
     track: [33, 0xc97f58, 0.95, SOFT.sandTrack],
     gravel: [33, 0xf2cfaa, 0.95, SOFT.sandPath],
     soil: [33, 0xb8644a, 0.95, SOFT.sandPath],
-    field: [33, 0xffbc00, 0.9, SOFT.alp], // (rock, drawn as the canyon's own walls are: range.ts)
+    field: [33, 0xffffff, 0.95], // (rock: plain, its colours are its own)
     square: [21, 0xe8b890, 0.85],
     paving: [2, 0xe8b48c, 0.85],
     asphalt: [6, 0x8a6f66, 0.9],
@@ -200,10 +229,14 @@ export const place: Place = {
     const r = layRiver(p.water, o.type >= 5, GORGE); // (where the ground stops short of it depends on the size of the town)
     return { ...r, level: LOW };
   },
-  land: (_p, o) => layUpland(o, (x, z) => high(o, x, z), (x, z) => (rocks(o, x, z)[1] > 0.3 ? ["field"] : ["grass"]), undefined, [], 330, ["grass"], 5.5),
-  range: { rock: [0x9c5a48, 0xdc9e80], cover: [0xe0ac8a, 0xc8986e], holds: -0.06, beds: 1.0 },
+  land(_p, o) {
+    const s = new Sheet();
+    for (const t of [...tables(o), ...rim()]) mesa(s, t, ROCK);
+    const back = backOf(o);
+    return layUpland(o, (x, z) => high(o, x, z), () => ["grass"], undefined, [s.build(), lane(wayOut(o), back - 2, back - 470, 2.6, 0.09, "track")], 330, ["grass"], 5.5);
+  },
   far() {},
-  farHaze: 0.8,
+  farHaze: 0.3,
   sky: { day: [0x1664c8, 0x58aef0, 0xd2e8f4], dusk: [0x452a80, 0xe05a6c, 0xffa858], dawn: [0x7a8fd8, 0xf7b0a8, 0xffdcae], ground: 0xd89a70, clouds: 5, lift: 1.1, past: 2.6, haze: 0.8 },
   glows: ["oillamp", "firering", "rockArch", "smithShed"],
   lights: { rockArch: [0, 24, 0, 8] },

@@ -204,7 +204,7 @@ def _closest(word: str, vocab: list[str], real: bool = False) -> Optional[str]:
     snd = sounds(word)
     for v in vocab:
         limit = min(cap, allowed(len(v)))
-        same = len(word) >= 4 and len(v) >= 4 and sounds(v) == snd
+        same = len(word) >= 4 and len(v) >= 4 and len(snd) >= 2 and sounds(v) == snd  # (one sound is no word: "zzzz" isn't Zizzi)
         if same:
             limit = max(limit, 4 if len(snd) >= 3 else 2)
         if limit == 0 or abs(len(v) - len(word)) > limit:

@@ -178,7 +178,7 @@ export class Land {
       cars: new Crowd({ sizes: p.traffic, moves: true }, kinds, lux, 60, "live"),
       wheels: new Crowd({ sizes: p.traffic, moves: true }, kinds.filter((k) => p.info.traffic[k].at.length).map((k) => `${k}-wheel`), lux, HUB_MAX, "none"),
       moving: new Crowd({ sizes: p.things, moves: true }, MOVE, lux, 16, "live"),
-      own: new Crowd({ sizes: p.town, moves: true, rooms: true, rust: !!this.place?.floats }, roams, lux, 96, "live"),
+      own: new Crowd({ sizes: p.town, moves: true, rooms: true, rust: !!this.place?.floats }, roams, lux, 180, "live"),
       stirs: new Crowd({ sizes: p.town, rooms: true, cloth: true }, stirs, lux, 900),
     };
     this.crowds.town.bricks = true;

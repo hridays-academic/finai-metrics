@@ -41,7 +41,7 @@ export function rimOf(m: Mesa) {
     const b = a - turn;
     const [s, c] = [Math.abs(Math.sin(b)) / rx, Math.abs(Math.cos(b)) / rz];
     const box = 1 / (s ** 3.4 + c ** 3.4) ** (1 / 3.4);
-    return box * (1 + 0.1 * Math.sin(b * 3 + seed) + 0.07 * Math.sin(b * 5 + seed * 2.3) + 0.035 * Math.sin(b * 11 + seed * 4.1));
+    return box * (1 + 0.1 * Math.sin(b * 3 + seed) + 0.08 * Math.sin(b * 5 + seed * 2.3) + 0.055 * Math.sin(b * 11 + seed * 4.1) + 0.03 * Math.sin(b * 19 + seed * 1.7));
   };
 }
 /** Inside its cliffs (below 1), at them (1), or out on its rubble. */
@@ -110,11 +110,13 @@ export function mesa(s: Sheet, m: Mesa, k: Strata) {
   for (let i = 0; i < n; i++) {
     const [a0, a1] = [turnAt(t0), turnAt(t0 + wide[i] / all)];
     t0 += wide[i] / all;
-    const out = (r(i, 12) - 0.5) * 3.6 * Math.sqrt(coarse);
+    const out = (r(i, 12) - 0.5) * 6.4 * Math.sqrt(coarse);
+    // (Here and there the top has fallen away: a step lower, and the piece that is left stands further back.)
+    const lost = r(i, 16) > 0.76 && bands.length > 3 ? 1 : 0;
     let back = 0;
     for (let b = 1; b < bands.length; b++) {
       const [share, colour, step] = bands[b];
-      back += step * Math.sqrt(coarse);
+      back += step * Math.sqrt(coarse) + (lost && b === bands.length - 1 ? 4 : 0);
       const last = b === bands.length - 1;
       const [y0, y1] = [bands[b - 1][0] * k.full - (b === 1 ? 1.5 : 0.02), share * k.full + (last ? (r(i, 13) - 0.4) * 0.9 : 0)];
       const d = (a: number, lean: number) => rim(a) + out - back + (r(i, b, 14) - 0.5) * 0.7 - lean;
@@ -133,7 +135,8 @@ export function mesa(s: Sheet, m: Mesa, k: Strata) {
     const [a, b] = [(i / m2) * TAU, ((i + 1) / m2) * TAU];
     const f = (q: number, g: number) => Math.max(rim(q) - total - g, deep * 0.2);
     s.quad(at(a, f(a, 3), y - 0.25), at(b, f(b, 3), y - 0.25), [x, y - 0.05, z], [x, y - 0.05, z], k.what, [cap, cap, tone(cap, 1.04), tone(cap, 1.04)], true, flat);
-    s.quad(at(a, f(a, 3.4), 0), at(b, f(b, 3.4), 0), at(b, f(b, 3.4), y - 0.3), at(a, f(a, 3.4), y - 0.3), k.what, own(tone(k.bands[1][1], 0.5)), false);
+    const under = bands[Math.max(1, bands.length - 2)][0] * k.full;
+    for (const [y0, y1, c] of [[0, under, tone(k.bands[1][1], 0.5)], [under, y - 0.3, tone(bands[bands.length - 1][1], 0.86)]]) s.quad(at(a, f(a, 3.4), y0), at(b, f(b, 3.4), y0), at(b, f(b, 3.4), y1), at(a, f(a, 3.4), y1), k.what, own(c), false);
   }
 }
 /** How high the top of one is. */
