@@ -4,6 +4,7 @@
 //
 // The usual and far sizes come first (a town can stand after about 3 MB); the
 // close ones follow quietly while you think.
+import { fetchAhead } from "./unpack";
 import { skyLoad } from "../../lib/skyLoad";
 import { Color, CustomBlending, DoubleSide, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, type Material, PlaneGeometry, ShaderMaterial, SrcColorFactor, Vector3, Vector4, ZeroFactor, type BufferGeometry, type Camera, type DataTexture, type Object3D, type PerspectiveCamera, type IUniform, type Scene, type WebGLRenderer } from "three";
 import { Crowd, type Piece } from "./city";
@@ -247,9 +248,11 @@ export class Land {
   }
 
   /** The close sizes (or, on a weak phone, the usual ones: `q` 1), one parcel at a time, nearest things first. `calm` waits for a quiet moment, and says no once the world is gone. */
-  async closer(calm: () => Promise<boolean>, came: () => void, q = 0) {
+  async closer(calm: () => Promise<boolean>, came: () => void, q = 0, phone = false) {
     const order = [["green", ["green"]], ["things", ["things", "moving"]], ["town", ["town", "own", "stirs"]], ["traffic", ["cars", "wheels"]], ["folk", []]] as const;
     for (const [n, to] of order) {
+      if (phone) await fetchAhead(`${fileOf(n, this.place)}${q}.glb`);
+      if (phone && !(await calm())) return;
       const m = await loadModel(`${fileOf(n, this.place)}${q}.glb`, this.lux).catch(() => null);
       if (!m || !(await calm())) return;
       if (n === "folk") {

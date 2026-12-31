@@ -3,7 +3,7 @@
 // drawn as many times as the town needs in a single call. For every picture
 // each copy is asked how large it looks: close, usual, far, or not in sight at
 // all, and then it isn't drawn.
-import { BufferAttribute, DynamicDrawUsage, FrontSide, Frustum, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Sphere, Vector3, type BufferGeometry, type Camera, type Object3D } from "three";
+import { BufferAttribute, BufferGeometry, DynamicDrawUsage, FrontSide, Frustum, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Sphere, Vector3, type Camera, type Object3D } from "three";
 import type { Lux, Skin } from "./lux";
 import type { Model } from "./real";
 import { apart, comes, goes, smooth, span, when, type Rect } from "./wave";
@@ -53,6 +53,16 @@ const UP = new Vector3(0, 1, 0);
 const swell = (k: number) => (k >= 1 ? 1 : k * (1 + 0.35 * Math.sin(k * Math.PI) * k));
 const SWAP = 0.4; // seconds
 
+/** The same shape under another name: its lists are the very same ones, so neither the page nor the graphics card holds them twice. */
+function share(from: BufferGeometry): BufferGeometry {
+  const g = new BufferGeometry();
+  g.index = from.index;
+  for (const k in from.attributes) g.setAttribute(k, from.attributes[k]);
+  g.boundingBox = from.boundingBox;
+  g.boundingSphere = from.boundingSphere;
+  return g;
+}
+
 /** The meshes called `name` in a model, in real sizes and back in the middle (they are baked standing in a row). */
 export function partsOf(m: Model, name: string): Part[] {
   const out: Part[] = [];
@@ -63,7 +73,8 @@ export function partsOf(m: Model, name: string): Part[] {
     while (up && up.name !== `${name}-body`) up = up.parent;
     if (!up) return;
     const from = o.geometry as BufferGeometry;
-    const g = from.clone();
+    // (Only the corners' places and directions are worked out anew: everything else is shared, not copied. It is a lot of memory on a phone.)
+    const g = share(from);
     const p = from.getAttribute("position");
     const n = from.getAttribute("normal");
     const pos = new Float32Array(p.count * 3);
@@ -241,7 +252,7 @@ export class Crowd {
   }
 
   private setOf(p: Part): Set_ {
-    const g = p.geo.clone();
+    const g = share(p.geo);
     const tint = new InstancedBufferAttribute(new Float32Array(this.max * 4), 4).setUsage(DynamicDrawUsage) as InstancedBufferAttribute;
     g.setAttribute("iTint", tint);
     const mesh = new InstancedMesh(g, this.mat(p.skin), this.max);

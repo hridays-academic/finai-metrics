@@ -423,6 +423,11 @@ Every place, now and later, is checked against this before it is shown to Hriday
 
 13. The horizon is made, not painted: real ridges, cliffs or shores, sharp at full size, with thin air only on the farthest (phase 38).
 14. From the air, the ground is clear and could only be this place (phase 39).
+15. **The country behind the town (phase 46).** Three clear layers behind every town: near country with real things in it, a middle layer with its own shapes, and a clean, crisp far
+edge against the sky. Edges stay sharp: distance is a slightly cooler, lighter colour, never blur and never grey-white haze, and the far edge is still clearly darker than the sky. The ground
+carries on and thins out (fields, trees, paths, rocks, water); it never stops where the town stops. Hills have form: a lit side and a shaded side, folds, ridges that overlap, things standing
+on them. The colours come from the same family as the foreground. Judge it from the start, the middle, the full city and the air, by day and by night. `places/country.ts` has the shared parts
+(rings of woods, a stream, a path); `farHaze` on a place says how much air its farthest things get (0.3 or less keeps them crisp).
 
 **The building standard (Phase 38, 28 Dec 2026).** Always judged in one picture with your own shed or store. "A building fails if it looks like it came from a cheaper game."
 

@@ -1,4 +1,8 @@
 // The page's side of unpack.worker.ts, in the shape GLTFLoader asks for.
+
+/** Fetches files without opening them: they wait in the browser's own store, so they can be opened later, in a quiet moment, without waiting for the line. */
+export const fetchAhead = (...urls: string[]) => Promise.all(urls.map((u) => fetch(u).then((r) => r.arrayBuffer()).catch(() => null)));
+
 type Done = { ok: (out: Uint8Array) => void; no: (e: Error) => void };
 let workers: Worker[] = [];
 const waiting = new Map<number, Done>();

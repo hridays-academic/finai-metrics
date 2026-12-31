@@ -312,10 +312,35 @@ class Canals extends Upland {
     for (let i = 0; i < (o.lean ? 1 : 3); i++) this.out.movers.push({ kind: i === 1 ? "waterbus" : "cargoboat", tint: CLOTH[(i * 2 + 1) % 6], at: (t, m) => lap(m, t * 1.6 + i * 1.4 * s, s, z - 12, z + 8, t * 0.4 + i, 0.5, WET - 0.01) });
     // Once you stand high enough to see over it all: boats on their way across the lagoon beyond, each drawing its line on the water.
     if (o.type < 5 || o.lean) return;
+    this.lagoon(all[0].z0);
     const out = all[0].z0 - 26;
     for (let i = 0; i < 6; i++) {
       const [r, near] = [110 + (i % 3) * 46, out - i * 27];
       this.out.movers.push({ kind: i % 3 === 1 ? "waterbus" : "cargoboat", tint: CLOTH[(i * 2) % 6], at: (t, m) => lap(m, t * (2.2 + (i % 2)) + i * 1.7 * r, r, near - 22, near, t * 0.35 + i, 0.5, WET - 0.01, (i % 2 ? 70 : -70)) });
+    }
+  }
+
+  /** Small islands out in the lagoon, each a village with its bell tower: the last thing before the sky is roofs and trees, not bare water (phase 46). */
+  private lagoon(from: number) {
+    const [B, G] = [this.out.build, this.out.green];
+    for (let i = 0; i < 11; i++) {
+      const [x, z] = [(i - 5) * 92 + (chance(i, 61) - 0.5) * 50, from - 215 - (i % 3) * 92 - chance(i, 62) * 30];
+      const half = 17 + chance(i, 63) * 17;
+      const q = { x0: x - half, x1: x + half, z0: z - 24, z1: z };
+      (this.out as Cutted).isles!.push(q);
+      this.patch(q.x0, q.z0, q.x1, q.z1, 0, i % 3 ? "square" : "grass");
+      this.patch(q.x0, q.z1 - 0.7, q.x1, q.z1, 0.02, "stone", COPE, 0.1);
+      const tall = i % 2 ? 0 : 1;
+      let n = i * 5;
+      for (let at = q.x0 + 1; ; n++) {
+        const kind = n % 5 === 2 + tall ? "clockHouse" : ["tallHouse", "gardenHouse", "palace", "cafeHouse"][n % 4];
+        const s = kind === "clockHouse" ? 2.1 : 1.35;
+        const w = TOWN.size[kind][0] * s;
+        if (at + w > q.x1 - 5) break;
+        this.put(B, kind, at + w / 2, z - 9 * s, { s, tint: TOWN.walls[kind][n % TOWN.walls[kind].length] });
+        at += w + (chance(n, 64) < 0.4 ? 4 : 0.6);
+      }
+      for (let k = 0; k < 5; k++) this.put(G, "cypress", k < 3 ? q.x1 - 1.5 - k * 1.5 : q.x0 + 1.5 + (k - 3) * 2, z - 14 - k * 2, { s: 1.7 + chance(i, k, 65) * 0.7, ry: k });
     }
   }
 
@@ -495,7 +520,7 @@ export const place: Place = {
     for (let x = -1200; x < 1200; x += 200) for (let q = -1500; q < 400; q += 190) s.quad([x, BED, q + 190], [x + 200, BED, q + 190], [x + 200, BED, q], [x, BED, q], "sand", 0x4f7060);
     return { banks: s.build() as BufferGeometry, water: seaSheet(-1150, 1150, -1500, Math.ceil(z + w + 1)), level: WET, shelter: [back - 200, back - 80] };
   },
-  farHaze: 0.6,
+  farHaze: 0.3,
   far() {},
   sky: { day: [0x2a8ae4, 0x78c6f2, 0xd8eef2], dusk: [0x43388c, 0xf07a7a, 0xffc07a], ground: 0xc8d4c0, clouds: 6 },
   plot: { earth: [0xdac6ac, 0xc9b498], path: "paving", sea: true },

@@ -1,7 +1,7 @@
 // Pilot check (30 Dec): Skyline as a phone gets it. This is not a real phone: the graphics chip and the memory are this computer's.
 //   node scripts/skyline/phone.mjs <base> <out dir> <android|iphone> <day> "<answer|answer>answer again|...>" [light|dark]
 // android: Chrome, 412x915, processor slowed 4 times (CPU=), slow 4G: 1.6 Mbit/s, 150 ms (NET=0 for none), and it says it is a
-// mid-range phone (Adreno 610, 4 GB), so the game treats it as one. iphone: WebKit, 390x844, no slowing (WebKit has no way to).
+// mid-range phone (Adreno 610, 4 GB), so the game treats it as one (MEM=8: a good one, Adreno 740). iphone: WebKit, 390x844, no slowing (WebKit has no way to).
 // It types like a person, with a drawn keyboard over the page, and says when things came, what was fetched, how the clock ran,
 // how smooth the flights were and how much memory the browser took. SKIP=1 taps to skip the flights.
 import { chromium, webkit } from "playwright";
@@ -22,7 +22,7 @@ await c.addInitScript(({ m, weak }) => {
     Object.defineProperty(navigator, "deviceMemory", { get: () => weak });
     Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 });
     const was = WebGL2RenderingContext.prototype.getParameter;
-    WebGL2RenderingContext.prototype.getParameter = function (k) { return k === 0x9246 ? "ANGLE (Qualcomm, Adreno (TM) 610, OpenGL ES 3.2)" : k === 0x9245 ? "Google Inc. (Qualcomm)" : was.call(this, k); };
+    WebGL2RenderingContext.prototype.getParameter = function (k) { return k === 0x9246 ? (weak > 4 ? "ANGLE (Qualcomm, Adreno (TM) 740, OpenGL ES 3.2)" : "ANGLE (Qualcomm, Adreno (TM) 610, OpenGL ES 3.2)") : k === 0x9245 ? "Google Inc. (Qualcomm)" : was.call(this, k); };
   }
 }, { m: mode, weak: android ? +(process.env.MEM ?? 4) : 0 });
 const p = await c.newPage();
@@ -47,6 +47,8 @@ const memory = async () => {
   const heap = await p.evaluate(() => (performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null));
   return `page ${Math.round(mine.filter((k) => /renderer|WebContent/i.test(k.cmd) && !/gpu-process/.test(k.cmd)).reduce((a, k) => Math.max(a, k.mb), 0))} MB, graphics ${Math.round(mine.filter((k) => /gpu-process|WebKit\.GPU/i.test(k.cmd)).reduce((a, k) => a + k.mb, 0))} MB${heap ? `, script ${heap} MB` : ""}`;
 };
+// The most it has taken at any moment, looked at twice a second: that is what an iPhone ends a page for.
+let most = 0; const peak = setInterval(() => { const x = kids().filter((k) => !before.has(k.pid) && /renderer|gpu|WebContent|WebKit\.GPU|GPU/i.test(k.cmd)).reduce((a, k) => a + k.mb, 0); if (x > most) { most = x; mostAt = at(); } }, 500); let mostAt = 0; peak.unref();
 const watch = () => p.evaluate(() => { window.__f = []; window.__on = true; const go = (t) => { window.__f.push(t); if (window.__on) requestAnimationFrame(go); }; requestAnimationFrame(go); });
 const stop = () => p.evaluate(() => { window.__on = false; const f = window.__f, g = f.slice(1).map((t, i) => t - f[i]), all = g.reduce((a, x) => a + x, 0); return `${(1000 * g.length / all).toFixed(1)} a second over ${(all / 1000).toFixed(1)} s, longest stop ${Math.round(Math.max(...g))} ms, stops over 200 ms: ${g.filter((x) => x > 200).length}`; });
 const keyboard = (on) => p.evaluate(({ on, h }) => {
@@ -62,7 +64,7 @@ await p.waitForSelector(".sky-intro .btn-play", { timeout: 180000 }); await firs
 console.log(at(), "s  the card with Play is here;", await p.evaluate(() => ["is-3d", "is-stills", "is-loading"].find((k) => document.querySelector(`.world-back.${k}`))), Math.round(bytes / 1024), "KB so far", JSON.stringify(Object.fromEntries(Object.entries(got).map(([k, v]) => [k, Math.round(v / 1024)]))));
 await p.waitForTimeout(800); await shot("1-intro");
 console.log("      device:", await p.evaluate(() => window.sky?.report()));
-if (process.env.LOAD) { console.log("memory:", await memory()); await p.waitForTimeout(+process.env.LOAD); console.log(at(), "s ", Math.round(bytes / 1024), "KB; memory:", await memory(), "|", await p.evaluate(() => window.sky?.report())); await b.close(); process.exit(0); }
+if (process.env.LOAD) { console.log("memory:", await memory()); await p.waitForTimeout(+process.env.LOAD); console.log(at(), "s ", Math.round(bytes / 1024), "KB; memory:", await memory(), `most ${Math.round(most)} MB at ${mostAt} s`, "|", await p.evaluate(() => window.sky?.report())); await b.close(); process.exit(0); }
 await p.tap(".sky-intro .btn-play");
 for (const [i, turn] of said.split("|").entries()) {
   const a0 = Date.now();
@@ -109,5 +111,5 @@ if (said.split("|").length === 5) {
   await p.tap("#sky-tab-best"); await p.waitForTimeout(500); await shot("9-best");
   console.log("end:", (await p.evaluate(() => document.querySelector(".sky-end")?.innerText.replace(/\s*\n\s*/g, " / ").slice(0, 700))));
 }
-console.log(at(), "s  finished;", Math.round(bytes / 1024), "KB in all;", bad ? `${bad} problems` : "no problems");
+console.log(`most memory: ${Math.round(most)} MB at ${mostAt} s`); console.log(at(), "s  finished;", Math.round(bytes / 1024), "KB in all;", bad ? `${bad} problems` : "no problems");
 await b.close(); process.exit(bad ? 1 : 0);

@@ -455,14 +455,21 @@ async function pour(r: WebGLRenderer, whole: ImageBitmap, t: Texture, rest: numb
     }
     r.state.unbindTexture();
   }
+  whole.close(); // (the graphics card has it: the page's own copy, up to 16 MB, goes)
 }
 
-export async function loadBaked(base: string, darkMax: number, to: WebGLRenderer | null = null, rest = 0): Promise<Baked> {
+/** `half`: half as wide and half as high, a quarter of the memory (phones: their picture of a building is no wider than that). */
+export async function loadBaked(base: string, darkMax: number, to: WebGLRenderer | null = null, rest = 0, half = false): Promise<Baked> {
   const one = async (u: string) => {
     // Unpacked off to the side: done while drawing, one of these stops the picture for a tenth of a second.
     const r = await fetch(u);
     if (!r.ok) throw new Error(u);
-    const whole = await createImageBitmap(await r.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+    let whole = await createImageBitmap(await r.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+    if (half && whole.width > 1024) {
+      const big = whole;
+      whole = await createImageBitmap(big, { resizeWidth: big.width / 2, resizeHeight: big.height / 2, resizeQuality: "high", colorSpaceConversion: "none", premultiplyAlpha: "none" });
+      big.close();
+    }
     const t = new Texture(whole);
     t.colorSpace = LinearSRGBColorSpace;
     t.minFilter = LinearMipmapLinearFilter;
@@ -483,6 +490,8 @@ export interface Model {
   /** Named places (a door, a lamp), in the model's own space. */
   marks: Map<string, { at: Vector3; extra: Record<string, unknown> }>;
   gltf: GLTF;
+  /** Its light, when it was traced beforehand. */
+  baked?: Baked;
 }
 
 export async function loadModel(url: string, light: { material(skin: Skin, baked: Baked | null, wear?: { rooms?: boolean; pool?: boolean }): Material }, baked: Baked | null = null, pool = false): Promise<Model> {

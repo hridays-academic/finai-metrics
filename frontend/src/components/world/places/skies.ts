@@ -3,7 +3,7 @@
 // others, at every height, packed with stone and timber houses; streams run off
 // them and fall into cloud. Below is more sky, with banks of brick cloud in it.
 // Nobody drives up here: people walk, and airships do the rest.
-import type { BufferGeometry } from "three";
+import { Matrix4, type BufferGeometry } from "three";
 import { fallsOf, type Fall } from "../falls";
 import { Sheet } from "../ground";
 import { chance, FRONT, stroll } from "../plan";
@@ -339,6 +339,18 @@ class Skies extends Quarter {
         pose(m, x, yy + Math.sin(t * 0.2 + i) * 1.2, z, Math.atan2(-(z2 - z), x2 - x), 0, Math.sin(t * 0.17 + i) * 0.02);
       } });
     }
+    // Small rocks on their own beside the islands: they rise and sink by a hand's width, and turn a little.
+    for (let i = 0; i < (lean ? 2 : 7); i++) {
+      const [ax, az, up, s] = [[-1.5, 0.72, 0.5, 1.1], [-1.8, 0.1, -5, 1.7], [1.6, 0.8, -3, 1.3], [1.7, -0.2, 5, 0.9], [-1.5, -1.3, 7, 1.5], [1.9, -1.2, -7, 2], [-2.1, -0.7, 4, 0.8]][i];
+      const [x, z] = [home.cx + ax * big, home.cz + az * big];
+      if ([home, ...isles].some((I) => Math.hypot(x - I.cx, z - I.cz) < I.rim(Math.atan2(x - I.cx, z - I.cz)) + 5 * s)) continue;
+      const at = new Matrix4();
+      const size = new Matrix4().makeScale(s, s, s);
+      M.push({ kind: "skypebble", at: (t, m) => {
+        pose(at, x, up + Math.sin(t * 0.42 + i * 1.9) * 0.16, z, i * 1.3 + Math.sin(t * 0.09 + i) * 0.12, 0, Math.sin(t * 0.31 + i) * 0.018);
+        m.multiplyMatrices(at, size);
+      } });
+    }
     for (let i = 0; i < (lean ? 1 : 3); i++) {
       const [ax, az, r, up] = [[0.7, 1.1, 0.8, -13], [-2, -0.6, 1.2, -18], [-1, -3.4, 1.6, 26]][i];
       const v = (i % 2 ? -1 : 1) * 0.06;
@@ -356,7 +368,7 @@ export const place: Place = {
   hangs: true,
   base: "/models/places/skies",
   folk: { own: ["airpilot", "kitemaker", "windkeeper"], town: ["tee", "saree", "denim"] },
-  movers: ["airship", "skybirds", "drift"],
+  movers: ["airship", "skybirds", "drift", "skypebble"],
   stirs: ["skygrass", "skytree", "skyblossom"],
   ground: {
     grass: [9, 0x8cc65c, 0.95],

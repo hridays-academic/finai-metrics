@@ -284,6 +284,7 @@ export class WorldEngine {
     this.bare = softwareGl(gl);
     const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
     this.light = this.bare || (pref !== "high" && isWeak({ small: smallScreen(), touch: nav.maxTouchPoints > 0, memory: nav.deviceMemory, chip: chipOf(gl), saves: nav.connection?.saveData }));
+    this.early = !this.light && smallScreen() && (nav.maxTouchPoints > 0 || matchMedia("(pointer: coarse)").matches);
     this.choose(pref);
     this.quality = this.pace.step.quality;
     const low = this.quality === "low";
@@ -320,6 +321,7 @@ export class WorldEngine {
     this.mats.wear(this.lux);
     this.heroes = new Heroes(this.lux);
     this.heroes.lean = this.light;
+    this.heroes.early = this.early;
     this.upgrades = new Upgrades(this.lux);
     this.upgrades.lean = this.light;
 
@@ -368,6 +370,10 @@ export class WorldEngine {
       on("pointerup", this.onUp);
       on("pointercancel", () => (this.drag = null));
     }
+    // A phone short of memory takes the graphics back: still pictures at once, and 3D again at the next chance.
+    const lost = () => !this.disposed && this.opts.onSlow?.();
+    this.canvas.addEventListener("webglcontextlost", lost);
+    this.offs.push(() => this.canvas.removeEventListener("webglcontextlost", lost));
     document.addEventListener("visibilitychange", this.onVisible);
     this.offs.push(() => document.removeEventListener("visibilitychange", this.onVisible));
     const shown = new Promise<void>((ok) => (this.shown = ok));
@@ -389,7 +395,7 @@ export class WorldEngine {
       await wanted;
       if (this.disposed) return;
     }
-    const [parcels] = await Promise.all([fetchLand(this.lux, place, this.light, this.light && !this.bare).catch(() => ((place = null), fetchLand(this.lux))), skyLoad.wait("models", this.heroes.load(buildingFor(this.opts.level ?? 0)))]);
+    const [parcels] = await Promise.all([fetchLand(this.lux, place, this.light, (this.light && !this.bare) || this.early).catch(() => ((place = null), fetchLand(this.lux))), skyLoad.wait("models", this.heroes.load(buildingFor(this.opts.level ?? 0)))]);
     if (this.disposed) return;
     if (!this.tiny || place !== this.where) this.wearPlace(place);
     this.land = new Land(this.lux, parcels, { people: 190, place });
@@ -407,7 +413,54 @@ export class WorldEngine {
     if (!this.tiny) this.begin();
     if (!this.opts.quiet && !this.plane) void this.board().catch(() => undefined); // (no plane: the camera still flies)
     if (!this.opts.quiet) void this.upgrades.load().then(() => this.shelve(), () => undefined);
-    if (!this.bare) window.setTimeout(() => void this.land.closer(this.calm, () => (this.cold = [...(this.cold ?? this.effects()), ...this.land.samples()]), this.light ? 1 : 0), this.light ? 0 : 300);
+    const came = () => (this.cold = [...(this.cold ?? this.effects()), ...this.land.samples()]);
+    if (this.early) void this.sharpen().then(() => this.land.closer(this.calm, came, 1, true)).then(() => this.sharpen()).then(() => (this.disposed ? undefined : this.land.closer(this.calm, came, 0, true)));
+    else if (!this.bare) window.setTimeout(() => void this.land.closer(this.calm, came, this.light ? 1 : 0), this.light ? 0 : 300);
+  }
+
+  /** A phone that isn't a weak one: Play comes with the light models, and the full ones take their places one by one while nothing moves (31 Dec). */
+  private early = false;
+  private sharpening: Promise<void> | null = null;
+  private wants = new Set<number>();
+  private sharpen(): Promise<void> {
+    return (this.sharpening ??= this.sharper().finally(() => (this.sharpening = null)));
+  }
+  private async sharper() {
+    const failed = new Set<number>();
+    if (!(await this.calm())) return;
+    this.heroes.forget(new Set([this.builtType, ...this.wants]));
+    for (;;) {
+      // Yours first, then those the next answer could lead to.
+      const type = [this.builtType, ...this.stock.keys()].find((t) => !failed.has(t) && !this.heroes.isFine(t));
+      if (type === undefined) return;
+      if (!(await this.heroes.finer(type, this.calm))) failed.add(type);
+      if (failed.has(type)) continue;
+      if (!(await this.calm())) return;
+      const s = this.stock.get(type);
+      if (!s && this.builtType !== type) continue;
+      const b = this.heroes.make(type);
+      if (!b) return;
+      // Out of sight first, drawn once, so the change itself costs nothing.
+      b.group.visible = false;
+      this.scene.add(b.group);
+      this.cold = [...(this.cold ?? this.effects()), ...this.rebuild.prepare(b), b.group];
+      this.kick();
+      for (let i = 0; i < 60 && !this.settled; i++) if (!(await this.calm())) return;
+      if (this.builtType === type) {
+        this.stock.set(type, { ...this.stock.get(type), b });
+        this.fresh = true;
+        this.place(this.level);
+      } else if (this.stock.has(type)) {
+        // (The same entry: its town may still be on the way.)
+        const was = this.stock.get(type)!;
+        was.b.group.removeFromParent();
+        scrap(was.b.group);
+        was.b = b;
+      } else {
+        b.group.removeFromParent();
+        scrap(b.group);
+      }
+    }
   }
   private begin() {
     this.lastTick = 0;
@@ -707,10 +760,11 @@ export class WorldEngine {
     return this.quality === "high" ? "fine" : this.quality === "medium" ? "plain" : "low";
   }
 
-  /** A weak phone: it waited long enough, so the loading scene opens at once, without its show. */
+  /** A weak phone, or any phone on a slow line: it waited long enough, so the loading scene opens at once, without its show. */
   get isLight(): boolean {
-    return this.light;
+    return this.light || (this.early && performance.now() - this.made0 > 8000);
   }
+  private made0 = performance.now();
   get qualityNow(): Quality {
     return this.quality;
   }
@@ -805,7 +859,7 @@ export class WorldEngine {
     const dpr = window.devicePixelRatio || 1;
     const sizes = this.land ? this.land.drawn() : [0, 0, 0];
     const hz = Math.round(1000 / this.pace.last);
-    return `${this.bare ? "No graphics card, " : this.light ? "Light, " : ""}${this.quality} ${this.pace.at + 1} of ${this.pace.list.length} · drawn ${c.width}x${c.height}, moving ${Math.round(this.vw * this.fine)}x${Math.round(this.vh * this.fine)}, screen ${Math.round(window.innerWidth * dpr)}x${Math.round(window.innerHeight * dpr)} · near ${sizes[0]}, middle ${sizes[1]}, far ${sizes[2]} · light picture ${this.heroes.lightSize(this.builtType)}, shadows ${this.shadowPx()} · ${hz} a second · change: ${this.pace.why}`;
+    return `${this.bare ? "No graphics card, " : this.light ? "Light, " : this.early ? "Phone, " : ""}${this.quality} ${this.pace.at + 1} of ${this.pace.list.length} · drawn ${c.width}x${c.height}, moving ${Math.round(this.vw * this.fine)}x${Math.round(this.vh * this.fine)}, screen ${Math.round(window.innerWidth * dpr)}x${Math.round(window.innerHeight * dpr)} · near ${sizes[0]}, middle ${sizes[1]}, far ${sizes[2]} · light picture ${this.heroes.lightSize(this.builtType)}, shadows ${this.shadowPx()} · ${hz} a second · change: ${this.pace.why}`;
   }
 
   // ---------- Size and framing ----------
@@ -1216,6 +1270,8 @@ export class WorldEngine {
     want.delete(this.builtType);
     for (const [type, s] of this.stock) if (!want.has(type)) this.unstock(type, s);
     this.job = this.ahead([...want]);
+    this.wants = want;
+    if (this.early && this.isWhole) void this.sharpen();
   }
   private unstock(type: number, s: { b: Built; town?: Ready }) {
     s.b.group.removeFromParent();

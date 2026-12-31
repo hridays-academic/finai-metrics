@@ -81,6 +81,37 @@ def skyrock(s):
     s.lay(2.6, 1.8, 1.2)
 
 
+def skypebble(s):
+    """A small island on its own: grass on top, blocks of rock that narrow below, a bush (y 0 is the grass)."""
+    def block(x, z, r, y0, y1, lx, lz, c, n=6, foot=0.62, turn=0.0):
+        a = np.arange(n) / n * TAU + turn
+        T = [(x + math.cos(q) * r, y0, z + math.sin(q) * r) for q in a]
+        M = [(x + lx + math.cos(q) * r * foot, y1 + 0.18 * math.sin(q * 3 + turn), z + lz + math.sin(q) * r * foot) for q in a]
+        for q in range(n):
+            w = (q + 1) % n
+            s.quad(T[q], T[w], M[w], M[q], Tone(c, "clean", 0.95))
+        for q in range(1, n - 1):  # (its foot)
+            s.add(np.array([M[0], M[q], M[q + 1]]), np.tile([0, -1.0, 0], (3, 1)), np.array([(0, 0), (0.3, 0), (0.15, 0.3)]), np.array([[0, 1, 2]]), Tone(c, "clean", 0.95))
+    BROWN, GREY = (0x7a563c, 0x8a6446, 0x6a4a36), (0x857a86, 0x6f6676, 0x978c94)
+    block(0, 0, 2.05, -0.1, -1.3, 0, 0, BROWN[0], 9, 0.96)
+    for i in range(7):
+        q = i / 7 * TAU + 0.3
+        r = 1.35 + 0.12 * (i % 3)
+        block(math.sin(q) * r, math.cos(q) * r, 0.86, -0.55 - 0.2 * (i % 2), -2.3 - 0.75 * ((i * 0.618) % 1), -math.sin(q) * 0.42, -math.cos(q) * 0.42, (BROWN + GREY)[(i * 2) % 6], 5 + i % 2, 0.7, i)
+    for i in range(3):
+        q = i / 3 * TAU + 0.9
+        block(math.sin(q) * 0.55, math.cos(q) * 0.55, 0.8, -1.9, -3.7 - 0.6 * i, -math.sin(q) * 0.25, -math.cos(q) * 0.25, GREY[i], 6, 0.5, i)
+    n = (18, 12, 8)[s.q]
+    rim = [(math.cos(k / n * TAU) * (2.2 + 0.18 * math.sin(k * 2.4)), math.sin(k / n * TAU) * (2.2 + 0.18 * math.cos(k * 1.7))) for k in range(n)]
+    G = Tone(0x86bc58, "turf", 0.95)
+    for k in range(n):
+        (x0, z0), (x1, z1) = rim[k], rim[(k + 1) % n]
+        s.quad((x0, 0.02, z0), (x1, 0.02, z1), (x1 * 0.97, -0.34, z1 * 0.97), (x0 * 0.97, -0.34, z0 * 0.97), Tone(0x6aa24a, "turf", 0.95))
+        s.add(np.array([(0, 0.16, 0), (x1, 0.02, z1), (x0, 0.02, z0)]), np.tile([0, 1.0, 0], (3, 1)), np.array([(0, 0), (x1 / 4, z1 / 4), (x0 / 4, z0 / 4)]), np.array([[0, 1, 2]]), G)
+    crown(s.m, s.q, [((-0.9, 0.72, -0.3), 0.66), ((-0.35, 0.55, 0.1), 0.44), ((1.1, 0.42, 0.5), 0.36)], LEAF2, 0.19, (3.0, 2.6, 1.0)[s.q], 0.8)
+    s.lay(5, 4, 1.5)
+
+
 def skylamp(s):
     """An iron lamp on a stone foot, its lantern hung from an arm."""
     s.box(-0.24, 0, -0.24, 0.48, 0.42, 0.48, FOOTST, b=0.05, n=n_(s), skip="y")
@@ -233,7 +264,7 @@ def skybirds(s):
     s.lay(8, 13, 1)
 
 
-THINGS = {f.__name__: (f, True) for f in (*NEAR, skytree, skypine, skyblossom, cloudbush, skygrass, skyrock, skylamp, skybench, whiterail, baskets, skycrystal, skyroots, airship, skybirds)}
+THINGS = {f.__name__: (f, True) for f in (*NEAR, skytree, skypine, skyblossom, cloudbush, skygrass, skyrock, skypebble, skylamp, skybench, whiterail, baskets, skycrystal, skyroots, airship, skybirds)}
 for f in (*BLOCKS, banka, bankb, bankc, drift):
     THINGS[f.__name__] = (f, False)
 

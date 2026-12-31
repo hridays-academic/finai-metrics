@@ -2,6 +2,7 @@
 // brings its walls, its rooms and two pictures of its light; this file gives
 // it the day's colours and goods, and says what moves, what opens and what
 // can be tapped. Until a model has arrived, buildings.ts stands in for it.
+import { fetchAhead } from "./unpack";
 import { Box3, CircleGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3, Color, type Object3D } from "three";
 import type { Built } from "./buildings";
 import { Kit, S, type Tap } from "./kit";
@@ -161,6 +162,7 @@ function windowTaps(list: Pane[], group: Group): Tap[] {
 
 export class Heroes {
   private windows: Record<string, Pane[]> = {};
+  private fineCars = false;
   private kept = new Map<string, Model>();
   private asked = new Map<string, Promise<boolean>>();
   /** Slow machines: the plain versions. */
@@ -174,9 +176,16 @@ export class Heroes {
     this.base = own ? `/models/${place}/` : "/models/";
   }
 
-  private key(type: number) {
+  /** Phones: the plain version of a building comes first, the finer one quietly after it (`finer`), its light picture half as wide. */
+  early = false;
+
+  private key(type: number, lean = this.lean || this.early) {
     const f = this.facts[type];
-    return f ? f.name + (this.lean ? "-lean" : "") : "";
+    return f ? f.name + (lean ? "-lean" : "") : "";
+  }
+  /** The best version that is here. */
+  private best(type: number) {
+    return (!this.lean && this.kept.get(this.key(type, false))) || this.kept.get(this.key(type));
   }
   private light = new Map<string, number>();
   /** How many pixels wide the baked light of this building is (0: worked out as it is drawn). */
@@ -185,7 +194,7 @@ export class Heroes {
   }
   has(type: number): boolean {
     if (type === 8) return this.has(6) && this.has(7);
-    return this.kept.has(this.key(type));
+    return !!this.best(type);
   }
 
   /** Fetches one, if there is one. Says whether it can be used. */
@@ -194,9 +203,46 @@ export class Heroes {
     const key = this.key(type);
     if (!key) return Promise.resolve(false);
     let p = this.asked.get(key);
-    if (!p) this.asked.set(key, (p = this.bring(key, HEROES[type].name, this.lean).catch(() => false)));
+    if (!p) this.asked.set(key, (p = this.bring(key, HEROES[type].name, this.lean || this.early).catch(() => false)));
     return p;
   }
+  /** The full version is here. */
+  isFine(type: number): boolean {
+    if (type === 8) return this.isFine(6) && this.isFine(7);
+    return this.kept.has(this.key(type, false));
+  }
+  /** Fetches the full version of one that stands plainly so far. */
+  async finer(type: number, calm: () => Promise<boolean>): Promise<boolean> {
+    if (type === 8) return (await this.finer(6, calm)) && this.finer(7, calm);
+    const key = this.key(type, false);
+    if (!key || this.lean) return false;
+    if (this.kept.has(key)) return true;
+    const file = this.base + key;
+    await fetchAhead(`${file}.glb`, `${file}-day.webp`, `${file}-night.webp`);
+    if (!(await calm())) return false;
+    return this.bring(key, HEROES[type].name, false).catch(() => false);
+  }
+  /** Phones: buildings that won't be seen again give their memory back. */
+  forget(wanted: Set<number>) {
+    if (wanted.has(8)) wanted = new Set([...wanted, 6, 7]);
+    HEROES.forEach((_, type) => {
+      if (wanted.has(type)) return;
+      for (const lean of [true, false]) this.drop(this.key(type, lean));
+    });
+  }
+  private drop(key: string) {
+    const m = this.kept.get(key);
+    if (!m) return;
+    this.kept.delete(key);
+    this.asked.delete(key);
+    m.root.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      o.geometry.dispose();
+    });
+    m.baked?.day.dispose();
+    m.baked?.dark.dispose();
+  }
+
   private async bring(key: string, name: string, lean: boolean) {
     const b = this.base;
     const panes =
@@ -205,17 +251,19 @@ export class Heroes {
         .then((r) => r.json())
         .then((w: Record<string, Pane[]>) => Object.assign(this.windows, w))
         .catch(() => undefined);
-    const baked = lean ? null : await fetch(`${b}${name}.json`).then((r) => r.json() as Promise<{ max: number }>).then((i) => loadBaked(`${b}${name}`, i.max, this.lux.renderer, this.kept.size ? 20 : 0));
-    if (HEROES.find((f) => f?.name === name)?.cars && !this.kept.has("supercars")) {
+    const baked = lean ? null : await fetch(`${b}${name}.json`).then((r) => r.json() as Promise<{ max: number }>).then((i) => loadBaked(`${b}${name}`, i.max, this.lux.renderer, this.kept.size ? 20 : 0, this.early));
+    if (HEROES.find((f) => f?.name === name)?.cars && !(this.kept.has("supercars") && (lean || this.fineCars))) {
       const c = await loadModel(`/models/supercars${lean ? "-lean" : ""}.glb`, this.lux);
       c.root.traverse((o) => (o.userData.sharedGeo = true));
       this.kept.set("supercars", c);
+      this.fineCars = !lean;
     }
     const m = await loadModel(`${b}${key}.glb`, this.lux, baked, !!HEROES.find((f) => f?.name === name)?.wet);
     if (baked) this.light.set(name, (baked.day.image as ImageBitmap | undefined)?.width || (baked.day.userData.wide as number) || 0);
     dye(m.root);
     m.root.traverse((o) => (o.userData.sharedGeo = true));
     await panes;
+    if (baked) m.baked = baked;
     this.kept.set(key, m);
     return true;
   }
@@ -247,7 +295,7 @@ export class Heroes {
   make(type: number): Built | null {
     if (type === 8) return this.skyline();
     const f = this.facts[type];
-    const m = this.kept.get(this.key(type));
+    const m = this.best(type);
     if (!f || !m) return null;
     const group = new Group();
     group.userData.real = true;

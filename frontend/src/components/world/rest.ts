@@ -198,7 +198,13 @@ export class Rest {
       for (const o of now) o.layers.enable(LAYER);
       camera.layers.set(LAYER);
       r.setRenderTarget(live);
+      // While one kept picture turns into the next, a thing that has just come to rest is in it and drawn over it as well:
+      // a hair nearer, or the two fight and it is seen through for a moment.
+      const e = camera.projectionMatrix.elements;
+      const deep = e[10];
+      if (this.step === "fade") e[10] += 1e-4;
       r.render(scene, camera);
+      e[10] = deep;
       camera.layers.mask = mask;
       for (const o of now) o.layers.disable(LAYER);
       r.autoClear = auto;
