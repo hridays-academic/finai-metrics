@@ -207,3 +207,48 @@ export function stairs(s: Sheet, m: Hill, a: number, half: number, from: number,
     for (const g of [-1, 1]) { const [v, w] = [e(o, g), e(i, g)]; s.quad([v[0], y - 0.6, v[2]], [w[0], y - 0.6, w[2]], w, v, what, tone(colour, 0.7), false); }
   }
 }
+
+/** Low walls of dry stone along a slope's contour lines, one every `every` metres of height: what makes a bare hillside a farmed one. */
+export function dryWalls(s: Sheet, high: (x: number, z: number) => number, [x0, z0, x1, z1]: [number, number, number, number], cell: number, every: number, wall: { tall: number; thick: number; colours: number[]; what: Tone }, clear: (x: number, z: number) => boolean) {
+  const [nx, nz] = [Math.ceil((x1 - x0) / cell), Math.ceil((z1 - z0) / cell)];
+  const H = new Float32Array((nx + 1) * (nz + 1));
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) H[j * (nx + 1) + i] = high(x0 + i * cell, z0 + j * cell);
+  const uphill = (x: number, z: number): V2 => {
+    const e = cell * 0.4;
+    const [a, b] = [high(x + e, z) - high(x - e, z), high(x, z + e) - high(x, z - e)];
+    const l = Math.hypot(a, b) || 1;
+    return [a / l, b / l];
+  };
+  const { tall, thick, colours, what } = wall;
+  const tri = (p: V2[], v: number[]) => {
+    for (let k = Math.max(1, Math.ceil(Math.min(...v) / every)); k * every < Math.max(...v); k++) {
+      const L = k * every;
+      const q: V2[] = [];
+      for (let i = 0; i < 3; i++) {
+        const j = (i + 1) % 3;
+        if (v[i] < L === v[j] < L) continue;
+        const t = (L - v[i]) / (v[j] - v[i]);
+        q.push([p[i][0] + (p[j][0] - p[i][0]) * t, p[i][1] + (p[j][1] - p[i][1]) * t]);
+      }
+      if (q.length < 2 || !clear((q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2)) continue;
+      let [a, b] = q;
+      let [na, nb] = [uphill(...a), uphill(...b)];
+      // (Seen from below, it runs from left to right.)
+      if ((b[0] - a[0]) * -na[1] + (b[1] - a[1]) * na[0] < 0) [a, b, na, nb] = [b, a, nb, na];
+      const c = tone(colours[Math.floor(chance(Math.round(a[0] / 3), Math.round(a[1] / 3), k) * colours.length)], 1);
+      const y = L + tall;
+      const at = (m: V2, n: V2, d: number, h: number): P => [m[0] + n[0] * d, h, m[1] + n[1] * d];
+      s.quad(at(a, na, 0, L - every * 0.35), at(b, nb, 0, L - every * 0.35), at(b, nb, 0.06, y), at(a, na, 0.06, y), what, [tone(c, 0.8), tone(c, 0.8), c, c], false);
+      s.quad(at(a, na, 0.06, y), at(b, nb, 0.06, y), at(b, nb, thick, y), at(a, na, thick, y), what, tone(c, 1.1), true, UP);
+      s.quad(at(b, nb, thick, L - 0.1), at(a, na, thick, L - 0.1), at(a, na, thick, y), at(b, nb, thick, y), what, tone(c, 0.85), false);
+    }
+  };
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const at = (a: number, b: number): V2 => [x0 + (i + a) * cell, z0 + (j + b) * cell];
+    const h = (a: number, b: number) => H[(j + b) * (nx + 1) + i + a];
+    const all = [h(0, 0), h(1, 0), h(0, 1), h(1, 1)];
+    if (Math.floor(Math.min(...all) / every) === Math.floor(Math.max(...all) / every)) continue;
+    tri([at(0, 1), at(1, 1), at(1, 0)], [h(0, 1), h(1, 1), h(1, 0)]);
+    tri([at(0, 1), at(1, 0), at(0, 0)], [h(0, 1), h(1, 0), h(0, 0)]);
+  }
+}

@@ -6,6 +6,7 @@ import { wild } from "../ground";
 import { chance } from "../plan";
 import type { TownSize } from "../plan";
 import { pose, track } from "./moves";
+import { woods, type Ring } from "./country";
 import type { Place } from "./place";
 import { Quarter, type Spec } from "./quarter";
 import { backOf, layUpland, outside, sideOf, smooth, streamOf } from "./upland";
@@ -62,6 +63,18 @@ function high(o: TownSize, x: number, z: number) {
   return h * (1 - on) + Math.min(h, r.y - 3.5 * r.s) * on;
 }
 const HILLS = [0xa85a24, 0xc87a2c, 0xb8923a, 0x8f9a44, 0xd89a3a];
+
+/** The woods beyond the valley, to the horizon. */
+const WOODS: Ring[] = [
+  { away: 150, kinds: ["woodamber", "woodred", "woodgold"], open: 0.5, s: 1 },
+  { away: 215, kinds: ["woodred", "woodgold", "woodamber"], open: 0.42, s: 1.2 },
+  { away: 300, kinds: ["woodgold", "woodamber", "woodred"], open: 0.36, s: 1.45 },
+  { away: 410, kinds: ["woodamber", "woodred", "woodgold"], open: 0.3, s: 1.75 },
+  { away: 550, kinds: ["woodred", "woodgold", "woodamber"], open: 0.2, s: 2.1 },
+  { away: "rim", kinds: ["woodamber", "woodred", "woodgold", "woodred"], open: 0, s: 2.6 },
+];
+/** Fields and pasture between the woods. */
+const FIELDS = [0xb8a44c, 0xa8a04c, 0xc8a850, 0x9c9c48, 0xb8904a];
 
 class Autumn extends Quarter {
   protected get spec() {
@@ -130,6 +143,14 @@ class Autumn extends Quarter {
       if (valley && i % 4) continue;
       this.put(G, ["maplered", "mapleamber", "maplegold", "darkpine", "mapleamber", "birchgold", "maplered"][i % 7], x, z, { y: high(o, x, z) - 0.2, ry: i, s: 1 + chance(i, 45) * 0.7 });
     }
+    for (const w of woods(o, lean ? WOODS.filter((_, i) => i % 2) : WOODS, this.cam)) {
+      const c = 14 * w.s;
+      if (Math.abs(w.z - r.z) < 4 * r.s + 8 * w.s && Math.abs(w.x) < r.half + 14 * r.s + c) continue;
+      const [r0, r1] = this.out.road;
+      if (w.z > r0 - 14 && w.z < r1 + 14 && Math.abs(w.x) < this.out.wide + 16) continue;
+      if (w.away < 300 && (outside(o, w.x, w.z) < c + 8 || B.some((b) => b.kind !== "viaduct" && Math.hypot(b.x - w.x, b.z - w.z) < 8 + c))) continue;
+      this.put(G, w.kind, w.x, w.z, { y: high(o, w.x, w.z) - 0.3, ry: w.ry, s: w.s });
+    }
     // The two hills the train goes into are wooded all over, thickest on the side you see.
     for (const q of [-1, 1]) for (let i = 0; i < (lean ? 40 : 190); i++) {
       const [a, d] = [chance(i, 46, q) * 6.283, Math.sqrt(chance(i, 47, q))];
@@ -182,11 +203,11 @@ export const place: Place = {
   stands: ["coveredbridge"],
   glows: ["oldlamp", "cornerInn", "tinyStation"],
   land(_p, o) {
-    return layUpland(o, (x, z) => high(o, x, z), () => ["field"], (x, z) => (high(o, x, z) < 1.4 ? 0xa8a04c : HILLS[Math.min(4, Math.max(0, Math.floor((wild(x / 32, z / 32, 7) + 0.5) * 5)))]), [], 330, ["grass"], 5.5);
+    return layUpland(o, (x, z) => high(o, x, z), () => ["field"], (x, z) => (high(o, x, z) < 1.4 ? 0xa8a04c : HILLS[Math.min(4, Math.max(0, Math.floor((wild(x / 32, z / 32, 7) + 0.5) * 5)))]), [], 330, ["field", 0xa8a04c, (x, z) => FIELDS[Math.floor(chance(x, z, 91) * FIELDS.length)]], 5.5);
   },
   far() {},
-  farHaze: 0.7,
-  sky: { day: [0x2f86d8, 0x86c4ec, 0xf6ead2], dusk: [0x46307e, 0xe8624c, 0xffb24e], dawn: [0x8a98d8, 0xf6b698, 0xffe0b0], ground: 0xc89a58, clouds: 6 },
+  farHaze: 0.32,
+  sky: { day: [0x2f86d8, 0x86c4ec, 0xf6ead2], dusk: [0x46307e, 0xe8624c, 0xffb24e], dawn: [0x8a98d8, 0xf6b698, 0xffe0b0], ground: 0xc89a58, clouds: 6, lift: 0.4, past: 2.4, haze: 0.55 },
   air: { kind: "petal", many: 130, colour: 0xe88a34 },
   plot: { earth: [0x7a5238, 0x5a4030], path: "gravel" },
   globe: { land: 0xc87a2c },

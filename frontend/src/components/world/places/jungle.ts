@@ -3,9 +3,10 @@
 // that hang, a lodge on poles. Behind the town the oldest tree of the forest,
 // with a ramp wound round its trunk and huts all the way up. Baskets go to and
 // fro on ropes between the trees; parrots cross the sky.
-import { layLand, wild } from "../ground";
+import { wild } from "../ground";
 import { chance } from "../plan";
 import type { TownSize } from "../plan";
+import { woods, type Ring } from "./country";
 import { pose, reach } from "./moves";
 import type { Place } from "./place";
 import { Quarter, type Spec } from "./quarter";
@@ -39,30 +40,29 @@ const SPEC: Spec = {
   carsAs: { tram: "bus" },
 };
 
-/** The land behind: long low hills, every one covered with trees, so their outline is made of crowns. */
+/** The land behind: long low folds. What makes its outline is the canopy that stands on it. */
 function high(o: TownSize, x: number, z: number) {
   const out = outside(o, x, z);
   if (out <= 0) return 0;
-  const k = smooth(16, 120, out);
   const mark = markOf(o, [44, 74]);
   const clear = smooth(26, 58, Math.hypot(x - mark.x, z - mark.z));
-  return (k * (5 + 9 * (wild(x / 120, z / 120, 4) + 0.3)) + smooth(24, 60, out) * crowns(x, z) * 5.5) * clear;
+  return smooth(16, 150, out) * (6 + 22 * (wild(x / 120, z / 120, 4) + 0.4)) * clear;
 }
-/** Crowns side by side, 0 to 1: round heads of different sizes, dark between them. */
-function crowns(x: number, z: number) {
-  const s = 17;
-  let best = 0;
-  const [i, j] = [Math.floor(x / s), Math.floor(z / s)];
-  for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) {
-    const [cx, cz] = [(a + 0.2 + 0.6 * chance(a, b, 1)) * s, (b + 0.2 + 0.6 * chance(a, b, 2)) * s];
-    const r = 9 + 5 * chance(a, b, 3);
-    const q = Math.hypot(x - cx, z - cz) / r;
-    if (q < 1) best = Math.max(best, Math.sqrt(1 - q * q) * (0.75 + 0.25 * chance(a, b, 4)));
-  }
-  return best;
-}
-const LEAVES = [0x2a7444, 0x2f7f38, 0x3f8f3c, 0x57a244, 0x6cae46];
+/** The forest floor: dark under the trees, lighter where the sun comes in. */
+const LEAVES = [0x2f6634, 0x356f34, 0x3f7f38, 0x4b8e3e, 0x5a9c44];
 const leaves = (x: number, z: number) => LEAVES[Math.min(4, Math.max(0, Math.floor((wild(x / 38, z / 38, 7) + 0.5) * 5)))];
+/** The canopy: closed from the town's edge to the horizon, taller trees standing out of it. */
+const CANOPY: Ring[] = [
+  { away: 66, kinds: ["canopylow", "canopytall", "canopybright"], open: 0.42, s: 0.9 },
+  { away: 104, kinds: ["canopybright", "canopylow", "canopytall"], open: 0.3, s: 1 },
+  { away: 150, kinds: ["canopylow", "canopytall", "canopybright"], open: 0.2, s: 1.1 },
+  { away: 205, kinds: ["canopytall", "canopybright", "canopylow"], open: 0.14, s: 1.25 },
+  { away: 275, kinds: ["canopylow", "canopybright", "canopytall"], open: 0.1, s: 1.45 },
+  { away: 360, kinds: ["canopybright", "canopytall", "canopylow"], open: 0.08, s: 1.65 },
+  { away: 460, kinds: ["canopytall", "canopylow", "canopybright"], open: 0.05, s: 1.9 },
+  { away: 590, kinds: ["canopylow", "canopybright", "canopytall"], open: 0.03, s: 2.2 },
+  { away: "rim", kinds: ["canopytall", "canopylow", "canopybright", "canopytall"], open: 0, s: 2.6 },
+];
 
 class Jungle extends Quarter {
   protected get spec() {
@@ -135,6 +135,14 @@ class Jungle extends Quarter {
         },
       });
     }
+    // Further off, the canopy.
+    for (const w of woods(o, lean ? CANOPY.filter((_, i) => i % 2 === 0) : CANOPY, this.cam)) {
+      const [r0, r1] = this.out.road;
+      const c = 14 * w.s;
+      if (w.z > r0 - 14 && w.z < r1 + 14 && Math.abs(w.x) < this.out.wide + 16) continue;
+      if (w.away < 200 && (outside(o, w.x, w.z) < c + 8 || Math.hypot(w.x - mark.x, w.z - mark.z) < 24 * big + c || B.some((b) => Math.hypot(b.x - w.x, b.z - w.z) < 9 + c))) continue;
+      this.put(G, w.kind, w.x, w.z, { y: high(o, w.x, w.z) - 0.3, ry: w.ry, s: w.s });
+    }
     // The forest begins where the houses end: tall trees, then ferns under them, then the hills.
     const near = (x: number, z: number) => Math.hypot(x - mark.x, z - mark.z) < 24 * big || B.some((b) => Math.hypot(b.x - x, b.z - z) < 8.5) || G.some((g) => Math.hypot(g.x - x, g.z - z) < 4.2);
     const n = lean ? 60 : 300;
@@ -189,22 +197,11 @@ export const place: Place = {
   lights: { greatKapok: [0, 14, 8, 8] },
   glows: ["gourdlamp", "greatKapok", "trunkHut", "leafMarket", "rootHouse"],
   land(_p, o) {
-    return layUpland(o, (x, z) => high(o, x, z), (_x, _z, y) => (y < 0.6 ? ["grass"] : ["field"]), leaves, [forest(o)], 330, ["field", 0x3f8f3c], 5.5);
+    return layUpland(o, (x, z) => high(o, x, z), (_x, _z, y) => (y < 0.6 ? ["grass"] : ["field"]), leaves, [], 330, ["field", 0x3a7836], 7);
   },
   far() {},
-  farHaze: 0.75,
-  sky: { day: [0x2a92dc, 0x7ccbea, 0xdcf0dc], dusk: [0x2f3f7e, 0xe08a62, 0xffcf86], night: [0x06142a, 0x0c2a42, 0x1c4a4a], ground: 0x7fae70, clouds: 5 },
+  farHaze: 0.32,
+  sky: { day: [0x2a92dc, 0x7ccbea, 0xdcf0dc], dusk: [0x2f3f7e, 0xe08a62, 0xffcf86], night: [0x06142a, 0x0c2a42, 0x1c4a4a], ground: 0x7fae70, clouds: 5, lift: 0.4, past: 2.4, haze: 0.55 },
   plot: { earth: [0x6a4a34, 0x5c5a48], path: "gravel" },
   globe: { land: 0x3f9a44 },
 };
-/** Further off still: one long low line of crowns all along the back, coarser. */
-function forest(o: TownSize) {
-  const step = o.lean ? 26 : 15;
-  const n = Math.ceil(1440 / step);
-  const back = backOf(o) - 330;
-  return layLand((-n * step) / 2, back - step * 9, (n * step) / 2, back + step * 3, step, (x, z) => {
-    const u = (back + step * 3 - z) / (step * 12);
-    return Math.sin(Math.min(1, u * 1.15) * Math.PI) * (13 + 9 * wild(x / 170, 9)) + wild(x / 31, z / 31, 3) * 9 * Math.min(1, u * 5) - 1;
-  }, () => ["field"], leaves);
-}
-

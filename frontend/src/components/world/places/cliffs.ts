@@ -5,7 +5,7 @@
 // tall shell with a ramp wound round it; mills with cloth sails turn on the top.
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { BufferGeometry } from "three";
-import { layLand, Sheet, SOFT, wild } from "../ground";
+import { layLand, Sheet, wild } from "../ground";
 import { chance } from "../plan";
 import type { TownPlan, TownSize } from "../plan";
 import { seaSheet } from "../water";
@@ -13,6 +13,7 @@ import { Matrix4, Vector3 } from "three";
 import { pose } from "./moves";
 import type { Place } from "./place";
 import { Quarter, type Spec } from "./quarter";
+import { dryWalls } from "./terraces";
 import { backOf, sideOf, smooth } from "./upland";
 
 const WASH = [0xffffff, 0xf8ecd4, 0xffffff, 0xf6dcc8, 0xe4eef4, 0xffffff];
@@ -71,8 +72,17 @@ function high(o: TownSize, x: number, z: number) {
   // (Far out to both sides the steps run out into one plain slope.)
   const plain = smooth(sideOf(o) + 26, sideOf(o) + 66, Math.abs(x));
   y += (Math.min(41, Math.max(0, (q - 6) * 0.5)) - y) * plain;
-  return y + 3 * smooth(104, 160, q) * wild(x / 60, z / 60, 5);
+  // (Beyond the last step the land folds: ridges that run down towards the sea, hollows between them.)
+  return y + smooth(104, 190, q) * (7 + 30 * (1 - Math.abs(2 * wild(x / 150 + z / 420, z / 330, 5))) * (0.55 + wild(x / 210, 7.7, 6)) + 2.4 * wild(x / 42, z / 42, 7));
 }
+
+/** What lies between one dry wall and the next: straw, olive ground, ploughed earth, grass. */
+const STRIPS = [0xc8b874, 0xa8b065, 0xb8b068, 0xc4a86c, 0x9cab5c, 0xb0b46a];
+const EVERY = 4;
+const strip = (x: number, z: number, y: number) => STRIPS[Math.floor(chance(Math.floor(y / EVERY), Math.floor((x + wild(z / 30, y / 6, 3) * 20) / 54), 12) * STRIPS.length)];
+/** Further off, where the ground is laid in big pieces: the same colours, changing slowly. */
+const FAR = [0x9cab5c, 0xa6b062, 0xb0b46a, 0xb8b46c, 0xc0b670];
+const patch = (x: number, z: number) => FAR[Math.min(4, Math.max(0, Math.floor((wild(x / 130, z / 90, 9) + 0.5) * 5)))];
 
 class Cliffs extends Quarter {
   protected get spec() {
@@ -164,6 +174,14 @@ class Cliffs extends Quarter {
       if (q < 9 || steep > 0.85 || B.some((b) => Math.hypot(b.x - x, b.z - z) < 7.6 * (b.s ?? 1)) || G.some((g) => Math.abs(g.x - x) < 2.6 && Math.abs(g.z - z) < 2.6)) continue;
       this.put(G, ["olive", "cypressd", "umbrellapine", "bougbush", "olive", "lavender", "olive"][i % 7], x, z, { y: y - 0.1, ry: i, s: 0.9 + chance(i, 33) * 0.4 });
     }
+    // Olive trees in rows on the folds behind, as they are planted.
+    for (let g = 0; g < (lean ? 6 : 20); g++) {
+      const [cx, cz] = [(chance(g, 71) - 0.5) * 2 * (side + 190), back - 150 - chance(g, 72) * 190];
+      for (let i = 0; i < 14; i++) {
+        const [x, z] = [cx + ((i % 5) - 2) * 8.6 + (i > 4 && i < 10 ? 4 : 0), cz - Math.floor(i / 5) * 9];
+        this.put(G, g % 5 === 3 ? "cypressd" : "olive", x, z, { y: high(o, x, z) - 0.2, ry: i, s: 1.5 + chance(i, g) * 0.4 });
+      }
+    }
     // On the sea: boats with one bright sail going along the coast, some at rest, and dolphins.
     const e = edgeOf(o);
     const deep = this.cam[1] + 20;
@@ -232,7 +250,7 @@ export const place: Place = {
     kerb: [29, 0xffffff, 0.75],
     line: [33, 0xffffff, 0.6],
     track: [2, 0xffffff, 0.95],
-    field: [33, 0xffbc00, 0.9, SOFT.alp],
+    field: [33, 0xffffff, 0.95],
   },
   plan: Cliffs,
   wet: { open: true, swell: [0.1, 0.05], body: [0.008, 0.1, 0.32], shore: [0.03, 0.42, 0.6], calm: 0.04, foam: 0.7, murk: 0.7, deep: 6 },
@@ -246,7 +264,7 @@ export const place: Place = {
     for (let x = -1200; x < 1200; x += 300) s.quad([x, SEA - 7.05, 640], [x + 300, SEA - 7.05, 640], [x + 300, SEA - 7.05, edgeOf(o) + 30], [x, SEA - 7.05, edgeOf(o) + 30], "stone", 0x1c4a6a);
     return { banks: s.build() as BufferGeometry, water: seaSheet(-1150, 1150, edgeOf(o) - 3, 620), level: SEA };
   },
-  land(_p, o) {
+  land(p, o) {
     const step = o.lean ? 5 : 2.6;
     const [s, back, e] = [sideOf(o), backOf(o), edgeOf(o)];
     const wide = Math.ceil((s + 74) / step) * step;
@@ -255,7 +273,7 @@ export const place: Place = {
     const tone = (x: number, z: number, y: number, steep: number): ["field" | "track" | "lawn" | "grass", number?] | null => {
       if (inside(x, z)) return null;
       if (steep > 0.62) return ["track", [0xdcb070, 0xd0a262, 0xe4bc80][Math.floor(chance(Math.floor(x / 7), Math.floor(y / 2.4), 4) * 3)]];
-      return y < 0.4 ? ["grass"] : ["lawn"];
+      return y < 0.4 ? ["grass"] : ["lawn", strip(x, z, y)];
     };
     const n = Math.ceil(128 / step);
     const behind = layLand(-wide, z1 - n * step, wide, z1, step, (x, z) => high(o, x, z) - 0.05, tone);
@@ -264,18 +282,25 @@ export const place: Place = {
     const arms = [-1, 1].map((q) => layLand(q < 0 ? -wide : s, z1, q < 0 ? -s : wide, z1 + m * step, step, (x, z) => (Math.min(e - 1.8, z) === z ? high(o, x, z) : high(o, x, e - 1.8)) - 0.05, (x, z, y, steep) => (z > e - 2 ? null : tone(x, z, y, steep))));
     const c = 18;
     const w2 = Math.ceil(900 / c) * c;
-    const far = layLand(-w2, z1 - n * step - c * 22, w2, z1 - n * step + c, c, (x, z) => high(o, x, z) + 1.5 * wild(x / 40, z / 40, 7) - 2.2 * smooth(0, c, z - (z1 - n * step)), () => ["lawn"]);
+    const far = layLand(-w2, z1 - n * step - c * 22, w2, z1 - n * step + c, c, (x, z) => high(o, x, z) - 2.2 * smooth(0, c, z - (z1 - n * step)), (x, z) => ["lawn", patch(x, z)]);
     const z0 = z1 - n * step;
     const out = Math.ceil((900 - wide) / c) * c;
     const zs = z0 + Math.floor((e - 2 - z0) / c) * c;
-    const sides = [-1, 1].map((q) => layLand(q < 0 ? c - wide - out : wide - c, z0, q < 0 ? c - wide : wide + out - c, zs, c, (x, z) => high(o, x, z) - 0.05 - 0.5 * smooth(c, 0, Math.abs(x) - wide), () => ["lawn"]));
-    const strip = new Sheet();
-    for (const [a, b] of [[-1100, -s], [s, 1100]]) strip.quad([a, -0.06, e - 1.7], [b, -0.06, e - 1.7], [b, -0.06, e - 40], [a, -0.06, e - 40], "lawn");
-    return mergeGeometries([behind, ...arms, far, ...sides, strip.build()]);
+    const sides = [-1, 1].map((q) => layLand(q < 0 ? c - wide - out : wide - c, z0, q < 0 ? c - wide : wide + out - c, zs, c, (x, z) => high(o, x, z) - 0.05 - 0.5 * smooth(c, 0, Math.abs(x) - wide), (x, z) => ["lawn", patch(x, z)]));
+    const edge = new Sheet();
+    for (const [a, b] of [[-1100, -s], [s, 1100]]) edge.quad([a, -0.06, e - 1.7], [b, -0.06, e - 1.7], [b, -0.06, e - 40], [a, -0.06, e - 40], "lawn");
+    // Dry stone walls along every slope: close by from stone to stone, further off in long lines.
+    const walls = new Sheet();
+    const stone = { colours: [0xf2e8d2, 0xeee2ca, 0xf6eedc], what: "field" as const };
+    const free = (x: number, z: number) => !inside(x, z) && z < e - 5 && !p.build.some((b) => Math.abs(b.x - x) < 7.2 * (b.s ?? 1) && Math.abs(b.z - z) < 6.4 * (b.s ?? 1));
+    dryWalls(walls, (x, z) => high(o, x, z) - 0.05, [-wide, z0, wide, e - 2], o.lean ? 6 : 3, EVERY, { ...stone, tall: 1.15, thick: 0.8 }, free);
+    if (!o.lean) dryWalls(walls, (x, z) => high(o, x, z), [-w2, z0 - c * 16, w2, z0], 13, EVERY * 1.5, { ...stone, tall: 1.9, thick: 1.4 }, () => true);
+    if (!o.lean) for (const q of [-1, 1]) dryWalls(walls, (x, z) => high(o, x, z), [q < 0 ? -wide - 300 : wide, z0, q < 0 ? -wide : wide + 300, zs - 8], 10, EVERY, { ...stone, tall: 1.4, thick: 1 }, () => true);
+    return mergeGeometries([behind, ...arms, far, ...sides, edge.build(), walls.build()]);
   },
   far() {},
-  farHaze: 0.7,
-  sky: { day: [0x1f78dc, 0x68bcf4, 0xdcf0f8], dusk: [0x43388e, 0xf2866e, 0xffcf8e], night: [0x061230, 0x122a5a, 0x2c4474], ground: 0xe8dcc0, clouds: 4 },
+  farHaze: 0.3,
+  sky: { day: [0x1f78dc, 0x68bcf4, 0xdcf0f8], dusk: [0x43388e, 0xf2866e, 0xffcf8e], night: [0x061230, 0x122a5a, 0x2c4474], ground: 0xe8dcc0, clouds: 4, lift: 0.4, past: 2.4, haze: 0.55 },
   plot: { earth: [0xe8cfa0, 0xd8b880], path: "paving" },
   globe: { land: 0xf0e4cc, sea: true },
 };

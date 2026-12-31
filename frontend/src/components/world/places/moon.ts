@@ -6,7 +6,7 @@
 // tree has its own glass bubble.
 import { BufferAttribute, BufferGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { layLand, layRange, Sheet, SOFT, wild } from "../ground";
+import { layLand, Sheet, SOFT, wild } from "../ground";
 import { BLOCK_D, chance, LANE, Plan, ROAD, type Gear, type Homes, type TownPlan, type TownSize } from "../plan";
 import type { Piece } from "../city";
 import { lap, pose } from "./moves";
@@ -62,6 +62,23 @@ function plain(o: TownSize, x: number, z: number) {
   const near = 1 - smooth(13, 30, Math.hypot(x - e.x, z - e.z));
   h = h * (1 - near) + 3 * near * k;
   return Math.max(-0.3 + 0.3 * k - 14 * k, h - 0.3 * (1 - k));
+}
+
+/** The old crater's rim, where the plain ends. */
+const RIM = -770;
+/** Craters on it: x, z from its crest, how wide. */
+const PITS: [number, number, number][] = Array.from({ length: 34 }, (_, i) => [(i - 16.5) * 66 + (chance(i, 81) - 0.5) * 50, 20 + chance(i, 82) * 120, 18 + chance(i, 83) ** 2 * 46]);
+function rim(x: number, z: number) {
+  const q = z - RIM + wild(x / 160, 3.1, 4) * 80;
+  const crest = 34 + 62 * (wild(x / 190, 5.5, 5) + 0.42) + 13 * wild(x / 47, 8, 2);
+  // (Steep down to the plain in two steps, as the wall of a crater slips; long and gentle behind.)
+  const down = q > 0 ? 0.55 * smooth(74, 8, q) + 0.45 * smooth(170, 84, q) : smooth(-230, 0, q);
+  let h = crest * down + 7 * wild(x / 34, z / 34, 9) * down;
+  for (const [a, b, r] of PITS) {
+    const d = Math.hypot(x - a, (z - RIM - b) * 1.1) / r;
+    if (d < 1.5) h += (Math.exp(-(((d - 1) / 0.2) ** 2)) * 0.17 - (d < 1 ? (1 - d * d) * 0.34 : 0)) * r;
+  }
+  return h - 3 * smooth(150, 190, z - RIM);
 }
 
 class Moon extends Plan {
@@ -163,6 +180,13 @@ class Moon extends Plan {
       const z = back - 12 - chance(i, 22) ** 1.5 * 130;
       if (Math.hypot(x - e.x, z - e.z) < 18) continue;
       this.put(T, "moonrock", x, z, { y: plain(o, x, z) - 0.15, s: 0.8 + chance(i, 23) * 2.2, ry: i });
+    }
+    // Great blocks thrown out when the crater was made, on the plain and up its wall.
+    for (let i = 0; i < (lean ? 26 : 90); i++) {
+      const x = (chance(i, 91) - 0.5) * 1900;
+      const z = RIM + 40 + chance(i, 92) ** 0.7 * 330;
+      if (z > back - 60) continue;
+      this.put(T, "moonrock", x, z, { y: Math.max(z < RIM + 185 ? rim(x, z) : -9, plain(o, x, z) * smooth(0, 70, z - (back - 390)), 0) - 1, s: 4 + chance(i, 93) ** 3 * 11, ry: i });
     }
   }
 
@@ -341,8 +365,15 @@ export const place: Place = {
       const c = Math.round(0x98 + (0xc2 - 0x98) * k);
       return (c << 16) | ((c + 1) << 8) | (c + 7);
     });
-    // The horizon: low, round and clean, as it is without air.
-    const range = layRange(-760, 180, (x) => 30 + 26 * (wild(x / 210, 5) + 0.5), o.lean ? 26 : 17, 0.05, "grass", 0, (steep) => (steep > 0.09 ? 0x919199 : 0xb0b0b7));
+    // The horizon: the broken rim of an old crater, its slopes pocked by younger ones, sharp as it is without air.
+    const far = o.lean ? 24 : 11;
+    const m = Math.ceil(1150 / far);
+    const [a0, a1] = [RIM - 230, RIM - 230 + Math.ceil(420 / far) * far];
+    const range = layLand(-m * far, a0, m * far, a1, far, rim, () => ["grass"], (x, z) => {
+      const k = smooth(-7, 7, rim(x + 7, z + 5) - rim(x - 7, z - 5));
+      const c = Math.round(0x74 + (0xc6 - 0x74) * k - 10 * (wild(x / 26, z / 26, 6) + 0.5));
+      return (c << 16) | ((c + 1) << 8) | (c + 7);
+    });
     const s = new Sheet();
     for (const [a, b, c, d] of [[-1100, -900, 1100, z0], [-1100, z0, -wide, z1], [wide, z0, 1100, z1], [-1100, z1, 1100, z1 + 300]]) s.quad([a, 0, d], [c, 0, d], [c, 0, b], [a, 0, b], "grass", 0xabacb3);
     return mergeGeometries([ground, range, s.build()]);

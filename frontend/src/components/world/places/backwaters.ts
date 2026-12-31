@@ -4,14 +4,14 @@
 // by between them; left of your building a row of lift nets forty metres high,
 // all poles and ropes, dip into the water and rise again, one after another.
 import type { BufferGeometry } from "three";
-import { Sheet } from "../ground";
+import { layLand, Sheet, wild } from "../ground";
 import { BLOCK_D, chance, LANE, type Tone, type TownPlan, type TownSize } from "../plan";
 import { seaSheet } from "../water";
 import { pose, track } from "./moves";
 import type { Place } from "./place";
 import { Quarter, type Spec } from "./quarter";
 import { cutOff, insideOf, layIsle, squarish, type Ring } from "./shore";
-import { sideOf } from "./upland";
+import { sideOf, smooth } from "./upland";
 
 const WASH = [0xffffff, 0xf6dca0, 0xf4c8a8, 0xffffff, 0xcfe4d8, 0xf0b890];
 const SEA = -1.1;
@@ -75,6 +75,12 @@ function bunds(o: TownSize): [number, number, number, number, number][] {
     [0, back - 380 * k, w * 1.5, 12, 0.02],
   ];
 }
+/** The far shore, all round behind: how far inland a point is (below 0: out on the water). */
+const SIDE = 905;
+const farZ = (o: TownSize) => Math.max(-985, shelf(o).back - (o.type < 5 ? 470 : 630));
+const inland = (o: TownSize, x: number, z: number) => Math.max(farZ(o) - z, Math.abs(x) - SIDE) + wild(x / 110, z / 110, 8) * 74 + wild(x / 37, z / 37, 3) * 14;
+/** Low land: a red bank, then ground that rises a little, so each row of palms shows over the one before it. */
+const lie = (t: number) => (t < 0 ? SEA - 0.4 + t * 0.12 : SEA - 0.4 + 1.6 * smooth(0, 9, t) + 13 * smooth(20, 190, t));
 const RINGS: Ring[] = [[-46, -0.02, "grass"], [-7, -0.02, "grass"], [-3.6, -0.03, "grass"], [-3.0, -0.05, "soil"], [-1.4, -0.12, "soil"], [-0.7, -0.45, "soil", 0x9a5236], [0.2, SEA - 0.1, "soil", 0x7c4630], [1.6, SEA - 0.9, "soil", 0x5a4a34], [6, -4.6, "soil", 0x2c3c2c]];
 
 class Backwaters extends Quarter {
@@ -188,6 +194,19 @@ class Backwaters extends Quarter {
         if (free(x, z, 2.4)) this.put(G, ["palmyra", "palmyra", "palmlow", b < 3 ? "mango" : "palmyra", "palmyra", "bananab"][Math.floor(chance(b, i, 9) * 6)], x, z, { y: -0.1, ry: ry + (v > 0 ? -Math.PI / 2 : Math.PI / 2) + (chance(b, i, 5) - 0.5), s: 0.95 + chance(b, i, 6) * 0.4 });
       }
     });
+    // The far shore: palms along the water, and more of them behind on the rising ground.
+    for (const [row, t] of (lean ? [16, 90] : [16, 58, 120]).entries()) {
+      const s = 1.5 + row * 0.3;
+      const line = (x: number, z: number, ry: number, dx: number, dz: number, i: number) => {
+        for (let q = 0; q < 5; q++) { const off = t - inland(o, x, z); x += dx * off * 0.8; z += dz * off * 0.8; }
+        if (Math.abs(x) > 1085 || z < -1090) return;
+        this.put(G, "palmshore", x, z, { y: lie(inland(o, x, z)) - 0.2, ry: ry + (chance(i, row, 61) - 0.5) * 0.3 + (i % 2 ? Math.PI : 0), s: s * (0.88 + 0.3 * chance(i, row, 62)) });
+      };
+      const step = 27 * s;
+      const z0 = farZ(o);
+      for (let x = -SIDE - 60, i = 0; x < SIDE + 60; x += step, i++) line(x, z0 - t, 0, 0, -1, i);
+      for (const q of [-1, 1]) for (let z = z0, i = 90; z < 330; z += step, i++) line(q * (SIDE + t), z, Math.PI / 2, q, 0, i);
+    }
     // Round the town's own bank as well.
     const n = lean ? 26 : 64;
     for (let i = 0; i < n; i++) {
@@ -291,9 +310,19 @@ export const place: Place = {
     for (let x = -1200; x < 1200; x += 300) for (let z = -1500; z < 600; z += 300) s.quad([x, -4.7, z + 300], [x + 300, -4.7, z + 300], [x + 300, -4.7, z], [x, -4.7, z], "soil", 0x24341f);
     return { banks: s.build() as BufferGeometry, water: seaSheet(-1150, 1150, -1500, 520), level: SEA };
   },
+  land(_p, o) {
+    const step = o.lean ? 26 : 13;
+    const n = Math.ceil(2280 / step);
+    const x0 = (-n * step) / 2;
+    const z0 = farZ(o) - 190;
+    return layLand(x0, z0, -x0, z0 + Math.ceil((360 - z0) / step) * step, step, (x, z) => lie(inland(o, x, z)), (x, z) => {
+      const t = inland(o, x, z);
+      return t < -16 ? null : t < 7 ? ["soil"] : ["grass", [0x5f9a3c, 0x6ca844, 0x7cb44a][Math.floor((wild(x / 60, z / 60, 2) + 0.5) * 2.99)]];
+    });
+  },
   far() {},
-  farHaze: 0.8,
-  sky: { day: [0x3492d4, 0x86cbe8, 0xf4efd4], dusk: [0x50408e, 0xf08a5c, 0xffd478], night: [0x07122c, 0x142c4e, 0x2e4c64], ground: 0xb4cc90, clouds: 5 },
+  farHaze: 0.3,
+  sky: { day: [0x3492d4, 0x86cbe8, 0xf4efd4], dusk: [0x50408e, 0xf08a5c, 0xffd478], night: [0x07122c, 0x142c4e, 0x2e4c64], ground: 0xb4cc90, clouds: 5, lift: 0.4, past: 2.4, haze: 0.55 },
   plot: { earth: [0xb8623e, 0x8a4a34], path: "gravel" },
   globe: { land: 0x74a84c, sea: true },
 };

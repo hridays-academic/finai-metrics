@@ -11,7 +11,7 @@ from places import *  # noqa: E402,F403
 from places import crown, export_place, rock  # noqa: E402
 from jungle_town import *  # noqa: E402,F401,F403
 from jungle_town import BARKD, BARKJ, BLOCKS, DEEP, JUNGLE, NEAR, PLANKJ, PLANKL, POLEJ, ROPEJ, boughs, giant, glowpod  # noqa: E402
-from flora import blade, frond, rush  # noqa: E402
+from flora import blade, copse, frond, lump, rush  # noqa: E402
 
 
 def kapok(s):
@@ -205,7 +205,35 @@ def parrot(s):
     s.lay(2.4, 2.8, 0.7)
 
 
-THINGS = {f.__name__: (f, True) for f in (*NEAR, kapok, figtree, treefern, bigleaf, heliconia, fernclump, mossboulder, gourdlamp, logseat, fruitcart, ropearch, polefence, basket, ropeway, ropepost, parrot)}
+# The forest further off, a piece at a time (phase 46): crowns packed close, no two neighbours one colour.
+CANOPY = [(0x1f5c2e, 0x3a8a3a, 0x7cbf4c), (0x2a6a2c, 0x55a040, 0xa0d458), (0x1c5434, 0x2f7d44, 0x66b45a), (0x3a7428, 0x74ae3c, 0xc0dc60)]
+BLOOM = [(0x8a3a5c, 0xd8608c, 0xf8a0bc), (0xa86a18, 0xe8a42c, 0xfcd868)]
+
+
+def canopylow(s):
+    """Round heads side by side."""
+    copse(s, CANOPY[:3], L=30, D=17, H=12, k=11, bark=BARKJ, flat=0.72, seed=2)
+
+
+def canopybright(s):
+    """Lighter leaves, one tree in flower."""
+    copse(s, CANOPY[1:] + CANOPY[1:3] + BLOOM[:1], L=30, D=17, H=13, k=11, bark=BARKJ, flat=0.66, seed=6)
+
+
+def canopytall(s):
+    """Two trees stand high out of the rest on pale trunks, their heads flat and wide."""
+    copse(s, [CANOPY[0], CANOPY[2], CANOPY[1], CANOPY[0]], L=30, D=17, H=12, k=10, bark=BARKJ, flat=0.72, seed=9)
+    for x, z, h, r, hue in ((-7.5, 1.5, 21, 5.2, CANOPY[1]), (6.0, -2.0, 18, 4.4, CANOPY[3])):
+        s.rod([(x, -0.3, z), (x + 0.4, h * 0.6, z), (x, h - 1.4, z)], 0.5, Tone(0xb8a48c, "bark", 0.95), seg=(8, 5, 4)[s.q], scale=[1.4, 0.9, 0.7])
+        ends = [(np.array([x, h - 0.6, z]), r * 0.62)] + [(np.array([x + math.cos(a) * r * 0.6, h - 1.5 + 0.5 * (i % 2), z + math.sin(a) * r * 0.6]), r * 0.5) for i, a in enumerate(np.arange((5, 5, 3)[s.q]) * 2 * math.pi / (5, 5, 3)[s.q])]
+        if s.q < 2:
+            crown(s.m, s.q, ends, hue, 0.55, 0.26, 0.5)
+        else:
+            for q, rr in ends:
+                lump(s.m, q, rr, hue, 0.5, 6, 4)
+
+
+THINGS = {f.__name__: (f, True) for f in (*NEAR, kapok, figtree, treefern, bigleaf, heliconia, fernclump, mossboulder, gourdlamp, logseat, fruitcart, ropearch, polefence, basket, ropeway, ropepost, parrot, canopylow, canopybright, canopytall)}
 for f in BLOCKS:
     THINGS[f.__name__] = (f, False)
 

@@ -12,7 +12,7 @@ from places import *  # noqa: E402,F403
 from places import crown, export_place, hull  # noqa: E402
 from backwaters_town import *  # noqa: E402,F401,F403
 from backwaters_town import BLOCKS, BRASSB, CANED, CANEW, CREAM, NEAR, PLINTH, POLE, ROPEB, TEAKB, TEAKD, paint  # noqa: E402
-from flora import blade  # noqa: E402
+from flora import blade, frond, lump  # noqa: E402
 
 
 def palmyra(s):
@@ -215,7 +215,28 @@ def halcyon(s):
     s.lay(1.1, 1.3, 0.4)
 
 
-THINGS = {f.__name__: (f, True) for f in (*NEAR, palmyra, palmlow, bananab, mango, ixora, lotusbed, canelamp, swingbench, coirheap, jars, canescreen, ghat, houseboat, canoeb, halcyon)}
+def palmshore(s):
+    """A piece of a far bank (phase 46), long along x: palms at every height over a dark thicket, one red roof among them."""
+    rnd = np.random.default_rng(5).random((24, 6))
+    for i in range((13, 12, 10)[s.q]):
+        a = rnd[i]
+        x, z = (i - 5.5) * 2.5 + a[0], (a[1] - 0.5) * 9
+        h, ln = 7.5 + 6.5 * a[2], (a[3] - 0.5) * 5
+        k = np.linspace(0, 1, (8, 5, 3)[s.q])
+        path = np.stack([x + ln * (1 - (1 - k) ** 1.6) * k ** 0.4, -0.3 + h * k, z + 0.2 * np.sin(k * 3)], 1)
+        s.rod(path, 1.0, Tone(0x8a7a66, "bark", 0.95), seg=(6, 4, 3)[s.q], scale=list(0.24 - 0.09 * k))
+        hue = ((0x2f6a2c, 0x5c9c3a, 0xb4d468), (0x3a7430, 0x74ac40, 0xcce070), (0x2a6034, 0x4c8c40, 0x98c45c))[i % 3]
+        for j in range((13, 9, 7)[s.q]):
+            u = j / (13, 9, 7)[s.q]
+            frond(s, path[-1], j * 2.39996 + a[4] * 6, 0.9 - 1.1 * u, 3.7, 0.8 + 0.3 * u, hue, 0.8, 9)
+    for i in range((14, 12, 8)[s.q]):
+        a = rnd[i + 8]
+        n = (14, 12, 8)[s.q]
+        lump(s.m, ((i + 0.5 - n / 2) * 30 / n, 0.7 + a[0], (a[1] - 0.5) * 10), 1.9 + 1.5 * a[2], ((0x24562c, 0x3f7f38, 0x7cb04c), (0x2f6430, 0x55923c, 0x9cc858))[i % 2], 0.85, *((9, 6), (7, 4), (5, 3))[s.q])
+    s.lay(32, 13, 12)
+
+
+THINGS = {f.__name__: (f, True) for f in (*NEAR, palmyra, palmlow, bananab, mango, ixora, lotusbed, canelamp, swingbench, coirheap, jars, canescreen, ghat, houseboat, canoeb, halcyon, palmshore)}
 for f in BLOCKS:
     THINGS[f.__name__] = (f, False)
 

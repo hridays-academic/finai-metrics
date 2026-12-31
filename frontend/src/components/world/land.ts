@@ -20,7 +20,9 @@ import { townPlan, type TownPlan, type TownSize } from "./plan";
 import { fetchRange, wearCrags, type Range } from "./range";
 import { loadModel, loadSheet, type Model } from "./real";
 import type { Place } from "./places/place";
-import { farLand, Glows } from "./sky";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { Glows } from "./sky";
+import { downs, Village, VILLAGE_HAZE } from "./places/village";
 import { Hulls, Shore, Water, type Wet } from "./water";
 import { about, apart, BACK, comes, goes, GROWN, reach, smooth, span } from "./wave";
 
@@ -47,6 +49,7 @@ export interface Parcels {
 
 const FILES = ["town", "green", "things", "traffic", "folk"] as const;
 
+const joinUp = (all: BufferGeometry[]) => (all.length ? mergeGeometries(all) : null);
 /** Where each parcel lies: a place's own things come instead of the village's buildings, never on top of them. */
 const fileOf = (n: string, place: Place | null) => (n === "town" && place ? place.base : `/models/${n}`);
 
@@ -224,10 +227,10 @@ export class Land {
     }
     this.hills = loose(() => {
       const k = new Kit(5);
-      (this.place?.far ?? farLand)(k);
+      this.place?.far(k);
       return k.finish({ town: true, shadow: false }).group;
     });
-    const thin = this.place?.farHaze;
+    const thin = this.place ? this.place.farHaze : VILLAGE_HAZE;
     if (thin !== undefined) {
       const own = new Map<Material, Material>();
       this.hills.traverse((o) => {
@@ -276,13 +279,13 @@ export class Land {
 
   /** Works a town out in small steps, so nothing waits for it. */
   *make(o: TownSize): Generator<void, Ready> {
-    const plan = townPlan(o, this.place?.plan);
+    const plan = townPlan(o, this.place?.plan ?? Village);
     yield;
     const ground = layGround(plan.ground, this.lux, this.floor.material as ShaderMaterial).geometry;
     yield;
     const { banks, water, level, shelter }: ReturnType<NonNullable<Place["water"]>> = this.place?.water?.(plan, o) ?? layRiver(plan.water, o.type >= 5);
     yield;
-    const hill = this.place?.land ? this.place.land(plan, o) : plan.mill ? layHill(plan.mill.x, plan.mill.z) : null;
+    const hill = this.place?.land ? this.place.land(plan, o) : joinUp([...(this.place ? [] : [downs(o)]), ...(plan.mill ? [layHill(plan.mill.x, plan.mill.z)] : [])]);
     yield;
     const falls = this.place?.falls?.(plan, o);
     const size = (b: Piece): Size => this.info.town[b.kind] ?? this.info.things[b.kind] ?? [2, 2, 2];
@@ -675,7 +678,7 @@ export class Land {
   private farAt = new Vector4();
   /** Before each picture: which copies are in sight, and how large they look. px: pixels for one unit, one unit away. */
   see(camera: Camera, px: number, dt = 0) {
-    const thin = this.place?.farHaze;
+    const thin = this.place ? this.place.farHaze : VILLAGE_HAZE;
     if (thin !== undefined) {
       const day = 1 - LIGHT.uNight.value;
       this.farHaze.copy(LUX.uHaze.value as Color).lerp(LIGHT.uMid.value, 0.5 * day).multiplyScalar(1 - 0.22 * day);

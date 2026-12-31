@@ -17,6 +17,7 @@ from green import P  # noqa: E402
 RED = (0x8a1c14, 0xd8402a, 0xff8a4a)
 AMBER = (0xb04a10, 0xf08a24, 0xffc85a)
 GOLDL = (0xb87a14, 0xf2bc30, 0xffe67a)
+from flora import copse  # noqa: E402
 
 
 def maple(s, hue, H=6.4, R=2.6, turn=0.0):
@@ -216,7 +217,29 @@ def goose(s):
     s.lay(2.2, 3.2, 0.6)
 
 
-THINGS = {f.__name__: (f, True) for f in (*NEAR, maplered, mapleamber, maplegold, birchgold, darkpine, rustbush, leafpile, pumpkins, handcart, oldlamp, logbench, splitrail, coveredbridge, steamer, coach, goose)}
+# The woods further off, a piece at a time (phase 46).
+REDW = [(0x8e2a1c, 0xcc4a28, 0xf08a48), (0x9c3a1c, 0xdc6a2c, 0xf8a850), (0x7e2424, 0xb83c30, 0xe87a50)]
+AMBERW = [(0xa8561a, 0xe08a2a, 0xfcc460), (0xb06c1c, 0xe8a434, 0xfcd878), (0x9c4a1c, 0xd4722a, 0xf4a850)]
+GOLDW = [(0xb0861c, 0xe8bc3c, 0xfce88c), (0xa87c24, 0xd8a834, 0xf4d470), (0x7c8430, 0xaeb048, 0xdcd878)]
+PINEW = [(0x24482e, 0x3a6a40, 0x6a9454), (0x2c5434, 0x4a7a48, 0x7ea45c)]
+
+
+def woodred(s):
+    """Maples, red and orange."""
+    copse(s, REDW + AMBERW[:1], H=9.4, seed=4)
+
+
+def woodamber(s):
+    """Beech and oak, amber, one of them still red."""
+    copse(s, AMBERW + REDW[1:2], H=9, seed=7)
+
+
+def woodgold(s):
+    """Birch and lime, gold, a dark pine among them."""
+    copse(s, GOLDW + AMBERW[1:2] + PINEW[:1], H=9.8, bark=Tone(0xd8ccb8, "bark", 0.9), flat=0.95, seed=12)
+
+
+THINGS = {f.__name__: (f, True) for f in (*NEAR, maplered, mapleamber, maplegold, birchgold, darkpine, rustbush, leafpile, pumpkins, handcart, oldlamp, logbench, splitrail, coveredbridge, steamer, coach, goose, woodred, woodamber, woodgold)}
 for f in BLOCKS:
     THINGS[f.__name__] = (f, False)
 
