@@ -229,9 +229,12 @@ export const place: Place = {
     const r = layRiver(p.water, o.type >= 5, GORGE); // (where the ground stops short of it depends on the size of the town)
     return { ...r, level: LOW };
   },
-  land(_p, o) {
+  *land(_p, o) {
     const s = new Sheet();
-    for (const t of [...tables(o), ...rim()]) mesa(s, t, ROCK);
+    for (const t of [...tables(o), ...rim()]) {
+      mesa(s, t, ROCK);
+      yield;
+    }
     const back = backOf(o);
     return layUpland(o, (x, z) => high(o, x, z), () => ["grass"], undefined, [s.build(), lane(wayOut(o), back - 2, back - 470, 2.6, 0.09, "track")], 330, ["grass"], 5.5);
   },

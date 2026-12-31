@@ -366,7 +366,8 @@ sparkles on thin edges, no row of them in one place. Anything else is a fault.
 
 ## Twenty places (Phase 41, 29 Dec 2026)
 
-Village, harbour, snow, desert, island, moon, blossom, canals, domes, canyon, fjord, skies, jungle, cliffs, rice, crystal, savannah, autumn, bay, backwaters. All are in `MADE`.
+**Fifteen since phase 46:** snow, canals, jungle, blossom, skies, harbour, canyon, village, desert, autumn, rice, savannah, cliffs, backwaters, moon, in the order of the days. Island, domes, fjord,
+crystal and bay were taken out (branch `places-removed` keeps them). All fifteen are in `MADE`.
 
 - **Different at a glance.** Put a new place beside all the others in one sheet of small pictures, by day and by night, at level 3 and level 11. If it could be mistaken for another, change its
   land or its houses, not its colours. Each has its own land, houses, plants, one landmark made only for it and one gentle moving thing.
@@ -379,7 +380,7 @@ Village, harbour, snow, desert, island, moon, blossom, canals, domes, canyon, fj
 - **Islands.** `layIsle` gives angles from 0 to 2 pi, `insideOf` uses -pi to pi: wrap the difference before comparing.
 - **Sky.** `cave: true` gives glow-worms all day, no moon, and soft light instead of a sun (crystal).
 - **Large far shapes** go in `AFAR` (`city.ts`), or their shadows fall over the whole town in blocks. The white line round a boat follows the water's `foam`.
-- **Limits** (`places.test.ts`): 96 moving things, 2,000 of its own that stand still, 900 that stir, 700 shared, 1,700 shared green. The model file stays near 3 MB.
+- **Limits** (`places.test.ts`): 180 moving things of its own, 2,000 of its own that stand still, 900 that stir, 700 shared, 1,700 shared green. The model file stays near 3 MB.
 - **Never bake two at once** on this Mac, and never while the fault checks run.
 
 ## Phase 43: Home's sky, the building site, a town that grows in a wave (29 Dec 2026)
@@ -563,6 +564,26 @@ in the company's blue, a stone foot. A tea hut at first, at last a tower with an
   quarter glass: all glass reads as dark panels by day. Plaster and paper stand 0.1 off the glass, or they flicker from far away.
 - **Smoky paper:** a local building is baked with `sharp=True` (`kit.light_map`). Without it a square box's joined corners share one direction and a big pale
   panel goes dark towards two of them. Its day picture is saved at 78, not 88: no difference to see, and a third smaller.
+
+## Phase 46: the country behind each town (31 Dec 2026; branch `skyline`, preview only)
+
+Every place passes rule 15 of "The place standard". What each view is made of, so the next place can take what it needs:
+
+| Builder | What it lays | Used by |
+|---|---|---|
+| `places/country.ts` `woods()` | Rings of long wood pieces, each ring further off, larger and closer; the last one, `"rim"`, closes the edge of the ground | blossom, savannah, jungle, autumn, village |
+| `copse` in `models/flora.py` | One such piece: overlapping crowns with a lit top and a dark foot, three colours at least | blossom, jungle, autumn |
+| `places/mesa.ts` | Low tables of banded rock, cut in blocks, with a way through | canyon |
+| `places/terraces.ts` | Rice steps that follow the contour lines, with stairs; `dryWalls()` lays low stone walls along the contours of any slope | rice, cliffs |
+| `places/walk.ts` | Animals that walk with planted feet, two-bone legs, then stop to graze | savannah |
+| `places/village.ts` | The green village's own country: hedged downs, woods, a tree line. It has no models of its own | the village, and any place that can't be fetched |
+
+- **The far edge is something that stands** (a wood, a palm shore, a ridge, a table of rock), never the place where the ground stops. Keep `farHaze` near 0.3 and `sky.haze` near 0.55, or it
+  goes pale; `lift: 0.4, past: 2.4` puts the clouds behind it.
+- **Only the snowy town has mountains.** The village's stepped blue ones are gone (`farLand` is only the studio's now).
+- **Trap:** `models/make.sh place <id> only=...` writes a file with only those models in it. For a place, always build the whole file.
+- **Trap:** strips of colour chosen for every small piece of a coarse ground show as squares. Far ground takes its colour from slow noise, or from fields with straight edges.
+- **Trap:** a wall in several close shades looks like dashes from far away. One colour, a darker face, a lighter top.
 
 ## Pilot readiness (30 Dec 2026; branch `skyline`, preview only)
 

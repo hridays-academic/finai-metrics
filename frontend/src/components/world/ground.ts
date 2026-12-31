@@ -251,13 +251,25 @@ export function* shadeOf(pieces: Stood[], x: number, z: number, wide: number): G
 }
 
 /** Land that isn't flat: `high` gives how high it is at x, z. Squares of `step` from x0, z0 to x1, z1; where `tone` says nothing, there is none. */
-export function layLand(x0: number, z0: number, x1: number, z1: number, step: number, high: (x: number, z: number) => number, tone: (x: number, z: number, y: number, steep: number) => [Tone, number?] | null, corner?: (x: number, z: number) => number, soft?: number): BufferGeometry {
+/** Runs something made in small steps to its end, for whoever can't wait. */
+export function atOnce<T>(g: Generator<void, T>): T {
+  for (;;) {
+    const r = g.next();
+    if (r.done) return r.value;
+  }
+}
+export const layLand = (...a: Parameters<typeof layLandSlowly>): BufferGeometry => atOnce(layLandSlowly(...a));
+/** The same in small steps: a large piece of land takes a tenth of a second, and nothing on the page may wait that long. */
+export function* layLandSlowly(x0: number, z0: number, x1: number, z1: number, step: number, high: (x: number, z: number) => number, tone: (x: number, z: number, y: number, steep: number) => [Tone, number?] | null, corner?: (x: number, z: number) => number, soft?: number): Generator<void, BufferGeometry> {
   const s = new Sheet();
   const nx = Math.round((x1 - x0) / step);
   const nz = Math.round((z1 - z0) / step);
   const H = new Float32Array((nx + 3) * (nz + 3));
   const at = (i: number, j: number) => H[(j + 1) * (nx + 3) + i + 1];
-  for (let j = -1; j <= nz + 1; j++) for (let i = -1; i <= nx + 1; i++) H[(j + 1) * (nx + 3) + i + 1] = high(x0 + i * step, z0 + j * step);
+  for (let j = -1; j <= nz + 1; j++) {
+    for (let i = -1; i <= nx + 1; i++) H[(j + 1) * (nx + 3) + i + 1] = high(x0 + i * step, z0 + j * step);
+    if (j % 4 === 3) yield;
+  }
   const p = (i: number, j: number) => [x0 + i * step, at(i, j), z0 + j * step];
   const n = (i: number, j: number) => {
     const a = (at(i - 1, j) - at(i + 1, j)) / (2 * step);
@@ -266,12 +278,14 @@ export function layLand(x0: number, z0: number, x1: number, z1: number, step: nu
     return [a / l, 1 / l, b / l];
   };
   const C = (i: number, j: number) => corner!(x0 + i * step, z0 + j * step);
-  for (let j = 0; j < nz; j++)
+  for (let j = 0; j < nz; j++) {
+    if (j % 2) yield;
     for (let i = 0; i < nx; i++) {
       const m = n(i, j);
       const own = tone(x0 + (i + 0.5) * step, z0 + (j + 0.5) * step, (at(i, j) + at(i + 1, j + 1)) / 2, 1 - m[1]);
       if (own) s.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), own[0], corner ? [C(i, j + 1), C(i + 1, j + 1), C(i + 1, j), C(i, j)] : own[1], true, [n(i, j + 1), n(i + 1, j + 1), n(i + 1, j), n(i, j)], soft);
     }
+  }
   return s.build();
 }
 

@@ -6,7 +6,7 @@
 // the other: they are what turns.
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Matrix4, Vector3 } from "three";
-import { layLand, Sheet, wild } from "../ground";
+import { layLandSlowly, Sheet, wild } from "../ground";
 import { chance } from "../plan";
 import type { Tone, TownSize } from "../plan";
 import { mix } from "./mesa";
@@ -315,7 +315,7 @@ class Rice extends Quarter {
     this.tree(w * 0.93, -d * 0.18, 1, 0);
     for (let q = 0; q < 2; q++) this.put(this.out.things, "brollypole", w * (0.2 + q * 0.2), -5.2 - q * 1.2, { ry: q });
     for (const x of [0.1, 0.5]) this.put(this.out.things, "poleLamp", w * x, -d * 0.14);
-    for (let q = 0; q < 3; q++) this.out.still.push({ at: [X + w * (0.32 + q * 0.12), 0, Z - 9.4 - (q % 2)], face: Math.PI + (q - 1) * 0.6, wave: q === 1 });
+    for (let q = 0; q < 3; q++) this.out.still.push({ at: [X + w * (0.28 + q * 0.09), 0, Z - 9.4 - (q % 2)], face: Math.PI + (q - 1) * 0.6, wave: q === 1 });
   }
 }
 
@@ -388,7 +388,7 @@ export const place: Place = {
   stands: ["archbridge"],
   lights: { wheelStair: [20, 14, 4, 8] },
   glows: ["poleLamp", "longHouse", "teaStall"],
-  land(_p, o) {
+  *land(_p, o) {
     const step = o.lean ? 22 : 13;
     const [s, b] = [sideOf(o), backOf(o)];
     let deep = FIRST + 14;
@@ -396,7 +396,7 @@ export const place: Place = {
     const reach = deep + 260;
     const wide = Math.ceil((s + reach) / step) * step;
     // The hill above the last step: only where that lies.
-    const hill = layLand(-wide, b - Math.ceil(reach / step) * step, wide, Math.floor((streamOf(o).z - 12) / step) * step, step, (x, z) => {
+    const hill = yield* layLandSlowly(-wide, b - Math.ceil(reach / step) * step, wide, Math.floor((streamOf(o).z - 12) / step) * step, step, (x, z) => {
       const [u, d] = back2(o, x, z);
       const past = d - edge(o, COUNT, u);
       return (past < 0 ? up(COUNT - 1) - 3 - Math.min(24, -past) * 1.4 : top(o, x, z, past) - 0.6) * low(o, u) - 0.1;
@@ -410,13 +410,18 @@ export const place: Place = {
     for (const q of [-1, 1]) m.quad([q < 0 ? -1100 : wide - step, -0.05, f], [q < 0 ? step - wide : 1100, -0.05, f], [q < 0 ? step - wide : 1100, -0.05, z0], [q < 0 ? -1100 : wide - step, -0.05, z0], "grass");
     const { near, mid, far, over } = hillsOf(o);
     const front = streamOf(o).z - 12;
-    const t = new Sheet();
-    terraces(t, near, o.lean ? 9 : 4.6, FIELDS, front);
-    for (const h of near) stairs(t, h, wayUp(h), 1.1, 0, 0xd8c39a, "gravel");
-    terraces(t, mid, o.lean ? 15 : 8, cooler(0.16), front);
-    terraces(t, far, o.lean ? 26 : 15, cooler(0.38), front);
-    terraces(t, over, o.lean ? 26 : 15, cooler(0.38));
-    return mergeGeometries([paddies(o), hill, m.build(), t.build()]);
+    const all = [paddies(o), hill, m.build()];
+    yield;
+    const rows: [Hill[], number, Fields, number?][] = [[near, o.lean ? 10 : 6.4, FIELDS, front], [mid, o.lean ? 17 : 11.5, cooler(0.16), front], [far, o.lean ? 34 : 24, cooler(0.38), front], [over, o.lean ? 34 : 24, cooler(0.38)]];
+    for (const [i, [h, ...how]] of rows.entries()) {
+      const t = new Sheet();
+      yield* terraces(t, h, ...how);
+      if (!i) for (const n of near) stairs(t, n, wayUp(n), 1.1, 0, 0xd8c39a, "gravel");
+      yield;
+      all.push(t.build());
+      yield;
+    }
+    return mergeGeometries(all);
   },
   far() {},
   farHaze: 0.3,

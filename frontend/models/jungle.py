@@ -212,22 +212,22 @@ BLOOM = [(0x8a3a5c, 0xd8608c, 0xf8a0bc), (0xa86a18, 0xe8a42c, 0xfcd868)]
 
 def canopylow(s):
     """Round heads side by side."""
-    copse(s, CANOPY[:3], L=30, D=17, H=12, k=11, bark=BARKJ, flat=0.72, seed=2)
+    copse(s, CANOPY[:3], L=30, D=17, H=12, k=11, bark=BARKJ, flat=0.72, seed=2, leaf=0.85, dense=0.11)
 
 
 def canopybright(s):
     """Lighter leaves, one tree in flower."""
-    copse(s, CANOPY[1:] + CANOPY[1:3] + BLOOM[:1], L=30, D=17, H=13, k=11, bark=BARKJ, flat=0.66, seed=6)
+    copse(s, CANOPY[1:] + CANOPY[1:3] + BLOOM[:1], L=30, D=17, H=13, k=11, bark=BARKJ, flat=0.66, seed=6, leaf=0.85, dense=0.11)
 
 
 def canopytall(s):
     """Two trees stand high out of the rest on pale trunks, their heads flat and wide."""
-    copse(s, [CANOPY[0], CANOPY[2], CANOPY[1], CANOPY[0]], L=30, D=17, H=12, k=10, bark=BARKJ, flat=0.72, seed=9)
+    copse(s, [CANOPY[0], CANOPY[2], CANOPY[1], CANOPY[0]], L=30, D=17, H=12, k=10, bark=BARKJ, flat=0.72, seed=9, leaf=0.85, dense=0.11)
     for x, z, h, r, hue in ((-7.5, 1.5, 21, 5.2, CANOPY[1]), (6.0, -2.0, 18, 4.4, CANOPY[3])):
         s.rod([(x, -0.3, z), (x + 0.4, h * 0.6, z), (x, h - 1.4, z)], 0.5, Tone(0xb8a48c, "bark", 0.95), seg=(8, 5, 4)[s.q], scale=[1.4, 0.9, 0.7])
         ends = [(np.array([x, h - 0.6, z]), r * 0.62)] + [(np.array([x + math.cos(a) * r * 0.6, h - 1.5 + 0.5 * (i % 2), z + math.sin(a) * r * 0.6]), r * 0.5) for i, a in enumerate(np.arange((5, 5, 3)[s.q]) * 2 * math.pi / (5, 5, 3)[s.q])]
         if s.q < 2:
-            crown(s.m, s.q, ends, hue, 0.55, 0.26, 0.5)
+            crown(s.m, s.q, ends, hue, 0.8, 0.12, 0.5)
         else:
             for q, rr in ends:
                 lump(s.m, q, rr, hue, 0.5, 6, 4)

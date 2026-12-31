@@ -5,7 +5,7 @@
 // tall shell with a ramp wound round it; mills with cloth sails turn on the top.
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { BufferGeometry } from "three";
-import { layLand, Sheet, wild } from "../ground";
+import { layLand, layLandSlowly, Sheet, wild } from "../ground";
 import { chance } from "../plan";
 import type { TownPlan, TownSize } from "../plan";
 import { seaSheet } from "../water";
@@ -264,7 +264,7 @@ export const place: Place = {
     for (let x = -1200; x < 1200; x += 300) s.quad([x, SEA - 7.05, 640], [x + 300, SEA - 7.05, 640], [x + 300, SEA - 7.05, edgeOf(o) + 30], [x, SEA - 7.05, edgeOf(o) + 30], "stone", 0x1c4a6a);
     return { banks: s.build() as BufferGeometry, water: seaSheet(-1150, 1150, edgeOf(o) - 3, 620), level: SEA };
   },
-  land(p, o) {
+  *land(p, o) {
     const step = o.lean ? 5 : 2.6;
     const [s, back, e] = [sideOf(o), backOf(o), edgeOf(o)];
     const wide = Math.ceil((s + 74) / step) * step;
@@ -276,26 +276,28 @@ export const place: Place = {
       return y < 0.4 ? ["grass"] : ["lawn", strip(x, z, y)];
     };
     const n = Math.ceil(128 / step);
-    const behind = layLand(-wide, z1 - n * step, wide, z1, step, (x, z) => high(o, x, z) - 0.05, tone);
+    const behind = yield* layLandSlowly(-wide, z1 - n * step, wide, z1, step, (x, z) => high(o, x, z) - 0.05, tone);
     // The two arms of the bay beside the town, and the higher land behind everything, coarser.
     const m = Math.ceil((e - 1.7 - z1) / step);
     const arms = [-1, 1].map((q) => layLand(q < 0 ? -wide : s, z1, q < 0 ? -s : wide, z1 + m * step, step, (x, z) => (Math.min(e - 1.8, z) === z ? high(o, x, z) : high(o, x, e - 1.8)) - 0.05, (x, z, y, steep) => (z > e - 2 ? null : tone(x, z, y, steep))));
     const c = 18;
     const w2 = Math.ceil(900 / c) * c;
-    const far = layLand(-w2, z1 - n * step - c * 22, w2, z1 - n * step + c, c, (x, z) => high(o, x, z) - 2.2 * smooth(0, c, z - (z1 - n * step)), (x, z) => ["lawn", patch(x, z)]);
+    yield;
+    const far = yield* layLandSlowly(-w2, z1 - n * step - c * 22, w2, z1 - n * step + c, c, (x, z) => high(o, x, z) - 2.2 * smooth(0, c, z - (z1 - n * step)), (x, z) => ["lawn", patch(x, z)]);
     const z0 = z1 - n * step;
     const out = Math.ceil((900 - wide) / c) * c;
     const zs = z0 + Math.floor((e - 2 - z0) / c) * c;
     const sides = [-1, 1].map((q) => layLand(q < 0 ? c - wide - out : wide - c, z0, q < 0 ? c - wide : wide + out - c, zs, c, (x, z) => high(o, x, z) - 0.05 - 0.5 * smooth(c, 0, Math.abs(x) - wide), (x, z) => ["lawn", patch(x, z)]));
     const edge = new Sheet();
-    for (const [a, b] of [[-1100, -s], [s, 1100]]) edge.quad([a, -0.06, e - 1.7], [b, -0.06, e - 1.7], [b, -0.06, e - 40], [a, -0.06, e - 40], "lawn");
+    for (const [a, b] of [[-1100, -s], [s, 1100]]) edge.quad([a, -0.3, e - 1.7], [b, -0.3, e - 1.7], [b, -0.3, e - 40], [a, -0.3, e - 40], "lawn", 0xb0b46a);
     // Dry stone walls along every slope: close by from stone to stone, further off in long lines.
     const walls = new Sheet();
     const stone = { colours: [0xf2e8d2, 0xeee2ca, 0xf6eedc], what: "field" as const };
     const free = (x: number, z: number) => !inside(x, z) && z < e - 5 && !p.build.some((b) => Math.abs(b.x - x) < 7.2 * (b.s ?? 1) && Math.abs(b.z - z) < 6.4 * (b.s ?? 1));
-    dryWalls(walls, (x, z) => high(o, x, z) - 0.05, [-wide, z0, wide, e - 2], o.lean ? 6 : 3, EVERY, { ...stone, tall: 1.15, thick: 0.8 }, free);
-    if (!o.lean) dryWalls(walls, (x, z) => high(o, x, z), [-w2, z0 - c * 16, w2, z0], 13, EVERY * 1.5, { ...stone, tall: 1.9, thick: 1.4 }, () => true);
-    if (!o.lean) for (const q of [-1, 1]) dryWalls(walls, (x, z) => high(o, x, z), [q < 0 ? -wide - 300 : wide, z0, q < 0 ? -wide : wide + 300, zs - 8], 10, EVERY, { ...stone, tall: 1.4, thick: 1 }, () => true);
+    yield;
+    yield* dryWalls(walls, (x, z) => high(o, x, z) - 0.05, [-wide, z0, wide, e - 2], o.lean ? 6 : 3, EVERY, { ...stone, tall: 1.15, thick: 0.8 }, free);
+    if (!o.lean) yield* dryWalls(walls, (x, z) => high(o, x, z), [-w2, z0 - c * 16, w2, z0], 13, EVERY * 1.5, { ...stone, tall: 1.9, thick: 1.4 }, () => true);
+    if (!o.lean) for (const q of [-1, 1]) yield* dryWalls(walls, (x, z) => high(o, x, z), [q < 0 ? -wide - 300 : wide, z0, q < 0 ? -wide : wide + 300, zs - 8], 10, EVERY, { ...stone, tall: 1.4, thick: 1 }, () => true);
     return mergeGeometries([behind, ...arms, far, ...sides, edge.build(), walls.build()]);
   },
   far() {},

@@ -48,7 +48,7 @@ export interface Place {
   /** Where its own things smoke or steam: chimneys, pans. x, y, z, how large. */
   smoke?: Record<string, [number, number, number, number][]>;
   /** Land that rises: hills, dunes, slopes. */
-  land?: (p: TownPlan, o: TownSize) => BufferGeometry | null;
+  land?: (p: TownPlan, o: TownSize) => BufferGeometry | null | Generator<void, BufferGeometry>;
   /** What stands on its horizon (<base>-far*.glb and .json: models/peaks.py, range.ts), and its colours. */
   range?: Crags;
   /** The same colours for rock of its own (ground tone with SOFT.alp), where nothing stands on the horizon. */

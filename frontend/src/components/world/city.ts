@@ -186,6 +186,8 @@ const STEP = 7;
 
 /** Far off and as large as hills: the shadow picture is too coarse for what these would throw over the town. */
 const AFAR = ["stoneArch"];
+/** Pieces of a wood stand far off, hundreds of them: their plainest shape is shadow enough (it was 26 million triangles in the jungle). */
+const WOODS = /^(canopy|wood(red|amber|gold|pink|white|green)|palmshore|flattrees)/;
 
 export class Crowd {
   readonly root = new Group();
@@ -501,8 +503,9 @@ export class Crowd {
     const by = new Map<Kind, One[]>();
     const none = AFAR.map((n) => this.kinds.get(n));
     for (const o of this.list) if (!none.includes(o.k)) by.get(o.k)?.push(o) ?? by.set(o.k, [o]);
+    const plain = new Set([...this.kinds].filter(([n]) => WOODS.test(n)).map(([, k]) => k));
     for (const [k, os] of by)
-      for (const p of k.parts[1]) {
+      for (const p of k.parts[plain.has(k) ? 2 : 1]) {
         const mesh = new InstancedMesh(p.geo, this.nothing, os.length);
         os.forEach((o, i) => mesh.setMatrixAt(i, o.up < 1 ? this.short(o) : o.m));
         mesh.userData.of = os;

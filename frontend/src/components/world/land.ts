@@ -285,7 +285,8 @@ export class Land {
     yield;
     const { banks, water, level, shelter }: ReturnType<NonNullable<Place["water"]>> = this.place?.water?.(plan, o) ?? layRiver(plan.water, o.type >= 5);
     yield;
-    const hill = this.place?.land ? this.place.land(plan, o) : joinUp([...(this.place ? [] : [downs(o)]), ...(plan.mill ? [layHill(plan.mill.x, plan.mill.z)] : [])]);
+    const laid = this.place?.land?.(plan, o);
+    const hill = laid && "next" in laid ? yield* laid : this.place?.land ? (laid as BufferGeometry | null) : joinUp([...(this.place ? [] : [downs(o)]), ...(plan.mill ? [layHill(plan.mill.x, plan.mill.z)] : [])]);
     yield;
     const falls = this.place?.falls?.(plan, o);
     const size = (b: Piece): Size => this.info.town[b.kind] ?? this.info.things[b.kind] ?? [2, 2, 2];

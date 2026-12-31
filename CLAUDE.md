@@ -209,6 +209,9 @@ What is ready, what is stored and how to deploy and undo it: vault, `Areas/Pilot
 **Phase 45 (questions people want to answer; branch `skyline`, preview only):** new days only: 3 to 9 words, a kind of thing, a fact anybody can check (the rule: docs/claude/skyline-day-recipe.md).
 The old twenty days are on file, never played (`skyline_lessons/old/`, `scripts/skyline_old.py`); their judged answers still guard the marking. Every 100 and 85 has a page behind its reason
 (`scripts/skyline_facts.py` checks them). The look-up is off, on previews too, for the pilot.
+**Phase 46 (fewer, better places; branch `skyline`, preview only):** fifteen places, each with three clear layers behind the town and a crisp far edge (rule 15 of "The place standard";
+the builders and traps: docs/claude/design-system.md, "Phase 46"). Five were taken out (branch `places-removed`). The green village's country is `world/places/village.ts`. Every phone, iPhones included, now starts with
+the light models and gets the full ones quietly while you play ("Pilot readiness"); computers are unchanged. Never build a place's models with `only=`: it replaces the whole file.
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

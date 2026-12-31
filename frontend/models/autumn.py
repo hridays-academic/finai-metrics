@@ -226,17 +226,17 @@ PINEW = [(0x24482e, 0x3a6a40, 0x6a9454), (0x2c5434, 0x4a7a48, 0x7ea45c)]
 
 def woodred(s):
     """Maples, red and orange."""
-    copse(s, REDW + AMBERW[:1], H=9.4, seed=4)
+    copse(s, REDW + AMBERW[:1], H=9.4, seed=4, leaf=0.7, dense=0.16)
 
 
 def woodamber(s):
     """Beech and oak, amber, one of them still red."""
-    copse(s, AMBERW + REDW[1:2], H=9, seed=7)
+    copse(s, AMBERW + REDW[1:2], H=9, seed=7, leaf=0.7, dense=0.16)
 
 
 def woodgold(s):
     """Birch and lime, gold, a dark pine among them."""
-    copse(s, GOLDW + AMBERW[1:2] + PINEW[:1], H=9.8, bark=Tone(0xd8ccb8, "bark", 0.9), flat=0.95, seed=12)
+    copse(s, GOLDW + AMBERW[1:2] + PINEW[:1], H=9.8, bark=Tone(0xd8ccb8, "bark", 0.9), flat=0.95, seed=12, leaf=0.7, dense=0.16)
 
 
 THINGS = {f.__name__: (f, True) for f in (*NEAR, maplered, mapleamber, maplegold, birchgold, darkpine, rustbush, leafpile, pumpkins, handcart, oldlamp, logbench, splitrail, coveredbridge, steamer, coach, goose, woodred, woodamber, woodgold)}

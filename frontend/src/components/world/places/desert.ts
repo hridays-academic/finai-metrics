@@ -6,7 +6,7 @@
 // its own shade: fins, deep balconies, archways, and three towers to the sides.
 import { BufferAttribute, BufferGeometry, Matrix4 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { layLand, layRange, layRiver, Sheet, SOFT, wild, type Bank } from "../ground";
+import { layLandSlowly, layRange, layRiver, Sheet, SOFT, wild, type Bank } from "../ground";
 import { BLOCK_D, BLOCK_W, chance, LANE, Plan, type Gear, type Homes, type TownSize } from "../plan";
 import { pose, track } from "./moves";
 import type { Piece } from "../city";
@@ -400,11 +400,11 @@ export const place: Place = {
     pool.setIndex(ix);
     return { banks: mergeGeometries([river.banks, s.build()]), water: mergeGeometries([river.water, pool]), level: river.level };
   },
-  land(_p, o) {
+  *land(_p, o) {
     const step = o.lean ? 11 : 7.5;
     const wide = 75 * 7.5;
     const z1 = backOf(o) + 40;
-    const dunes = layLand(-wide, z1 - Math.ceil((DEEP + 60) / step) * step, wide, z1, step, (x, z) => sands(o, x, z), (_x, _z, y) => (y < -0.27 ? null : ["grass"]), (x, z) => {
+    const dunes = yield* layLandSlowly(-wide, z1 - Math.ceil((DEEP + 60) / step) * step, wide, z1, step, (x, z) => sands(o, x, z), (_x, _z, y) => (y < -0.27 ? null : ["grass"]), (x, z) => {
       // The steep side under a crest is darker; the ripples run across the rest.
       const k = smooth(0.1, 2.6, rise(o, x, z - 2) - rise(o, x, z + 2));
       const mix = (a: number, b: number) => Math.round(a + (b - a) * k);
@@ -413,7 +413,13 @@ export const place: Place = {
     // Great dunes to the horizon: the same sand, a little cooler the further off it lies (phase 46).
     const range = (z: number, h: number, deep: number, n: number, near: number, dark: number) =>
       layRange(z, deep, (x) => h * (0.42 + 0.9 * (wild(x / 170, n) + 0.5) ** 1.5), o.lean ? 26 : 15, 0.16, "meadow", SOFT.sand, (steep) => (steep > 0.05 ? dark : near));
-    return mergeGeometries([dunes, range(-880, 74, 170, 3, 0xe6bd86, 0xc69a6c), range(-700, 52, 150, 7, 0xe4ba80, 0xc09464), range(-560, 36, 120, 11, 0xe2b87c, 0xbc8e5c)]);
+    const all = [dunes];
+    for (const r of [[-880, 74, 170, 3, 0xe6bd86, 0xc69a6c], [-700, 52, 150, 7, 0xe4ba80, 0xc09464], [-560, 36, 120, 11, 0xe2b87c, 0xbc8e5c]] as [number, number, number, number, number, number][]) {
+      yield;
+      all.push(range(...r));
+    }
+    yield;
+    return mergeGeometries(all);
   },
   far() {},
   sky: { day: [0x1f74d4, 0x62b0ec, 0xb8ddf2], dusk: [0x3a2f80, 0xd2587c, 0xffa23c], ground: 0xcfa36c, clouds: 3, lift: 0.5, haze: 0.8 },

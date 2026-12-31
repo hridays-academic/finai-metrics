@@ -95,7 +95,7 @@ const cut = (p: V2[], v: number[], at: number, above: boolean): [V2[], number[]]
 const UP = [[0, 1, 0], [0, 1, 0], [0, 1, 0], [0, 1, 0]];
 
 /** All the steps of these hills. `cell`: how fine the contour lines are. Nothing below `front` (towards you) is laid. */
-export function terraces(s: Sheet, hills: Hill[], cell: number, c: Fields, front = 1e9) {
+export function* terraces(s: Sheet, hills: Hill[], cell: number, c: Fields, front = 1e9): Generator<void, void> {
   const x0 = Math.min(...hills.map((m) => m.x - m.r * 1.3));
   const x1 = Math.max(...hills.map((m) => m.x + m.r * 1.3));
   const z0 = Math.min(...hills.map((m) => m.z - m.r * 1.3));
@@ -103,7 +103,10 @@ export function terraces(s: Sheet, hills: Hill[], cell: number, c: Fields, front
   const [nx, nz] = [Math.ceil((x1 - x0) / cell), Math.ceil((z1 - z0) / cell)];
   const H = new Float32Array((nx + 1) * (nz + 1));
   const at = (i: number, j: number): V2 => [x0 + i * cell, z0 + j * cell];
-  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) H[j * (nx + 1) + i] = hillAt(hills, ...at(i, j))[1];
+  for (let j = 0; j <= nz; j++) {
+    for (let i = 0; i <= nx; i++) H[j * (nx + 1) + i] = hillAt(hills, ...at(i, j))[1];
+    if (j % 6 === 5) yield;
+  }
   const flat = (p: V2[], y: number, what: Tone, colour: number) => {
     // (Quads where there are four corners to take, a last three if one is left over.)
     for (let i = 1; i + 1 < p.length; i += 2) {
@@ -174,6 +177,7 @@ export function terraces(s: Sheet, hills: Hill[], cell: number, c: Fields, front
     }
   };
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    if (i % 60 === 59) yield;
     const [a, b, d, e] = [at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)];
     const [va, vb, vd, ve] = [H[j * (nx + 1) + i], H[j * (nx + 1) + i + 1], H[(j + 1) * (nx + 1) + i], H[(j + 1) * (nx + 1) + i + 1]];
     if (Math.max(va, vb, vd, ve) <= 0) continue;
@@ -209,10 +213,13 @@ export function stairs(s: Sheet, m: Hill, a: number, half: number, from: number,
 }
 
 /** Low walls of dry stone along a slope's contour lines, one every `every` metres of height: what makes a bare hillside a farmed one. */
-export function dryWalls(s: Sheet, high: (x: number, z: number) => number, [x0, z0, x1, z1]: [number, number, number, number], cell: number, every: number, wall: { tall: number; thick: number; colours: number[]; what: Tone }, clear: (x: number, z: number) => boolean) {
+export function* dryWalls(s: Sheet, high: (x: number, z: number) => number, [x0, z0, x1, z1]: [number, number, number, number], cell: number, every: number, wall: { tall: number; thick: number; colours: number[]; what: Tone }, clear: (x: number, z: number) => boolean): Generator<void, void> {
   const [nx, nz] = [Math.ceil((x1 - x0) / cell), Math.ceil((z1 - z0) / cell)];
   const H = new Float32Array((nx + 1) * (nz + 1));
-  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) H[j * (nx + 1) + i] = high(x0 + i * cell, z0 + j * cell);
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+    H[j * (nx + 1) + i] = high(x0 + i * cell, z0 + j * cell);
+    if (!i && j % 6 === 5) yield;
+  }
   const uphill = (x: number, z: number): V2 => {
     const e = cell * 0.4;
     const [a, b] = [high(x + e, z) - high(x - e, z), high(x, z + e) - high(x, z - e)];
@@ -244,6 +251,7 @@ export function dryWalls(s: Sheet, high: (x: number, z: number) => number, [x0, 
     }
   };
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    if (!i && j % 4 === 3) yield;
     const at = (a: number, b: number): V2 => [x0 + (i + a) * cell, z0 + (j + b) * cell];
     const h = (a: number, b: number) => H[(j + b) * (nx + 1) + i + a];
     const all = [h(0, 0), h(1, 0), h(0, 1), h(1, 1)];

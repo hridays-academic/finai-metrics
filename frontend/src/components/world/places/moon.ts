@@ -6,7 +6,7 @@
 // tree has its own glass bubble.
 import { BufferAttribute, BufferGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { layLand, Sheet, SOFT, wild } from "../ground";
+import { layLandSlowly, Sheet, SOFT, wild } from "../ground";
 import { BLOCK_D, chance, LANE, Plan, ROAD, type Gear, type Homes, type TownPlan, type TownSize } from "../plan";
 import type { Piece } from "../city";
 import { lap, pose } from "./moves";
@@ -352,14 +352,14 @@ export const place: Place = {
     none.setIndex([0, 2, 1]);
     return { banks: s.build(), water: none, level: -40 };
   },
-  land(_p, o) {
+  *land(_p, o) {
     const step = o.lean ? 11 : 7;
     const wide = Math.ceil((sideOf(o) + 210) / step) * step;
     const z1 = Math.ceil((gully(o).z + 150) / step) * step;
     const z0 = z1 - Math.ceil((z1 - backOf(o) + 390) / step) * step;
     // (Level by its own edge, where the far plain takes over.)
     const edge = (x: number, z: number) => smooth(0, 70, Math.min(wide - Math.abs(x), z - z0, z1 - z));
-    const ground = layLand(-wide, z0, wide, z1, step, (x, z) => plain(o, x, z) * edge(x, z), (x, z) => (z > backOf(o) + step && z < gully(o).z + 20 - step && Math.abs(x) < sideOf(o) - step ? null : ["grass"]), (x, z) => {
+    const ground = yield* layLandSlowly(-wide, z0, wide, z1, step, (x, z) => plain(o, x, z) * edge(x, z), (x, z) => (z > backOf(o) + step && z < gully(o).z + 20 - step && Math.abs(x) < sideOf(o) - step ? null : ["grass"]), (x, z) => {
       // Dust in the light, darker where it falls away from it.
       const k = smooth(-1.4, 1.8, plain(o, x + 3, z + 2) - plain(o, x - 3, z - 2));
       const c = Math.round(0x98 + (0xc2 - 0x98) * k);
@@ -369,7 +369,7 @@ export const place: Place = {
     const far = o.lean ? 24 : 11;
     const m = Math.ceil(1150 / far);
     const [a0, a1] = [RIM - 230, RIM - 230 + Math.ceil(420 / far) * far];
-    const range = layLand(-m * far, a0, m * far, a1, far, rim, () => ["grass"], (x, z) => {
+    const range = yield* layLandSlowly(-m * far, a0, m * far, a1, far, rim, () => ["grass"], (x, z) => {
       const k = smooth(-7, 7, rim(x + 7, z + 5) - rim(x - 7, z - 5));
       const c = Math.round(0x74 + (0xc6 - 0x74) * k - 10 * (wild(x / 26, z / 26, 6) + 0.5));
       return (c << 16) | ((c + 1) << 8) | (c + 7);

@@ -44,13 +44,13 @@ export class Village extends Plan {
       this.put(G, kind, x, q, { y: high(x, q) - 0.2, s, ry: i });
     };
     // Along the edges of the fields on the downs: hedges with trees in them.
-    if (!lean) for (let i = 0; i < 230; i++) {
+    if (!lean) for (let i = 0; i < 170; i++) {
       const [a, b] = [Math.floor((chance(i, 11) - 0.5) * 28), Math.floor(chance(i, 12) * 6)];
       const [x, q] = [(a + chance(i, 13)) * FIELD[0], FOOT - 26 - b * FIELD[1]];
       put(i % 5 === 4 ? "birch" : "round", x, q, 1.5 + chance(i, 14) * 0.8, i);
     }
     for (const g of woods(this.o, lean ? WOODS.filter((_, i) => i % 2 === 0) : WOODS, [0, wz + w + 60])) {
-      const n = lean ? 3 : 5;
+      const n = lean ? 3 : 4;
       for (let i = 0; i < n; i++) {
         const u = (i - (n - 1) / 2) * (27 / n) * g.s + (chance(i, g.x, 7) - 0.5) * 3 * g.s;
         const v = (chance(i, g.z, 8) - 0.5) * 9 * g.s;
