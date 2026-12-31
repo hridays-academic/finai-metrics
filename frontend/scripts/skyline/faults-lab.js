@@ -356,7 +356,16 @@ export function make(e) {
     const out = [];
     const low = new Map();
     for (const [n, t] of heaps(80)) for (let i = 1; i < t.length; i += 3) low.set(n, Math.min(low.get(n) ?? 1e9, t[i]));
-    for (const [n, y] of low) if (y > 0.12 || y < -1.2) out.push([n, +y.toFixed(2)]);
+    // (In a place that hangs in the air the ground is at many heights: what lies right under each thing counts.)
+    const hangs = e.land.place?.hangs, ray = new THREE.Raycaster();
+    const on = (n, y) => {
+      const at = /@(-?[\d.]+),(-?[\d.]+)$/.exec(n);
+      if (!hangs || !at) return false;
+      ray.set(new THREE.Vector3(+at[1], y + 1.2, +at[2]), new THREE.Vector3(0, -1, 0));
+      const hit = ray.intersectObjects([e.land.banks, e.land.floor])[0];
+      return !!hit && Math.abs(hit.point.y - y) < 1.2;
+    };
+    for (const [n, y] of low) if ((y > 0.12 || y < -1.2) && !on(n, y)) out.push([n, +y.toFixed(2)]);
     return out;
   }
   /** Time passes; who is in whom? */

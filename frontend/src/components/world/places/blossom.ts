@@ -61,8 +61,8 @@ function meadow(o: TownSize, x: number, z: number) {
 }
 
 const WOODS: Ring[] = [
-  { away: 62, kinds: ["woodpink", "woodgreen", "woodwhite", "woodpink"], open: 0.56, s: 0.85 },
-  { away: 128, kinds: ["woodpink", "woodwhite", "woodgreen", "woodpink"], open: 0.42, s: 1 },
+  { away: 62, kinds: ["woodpink", "woodgreen", "woodwhite", "woodpink"], open: 0.62, s: 0.85 },
+  { away: 128, kinds: ["woodpink", "woodwhite", "woodgreen", "woodpink"], open: 0.48, s: 1 },
   { away: 215, kinds: ["woodgreen", "woodpink", "woodwhite"], open: 0.4, s: 1.2 },
   { away: 330, kinds: ["woodpink", "woodgreen", "woodwhite", "woodgreen"], open: 0.4, s: 1.45, step: 30 },
   { away: 500, kinds: ["woodgreen", "woodpink", "woodgreen", "woodwhite"], open: 0.3, s: 1.8, step: 32 },
@@ -302,7 +302,7 @@ class Blossom extends Upland {
   protected yard(x: number, z: number, n: number, i: number) {
     if (n < 0.5) this.tree(x, z, 0.8, i);
     else if (n < 0.62) this.put(this.out.things, "fishflag", x, z);
-    else if (n < 0.8) this.put(this.out.green, "azalea", x, z, { ry: i, s: 1.2 });
+    else if (n < 0.8 && Math.abs(this.at[0]) < 150) this.put(this.out.green, "azalea", x, z, { ry: i, s: 1.2 });
   }
   protected keep() {
     return { ...TOWN, size: { ...TOWN.size, longHall: [30, 18] as [number, number] }, under: ["blossom", "blossomtall"], round: { fishflag: 0.9, blossom: 1.6, blossomtall: 1.4, gardenpine: 1.6, bamboo: 1.6, azalea: 0.8, parasol: 1.8, tubstack: 1.5, mossrock: 1.4, lampstone: 0.6, tearow: 1 } };

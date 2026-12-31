@@ -27,7 +27,7 @@ describe.each(PLACES)("%s", (id) => {
         // (What each group of copies can hold: land.ts.)
         const stirs = place.stirs ?? [];
         const mine = all.filter((x) => own.includes(x.kind));
-        expect(mine.filter((x) => !stirs.includes(x.kind)).length, `size ${t}`).toBeLessThanOrEqual(2000);
+        expect(mine.filter((x) => !stirs.includes(x.kind)).length, `size ${t}`).toBeLessThanOrEqual(2300);
         expect(mine.filter((x) => stirs.includes(x.kind)).length, `size ${t}`).toBeLessThanOrEqual(900);
         expect([...p.things, ...p.spare].filter((x) => !own.includes(x.kind)).length, `size ${t}`).toBeLessThanOrEqual(700);
         expect(p.green.filter((x) => !own.includes(x.kind)).length, `size ${t}`).toBeLessThanOrEqual(1700);

@@ -74,11 +74,11 @@ export function world(o: TownSize): World {
   const [px0, px1] = [Math.min(x0 - 16, o.door.x - 27.5), x1 + ([16, 16, 16, 16, 20, 25, 16, 26, 16][o.type] ?? 16)];
   const pz0 = z0 - 9.5;
   const small = o.type < 4;
-  const f = F + (small ? 13 : FRONT + 3);
+  const f = F + (!o.type ? 13 : small ? FRONT + 1.2 : FRONT + 3); // (question 5's garden reaches nearly to the walk)
   const [cx, cz] = [(px0 + px1) / 2, (pz0 + f) / 2];
   const d = o.door.x;
   const edge: [number, number][] = small
-    ? [[d - 9, f + 0.9], ...((o.type ? [[d + 2, f - 0.4], [x1 + 1.6, F + 8.6], [x1 + 6.6, F + 5.6], [x1 + 10.4, F + 2.4], [px1 - 2.2, F - 3.4], [px1 + 1, z0 + 0.5]] : [[d - 1.4, F + 9.5], [d + 3.4, F + 5.1], [d + 7.9, F + 2.5], [d + 10.4, F - 0.9], [d + 12.4, F - 5], [d + 14.4, F - 10.5]]) as [number, number][]), [o.type ? px1 + 0.4 : d + 13.4, pz0 - 2.6], [(px1 + x0) / 2, pz0 - 4.6], [px0 + 5, pz0 - 3.6], [px0 - 2.6, pz0 + 2], [px0 - 4, F + 2], [px0 - 2.4, F + 10.4]]
+    ? [[d - 9, f + 0.9], ...((o.type ? [[d + 3.4, f + 0.4], [Math.max(d + 9, x1 + 1), F + 10.2], [x1 + 6.6, F + 5.6], [x1 + 10.4, F + 2.4], [px1 - 2.2, F - 3.4], [px1 + 1, z0 + 0.5]] : [[d - 1.4, F + 9.5], [d + 3.4, F + 5.1], [d + 7.9, F + 2.5], [d + 10.4, F - 0.9], [d + 12.4, F - 5], [d + 14.4, F - 10.5]]) as [number, number][]), [o.type ? px1 + 0.4 : d + 13.4, pz0 - 2.6], [(px1 + x0) / 2, pz0 - 4.6], [px0 + 5, pz0 - 3.6], [px0 - 2.6, pz0 + 2], [px0 - 4, F + 2], ...((o.type ? [[px0 - 3.4, F + 10.6], [px0 + 3, f + 0.2]] : [[px0 - 2.4, F + 10.4]]) as [number, number][])]
     : [[d - 12, f + 1.2], [d + 14, f], [px1 - 6, f + 0.8], [px1 + 3.4, f - 5], [px1 + 4.4, (pz0 + f) / 2], [px1 + 3.4, pz0 - 1], [px1 - 8, pz0 - 5], [cx, pz0 - 6.4], [px0 + 8, pz0 - 5], [px0 - 4, pz0], [px0 - 5, (pz0 + f) / 2], [px0 - 3.6, f - 4], [px0 + 7, f + 0.6]];
   const home = isleOf(cx, cz, 0, through(cx, cz, edge), 1, small ? 1.35 : 1.15);
   const isles: World["isles"] = [];
@@ -118,7 +118,7 @@ export function world(o: TownSize): World {
       return;
     }
     // (From your own island a way leaves by the walk along its front, or by the back on the right.)
-    const a: [number, number, number] = I.cx < home.cx ? foot(home, px0 - 30, F + (small ? 9.4 : 12.6)) : foot(home, px1 + 14, z0 - (o.type ? 2 : 9));
+    const a: [number, number, number] = I.cx < home.cx ? foot(home, px0 - 30, F + (small && !o.type ? 7.5 : 12.8)) : foot(home, px1 + 14, z0 - (o.type ? 2 : 9));
     ways.push({ a, b: foot(I, a[0], a[2]), stone: way === "stone" && o.type >= 3 });
   });
   // Each stream falls on the side you see.
@@ -166,9 +166,9 @@ class Skies extends Quarter {
     const { type, door, foot } = this.o;
     const small = type < 4;
     if (!type) this.patch(px0 - 3, F + 6.5, door.x + 1.4, F + 8.5, 0.06, "gravel");
-    else if (small) this.patch(px0 - 3, F + 8.3, door.x + 5, F + 10.5, 0.06, "gravel");
+    else if (small) this.patch(px0 - 3, F + 12, door.x + 4.6, F + 14.2, 0.06, "gravel");
     else this.patch(px0 - 5, F + 10.9, px1 + 5, F + 14.9, 0.06, "square");
-    this.out.front = !type ? [Math.max(px0 + 2, foot[0] - 12), door.x - 2.4, F + 7.1, F + 7.9] : small ? [Math.max(px0 + 2, foot[0] - 12), door.x + 3.6, F + 8.9, F + 9.8] : [Math.max(px0 + 2, foot[0] - 12), Math.min(px1 - 2, foot[2] + 13), F + 12.6, F + 13.5];
+    this.out.front = !type ? [Math.max(px0 + 2, foot[0] - 12), door.x - 2.4, F + 7.1, F + 7.9] : small ? [Math.max(px0 + 2, foot[0] - 12), door.x + 1.4, F + 12.6, F + 13.5] : [Math.max(px0 + 2, foot[0] - 12), Math.min(px1 - 2, foot[2] + 13), F + 12.6, F + 13.5];
   }
   protected bank() {}
   /** No stepping stones and no crates where your island ends. */
@@ -219,7 +219,13 @@ class Skies extends Quarter {
     cutOff(this.out, home.inside, 1.1, 6);
     this.out.road = [3000, 3007]; // (there is none)
     const [G, T, B, M] = [this.out.green, this.out.things, this.out.build, this.out.movers];
-    const wayFrom = (x: number, z: number, r: number) => ways.some(({ a, b }) => [a, b].some((p) => Math.hypot(p[0] - x, p[2] - z) < r));
+    const wayFrom = (x: number, z: number, r: number) => ways.some(({ a, b }) => {
+      const [dx, dz] = [b[0] - a[0], b[2] - a[2]];
+      const L = Math.hypot(dx, dz);
+      // (And a few steps on from each end, where people come off it.)
+      const k = Math.min(1 + 4 / L, Math.max(-4 / L, ((x - a[0]) * dx + (z - a[2]) * dz) / (L * L)));
+      return Math.hypot(x - a[0] - dx * k, z - a[2] - dz * k) < Math.min(r, 4.2);
+    });
     const wet = (x: number, z: number, r: number) => falls.some((f) => {
       const [dx, dz] = [f.x - f.from![0], f.z - f.from![1]];
       const t = Math.min(1, Math.max(0, ((x - f.from![0]) * dx + (z - f.from![1]) * dz) / (dx * dx + dz * dz)));
@@ -242,16 +248,16 @@ class Skies extends Quarter {
     rail(home, (_a, x, z) => !wayFrom(x, z, 4.2) && z > o.foot[1] - 6 && !(type < 4 && x > o.door.x + (type ? 4 : -4) && z > (type ? 0 : -7)));
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * TAU + 0.1;
-      const q = home.rim(a) - 1.2 - chance(i, 3) * 0.7;
+      const q = home.rim(a) - 2.1 - chance(i, 3) * 0.7;
       const [x, z] = [home.cx + Math.sin(a) * q, home.cz + Math.cos(a) * q];
       if (wayFrom(x, z, 4)) continue;
-      if (z < o.foot[1] - 4) this.put(G, i % 3 ? "skypine" : "cloudbush", x, z, { ry: i, s: 0.6 + chance(i, 6) * 0.35 });
+      if (z < o.foot[1] - 8.4) this.put(G, "skypine", x, z, { ry: i, s: 0.6 + chance(i, 6) * 0.35 });
     }
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * TAU + 0.3 + chance(i, 71) * 0.3;
       const q = home.rim(a) - 0.3;
       const [x, z] = [home.cx + Math.sin(a) * q, home.cz + Math.cos(a) * q];
-      if (!wayFrom(x, z, 3)) this.put(T, "skyroots", x, z, { y: -0.5, ry: a, s: 0.8 + 0.7 * chance(i, 72) });
+      if (!wayFrom(x, z, 3)) this.put(T, "skyroots", x, z, { y: -0.95, ry: a, s: 0.8 + 0.7 * chance(i, 72) });
     }
     // The other islands: rows of houses with a street between, trees where there is room, a lamp here and there.
     isles.forEach((I, n) => {
@@ -292,12 +298,15 @@ class Skies extends Quarter {
         }
       });
       // Trees and bushes near the edge and behind the houses.
-      const want = Math.round(I.size * (lean ? 0.7 : 1.7));
+      const want = Math.round(I.size * (lean ? 0.7 : 1.9));
+      const mine: [number, number][] = [];
       for (let i = 0; i < want; i++) {
         const a = i * 2.4 + n;
         const q = I.rim(a) * (0.5 + 0.44 * chance(i, n, 66) ** 0.6);
         const [x, z] = [cx + Math.sin(a) * q, cz + Math.cos(a) * q];
-        if (lanes.some((l) => Math.abs(z - l) < 3.4) || wet(x, z, 1.6) || wayFrom(x, z, 3.4) || I.inside(x, z) < 1) continue;
+        if (lanes.some((l) => Math.abs(z - l) < 3.4) || wet(x, z, 1.6) || wayFrom(x, z, 3.4) || I.inside(x, z) < 2.7 || mine.some(([p, q2]) => Math.hypot(p - x, q2 - z) < 4.3)) continue;
+        if (B.some((b) => Math.abs(b.z - z) < 9 && Math.abs(b.x - x) < (SIZE[b.kind]?.[0] ?? 15) / 2 + 2.3 && Math.abs(b.z - z) < (SIZE[b.kind]?.[1] ?? 12) / 2 + 2.2)) continue;
+        mine.push([x, z]);
         this.put(G, ["skypine", "skytree", "cloudbush", "skypine", "skyblossom"][(i + n) % 5], x, z, { y, ry: i, s: 0.8 + chance(i, n, 67) * 0.45 });
       }
       for (let i = 0; i < (lean ? 3 : 9); i++) {
@@ -305,7 +314,7 @@ class Skies extends Quarter {
         const q = I.rim(a);
         const [x, z] = [cx + Math.sin(a) * q, cz + Math.cos(a) * q];
         if (wayFrom(x, z, 3) || wet(x, z, 2)) continue;
-        this.put(T, "skyroots", x - Math.sin(a) * 0.3, z - Math.cos(a) * 0.3, { y: y - 0.5, ry: a, s: 0.8 + 0.6 * chance(i, n, 68) });
+        this.put(T, "skyroots", x - Math.sin(a) * 0.3, z - Math.cos(a) * 0.3, { y: y - 0.95, ry: a, s: 0.8 + 0.6 * chance(i, n, 68) });
       }
       if (n < 7 && n % 2) for (let i = 0; i < 3; i++) this.put(T, "skycrystal", cx + Math.sin(i * 2.1 + n) * I.size * 0.4, cz + Math.cos(i * 2.1 + n) * I.size * 0.4, { y: y - I.deep * 0.66, s: 0.6 + I.size / 40, ry: i });
       if (n < 5) rail(I, (_a, x, z) => z > cz - hd * 0.3 && !wayFrom(x, z, 3.6) && !wet(x, z, 2.4));
