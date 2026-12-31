@@ -17,7 +17,7 @@ ARTICLES = ("the", "a", "an", "my", "our", "your", "some", "their")
 JOINS = frozenset("in on at of for from with to by near and or up out off away down over around after before into about that who as".split())
 
 # "Work faster", "play corner", "advertising space", "clean rivers", "be the dj": nothing is being done to the last word.
-NOT_DONE = frozenset("faster fast quick quickly nice polite good better sick ill there me space date station company corner machine machines leader leaders well early late line executive co type you us it large outside something pi".split())
+NOT_DONE = frozenset("faster fast quick quickly nice polite good better sick ill there me space date station company corner machine machines leader leaders well early late line executive co type you us it large outside something pi qa ui ux".split())
 NOT_THINGS = frozenset("new good".split())  # "new trainers" are not trainers of the new
 NO_DOER = frozenset("screen be do get have know keep say clean lead work executive line".split())
 
@@ -71,7 +71,7 @@ def action(say: str, others: frozenset[str]) -> tuple[str, list[str]] | None:
     if w[0] in verbs and (w[1] in ARTICLES or sm.bare(w[0]) in others) and not skyline_things.meanings(" ".join(w)):
         return w[0], rest
     who = sm.single(w[-1])
-    if who in sm.forms()["who"] and len(w) == 2 and w[0] not in NOT_THINGS and sm.bare(sm.forms()["who"][who]) in others and not skyline_things.meanings(" ".join(w)):
+    if who in sm.forms()["who"] and len(w) == 2 and w[0] not in NOT_THINGS | NOT_DONE and sm.bare(sm.forms()["who"][who]) in others and not skyline_things.meanings(" ".join(w)):
         return sm.forms()["who"][who], w[:1]
     return None
 

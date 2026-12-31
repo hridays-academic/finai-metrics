@@ -14,3 +14,17 @@ brands | Real brand names are accepted as answers, because people will type them
 5.2 | One crisp packet doesn't have all of these on it. An answer counts when some real packet does.
 5.4 | Milk and beans are bought again every week, so they are running costs as well. The line says "most of what you see".
 places | Day 5 (the sky islands) suits its questions least: only refilling a plane in the air belongs there.
+6.1 | Oil and gas come from under the sea bed, so we accept them. Plastic is there, but nobody is paid to catch most of it.
+6.3 | Some schools don't allow swapping cards. The card says what kids do, not that they should.
+6.4 | Bitcoin isn't money in most countries. We accept it at a low level, because it does have a price in other money.
+7.3 | What has a warranty, and for how long, is different in each country. An answer counts when it usually comes with one from the maker.
+7.5 | A brand counts by the country it began in, not by who owns it now. So Mini isn't German here, although BMW owns it.
+8.3 | We never say that a loan is a good idea or a bad one. The line only says that the bank wants more back than it lent.
+8.4 | Which jobs need a licence is different in each country. We accept a job when several countries ask for one.
+9.2 | A teacher may say that shampoo isn't price inelastic: you can change to a cheaper one. The line fits medicine best.
+9.3 | What taxes pay for is different in each country. Some trains, museums and hospitals are paid for in other ways.
+9.4 | Fresh food after Christmas is a clearance too, but a shop does it all year.
+10.2 | An inferior good is what people buy more of as a group when they earn less. The word says nothing about the food, or about who eats it. Please check that these lines are friendly enough.
+10.3 | Not every chain has local owners. In-N-Out and White Castle in America keep nearly all their own, so the line says "a lot of branches" and doesn't name one.
+10.5 | The idea is really about making a lot. Buying in bulk is one kind of it, and the line says "made and sold by the thousand".
+places | Day 10 (the autumn town) suits its questions only a little: a rusty gate and a leaf blower.

@@ -150,3 +150,153 @@ p | soap dispenser ; petrol tank ; salt shaker
 s | printer cartridge ; shelves ; gas bottle
 a | oyster card ; coffee cup ; shampoo bottle
 h | bottle ; pen ; glass
+6.1 | out of the sea
+c | fish ; shark ; crab
+p | salt ; prawns ; seaweed
+s | tuna ; oil ; squid
+a | pearls ; oysters ; plastic
+h | shells ; water ; salmon
+6.2 | cinema snack
+c | popcorn ; ice cream ; slush
+p | nachos ; coke ; chocolate buttons
+s | pick and mix ; crisps ; bottled water
+a | hot dog ; caramel popcorn ; samosa
+h | sweets ; haribo ; ice lolly
+6.3 | swapped at school
+c | pokemon cards ; football stickers ; crisps
+p | marbles ; lunch ; sweets
+s | trading cards ; pens ; chocolate bars
+a | notes ; homework ; erasers
+h | stickers ; toys ; snacks
+6.4 | a currency
+c | pounds ; dollars ; euros
+p | yen ; swiss francs ; rupees
+s | bitcoin ; australian dollars ; dirhams
+a | won ; pesos ; lira
+h | rand ; yuan ; krona
+6.5 | street food
+c | hot dogs ; churros ; burger
+p | tacos ; kebab ; roasted chestnuts
+s | samosas ; fish and chips ; crepes
+a | takoyaki ; satay ; pani puri
+h | noodles ; pizza ; ice cream
+7.1 | building site
+c | digger ; crane ; bricks
+p | scaffolding ; hard hat ; cement mixer
+s | builders ; skip ; ladders
+a | concrete ; warning signs ; dust
+h | hi vis jacket ; sand ; van
+7.2 | type of shoe
+c | trainers ; football boots ; crocs
+p | high heels ; slippers ; wellies
+s | sandals ; loafers ; brogues
+a | flip flops ; platform shoes ; converse
+h | boots ; ballet shoes ; flats
+7.3 | comes with a warranty
+c | phone ; playstation ; laptop
+p | washing machine ; car ; mattress
+s | fridge ; watch ; drill
+a | headphones ; suitcase ; camera
+h | tv ; kettle ; boiler
+7.4 | supermarkets throw away
+c | bananas ; old bread ; plastic
+p | milk ; vegetables ; ready meals
+s | cardboard ; salad bags ; yoghurts
+a | meat ; sandwiches ; broken eggs
+h | food ; flowers ; cakes
+7.5 | German or Japanese car
+c | bmw ; audi ; toyota
+p | volkswagen ; honda ; mercedes
+s | nissan ; opel ; mazda
+a | porsche ; suzuki ; lexus
+h | subaru ; mitsubishi ; mini
+8.1 | noisy in a city
+c | cars ; police siren ; trains
+p | building work ; motorbikes ; neighbours
+s | bin lorry ; traffic ; drunk people
+a | horns ; nightclub ; street market
+h | drill ; planes ; dogs barking
+8.2 | tested before it's sold
+c | toys ; cars ; games
+p | medicine ; car seats ; food
+s | fire alarms ; electrical goods ; makeup
+a | vaccines ; helmets ; condoms
+h | phones ; planes ; milk
+8.3 | loan for
+c | house ; car ; ipad
+p | new kitchen ; wedding ; university
+s | shop ; van ; stock
+a | tuition fees ; laptop ; flight home
+h | holiday ; boat ; debt
+8.4 | job with a licence
+c | bus driver ; pilot ; police officer
+p | doctor ; taxi driver ; electrician
+s | gas engineer ; security guard ; lawyer
+a | nurse ; teacher ; tour guide
+h | driver ; plumber ; estate agent
+8.5 | dog owner buys
+c | bone ; ball ; lead
+p | dog food ; poo bags ; bed
+s | collar ; flea treatment ; treats
+a | brush ; dog coat ; insurance
+h | bowl ; toys ; kennel
+9.1 | by the kilo
+c | sweets ; apples ; potatoes
+p | flour ; chicken ; onions
+s | rice ; cheese ; nails
+a | gold ; laundry ; coffee beans
+h | bananas ; sugar ; fish
+9.2 | from a pharmacy
+c | plasters ; cough syrup ; shampoo
+p | paracetamol ; nappies ; sun cream
+s | vitamins ; toothpaste ; eye drops
+a | condoms ; contact lens solution ; mask
+h | tissues ; pills ; thermometer
+9.3 | taxes pay for
+c | schools ; police ; parks
+p | hospitals ; roads ; bin collection
+s | street lights ; army ; pensions
+a | libraries ; trains ; the king
+h | nhs ; fire engines ; politicians
+9.4 | half price after Christmas
+c | advent calendars ; chocolate ; toys
+p | christmas cards ; wrapping paper ; turkey
+s | decorations ; gift sets ; mince pies
+a | jumpers ; fake christmas trees ; perfume
+h | crackers ; lights ; tvs
+9.5 | job from a laptop
+c | youtuber ; coder ; gamer
+p | accountant ; writer ; online teacher
+s | web designer ; selling online ; customer service
+a | translator ; journalist ; data analyst
+h | programmer ; blogger ; trader
+10.1 | machine saves time
+c | hoover ; microwave ; robot vacuum
+p | dishwasher ; washing machine ; slow cooker
+s | tumble dryer ; bread maker ; coffee machine
+a | rice cooker ; blender ; kettle
+h | air fryer ; iron ; toaster
+10.2 | when you're broke
+c | toast ; cereal ; noodles
+p | beans on toast ; soup ; jacket potato
+s | rice ; eggs ; leftovers
+a | instant ramen ; lentils ; tinned tuna
+h | pasta ; bread ; crisps
+10.3 | fast food chain
+c | mcdonalds ; kfc ; five guys
+p | burger king ; pizza hut ; greggs
+s | subway ; dominos ; wimpy
+a | jollibee ; taco bell ; mos burger
+h | starbucks ; wendys ; nandos
+10.4 | made of metal
+c | sword ; car ; robot
+p | saucepan ; keys ; scissors
+s | coins ; shutters ; tin can
+a | bike ; eiffel tower ; chair
+h | fork ; train ; fence
+10.5 | buy in bulk
+c | sweets ; crisps ; stickers
+p | toilet paper ; nappies ; pasta
+s | water bottles ; carrier bags ; eggs
+a | rice ; instant noodles ; tea bags
+h | batteries ; meat ; dog food
