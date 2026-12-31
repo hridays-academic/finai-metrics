@@ -2,7 +2,7 @@
 // then rock in heavy upright blocks, course under course, each narrower than the
 // one above, ending in several points. Built from a seed: no two are alike.
 import { Sheet } from "../ground";
-import { chance } from "../plan";
+import { chance, type Tone } from "../plan";
 import { insideOf, type Inside } from "./shore";
 
 export interface Isle {
@@ -51,10 +51,10 @@ export function through(cx: number, cz: number, points: [number, number][], roug
   };
 }
 
-const tone = (h: number, k: number) => [16, 8, 0].reduce((v, s) => v | (Math.min(255, Math.max(0, Math.round(((h >> s) & 255) * k))) << s), 0);
-type P = [number, number, number];
+export const tone = (h: number, k: number) => [16, 8, 0].reduce((v, s) => v | (Math.min(255, Math.max(0, Math.round(((h >> s) & 255) * k))) << s), 0);
+export type P = [number, number, number];
 /** A block between two outlines (outer left, outer right, inner right, inner left), its upper edge cut off at a slant. */
-function block(s: Sheet, T: P[], B: P[], c: number, what: "field" | "grass" | "track" | "stone", o: { cut?: number; light?: number; low?: number; top?: number; under?: boolean } = {}) {
+export function block(s: Sheet, T: P[], B: P[], c: number, what: Tone, o: { cut?: number; light?: number; low?: number; top?: number; under?: boolean; /** Its back as well. */ all?: boolean } = {}) {
   const { cut = 0.22, light = 1.22, low = 0.62, top = c } = o;
   const mid = [0, 1, 2].map((q) => (T[0][q] + T[1][q] + T[2][q] + T[3][q]) / 4) as P;
   const wide = Math.hypot(T[1][0] - T[0][0], T[1][2] - T[0][2]) || 1;
@@ -62,7 +62,7 @@ function block(s: Sheet, T: P[], B: P[], c: number, what: "field" | "grass" | "t
   const E = T.map((p) => [p[0], p[1] - cut, p[2]] as P);
   const I = T.map((p) => [p[0] + (mid[0] - p[0]) * k * 1.6, p[1], p[2] + (mid[2] - p[2]) * k * 1.6] as P);
   const [hi, lo, edge] = [c, tone(c, low), tone(top, light)];
-  for (const [i, j] of [[0, 1], [1, 2], [3, 0]]) {
+  for (const [i, j] of o.all ? [[0, 1], [1, 2], [2, 3], [3, 0]] : [[0, 1], [1, 2], [3, 0]]) {
     s.quad(B[i], B[j], E[j], E[i], what, [lo, lo, hi, hi], false);
     s.quad(E[i], E[j], I[j], I[i], what, edge, false);
   }

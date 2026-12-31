@@ -566,9 +566,14 @@ in the company's blue, a stone foot. A tea hut at first, at last a tower with an
 
 ## Pilot readiness (30 Dec 2026; branch `skyline`, preview only)
 
+- **Every phone starts light (31 Dec 2026).** A small touch screen that isn't weak is `early` in `engine.ts`: it draws the first town with the far-away models, so
+  Play shows about 14 seconds after opening on slow 4G instead of 38. The full models come after that, one kind at a time, and are swapped only while nothing moves
+  (`sharpen`, `heroes.finer`, `land.closer`); nothing on the screen says so. Weak phones keep the light set as before. Computers change nothing.
+- **Memory on an iPhone** (a peak of about 600 MB on the stand-in, 920 before): copies of a model share its data (`share()` in `city.ts`), light pictures are half size on phones
+  (`loadBaked`), decoded pictures are closed once the graphics chip has them, and a lost picture falls back to the still ones. Never clone a model's geometry.
 - **The lighter mode is for weak phones only** (`isWeak` in `world/pace.ts`): a small touch screen that isn't Apple's, and data saving on, 4 GB of memory
   or less, or a cheap graphics chip. It loads the far-away models first (Play after 1.2 MB instead of 3.7), starts at Medium, skips the crane show
-  and fetches finer models later. "High" in Settings turns it off. A computer is never weak, and an iPhone doesn't say which one it is, so neither changes.
+  and fetches finer models later. "High" in Settings turns it off. A computer is never weak, and an iPhone doesn't say which one it is, so it's only `early`.
 - **A phone test:** `node scripts/skyline/phone.mjs <base> <out dir> <android|iphone> <day> "<answer|wrong>right|...>" [light|dark]` (`CPU`, `NET`, `MEM`, `LOAD` in
   its first lines). It plays, times and photographs a day on stand-ins. It is not a phone: heat, a real keyboard and a real chip are never tested.
 - **A mark in the picture needs somebody to read it.** Moving coins write -1 as their see-through number for `steady.ts` (High). Without it (Medium, Low)

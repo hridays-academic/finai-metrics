@@ -46,7 +46,7 @@ for (const mode of modes.split(",")) {
   await p.click(".sky-intro .btn-play");
   await p.waitForSelector(".sky-turn .btn-play"); await p.waitForTimeout(900);
   await p.click(".sky-turn .btn-play"); await p.waitForSelector(".sky-answer");
-  await p.type(".sky-answer", process.env.DAY === "1" ? "dhobi" : "deodorant", { delay: 110 });
+  await p.type(".sky-answer", process.env.SAY ?? { 1: "crisps", 2: "christmas tree", 3: "coffee", 4: "bread", 5: "ferrari", 6: "fish", 7: "crane" }[process.env.DAY ?? 1] ?? "deodorant", { delay: 110 });
   say("before answering", await cut(a));
   a = await now();
   await p.keyboard.press("Enter"); await p.waitForSelector(".sky-result", { state: "attached" }); await p.waitForTimeout(11600);
