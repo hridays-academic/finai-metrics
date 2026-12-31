@@ -583,7 +583,7 @@ Every place passes rule 15 of "The place standard". What each view is made of, s
 - **Only the snowy town has mountains.** The village's stepped blue ones are gone (`farLand` is only the studio's now).
 - **Trap:** `models/make.sh place <id> only=...` writes a file with only those models in it. For a place, always build the whole file.
 - **Trap:** strips of colour chosen for every small piece of a coarse ground show as squares. Far ground takes its colour from slow noise, or from fields with straight edges.
-- **Speed.** A place's `land` may be a generator (`*land`): the next town is prepared in small steps while you play, so use `layLandSlowly`, `terraces` and `dryWalls` with `yield*`. Test tools jump
+- **Speed.** A place's `land` may be a generator (`*land`): the next town is prepared in small steps while you play, so use `layLandSlowly`, `terraces` and `dryWalls` with `yield*`. An answer that comes before its town is ready goes on with the half-made one during the flight, a few milliseconds a picture (`engine.hasten`); it used to build it all at once (a stop of up to 1.2 s on phones). Test tools jump
   to a town that isn't prepared, so one longer stop there is normal. Pieces of a wood cast their plainest shape as shadow (`WOODS` in `city.ts`; add a new kind of wood to it): with the usual
   shape the jungle drew 26 million triangles for one shadow picture and fell to 13 a second. Test each place with a real 100 (`DAY="3&place=<id>" node scripts/skyline/flights-fps.mjs <build>`).
 - **Trap:** a wall in several close shades looks like dashes from far away. One colour, a darker face, a lighter top.
@@ -593,7 +593,7 @@ Every place passes rule 15 of "The place standard". What each view is made of, s
 - **Every phone starts light (31 Dec 2026).** A small touch screen that isn't weak is `early` in `engine.ts`: it draws the first town with the far-away models, so
   Play shows about 14 seconds after opening on slow 4G instead of 38. The full models come after that, one kind at a time, and are swapped only while nothing moves
   (`sharpen`, `heroes.finer`, `land.closer`); nothing on the screen says so. Weak phones keep the light set as before. Computers change nothing.
-- **Memory on an iPhone** (a peak of about 600 MB on the stand-in, 920 before): copies of a model share its data (`share()` in `city.ts`), light pictures are half size on phones
+- **Memory on an iPhone** (the harbour's peak on the stand-in, four runs each: 733 MB on average before, 621 now; the rice valley still 740 to 970. One run can be 250 MB off, so always compare several): copies of a model share its data (`share()` in `city.ts`), light pictures are half size on phones
   (`loadBaked`), decoded pictures are closed once the graphics chip has them, and a lost picture falls back to the still ones. Never clone a model's geometry.
 - **The lighter mode is for weak phones only** (`isWeak` in `world/pace.ts`): a small touch screen that isn't Apple's, and data saving on, 4 GB of memory
   or less, or a cheap graphics chip. It loads the far-away models first (Play after 1.2 MB instead of 3.7), starts at Medium, skips the crane show

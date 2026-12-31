@@ -47,7 +47,7 @@ import { Air } from "./air";
 import { Isles, LANES, spotAt, type View } from "./isles";
 import { Circuit, MIDDLE, Tiny, TINY } from "./tiny";
 import { loadPlace, type Place } from "./places/place";
-import { wearGround } from "./ground";
+import { atOnce, wearGround } from "./ground";
 import { Flight, ROLL, type Site } from "./flight";
 import { earth, home } from "./globe";
 import { Plane } from "./plane";
@@ -1234,6 +1234,7 @@ export class WorldEngine {
     this.addTrim(level - BUILDING_LOW[type]);
     this.setTown(type);
     this.stock.delete(type);
+    this.due = null;
     this.placePile();
     this.parkPlane();
     this.placeFeatures();
@@ -1262,16 +1263,25 @@ export class WorldEngine {
   // ---------- The next building, ahead of time ----------
 
   /** Buildings the next answer could lead to, made in small slices while nothing moves. */
-  private stock = new Map<number, { b: Built; town?: Ready }>();
+  private stock = new Map<number, { b: Built; town?: Ready; making?: Generator<void, Ready> }>();
   private job: Generator<void | "wait", void> | null = null;
+  /** The building an answer is flying to: its town is finished during the flight, a little each picture, if it wasn't ready. */
+  private due: number | null = null;
   private foresee(level: number) {
     if (this.opts.quiet || this.reduced) return;
-    const want = new Set(LEVEL_MOVE.filter((m) => m > 0).map((m) => buildingFor(Math.min(LEVEL_MAX, level + m))));
+    // (The smaller steps first: they come most often.)
+    const want = new Set(LEVEL_MOVE.filter((m) => m > 0).sort((a, b) => a - b).map((m) => buildingFor(Math.min(LEVEL_MAX, level + m))));
     want.delete(this.builtType);
     for (const [type, s] of this.stock) if (!want.has(type)) this.unstock(type, s);
     this.job = this.ahead([...want]);
     this.wants = want;
     if (this.early && this.isWhole) void this.sharpen();
+  }
+  /** An answer came before its town was ready: that one first, and it may use the flight's own time. */
+  private hasten(type: number) {
+    if (this.reduced || type === this.builtType || !this.wants.has(type) || this.stock.get(type)?.town) return;
+    this.due = type;
+    this.job = this.ahead([type, ...[...this.wants].filter((t) => t !== type)]);
   }
   private unstock(type: number, s: { b: Built; town?: Ready }) {
     s.b.group.removeFromParent();
@@ -1289,17 +1299,19 @@ export class WorldEngine {
         while (!back) yield "wait";
         this.aimLow(type);
       }
-      const s: { b: Built; town?: Ready } = this.stock.get(type) ?? { b: this.heroes.make(type) ?? makeBuilding(type) };
+      const s: { b: Built; town?: Ready; making?: Generator<void, Ready> } = this.stock.get(type) ?? { b: this.heroes.make(type) ?? makeBuilding(type) };
       this.stock.set(type, s);
       yield;
       this.cold = [...(this.cold ?? this.effects()), ...this.rebuild.prepare(s.b)];
       yield;
-      const g = this.land.make(this.townSize(type, s.b));
+      // (Kept with it: whoever comes back to this one goes on where it stopped.)
+      const g = (s.making ??= this.land.make(this.townSize(type, s.b)));
       for (;;) {
         this.aimLow(type);
         const r = g.next();
         if (r.done) {
           s.town = r.value;
+          s.making = undefined;
           break;
         }
         yield;
@@ -1348,7 +1360,8 @@ export class WorldEngine {
   private setTown(type: number) {
     if (this.townType === type || !this.built) return;
     this.townType = type;
-    const next = this.stock.get(type)?.town ?? this.land.build(this.townSize(type, this.built));
+    const had = this.stock.get(type);
+    const next = had?.town ?? (had?.making && had.b === this.built ? atOnce(had.making) : this.land.build(this.townSize(type, this.built)));
     if (this.keep && this.land.now) {
       // The old town stands until your building is finished; then the new one grows out from it.
       this.land.grow(next);
@@ -1657,6 +1670,7 @@ export class WorldEngine {
   async result(q: number, tier: number, level?: number, onQuiet?: () => void): Promise<void> {
     if (!this.built) return;
     const to = Math.max(this.level, Math.min(LEVEL_MAX, level ?? this.level + (LEVEL_MOVE[tier] ?? 0)));
+    this.hasten(buildingFor(to));
     this.inEffect++;
     try {
       if (tier >= 4) return await this.nothing();
@@ -1669,6 +1683,7 @@ export class WorldEngine {
       }
       await this.fly(q, tier, to, onQuiet);
     } finally {
+      this.due = null;
       this.settle();
       this.inEffect--;
     }
@@ -2740,7 +2755,7 @@ export class WorldEngine {
     if (home) this.pace.forget();
     else this.watch(now);
     // Between answers: the next buildings, a few milliseconds a picture.
-    if (this.job && !home && !busy && !this.inEffect && now - this.builtAt > 300) this.work();
+    if (this.job && !home && ((!busy && !this.inEffect && now - this.builtAt > 300) || (this.due !== null && !this.stock.get(this.due)?.town))) this.work();
     this.lastDraw = now;
     this.canvas.dataset.drawn ??= String(Math.round(performance.now()));
     // Sharpness changes only while the camera rests, never inside an effect.
