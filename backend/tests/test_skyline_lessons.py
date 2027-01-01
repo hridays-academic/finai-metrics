@@ -321,3 +321,10 @@ def test_five_people_can_play_every_question():
                 said += 1
                 taken += lessons.read(now, x)[0].status == "accepted"
     assert said >= 375 and taken / said >= 0.95
+
+
+@pytest.mark.parametrize("text,status", [("lalala", "unknown"), ("la la la", "unknown"), ("my lalala", "unknown"), ("lalalala", "unknown"), ("hahaha", "unknown"),
+                                         ("halala", "accepted"), ("halalas", "accepted"), ("hallala", "accepted")])
+def test_a_sound_said_again_and_again_is_no_slip(text, status):
+    tr = next(tr for _, _, tr in TURNS if tr["idea"] == "exchange-rate")
+    assert lessons.read(tr, text)[0].status == status

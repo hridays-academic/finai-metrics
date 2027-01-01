@@ -19,6 +19,7 @@ by hand for this question, the shared dictionary with this question's rule
 The outcomes: accepted; unsure; real (a real thing that doesn't answer this
 question); unknown; blocked (rude words, or a real person's name).
 """
+import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Literal, Optional
@@ -142,6 +143,9 @@ SHRUG = frozenset("dont know|do not know|i dont know|i do not know|dunno|no idea
 NONSENSE = frozenset("blah bla lol lmao rofl idk dunno hmm umm test testing haha hehe yada".split())
 NOTHING = frozenset("ka ke ki se mein ko something anything stuff thing things kind kinds type types sort some any very really maybe think would like small big little good nice best new own less more no not stop fewer make use buy sell get have go take".split())
 
+# One sound said three times or more ("lalala", "hahaha"). It is no slip for a word that looks like it, such as the halala, a coin.
+BABBLE = re.compile(r"(\w{1,3}?)\1{2,}\w?")
+
 
 @lru_cache(maxsize=20000)
 def sounds(s: str) -> str:
@@ -239,7 +243,7 @@ def _spell(typed: list[str], vocab: frozenset, common: frozenset, rest: frozense
     out = []
     for w in typed:
         f = _fold(w)
-        if f in vocab or f in common or w in common or w in SMALL or len(w) < 4 or w in rest or f in rest:  # a real word is never mended
+        if f in vocab or f in common or w in common or w in SMALL or len(w) < 4 or w in rest or f in rest or BABBLE.fullmatch(w):  # a real word is never mended
             out.append(f)
             continue
         near = [v for n in range(len(w) - 4, len(w) + 5) for v in lengths.get(n, ())]
@@ -331,6 +335,8 @@ def grade(hand: list[dict], more, twist, typed: str, common: frozenset, rest: fr
         hit = _same(shelves, words(t), joined(t), "") if joined(t) else None
         if hit:
             return Match("accepted", answer=hit[0].answer, said=hit[0].text)
+    if BABBLE.fullmatch(raw_joined(typed)) or BABBLE.fullmatch(joined(typed)):
+        return Match("unknown")
     # 2. The same after spelling is mended, word by word.
     text = swap(typed)
     vocab = own.vocab | wide.vocab

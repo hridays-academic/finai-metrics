@@ -300,3 +300,154 @@ p | toilet paper ; nappies ; pasta
 s | water bottles ; carrier bags ; eggs
 a | rice ; instant noodles ; tea bags
 h | batteries ; meat ; dog food
+# Days 11 to 15 (1 Jan 2027), written the same way.
+11.1 | things on a farm
+c | tractor ; cow ; barn
+p | hay ; sheep ; farmer
+s | eggs ; milk ; chickens
+a | rice field ; buffalo ; well
+h | pig ; mud ; fence
+11.2 | social media apps
+c | tiktok ; snapchat ; youtube
+p | facebook ; whatsapp ; linkedin
+s | instagram ; twitter ; pinterest
+a | wechat ; telegram ; line
+h | insta ; reddit ; threads
+11.3 | hobbies after school
+c | football ; gaming ; drawing
+p | piano ; swimming ; reading
+s | baking ; chess ; dance
+a | badminton ; cricket ; guitar
+h | sleeping ; tv ; running
+11.4 | foods a country is famous for
+c | pizza ; sushi ; croissant
+p | paella ; fish and chips ; curry
+s | tacos ; kebab ; swiss chocolate
+a | pho ; biryani ; kimchi
+h | pasta ; burger ; noodles
+11.5 | first jobs for teenagers
+c | babysitting ; paper round ; dog walking
+p | waiter ; lifeguard ; washing up
+s | shop assistant ; stacking shelves ; cleaner
+a | tutor ; delivery ; barista
+h | mcdonalds ; washing cars ; cafe
+12.1 | disney or marvel
+c | spiderman ; elsa ; groot
+p | mickey mouse ; cinderella ; hulk
+s | iron man ; winnie the pooh ; simba
+a | thor ; mulan ; doctor strange
+h | donald duck ; captain america ; moana
+12.2 | crisp flavours
+c | cheese and onion ; prawn cocktail ; salt and vinegar
+p | ready salted ; roast chicken ; smoky bacon
+s | sweet chilli ; bbq ; pickled onion
+a | masala ; seaweed ; wasabi
+h | paprika ; salt ; chilli
+12.3 | festival jobs
+c | singer ; selling burgers ; dj
+p | security ; cleaning the toilets ; first aid
+s | bar staff ; selling t shirts ; ticket checker
+a | sound engineer ; lighting ; volunteer
+h | drummer ; car park ; litter picker
+12.4 | used as money
+c | shells ; gold ; sweets
+p | cigarettes ; salt ; stamps
+s | vouchers ; silver ; bitcoin
+a | rice ; tea ; cows
+h | coins ; beads ; stones
+12.5 | much cheaper in 1980
+c | chocolate bar ; house ; cinema ticket
+p | petrol ; loaf of bread ; football tickets
+s | pint of milk ; a stamp ; newspaper
+a | bus ticket ; rent ; university
+h | car ; beer ; crisps
+13.1 | ice cream flavours
+c | chocolate ; cookie dough ; bubblegum
+p | vanilla ; rum and raisin ; strawberry
+s | mint choc chip ; salted caramel ; pistachio
+a | matcha ; mango ; red bean
+h | lemon ; coconut ; banana
+13.2 | busy only in summer
+c | ice cream van ; water park ; beach shop
+p | campsite ; boat hire ; lido
+s | deckchair hire ; seaside cafe ; bike hire
+a | surf school ; festival ; fruit stall
+h | ice cream ; pool ; hotel
+13.3 | shops in most countries
+c | mcdonalds ; nike ; lego shop
+p | ikea ; zara ; the body shop
+s | h&m ; supermarket ; pharmacy
+a | uniqlo ; starbucks ; 7 eleven
+h | apple ; bakery ; adidas
+13.4 | circus
+c | juggle ; backflip ; eat fire
+p | walk on a tightrope ; swing on a trapeze ; ride a horse
+s | throw knives ; tame lions ; walk on stilts
+a | human pyramid ; spin plates ; contortion
+h | clown ; magic ; hula hoop
+13.5 | school fair
+c | cupcakes ; sweets ; slime
+p | raffle tickets ; second hand books ; jam
+s | hot dogs ; candy floss ; lemonade
+a | samosas ; bracelets ; paintings
+h | cake ; toys ; plants
+14.1 | fish
+c | cod ; tuna ; fish fingers
+p | salmon ; haddock ; trout
+s | mackerel ; sea bass ; kippers
+a | eel ; carp ; tilapia
+h | sardines ; shark ; plaice
+14.2 | conveyor belt
+c | sushi ; suitcase ; chocolate
+p | shopping ; bread ; parcels
+s | bottles ; crisps ; boxes
+a | phones ; cars ; shoes
+h | luggage ; cans ; toys
+14.3 | shares
+c | apple ; nike ; nintendo
+p | tesco ; bp ; barclays
+s | amazon ; coca cola ; greggs
+a | samsung ; tata ; toyota
+h | google ; tesla ; disney
+14.4 | strikes
+c | teacher ; train driver ; footballer
+p | nurse ; bin men ; junior doctors
+s | postman ; bus driver ; pilot
+a | factory worker ; farmer ; taxi driver
+h | doctor ; miner ; actor
+14.5 | free trial
+c | spotify ; roblox premium ; netflix
+p | gym ; amazon prime ; hello fresh
+s | photoshop ; newspaper ; antivirus
+a | duolingo ; vpn ; chatgpt
+h | app ; game ; disney plus
+15.1 | expensive gadgets
+c | iphone ; ps5 ; vr headset
+p | microwave ; video recorder ; plasma tv
+s | calculator ; camera ; dvd player
+a | laptop ; drone ; airpods
+h | tv ; ipad ; apple watch
+15.2 | jobs gone
+c | knight ; chimney sweep ; pirate
+p | milkman ; typist ; coal miner
+s | video shop worker ; lamplighter ; switchboard operator
+a | rickshaw puller ; scribe ; town crier
+h | blacksmith ; lift operator ; executioner
+15.3 | cereal box
+c | toy car ; stickers ; lego
+p | spoon ; plastic dinosaur ; bike reflectors
+s | football cards ; voucher ; puzzle
+a | tattoo ; figurine ; keyring
+h | toy ; game ; whistle
+15.4 | tax
+c | sweets ; fizzy drinks ; petrol
+p | wine ; cigarettes ; flights
+s | beer ; vapes ; perfume
+a | imported cars ; gold ; phones
+h | alcohol ; house ; chocolate
+15.5 | cool office
+c | slide ; bean bags ; ps5
+p | coffee machine ; plants ; table tennis
+s | vending machine ; sofa ; pool table
+a | nap room ; free food ; gym
+h | dog ; sofa ; tv

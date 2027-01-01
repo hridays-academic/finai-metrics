@@ -35,6 +35,9 @@ aren't on it; `scripts/skyline_facts.py "Page" "word"` prints the sentences arou
 First scores: 100 new answers for days 1 to 5, judged first and marked once: 90% accepted or refused correctly, 67% on the same level, 89% within one. Of the
 25 at another level, 16 were ones judged 50 that the list calls 25: the list is the stricter of the two. After mending two
 rules (a colour or a size before an answer changes nothing; "a washing machine" is no slip for "a karaoke machine"): 94%, 72% and 95%, no longer unseen.
+Days 11 to 15 (1 Jan 2027), the same way: 90%, 75% and 88% unseen; 97%, 91% and 97% after mending.
+
+**Judge every 100 twice.** On 1 Jan 2027 about 60 answers in days 1 to 10 came down because they were good stories but easy answers (a tree, a jigsaw, a coffee pot). Ask: would one player in 100 type this? And is the reason true of every wording in the row?
 
 ## The steps
 

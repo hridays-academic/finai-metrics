@@ -105,11 +105,11 @@ def test_answers_judged_by_hand():
     """Phase 41: 500 answers with the verdict and level written down before any marking (0: doesn't fit). On its first, unseen run the second
     set had 82% accepted or refused correctly and 57% on the same level, and the third (100) had 87% and 59%; missed ones were then added to the lists, so this only guards against
     getting worse. Phase 42's three (200 each, scored once unseen) had 73% and 41%, 90% and 72%, and 96% and 80%. Days 11 to 20's (200) had 90% and 74%.
-    Phase 45's new questions, days 1 to 5 (100): 90% and 67% unseen.
+    Phase 45's new questions, days 1 to 5 (100): 90% and 67% unseen; days 11 to 15 (100): 90% and 75%.
     To measure free marking again, write a new set: scripts/skyline_measure.py."""
     from pathlib import Path
     here = Path(__file__).parent / "skyline_lessons"
-    for name, floor in (("first", 188), ("second", 178), ("third", 97), ("fourth", 170), ("fifth", 180), ("sixth", 188), ("seventh", 188), ("ninth", 92)):
+    for name, floor in (("first", 188), ("second", 178), ("third", 97), ("fourth", 170), ("fifth", 180), ("sixth", 188), ("seventh", 188), ("ninth", 92), ("tenth", 97), ("eleventh", 95)):
         turns = NEW if (here / "judged" / f"{name}.txt").exists() else TURNS
         right = let_in = 0
         for line in (here / ("" if turns is NEW else "old") / "judged" / f"{name}.txt").read_text(encoding="utf-8").splitlines():

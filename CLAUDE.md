@@ -72,7 +72,7 @@ before changing code there:
 - End-to-end core loop (before every deploy):
   `E2E=1 scripts/test_local.sh tests/test_e2e_core_loop.py`
 - Frontend: `cd frontend && npm test` (Vitest) and `npm run build` (strict tsc + vite)
-- Visual baselines (on demand): `cd frontend && npm run test:visual`
+- Visual baselines (on demand): `cd frontend && npm run test:visual`. Never at the same time as the end-to-end test: both rebuild `frontend/dist`, and both fail
 - Staging: `vercel deploy --yes` gives a preview on the dev database
 - Deploy (only after "approved, deploy"): merge to master, push,
   `vercel deploy --prod --yes`, `vercel alias set <url> stackly-metrics.vercel.app`,
@@ -208,7 +208,8 @@ refusals or dropped lines. An answer on no list is never worth 85 for being a ra
 What is ready, what is stored and how to deploy and undo it: vault, `Areas/Pilot checklist`.
 **Phase 45 (questions people want to answer; branch `skyline`, preview only):** new days only: 3 to 9 words, a kind of thing, a fact anybody can check (the rule: docs/claude/skyline-day-recipe.md).
 The old twenty days are on file, never played (`skyline_lessons/old/`, `scripts/skyline_old.py`); their judged answers still guard the marking. Every 100 and 85 has a page behind its reason
-(`scripts/skyline_facts.py` checks them). The look-up is off, on previews too, for the pilot.
+(`scripts/skyline_facts.py` checks them). The look-up is off, on previews too, for the pilot. There are fifteen of these days since 1 Jan 2027, one for each place.
+A 100 is for an answer about one player in 100 would give: the first thing people think of is never one, however good its story. A row's reason must be true of every wording in the row.
 **Phase 46 (fewer, better places; branch `skyline`, preview only):** fifteen places, each with three clear layers behind the town and a crisp far edge (rule 15 of "The place standard";
 the builders and traps: docs/claude/design-system.md, "Phase 46"). Five were taken out (branch `places-removed`). The green village's country is `world/places/village.ts`. Every phone, iPhones included, now starts with
 the light models and gets the full ones quietly while you play ("Pilot readiness"); computers are unchanged. Never build a place's models with `only=`: it replaces the whole file.
