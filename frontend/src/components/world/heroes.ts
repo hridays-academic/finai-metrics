@@ -3,7 +3,7 @@
 // it the day's colours and goods, and says what moves, what opens and what
 // can be tapped. Until a model has arrived, buildings.ts stands in for it.
 import { fetchAhead } from "./unpack";
-import { Box3, CircleGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3, Color, type Object3D } from "three";
+import { Box3, CircleGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, PlaneGeometry, Shape, ShapeGeometry, Vector3, Color, type Object3D } from "three";
 import type { Built } from "./buildings";
 import { Kit, S, type Tap } from "./kit";
 import type { Lux } from "./lux";
@@ -64,10 +64,14 @@ const LOCAL: Record<string, Partial<Facts>[]> = {
     { roof: [2.1, 19.35, -3.2] },
     { roof: [-6, 12.7, -7.6] },
     { roof: [0, 50.5, -3.45] },
-    { roof: [-7.6, 17.6, -2.55] },
-    { roof: [0, 88.85, 0] },
+    { roof: [-15.9, 9.9, -6.1] },
+    { roof: [0, 88.95, 0] },
   ].map((f) => ({ ...f, still: true, deck: true, airless: true }) as Partial<Facts>),
 };
+
+/** Places with their own upgrades and cars as well: where the files are. */
+const KITTED = new Set(["moon"]);
+export const ownKit = (place?: string) => (place && KITTED.has(place) ? `${place}/` : "");
 
 /** The two blues of models/parts.py, which become the day's company's colours. */
 const DYES: [number, () => number][] = [[0x2f7fe6, () => S.blue.c as number], [0x2358b8, () => S.blueDark.c as number]];
@@ -144,15 +148,35 @@ export function fillWater(all: Model["marks"], group: Group, pools: NonNullable<
 export const heightOf = (type: number) => (HEROES[type] ?? HEROES[HEROES.length - 1]).height;
 
 /** Middle, width, height, turn and lean of each window (models/windows.py). */
-type Pane = [number, number, number, number, number, number, number];
+type Pane = [number, number, number, number, number, number, number, number?];
 const PANE = new PlaneGeometry(1, 1);
 const LIT = new MeshBasicMaterial({ color: new Color(1.5, 0.92, 0.4), transparent: true, opacity: 0.72, depthWrite: false });
 const OUT = new MeshBasicMaterial({ color: new Color(0.012, 0.02, 0.045), transparent: true, opacity: 0.86, depthWrite: false });
 
+/** A pane with round corners, in the same unit square. */
+const ROUND = new Map<string, ShapeGeometry>();
+function round(w: number, h: number, r: number): ShapeGeometry {
+  const key = [w, h, r].map((v) => v.toFixed(1)).join();
+  let g = ROUND.get(key);
+  if (!g) {
+    const [a, b] = [Math.min(0.5, r / w), Math.min(0.5, r / h)];
+    const s = new Shape();
+    for (const [cx, cy, from] of [[0.5 - a, 0.5 - b, 0], [a - 0.5, 0.5 - b, 1], [a - 0.5, b - 0.5, 2], [0.5 - a, b - 0.5, 3]])
+      for (let i = 0; i <= 5; i++) {
+        const q = (from + i / 5) * (Math.PI / 2);
+        const [x, y] = [cx + Math.cos(q) * a, cy + Math.sin(q) * b];
+        if (from + i) s.lineTo(x, y);
+        else s.moveTo(x, y);
+      }
+    ROUND.set(key, (g = new ShapeGeometry(s)));
+  }
+  return g;
+}
+
 /** A tap on a window: a light comes on in the room; by night the next tap puts it out. */
 function windowTaps(list: Pane[], group: Group): Tap[] {
-  return list.map(([x, y, z, w, h, ry, rx]) => {
-    const at = new Mesh(PANE, LIT);
+  return list.map(([x, y, z, w, h, ry, rx, r]) => {
+    const at = new Mesh(r ? round(w, h, r) : PANE, LIT);
     at.position.set(x, y, z);
     at.rotation.set(rx, ry, 0, "YXZ");
     at.scale.set(w, h, 1);
@@ -180,12 +204,14 @@ export class Heroes {
   /** Slow machines: the plain versions. */
   lean = false;
   private facts = HEROES;
+  private kit = "";
   constructor(private lux: Lux, private base = "/models/") {}
   /** The day's place, before anything is fetched: some have buildings of their own. */
   dress(place?: string) {
     const own = place ? LOCAL[place] : undefined;
     this.facts = own ? HEROES.map((f, i) => ({ ...f, ...own[i] })) : HEROES;
     this.base = own ? `/models/${place}/` : "/models/";
+    this.kit = ownKit(place);
   }
 
   /** Phones: the plain version of a building comes first, the finer one quietly after it (`finer`), its light picture half as wide. */
@@ -265,7 +291,7 @@ export class Heroes {
         .catch(() => undefined);
     const baked = lean ? null : await fetch(`${b}${name}.json`).then((r) => r.json() as Promise<{ max: number }>).then((i) => loadBaked(`${b}${name}`, i.max, this.lux.renderer, this.kept.size ? 20 : 0, this.early));
     if (HEROES.find((f) => f?.name === name)?.cars && !(this.kept.has("supercars") && (lean || this.fineCars))) {
-      const c = await loadModel(`/models/supercars${lean ? "-lean" : ""}.glb`, this.lux);
+      const c = await loadModel(`/models/${this.kit}supercars${lean ? "-lean" : ""}.glb`, this.lux);
       c.root.traverse((o) => (o.userData.sharedGeo = true));
       this.kept.set("supercars", c);
       this.fineCars = !lean;
@@ -287,6 +313,8 @@ export class Heroes {
     if (!t) return null;
     const back = new Vector3(0, 0, -46);
     t.group.position.copy(back);
+    const launch = t.group.getObjectByName("spire-launch");
+    if (launch) launch.visible = true;
     m.group.add(t.group);
     m.group.userData.wet = [...((m.group.userData.wet as Object3D[]) ?? []), ...((t.group.userData.wet as Object3D[]) ?? [])];
     return {
@@ -385,6 +413,8 @@ export class Heroes {
     const pools: NonNullable<Built["pools"]> = [];
     if (f.wet) fillWater(m.marks, group, pools, moves);
     if (f.cars) taps.push(...this.park(group));
+    const launch = part("launch"); // the moon's great ship: only the skyline has it
+    if (launch) launch.visible = false;
     const crooked = part("crooked");
     if (crooked) crooked.rotation.z = -0.12;
     const repairs = [0, 1, 2, 3, 4].map((i) => ({ good: part(`good${i}`), bad: part(`bad${i}`) }));

@@ -11,7 +11,7 @@ import { dye, fillWater } from "./heroes";
 import { Kit, piece } from "./kit";
 import type { Lux } from "./lux";
 import { Mesher } from "./mesher";
-import { Puffs, packet, type Walker } from "./props";
+import { Puffs, packet, Spurts, type Walker } from "./props";
 import { loadModel, type Model } from "./real";
 
 export interface Feature {
@@ -74,8 +74,8 @@ function measure(f: Feature, name: string) {
 }
 
 /** What moves in each, and what only the game can draw. */
-const LIFE: Record<string, (g: Group, part: (n: string) => Object3D | undefined, moves: Moves, m: Model, movers: Object3D[], f: Feature) => void> = {
-  f20(_, part, moves, _m, movers, f) {
+const LIFE: Record<string, (g: Group, part: (n: string) => Object3D | undefined, moves: Moves, m: Model, movers: Object3D[], f: Feature, airless: boolean) => void> = {
+  f20(_, part, moves, _m, movers, f, airless) {
     const train = part("train")!;
     movers.push(train);
     const [r1, r2, w1, w2] = ["r1", "r2", "w1", "w2"].map((n) => part(n)!);
@@ -89,20 +89,21 @@ const LIFE: Record<string, (g: Group, part: (n: string) => Object3D | undefined,
       [mid, far] = [(a + b) / 2, (b - a) / 2];
       measure(f, "f20");
     };
-    const smoke = new Puffs(8, [[0, 5.0, -2.8]], 3.8, 0.7, 1.6, 0xf1f3f6, 0.35);
-    train.add(smoke.mesh);
+    const smoke = airless ? null : new Puffs(8, [[0, 5.0, -2.8]], 3.8, 0.7, 1.6, 0xf1f3f6, 0.35);
+    if (smoke) train.add(smoke.mesh);
     moves.push((t) => {
       train.position.z = mid + Math.sin(t * 0.22) * far;
-      smoke.tick(t);
+      smoke?.tick(t);
     });
   },
-  f32(g, _, moves) {
-    const s = new Puffs(6, [[1.87, 8.8, -1.17]], 4, 0.7, 2);
+  f32(g, _, moves, _m, _w, _f, airless) {
+    const s = airless ? new Spurts([[1.87, 6.3, -1.17]]) : new Puffs(6, [[1.87, 8.8, -1.17]], 4, 0.7, 2);
     g.add(s.mesh);
     moves.push((t) => s.tick(t));
   },
-  f31(g, _, moves) {
-    const s = new Puffs(10, [[-2.6, 14.2, -2.4], [2.2, 14.2, -2.4]], 6, 0.95, 3);
+  f31(g, _, moves, _m, _w, _f, airless) {
+    const at: [number, number, number][] = [[-2.6, 14.2, -2.4], [2.2, 14.2, -2.4]];
+    const s = airless ? new Spurts(at) : new Puffs(10, at, 6, 0.95, 3);
     g.add(s.mesh);
     moves.push((t) => s.tick(t));
   },
@@ -128,7 +129,8 @@ const LIFE: Record<string, (g: Group, part: (n: string) => Object3D | undefined,
       arms.forEach((a, i) => (a.rotation.y = Math.sin(t * 1.3 + i * 1.6) * 0.7));
     });
   },
-  f43(_, part, moves, _m, movers) {
+  f43(_, part, moves, _m, movers, _f, airless) {
+    if (airless) return; // (no wind: a wire holds it out)
     const f = part("flag")!;
     movers.push(f);
     moves.push((t) => f.rotation.set(0, Math.sin(t * 1.1) * 0.22 + 0.1, Math.sin(t * 2.3) * 0.04));
@@ -171,11 +173,12 @@ export class Upgrades {
   private asked: Promise<void> | null = null;
   /** Slow machines: the plain versions. */
   lean = false;
-  constructor(private lux: Lux) {}
+  /** `own`: a place whose upgrades are its own (models/upgrades_moon.py). */
+  constructor(private lux: Lux, private own = "") {}
 
   /** All 20 come in one file. */
   load(): Promise<void> {
-    return (this.asked ??= loadModel(`/models/upgrades${this.lean ? "-far" : ""}.glb`, this.lux).then((m) => {
+    return (this.asked ??= loadModel(`/models/${this.own}upgrades${this.lean ? "-far" : ""}.glb`, this.lux).then((m) => {
       dye(m.root);
       m.root.traverse((o) => (o.userData.sharedGeo = true));
       this.model = m;
@@ -223,7 +226,7 @@ export class Upgrades {
       }
     }
     if (goods) f.group.add(k.finish({ shadow: true }).group);
-    LIFE[name]?.(f.group, (n) => body.getObjectByName(`upgrades-${name}${n}`), moves, m, (f.movers = []), f);
+    LIFE[name]?.(f.group, (n) => body.getObjectByName(`upgrades-${name}${n}`), moves, m, (f.movers = []), f, this.own === "moon/");
     if (moves.length) f.tick = (t) => moves.forEach((go) => go(t));
     measure(f, name);
   }

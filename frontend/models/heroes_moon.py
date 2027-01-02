@@ -10,6 +10,7 @@ import numpy as np
 
 import heroes3 as H3
 import kit
+import props
 from arch import Site
 from kit import TAU, Tone, rect, spline
 from moon_town import LEAFY, barrel as drumalong, dish
@@ -74,11 +75,12 @@ def rivets(m, pts, z, r=0.035, tone=GREYM):
         m.add(P, N, P[:, :2], F, tone)
 
 
-def flat(m, line, z, tone):
+def flat(m, line, z, tone, holes=()):
     """One flat face, seen from the front only."""
     import mathutils
-    L = np.asarray(line, float)
-    F = np.array(mathutils.geometry.tessellate_polygon([[mathutils.Vector((*v, 0)) for v in L]]), int)
+    R = [np.asarray(q, float) for q in (line, *holes)]
+    L = np.vstack(R)
+    F = np.array(mathutils.geometry.tessellate_polygon([[mathutils.Vector((*v, 0)) for v in q] for q in R]), int)
     a, b, c = L[F[:, 0]], L[F[:, 1]], L[F[:, 2]]
     bad = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0]) < 0
     F[bad] = F[bad][:, ::-1]
@@ -98,6 +100,9 @@ def reveal(m, line, z0, z1, tone):
 
 def plate(m, line, z=0.0, d=0.07, tone=None, holes=(), studs=True, r=0.07):
     """One panel of the skin: rounded corners, its own white, a rivet near each corner. line: corners anticlockwise."""
+    if getattr(m, "lean", False):
+        flat(m, line, z + d, tone or white(m), holes)
+        return
     m.slab(line, z, d, tone or white(m), holes=holes, b=0.028, r=r if not holes else 0.0, n=1, bn=1, back=False)
     if studs:
         c = np.mean(np.asarray(line, float), 0)
@@ -172,7 +177,10 @@ def circle(x, y, r, k=28):
 def porthole(m, x0, y0, x1, y1, r, z=0.07, deep=0.3, tone=GREYM, t=0.13, glass=GLASS, bars=0, cols=0, inner=SEAM, bolts=True):
     """A window with round corners in a wall whose face is z: a thick ring outside, its reveal, real glass."""
     o = lambda k: capsule(x0 - k, y0 - k, x1 + k, y1 + k, r + k)
-    m.slab(o(t), z - 0.02, 0.13, tone, holes=[o(-0.02)], b=0.035, r=0.0, n=1, bn=1, back=False)
+    if getattr(m, "lean", False):
+        flat(m, o(t), z + 0.11, tone, [o(-0.02)])
+    else:
+        m.slab(o(t), z - 0.02, 0.13, tone, holes=[o(-0.02)], b=0.035, r=0.0, n=1, bn=1, back=False)
     reveal(m, o(-0.02), z - deep, z + 0.06, inner)
     if glass is not None:
         flat(m, o(0.0), z - deep * 0.6, glass)
@@ -373,7 +381,6 @@ def shed(m):
     for i in range(8):
         a, b, c, d = (*B[i],), (*B[(i + 1) % 8],), R0[(i + 1) % 8], R0[i]
         foil(m, (a[0], 0.42, a[1]), (b[0], 0.42, b[1]), (c[0], y0, c[1]), (d[0], y0, d[1]), 0.05, i * 1.7, 12 if i % 2 == 0 else 5, 3)
-    m.slab([(p[0], -p[1]) for p in B], 0, 0.02, DARKM, b=0, r=0, n=1, bn=1) if False else None
     for i in range(1, 8):  # the seven closed sides
         a, b = R0[i], R0[(i + 1) % 8]
         L = math.dist(a, b)
@@ -616,7 +623,7 @@ def shed(m):
             moonstone(m, x, r_ * 0.3, z, r_, q)
             moonstone(m, x + r_ * 1.2, r_ * 0.14, z + r_ * 0.5, r_ * 0.45, q + 3)
         with m.at(-3.6, 0.05, 4.1, ry=0.5, rx=0.16):
-            m.slab(rect(-0.8, -0.6, 0.8, 0.6), 0, 0.06, WHITEP[3], b=0.02, r=0.1, n=2, bn=1) if False else m.box(-0.8, 0, -0.6, 1.6, 0.07, 1.2, WHITEP[3], b=0.03)
+            m.box(-0.8, 0, -0.6, 1.6, 0.07, 1.2, WHITEP[3], b=0.03)
         with m.at(3.0, 0.14, 3.6, ry=-0.7):
             m.torus(0, 0, 0, 0.5, 0.17, RUBBERM, seg=20, tube=8)
         m.rod([(-2.4, 0.08, 2.9), (-1.2, 0.1, 3.5), (-0.9, 0.35, 3.6)], 0.05, GREYM, seg=6)
@@ -638,7 +645,12 @@ def shed(m):
 
 def clad(m, L, y0, y1, plates, holes, deep=0.4, tone=SEAM):
     """A wall of panels (x 0 to L, face at z 0): the real wall behind with its openings, then each panel round whatever is in it."""
-    m.slab(rect(0, y0, L, y1), -deep, deep, tone, holes=holes, b=0.0, r=0.0, n=1, bn=1)
+    if getattr(m, "lean", False):
+        flat(m, rect(0, y0, L, y1), 0.0, tone, holes)
+        with m.at(L, 0, -deep, ry=math.pi):
+            flat(m, rect(0, y0, L, y1), 0.0, tone, [[(L - x, y) for x, y in q] for q in holes])
+    else:
+        m.slab(rect(0, y0, L, y1), -deep, deep, tone, holes=holes, b=0.0, r=0.0, n=1, bn=1)
     g = 0.028
     for x, y, w, h, *t in plates:
         mine = [q for q in holes if x - 0.01 <= min(p[0] for p in q) and max(p[0] for p in q) <= x + w + 0.01 and y - 0.01 <= min(p[1] for p in q) and max(p[1] for p in q) <= y + h + 0.01]
@@ -996,7 +1008,6 @@ def factory(m):
             porthole(m, 0.8, 1.55, L - 0.7, 4.0, 0.55, bars=1, cols=1)
     for p in (R[0], R[1], R[2], R[5]):
         m.rod([(p[0], 0.46, p[1]), (p[0], oy, p[1])], 0.1, GREYM, seg=8)
-    m.slab([(x, -z) for x, z in R[::-1]], 0, 0.02, GREYM, b=0, r=0, n=1, bn=1) if False else None
     with m.at(0, oy, 0, rx=-math.pi / 2):  # its roof: a grey rim, a white cap
         line = [(x, -z) for x, z in R]
         k = np.array([ox + 4.1, -(z1 + 2.2)])
@@ -1045,7 +1056,7 @@ def factory(m):
             m.rod([(q, 1.0, -0.32), (q, -0.5, -1.5)], 0.07, DARKM, seg=6)
         for q in (-2.5, 0, 2.5):  # three lamps on arms over it
             m.rod(spline([(q, sh + 0.15, -0.2), (q, sh + 0.55, 0.0), (q, sh + 0.5, 0.45)], 4), 0.045, DARKM, seg=6)
-            m.lathe([(0.0, 0.0)], DARKM) if False else m.cbox(q, sh + 0.36, 0.5, 0.7, 0.13, 0.24, GREYM, b=0.04)
+            m.cbox(q, sh + 0.36, 0.5, 0.7, 0.13, 0.24, GREYM, b=0.04)
             m.cbox(q, sh + 0.31, 0.5, 0.58, 0.05, 0.16, Tone(0xffe2ac, "clean", 0.3, g=1.0), b=0.01)
             m.light(q, sh + 0.15, 0.6, 120, 0.15)
     m.mark("sign", sx, sy, sz, w=sw, h=sh)
@@ -1072,7 +1083,6 @@ def silver(m, half, r):
             m.lathe([(r, q - 0.07), (r + 0.06, q - 0.05), (r + 0.06, q + 0.05), (r, q + 0.07)], DARKM, r=0.01, n=1, seg=32)
         m.lathe([(r, 0.3), (r + 0.03, 0.32), (r + 0.03, 0.78), (r, 0.8)], ORANGE, r=0.01, n=1, seg=32)
     for q in (-half * 0.66, half * 0.66):
-        m.slab([(-r * 0.8, -r - 0.5), (r * 0.8, -r - 0.5), (r * 0.95, -r * 0.1), (0, -r * 0.9), (-r * 0.95, -r * 0.1)], -0.16, 0.32, DARKM, b=0.03, r=0.0, n=1, bn=1) if False else None
         with m.at(q, 0, 0, ry=math.pi / 2):
             m.slab([(-r * 0.8, -r - 0.5), (r * 0.8, -r - 0.5), (r * 0.98, -r * 0.35), (r * 0.5, -r * 0.8), (-r * 0.5, -r * 0.8), (-r * 0.98, -r * 0.35)], -0.16, 0.32, DARKM, b=0.03, r=0.0, n=1, bn=1)
 
@@ -1144,7 +1154,10 @@ def lookin(m, line, z, seed=0):
 def eye(m, x, y, r, z=0.07, tone=GREYM, t=0.13, bolts=True):
     """A round window you can't quite see into: a ring with a room behind it."""
     o = lambda k, n=18: circle(x, y, r + k, n)
-    m.slab(o(t), z - 0.04, 0.15, tone, holes=[o(-0.02)], b=0.035, r=0.0, n=1, bn=1, back=False)
+    if getattr(m, "lean", False):
+        flat(m, o(t), z + 0.1, tone, [o(-0.02)])
+    else:
+        m.slab(o(t), z - 0.04, 0.15, tone, holes=[o(-0.02)], b=0.035, r=0.0, n=1, bn=1, back=False)
     lookin(m, o(0.0), z + 0.02)
     if bolts:
         rivets(m, kit.ngon(x, y, r + t * 0.5, 10), z + 0.11, 0.03, DARKM)
@@ -1153,7 +1166,10 @@ def eye(m, x, y, r, z=0.07, tone=GREYM, t=0.13, bolts=True):
 def slot(m, x0, y0, x1, y1, r, z=0.07, tone=GREYM, t=0.13, cols=0, bars=0):
     """A long window with round ends, a room behind it."""
     o = lambda k: capsule(x0 - k, y0 - k, x1 + k, y1 + k, r + k)
-    m.slab(o(t), z - 0.04, 0.15, tone, holes=[o(-0.02)], b=0.035, r=0.0, n=1, bn=1, back=False)
+    if getattr(m, "lean", False):
+        flat(m, o(t), z + 0.1, tone, [o(-0.02)])
+    else:
+        m.slab(o(t), z - 0.04, 0.15, tone, holes=[o(-0.02)], b=0.035, r=0.0, n=1, bn=1, back=False)
     lookin(m, o(0.0), z + 0.02)
     for i in range(1, cols + 1):
         x = x0 + (x1 - x0) * i / (cols + 1)
@@ -1221,7 +1237,7 @@ def tree_(m, x, y, z, h=3.2, r=1.2, hue=(0x2f7a34, 0x5fb044, 0xaee060), seed=0):
 
 def moss(m, x, z, w, d, y=0.0, n=10, seed=0, hue=(0x4f9a3c, 0x7fc04a, 0x3f8a44, 0x9ad05a)):
     """A bed of moss cushions on dark soil."""
-    q = np.random.default_rng(seed + 5)
+    q = np.random.default_rng(abs(int(seed * 10)) + 5)
     m.box(x - w / 2, y, z - d / 2, w, 0.12, d, Tone(0x6b4a34, "gravel", 0.95), b=0.03)
     for i in range(n if not getattr(m, "lean", False) else max(2, n // 2)):
         k = 0.28 + 0.3 * q.random()
@@ -1250,12 +1266,23 @@ def deck(m, x, z, w, d, y, low, feet=None):
         m.box(x - w / 2 - 0.06, y - 0.16, e - 0.06, w + 0.12, 0.2, 0.12, ORANGE, b=0.03)
     for e in (x - w / 2, x + w / 2):
         m.box(e - 0.06, y - 0.16, z - d / 2, 0.12, 0.2, d, ORANGE, b=0.03)
-    for px in np.linspace(x - w / 2 + 0.25, x + w / 2 - 0.25, max(2, int(w / 2.6) + 1)):
+    n = max(2, int(w / 2.6) + 1)
+    for i, px in enumerate(np.linspace(x - w / 2 + 0.25, x + w / 2 - 0.25, n)):
         m.box(px - 0.08, y - 0.34, z - d / 2, 0.16, 0.22, d, DARKM, b=0.02)
         for pz in (z - d / 2 + 0.2, z + d / 2 - 0.2):
-            lo = low(px, pz) if callable(low) else low
+            if 0 < i < n - 1 and n > 3 and i % 2 == 0:
+                continue
+            fx, fz = x + (px - x) * 0.62, z + (pz - z) * 0.55  # (the legs lean out, like a lander's)
+            lo = low(fx, fz) if callable(low) else low
             if lo is not None:
-                m.rod([(px, lo, pz), (px, y - 0.2, pz)], 0.09, DARKM, seg=8)
+                m.rod([(fx, lo, fz), (px, y - 0.2, pz)], 0.12, WHITEP[0], seg=8)
+                m.rod([(fx, lo, fz), (fx + (px - fx) * 0.12, lo + (y - 0.2 - lo) * 0.12, fz + (pz - fz) * 0.12)], 0.18, ORANGE, seg=8)
+    for pz in (z - d / 2 + 0.2, z + d / 2 - 0.2):  # a shallow truss along each long side
+        k = max(4, int(w / 1.1))
+        for i in range(k):
+            a, b = x - w / 2 + 0.2 + (w - 0.4) * i / k, x - w / 2 + 0.2 + (w - 0.4) * (i + 1) / k
+            m.rod([(a, y - (0.3 if i % 2 else 0.85), pz), (b, y - (0.85 if i % 2 else 0.3), pz)], 0.05, GREYM, seg=5)
+        m.box(x - w / 2 + 0.2, y - 0.92, pz - 0.06, w - 0.4, 0.12, 0.12, GREYM, b=0.02)
 
 
 def board_(m, x, y, z, w, h, legs=(), glow_=None, lamps=0):
@@ -1342,7 +1369,7 @@ def racks(m, a, b, y0, z, n=4, step=1.1):
             elif k == 1:
                 m.cbox(x, y + 0.08, z + 0.35, 0.42, 0.4 + 0.3 * q.random(), 0.45, t, b=0.04)
             else:
-                m.lathe([(0.17, 0), (0.17, 0.5), (0.08, 0.66), (0.08, 0.74), (0, 0.74)], t, n=1, seg=10) if False else m.cyl(x, y + 0.08, z + 0.35, 0.17, 0.6, t, top=0.08, seg=10, n=1)
+                m.cyl(x, y + 0.08, z + 0.35, 0.17, 0.6, t, top=0.08, seg=10, n=1)
             x += 0.5 + 0.12 * q.random()
     for x in (a, b - 0.1):
         m.box(x, y0, z, 0.1, n * step + 0.4, 0.74, DARKM, b=0.02)
@@ -1359,7 +1386,6 @@ def stall(m):
     for x in (-4.0, 0.0, 4.0):
         for z, w in ((1.0, 0.8), (-2.0, 0.8)):
             wheel6(m, x, z, 1.05, w, 1.15)
-            m.slab(capsule(x - 1.35, 1.25, x + 1.35, 2.45, 0.9), z + (0.42 if z > 0 else -0.5), 0.1, GREYM, b=0.03, r=0.0, n=1, bn=1) if False else None
     m.box(b0 + 0.1, 1.1, bz0 + 0.5, b1 - b0 - 0.2, 0.5, 3.1, DARKM, b=0.08)
     for x in (-5.2, 4.7):  # jacks that take the weight while it is open
         m.rod([(x, 1.4, 1.5), (x, 0.3, 1.9)], 0.11, SILVER, seg=8)
@@ -1406,7 +1432,6 @@ def stall(m):
             m.rod(p, 0.055, WHITEP[0], seg=6)
         m.rod([(1.28 * math.cos(a), 4.35, 1.79 * math.sin(a)) for a in np.linspace(-1.5, 1.5, 13)], 0.06, WHITEP[0], seg=6)
         for z in (-1.3, 1.3):
-            m.cyl(0.98, 2.05, z, 0.24, 0.001, DARKM, seg=6) if False else None
             with m.at(0.88, 2.15, z, ry=math.pi / 2, rx=math.pi / 2):
                 m.lathe([(0.3, 0), (0.3, 0.12), (0, 0.12)], GREYM, r=0.03, seg=18)
                 m.cyl(0, 0.1, 0, 0.22, 0.06, Tone(0xffe9c0, "clean", 0.3, g=0.8), seg=16)
@@ -1425,7 +1450,6 @@ def stall(m):
         m.cbox(x, yb - 0.55, 0.2, 1.8, 0.1, 0.3, Tone(0xffdca0, "clean", 0.3, g=1.0), b=0.02)
         m.light(x, yb - 0.95, 0.4, 420, 0.3)
     # The side itself, folded out flat: the counter.
-    m.slab(capsule(x0 - 0.2, -2.7, x1 + 0.0, 1.35, 0.2, 3), 0, 0.26, GREYM, b=0.05, r=0.0, n=1, bn=1) if False else None
     with m.at(0, tp, 0, rx=-math.pi / 2):  # (y runs to the back)
         m.slab(capsule(x0 + 0.02, -2.72, x1 - 0.42, 1.3, 0.22, 3), 0, 0.26, WHITEP[1], b=0.05, r=0.0, n=1, bn=1)
     m.box(x0, tp + 0.02, 2.66, W - 0.4, 0.22, 0.12, ORANGE, b=0.04)
@@ -1940,8 +1964,6 @@ def tower(m):
         m.box(x0 - 3.4, 0, z0 - 2, W + 6.8, g0, D + 6.6, CONCM, b=0.06, cut=1.7)
         for q in range(2):
             m.box(-5.4, 0, z1 + 4.58, 10.8, g0 - (q + 1) * 0.13, 0.4 * (q + 1), GREYM, b=0.03)
-    with m.at(0, 0, 0):
-        hazard(m, -5.3, 5.3, 0.05, z1 + 5.4, 0.1, 24) if False else None
     # The hall: glass all round between white legs, a gold core with the lifts in it.
     n = 24
     P = round_(6.75, 0, zc, n, math.pi / n)
@@ -2002,9 +2024,7 @@ def tower(m):
         r = R[t]
         k = 24
         Q = round_(r, 0, zc, k, t * 0.13)
-        N_ = round_(r * 0.93, 0, zc, k, t * 0.13)
         gold = t in (2, 5)
-        ringwall(m, N_, y, y + 0.5, tone=DARKM, back=None) if False else m.lathe([(0, 0)], DARKM) if False else None
         with m.at(0, y, zc):
             m.lathe([(r * 0.92, 0), (r * 0.92, 0.55)], DARKM, r=0, n=1, seg=36)
             for q in range(12):  # short ties where the drums are bolted together
@@ -2018,7 +2038,7 @@ def tower(m):
                 mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
                 if kind is None:
                     if gold and lo == 2.75:
-                        facet(m, (a[0], b0 + lo, a[1]), (b[0], b0 + lo, b[1]), (b[0], b0 + hi, b[1]), (a[0], b0 + hi, a[1]), tone=GOLDF, studs=False)
+                        foil(m, (a[0], b0 + lo, a[1]), (b[0], b0 + lo, b[1]), (b[0], b0 + hi, b[1]), (a[0], b0 + hi, a[1]), 0.08, i, 5, 4)
                     else:
                         facet(m, (a[0], b0 + lo, a[1]), (b[0], b0 + lo, b[1]), (b[0], b0 + hi, b[1]), (a[0], b0 + hi, a[1]), studs=False, tone=WHITEP[(i * 3 + t) % 5])
                 else:
@@ -2084,4 +2104,767 @@ def tower(m):
     dusty(m, 1.5, 0.7, ("car", "car2"))
 
 
-WA = {"shed": (shed, 41), "stall": (stall, 12), "shop": (shop, 23), "store": (store, 53), "factory": (factory, 61), "tower": (tower, 71)}
+# ---------- 6: the great dome, its glass wings and its grounds ----------
+
+def paving(m, r0, r1, cx, cz, n, rows, y=0.03, h=0.06, tone=None, skip=None, gap=0.05):
+    """A ring of plates of baked dust on the ground."""
+    T = tone or [CONCM, Tone(0xb3b3b7, "concrete", 0.95), Tone(0x98989e, "concrete", 0.95)]
+    for j in range(rows):
+        a0, a1 = r0 + (r1 - r0) * j / rows + gap, r0 + (r1 - r0) * (j + 1) / rows - gap
+        for i in range(n):
+            u, v = (i + (j % 2) * 0.5) / n * TAU + gap / a1, (i + 1 + (j % 2) * 0.5) / n * TAU - gap / a1
+            if skip and skip(math.cos((u + v) / 2) * a1, math.sin((u + v) / 2) * a1):
+                continue
+            t = (u + v) / 2
+            L = [(a0 * math.cos(u), a0 * math.sin(u)), (a1 * math.cos(u), a1 * math.sin(u)), (a1 * math.cos(t), a1 * math.sin(t)), (a1 * math.cos(v), a1 * math.sin(v)), (a0 * math.cos(v), a0 * math.sin(v)), (a0 * math.cos(t), a0 * math.sin(t))]
+            with m.at(cx, y, cz, rx=-math.pi / 2):
+                m.slab(L, 0, h, T[(i * 5 + j * 3) % len(T)], b=0.02, r=0.0, n=1, bn=1, back=False)
+
+
+def tiles(m, x0, z0, x1, z1, step=2.2, y=0.03, h=0.06, gap=0.05):
+    """The same, in squares."""
+    T = [CONCM, Tone(0xb3b3b7, "concrete", 0.95), Tone(0x98989e, "concrete", 0.95)]
+    nx, nz = max(1, round((x1 - x0) / step)), max(1, round((z1 - z0) / step))
+    w, d = (x1 - x0) / nx, (z1 - z0) / nz
+    for i in range(nx):
+        for j in range(nz):
+            m.box(x0 + i * w + gap, y, z0 + j * d + gap, w - 2 * gap, h, d - 2 * gap, T[(i * 5 + j * 3) % 3], b=0.02, skip="y")
+
+
+def vault(m, w, L, y0, h, ribs, rise=0.0, tone=WHITEP[0], r=0.14, purl=7, front=True, back=True, power=0.9):
+    """A glasshouse: a half round tunnel along z from 0 back to -L, glass between white ribs. rise: a low wall below the curve."""
+    k = 15
+    a = np.linspace(0, math.pi, k)
+    sg = np.sign(np.cos(a))
+    arc = np.stack([sg * np.abs(np.cos(a)) ** power * w / 2, y0 + rise + (h - rise) * np.sin(a) ** power], 1)
+    if rise:
+        arc = np.vstack([[w / 2, y0], arc, [-w / 2, y0]])
+    n = len(arc)
+    d = np.gradient(arc, axis=0)
+    N = np.stack([d[:, 1], -d[:, 0]], 1)
+    N /= np.linalg.norm(N, axis=1)[:, None]
+    P = np.vstack([np.column_stack([arc, np.full(n, z)]) for z in (0, -L)])
+    NN = np.column_stack([np.vstack([N, N]), np.zeros(2 * n)])
+    F = np.array([t for i in range(n - 1) for t in ([i, n + i, n + i + 1], [i, n + i + 1, i + 1])])
+    m.add(P, NN, P[:, :2] * 0.3, kit._face_out(P, NN, F), GLASS)
+    for z in np.linspace(0, -L, ribs):
+        m.rod([(x * 1.004, y + 0.01, z) for x, y in arc], r, tone, seg=7)
+    for i in np.linspace(1, n - 2, purl).round().astype(int):
+        m.rod([(arc[i][0] * 1.004, arc[i][1] + 0.02, 0), (arc[i][0] * 1.004, arc[i][1] + 0.02, -L)], r * 0.5, GREYM, seg=5)
+    for on_, z, fl in ((front, 0.0, 1), (back, -L, -1)):
+        if not on_:
+            continue
+        with m.at(0, 0, z, ry=0 if fl > 0 else math.pi):
+            flat(m, [tuple(p) for p in arc], -0.05, GLASS)
+            for q in (-0.6, -0.2, 0.2, 0.6):
+                x = q * w / 2
+                top = float(np.interp(x, arc[::-1, 0], arc[::-1, 1]))
+                m.box(x - 0.07, y0, -0.1, 0.14, top - y0, 0.14, tone, b=0.03)
+            for q in (0.34, 0.66):
+                y = y0 + h * q
+                half = float(np.interp(y, arc[: n // 2 + 1, 1], arc[: n // 2 + 1, 0]))
+                m.box(-half, y - 0.06, -0.09, half * 2, 0.12, 0.12, GREYM, b=0.02)
+    return arc
+
+
+def longseat(m, x, y, z, ry, tone=ORANGE, w=2.6):
+    """A low sofa for the glass rooms."""
+    with m.at(x, y, z, ry=ry):
+        m.box(-w / 2, 0.16, -0.5, w, 0.34, 1.0, tone, b=0.12, n=2)
+        m.box(-w / 2, 0.4, -0.55, w, 0.7, 0.3, tone, b=0.12, n=2)
+        for q in (-1, 1):
+            m.box(q * w / 2 - 0.15, 0.1, -0.5, 0.3, 0.66, 1.0, WHITEP[0], b=0.1, n=2)
+
+
+def manor(m, s):
+    P_ = 1.6  # the height of its terrace
+    zc, W, D = -7.6, 24.0, 17.2
+    f = zc + D / 2
+    # The terrace, in two steps with an orange line, and the stair.
+    for g, y0, y1, t in ((2.9, 0.0, 0.8, CONCM), (2.1, 0.8, P_, WHITEP[3])):
+        with m.at(0, y0, 0, rx=-math.pi / 2):
+            m.slab([(x, -z) for x, z in plan(W + 2 * g, D + 2 * g, 9.6, 8, 0, zc)], 0.0, y1 - y0, t, b=0.07, r=0.0, n=1, bn=2)
+    rim3(m, plan(W + 4.2, D + 4.2, 9.6, 8, 0, zc), P_ - 0.24, 0.09, ORANGE, 6, 0.03)
+    m.box(-7.9, 0, f, 15.8, P_, 6.4 - f, WHITEP[3], b=0.07)
+    m.box(-7.96, P_ - 0.32, f + 2.6, 15.92, 0.16, 6.46 - f - 2.6, ORANGE, b=0.03)
+    for q in range(6):
+        m.box(-6.2, 0, 6.3, 12.4, P_ - (q + 1) * P_ / 7, 0.72 * (q + 1), WHITEP[q % 2], b=0.05)
+    for sg in (-1, 1):
+        m.box(sg * 7.0 - 0.75, 0, 6.3, 1.5, 1.25, 4.4, WHITEP[1], b=0.12, n=2)
+        mosspot(m, sg * 7.0, 9.6, 0.66, 1.25, 0.6, seed=sg)
+        bollard(m, sg * 7.0, 7.3, 1.1, 260, 2 if sg > 0 else 3, 1.25)
+    # The wall: white panels between tall lit slots.
+    N = plan(W, D, 8.2, 8, 0, zc)
+    n = len(N)
+    y1, y2 = P_, 9.4
+    for i in range(n):
+        a, b = N[i], N[(i + 1) % n]
+        mx, mz = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        at, L = side(m, a, b, 0, 5)
+        if mz > f - 0.05:  # the flat front: the lock stands here
+            for q0, q1 in ((0, L / 2 - 3.1), (L / 2 + 3.1, L)):
+                if q1 > q0 + 0.1:
+                    with at:
+                        m.quad((q0, y1, 0), (q1, y1, 0), (q1, y2, 0), (q0, y2, 0), SEAM)
+                        plate(m, rect(q0 + 0.03, y1 + 0.03, q1 - 0.03, (y1 + y2) / 2 - 0.03), 0, 0.07)
+                        plate(m, rect(q0 + 0.03, (y1 + y2) / 2 + 0.03, q1 - 0.03, y2 - 0.03), 0, 0.07)
+            with at:
+                m.quad((L / 2 - 3.1, 7.6, 0), (L / 2 + 3.1, 7.6, 0), (L / 2 + 3.1, y2, 0), (L / 2 - 3.1, y2, 0), SEAM)
+                plate(m, rect(L / 2 - 3.07, 7.63, L / 2 + 3.07, y2 - 0.03), 0, 0.07)
+            continue
+        if L < 2.5 and i % 2 == 0:
+            with at:
+                m.quad((0, y1, 0), (L, y1, 0), (L, y2, 0), (0, y2, 0), SEAM)
+                plate(m, rect(0.03, y1 + 0.03, L - 0.03, 2.55), 0, 0.07, studs=False)
+                plate(m, rect(0.03, 8.35, L - 0.03, y2 - 0.03), 0, 0.07, studs=False)
+                plate(m, rect(0.03, 2.6, 0.26, 8.3), 0, 0.07, studs=False)
+                plate(m, rect(L - 0.26, 2.6, L - 0.03, 8.3), 0, 0.07, studs=False)
+                slot(m, 0.38, 2.82, L - 0.38, 8.08, 0.42, 0.06, bars=2)
+        else:
+            facet(m, (a[0], y1, a[1]), (b[0], y1, b[1]), (b[0], y2, b[1]), (a[0], y2, a[1]), 1 if L < 2.5 else max(2, round(L / 1.8)), 3)
+    # A belt of gold foil under a white cornice, a second ring with round windows, and the dome.
+    rim3(m, N, y1 + 0.16, 0.2, GREYM, 8, 0.02)
+    for i in range(n):
+        a, b = N[i], N[(i + 1) % n]
+        q = lambda p, k, y: (p[0] * k, y, zc + (p[1] - zc) * k)
+        foil(m, q(a, 1.0, y2), q(b, 1.0, y2), q(b, 0.985, y2 + 0.95), q(a, 0.985, y2 + 0.95), 0.1, i, 5, 4)
+    rim3(m, N, y2, 0.2, WHITEP[0], 8, 0.14)
+    rim3(m, N, y2 + 0.98, 0.26, WHITEP[0], 8, 0.1)
+    rim3(m, N, y2 + 1.28, 0.08, ORANGE, 6, 0.12)
+    M_ = [(x * 0.945, zc + (z - zc) * 0.945) for x, z in N]
+    y3, y4 = y2 + 1.0, 13.2
+    for i in range(n):
+        a, b = M_[i], M_[(i + 1) % n]
+        at, L = side(m, a, b, 0, 5)
+        if L < 2.5 and i % 2 == 0:
+            with at:
+                c = (y3 + y4) / 2
+                hole = circle(L / 2, c, 0.6, 18)
+                m.quad((0, y3, 0), (L, y3, 0), (L, y4, 0), (0, y4, 0), SEAM)
+                m.slab(rect(0.03, y3 + 0.03, L - 0.03, y4 - 0.03), 0, 0.07, white(m), holes=[hole], b=0.025, r=0.0, n=1, bn=1, back=False)
+                eye(m, L / 2, c, 0.5, 0.06, bolts=False)
+        else:
+            facet(m, (a[0], y3, a[1]), (b[0], y3, b[1]), (b[0], y4, b[1]), (a[0], y4, a[1]), max(1, round(L / 2)), 1)
+    rim3(m, M_, y4, 0.26, WHITEP[0], 8, 0.06)
+    rim3(m, M_, y4 + 0.3, 0.09, Tone(0xffdca0, "clean", 0.4, g=0.8), 6, 0.08)
+    gold = [WHITEP[0], WHITEP[1], GOLDF, WHITEP[2]]
+    rows = 6
+    c = np.array((0.0, zc))
+    A = np.linspace(0, math.pi / 2 * 0.8, rows + 1)
+    K = [(math.cos(v) ** 0.92, y4 + 0.1 + 13.0 * math.sin(v)) for v in A]
+    R_ = np.asarray(M_) * 1.0
+    for j in range(rows):
+        (k0, h0), (k1, h1) = K[j], K[j + 1]
+        for i in range(0, n, 1 if j < 3 else 2):
+            i2 = (i + (1 if j < 3 else 2)) % n
+            q = [c + (R_[i] - c) * k0, c + (R_[i2] - c) * k0, c + (R_[i2] - c) * k1, c + (R_[i] - c) * k1]
+            e = (i // 2) % 6 == 1
+            c4 = (q[0][0], h0, q[0][1]), (q[1][0], h0, q[1][1]), (q[2][0], h1, q[2][1]), (q[3][0], h1, q[3][1])
+            if e:
+                foil(m, *c4, 0.09, i + j, 6, 7)
+            else:
+                facet(m, *c4, tone=WHITEP[(i * 3 + j) % 5], studs=j < 3)
+    for i in range(0, n, 2):
+        m.rod([(c[0] + (R_[i][0] - c[0]) * k * 1.012, h + 0.03, c[1] + (R_[i][1] - c[1]) * k * 1.012) for k, h in K], 0.11, GREYM, seg=6)
+    k, h = K[-1]
+    T = [tuple(c + (p - c) * k) for p in R_]
+    rim3(m, T, h + 0.05, 0.3, WHITEP[0], 8, 0.05)
+    rim3(m, T, h + 0.4, 0.1, ORANGE, 6, 0.08)
+    with m.at(0, h, zc):  # the lantern: a small glass dome with its own light, and a gold spike
+        m.lathe([(2.9, -0.1), (2.9, 1.5), (0, 1.5)], WHITEP[1], r=0.06, seg=28)
+        for q in range(12):
+            with m.at(ry=q / 12 * TAU):
+                m.slab(capsule(-0.34, 0.5, 0.34, 1.2, 0.3), 2.88, 0.06, Tone(0xffdca0, "clean", 0.4, g=0.7), b=0.02, r=0.0, n=1, bn=1)
+        m.torus(0, 1.5, 0, 2.95, 0.16, GREYM, seg=28, tube=7)
+        glassdome(m, round_(2.75, 0, 0, 16), 1.55, 2.7, 3, 8, r=0.09, tone=WHITEP[0])
+        m.ball(0, 2.5, 0, 0.8, Tone(0xffe2b0, "clean", 0.4, g=0.8), seg=14, rings=9)
+        m.light(0, 3.2, 0, 2400, 0.9)
+        m.lathe([(0.5, 4.15), (0.5, 4.35), (0.16, 4.6), (0.1, 6.0), (0, 6.6)], GOLDF, r=0.03, seg=14)
+        m.ball(0, 5.1, 0, 0.32, GOLDF, seg=14, rings=9)
+    # The porch: six white legs, a beam for the name, a half round roof with a big round window.
+    for x in (-7.0, -3.9, 3.9, 7.0):
+        with m.at(x, P_, 4.7):
+            m.lathe([(0.95, 0), (0.95, 0.3), (0.62, 0.62), (0.5, 1.3), (0.42, 5.5), (0.5, 9.4), (0.85, 10.6), (0.85, 10.95)], WHITEP[0], r=0.08, n=2, seg=22)
+            m.torus(0, 0.72, 0, 0.63, 0.12, ORANGE, seg=22, tube=7)
+            m.torus(0, 9.5, 0, 0.53, 0.1, GOLDF, seg=22, tube=7)
+    for x in (-7.0, 7.0):
+        with m.at(x, P_, 1.6):
+            m.lathe([(0.7, 0), (0.7, 0.3), (0.45, 0.62), (0.4, 5.5), (0.6, 10.95)], WHITEP[0], r=0.06, seg=16)
+    by = P_ + 10.9
+    m.box(-8.0, by, f - 1.5, 16.0, 2.3, 5.66 - f + 1.5, WHITEP[1], b=0.1)
+    m.box(-8.12, by + 2.22, f - 1.5, 16.24, 0.3, 5.86 - f + 1.5, WHITEP[0], b=0.1, n=2)
+    m.box(-8.08, by - 0.06, f - 1.0, 16.16, 0.2, 5.78 - f + 1.0, ORANGE, b=0.05)
+    m.box(-7.6, by - 0.1, f + 0.3, 15.2, 0.1, 4.6, INSIDE, b=0.02)
+    for x in (-5.4, -1.8, 1.8, 5.4):
+        m.cyl(x, by - 0.2, 3.6, 0.45, 0.12, Tone(0xffdca0, "clean", 0.3, g=1.0), seg=16)
+        m.light(x, by - 0.9, 3.6, 900, 0.4)
+    board_(m, 0, 13.54, 5.96, 11.5, 0.92)
+    for q in range(4):
+        m.light(-4.2 + q * 2.8, 13.2, 6.6, 70, 0.15)
+    yb = by + 2.5
+    v = np.linspace(0, math.pi, 15)
+    arc = [(7.7 * math.cos(t), yb + 4.3 * math.sin(t)) for t in v]
+    gz_ = 5.3
+    hole = circle(0, yb + 1.95, 1.5, 28)
+    m.slab(arc, gz_ - 0.35, 0.35, WHITEP[0], holes=[hole], b=0.06, r=0.0, n=1, bn=1)
+    with m.at(0, 0, gz_):
+        m.slab(circle(0, yb + 1.95, 1.72, 28), 0.0, 0.2, GOLDF, holes=[circle(0, yb + 1.95, 1.42, 28)], b=0.05, r=0.0, n=1, bn=1)
+        m.slab(circle(0, yb + 1.95, 1.44, 28), -0.2, 0.06, Tone(0xffd48c, "clean", 0.35, g=0.65), b=0.0, r=0.0, n=1, bn=1, back=False)
+        for q in range(6):
+            t = q / 6 * math.pi
+            m.rod([(1.44 * math.cos(t), yb + 1.95 + 1.44 * math.sin(t), -0.02), (-1.44 * math.cos(t), yb + 1.95 - 1.44 * math.sin(t), -0.02)], 0.06, GREYM, seg=6)
+        m.ball(0, yb + 1.95, 0.02, 0.26, GOLDF, seg=12, rings=8)
+        for sg in (-1, 1):
+            m.slab([(sg * x, y) for x, y in ((2.6, yb + 0.55), (5.9, yb + 0.55), (4.9, yb + 2.0), (2.9, yb + 2.75))][:: sg], 0.0, 0.07, WHITEP[3], b=0.03, r=0.08, n=2, bn=1, back=False)
+    for a, b in zip(v, v[1:]):
+        p = lambda t, z: (7.9 * math.cos(t), yb + 4.5 * math.sin(t), z)
+        facet(m, p(a, 5.5), p(a, f - 3.5), p(b, f - 3.5), p(b, 5.5), 3, 1, studs=False)
+    m.rod([(7.9 * math.cos(t), yb + 4.5 * math.sin(t), 5.5) for t in v], 0.2, WHITEP[0], seg=9)
+    m.rod([(7.9 * math.cos(t), yb + 4.5 * math.sin(t), 5.72) for t in v], 0.07, ORANGE, seg=6)
+    # The great door: a lock with a light over it.
+    with m.at(0, 0, f):
+        t0 = P_ - 0.02
+        o = [(-3.0, t0), (3.0, t0), *[(3.0 * math.cos(a), 6.3 + 1.7 * math.sin(a)) for a in np.linspace(0, math.pi, 13)]]
+        h_ = capsule(-1.62, t0, 1.62, 6.4, 1.1)
+        m.slab(o, -2.0, 2.5, WHITEP[0], holes=[h_], b=0.1, r=0.0, n=1, bn=2)
+        m.slab(capsule(-1.86, t0, 1.86, 6.64, 1.34), 0.46, 0.14, GOLDF, holes=[h_], b=0.04, r=0.0, n=1, bn=1, back=False)
+        m.slab([(x * 1.04, y if y < 2 else y + 0.12) for x, y in o], 0.1, 0.16, ORANGE, holes=[[(x * 0.94, y) for x, y in o]], b=0.03, r=0.0, n=1, bn=1)
+        rivets(m, [(2.45 * math.cos(a), 6.3 + 1.2 * math.sin(a)) for a in np.linspace(0.05, math.pi - 0.05, 11)], 0.5, 0.06, DARKM)
+        for sg in (-1, 1):
+            spot(m, sg * 2.35, 5.2, 0.75, 420, 0 if sg < 0 else 1, 0.24)
+    m.box(-1.9, P_, -3.6, 3.8, 0.05, 4.6, FLOORM, b=0.01)
+    m.box(-2.2, P_, -3.8, 4.4, 6, 0.1, INSIDE, b=0.01)
+    m.bulb(0, 5.9, -2.4, 0.3, 900)
+    for sg, nm in ((-1, "door_l"), (1, "door_r")):
+        with m.at(sg * 1.57, P_ + 0.04, -0.3):
+            with m.into(nm):
+                lockdoor(m, 1.55, 4.7, -sg, BLUE)
+
+
+def glassroom(m, s, X, garden=True):
+    """A wing: a low white wall, a half round house of glass, a garden inside."""
+    w, L, z1 = 13.6, 20.6, 5.8
+    sg = 1 if X > 0 else -1
+    m.box(X - 7.5, 0, z1 - L - 0.7, 15.0, 0.8, L + 1.4, CONCM, b=0.07)
+    m.box(X - 7.15, 0.8, z1 - L - 0.35, 14.3, 0.8, L + 0.7, WHITEP[3], b=0.07)
+    m.box(X - 7.2, 1.3, z1 - L - 0.4, 14.4, 0.14, L + 0.8, ORANGE, b=0.03)
+    y0 = 1.6
+    with m.at(X, 0, z1):
+        for a, b in (((-w / 2, 0), (w / 2, 0)), ((w / 2, -L), (-w / 2, -L))):
+            facet(m, (a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y0 + 1.5, b[1]), (a[0], y0 + 1.5, a[1]), 6, 1)
+        for a, b in (((w / 2, 0), (w / 2, -L)), ((-w / 2, -L), (-w / 2, 0))):
+            facet(m, (a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y0 + 1.5, b[1]), (a[0], y0 + 1.5, a[1]), 9, 1)
+        rim3(m, [(-w / 2, 0), (w / 2, 0), (w / 2, -L), (-w / 2, -L)], y0 + 1.55, 0.17, GREYM, 7, 0.04)
+        arc = vault(m, w, L, y0 + 1.5, 11.0, 7, 2.2, r=0.17)
+        m.rod([(x * 1.02, y + 0.03, 0.1) for x, y in arc], 0.22, WHITEP[0], seg=9)
+        m.rod([(x * 1.02, y + 0.05, 0.34) for x, y in arc], 0.07, ORANGE, seg=6)
+        m.box(-0.3, y0 + 12.45, -L, 0.6, 0.22, L, WHITEP[0], b=0.06)
+        for z in np.linspace(-1.5, -L + 1.5, 5):
+            m.cbox(0, y0 + 12.66, z, 0.9, 0.16, 1.6, DGLASS if garden else SILVER, b=0.04)
+        # Inside.
+        m.box(-w / 2 + 0.1, y0, -L + 0.1, w - 0.2, 0.06, L - 0.2, FLOORM, b=0.01)
+        for i in range(4):
+            z = -2.5 - i * 5.2
+            m.rod([(0, y0 + 12.3, z), (0, y0 + 9.4, z)], 0.03, DARKM, seg=5)
+            m.bulb(0, y0 + 9.1, z, 0.42, 1700)
+        lean = getattr(m, "lean", False)
+        hues = ((0x2c6e3a, 0x4f9f48, 0x93cf58), (0xc24f78, 0xf08cae, 0xffc4d6), (0x2f7a34, 0x5fb044, 0xaee060)) if garden else ((0x2f7a34, 0x5fb044, 0xaee060), (0x9a6a1e, 0xe8a63a, 0xffd877), (0x2c6e3a, 0x57a84c, 0x9ad05a))
+        for i, (x, z, h, r) in enumerate(((-4.2, -3.6, 6.2, 2.1), (4.2, -4.4, 5.4, 1.8), (-4.0, -11, 7.2, 2.3), (4.3, -12, 6.4, 2.0), (0, -17, 6.8, 2.2))):
+            moss(m, x, z, 4.2, 5.2, y0 + 0.04, 9, i + int(X))
+            tree_(m, x, y0 + 0.1, z, h, r, hues[i % 3], i + X)
+        if garden:
+            for z in (-3.0, -8.0):
+                longseat(m, 0, y0 + 0.06, z, 0 if z < -5 else math.pi, BLUE, 2.4)
+        else:
+            m.cyl(0, y0 + 0.05, -5.5, 1.1, 0.5, WHITEP[0], seg=24)
+            m.cyl(0, y0 + 0.5, -5.5, 0.9, 0.08, ICE.but(g=0.4), seg=20)
+            m.ball(0, y0 + 1.1, -5.5, 0.5, SILVER, seg=14, rings=9)
+            longseat(m, -0.2, y0 + 0.06, -9.0, 0, ORANGE, 2.6)
+    for q in (-1, 1):  # two drums of moss at the front corners
+        mosspot(m, X + q * 6.2, z1 + 1.5, 0.7, 0, 0.8, seed=q)
+
+
+def link(m, sg):
+    """The passage between the dome and a wing: round windows, a flat roof with a rail."""
+    xa, xb = (-20.4, -10.8) if sg < 0 else (10.8, 20.4)
+    zf, zb, y0, y1 = -2.2, -10.2, 1.6, 8.3
+    m.box(xa, 0, zb - 0.6, xb - xa, y0, zf - zb + 1.2, WHITEP[3], b=0.07)
+    with m.at(0, 0, zf):
+        n = 4
+        for i in range(n):
+            a, b = xa + (xb - xa) * i / n, xa + (xb - xa) * (i + 1) / n
+            c = (a + b) / 2
+            m.quad((a, y0, 0), (b, y0, 0), (b, y1, 0), (a, y1, 0), SEAM)
+            hole = circle(c, 5.0, 0.86, 22)
+            m.slab(rect(a + 0.03, 3.4, b - 0.03, 6.6), 0, 0.07, white(m), holes=[hole], b=0.025, r=0.0, n=1, bn=1, back=False)
+            plate(m, rect(a + 0.03, y0 + 0.03, b - 0.03, 3.34), 0, 0.07)
+            plate(m, rect(a + 0.03, 6.66, b - 0.03, y1 - 0.03), 0, 0.07)
+            eye(m, c, 5.0, 0.76, 0.06)
+            for q in (a,):
+                rib(m, q, y0, y1, 0.26, 0.2)
+    facet(m, (xb, y0, zb), (xa, y0, zb), (xa, y1, zb), (xb, y1, zb), 5, 3, studs=False)
+    m.box(xa, y1, zb - 0.25, xb - xa, 0.34, zf - zb + 0.5, WHITEP[0], b=0.08)
+    m.box(xa, y1 + 0.02, zf + 0.22, xb - xa, 0.16, 0.1, ORANGE, b=0.03)
+    for q in range(3):
+        x = xa + (xb - xa) * (q + 0.5) / 3
+        m.light(x, y1 - 0.5, zf + 0.9, 220, 0.2)
+        m.cbox(x, y1 - 0.16, zf + 0.3, 0.9, 0.12, 0.3, Tone(0xffe2ac, "clean", 0.3, g=1.0), b=0.03)
+
+
+def estate(m, s):
+    fz, R, r0, gz = 27.0, 12.5, 6.6, 46.0
+    near = lambda x, z: (x < -9.4 and -10 < z < 1) or (z < -9 and abs(x) < 10.4) or (z > 0 and abs(x) < 3.6)
+    with m.into("ground"):
+        paving(m, r0 + 0.2, R - 0.2, 0, fz, 30, 3)
+        tiles(m, -9.6, 11.0, 9.6, fz - 10.6)
+        tiles(m, -3.4, fz + R + 0.1, 3.4, 47.2)
+        tiles(m, -33.8, 9.6, -13.6, 28.0)
+        for x0_, x1_, z_ in ((-34.1, -13.4, 9.2), (-34.1, -13.4, 28.1)):
+            m.box(x0_, 0, z_, x1_ - x0_, 0.14, 0.3, ORANGE, b=0.04)
+        m.box(-34.1, 0, 9.2, 0.3, 0.14, 19.2, ORANGE, b=0.04)
+        for i in range(4):  # a bay for each buggy, with its number of dots
+            x = -33.6 + i * 4.95 + 4.9
+            if i < 3:
+                m.box(x - 0.06, 0.085, 13.0, 0.12, 0.02, 10.6, WHITEP[0], n=0, skip="y")
+        n = 60
+        for i in range(n):  # kerbs of the ring, and its lights
+            a = i / n * TAU
+            for rr in (r0, R):
+                x, z = math.cos(a) * rr, math.sin(a) * rr
+                if rr == R and near(x, z):
+                    continue
+                with m.at(x, 0, fz + z, ry=-a):
+                    m.box(-0.14, 0, -rr * math.pi / n + 0.03, 0.28, 0.2, rr * TAU / n - 0.06, WHITEP[i % 2 * 3], b=0.05)
+                    if i % 5 == 0:
+                        m.ball(0, 0.2, 0, 0.15, AMBER if rr == R else ICE, sy=0.7, seg=8, rings=5)
+                        if i % 10 == 0:
+                            m.light(0, 0.5, 0, 60, 0.12)
+        for q in range(4):  # the landing lights along the drive
+            for sg in (-1, 1):
+                z = fz + R + 1.0 + q * 1.75
+                m.cyl(sg * 3.75, 0, z, 0.3, 0.12, GREYM, seg=14)
+                m.ball(sg * 3.75, 0.12, z, 0.2, AMBER, sy=0.8, seg=10, rings=6)
+                m.light(sg * 3.75, 0.5, z, 90, 0.15)
+    with m.into("fountain"):
+        with m.at(0, 0, fz, k=1.3):
+            props.fountain(m, 3.5)
+        # Its glass: nothing stays liquid out here.
+        with m.at(0, 0, fz):
+            m.lathe([(6.2, 0), (6.2, 0.62), (5.75, 0.74), (5.4, 0.74), (5.4, 0)], WHITEP[0], r=0.06, seg=48)
+            m.torus(0, 0.5, 0, 6.24, 0.1, ORANGE, seg=48, tube=6)
+            glassdome(m, round_(5.8, 0, 0, 32), 0.74, 6.6, 4, 16, r=0.085, tone=WHITEP[0], power=0.8)
+            m.torus(0, 7.3, 0, 0.42, 0.14, ORANGE, seg=18, tube=6)
+            for i in range(20):
+                a = (i + 0.5) / 20 * TAU
+                m.ball(math.cos(a) * 5.25, 0.72, math.sin(a) * 5.25, 0.34, LEAFY.but(c=[0x4f9a3c, 0xe8577a, 0x7fc04a][i % 3]), sy=0.75, seg=8, rings=5)
+    with m.into("garden"):
+        # A garden under glass where a hedge maze would be.
+        gx, gz_ = -23.0, 37.4
+        P = plan(15.6, 13.4, 5.2, 5, gx, gz_)
+        with m.at(0, 0, 0, rx=-math.pi / 2):
+            m.slab([(x, -z) for x, z in P], 0, 0.9, WHITEP[3], b=0.07, r=0.0, n=1, bn=2)
+        rim3(m, P, 0.66, 0.1, ORANGE, 6, 0.03)
+        with m.at(0, 0.8, 0, rx=-math.pi / 2):
+            m.slab([(gx + (x - gx) * 0.94, -(gz_ + (z - gz_) * 0.94)) for x, z in P], 0, 0.14, Tone(0x6b4a34, "gravel", 0.95), b=0.02, r=0.0, n=1, bn=1)
+        G = [(gx + (x - gx) * 0.96, gz_ + (z - gz_) * 0.96) for x, z in P]
+        glassdome(m, G, 0.9, 6.6, 4, 12, r=0.1, tone=WHITEP[0], power=0.8)
+        q = np.random.default_rng(4)
+        for i in range(46 if not getattr(m, "lean", False) else 18):
+            a, d = q.random() * TAU, math.sqrt(q.random()) * 0.84
+            k = 0.35 + 0.45 * q.random()
+            x, z = gx + math.cos(a) * d * 7.0, gz_ + math.sin(a) * d * 5.9
+            if abs(z - gz_) < 0.9:
+                continue
+            m.ball(x, 0.95 + k * 0.2, z, k, LEAFY.but(c=[0x4f9a3c, 0x7fc04a, 0xe8577a, 0x3f8a44, 0xffc93c, 0x9ad05a][i % 6]), sy=0.66, seg=9, rings=6)
+        m.box(gx - 7.2, 0.92, gz_ - 0.6, 14.4, 0.06, 1.2, FLOORM, b=0.02)
+        for i, (x, z, h, r) in enumerate(((-4.2, -2.8, 4.8, 1.6), (3.6, -3.0, 5.4, 1.8), (0.4, 3.2, 4.4, 1.5), (-5, 2.6, 3.8, 1.2), (5, 2.4, 4.0, 1.3))):
+            tree_(m, gx + x, 0.9, gz_ + z, h, r, ((0xc24f78, 0xf08cae, 0xffc4d6), (0x2f7a34, 0x5fb044, 0xaee060))[i % 2], i)
+        m.light(gx, 4.4, gz_, 1400, 0.5)
+        for i, (x, z) in enumerate(((-34.4, 32), (-34.4, 42), (34.4, 12.5), (34.4, 21), (34.4, 29.5), (-7.6, fz + R + 3.6), (7.6, fz + R + 3.6), (14.5, 34.5), (23, 36.5), (31, 34.5))):
+            podtree(m, x, z, 1.35, 4.6 + 0.6 * (i % 3), 0, ((0x2c6e3a, 0x4f9f48, 0x93cf58), (0x2f7a34, 0x5fb044, 0xaee060), (0xc24f78, 0xf08cae, 0xffc4d6))[i % 3], i)
+        for i, (x, z, r) in enumerate(((18.5, 41.4, 1.3), (20.6, 42.2, 0.8), (17.0, 42.6, 0.6), (27.5, 41, 1.1), (29.2, 42.0, 0.65))):
+            moonstone(m, x, r * 0.35, z, r, i)
+        for x, z in ((13.4, fz + 9.8), (-13.4, fz + 9.8), (13.6, fz - 10.6)):
+            with m.at(x, 0, z):
+                ringlamp(m)
+        with m.at(14.6, 0, fz, ry=-math.pi / 2):
+            seat(m, 0, 0, 3.6)
+    with m.into("pool"):
+        x0, x1, z0, z1 = 18.8, 29.4, 17.5, 25.1
+        px = 16.1
+        m.box(px, 0, 14, 16, 0.3, 3.0, CONCM, b=0.05, cut=1.6)
+        m.box(px, 0, 25.6, 16, 0.3, 3.0, CONCM, b=0.05, cut=1.6)
+        m.box(px, 0, 17.0, 2.2, 0.3, 8.6, CONCM, b=0.05, cut=1.6)
+        m.box(px + 13.8, 0, 17.0, 2.2, 0.3, 8.6, CONCM, b=0.05, cut=1.6)
+        for ex, ez, w, d in ((2.2, 17, 11.6, 0.5), (2.2, 25.1, 11.6, 0.5), (2.2, 17.5, 0.5, 7.6), (13.3, 17.5, 0.5, 7.6)):
+            m.box(px + ex, 0.2, ez, w, 0.34, d, WHITEP[0], b=0.07)
+        m.quad((x0, 0.06, z1), (x1, 0.06, z1), (x1, 0.06, z0), (x0, 0.06, z0), props.TILE, cut=8)
+        for a, b in (((x0, z0), (x1, z0)), ((x1, z0), (x1, z1)), ((x1, z1), (x0, z1)), ((x0, z1), (x0, z0))):
+            m.quad((a[0], 0.06, a[1]), (b[0], 0.06, b[1]), (b[0], 0.22, b[1]), (a[0], 0.22, a[1]), Tone(0x2b7fa6, "panel", 0.2))
+        for q in range(2):
+            m.box(x0 + 2.6, 0.062, z0 + 2.2 + q * 2.8, 6.4, 0.012, 0.3, Tone(0x1f5f8c, "panel", 0.2), b=0)
+        m.mark("pool", (x0 + x1) / 2, 0.42, (z0 + z1) / 2, w=x1 - x0, d=z1 - z0)
+        m.torus(px + 6.4, 0.5, 22.6, 0.55, 0.2, Tone(0xf0684a, "clean", 0.35), seg=24, tube=10)
+        # Its glasshouse, the long way.
+        xa, xb = 17.3, 30.9
+        m.box(xa - 0.3, 0.28, 16.1, xb - xa + 0.6, 0.5, 0.36, WHITEP[0], b=0.06)
+        m.box(xa - 0.3, 0.28, 26.1, xb - xa + 0.6, 0.5, 0.36, WHITEP[0], b=0.06)
+        with m.at(xb, 0, 21.3, ry=math.pi / 2):
+            arc = vault(m, 9.9, xb - xa, 0.5, 5.2, 6, 0.9, r=0.12, purl=5)
+            for z in (0.06, -(xb - xa) - 0.06):
+                m.rod([(x * 1.02, y + 0.02, z) for x, y in arc], 0.17, WHITEP[0], seg=8)
+            m.rod([(x * 1.02, y + 0.03, 0.26) for x, y in arc], 0.06, ORANGE, seg=6)
+        for i in range(3):
+            m.bulb(xa + 2.4 + i * 4.4, 4.9, 21.3, 0.24, 500)
+        for i, (x, z) in enumerate(((18.0, 15.2), (30.4, 15.2), (18.0, 27.4), (30.4, 27.4))):
+            mosspot(m, x, z, 0.62, 0.3, 0.6, seed=i)
+        seat(m, 24.1, 15.1, 3.4)
+        seat(m, 24.1, 27.5, 3.4)
+    with m.into("gates"):
+        for sg in (-1, 1):
+            # Two horns of white metal lean together over the way in.
+            pts = spline([(sg * 5.6, 0.2, gz), (sg * 5.9, 2.6, gz), (sg * 5.1, 4.9, gz), (sg * 3.3, 6.4, gz)], 7)
+            m.cbox(sg * 5.6, 0, gz, 2.3, 0.5, 2.3, GREYM, b=0.08)
+            m.cbox(sg * 5.6, 0.5, gz, 1.7, 0.3, 1.7, ORANGE, b=0.06)
+            m.rod(pts, 0.62, WHITEP[0], seg=12, scale=list(np.linspace(1.0, 0.42, len(pts))))
+            for q in (0.25, 0.5, 0.75):
+                p = np.array(pts[int(q * (len(pts) - 1))])
+                d = np.array(pts[int(q * (len(pts) - 1)) + 1]) - p
+                d = d / np.linalg.norm(d) * 0.1
+                m.rod([p - d, p + d], 0.64 * (1 - 0.58 * q) + 0.05, GOLDF, seg=12)
+            m.ball(sg * 3.15, 6.45, gz, 0.36, AMBER, seg=12, rings=8)
+            m.light(sg * 3.1, 5.9, gz + 0.5, 420, 0.3)
+            # A low rail of light on white posts instead of a wall.
+            a, b = (7.2, 34.5) if sg > 0 else (-34.5, -7.2)
+            k = 9
+            for i in range(k + 1):
+                x = a + (b - a) * i / k
+                m.cbox(x, 0, gz, 0.62, 1.7, 0.62, WHITEP[0], b=0.12, n=2)
+                m.cbox(x, 1.66, gz, 0.72, 0.2, 0.72, ORANGE, b=0.06)
+                m.cbox(x, 0, gz, 0.9, 0.2, 0.9, GREYM, b=0.05)
+            for y, r, t in ((0.55, 0.09, GREYM), (1.0, 0.09, GREYM), (1.42, 0.07, ICE)):
+                m.rod([(a, y, gz), (b, y, gz)], r, t, seg=7)
+
+
+def mansion(m):
+    s = site(m)
+    m.tiny = 0.31  # (seen from thirty paces)
+    manor(m, s)
+    for sg in (-1, 1):
+        link(m, sg)
+        glassroom(m, s, sg * 27.0, sg < 0)
+    deck(m, -15.9, -6.1, 8.4, 4.6, 9.9, 8.6)
+    estate(m, s)
+    m.mark("door", 0, 0, 12.4)
+    dusty(m, 2.6, 0.6, ("body", "garden", "gates", "pool"))
+
+
+# ---------- 7: the slim white tower, a ship tied to it ----------
+
+SPAN = 74.0
+
+
+def _half(y):
+    return 8.7 - 3.3 * (y / SPAN) ** 0.9
+
+
+def _ring(y, out=0.0):
+    h = _half(y) + out
+    c = h * 0.52
+    return [(-c, h), (c, h), (h, c), (h, -c), (c, -h), (-c, -h), (-h, -c), (-h, c)]
+
+
+def lander(m):
+    """A small lander for the roof: a gold foil skirt, a white cabin, four legs, a ring that turns on top."""
+    m.lathe([(1.5, 1.0), (1.62, 1.15), (1.62, 1.95), (1.4, 2.1), (0, 2.1)], GOLDF, r=0.05, n=1, seg=8)
+    m.lathe([(0.34, 0.95), (0.62, 0.45), (0.56, 0.42), (0, 0.9)], DARKM, r=0.02, n=1, seg=18)
+    m.lathe([(1.15, 2.05), (1.32, 2.4), (1.25, 3.3), (0.72, 3.85), (0, 3.95)], WHITEP[0], r=0.12, n=3, seg=26)
+    m.torus(0, 2.24, 0, 1.28, 0.08, ORANGE, seg=26, tube=6)
+    for sg in (-1, 1):
+        with m.at(0, 3.0, 0, ry=sg * 0.52, rx=-0.16):
+            m.slab(capsule(-0.36, -0.32, 0.36, 0.36, 0.24), 1.2, 0.09, GREYM, holes=[capsule(-0.28, -0.24, 0.28, 0.28, 0.18)], b=0.02, r=0.0, n=1, bn=1)
+            m.slab(capsule(-0.28, -0.24, 0.28, 0.28, 0.18), 1.17, 0.06, DGLASS, b=0.01, r=0.0, n=1, bn=1)
+    for q in range(4):
+        a = q * math.pi / 2 + math.pi / 4
+        x, z = math.cos(a), math.sin(a)
+        strut(m, (x * 1.5, 1.6, z * 1.5), (x * 2.5, 0.16, z * 2.5), 0.1)
+        m.rod([(x * 1.45, 1.05, z * 1.45), (x * 2.2, 0.62, z * 2.2)], 0.05, GREYM, seg=6)
+        m.cyl(x * 2.5, 0, z * 2.5, 0.38, 0.14, GREYM, seg=14)
+    with m.into("rotor", pivot=(0, 4.1, 0), parent="heli"):
+        m.cyl(0, 3.9, 0, 0.07, 0.42, GREYM, seg=8)
+        m.box(-0.75, 4.2, -0.05, 1.5, 0.24, 0.1, WHITEP[0], b=0.03)
+        m.box(-0.7, 4.24, 0.045, 1.4, 0.16, 0.03, ORANGE, b=0.01)
+    with m.into("tailrotor", pivot=(0, 2.75, -1.42), parent="heli"):
+        for q in range(4):
+            a = q * math.pi / 2
+            m.ball(math.cos(a) * 0.3, 2.75 + math.sin(a) * 0.3, -1.44, 0.1, AMBER if q == 0 else GREYM, seg=8, rings=5)
+        m.cyl(0, 2.7, -1.42, 0.1, 0.1, GREYM, seg=8)
+
+
+def rocketship(m, h, r, tone=ORANGE, fins=3, eyes=2, legs=True):
+    """An invented ship standing on its tail: a white body, a coloured nose, curved fins, round windows."""
+    t = np.linspace(0, 1, 15)
+    R = r * np.clip(0.66 + 0.9 * t - 0.95 * t ** 2 - 0.58 * t ** 5, 0.0, None)
+    R[-1] = 0.02
+    P = np.stack([R, h * (0.06 + 0.94 * t)], 1)
+    cut = 11
+    m.lathe(None, WHITEP[0], smooth=np.vstack([[0.01, P[0][1]], P[: cut + 1]]), seg=30)
+    m.lathe(None, tone, smooth=P[cut:], seg=30)
+    for q, w in ((2, 0.1), (cut, 0.12), (6, 0.06)):
+        m.torus(0, P[q][1], 0, P[q][0] + 0.02, w, GREYM if q != 6 else tone, seg=30, tube=6)
+    m.lathe([(r * 0.42, h * 0.065), (r * 0.56, 0.0), (r * 0.5, 0.0), (r * 0.3, h * 0.05), (0, h * 0.05)], DARKM, r=0.02, n=1, seg=22)
+    for i in range(fins):
+        with m.at(ry=i / fins * TAU + math.pi / fins * (fins == 4)):
+            m.slab([(r * 0.66, h * 0.26), (r * 0.6, h * 0.1), (r * 1.5, -h * 0.005), (r * 1.72, 0.0), (r * 1.7, h * 0.09), (r * 1.25, h * 0.2)], -r * 0.07, r * 0.14, tone, b=0.05, r=0.1, n=2, bn=1)
+    for i in range(eyes):
+        y = h * (0.66 - i * 0.16)
+        rr = float(np.interp(y, P[:, 1], P[:, 0]))
+        with m.at(0, y, rr - 0.1):
+            m.slab(circle(0, 0, r * 0.34, 20), -0.1, 0.28, GREYM, holes=[circle(0, 0, r * 0.25, 20)], b=0.04, r=0.0, n=1, bn=1)
+            m.slab(circle(0, 0, r * 0.26, 20), -0.1, 0.24, Tone(0xffd890, "clean", 0.3, g=0.55), b=0.02, r=0.0, n=1, bn=1)
+
+
+def spire(m):
+    s = site(m)
+    g0, yy, y0 = 0.45, 8.85, 9.65
+    z1 = 10.5
+    with m.into("yard"):
+        m.box(-17, 0, -15, 34, g0 - 0.06, 34, DARKM, b=0.05)
+        tiles(m, -17, -15, 17, 19, 2.83, g0 - 0.07, 0.07, 0.04)
+        for x0_, z_, w, d in ((-17.1, 18.86, 34.2, 0.24), (-17.1, -15.1, 34.2, 0.24), (-17.1, -15.1, 0.24, 34.2), (16.86, -15.1, 0.24, 34.2)):
+            m.box(x0_, 0, z_, w, g0 + 0.03, d, ORANGE, b=0.04)
+    # The hall: glass between white legs, round a gold core.
+    e = _half(0) - 0.4
+    for k, (frame, L) in enumerate(around(m, -e, -e, e, e)):
+        with frame:
+            spans = ((0, L / 2 - 2.6, g0, yy - g0), (L / 2 + 2.6, L, g0, yy - g0), (L / 2 - 2.6, L / 2 + 2.6, g0 + 4.6, yy - g0 - 4.6)) if k == 0 else ((0, L, g0, yy - g0),)
+            for a, b, y, h in spans:
+                H3.clear_wall(m, a, b, y, h, 2.3, (0.36, 0.7) if h > 5 else (), GREYM)
+    m.box(-e, g0, -e, 2 * e, 0.06, 2 * e, FLOORM, b=0.01, skip="y")
+    m.box(-e, yy - 0.2, -e, 2 * e, 0.2, 2 * e, INSIDE, b=0.01)
+    m.cyl(0, g0, -1.5, 4.0, yy - g0 - 0.1, GOLDF, seg=30)
+    for q in range(-1, 2):
+        with m.at(0, g0, -1.5, ry=q * 0.6):
+            m.slab(capsule(-0.78, 0.1, 0.78, 3.7, 0.36), 3.95, 0.12, GREYM, b=0.03, r=0.0, n=1, bn=1)
+            m.box(-0.02, 0.15, 4.06, 0.04, 3.4, 0.03, DARKM, n=0)
+            m.box(-0.3, 4.0, 3.93, 0.6, 0.2, 0.14, ICE, b=0.03)
+    m.cbox(0, g0, z1 - 5.4, 6.4, 1.3, 0.95, WHITEP[1], b=0.16, n=2)
+    m.cbox(0, g0 + 1.3, z1 - 5.4, 6.7, 0.13, 1.2, ORANGE, b=0.04)
+    for sg in (-1, 1):
+        longseat(m, sg * 5.7, g0 + 0.05, z1 - 5.0, 0, BLUE, 2.6)
+        mosspot(m, sg * 3.9, z1 - 3.4, 0.55, g0, 0.6, seed=sg)
+    for i in range(9):
+        lx, ly = -5.6 + i * 1.4, yy - 1.5 - abs(i - 4) * 0.42 - (i % 2) * 0.5
+        m.rod([(lx, yy - 0.1, z1 - 4.2), (lx, ly, z1 - 4.2)], 0.02, DARKM, seg=5)
+        m.bulb(lx, ly - 0.22, z1 - 4.2, 0.27, 900)
+    with m.at(0, g0, z1 - 1.1):  # the turning lock
+        m.lathe([(1.6, 4.15), (1.72, 4.2), (1.72, 4.6), (0, 4.75)], WHITEP[0], r=0.05, seg=36)
+        m.torus(0, 4.25, 0, 1.72, 0.07, ORANGE, seg=36, tube=6)
+        m.lathe([(1.7, 0.02), (1.7, 0.12), (1.5, 0.12)], GREYM, r=0.02, seg=36)
+        for a in range(4):
+            b = a / 4 * TAU + 0.5
+            m.lathe([(1.6, 0.05), (1.6, 4.2)], GLASS, r=0, n=1, seg=8, a0=b, a1=b + 0.55)
+        with m.into("spinydoor"):
+            m.cyl(0, 0.05, 0, 0.07, 4.1, GREYM, seg=12)
+            for a in range(4):
+                with m.at(0, 0, 0, ry=a / 4 * TAU):
+                    m.slab(rect(0.07, 0.08, 1.46, 4.1), -0.035, 0.07, GREYM, holes=[rect(0.16, 0.34, 1.38, 4.0)], b=0.012, r=0.01, n=1)
+                    m.box(0.14, 0.3, -0.01, 1.26, 3.74, 0.02, GLASS, b=0.003)
+        for sg in (-1, 1):
+            m.slab(rect(sg * 2.2 - 0.45, 0.02, sg * 2.2 + 0.45, 4.6), -0.07, 0.14, GREYM, holes=[rect(sg * 2.2 - 0.36, 0.25, sg * 2.2 + 0.36, 4.45)], b=0.02, r=0.01, n=1)
+            m.box(sg * 2.2 - 0.38, 0.22, -0.012, 0.76, 4.26, 0.024, GLASS, b=0.003)
+    with m.at(0, g0 + 4.95, 0, rx=-math.pi / 2):
+        m.slab([(x, -z) for x, z in plan(12.4, 7.4, 2.2, 5, 0, z1 + 0.7)], 0, 0.36, WHITEP[0], b=0.1, r=0.0, n=1, bn=2)
+    rim3(m, plan(12.4, 7.4, 2.2, 5, 0, z1 + 0.7), g0 + 5.1, 0.07, ORANGE, 6, 0.03)
+    m.box(-5.4, g0 + 4.9, z1 - 1.2, 10.8, 0.06, 4.8, Tone(0xffe2b0, "clean", 0.5, g=0.55), b=0.02)
+    for q in range(4):
+        m.light(-4.5 + q * 3, g0 + 4.7, z1 + 1.8, 420, 0.5)
+    for sg in (-1, 1):
+        with m.at(sg * 5.2, g0, z1 + 3.0):
+            m.lathe([(0.5, 0), (0.5, 0.16), (0.26, 0.4), (0.2, 4.5), (0.4, 4.96)], WHITEP[0], r=0.04, seg=18)
+            m.torus(0, 0.5, 0, 0.27, 0.07, ORANGE, seg=18, tube=6)
+        m.mark(f"lamp{sg + 1}", sg * 2.8, g0 + 4.4, z1 + 2.4)
+    board_(m, 0, g0 + 5.4, z1 + 4.6, 10.4, 1.7)
+    for q in (-3.4, 3.4):
+        m.rod([(q, g0 + 6.2, z1 + 4.25), (q, g0 + 5.3, z1 + 3.0)], 0.1, DARKM, seg=8)
+    for q in range(4):
+        m.light(-3.9 + q * 2.6, g0 + 7.6, z1 + 5.6, 110, 0.15)
+    # Four fins stand on the plaza and run up into the tower.
+    for q in range(4):
+        with m.at(0, 0, 0, ry=q * math.pi / 2 + math.pi / 4):
+            b = _half(0) * 1.085
+            o = [(b - 1.6, yy + 15.5), (b - 1.9, yy), (b - 0.3, g0 + 3.4), (b + 1.4, g0), (b + 3.6, g0), (b + 3.3, g0 + 3.0), (b + 1.9, yy), (b + 0.5, yy + 8)]
+            m.slab(o, -0.5, 1.0, WHITEP[0], b=0.12, r=0.25, n=2, bn=2)
+            m.rod([(x + 0.04, y, 0) for x, y, _ in spline([(b + 3.5, g0 + 0.6, 0), (b + 3.3, g0 + 3.0, 0), (b + 1.9, yy, 0), (b + 0.5, yy + 8, 0), (b - 1.3, yy + 15.2, 0)], 5)], 0.17, ORANGE, seg=7)
+            m.cbox(b + 2.4, g0, 0, 2.9, 0.3, 2.0, GREYM, b=0.08)
+    with m.at(0, yy, 0, rx=-math.pi / 2):
+        m.slab([(x, -z) for x, z in _ring(0, 0.45)], 0, 0.8, WHITEP[0], b=0.12, r=0.0, n=1, bn=2)
+    # The body: eight faces, white bands and rooms by turns; gold foil up the corners; five lengths bolted together.
+    lifts = np.linspace(0, SPAN, 6)
+    tier = lifts[1]
+    warm = 0xf3d9a8
+    for t in range(5):
+        v0 = lifts[t]
+        rows = [(0.45, 1.75, "w"), (1.75, 3.85, "g"), (3.85, 5.05, "w"), (5.05, 7.15, "g"), (7.15, 8.35, "w"), (8.35, 10.45, "g"), (10.45, 11.65, "w"), (11.65, 13.4, "g"), (13.4, tier - 0.45, "w")]
+        for lo, hi, kind in rows:
+            A, B = _ring(v0 + lo), _ring(v0 + hi)
+            for c in range(8):
+                d = (c + 1) % 8
+                q = ((A[c][0], y0 + v0 + lo, A[c][1]), (A[d][0], y0 + v0 + lo, A[d][1]), (B[d][0], y0 + v0 + hi, B[d][1]), (B[c][0], y0 + v0 + hi, B[c][1]))
+                if c % 2:  # the cut corners
+                    if t % 2 == 0:
+                        foil(m, *q, 0.1, c + lo, 7, 5)
+                        continue
+                    if kind == "w":
+                        facet(m, *q, 1, 1, tone=WHITEP[(c + t) % 5], studs=False)
+                        continue
+                if kind == "w":
+                    facet(m, *q, 3 if c % 2 == 0 else 1, 1, tone=None, studs=False)
+                else:
+                    with m.into("panes"):
+                        H3.glazing(m, *q, 4 if c % 2 == 0 else 2, 1, warm, kind="room", r0=c * 5 + int(lo) + t * 3)
+                    for u in ((0.25, 0.5, 0.75) if c % 2 == 0 else (0.5,)):
+                        a = [q[0][j] + (q[1][j] - q[0][j]) * u for j in range(3)]
+                        b = [q[3][j] + (q[2][j] - q[3][j]) * u for j in range(3)]
+                        m.rod([a, b], 0.075, GREYM, seg=5)
+        yk = np.linspace(v0, lifts[t + 1], 3)
+        R = [_ring(v, 0.05) for v in yk]
+        for c in range(8):
+            m.rod([(R[k][c][0], y0 + yk[k], R[k][c][1]) for k in range(3)], 0.2, WHITEP[0], seg=7)
+        rr = lambda y, out: [(p[0], p[1]) for p in _ring(y, out)]
+        for y, out, r, tn in ((v0 + 0.1, 0.02, 0.34, GREYM), (v0 + 0.5, 0.1, 0.12, ORANGE), (lifts[t + 1] - 0.4, 0.1, 0.12, ORANGE)):
+            rim3(m, rr(y, out), y0 + y, r, tn, 7)
+        if t:  # a ring of light where two lengths meet, held off the wall
+            y = y0 + v0
+            rad = _half(v0) * 1.12 + 1.0
+            m.torus(0, y, 0, rad, 0.24, WHITEP[0], seg=56, tube=7)
+            m.torus(0, y - 0.02, 0, rad + 0.17, 0.13, ICE, seg=56, tube=6)
+            for q in range(8):
+                a = q / 8 * TAU + TAU / 16
+                m.rod([(math.cos(a) * _half(v0) * 0.98, y, math.sin(a) * _half(v0) * 0.98), (math.cos(a) * rad, y, math.sin(a) * rad)], 0.11, GREYM, seg=6)
+                if q % 2 == 0:
+                    m.light(math.cos(a) * (rad + 0.6), y, math.sin(a) * (rad + 0.6), 260, 0.3, (0.62, 0.86, 1.0))
+    # The crown: a white collar, fins with light between them, the landing above.
+    top = y0 + SPAN
+    th = _half(SPAN)
+    with m.at(0, top, 0, rx=-math.pi / 2):
+        m.slab([(x, -z) for x, z in _ring(SPAN, 0.4)], 0, 0.7, WHITEP[0], b=0.12, r=0.0, n=1, bn=2)
+    m.cyl(0, top + 0.6, 0, 2.3, 4.0, GREYM, top=1.9, seg=24)
+    for q in range(12):
+        with m.at(0, top + 0.6, 0, ry=(q + 0.5) / 12 * TAU):
+            m.slab([(th - 1.1, 0), (th + 0.15, 0), (th + 0.5, 3.9), (th - 0.5, 3.9)], -0.16, 0.32, WHITEP[0], b=0.06, r=0.05, n=1, bn=1)
+            m.cbox(th - 1.9, 0.3, 0, 0.16, 3.0, 1.9, Tone(0xffe2b0, "clean", 0.5, g=0.6), b=0.03)
+            if q % 2 == 0:
+                m.light(th - 0.4, 2, 0.9, 150, 0.3)
+    pad = top + 5.3
+    with m.at(0, pad, 0):
+        m.lathe([(1.9, -1.1), (5.0, -0.7), (5.4, -0.5), (5.4, 0.2), (5.2, 0.3), (0, 0.3)], WHITEP[3], r=0.05, seg=48)
+        m.torus(0, -0.2, 0, 5.42, 0.13, ORANGE, seg=48, tube=6)
+        m.lathe([(4.95, 0.305), (0, 0.325)], FLOORM, r=0, n=1, seg=48)
+        m.lathe([(4.1, 0.34), (3.75, 0.34)], Tone(0xf5c93a, "clean", 0.6), r=0, n=1, seg=48)
+        for q in range(4):
+            with m.at(ry=q * math.pi / 2):
+                m.box(-0.14, 0.31, 2.6, 0.28, 0.03, 0.9, Tone(0xf5c93a, "clean", 0.6), b=0.005)
+        for i in range(12):
+            a = i / 12 * TAU
+            m.ball(math.cos(a) * 5.05, 0.36, math.sin(a) * 5.05, 0.15, AMBER, seg=8, rings=5)
+    m.mark("pad", 0, pad + 0.3, 0)
+    with m.at(0, pad + 0.35, 0):
+        with m.into("heli"):
+            lander(m)
+    m.rod([(-3.4, top + 0.7, -3.4), (-4.1, pad - 0.6, -4.1), (-4.3, top + 12.0, -4.3)], 0.17, GREYM, seg=8, scale=[1, 1, 0.4])
+    with m.into("blink", pivot=(-4.3, top + 12.1, -4.3)):
+        m.ball(-4.3, top + 12.2, -4.3, 0.36, REDL, seg=12, rings=8)
+    dish(s, -3.9, pad + 1.2, -4.0, 1.3, -0.6, 0.8, WHITEP[0])
+    # Two arms hold a small ship against the wall.
+    sx, sz, sy = 14.4, 1.5, 44.0
+    for y in (sy + 3.4, sy + 10.2):
+        h = _half(y - y0) - 0.2
+        lattice(m, (h, y, sz), (sx - 2.5, y, sz), 1.5, 1.3, 5, 0.09)
+        m.box(h, y + 0.66, sz - 0.6, sx - 2.5 - h, 0.1, 1.2, GREYM, b=0.03)
+        m.cbox(h + 0.2, y - 1.0, sz, 1.0, 2.0, 2.4, WHITEP[1], b=0.15, n=2)
+        with m.at(sx, y, sz):
+            for a0, a1 in ((math.pi * 0.62, math.pi * 1.38),):
+                m.rod([(math.cos(a) * 2.45, 0, math.sin(a) * 2.45) for a in np.linspace(a0, a1, 11)], 0.24, ORANGE, seg=8)
+            for q in (-1, 1):
+                a = math.pi + q * 1.18
+                m.ball(math.cos(a) * 2.35, 0, math.sin(a) * 2.35, 0.36, DARKM, seg=10, rings=7)
+        m.ball(sx - 2.6, y + 1.0, sz, 0.2, AMBER, seg=8, rings=5)
+        m.light(sx - 1.6, y + 1.4, sz + 2.8, 700, 0.3)
+    m.rod(spline([(_half(38), sy + 6.6, sz - 1.4), (sx - 4.4, sy + 5.0, sz - 1.6), (sx - 1.7, sy + 6.2, sz - 0.9)], 6), 0.15, DARKM, seg=7)
+    with m.at(sx, sy, sz):
+        rocketship(m, 15.5, 2.3, BLUE, 3, 2)
+    # Another arm, lower on the other side, with a round pod and its own window.
+    y = 36.0
+    h = _half(y - y0) - 0.2
+    lattice(m, (-h, y, 1.0), (-11.6, y, 1.0), 1.4, 1.2, 3, 0.09)
+    with m.at(-13.0, y - 1.9, 1.0):
+        m.lathe([(0.7, 0), (1.9, 0.5), (2.1, 1.1), (2.1, 2.9), (1.8, 3.5), (0.6, 3.9), (0, 3.9)], WHITEP[0], r=0.12, n=2, seg=28)
+        m.torus(0, 2.0, 0, 2.12, 0.1, ORANGE, seg=28, tube=6)
+        m.torus(0, 0.9, 0, 2.06, 0.08, GREYM, seg=28, tube=6)
+        for a in (-0.6, 0.4):
+            with m.at(0, 2.55, 0, ry=a):
+                m.slab(circle(0, 0, 0.5, 18), 2.0, 0.16, GREYM, holes=[circle(0, 0, 0.38, 18)], b=0.03, r=0.0, n=1, bn=1)
+                m.slab(circle(0, 0, 0.4, 18), 1.98, 0.1, Tone(0xffd890, "clean", 0.3, g=0.6), b=0.01, r=0.0, n=1, bn=1)
+    # The plaza: two pools under glass, trees under glass, benches, lamps.
+    for sg in (-1, 1):
+        a = 8.6 if sg > 0 else -14.6
+        with m.at(0, g0, 0):
+            for bx, bz, w, d in ((a, z1 + 3.2, 6, 0.42), (a, z1 + 5.2, 6, 0.42), (a, z1 + 3.62, 0.42, 1.58), (a + 5.58, z1 + 3.62, 0.42, 1.58)):
+                m.box(bx, 0, bz, w, 0.8, d, WHITEP[0], b=0.06)
+            m.box(a - 0.04, 0.5, z1 + 3.16, 6.08, 0.12, 2.5, ORANGE, b=0.03)
+            m.box(a + 0.42, 0.05, z1 + 3.62, 5.16, 0.05, 1.58, Tone(0x2f86a8, "panel", 0.2), b=0.0, n=0)
+            m.box(a + 0.42, 0.63, z1 + 3.62, 5.16, 0.02, 1.58, H3.WATER, b=0.0, n=0)
+            for i in range(4):
+                m.cyl(a + 1.2 + i * 1.2, 0.6, z1 + 4.4, 0.09, 0.12, GREYM, seg=12)
+                m.mark(f"jet{'ab'[sg > 0]}{i}", a + 1.2 + i * 1.2, 0.7, z1 + 4.4)
+        with m.at(a + 5.9, g0, z1 + 4.41, ry=math.pi / 2):
+            vault(m, 2.3, 5.8, 0.8, 2.7, 5, 0.9, r=0.06, purl=3)
+        for q, z in enumerate((z1 - 3, z1 - 11)):
+            podtree(m, sg * 14.6, z, 1.5, 5.6, g0, ((0x2c6e3a, 0x4f9f48, 0x93cf58), (0xc24f78, 0xf08cae, 0xffc4d6))[(q + (sg > 0)) % 2], q + sg)
+        with m.at(sg * 13.4, g0, z1 - 7, ry=-sg * math.pi / 2):
+            seat(m, 0, 0, 3.4)
+        with m.at(sg * 7.2, 0, z1 + 7.1):
+            ringlamp(m)
+        bollard(m, sg * 15.9, z1 + 7.4, 1.0, 120, None, g0)
+    launch(m, s)
+    dusty(m, 3.0, 0.6)
+
+
+def launch(m, s):
+    """Only when it is the whole skyline: a great ship on its stand beside the tower, the frame that fills it, a ring of light round its nose."""
+    X, Z = 27.0, 2.0
+    with m.into("launch"):
+        with m.at(X, 0, Z):
+            m.lathe([(8.4, 0), (8.2, 0.7), (7.4, 1.2), (0, 1.2)], CONCM, r=0.1, seg=40)
+            m.torus(0, 0.72, 0, 8.3, 0.16, ORANGE, seg=40, tube=6)
+            for q in range(12):
+                a = q / 12 * TAU
+                m.ball(math.cos(a) * 7.7, 1.15, math.sin(a) * 7.7, 0.26, AMBER if q % 2 else ICE, seg=8, rings=5)
+                if q % 3 == 0:
+                    m.light(math.cos(a) * 6.6, 2.4, math.sin(a) * 6.6, 1500, 0.4)
+            for q in range(4):
+                a = q * math.pi / 2 + math.pi / 4
+                strut(m, (math.cos(a) * 6.2, 1.0, math.sin(a) * 6.2), (math.cos(a) * 3.3, 6.0, math.sin(a) * 3.3), 0.34)
+            with m.at(0, 2.6, 0):
+                rocketship(m, 58.0, 5.0, ORANGE, 4, 3)
+                for q in (-1, 1):  # two smaller ones strapped to its sides
+                    with m.at(0, 0.5, q * 5.6):
+                        rocketship(m, 27.0, 1.9, GOLDF, 3, 0)
+                    for y in (7.0, 17.0):
+                        m.rod([(0, y, q * 3.4), (0, y, q * 5.0)], 0.28, GREYM, seg=8)
+        # The frame: a lattice mast between tower and ship, with arms out to it.
+        fx = X - 10.2
+        lattice(m, (fx, 0, Z - 3.0), (fx, 61, Z - 3.0), 2.4, 2.4, 17, 0.17, up=(0, 0, 1))
+        for i, y in enumerate((14.0, 28.0, 42.0, 54.0)):
+            m.cbox(fx, y - 0.3, Z - 3.0, 3.1, 0.5, 3.1, ORANGE, b=0.08)
+            rr = 5.0 if y < 45 else 3.4
+            lattice(m, (fx + 1.2, y + 0.9, Z - 2.0), (X - rr + 0.3, y + 0.9, Z), 1.0, 1.0, 4, 0.1)
+            m.ball(fx + 1.4, y + 2.0, Z - 1.2, 0.3, AMBER, seg=8, rings=5)
+            m.light(fx + 2.6, y + 2.2, Z + 2.0, 1500, 0.4)
+        m.rod([(fx, 61, Z - 3.0), (fx, 68, Z - 3.0)], 0.16, GREYM, seg=7, scale=[1, 0.4])
+        with m.into("blink2", pivot=(fx, 68.2, Z - 3.0), parent="launch"):
+            m.ball(fx, 68.3, Z - 3.0, 0.4, REDL, seg=10, rings=7)
+
+
+WA = {"shed": (shed, 41), "stall": (stall, 12), "shop": (shop, 23), "store": (store, 53), "factory": (factory, 61), "tower": (tower, 71), "mansion": (mansion, 97), "spire": (spire, 83)}

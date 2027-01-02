@@ -347,7 +347,8 @@ if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hero
     STYLES["blossom"] = WA
 if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "heroes_moon.py")):
     from heroes_moon import WA as MOON  # noqa: E402
-    STYLES["moon"] = MOON
+    from upgrades_moon import MORE as MOONUPS  # noqa: E402
+    STYLES["moon"] = {**MOON, **MOONUPS}
 
 
 def export(out, name, draft=False, lean=False, style=""):

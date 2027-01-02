@@ -34,7 +34,7 @@ import { Upgrades, type Feature } from "./features";
 import { Puffs, type P3 } from "./props";
 import type { Goer } from "./folk";
 import { lightAt, type HourLight } from "./hours";
-import { heightOf, Heroes } from "./heroes";
+import { heightOf, Heroes, ownKit } from "./heroes";
 import { Land, fetchLand, type Ready } from "./land";
 import { FRONT, NEAR_SIDE, groundAt, stroll } from "./plan";
 import { HAZE, wearHour, worldHour } from "./light";
@@ -322,7 +322,7 @@ export class WorldEngine {
     this.heroes = new Heroes(this.lux);
     this.heroes.lean = this.light;
     this.heroes.early = this.early;
-    this.upgrades = new Upgrades(this.lux);
+    this.upgrades = new Upgrades(this.lux, ownKit(this.opts.place));
     this.upgrades.lean = this.light;
 
     this.aimLow(0);

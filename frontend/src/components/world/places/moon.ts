@@ -98,6 +98,7 @@ class Moon extends Plan {
     return z0 > backOf(this.o) && Math.max(Math.abs(x0), Math.abs(x1)) < sideOf(this.o) + 4;
   }
   protected afar() {}
+  protected court() {} // (the great ship stands there)
   /** What the town's own things are up here. */
   protected put(to: Piece[], kind: string, x: number, z: number, more: Partial<Piece> = {}) {
     const as = HERE[kind];
@@ -297,7 +298,7 @@ class Moon extends Plan {
   }
 }
 /** The town's things, as they are here (null: not at all). */
-const HERE: Record<string, string | null> = { bed: "growbed", veg: "growbed", topiary: "podtree", fence: "barrier", lamp: "lightmast", roadlight: "lightmast", pole: "lightmast", bush: null, pump: "cratesM", bridgeM: "gantry", bridgeS: "gantry" };
+const HERE: Record<string, string | null> = { bed: "growbed", veg: "growbed", topiary: "podtree", fence: "barrier", lamp: "lightmast", roadlight: "lightmast", pole: "lightmast", bush: null, pump: "cratesM", table: "cafeM", bench: "seatM", bridgeM: "gantry", bridgeS: "gantry" };
 
 
 export const place: Place = {

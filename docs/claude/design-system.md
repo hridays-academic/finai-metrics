@@ -609,6 +609,20 @@ Every place passes rule 15 of "The place standard". What each view is made of, s
 - `playwright install webkit` hangs while unpacking under Node 26: unpack its zip by hand into `~/Library/Caches/ms-playwright/webkit-<n>` and add an empty
   `INSTALLATION_COMPLETE`.
 
+## Phase 48: the moon base's own buildings (branch `moon-buildings`, preview only, not merged)
+
+On the moon your nine buildings are built the base's way: a landing pod that never left, a rover with its side let down, a dome, two domes joined, a works that bakes moon dust, a stack of
+white drums, a great dome with glass wings, a slim tower with a ship tied to it, and at last that tower with a rocket ready beside it. Same plan, doors, signs, sizes and rules as the usual nine.
+
+- **Where:** `models/heroes_moon.py` (buildings) and `models/upgrades_moon.py` (the twenty upgrades and four buggies), into `public/models/moon/`. Only the moon fetches them, in place of the usual ones
+  (`LOCAL` and `KITTED` in `world/heroes.ts`). `models/make.sh hero <name> style=moon`, the same with `lean`, `models/make.sh windows style=moon`, `models/make.sh upgrades style=moon`,
+  `models/make.sh hero supercars style=moon`.
+- **No air:** nothing blows or burns. Vents throw short spurts of dust that fall at once (`Spurts` in `props.ts`, where a place is `airless`), the flag hangs on a wire, everything green and all water is under glass.
+- **The skin:** `facet` lays panels with real gaps over a dark back; `foil` is creased gold foil; `dusty` greys whatever is near the ground. The phones' version has flat panels (`plate` when `m.lean`).
+- **Windows:** `lookin`, `porthole` and `showglass` are what the window maker listens to. A round one has an eighth number (how round its corners are), so its light is round too.
+- **The rocket** is part of the spire's file (node `launch`) and shows only in the last stage. The tennis court is gone on the moon: the rocket stands there.
+- **Traps:** wheels with three spokes look like a car maker's badge; a roof deck on thin straight posts looks like a table (the legs lean out and carry a truss). No real agency, company, rocket or film is copied.
+
 ## The Ready countdown (2 Jan 2027)
 
 The yellow Ready button carries a small square with the numbers 5 to 1: the 30-second timer's shape and pixel edge, with a black outline and black numbers in both modes

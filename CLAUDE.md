@@ -218,6 +218,8 @@ the light models and gets the full ones quietly while you play ("Pilot readiness
 **Launch fixes (2 Jan 2027; branch `skyline`, preview only):** the Ready countdown is `components/skyline/ReadyCount.tsx` (check: `scripts/skyline/ready.mjs`); the server's clock
 starts when the screen's does (`/ready` with `wait`, then `/begin` on a tap; `skyline.READY_SECONDS`). Every reason shown for a 100 or 85 is true of that exact answer: split a row rather than
 stretch a line. An answer on no list never borrows another's facts (`skyline_lessons.NEW_IDEA`). The word is "expensive", never "dear".
+**Phase 48 (the moon base's own buildings; branch `moon-buildings`, preview only, never merged without Hriday's yes):** on the moon your nine buildings, the twenty upgrades and the cars are
+`models/heroes_moon.py` and `models/upgrades_moon.py` (`public/models/moon/`, fetched there in place of the usual ones). No smoke, wind, soil or open water there (docs/claude/design-system.md, "Phase 48").
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

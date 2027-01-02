@@ -171,7 +171,39 @@ def flagpost(s):
     s.lay(1.8, 0.4, 3.5)
 
 
-THINGS = {f.__name__: (f, True) for f in (*NEAR, rover, podtree, growbed, barrier, lightmast, crater, moonrock, railspan, pod, rocketpad, gantry, cratesM, flagpost)}
+def cafeM(s):
+    """A table and three stools under a round shade in the copy's colour, a ring of light beneath it."""
+    sg = (28, 12, 7)[s.q]
+    s.cyl(0, 0, 0, 0.55, 0.12, STRUT, seg=sg, n=n_(s))
+    s.cyl(0, 0.1, 0, 0.07, 3.3, PANEL, seg=max(4, sg // 3), n=0)
+    s.cyl(0, 1.25, 0, 0.95, 0.1, PANEL, seg=sg, n=n_(s))
+    s.m.lathe([(0.4, 3.2), (1.85, 3.12), (1.95, 3.2), (1.7, 3.36), (0.5, 3.56), (0, 3.6)], PCLEANW, r=0.04 if s.q == 0 else 0, n=1, seg=sg)
+    s.m.lathe([(0, 3.14), (1.8, 3.1)], PANEL, r=0, n=1, seg=sg)
+    if s.q < 2:
+        s.torus(0, 3.18, 0, 1.94, 0.07, PANEL, seg=sg, tube=5)
+        s.torus(0, 3.06, 0, 1.0, 0.07, GLOWB, seg=sg, tube=5)
+        for i in range(3):
+            a = i * 2.1 + 0.4
+            x, z = math.cos(a) * 1.5, math.sin(a) * 1.5
+            s.cyl(x, 0, z, 0.3, 0.72, PANEL, seg=14 if s.q == 0 else 7, n=n_(s))
+            s.cyl(x, 0.7, z, 0.4, 0.12, ORANGE, seg=14 if s.q == 0 else 7, n=n_(s))
+    if s.q == 0:
+        for x, z, t in ((0.3, 0.2, PANEL), (-0.35, -0.1, TEAL), (-0.1, 0.45, PANEL)):
+            s.cyl(x, 1.34, z, 0.1, 0.24, t, seg=12, n=1)
+    s.lay(3.9, 3.9, 3.6)
+
+
+def seatM(s):
+    """A white bench on two drums."""
+    s.box(-1.6, 0.5, -0.4, 3.2, 0.18, 0.8, PANEL, b=0.07 if s.q < 2 else 0, n=(2, 1, 0)[s.q])
+    if s.q < 2:
+        s.box(-1.55, 0.46, -0.43, 3.1, 0.08, 0.86, ORANGE, b=0.02, n=1 if s.q == 0 else 0)
+    for x in (-1.1, 1.1):
+        s.cyl(x, 0, 0, 0.26, 0.48, STRUT, seg=(16, 8, 5)[s.q], n=n_(s))
+    s.lay(3.2, 0.9, 0.8)
+
+
+THINGS = {f.__name__: (f, True) for f in (*NEAR, rover, podtree, growbed, barrier, lightmast, crater, moonrock, railspan, pod, rocketpad, gantry, cratesM, flagpost, cafeM, seatM)}
 for f in BLOCKS:
     THINGS[f.__name__] = (f, False)
 
