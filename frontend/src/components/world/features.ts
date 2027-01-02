@@ -50,6 +50,12 @@ const PEOPLE: Record<string, Walker[]> = {
   f50: [{ at: [-1.2, 0.06, -2.6], face: 0.5 }, { at: [1.3, 0.06, 0.6], face: -0.3 }],
 };
 
+/** On the moon the walker stays inside the glass garden, and the visitor outside the fountain's dome. */
+const OWN_PEOPLE: Record<string, Walker[]> = {
+  f52: [{ at: [-4.15, 0.06, 0], face: 1.57 }],
+  f51: [{ path: [[-0.3, 0.06, 3.7], [0.3, 0.06, 3.7], [0.3, 0.06, 1.7], [-0.3, 0.06, 1.7]], speed: 0.7 }],
+};
+
 type Moves = ((t: number) => void)[];
 
 const box = new Box3();
@@ -192,7 +198,7 @@ export class Upgrades {
   make(q: number, tier: number, came: () => void): Feature | null {
     if (tier > 3) return null;
     const name = `f${q}${tier}`;
-    const f: Feature = { group: new Group(), lamps: [], people: PEOPLE[name] };
+    const f: Feature = { group: new Group(), lamps: [], people: (this.own && OWN_PEOPLE[name]) || PEOPLE[name] };
     if (this.model) this.fill(f, name);
     else
       void this.load().then(

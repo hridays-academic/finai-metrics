@@ -110,7 +110,7 @@ def plate(m, line, z=0.0, d=0.07, tone=None, holes=(), studs=True, r=0.07):
         rivets(m, P, z + d)
 
 
-def facet(m, a, b, c, d, nx=1, ny=1, gap=0.028, t=0.07, tone=None, back=SEAM, studs=True, skip=(), r=0.06):
+def facet(m, a, b, c, d, nx=1, ny=1, gap=0.028, t=0.07, tone=None, back=SEAM, studs=True, skip=(), r=0.06, inner=None):
     """A flat (or nearly flat) face of panels with gaps between them on a dark back: a, b below (left to right from outside), c, d above."""
     at, to = on(m, a, b, d)
     a, b, c, d = (np.array(to(p)) for p in (a, b, c, d))
@@ -118,6 +118,8 @@ def facet(m, a, b, c, d, nx=1, ny=1, gap=0.028, t=0.07, tone=None, back=SEAM, st
     with at:
         if back is not None:
             m.quad((*a, 0), (*b, 0), (*c, 0), (*d, 0), back, cut=2)
+        if inner is not None:  # (seen from inside, through a window)
+            m.quad((*b, -0.04), (*a, -0.04), (*d, -0.04), (*c, -0.04), inner)
         for i in range(nx):
             for j in range(ny):
                 if (i, j) in skip:
@@ -449,8 +451,8 @@ def shed(m):
         m.ball(-1.2 + q * 0.33, 3.55, z0 + 1.04, 0.05, [AMBER, ICE, REDL][q % 3], seg=6, rings=4)
     m.bulb(0.3, 3.75, -0.6, 0.15, 1700)
     # ---- On top: the neck and the upper hatch, a little dish, tape where it leaks.
-    nx, nz = -1.85, zc
-    with m.at(nx, y2, nz):
+    nx, nz = -2.45, zc
+    with m.at(nx, y2, nz, k=0.64):
         m.lathe([(1.25, -0.02), (1.25, 0.14), (1.02, 0.2), (1.02, 0.95), (1.12, 1.02), (1.12, 1.16), (0, 1.16)], GREYM, r=0.04, seg=28)
         for q in range(8):
             with m.at(ry=q / 8 * TAU):
@@ -1176,7 +1178,7 @@ def slot(m, x0, y0, x1, y1, r, z=0.07, tone=GREYM, t=0.13, cols=0, bars=0):
         m.box(x - 0.035, y0, z + 0.03, 0.07, y1 - y0, 0.05, tone, b=0.012, skip="z")
     for i in range(1, bars + 1):
         y = y0 + (y1 - y0) * i / (bars + 1)
-        m.box(x0, y - 0.035, z + 0.03, x1 - x0, 0.07, 0.05, tone, b=0.012, skip="z")
+        m.box(x0, y - 0.055, z + 0.03, x1 - x0, 0.11, 0.06, tone, b=0.015, skip="z")
 
 
 def cupola(m, P, y0, h, rows=5, stop=0.9, tone=None, skip=(), power=1.0, merge=1, studs=False, c=None):
@@ -1248,6 +1250,7 @@ def wheel6(m, x, z, r=1.0, w=0.75, y=None):
     """A wheel of woven metal with cleats, its axle along z."""
     with m.at(x, r if y is None else y, z, rx=math.pi / 2):
         m.lathe([(r * 0.62, -w / 2), (r * 0.94, -w / 2), (r, -w * 0.34), (r, w * 0.34), (r * 0.94, w / 2), (r * 0.62, w / 2)], DARKM, r=0.05, seg=28)
+        m.cyl(0, -w * 0.33, 0, r * 0.66, w * 0.66, DARKM, seg=18)
         k = 20
         for i in range(k if not getattr(m, "lean", False) else 0):
             with m.at(ry=i / k * TAU):
@@ -1597,18 +1600,18 @@ def shop(m):
         mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
         L = math.dist(a, b)
         if mid[1] > zc + 1.2 and L < 2:  # the two bent windows
-            facet(m, (a[0], g, a[1]), (b[0], g, b[1]), (b[0], 1.35, b[1]), (a[0], 1.35, a[1]), tone=GOLDF, studs=False)
+            facet(m, (a[0], g, a[1]), (b[0], g, b[1]), (b[0], 1.35, b[1]), (a[0], 1.35, a[1]), tone=GOLDF, studs=False, inner=INSIDE)
             showglass(m, a, b, 1.4, 4.7, cols=1)
-            facet(m, (a[0], 4.72, a[1]), (b[0], 4.72, b[1]), (b[0], y1, b[1]), (a[0], y1, a[1]))
+            facet(m, (a[0], 4.72, a[1]), (b[0], 4.72, b[1]), (b[0], y1, b[1]), (a[0], y1, a[1]), inner=INSIDE)
         elif mid[1] > z1 - 0.1:  # the flat front, with the lock in the middle
             for c0, c1 in ((a[0], -1.75), (1.75, b[0])):
-                facet(m, (c0, g, z1), (c1, g, z1), (c1, 1.35, z1), (c0, 1.35, z1), tone=GOLDF, studs=False)
+                facet(m, (c0, g, z1), (c1, g, z1), (c1, 1.35, z1), (c0, 1.35, z1), tone=GOLDF, studs=False, inner=INSIDE)
                 showglass(m, (c0, z1), (c1, z1), 1.4, 4.7, cols=1)
-                facet(m, (c0, 4.72, z1), (c1, 4.72, z1), (c1, y1, z1), (c0, y1, z1))
-            facet(m, (-1.75, 4.95, z1), (1.75, 4.95, z1), (1.75, y1, z1), (-1.75, y1, z1))
+                facet(m, (c0, 4.72, z1), (c1, 4.72, z1), (c1, y1, z1), (c0, y1, z1), inner=INSIDE)
+            facet(m, (-1.75, 4.95, z1), (1.75, 4.95, z1), (1.75, y1, z1), (-1.75, y1, z1), inner=INSIDE)
         else:
             k = 1 if L < 2.5 else 2 if L < 6 else 3
-            facet(m, (a[0], g, a[1]), (b[0], g, b[1]), (b[0], y1, b[1]), (a[0], y1, a[1]), k, 2)
+            facet(m, (a[0], g, a[1]), (b[0], g, b[1]), (b[0], y1, b[1]), (a[0], y1, a[1]), k, 2, inner=INSIDE)
             at, L = side(m, a, b, 0, 5)
             with at:
                 for q in range(k):
@@ -1809,7 +1812,7 @@ def store(m):
         for i in range(n):
             a, b = P[i], P[(i + 1) % n]
             if (a[1] + b[1]) / 2 < zc + 1.3:
-                k = 0.9
+                k = 0.985
                 A, B = [(cx + (p[0] - cx) * k, zc + (p[1] - zc) * k) for p in (a, b)]
                 m.quad((B[0], G, B[1]), (A[0], G, A[1]), (A[0], 5.5, A[1]), (B[0], 5.5, B[1]), INSIDE)
         racks(m, cx - 3.2, cx + 3.2, G + 0.05, zc - 3.0, 4, 1.1)
@@ -1871,9 +1874,9 @@ def store(m):
             at, L = side(m, a, b, 0, 5)
             with at:
                 for q in (0.22, 0.5, 0.78):
-                    slot(m, L * q - 0.42, 6.5, L * q + 0.42, 14.2, 0.42, 0.09, bars=4)
+                    slot(m, L * q - 0.42, 6.5, L * q + 0.42, 14.2, 0.42, 0.09, bars=2)
         else:
-            facet(m, (a[0], G, a[1]), (b[0], G, b[1]), (b[0], th, b[1]), (a[0], th, a[1]), 1 if L < 3 else 3, 6, studs=L > 3)
+            facet(m, (a[0], G, a[1]), (b[0], G, b[1]), (b[0], th, b[1]), (a[0], th, a[1]), 1 if L < 3 else 3, 6, studs=L > 3, inner=INSIDE)
     for y, r_, t in ((5.6, 0.14, GREYM), (th, 0.2, GREYM), (th + 0.27, 0.11, ORANGE)):
         rim3(m, T, y, r_, t, 9)
     with m.at(0, th, 0, rx=-math.pi / 2):
@@ -1984,7 +1987,7 @@ def tower(m):
             continue
         x, z = math.sin(a) * 7.0, zc + math.cos(a) * 7.0
         with m.at(x, g0, z):
-            m.lathe([(0.52, 0), (0.52, 0.12), (0.26, 0.5), (0.24, 4.6), (0.62, yy - g0)], WHITEP[0], r=0.05, seg=16)
+            m.lathe([(0.52, 0), (0.52, 0.12), (0.26, 0.5), (0.24, 4.6), (0.62, yy - g0 - 0.03), (0, yy - g0 - 0.03)], WHITEP[0], r=0.05, seg=16)
             m.torus(0, 0.62, 0, 0.27, 0.07, ORANGE, seg=16, tube=6)
     with m.at(0, g0, zc - 0.8):
         m.cyl(0, 0, 0, 3.2, yy - g0, GOLDF, seg=30)
@@ -2221,7 +2224,7 @@ def manor(m, s):
                 plate(m, rect(L - 0.26, 2.6, L - 0.03, 8.3), 0, 0.07, studs=False)
                 slot(m, 0.38, 2.82, L - 0.38, 8.08, 0.42, 0.06, bars=2)
         else:
-            facet(m, (a[0], y1, a[1]), (b[0], y1, b[1]), (b[0], y2, b[1]), (a[0], y2, a[1]), 1 if L < 2.5 else max(2, round(L / 1.8)), 3)
+            facet(m, (a[0], y1, a[1]), (b[0], y1, b[1]), (b[0], y2, b[1]), (a[0], y2, a[1]), 1 if L < 2.5 else max(2, round(L / 1.8)), 3, inner=INSIDE)
     # A belt of gold foil under a white cornice, a second ring with round windows, and the dome.
     rim3(m, N, y1 + 0.16, 0.2, GREYM, 8, 0.02)
     for i in range(n):
@@ -2351,9 +2354,9 @@ def glassroom(m, s, X, garden=True):
     y0 = 1.6
     with m.at(X, 0, z1):
         for a, b in (((-w / 2, 0), (w / 2, 0)), ((w / 2, -L), (-w / 2, -L))):
-            facet(m, (a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y0 + 1.5, b[1]), (a[0], y0 + 1.5, a[1]), 6, 1)
+            facet(m, (a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y0 + 1.5, b[1]), (a[0], y0 + 1.5, a[1]), 6, 1, inner=WHITEP[3])
         for a, b in (((w / 2, 0), (w / 2, -L)), ((-w / 2, -L), (-w / 2, 0))):
-            facet(m, (a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y0 + 1.5, b[1]), (a[0], y0 + 1.5, a[1]), 9, 1)
+            facet(m, (a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y0 + 1.5, b[1]), (a[0], y0 + 1.5, a[1]), 9, 1, inner=WHITEP[3])
         rim3(m, [(-w / 2, 0), (w / 2, 0), (w / 2, -L), (-w / 2, -L)], y0 + 1.55, 0.17, GREYM, 7, 0.04)
         arc = vault(m, w, L, y0 + 1.5, 11.0, 7, 2.2, r=0.17)
         m.rod([(x * 1.02, y + 0.03, 0.1) for x, y in arc], 0.22, WHITEP[0], seg=9)
@@ -2403,6 +2406,7 @@ def link(m, sg):
             for q in (a,):
                 rib(m, q, y0, y1, 0.26, 0.2)
     facet(m, (xb, y0, zb), (xa, y0, zb), (xa, y1, zb), (xb, y1, zb), 5, 3, studs=False)
+    m.box(sg * 20.3 - 0.06, y0, zb, 0.12, y1 - y0, zf - zb, WHITEP[3], b=0.02)
     m.box(xa, y1, zb - 0.25, xb - xa, 0.34, zf - zb + 0.5, WHITEP[0], b=0.08)
     m.box(xa, y1 + 0.02, zf + 0.22, xb - xa, 0.16, 0.1, ORANGE, b=0.03)
     for q in range(3):
@@ -2480,10 +2484,8 @@ def estate(m, s):
         for i, (x, z, h, r) in enumerate(((-4.2, -2.8, 4.8, 1.6), (3.6, -3.0, 5.4, 1.8), (0.4, 3.2, 4.4, 1.5), (-5, 2.6, 3.8, 1.2), (5, 2.4, 4.0, 1.3))):
             tree_(m, gx + x, 0.9, gz_ + z, h, r, ((0xc24f78, 0xf08cae, 0xffc4d6), (0x2f7a34, 0x5fb044, 0xaee060))[i % 2], i)
         m.light(gx, 4.4, gz_, 1400, 0.5)
-        for i, (x, z) in enumerate(((-34.4, 32), (-34.4, 42), (34.4, 12.5), (34.4, 21), (34.4, 29.5), (-7.6, fz + R + 3.6), (7.6, fz + R + 3.6), (14.5, 34.5), (23, 36.5), (31, 34.5))):
+        for i, (x, z) in enumerate(((-34.4, 32), (-34.4, 42), (34.4, 11.5), (34.4, 18.5), (34.4, 25.5), (-7.6, fz + R + 3.6), (7.6, fz + R + 3.6), (14.5, 34.5))):
             podtree(m, x, z, 1.35, 4.6 + 0.6 * (i % 3), 0, ((0x2c6e3a, 0x4f9f48, 0x93cf58), (0x2f7a34, 0x5fb044, 0xaee060), (0xc24f78, 0xf08cae, 0xffc4d6))[i % 3], i)
-        for i, (x, z, r) in enumerate(((18.5, 41.4, 1.3), (20.6, 42.2, 0.8), (17.0, 42.6, 0.6), (27.5, 41, 1.1), (29.2, 42.0, 0.65))):
-            moonstone(m, x, r * 0.35, z, r, i)
         for x, z in ((13.4, fz + 9.8), (-13.4, fz + 9.8), (13.6, fz - 10.6)):
             with m.at(x, 0, z):
                 ringlamp(m)
@@ -2608,7 +2610,8 @@ def rocketship(m, h, r, tone=ORANGE, fins=3, eyes=2, legs=True):
     R[-1] = 0.02
     P = np.stack([R, h * (0.06 + 0.94 * t)], 1)
     cut = 11
-    m.lathe(None, WHITEP[0], smooth=np.vstack([[0.01, P[0][1]], P[: cut + 1]]), seg=30)
+    m.lathe(None, WHITEP[0], smooth=P[: cut + 1], seg=30)
+    m.cyl(0, P[0][1] - 0.03, 0, P[0][0] + 0.02, 0.06, GREYM, seg=24)
     m.lathe(None, tone, smooth=P[cut:], seg=30)
     for q, w in ((2, 0.1), (cut, 0.12), (6, 0.06)):
         m.torus(0, P[q][1], 0, P[q][0] + 0.02, w, GREYM if q != 6 else tone, seg=30, tube=6)
@@ -2821,12 +2824,12 @@ def spire(m):
         with m.at(a + 5.9, g0, z1 + 4.41, ry=math.pi / 2):
             vault(m, 2.3, 5.8, 0.8, 2.7, 5, 0.9, r=0.06, purl=3)
         for q, z in enumerate((z1 - 3, z1 - 11)):
-            podtree(m, sg * 14.6, z, 1.5, 5.6, g0, ((0x2c6e3a, 0x4f9f48, 0x93cf58), (0xc24f78, 0xf08cae, 0xffc4d6))[(q + (sg > 0)) % 2], q + sg)
+            podtree(m, sg * 13.9, z, 1.5, 5.6, g0, ((0x2c6e3a, 0x4f9f48, 0x93cf58), (0xc24f78, 0xf08cae, 0xffc4d6))[(q + (sg > 0)) % 2], q + sg)
         with m.at(sg * 13.4, g0, z1 - 7, ry=-sg * math.pi / 2):
             seat(m, 0, 0, 3.4)
         with m.at(sg * 7.2, 0, z1 + 7.1):
             ringlamp(m)
-        bollard(m, sg * 15.9, z1 + 7.4, 1.0, 120, None, g0)
+        bollard(m, sg * 15.9, z1 + 7.4, 1.0, 120, None, g0) if sg < 0 else None
     launch(m, s)
     dusty(m, 3.0, 0.6)
 

@@ -58,14 +58,14 @@ const LOCAL: Record<string, Partial<Facts>[]> = {
   ].map((f) => ({ ...f, still: true, deck: true }) as Partial<Facts>),
   // Phase 48: models/heroes_moon.py.
   moon: [
-    { roof: [1.6, 5.9, -1.6] },
+    { roof: [1.9, 5.9, -1.6] },
     { roof: [0, 11.2, -1.2] },
     { roof: [0, 14.5, -1.65] },
     { roof: [2.1, 19.35, -3.2] },
     { roof: [-6, 12.7, -7.6] },
     { roof: [0, 50.5, -3.45] },
     { roof: [-15.9, 9.9, -6.1] },
-    { roof: [0, 88.95, 0] },
+    { roof: [0, 89.28, 0] },
   ].map((f) => ({ ...f, still: true, deck: true, airless: true }) as Partial<Facts>),
 };
 

@@ -622,6 +622,8 @@ white drums, a great dome with glass wings, a slim tower with a ship tied to it,
 - **Windows:** `lookin`, `porthole` and `showglass` are what the window maker listens to. A round one has an eighth number (how round its corners are), so its light is round too.
 - **The rocket** is part of the spire's file (node `launch`) and shows only in the last stage. The tennis court is gone on the moon: the rocket stands there.
 - **Traps:** wheels with three spokes look like a car maker's badge; a roof deck on thin straight posts looks like a table (the legs lean out and carry a truss). No real agency, company, rocket or film is copied.
+  A wall seen from inside through a window needs its own inside (`facet(..., inner=INSIDE)`). Trees and stones stay out of the coin pile's place (x 18 to 36, z 30 to 43 in the last two stages).
+  The shed's turret is small and far left, so the roof boards stand clear of it.
 
 ## The Ready countdown (2 Jan 2027)
 

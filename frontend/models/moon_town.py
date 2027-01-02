@@ -91,8 +91,8 @@ def dish(s, x, y, z, r, turn=0.0, tilt=0.7, tone=PANEL):
     """A small round ear for the sky."""
     with s.at(x, y, z, ry=turn, rx=tilt):
         v = np.linspace(0.02, 1, (6, 4, 3)[s.q])
-        s.lathe(None, tone, smooth=np.stack([r * v, 0.36 * r * v ** 2], 1), seg=(20, 10, 7)[s.q], lining=True)
-        s.lathe(None, tone, smooth=np.stack([r * v, 0.36 * r * v ** 2 - 0.05], 1)[::-1], seg=(20, 10, 7)[s.q], lining=True)
+        s.lathe(None, tone, smooth=np.stack([r * v, 0.36 * r * v ** 2 - 0.05], 1), seg=(20, 10, 7)[s.q], lining=True)
+        s.lathe(None, tone, smooth=np.stack([r * v, 0.36 * r * v ** 2], 1)[::-1], seg=(20, 10, 7)[s.q], lining=True)
         if s.q < 2:
             for i in range(3):
                 a = i / 3 * TAU
