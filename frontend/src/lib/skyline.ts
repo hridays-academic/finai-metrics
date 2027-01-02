@@ -148,6 +148,10 @@ export function markPlayedHere(n: number): void {
   }
 }
 
+/** The Ready button counts down from here, then the 30 seconds start by themselves. */
+export const READY = 5;
+export const readyLeft = (seenAt: number, now = Date.now()): number => Math.min(READY, Math.max(0, Math.ceil((seenAt + READY * 1000 - now) / 1000)));
+
 /** Milliseconds left in a turn, or null when the clock must not be read: an answer is being checked, or was just scored
  *  (a slow device can tick once more before the clock stops, and that tick once turned a 100 into "no answer in time"). */
 export const clockLeft = (deadline: number | null, checking: boolean, now = Date.now()): number | null => (deadline === null || checking ? null : deadline - now);

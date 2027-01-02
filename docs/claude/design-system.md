@@ -608,3 +608,12 @@ Every place passes rule 15 of "The place standard". What each view is made of, s
 - **No answer in time:** the card gives the idea's own meaning, never the line about "this", which has nothing to point at.
 - `playwright install webkit` hangs while unpacking under Node 26: unpack its zip by hand into `~/Library/Caches/ms-playwright/webkit-<n>` and add an empty
   `INSTALLATION_COMPLETE`.
+
+## The Ready countdown (2 Jan 2027)
+
+The yellow Ready button carries a small square with the numbers 5 to 1: the 30-second timer's shape and pixel edge, with a black outline and black numbers in both modes
+(`.sky-ready-count` in step.css, `components/skyline/ReadyCount.tsx`). It starts when the question is really in sight (`questionInSight()`: no loading scene, not covered, in the window)
+and never before. At 0 the answer box opens with the cursor in it. It runs on the clock, not on frames, so a hidden tab keeps counting, and the moment it began is kept for the tab, so a
+reload carries on. No motion is needed to read it, so reduced motion keeps the numbers. Screen readers hear "Starts in 5 seconds" once. With "Play without the clock" there is no square.
+The box needs about 0.3 seconds to appear after 0, because the town is drawn again for the smaller card.
+Check it with `node scripts/skyline/ready.mjs <address> <folder>` (sizes, light and dark; `STILL=1` for reduced motion).

@@ -155,6 +155,26 @@ def test_time_an_answer_spends_on_a_slow_line_is_not_the_players(client, typed, 
     assert r["status"] == "scored" and r["result"]["points"] > 0
 
 
+def _seconds_to_start(conn, clock):
+    return conn.execute("SELECT extract(epoch FROM started_at - now()) FROM skyline_clocks WHERE id = %s", (clock,)).fetchone()[0]
+
+
+def test_the_clock_waits_for_the_ready_countdown_and_ready_starts_it_sooner(client, typed, conn):
+    """2 Jan 2027: the page asks for its clock as the five seconds begin; tapping Ready brings the start forward, never back."""
+    url = "/api/skyline/days/1/turns/2"
+    clock = client.post(f"{url}/ready", json={"clocked": True, "wait": 5}).json()["clock"]
+    assert 4 < _seconds_to_start(conn, clock) <= 5
+    assert client.post(f"{url}/begin", json={"clock": clock}).status_code == 204
+    began = _seconds_to_start(conn, clock)
+    assert -1 < began <= 0
+    conn.execute("UPDATE skyline_clocks SET started_at = now() - interval '20 seconds' WHERE id = %s", (clock,))
+    client.post(f"{url}/begin", json={"clock": clock})
+    assert _seconds_to_start(conn, clock) <= -20  # a second tap gives nothing back
+    assert client.post(f"{url}/ready", json={"clocked": True, "wait": 60}).status_code == 422
+    free = client.post(f"{url}/ready", json={"clocked": False, "wait": 5}).json()
+    assert free["clock"] is None
+
+
 def test_an_answer_sent_again_after_a_lost_reply_scores_the_same(client, typed):
     ready = client.post("/api/skyline/days/1/turns/2/ready", json={"clocked": True}).json()
     body = {"clock": ready["clock"], "game": ready["game"], "text": "jingle"}

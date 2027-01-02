@@ -74,8 +74,9 @@ def test_a_question_is_short_with_100_right_answers_and_a_sourced_example(n, t, 
     assert tr["question"].startswith("Name ") and tr["question"].count(".") == 1  # one short sentence (phase 38)
     assert len(tr["question"].split()) <= 13 and len(good) >= 100 and {a["tier"] for a in good} == {0, 1, 2, 3}
     count = lambda tier: sum(a["tier"] == tier for a in good)
-    # Phase 42: 85s are one in ten of the right answers at most, now that the lists are far longer. 100s stay at 5.
-    assert 2 <= count(0) <= 5 and 6 <= count(1) <= max(10, len(good) // 10) and 15 <= count(2) <= max(60, len(good) * 9 // 10), (count(0), count(1), count(2))
+    # Counted in ways of saying since 2 Jan 2027: a row is split when its reason isn't true of every answer in it.
+    share = lambda tier: sum(len(a["say"]) for a in good if a["tier"] == tier) / sum(len(a["say"]) for a in good)
+    assert count(0) >= 2 and count(1) >= 6 and count(2) >= 15 and share(0) <= build.MOST_AT[0] and share(1) <= build.MOST_AT[1], (share(0), share(1))
     assert all(a["tier"] >= 2 for a in (*tr["more"], *([tr["makes"]] if "makes" in tr else [])))  # a rule gives 50 at most
     x = lessons.idea(tr["idea"])
     named = re.findall(r"\*(.+?)\*", tr["link"])
@@ -328,3 +329,21 @@ def test_five_people_can_play_every_question():
 def test_a_sound_said_again_and_again_is_no_slip(text, status):
     tr = next(tr for _, _, tr in TURNS if tr["idea"] == "exchange-rate")
     assert lessons.read(tr, text)[0].status == status
+
+
+def test_a_reason_for_100_or_85_is_about_that_answer_and_no_other():
+    """Every 100 and 85 row was read for this (2 Jan 2027). What is made while playing takes its level from a listed answer, never its facts."""
+    def why(q, text):
+        m, by_id = lessons.read(next(tr for n, i, tr in TURNS if f"{n}.{i}" == q), text)
+        return by_id[m.answer]["tier"], by_id[m.answer]["why"]
+
+    tier, line = why("10.3", "hardee's")
+    assert tier == 1 and "311" not in line and line != why("10.3", "carl's jr")[1]
+    assert why("1.1", "frozen caviar tins") == (1, lessons.NEW_IDEA)
+
+
+def test_no_line_a_player_reads_says_dear():
+    """It reads as old-fashioned: "expensive" (Hriday, 2 Jan 2027)."""
+    for n, t, tr in TURNS:
+        for line in (tr["question"], tr["hint"], tr["link"], tr["real"]["text"], *(a["why"] for a in (*tr["answers"], *tr["more"]))):
+            assert not re.search(r"\bdear(er|est)?\b", line, re.I), (n, t, line)

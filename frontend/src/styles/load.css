@@ -197,6 +197,6 @@ html[data-first="sky"][data-mode="dark"] body:has(#root:empty) {
   }
 }
 /* A question whose clock is running stays, even after a refresh: then the words make way for it. */
-body:has(.sky-game.step-play) .sky-load-words {
+body:has(.sky-game:is(.step-play, .is-counting)) .sky-load-words {
   display: none;
 }

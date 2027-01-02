@@ -39,6 +39,11 @@ Days 11 to 15 (1 Jan 2027), the same way: 90%, 75% and 88% unseen; 97%, 91% and 
 
 **Judge every 100 twice.** On 1 Jan 2027, 31 of the 50 questions in days 1 to 10 had 100s that came down because they were good stories but easy answers (a tree, a jigsaw, a coffee pot). Ask: would one player in 100 type this? And is the reason true of every wording in the row?
 
+**One line, one truth (2 Jan 2027).** The line shown for a 100 or 85 must be true of the exact answer typed. Hardee's once got Carl's Jr.'s story because the two
+shared a row. So read each row with every one of its wordings in turn, and split it when one of them makes the line false (371 rows were split, 60 lines reworded). Name the thing in the line
+when the fact belongs to one brand ("the man who made the Kong"). An answer on no list keeps its level from its neighbours but gets `NEW_IDEA`, never their facts. The limits on 100s and 85s
+are counted in ways of saying, not rows (`MOST_AT` in the build), so splitting is free. Every 100 and 85 still has its page: `scripts/skyline_facts.py` must say "0 not found".
+
 ## The steps
 
 1. **Pick five ideas** from `subject.txt` (85 ideas in 10 families), from five different families, none used in the last

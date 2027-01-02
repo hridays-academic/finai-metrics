@@ -96,12 +96,23 @@ def get_turn(n: int, t: int) -> skyline.TurnBrief:
 
 class ReadyIn(BaseModel):
     clocked: bool = True
+    wait: float = Field(default=0, ge=0, le=skyline.READY_SECONDS)  # what is left of the countdown on the Ready button
+
+
+class BeginIn(BaseModel):
+    clock: str = Field(max_length=40)
 
 
 @router.post("/api/skyline/days/{n}/turns/{t}/ready", response_model=skyline.TurnReady, dependencies=[Depends(_on)])
 def ready(n: int, t: int, body: ReadyIn) -> skyline.TurnReady:
     with get_conn() as conn:
-        return skyline.ready(conn, n, t, body.clocked)
+        return skyline.ready(conn, n, t, body.clocked, body.wait)
+
+
+@router.post("/api/skyline/days/{n}/turns/{t}/begin", status_code=204, dependencies=[Depends(_on)])
+def begin(n: int, t: int, body: BeginIn) -> None:
+    with get_conn() as conn:
+        skyline.begin(conn, n, t, body.clock)
 
 
 @router.post("/api/skyline/days/{n}/turns/{t}/answer", response_model=skyline.TurnResult, dependencies=[Depends(_on)])

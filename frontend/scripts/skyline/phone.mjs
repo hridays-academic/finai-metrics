@@ -72,7 +72,7 @@ for (const [i, turn] of said.split("|").entries()) {
   await p.waitForTimeout(700);
   const question = await p.evaluate(() => document.querySelector(".sky-question")?.textContent);
   if (i === 0) await shot("2-ready");
-  const r0 = Date.now(); await p.tap(".sky-turn .btn-play");
+  const r0 = Date.now(); await p.tap(".sky-turn .btn-play", { timeout: 4000 }).catch(() => console.log("      (the 30 seconds had started by themselves)"));
   await p.waitForSelector(".sky-answer:not([disabled])", { timeout: 60000 });
   console.log(`Q${i + 1} "${question}": question ${((r0 - a0) / 1000).toFixed(1)} s after the last tap; box ${Date.now() - r0} ms after Ready`);
   await keyboard(true); await p.waitForTimeout(500);

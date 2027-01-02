@@ -51,7 +51,9 @@ before changing code there:
   never Yahoo; consent-pending under-18s save nothing.
 - **One timer, and only one** (Hriday, 22 Dec 2026): Skyline's turns have a
   30-second limit once you tap Ready ("Play without the clock" in Settings,
-  same points). No other timer, countdown or streak anywhere (D rules). The
+  same points). Since 2 Jan 2027 (his order) the Ready button counts down 5 seconds
+  first and then starts those 30 by itself; a tap starts them sooner. It is the same
+  one clock. No other timer, countdown or streak anywhere (D rules). The
   server's clock note has no user id and is deleted once the turn is scored.
 - **Gold** means "yours" (your range, your score). Difficulty colour: emerald
   Easy, cobalt Medium, violet Hard. Motion only explains or answers an action;
@@ -213,6 +215,9 @@ A 100 is for an answer about one player in 100 would give: the first thing peopl
 **Phase 46 (fewer, better places; branch `skyline`, preview only):** fifteen places, each with three clear layers behind the town and a crisp far edge (rule 15 of "The place standard";
 the builders and traps: docs/claude/design-system.md, "Phase 46"). Five were taken out (branch `places-removed`). The green village's country is `world/places/village.ts`. Every phone, iPhones included, now starts with
 the light models and gets the full ones quietly while you play ("Pilot readiness"); computers are unchanged. Never build a place's models with `only=`: it replaces the whole file.
+**Launch fixes (2 Jan 2027; branch `skyline`, preview only):** the Ready countdown is `components/skyline/ReadyCount.tsx` (check: `scripts/skyline/ready.mjs`); the server's clock
+starts when the screen's does (`/ready` with `wait`, then `/begin` on a tap; `skyline.READY_SECONDS`). Every reason shown for a 100 or 85 is true of that exact answer: split a row rather than
+stretch a line. An answer on no list never borrows another's facts (`skyline_lessons.NEW_IDEA`). The word is "expensive", never "dear".
 **iCloud copies:** this folder syncs with iCloud; after a checkout it can
 leave identical "name 2.ext" copies (63 appeared on 2026-12-02). Run
 `git status --short --untracked-files=all` before any deploy: `vercel

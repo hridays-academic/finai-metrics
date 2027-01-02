@@ -234,7 +234,14 @@ def own_words(text: str, m: skyline_match.Match) -> str:
 COMMON = re.compile(r"\bfirst (?:big )?(?:thing|packet)\b|\bfirst jobs\b|\bmost people (?:name|say|picture|think)\b|\bnearly everybody would\b|\beverybody can name\b", re.I)
 
 
-def _made(tr: dict, tier: int, why: str, shown: str) -> dict:
+# DRAFT. An answer on no list takes its level from the listed answers nearest to it. Their reasons are facts about them, not about it.
+NEW_IDEA = "It fits, and not many people would think of it."
+
+
+def _made(tr: dict, tier: int, why: str, shown: str, borrowed: bool = False) -> dict:
+    """`borrowed`: the reason was written for another answer. A 100 or 85 never says something that is only true of that one."""
+    if borrowed and tier <= 1:
+        why = NEW_IDEA
     if tier == 2 and COMMON.search(why):
         by_why = Counter()
         for a in tr["answers"]:
@@ -342,7 +349,7 @@ def lifted(tr: dict, found: dict, text: Optional[str]) -> dict:
     near = _narrowed(tr, text) if text and found["tier"] != WRONG else None
     if not near or near[0] != found["id"] or not near[2] or found["tier"] <= skyline_things.BEST:
         return found
-    return _made(tr, _one_up(found["tier"]), found["why"], picked_words(text, found["say"][0]))
+    return _made(tr, _one_up(found["tier"]), found["why"], picked_words(text, found["say"][0]), borrowed=True)
 
 
 @lru_cache(maxsize=128)
@@ -364,7 +371,7 @@ def _said_first(tr: dict, text: str) -> Optional[skyline_near.Near]:
     a = found and next((x for x in tr["answers"] if x["id"] == found), None)
     if not a or a["tier"] == WRONG or skyline_meaning.meaning(parts[0]) <= SLIGHT:
         return None
-    return skyline_near.Near(True, max(skyline_things.BEST, a["tier"]), a["say"][0], a["id"], 1.0, 1)
+    return skyline_near.Near(True, max(skyline_things.BEST, a["tier"]), a["say"][0], a["id"], 1.0, 1, itself=True)
 
 
 def _nearest(tr: dict, text: str, m: skyline_match.Match, by_id: dict[str, dict]) -> Optional[tuple[skyline_match.Match, dict[str, dict]]]:
@@ -390,7 +397,7 @@ def _nearest(tr: dict, text: str, m: skyline_match.Match, by_id: dict[str, dict]
     if not near.fits:
         return skyline_match.Match("real", answer=near.answer), by_id
     shown = " ".join(text.split())
-    made = _made(tr, near.tier, by_id[near.answer]["why"], shown)
+    made = _made(tr, near.tier, by_id[near.answer]["why"], shown, borrowed=not near.itself)
     return skyline_match.Match("accepted", answer=made["id"], said=shown), by_id | {made["id"]: made}
 
 
@@ -419,7 +426,7 @@ def read(tr: dict, text: str) -> tuple[skyline_match.Match, dict[str, dict]]:
         if near and near[2]:
             tier = _one_up(by_id[near[0]]["tier"])
             if not made or made["tier"] >= tier:  # (as good a level, and a truer reason)
-                made = _made(tr, tier, by_id[near[0]]["why"], " ".join(text.split()))
+                made = _made(tr, tier, by_id[near[0]]["why"], " ".join(text.split()), borrowed=True)
         elif near:
             return skyline_match.Match("unsure", choices=[near[0]]), by_id
     if made:

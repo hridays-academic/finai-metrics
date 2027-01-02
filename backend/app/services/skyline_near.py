@@ -71,6 +71,7 @@ class Near:
     score: float     # 0 to 1
     shared: int      # how many of the typed words are in it
     pieces: bool = False  # put together from several answers: enough to settle a doubt, not to overrule a "no"
+    itself: bool = False  # the listed answer is what was typed, with more said about it: its reason is true here too
 
 
 class Book:

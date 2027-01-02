@@ -26,11 +26,10 @@ LEAST = 60  # right answers for each question
 
 
 
-def most(right: int) -> dict[int, tuple[int, int]]:
-    """How many of the hard levels a question may have (phase 35). Since phase 42 the lists are far longer: 85s may be one in ten
-    of the right answers, never more. 100s stay at 5. Every everyday
-    answer that isn't a first thought is a 50, so those grow with the list; the first thoughts (25) are what most players type."""
-    return {0: (2, 5), 1: (6, max(10, right // 10)), 2: (15, max(60, right * 9 // 10))}
+LEAST_AT = {0: 2, 1: 6, 2: 15}  # answers a question needs at each level
+MOST_AT = {0: 0.072, 1: 0.26}  # the share of a question's right ways of saying something that may be worth 100, and 85
+# (Counted in ways of saying, not in rows, since 2 Jan 2027: a row is split whenever its reason isn't true of every answer in it,
+# and that must not use up the room for another 100. These are the highest shares the questions had before the rows were split.)
 
 
 BANNED = re.compile("[—–!]")
@@ -283,9 +282,12 @@ def read_day(path: Path, ideas: dict, real: dict, book) -> dict:
                 more.append({"id": f"t{len(more) + 1:03d}", "tier": rule[1], "why": rule[2], "say": left})
         right = [a for a in tr["answers"] if a["tier"] < 9]
         must(len(right) >= LEAST, where, len(right), "right answers")
-        for level, (low, high) in most(len(right)).items():
+        ways_in = sum(len(a["say"]) for a in right)
+        for level, low in LEAST_AT.items():
             n = sum(a["tier"] == level for a in right)
-            must(low <= n <= high, where, n, "answers at level", level, "it must be", low, "to", high)
+            must(n >= low, where, n, "answers at level", level, "it must be at least", low)
+            share = sum(len(a["say"]) for a in right if a["tier"] == level) / ways_in
+            must(share <= MOST_AT.get(level, 1), where, f"{share:.1%} of the right answers at level", level, "it must be at most", MOST_AT.get(level, 1))
         out.append({"kind": "typed", "idea": tr["idea"], "title": tr["title"], "stage": i, "question": tr["question"], "hint": tr["hint"],
                     "link": link(tr["link"], idea, where), "answers": tr["answers"], "more": more,
                     **({"kinds": {"why": tr["kinds"], "fits": tr["fits"], "never": tr["never"]}} if tr["fits"] else {}), **({"lack": True} if tr.get("lack") else {}), **({"apart": apart} if apart else {}), **({"makes": makes(tr["makes"])} if "makes" in tr else {}), "real": {k: real[tr["idea"]][k] for k in ("text", "source")}})

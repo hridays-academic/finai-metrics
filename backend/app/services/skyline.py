@@ -74,6 +74,7 @@ REAL_SHARES_FROM = 30
 STATS_MIN_PLAYERS = 30
 CLOCK_SECONDS = 30
 CLOCK_ALLOWANCE = 5
+READY_SECONDS = 5  # the Ready button's countdown: the 30 seconds start by themselves when it ends (2 Jan 2027)
 # Typed turns (pilot check, 30 Dec): the page stops its clock while an answer is on its way, and this one can't see that. On a
 # slow phone a few tries cost more than five seconds, so a player was given 0 with time still on the screen. The page keeps the
 # 30 seconds; this only ends a turn left open. (Playing without the clock earns the same, so there is nothing to gain by it.)
@@ -422,13 +423,16 @@ def _sweep(conn: psycopg.Connection) -> None:
     conn.execute("DELETE FROM skyline_clocks WHERE started_at < now() - interval '1 hour'")
 
 
-def ready(conn: psycopg.Connection, n: int, t: int, clocked: bool) -> TurnReady:
+def ready(conn: psycopg.Connection, n: int, t: int, clocked: bool, wait: float = 0) -> TurnReady:
+    """`wait`: what is left of the Ready button's countdown. The page asks for its clock as the countdown begins, so the box can
+    open on time on a slow line; the clock is set to start when the countdown ends, and `begin` starts it sooner."""
     tr = turn(_check(conn, n), t)
     clock = None
     if clocked:
         _sweep(conn)
         clock = secrets.token_urlsafe(12)
-        conn.execute("INSERT INTO skyline_clocks (id, day_n, turn) VALUES (%s, %s, %s)", (clock, n, t))
+        conn.execute("INSERT INTO skyline_clocks (id, day_n, turn, started_at) VALUES (%s, %s, %s, now() + make_interval(secs => %s))",
+                     (clock, n, t, min(max(wait, 0), READY_SECONDS)))
     if tr["kind"] == "typed":
         if "idea" in tr:
             skyline_near.warm(n, t - 1)
@@ -443,6 +447,12 @@ def ready(conn: psycopg.Connection, n: int, t: int, clocked: bool) -> TurnReady:
                          how=[PieceOut(**p) for p in shown(n, t, tr["how"])])
     return TurnReady(t=t, clock=clock, unit=tr["unit"], prefix=tr.get("prefix"), suffix=tr.get("suffix"),
                      min=tr["min"], max=tr["max"], step=tr["step"])
+
+
+def begin(conn: psycopg.Connection, n: int, t: int, clock: str) -> None:
+    """Ready was tapped before the countdown ended: the clock starts now. It can only be brought forward, never put back."""
+    _check(conn, n)
+    conn.execute("UPDATE skyline_clocks SET started_at = least(started_at, now()) WHERE id = %s AND day_n = %s AND turn = %s", (clock, n, t))
 
 
 def _clock_late(conn: psycopg.Connection, clock: Optional[str], n: int, t: int) -> bool:

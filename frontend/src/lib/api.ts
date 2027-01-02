@@ -981,8 +981,11 @@ async function skyRequest<T>(method: string, path: string, body?: unknown): Prom
 }
 export const fetchSkylineDay = (n: number) => skyRequest<SkylineDay>("GET", `/skyline/days/${n}`);
 export const fetchSkylineTurn = (n: number, t: number) => skyRequest<SkylineBrief>("GET", `/skyline/days/${n}/turns/${t}`);
-export const skylineReady = (n: number, t: number, clocked: boolean) =>
-  skyRequest<SkylineReady>("POST", `/skyline/days/${n}/turns/${t}/ready`, { clocked });
+/** `wait`: the seconds left of the Ready button's countdown; the server's clock starts when they end. */
+export const skylineReady = (n: number, t: number, clocked: boolean, wait = 0) =>
+  skyRequest<SkylineReady>("POST", `/skyline/days/${n}/turns/${t}/ready`, { clocked, wait });
+/** Ready was tapped before the countdown ended: the server's clock starts now too. */
+export const skylineBegin = (n: number, t: number, clock: string) => skyRequest<void>("POST", `/skyline/days/${n}/turns/${t}/begin`, { clock });
 export const skylineAnswer = (n: number, t: number, body: SkylineAnswerIn) =>
   skyRequest<SkylineResult>("POST", `/skyline/days/${n}/turns/${t}/answer`, body);
 // Phase 25: one typed try. "scored" ends the turn; "unsure" offers up to two choices; "unknown" means try again.

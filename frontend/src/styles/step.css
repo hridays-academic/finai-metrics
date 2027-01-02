@@ -560,6 +560,31 @@
     min-width: 176px;
     font-size: 24px;
   }
+  /* Five seconds to read: the clock's square in the button's own black. */
+  & .btn-play:has(> .sky-ready-count) {
+    gap: 14px;
+  }
+  & .sky-ready-count {
+    position: relative;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    color: #000;
+  }
+  & .sky-ready-count::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: conic-gradient(#000 calc(var(--t) * 1turn), rgb(0 0 0 / 0.22) 0);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 0, 4px 4px, 4px calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 4px, 4px 4px);
+  }
+  & .sky-ready-n {
+    font-family: var(--font-head);
+    font-size: 20px;
+    line-height: 1;
+  }
   & .sky-panel.g-panel {
     gap: 16px;
     padding: 32px 28px 28px;

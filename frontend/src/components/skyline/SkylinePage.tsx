@@ -10,6 +10,7 @@ import {
   fetchSkylineTurn,
   skylineAnswer,
   skylineFinish,
+  skylineBegin,
   skylineReady,
   skylineTooLow,
   skylineTry,
@@ -27,7 +28,7 @@ import {
 import { useGlide } from "../../hooks/useGlide";
 import { prefersReducedMotion } from "../../hooks/useOnceVisible";
 import { ON_PREVIEW_HOST } from "../../lib/features";
-import { BUILDING_NAMES, buildingFor, clockLeft, forcedStills, forgetRun, LEVEL_MAX, markPlayedHere, MAX_DAY, runKey, shareText, stillUrl, useNoClock, TIER_POINTS, stepsTo } from "../../lib/skyline";
+import { BUILDING_NAMES, buildingFor, clockLeft, forcedStills, forgetRun, LEVEL_MAX, markPlayedHere, MAX_DAY, readyLeft, READY, runKey, shareText, stillUrl, useNoClock, TIER_POINTS, stepsTo } from "../../lib/skyline";
 import { formatDay } from "../../lib/leagueFormat";
 import { getSound, setSound } from "../../lib/prefs";
 import { skyLoad } from "../../lib/skyLoad";
@@ -45,6 +46,7 @@ import { forgetToday, takeToday } from "../../lib/skyToday";
 import PanelMove from "./PanelMove";
 import Stage, { type StageHandle } from "./Stage";
 import Pieces, { planSentence } from "./Pieces";
+import ReadyCount, { questionInSight } from "./ReadyCount";
 import ResultBar from "./ResultBar";
 import BestAnswers from "./BestAnswers";
 import CompanyCard from "./CompanyCard";
@@ -193,11 +195,20 @@ export default function SkylinePage({ user, onOpenAuth }: { user: UserPublic | n
 
 type Step = "intro" | "brief" | "play" | "result" | "moving" | "finishing" | "end";
 type Answer = SkylineFinishIn["answers"][number];
-/** The turn being played, kept in this tab only: which one, what the server sent, and when its clock runs out. */
+/** The turn being played, kept in this tab only: which one, what the server sent (null: not here yet), and when its clock runs out. */
 interface LiveTurn {
   t: number;
-  ready: SkylineReady;
+  ready: SkylineReady | null;
   deadline: number | null;
+}
+/** This tab is in the middle of this day. */
+function midDay(n: number): boolean {
+  try {
+    const run = JSON.parse(sessionStorage.getItem(runKey(n)) ?? "null");
+    return !!(run?.results?.length || run?.live || run?.seen);
+  } catch {
+    return false;
+  }
 }
 /** The ending: the camera settles and the cloth drops, the company card, then the score. */
 type EndPhase = "show" | "card" | "open";
@@ -211,7 +222,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
   const turns = day.turns;
   // The result is still playing: the camera rises, the panel steps aside, a tap skips it.
   const [effect, setEffect] = useState<{ tier: number; key: number; quiet?: boolean } | null>(null);
-  const [step, setStep] = useState<Step>(day.played ? "end" : "intro");
+  const [step, setStep] = useState<Step>(day.played ? "end" : typed && midDay(day.n) ? "brief" : "intro"); // (a reload mid-day never shows Play again)
   const [t, setT] = useState(1);
   const [brief, setBrief] = useState<SkylineBrief | null>(null);
   const [ready, setReady] = useState<SkylineReady | null>(null);
@@ -236,7 +247,10 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
   const last = typed ? turns - 1 : 5;
   // While the place is being built there is no card, except for a question whose clock is running (phase 43).
   const load = useSyncExternalStore(skyLoad.subscribe, skyLoad.get, skyLoad.get);
-  const coming = typed && !load.open && step !== "play";
+  // The Ready button's countdown: the number on it, null until the question can be read.
+  const [wait, setWait] = useState<number | null>(null);
+  const counting = typed && !noClock && step === "brief" && wait !== null;
+  const coming = typed && !load.open && step !== "play" && !counting;
   const waited = useRef(false);
   if (coming) waited.current = true;
   const built = step === "end" ? last : step === "moving" ? t : t - 1;
@@ -254,12 +268,14 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
   // Phase 26: a refresh mid-game keeps the day (this tab only, on this device; nothing is sent).
   // Phase 27: and the turn in play with its clock, so a refresh gives no extra time.
   const inPlay = useRef<LiveTurn | null>(null);
+  // When this question could first be read: a reload, or leaving and coming back, gives no new five seconds.
+  const seen = useRef<{ t: number; at: number } | null>(null);
   const kept = useRef<{ results: SkylineResult[]; grown: number }>({ results: [], grown: 0 });
   const keep = (rs: SkylineResult[], level: number) => {
     if (!typed) return;
     kept.current = { results: rs, grown: level };
     try {
-      sessionStorage.setItem(runKey(day.n), JSON.stringify({ results: rs, answers: answers.current, grown: level, live: inPlay.current }));
+      sessionStorage.setItem(runKey(day.n), JSON.stringify({ results: rs, answers: answers.current, grown: level, live: inPlay.current, seen: seen.current }));
     } catch {
       // no storage here: a refresh starts the day again
     }
@@ -270,14 +286,14 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
   };
   useEffect(() => {
     if (!typed || day.played) return;
-    let saved: { results: SkylineResult[]; answers: Answer[]; grown: number; live?: LiveTurn | null } | null = null;
+    let saved: { results: SkylineResult[]; answers: Answer[]; grown: number; live?: LiveTurn | null; seen?: { t: number; at: number } | null } | null = null;
     try {
       saved = JSON.parse(sessionStorage.getItem(runKey(day.n)) ?? "null");
     } catch {
       saved = null;
     }
     const back = saved?.live ?? null;
-    if (!saved || (!saved.results?.length && !back)) {
+    if (!saved || (!saved.results?.length && !back && !saved.seen)) {
       const city = tools && cityParam();
       if (city) setGrown(LEVEL_MAX);
       stage.current?.world?.(city ? { level: LEVEL_MAX, features: [1, 0, 1, 1, 2], tiers: [1, 0, 1, 1, 2] } : { level: 0, features: [null, null, null, null, null], tiers: [] });
@@ -295,7 +311,10 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
       inPlay.current = back;
       void goTurn(back.t, undefined, back);
     } else if (rs.length >= turns) void finish();
-    else void goTurn(rs.length + 1);
+    else {
+      if (saved.seen?.t === rs.length + 1) seen.current = saved.seen;
+      void goTurn(rs.length + 1);
+    }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- Turns ----------
@@ -330,6 +349,11 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
       setT(n);
       stage.current?.retry?.();
       setReady(null);
+      got.current = null;
+      asked.current = null;
+      begun.current = false;
+      if (seen.current?.t !== n) seen.current = null;
+      setWait(seen.current && readyLeft(seen.current.at));
       setPick({ what: null, how: null });
       setRange(null);
       setLeft(null);
@@ -342,6 +366,8 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
           setBrief(await fetchSkylineTurn(day.n, n));
           if (back) {
             setReady(back.ready);
+            got.current = back.ready;
+            begun.current = true;
             deadline.current = back.deadline;
             if (back.deadline !== null) setLeft(Math.max(0, Math.ceil((back.deadline - Date.now()) / 1000)));
             setStep("play");
@@ -363,10 +389,77 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
     void goTurn(1);
   }
 
+  // Typed turns: the server's note for this turn. It is asked for while the countdown runs, so the box opens on time even on a
+  // slow line, and again when an answer is sent if it never came.
+  const got = useRef<SkylineReady | null>(null);
+  const asked = useRef<Promise<SkylineReady> | null>(null);
+  const begun = useRef(false);
+  function note(waitFor = 0): Promise<SkylineReady> {
+    if (got.current) return Promise.resolve(got.current);
+    if (asked.current) return asked.current;
+    const mine = skylineReady(day.n, t, true, waitFor);
+    asked.current = mine;
+    mine.then(
+      (r) => {
+        if (asked.current !== mine) return;
+        got.current = r;
+        if (inPlay.current?.t === t) keepTurn({ ...inPlay.current, ready: r });
+      },
+      () => {
+        if (asked.current === mine) asked.current = null;
+      }
+    );
+    return mine;
+  }
+
+  /** The 30 seconds start: Ready was tapped, or its countdown ended at `from`. */
+  function begin(from: number, tapped: boolean) {
+    if (begun.current) return;
+    begun.current = true;
+    deadline.current = from + CLOCK * 1000;
+    setLeft(Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000)));
+    setStep("play");
+    stage.current?.setLamp(1, false);
+    keepTurn({ t, ready: got.current, deadline: deadline.current });
+    void note()
+      .then((r) => (tapped && r.clock ? skylineBegin(day.n, t, r.clock) : undefined))
+      .catch(() => {}); // (the clock then starts at the end of the countdown: later than here, never sooner)
+    say(`${CLOCK} seconds.`);
+  }
+
+  // The countdown on Ready. It starts once the question can be read, and goes by the time of day, so another tab doesn't stop it.
+  useEffect(() => {
+    if (!typed || noClock || step !== "brief" || brief?.t !== t) return;
+    let said = false;
+    let id = 0;
+    const look = () => {
+      if (!seen.current) {
+        if (!questionInSight()) return void (id = window.setTimeout(look, 100));
+        seen.current = { t, at: Date.now() };
+        keepTurn(null);
+      }
+      const ends = seen.current.at + READY * 1000;
+      const s = readyLeft(seen.current.at);
+      setWait(s);
+      if (s > 0 && !said) {
+        said = true;
+        say(`Starts in ${s} ${s === 1 ? "second" : "seconds"}`);
+        note((ends - Date.now()) / 1000).catch(() => {});
+      }
+      if (Date.now() >= ends) return begin(ends, false);
+      id = window.setTimeout(look, ends - (s - 1) * 1000 - Date.now()); // (exactly when the next number is due)
+    };
+    look();
+    return () => window.clearTimeout(id);
+  }, [typed, noClock, step, brief, t]); // eslint-disable-line react-hooks/exhaustive-deps
+
   async function onReady() {
+    if (typed && !noClock) return begin(Date.now(), true);
     try {
+      asked.current = null; // (a clock asked for before it was turned off is left alone)
       const r = await skylineReady(day.n, t, !noClock);
       setReady(r);
+      got.current = r;
       setStep("play");
       if (r.clock) deadline.current = Date.now() + CLOCK * 1000;
       if (typed) keepTurn({ t, ready: r, deadline: deadline.current });
@@ -491,14 +584,15 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
 
   const locking = useRef(false);
   async function lockIn(timeUp = false) {
-    if (!ready || locking.current) return false;
+    if ((!ready && !typed) || locking.current) return false;
     locking.current = true;
     const kind = brief?.kind ?? "move";
     if (kind === "typed") {
       // Time ran out: the turn closes with nothing accepted.
       deadline.current = null;
       try {
-        const r = await skylineTry(day.n, t, { clock: ready.clock, game: ready.game });
+        const mine = await note();
+        const r = await skylineTry(day.n, t, { clock: mine.clock, game: mine.game });
         if (r.result) scored(r.result, { t, timed_out: true });
         if (timeUp) say(ideas ? "Time." : "Time. The story carries on.");
       } catch {
@@ -509,7 +603,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
       return;
     }
     const joined = kind === "move" ? !!(pick.what && pick.how) : !!range;
-    const body: SkylineAnswerIn = { clock: ready.clock };
+    const body: SkylineAnswerIn = { clock: ready?.clock };
     if (joined && kind === "move") Object.assign(body, { what: pick.what, how: pick.how });
     if (joined && kind === "call") Object.assign(body, { low: range![0], high: range![1] });
     deadline.current = null;
@@ -551,12 +645,13 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
   const quiet = () => setEffect((e) => e && { ...e, quiet: true });
 
   async function typedTry(body: SkylineAnswerIn): Promise<SkylineTry | null> {
-    if (!ready || locking.current) return null;
+    if (locking.current) return null;
     locking.current = true;
     // The clock pauses while an answer is being checked.
     const pausedAt = Date.now();
     try {
-      const r = await skylineTry(day.n, t, { ...body, clock: ready.clock, game: ready.game });
+      const mine = await note();
+      const r = await skylineTry(day.n, t, { ...body, clock: mine.clock, game: mine.game });
       if (r.status === "scored" && r.result) {
         deadline.current = null;
         scored(r.result, { t, text: body.text ?? null, pick: body.pick ?? null, timed_out: r.result.tier === 4 });
@@ -663,7 +758,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
 
   return (
     <div
-      className={`sky-game step-${step} ${coming ? "is-coming" : waited.current ? "has-come" : ""} ${step === "result" ? "has-answer-bar" : ""} ${typed ? "is-typed" : ""} ${effect && typed ? "is-aside" : ""} ${step === "end" ? `end-${ending}` : ""}`}
+      className={`sky-game step-${step} ${coming ? "is-coming" : waited.current ? "has-come" : ""} ${step === "result" ? "has-answer-bar" : ""} ${typed ? "is-typed" : ""} ${effect && typed ? "is-aside" : ""} ${counting ? "is-counting" : ""} ${step === "end" ? `end-${ending}` : ""}`}
       onClick={step === "moving" || effect ? skipEffects : undefined}
     >
       <Stage ref={stage} initial={initial} label={sceneLabel} onMode={setMode} world={typed} named={ideas} place={day.place?.id}>
@@ -757,9 +852,10 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
                   <>
                     <ActionButton className="btn btn-primary btn-play" busyLabel="Getting ready..." onAction={onReady} data-main-action>
                       Ready
+                      {typed && !noClock && <ReadyCount left={wait ?? READY} />}
                     </ActionButton>
                     {!noClock && !typed && <p className="sky-hint">30 seconds start when you tap Ready. Need longer? Settings has Play without the clock.</p>}
-                    {!noClock && typed && t === 1 && <p className="sky-hint">You get 30 seconds after Ready. Settings can turn the clock off.</p>}
+                    {!noClock && typed && t === 1 && <p className="sky-hint">Your 30 seconds start at 0, or when you tap Ready. Settings can turn the clock off.</p>}
                     {typed && t === 1 && <p className="sky-hint">{ideas ? "The rarer your answer, the bigger you build." : "Better answers build bigger."}</p>}
                   </>
                 )}
@@ -781,7 +877,7 @@ function SkylineGame({ day, user, onOpenAuth, tools, onDay, onPlace }: { day: Sk
                     {ready.unit && !ready.suffix && <p className="sky-hint">In {ready.unit}.</p>}
                   </div>
                 )}
-                {step === "play" && ready && brief.kind === "typed" && (
+                {step === "play" && brief.kind === "typed" && (
                   <TypedAnswer
                     question={brief.question ?? brief.title}
                     left={left}
@@ -1090,7 +1186,8 @@ function HowToPlay({ noClock }: { noClock: boolean }) {
       <summary>How to play</summary>
       <ul>
         <li>There are five questions. Type one answer to each.</li>
-        <li>{noClock ? "You're playing without the clock, so take your time." : "You have 30 seconds after you tap Ready. A wrong answer costs nothing, so try again."}</li>
+        {!noClock && <li>You have 5 seconds to read each question. Then your 30 seconds start, or tap Ready to start sooner.</li>}
+        <li>{noClock ? "You're playing without the clock, so take your time." : "A wrong answer costs nothing, so try again until your time is up."}</li>
         <li>Any answer that fits scores. The first ones that come to mind score 25. Rarer ones score 50, 85 or 100.</li>
         <li>Every answer that fits makes your building grow. A rarer one makes it grow more.</li>
         <li>Then you see the idea behind the question, with an example from real life.</li>
