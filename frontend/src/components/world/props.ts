@@ -206,6 +206,41 @@ export class Puffs {
   }
 }
 
+/** Dust thrown out where there is no air (the moon base, phase 48): it goes up, spreads and is back on the ground at once; then a pause. */
+export class Spurts {
+  readonly mesh: InstancedMesh;
+  private m = new Matrix4();
+  private q = new Quaternion();
+  private v = new Vector3();
+  private s = new Vector3();
+  constructor(private from: P3[], private each = 9, private every = 3.4) {
+    if (!puffGeo) puffGeo = new Mesher().use({ c: 0xffffff, r: 0.95, g: 0x20242c, at: 0 }).ball(0, 0, 0, 1, 1, 1, 12, 8).build();
+    const n = from.length * each;
+    this.mesh = new InstancedMesh(puffGeo, MATS.current!.town, n);
+    this.mesh.frustumCulled = false;
+    this.mesh.userData.sharedGeo = true;
+    const greys = [0xb9b8bd, 0xa5a4aa, 0xcbcacf].map((c) => new Color(c));
+    for (let i = 0; i < n; i++) this.mesh.setColorAt(i, greys[i % 3]);
+    this.tick(0.55);
+  }
+  tick(t: number) {
+    this.from.forEach((p, j) => {
+      // (One after the other, never both at once.)
+      const k = (t / this.every + j / this.from.length) % 1;
+      for (let i = 0; i < this.each; i++) {
+        const u = (k * this.every - i * 0.035) / 1.5; // 0 at the mouth, 1 as it is gone
+        const a = i * 2.4 + j;
+        const out = 0.5 + 0.9 * ((i * 0.618) % 1);
+        const size = u <= 0 || u >= 1 ? 0 : (0.3 + 0.26 * ((i * 0.37) % 1)) * Math.min(1, u * 6) * Math.min(1, (1 - u) * 3);
+        this.v.set(p[0] + Math.cos(a) * out * 2.3 * u, p[1] + 7.4 * u - 9.4 * u * u, p[2] + Math.sin(a) * out * 2.3 * u);
+        this.m.compose(this.v, this.q, this.s.setScalar(size));
+        this.mesh.setMatrixAt(j * this.each + i, this.m);
+      }
+    });
+    this.mesh.instanceMatrix.needsUpdate = true;
+  }
+}
+
 // ---------- Trees ----------
 
 export type TreeKind = "round" | "tall" | "pine" | "blossom" | "birch" | "palm";

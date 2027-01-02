@@ -311,8 +311,8 @@ class Model:
         s.ball(x, y, z, r, tone or Tone(0xffd9a0, "plain", 0.4, g=1.0), **{"seg": 16, "rings": 10, **k})
         s.light(x, y, z, power, r * max(k.get("sy", 1), 1) * 1.15)
 
-    def light(s, x, y, z, power, r=0.1):
-        s.lights.append(((s.M[-1] @ np.array([x, y, z, 1.0]))[:3], power, r))
+    def light(s, x, y, z, power, r=0.1, hue=(1.0, 0.66, 0.34)):
+        s.lights.append(((s.M[-1] @ np.array([x, y, z, 1.0]))[:3], power, r, hue))
 
     def torus(s, cx, cy, cz, R, r, tone, seg=32, tube=10, sq=1.0):
         """A ring lying flat (its hole looks up)."""
@@ -1099,9 +1099,9 @@ def world(rgb, k):
 
 def lights(m):
     """The model's bulbs as lamps, for the night bake."""
-    for p, w, r in m.lights:
+    for p, w, r, hue in m.lights:
         d = bpy.data.lights.new("bulb", "POINT")
-        d.energy, d.shadow_soft_size, d.color = w, r, (1.0, 0.66, 0.34)
+        d.energy, d.shadow_soft_size, d.color = w, r, hue
         o = bpy.data.objects.new("bulb", d)
         o.location = to_b(p)
         bpy.context.scene.collection.objects.link(o)

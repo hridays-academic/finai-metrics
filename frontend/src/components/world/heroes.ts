@@ -7,7 +7,7 @@ import { Box3, CircleGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, Pl
 import type { Built } from "./buildings";
 import { Kit, S, type Tap } from "./kit";
 import type { Lux } from "./lux";
-import { Puffs, emblem, packet, spray, type Arc, type P3 } from "./props";
+import { Puffs, Spurts, emblem, packet, spray, type Arc, type P3 } from "./props";
 import { loadBaked, loadModel, type Model } from "./real";
 import { Water } from "./water";
 
@@ -27,6 +27,7 @@ interface Facts {
   cars?: boolean; // the four supercars stand on its drive
   wet?: boolean; // there is water in its grounds
   deck?: boolean; // its roof has boards for whatever stands there
+  airless?: boolean; // the moon: dust from a vent falls straight back
 }
 
 const HEROES: Facts[] = [
@@ -55,6 +56,17 @@ const LOCAL: Record<string, Partial<Facts>[]> = {
     { roof: [-7.6, 17.6, -2.55] },
     { roof: [0, 88.85, 0] },
   ].map((f) => ({ ...f, still: true, deck: true }) as Partial<Facts>),
+  // Phase 48: models/heroes_moon.py.
+  moon: [
+    { roof: [1.6, 5.9, -1.6] },
+    { roof: [0, 11.2, -1.2] },
+    { roof: [0, 14.5, -1.65] },
+    { roof: [2.1, 19.35, -3.2] },
+    { roof: [-6, 12.7, -7.6] },
+    { roof: [0, 50.5, -3.45] },
+    { roof: [-7.6, 17.6, -2.55] },
+    { roof: [0, 88.85, 0] },
+  ].map((f) => ({ ...f, still: true, deck: true, airless: true }) as Partial<Facts>),
 };
 
 /** The two blues of models/parts.py, which become the day's company's colours. */
@@ -326,11 +338,12 @@ export class Heroes {
     }
     if (goods) group.add(k.finish({ shadow: true }).group);
     model.traverse((o) => {
-      const n = /-(sway|spin|flag|rise)([xyz]?)/.exec(o.name);
+      const n = /-(sway|spin|flag|rise|blink)([xyz]?)/.exec(o.name);
       if (!n || o.name.endsWith("mesh")) return;
       const seed = o.position.x * 1.7 + o.position.y;
       if (n[1] === "sway") moves.push((t) => (o.rotation.z = Math.sin(t * 1.3 + seed) * 0.05 + Math.sin(t * 2.1 + seed) * 0.02));
       else if (n[1] === "flag") moves.push((t) => o.rotation.set(0, Math.sin(t * 1.1 + seed) * 0.22 + 0.1, Math.sin(t * 2.3 + seed) * 0.04));
+      else if (n[1] === "blink") moves.push((t) => (o.visible = t % 2.6 < 1.9)); // (slow: far below anything that flashes)
       else if (n[1] === "rise") {
         const y = o.position.y;
         moves.push((t) => (o.position.y = y + 13 - 13 * Math.cos(t * 0.05 + 2)));
@@ -341,7 +354,7 @@ export class Heroes {
       }
     });
     if (f.smoke) {
-      const s = new Puffs(8 * f.smoke.length, f.smoke, 8, 1.35, 5);
+      const s = f.airless ? new Spurts(f.smoke) : new Puffs(8 * f.smoke.length, f.smoke, 8, 1.35, 5);
       group.add(s.mesh);
       moves.push((t) => s.tick(t));
     }

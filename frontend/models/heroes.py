@@ -345,6 +345,9 @@ STYLES = {}
 if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "heroes_blossom.py")):
     from heroes_blossom import WA  # noqa: E402
     STYLES["blossom"] = WA
+if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "heroes_moon.py")):
+    from heroes_moon import WA as MOON  # noqa: E402
+    STYLES["moon"] = MOON
 
 
 def export(out, name, draft=False, lean=False, style=""):
