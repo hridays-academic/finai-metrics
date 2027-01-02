@@ -1874,7 +1874,7 @@ def store(m):
             at, L = side(m, a, b, 0, 5)
             with at:
                 for q in (0.22, 0.5, 0.78):
-                    slot(m, L * q - 0.42, 6.5, L * q + 0.42, 14.2, 0.42, 0.09, bars=2)
+                    slot(m, L * q - 0.42, 6.5, L * q + 0.42, 14.2, 0.42, 0.13)
         else:
             facet(m, (a[0], G, a[1]), (b[0], G, b[1]), (b[0], th, b[1]), (a[0], th, a[1]), 1 if L < 3 else 3, 6, studs=L > 3, inner=INSIDE)
     for y, r_, t in ((5.6, 0.14, GREYM), (th, 0.2, GREYM), (th + 0.27, 0.11, ORANGE)):
@@ -2050,7 +2050,7 @@ def tower(m):
                     with m.into("panes"):
                         H3.glazing(m, (A[0], b0 + lo, A[1]), (B[0], b0 + lo, B[1]), (B[0], b0 + hi, B[1]), (A[0], b0 + hi, A[1]), 1, 1, 0xf3d9a8, kind="room", r0=int(m.rng.integers(0, 30)))
                     m.rod([(a[0], b0 + lo, a[1]), (a[0], b0 + hi, a[1])], 0.07, GREYM, seg=6)
-        for v, t_, rr in ((b0 + 0.03, GREYM, 0.16), (b0 + tier - 0.55, GREYM, 0.16), (b0 + 1.25, GREYM, 0.07), (b0 + 2.75, GREYM, 0.07), (b0 + 3.75, GREYM, 0.07), (b0 + 5.25, GREYM, 0.07), (b0 + 0.55, ORANGE if t % 2 == 0 else GREYM, 0.09)):
+        for v, t_, rr in ((b0 + 0.03, GREYM, 0.16), (b0 + tier - 0.55, GREYM, 0.16), (b0 + 1.25, GREYM, 0.11), (b0 + 2.75, GREYM, 0.11), (b0 + 3.75, GREYM, 0.11), (b0 + 5.25, GREYM, 0.11), (b0 + 0.55, ORANGE if t % 2 == 0 else GREYM, 0.09)):
             rim3(m, Q, v, rr, t_, 7, 0.02)
         y += tier
         m.cyl(0, y - 0.1, zc, r - 0.05, 0.12, WHITEP[3], seg=36)
